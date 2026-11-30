@@ -13,5 +13,6 @@
       "com.codeforge.plugin.rustfmt.formatter",
       "com.codeforge.plugin.taplo.lsp"
     ]
-  }
+  },
+  "minHostVersion": "3.6.3"
 }

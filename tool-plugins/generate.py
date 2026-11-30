@@ -355,7 +355,10 @@ def main(out):
         folder = ROOT / "src" / pid
         missing = [m for m in members if m not in fmt_ids + lsp_ids + toolchain_ids]
         assert not missing, f"{pid}: unbekannte Mitglieder {missing}"
-        dump(folder / "plugin.json", manifest(pid, f"{title} (Bundle)", desc, {"extensionPack": members}))
+        m = manifest(pid, f"{title} (Bundle)", desc, {"extensionPack": members})
+        if any(x in toolchain_ids for x in members):
+            m["minHostVersion"] = JVM_FORMATTER_HOST
+        dump(folder / "plugin.json", m)
         pack(out, pid, folder)
 
 
