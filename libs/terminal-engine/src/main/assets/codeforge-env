@@ -1086,8 +1086,18 @@ install_toolchain() {
   for l in $(printf '%s' "$links" | tr ':' ' '); do
     [ -e "$OPT_DIR/$dest/$bin/$l" ] || continue
     chmod +x "$OPT_DIR/$dest/$bin/$l" 2>/dev/null
+    # Ein per pkg installiertes Programm (z. B. dart aus dem Repo) nicht überschreiben – nur eigene Links ersetzen
+    if [ -e "$PREFIX/bin/$l" ] && [ ! -L "$PREFIX/bin/$l" ]; then say "$l ist schon installiert (Paket) – Link übersprungen"; continue; fi
     ln -sfn "$OPT_DIR/$dest/$bin/$l" "$PREFIX/bin/$l"
   done
+  # Umgebung für Terminals (wie in den Anleitungen der Toolchains: RUST_ROOT bzw. FLUTTER_ROOT, PATH)
+  mkdir -p "$PREFIX/etc/profile.d"
+  case "${id%%;*}" in
+    rust) printf 'export RUST_ROOT="%s"\ncase ":$PATH:" in *":$RUST_ROOT/bin:"*) ;; *) export PATH="$PATH:$RUST_ROOT/bin" ;; esac\n' \
+            "$OPT_DIR/$dest/rust" > "$PREFIX/etc/profile.d/codeforge-rust.sh" ;;
+    flutter) printf 'export FLUTTER_ROOT="%s"\ncase ":$PATH:" in *":$HOME/.pub-cache/bin:"*) ;; *) export PATH="$PATH:$FLUTTER_ROOT/bin:$HOME/.pub-cache/bin" ;; esac\n' \
+            "$OPT_DIR/$dest" > "$PREFIX/etc/profile.d/codeforge-flutter.sh" ;;
+  esac
   name=${id%%;*}
   case "$name" in
     rust)
@@ -1096,7 +1106,8 @@ install_toolchain() {
         progress 94 "Installiere clang (Linker für Rust) …"
         pkg_install clang || say "Warnung: clang fehlt – 'cargo build' braucht einen Linker (pkg install clang)"
       }
-      "$PREFIX/bin/rustc" --version >/dev/null 2>&1 || say "Warnung: rustc startet nicht – Architektur/Variante prüfen"
+      if "$PREFIX/bin/cargo" --version 2>/dev/null; then "$PREFIX/bin/rustc" --version 2>/dev/null; else
+        say "Warnung: cargo startet nicht – Architektur/Variante prüfen"; fi
       ;;
     flutter)
       command -v git >/dev/null 2>&1 || pkg_install git || say "Warnung: git fehlt – flutter braucht git"
@@ -1118,6 +1129,7 @@ do_uninstall() { # id
     archive) rm -rf "$p" ;;
     toolchain)
       local q; for q in "$PREFIX"/bin/*; do [ -L "$q" ] && case "$(readlink "$q")" in "$p"/*) rm -f "$q" ;; esac; done
+      rm -f "$PREFIX/etc/profile.d/codeforge-${id%%;*}.sh"
       rm -rf "$p" ;;
     sdkmanager) rm -rf "$p" ;;
     cmake) rm -rf "$p" "$SDK_ROOT/cmake/.cf-termux" ;;   # Symlinks; die Termux-Pakete cmake/ninja bleiben installiert
@@ -1602,10 +1614,20 @@ case "$cmd" in
   pkg) [ $# -ge 1 ] || die "pkg braucht mindestens einen Paketnamen"
        # Rust gibt es im Repo nicht als Paket (nur rust-src): rust/rustfmt/rust-analyzer kommen aus der Toolchain
        # rust;<Version> (nullij/android-rust-toolchain). So funktionieren auch die requires der Store-Plugins.
-       cf_rest=(); cf_rust=0
+       cf_rest=(); cf_rust=0; cf_flutter=0
        for cf_p in "$@"; do
-         case "$cf_p" in rust|rustc|cargo|rustfmt|rust-analyzer|rust-src) cf_rust=1 ;; *) cf_rest+=("$cf_p") ;; esac
+         case "$cf_p" in
+           rust|rustc|cargo|rustfmt|rust-analyzer|rust-src) cf_rust=1 ;;
+           flutter|flutter-sdk) cf_flutter=1 ;;
+           *) cf_rest+=("$cf_p") ;;
+         esac
        done
+       # Für Toolchains genügt ihr Teil des Manifests (kein Netz/API nötig)
+       if [ "$cf_rust$cf_flutter" != 00 ] && [ -z "$MANIFEST_CACHE" ]; then MANIFEST_CACHE=$(toolchain_manifest); fi
+       if [ "${cf_flutter:-0}" = 1 ] && [ -z "$(installed_path "flutter;$FLUTTER_VER")" ]; then
+         say "Flutter kommt als Toolchain flutter;$FLUTTER_VER (Store-Plugin bzw. pkg flutter)"
+         ( do_install "flutter;$FLUTTER_VER" ) || exit 1
+       fi
        if [ "$cf_rust" = 1 ] && [ -z "$(installed_path "rust;$RUST_VER")" ]; then
          say "Rust kommt als Toolchain rust;$RUST_VER (statt Paket)"; ( do_install "rust;$RUST_VER" ) || exit 1
        fi

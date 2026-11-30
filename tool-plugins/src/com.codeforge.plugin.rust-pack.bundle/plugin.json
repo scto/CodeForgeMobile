@@ -1,13 +1,14 @@
 {
   "id": "com.codeforge.plugin.rust-pack.bundle",
-  "name": "Rust (Bundle)",
-  "version": "1.0.0",
+  "name": "Rust Full (Bundle)",
+  "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Rust-Unterstützung: rust-analyzer, rustfmt und Taplo für Cargo.toml.",
+  "description": "Alles für Rust: Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer, clang als Linker), rust-analyzer, rustfmt und Taplo für Cargo.toml.",
   "permissions": [],
   "contributes": {
     "extensionPack": [
+      "com.codeforge.plugin.rust-toolchain.tool",
       "com.codeforge.plugin.rust-analyzer.lsp",
       "com.codeforge.plugin.rustfmt.formatter",
       "com.codeforge.plugin.taplo.lsp"

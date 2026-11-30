@@ -1,0 +1,114 @@
+{
+  "id": "com.codeforge.plugin.rust-toolchain.tool",
+  "name": "Rust-Toolchain",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Installiert Rust 1.99.1 nativ für Android (nullij/android-rust-toolchain, gespiegelt in scto/codeforge-tools): rustc, cargo, rustdoc, rustfmt, rust-analyzer und rust-src, dazu clang als Linker; setzt RUST_ROOT und PATH für Terminals. Ersetzt das fehlende Paket `rust`. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "Toolchain testen",
+        "description": "Versionen zeigen und ein Hallo-Welt-Projekt mit cargo run bauen",
+        "command": [
+          "bash",
+          "-c",
+          "set -e; d=\"${TMPDIR:-/tmp}/cf-rust-check\"; rm -rf \"$d\"; cargo new --vcs none \"$d\" >/dev/null 2>&1; cd \"$d\"; rustc --version; cargo --version; cargo run 2>&1; rm -rf \"$d\""
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "build",
+        "label": "cargo build",
+        "description": "Projekt bauen",
+        "command": [
+          "cargo",
+          "build"
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "run",
+        "label": "cargo run",
+        "description": "Bauen und ausführen",
+        "command": [
+          "cargo",
+          "run"
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "test",
+        "label": "cargo test",
+        "description": "Tests ausführen",
+        "command": [
+          "cargo",
+          "test"
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "check-code",
+        "label": "cargo check",
+        "description": "Schnell prüfen ohne zu bauen",
+        "command": [
+          "cargo",
+          "check"
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "fmt",
+        "label": "cargo fmt",
+        "description": "Code formatieren",
+        "command": [
+          "cargo",
+          "fmt"
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "new",
+        "label": "cargo new",
+        "description": "Neues Cargo-Projekt im Projektordner anlegen",
+        "command": [
+          "cargo",
+          "new",
+          "${input}"
+        ],
+        "timeoutSeconds": 300,
+        "prompt": {
+          "label": "Name",
+          "hint": "hallo"
+        }
+      },
+      {
+        "id": "clean",
+        "label": "cargo clean",
+        "description": "target/ löschen",
+        "command": [
+          "cargo",
+          "clean"
+        ],
+        "timeoutSeconds": 300
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "rust",
+        "check": "cargo"
+      },
+      {
+        "manager": "pkg",
+        "name": "clang",
+        "check": "clang"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

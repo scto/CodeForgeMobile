@@ -26,14 +26,17 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   `flutter build apk --<variante>` (beim ersten Mal legt `flutter create --platforms=android .` den Android-Ordner an),
   installiert und startet die APK; die Task-Liste bietet `pub get`, `analyze`, `test`, `clean`, `doctor`,
   `build appbundle`. / Flutter project templates and Flutter builds via the run button.
-- **Flutter und Rust im SDK-Manager** (neuer Reiter „Flutter & Rust“, `codeforge-env install flutter;3.47.8` bzw.
-  `rust;1.99.1`): Flutter 3.47.8 / Dart für Android-arm64 (nullij/flutter-sdk-android-arm64) und Rust 1.99.1 mit
-  cargo, rustfmt und rust-analyzer (nullij/android-rust-toolchain, arm64/armv7/x86_64). Download aus dem Spiegel
-  scto/codeforge-tools (sonst Upstream), SHA-256 fest hinterlegt, Installation nach `$PREFIX/opt`, Programme als Links in
-  `$PREFIX/bin`; Rust installiert bei Bedarf clang als Linker, Flutter trägt das Android-SDK ein.
-  `codeforge-env pkg rust|rustfmt|rust-analyzer` nimmt jetzt die Toolchain – das behebt „Package 'rust' has no
-  installation candidate“ (auch für die Store-Plugins rust-analyzer und rustfmt). / Flutter and Rust toolchains in the
-  SDK manager; `pkg rust` uses the Rust toolchain.
+- **Store-Bundles „Flutter Full“ und „Rust Full“:** Flutter Full installiert in einem Schritt das neue Plugin
+  „Flutter SDK“ (Flutter 3.47.8 + Dart für Android-arm64 aus nullij/flutter-sdk-android-arm64, gespiegelt in
+  scto/codeforge-tools, samt git und Android-SDK-Eintrag), den Dart Analysis Server, Dart-Grammatik und -Snippets und
+  die 7 Flutter-Projektvorlagen. Rust Full (bisher „Rust“, jetzt 1.1.0) bringt das neue Plugin „Rust-Toolchain“
+  (Rust 1.99.1 aus nullij/android-rust-toolchain: rustc, cargo, rustdoc, rustfmt, rust-analyzer, rust-src; clang als
+  Linker; `RUST_ROOT`/`PATH` über `$PREFIX/etc/profile.d` wie in der Anleitung) plus rust-analyzer, rustfmt und Taplo.
+  Beide Plugins haben Befehle im PT-Menü (flutter doctor/pub get/analyze/test/…, Toolchain testen mit `cargo run`,
+  cargo build/run/test/check/fmt/new/clean). Technisch: `codeforge-env pkg flutter|rust|rustfmt|rust-analyzer|cargo`
+  installiert die Toolchain (SHA-256 fest, Mirror mit Upstream als Ausweich) – das behebt „Package 'rust' has no
+  installation candidate“; Toolchain-Voraussetzungen dürfen bis zu 60 Minuten laden. Der SDK-Manager zeigt Flutter
+  und Rust nicht mehr. / „Flutter Full“ and „Rust Full“ store bundles install the Flutter and Rust toolchains.
 - **Formatierer google-java-format 1.37.0 und ktfmt 0.65 im Store**, je mit Einstellungsseite (GJF: Google/AOSP, maximale Zeilenlänge,
   Importe sortieren/entfernen, Strings umbrechen, Javadoc, Modifier, nur Importe, Heap; ktfmt: Kotlinlang/Google/Meta,
   unbenutzte Importe, .editorconfig für Breite und Einzüge, Heap). Die JARs kommen SHA-256-geprüft aus Maven Central

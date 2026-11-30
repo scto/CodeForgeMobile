@@ -19,7 +19,7 @@ object RequirementPolicy {
     // Pakete, die Store-Plugins anfordern dürfen (nur Programme, die CodeForge selbst als Tool-Plugins verwendet).
     private val STORE_ALLOWED: Map<RequirementManager, Set<String>> = mapOf(
         RequirementManager.PKG to setOf(
-            "clang", "cmake", "nodejs", "python", "golang", "rust", "rust-analyzer", "ruff", "shfmt", "shellcheck",
+            "clang", "cmake", "nodejs", "python", "golang", "rust", "rust-analyzer", "flutter", "ruff", "shfmt", "shellcheck",
             "taplo", "gopls", "dart", "neocmakelsp", "ktlint", "git", "jq", "ripgrep", "librsvg", "openjdk-17", "openjdk-21"
         ),
         RequirementManager.NPM to setOf(

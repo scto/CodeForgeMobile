@@ -78,7 +78,9 @@ class PluginToolRunnerImpl internal constructor(
             val res = if (r.manager == RequirementManager.DOWNLOAD) {
                 StreamResult(downloadAndExtract(r))
             } else {
-                stream(installCommand(r), File(TERMUX_HOME), 900, extraEnv = mapOf("DEBIAN_FRONTEND" to "noninteractive"))
+                // Flutter/Rust kommen als Toolchain (mehrere hundert MB) – länger warten
+                val timeout = if (r.name in TOOLCHAIN_PACKAGES) TOOLCHAIN_TIMEOUT_SECONDS else INSTALL_TIMEOUT_SECONDS
+                stream(installCommand(r), File(TERMUX_HOME), timeout, extraEnv = mapOf("DEBIAN_FRONTEND" to "noninteractive"))
             }
             if (res.exitCode != 0) {
                 send(ToolRunEvent.Finished(res.exitCode, res.timedOut))
@@ -245,7 +247,10 @@ class PluginToolRunnerImpl internal constructor(
 
     private companion object {
         const val ENV_SCRIPT = "codeforge-env"
+        private const val INSTALL_TIMEOUT_SECONDS = 900L
+        private const val TOOLCHAIN_TIMEOUT_SECONDS = 3600L
         const val TERMUX_PREFIX = "/data/data/com.codeforge.app/files/usr"
         const val TERMUX_HOME = "/data/data/com.codeforge.app/files/home"
+        private val TOOLCHAIN_PACKAGES = setOf("flutter", "rust", "rust-analyzer")
     }
 }

@@ -252,7 +252,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.1", "com.codeforge.plugin.google-java-format.formatter": "1.0.1", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.1.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.1", "com.codeforge.plugin.google-java-format.formatter": "1.0.1", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):
@@ -318,6 +318,24 @@ def main(out):
         (folder / "tool.py").write_text((ROOT / "scripts" / script).read_text(encoding="utf-8"), encoding="utf-8")
         (folder / "common.py").write_text((ROOT / "scripts" / "common.py").read_text(encoding="utf-8"), encoding="utf-8")
         pack(out, pid, folder)
+    toolchain_ids = []
+    for name, label, desc, req, tools in TOOLCHAIN_PLUGINS:
+        pid = f"com.codeforge.plugin.{name}.tool"
+        toolchain_ids.append(pid)
+        folder = ROOT / "src" / pid
+        m = manifest(pid, label, desc + " Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+                     {"tools": tools, "requires": req})
+        m["permissions"] = ["shell"]
+        m["minHostVersion"] = JVM_FORMATTER_HOST
+        dump(folder / "plugin.json", m)
+        pack(out, pid, folder)
+    for name, title, desc, members in FULL_PACKS:
+        pid = f"com.codeforge.plugin.{name}.bundle"
+        folder = ROOT / "src" / pid
+        m = manifest(pid, f"{title} (Bundle)", desc, {"extensionPack": members})
+        m["minHostVersion"] = JVM_FORMATTER_HOST
+        dump(folder / "plugin.json", m)
+        pack(out, pid, folder)
     # App-Funktionen, die erst ein Plugin freischaltet (contributes.features) – Code liegt in der App.
     for pid, name, desc, features in FEATURE_PLUGINS:
         folder = ROOT / "src" / pid
@@ -335,17 +353,76 @@ def main(out):
     for name, title, desc, members in LANGUAGE_PACKS:
         pid = f"com.codeforge.plugin.{name}.bundle"
         folder = ROOT / "src" / pid
-        missing = [m for m in members if m not in fmt_ids + lsp_ids]
+        missing = [m for m in members if m not in fmt_ids + lsp_ids + toolchain_ids]
         assert not missing, f"{pid}: unbekannte Mitglieder {missing}"
         dump(folder / "plugin.json", manifest(pid, f"{title} (Bundle)", desc, {"extensionPack": members}))
         pack(out, pid, folder)
 
 
+# Toolchain-Plugins: installieren Flutter bzw. Rust über `codeforge-env pkg flutter|rust` (Toolchains aus
+# scto/codeforge-tools, siehe codeforge-env) und bieten die wichtigsten Befehle im PT-Menü des Dateibaums.
+def _t(tid, label, desc, cmd, timeout=600, prompt=None, confirm=None):
+    t = {"id": tid, "label": label, "description": desc, "command": cmd, "timeoutSeconds": min(timeout, 900)}  # Host: max. 900 s
+    if prompt:
+        t["prompt"] = prompt
+    if confirm:
+        t["confirm"] = confirm
+    return t
+
+
+RUST_HELLO = ("set -e; d=\"${TMPDIR:-/tmp}/cf-rust-check\"; rm -rf \"$d\"; cargo new --vcs none \"$d\" >/dev/null 2>&1; "
+              "cd \"$d\"; rustc --version; cargo --version; cargo run 2>&1; rm -rf \"$d\"")
+TOOLCHAIN_PLUGINS = [
+    ("flutter-sdk", "Flutter SDK",
+     "Installiert Flutter 3.47.8 mit Dart für Android-arm64 (nullij/flutter-sdk-android-arm64, gespiegelt in "
+     "scto/codeforge-tools, rund 340 MB) samt git und trägt das Android-SDK ein. Der grüne Start-Knopf baut "
+     "Flutter-Projekte dann mit `flutter build apk`.",
+     [_r("pkg", "flutter", "flutter"), _r("pkg", "git", "git")],
+     [_t("doctor", "flutter doctor", "Installation prüfen", ["flutter", "doctor", "-v"], 300),
+      _t("pub-get", "flutter pub get", "Abhängigkeiten laden", ["flutter", "pub", "get"]),
+      _t("pub-upgrade", "flutter pub upgrade", "Abhängigkeiten aktualisieren", ["flutter", "pub", "upgrade"]),
+      _t("analyze", "flutter analyze", "Statische Analyse", ["flutter", "analyze"]),
+      _t("test", "flutter test", "Tests ausführen", ["flutter", "test"], 1200),
+      _t("create-android", "Android-Ordner anlegen", "flutter create --platforms=android . (fehlende Dateien ergänzen)",
+         ["flutter", "create", "--platforms=android", "."]),
+      _t("build-apk", "flutter build apk", "Release-APK bauen", ["flutter", "build", "apk", "--release"], 3600),
+      _t("clean", "flutter clean", "Build-Ordner löschen", ["flutter", "clean"])]),
+    ("rust-toolchain", "Rust-Toolchain",
+     "Installiert Rust 1.99.1 nativ für Android (nullij/android-rust-toolchain, gespiegelt in scto/codeforge-tools): "
+     "rustc, cargo, rustdoc, rustfmt, rust-analyzer und rust-src, dazu clang als Linker; setzt RUST_ROOT und PATH für "
+     "Terminals. Ersetzt das fehlende Paket `rust`.",
+     [_r("pkg", "rust", "cargo"), _r("pkg", "clang", "clang")],
+     [_t("check", "Toolchain testen", "Versionen zeigen und ein Hallo-Welt-Projekt mit cargo run bauen",
+         ["bash", "-c", RUST_HELLO], 900),
+      _t("build", "cargo build", "Projekt bauen", ["cargo", "build"], 3600),
+      _t("run", "cargo run", "Bauen und ausführen", ["cargo", "run"], 3600),
+      _t("test", "cargo test", "Tests ausführen", ["cargo", "test"], 3600),
+      _t("check-code", "cargo check", "Schnell prüfen ohne zu bauen", ["cargo", "check"], 1800),
+      _t("fmt", "cargo fmt", "Code formatieren", ["cargo", "fmt"], 300),
+      _t("new", "cargo new", "Neues Cargo-Projekt im Projektordner anlegen",
+         ["cargo", "new", "${input}"], 300, {"label": "Name", "hint": "hallo"}),
+      _t("clean", "cargo clean", "target/ löschen", ["cargo", "clean"], 300)]),
+]
+FLUTTER_TEMPLATES = [f"com.codeforge.plugin.flutter-{n}.template" for n in
+                     ("counter", "auth-flow", "banking-wallet", "food-delivery", "retail-pos", "team-chat", "widget-catalog")]
+# Bundles über Generator-Grenzen hinweg (Grammatiken/Snippets aus content-plugins, Vorlagen aus project-templates).
+FULL_PACKS = [
+    ("flutter-full", "Flutter Full",
+     "Alles für Flutter in einem Schritt: Flutter SDK (Flutter 3.47.8 + Dart), Dart Analysis Server, Dart-Grammatik "
+     "und -Snippets sowie 7 Flutter-Projektvorlagen (Zähler, Login, Banking, Essenslieferung, Kasse, Team-Chat, "
+     "Widget-Katalog mit rund 250 Screens).",
+     ["com.codeforge.plugin.flutter-sdk.tool", "com.codeforge.plugin.dart.lsp", "com.codeforge.plugin.dart.grammar",
+      "com.codeforge.plugin.dart.snippets", *FLUTTER_TEMPLATES]),
+]
+
+
 LANGUAGE_PACKS = [
     ("python-pack", "Python", "Python-Unterstützung: Pyright (Typen, Navigation), Ruff (Linting) und Ruff Format.",
      ["com.codeforge.plugin.pyright.lsp", "com.codeforge.plugin.ruff.lsp", "com.codeforge.plugin.ruff-format.formatter"]),
-    ("rust-pack", "Rust", "Rust-Unterstützung: rust-analyzer, rustfmt und Taplo für Cargo.toml.",
-     ["com.codeforge.plugin.rust-analyzer.lsp", "com.codeforge.plugin.rustfmt.formatter", "com.codeforge.plugin.taplo.lsp"]),
+    ("rust-pack", "Rust Full", "Alles für Rust: Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer, clang als "
+     "Linker), rust-analyzer, rustfmt und Taplo für Cargo.toml.",
+     ["com.codeforge.plugin.rust-toolchain.tool", "com.codeforge.plugin.rust-analyzer.lsp",
+      "com.codeforge.plugin.rustfmt.formatter", "com.codeforge.plugin.taplo.lsp"]),
     ("go-pack", "Go", "Go-Unterstützung: gopls und gofmt.",
      ["com.codeforge.plugin.gopls.lsp", "com.codeforge.plugin.gofmt.formatter"]),
     ("web-pack", "Web (TypeScript, JavaScript, HTML, CSS)", "Web-Entwicklung: TypeScript/JavaScript-Server, HTML/CSS/JSON-Server und Prettier.",

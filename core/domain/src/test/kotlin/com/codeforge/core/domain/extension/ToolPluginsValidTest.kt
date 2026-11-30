@@ -17,7 +17,7 @@ class ToolPluginsValidTest {
 
     @Test
     fun `alle Tool-Plugins sind gueltig, deklarativ und haben Publisher codeforge`() {
-        assertEquals(45, manifests.size) // 37 + 8 Sprachpakete
+        assertEquals(48, manifests.size) // 37 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full
         manifests.forEach { (dirName, m) ->
             assertEquals(dirName, m.id)
             assertEquals("codeforge", m.publisher)
@@ -49,7 +49,8 @@ class ToolPluginsValidTest {
 
     @Test
     fun `Werkzeug-Plugins haben shell-Berechtigung, Skript und python als Voraussetzung`() {
-        val tools = manifests.values.filter { it.id.endsWith(".tool") }
+        val toolchains = setOf("com.codeforge.plugin.flutter-sdk.tool", "com.codeforge.plugin.rust-toolchain.tool")
+        val tools = manifests.values.filter { it.id.endsWith(".tool") && it.id !in toolchains }
         assertEquals(10, tools.size)
         tools.forEach { m ->
             assertTrue(m.id, PluginPermissions.SHELL in m.permissions)
@@ -104,12 +105,27 @@ class ToolPluginsValidTest {
     }
 
     @Test
+    fun toolchainPlugins() {
+        listOf("flutter-sdk" to "flutter", "rust-toolchain" to "rust").forEach { (name, pkg) ->
+            val m = manifests.getValue("com.codeforge.plugin.$name.tool")
+            assertTrue(PluginPermissions.SHELL in m.permissions)
+            assertTrue(m.contributes.requires.any { it.name == pkg && RequirementPolicy.isStoreAllowed(it) })
+            assertTrue(m.contributes.tools.size >= 5)
+            m.contributes.tools.forEach { assertTrue(it.timeoutSeconds in 1..900) }
+        }
+    }
+
+    @Test
     fun `Bundles verweisen nur auf vorhandene Plugins`() {
         val bundles = manifests.values.filter { it.id.endsWith(".bundle") }
-        assertEquals(10, bundles.size) // 2 Sammel-Bundles + 8 Sprachpakete
+        assertEquals(11, bundles.size) // 2 Sammel-Bundles + 8 Sprachpakete + Flutter Full
+        val templates = File(src, "../../project-templates/src").listFiles().orEmpty().map { it.name }.toSet()
         bundles.forEach { b ->
             assertTrue(b.contributes.extensionPack.isNotEmpty())
-            b.contributes.extensionPack.forEach { assertTrue(it, it in manifests) }
+            b.contributes.extensionPack.forEach {
+                // Grammatiken/Snippets erzeugt content-plugins, Projektvorlagen project-templates
+                assertTrue(it, it in manifests || it in templates || it.endsWith(".grammar") || it.endsWith(".snippets"))
+            }
         }
     }
 }

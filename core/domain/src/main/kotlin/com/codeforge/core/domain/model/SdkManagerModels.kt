@@ -5,8 +5,7 @@
 package com.codeforge.core.domain.model
 
 /** Art eines installierbaren SDK-Werkzeugs. */
-/** [TOOLCHAINS]: Flutter- und Rust-Toolchains (`flutter;…`, `rust;…`) unter `$PREFIX/opt`. */
-enum class ToolType { JDK, CMDLINE_TOOLS, PLATFORM_TOOLS, BUILD_TOOLS, PLATFORM, NDK, CMAKE, TOOLCHAINS }
+enum class ToolType { JDK, CMDLINE_TOOLS, PLATFORM_TOOLS, BUILD_TOOLS, PLATFORM, NDK, CMAKE }
 
 /** Ein Werkzeug mit Version, Installationsstatus und Pfad. */
 data class ToolItem(

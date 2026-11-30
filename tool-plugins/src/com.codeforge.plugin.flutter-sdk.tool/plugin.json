@@ -1,0 +1,115 @@
+{
+  "id": "com.codeforge.plugin.flutter-sdk.tool",
+  "name": "Flutter SDK",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Installiert Flutter 3.47.8 mit Dart für Android-arm64 (nullij/flutter-sdk-android-arm64, gespiegelt in scto/codeforge-tools, rund 340 MB) samt git und trägt das Android-SDK ein. Der grüne Start-Knopf baut Flutter-Projekte dann mit `flutter build apk`. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "doctor",
+        "label": "flutter doctor",
+        "description": "Installation prüfen",
+        "command": [
+          "flutter",
+          "doctor",
+          "-v"
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "pub-get",
+        "label": "flutter pub get",
+        "description": "Abhängigkeiten laden",
+        "command": [
+          "flutter",
+          "pub",
+          "get"
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "pub-upgrade",
+        "label": "flutter pub upgrade",
+        "description": "Abhängigkeiten aktualisieren",
+        "command": [
+          "flutter",
+          "pub",
+          "upgrade"
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "analyze",
+        "label": "flutter analyze",
+        "description": "Statische Analyse",
+        "command": [
+          "flutter",
+          "analyze"
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "test",
+        "label": "flutter test",
+        "description": "Tests ausführen",
+        "command": [
+          "flutter",
+          "test"
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "create-android",
+        "label": "Android-Ordner anlegen",
+        "description": "flutter create --platforms=android . (fehlende Dateien ergänzen)",
+        "command": [
+          "flutter",
+          "create",
+          "--platforms=android",
+          "."
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "build-apk",
+        "label": "flutter build apk",
+        "description": "Release-APK bauen",
+        "command": [
+          "flutter",
+          "build",
+          "apk",
+          "--release"
+        ],
+        "timeoutSeconds": 900
+      },
+      {
+        "id": "clean",
+        "label": "flutter clean",
+        "description": "Build-Ordner löschen",
+        "command": [
+          "flutter",
+          "clean"
+        ],
+        "timeoutSeconds": 600
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "flutter",
+        "check": "flutter"
+      },
+      {
+        "manager": "pkg",
+        "name": "git",
+        "check": "git"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

@@ -74,7 +74,8 @@ class SdkManagerViewModel @Inject constructor(
     }
 
     private fun applyItems(items: List<ToolItem>) {
-        val grouped = items.groupBy { categorize(it.id) }
+        // Flutter und Rust installieren die Store-Plugins „Flutter Full“ / „Rust Full“ (codeforge-env pkg flutter|rust)
+        val grouped = items.filterNot { it.id.startsWith("flutter;") || it.id.startsWith("rust;") }.groupBy { categorize(it.id) }
         _uiState.update { state ->
             state.copy(
                 jdkVersions = grouped[ToolType.JDK].orEmpty().sortedByVersionDescending(),
@@ -83,8 +84,7 @@ class SdkManagerViewModel @Inject constructor(
                 buildToolsVersions = grouped[ToolType.BUILD_TOOLS].orEmpty().sortedByVersionDescending(),
                 platformVersions = grouped[ToolType.PLATFORM].orEmpty().sortedByVersionDescending(),
                 ndkVersions = grouped[ToolType.NDK].orEmpty().sortedByVersionDescending(),
-                cmakeVersions = grouped[ToolType.CMAKE].orEmpty().sortedByVersionDescending(),
-                toolchainVersions = grouped[ToolType.TOOLCHAINS].orEmpty().sortedBy { it.id }
+                cmakeVersions = grouped[ToolType.CMAKE].orEmpty().sortedByVersionDescending()
             )
         }
     }
@@ -136,7 +136,6 @@ class SdkManagerViewModel @Inject constructor(
         id.startsWith("ndk;") -> ToolType.NDK
         id.startsWith("cmake;") -> ToolType.CMAKE
         id.startsWith("build-tools;") -> ToolType.BUILD_TOOLS
-        id.startsWith("flutter;") || id.startsWith("rust;") -> ToolType.TOOLCHAINS
         else -> ToolType.PLATFORM
     }
 

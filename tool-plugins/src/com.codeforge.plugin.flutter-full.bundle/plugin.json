@@ -1,0 +1,25 @@
+{
+  "id": "com.codeforge.plugin.flutter-full.bundle",
+  "name": "Flutter Full (Bundle)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Alles für Flutter in einem Schritt: Flutter SDK (Flutter 3.47.8 + Dart), Dart Analysis Server, Dart-Grammatik und -Snippets sowie 7 Flutter-Projektvorlagen (Zähler, Login, Banking, Essenslieferung, Kasse, Team-Chat, Widget-Katalog mit rund 250 Screens).",
+  "permissions": [],
+  "contributes": {
+    "extensionPack": [
+      "com.codeforge.plugin.flutter-sdk.tool",
+      "com.codeforge.plugin.dart.lsp",
+      "com.codeforge.plugin.dart.grammar",
+      "com.codeforge.plugin.dart.snippets",
+      "com.codeforge.plugin.flutter-counter.template",
+      "com.codeforge.plugin.flutter-auth-flow.template",
+      "com.codeforge.plugin.flutter-banking-wallet.template",
+      "com.codeforge.plugin.flutter-food-delivery.template",
+      "com.codeforge.plugin.flutter-retail-pos.template",
+      "com.codeforge.plugin.flutter-team-chat.template",
+      "com.codeforge.plugin.flutter-widget-catalog.template"
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}
