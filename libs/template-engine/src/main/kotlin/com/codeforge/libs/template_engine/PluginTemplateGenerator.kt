@@ -34,7 +34,7 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
                 copy(src, target, values)
             }
         }
-        addHostFiles(root)
+        if (request.template.plugin.flutter) writeFlutterCreateArgs(root, values) else addHostFiles(root)
         val modules = root.walkTopDown().maxDepth(MODULE_SCAN_DEPTH)
             .count { it.isFile && it.name in BUILD_FILES && it.parentFile != root }
         return ProjectHandle(rootPath = projectDir.path, projectName = request.projectName, moduleCount = modules.coerceAtLeast(1))
@@ -46,6 +46,13 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
         val text = if (bytes.size <= MAX_TEXT_BYTES) decodeUtf8(bytes) else null
         if (text != null) target.writeText(substitute(text, values)) else target.writeBytes(bytes)
         if (src.canExecute() || target.name == GRADLEW) target.setExecutable(true, false)
+    }
+
+    // Argumente für `flutter create` beim ersten Build (der Build legt damit `android/` an).
+    private fun writeFlutterCreateArgs(root: File, values: Map<String, String>) {
+        val file = File(root, FLUTTER_CREATE_FILE)
+        file.parentFile?.mkdirs()
+        file.writeText("--org ${values.getValue("org")} --project-name ${values.getValue("dartName")}\n")
     }
 
     // Gradle-Wrapper und Version Catalog der App, wenn die Vorlage keine eigenen mitbringt.
@@ -68,10 +75,15 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
         private const val GRADLEW = "gradlew"
         private const val TPL_SUFFIX = ".tpl"
         private val BUILD_FILES = setOf("build.gradle", "build.gradle.kts")
-        private val PLACEHOLDER = Regex("""\{\{(\{?)(projectName|packageName|packagePath|packageJni|minSdk)\}\}(\}?)""")
+        private val PLACEHOLDER = Regex("""\{\{(\{?)(projectName|packageName|packagePath|packageJni|minSdk|dartName|org)\}\}(\}?)""")
+        private val DART_INVALID = Regex("[^a-z0-9_]+")
+
+        /** Datei mit den Argumenten für `flutter create` (relativ zum Projekt). */
+        const val FLUTTER_CREATE_FILE = ".codeforge/flutter-create"
 
         /** Ebenen in Kopierreihenfolge: `common`, Sprache, DSL, Kombination (z. B. `kotlin-kts`). */
         fun layersFor(request: ProjectRequest): List<String> {
+            if (request.template.plugin.flutter) return listOf("common", ProjectTemplateContribution.LANGUAGE_DART)
             val language = when (request.language) {
                 ProjectLanguage.KOTLIN -> ProjectTemplateContribution.LANGUAGE_KOTLIN
                 ProjectLanguage.JAVA -> ProjectTemplateContribution.LANGUAGE_JAVA
@@ -87,8 +99,25 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
             "packagePath" to request.packageName.replace('.', '/'),
             // JNI-Symbolname (`Java_<packageJni>_Klasse_methode`): `_` → `_1`, `.` → `_`.
             "packageJni" to request.packageName.replace("_", "_1").replace('.', '_'),
-            "minSdk" to request.minSdk.toString()
+            "minSdk" to request.minSdk.toString(),
+            "dartName" to dartName(request.projectName),
+            // Flutter `--org`: Paketname ohne letzten Teil (com.example.app → com.example)
+            "org" to request.packageName.substringBeforeLast('.', request.packageName).ifBlank { "com.example" }
         )
+
+        /** Dart-Paketname aus dem Projektnamen: klein, nur `a-z0-9_`, beginnt mit einem Buchstaben. */
+        fun dartName(projectName: String): String {
+            val base = projectName.trim()
+                .replace(Regex("([a-z])([A-Z])"), "$1_$2")
+                .lowercase()
+                .replace(DART_INVALID, "_")
+                .trim('_')
+            return when {
+                base.isEmpty() -> "app"
+                base.first().isLetter() -> base
+                else -> "app_$base"
+            }
+        }
 
         /**
          * Ersetzt bekannte `{{…}}`-Platzhalter; unbekannte bleiben stehen. Dreifach geklammert (`{{{packageName}}}`)

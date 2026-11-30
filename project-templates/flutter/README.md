@@ -9,6 +9,7 @@
   → Widget-Galerie: Screen ins offene Flutter-Projekt einfügen (wie `fluttertemplates add auth/login_hero`).
 * Abhängigkeiten: nur Flutter, `salomon_bottom_bar`, `concentric_transition`, `cupertino_icons`.
 
-Noch nicht verdrahtet. Voraussetzungen: Flutter-SDK im SDK-Manager (nullij/flutter-sdk-android-arm64 über
+Verdrahtet über `make_flutter_templates.py` → `project-templates/src/com.codeforge.plugin.flutter-*.template` (7 Vorlagen).
+Früherer Hinweis: Voraussetzungen: Flutter-SDK im SDK-Manager (nullij/flutter-sdk-android-arm64 über
 codeforge-tools) und Projektvorlagen mit Sprache `dart` (ohne Gradle-DSL; `android/` erzeugt
 `flutter create --platforms=android .` nach dem Anlegen). Lizenztext bei jeder erzeugten Vorlage mitliefern.

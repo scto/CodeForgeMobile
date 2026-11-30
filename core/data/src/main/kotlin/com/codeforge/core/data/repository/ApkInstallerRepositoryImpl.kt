@@ -303,7 +303,9 @@ class ApkInstallerRepositoryImpl @Inject constructor(
                     file.extension.equals("apk", ignoreCase = true) &&
                     !file.name.contains("-unaligned", ignoreCase = true) &&
                     (file.absolutePath.contains("build/outputs/apk") ||
-                        file.absolutePath.contains("build\\outputs\\apk"))
+                        file.absolutePath.contains("build\\outputs\\apk") ||
+                        // Flutter: <projekt>/build/app/outputs/flutter-apk/app-<variante>.apk
+                        file.absolutePath.contains("/outputs/flutter-apk/"))
             }
             .forEach { apkCandidates.add(it) }
 

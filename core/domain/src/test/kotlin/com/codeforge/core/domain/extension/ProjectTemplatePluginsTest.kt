@@ -48,7 +48,7 @@ class ProjectTemplatePluginsTest {
     @Test
     fun shippedTemplatePluginsAreValid() {
         val plugins = src.listFiles().orEmpty().filter { File(it, "plugin.json").isFile }
-        assertEquals(29, plugins.size) // 6 aus dem Store + 9 mitgelieferte (android-*) + 14 für Plugin-Autoren (plugin-*)
+        assertEquals(36, plugins.size) // 6 aus dem Store + 9 mitgelieferte (android-*) + 14 für Plugin-Autoren (plugin-*) + 7 Flutter
         plugins.forEach { dir ->
             val m = PluginManifestParser.parse(File(dir, "plugin.json").readText()).getOrThrow()
             assertEquals(dir.name, m.id)
@@ -65,6 +65,11 @@ class ProjectTemplatePluginsTest {
         val root = File(dir, t.path)
         assertTrue(t.id, File(root, "common").isDirectory)
         t.icon?.let { assertTrue(it, File(dir, it).isFile) }
+        if (t.isFlutter) {
+            assertTrue(t.id, File(root, "common/pubspec.yaml").isFile)
+            assertTrue(t.id, File(root, "dart/lib/main.dart").isFile)
+            return
+        }
         val combos = t.languages.flatMap { lang -> t.gradleDsl.map { dsl -> lang to dsl } }
         combos.forEach { (lang, dsl) ->
             val build = if (dsl == "kts") "build.gradle.kts" else "build.gradle"

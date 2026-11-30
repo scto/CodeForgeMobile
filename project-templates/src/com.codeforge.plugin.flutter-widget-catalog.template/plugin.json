@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-widget-catalog.template",
+  "name": "Flutter · Widget-Katalog (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Rund 250 Screens und Widgets in 38 Kategorien zum Ausprobieren und Übernehmen.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-widget-catalog",
+        "label": "Flutter · Widget-Katalog",
+        "description": "Rund 250 Screens und Widgets in 38 Kategorien zum Ausprobieren und Übernehmen",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Widget catalog",
+            "description": "About 250 screens and widgets in 38 categories to try and reuse"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

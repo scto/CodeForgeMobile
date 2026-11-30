@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-team-chat.template",
+  "name": "Flutter · Team-Chat (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Kanäle, Direktnachrichten, Threads.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-team-chat",
+        "label": "Flutter · Team-Chat",
+        "description": "Kanäle, Direktnachrichten, Threads",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Team chat",
+            "description": "Channels, direct messages, threads"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

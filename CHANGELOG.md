@@ -17,6 +17,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   `apksigner`, die nativen Programme statisch für Android gebaut. Sie haben im SDK-Manager Vorrang vor den bisherigen
   Quellen. Die Lzhiyong-Pakete (nur Binaries, keine Jars) werden nicht mehr angeboten. / Complete build-tools and
   platform-tools 28.0.0–37.0.3; Lzhiyong packages removed.
+- **Flutter-Projekte:** 7 neue Projektvorlagen im Store (Kategorie „Projektvorlagen → Flutter“): Zähler-App,
+  Login-Ablauf, Banking-Wallet, Essenslieferung, Kassensystem, Team-Chat und ein Widget-Katalog mit rund 250 Screens
+  in 38 Kategorien (Apps und Screens aus fluttertemplates.dev, MIT). Vorlagen mit `languages: ["dart"]` haben die
+  Ebenen `common/` + `dart/` und die Platzhalter `{{dartName}}`/`{{org}}`. Der Start-Knopf baut Flutter-Projekte mit
+  `flutter build apk --<variante>` (beim ersten Mal legt `flutter create --platforms=android .` den Android-Ordner an),
+  installiert und startet die APK; die Task-Liste bietet `pub get`, `analyze`, `test`, `clean`, `doctor`,
+  `build appbundle`. / Flutter project templates and Flutter builds via the run button.
 - **Flutter und Rust im SDK-Manager** (neuer Reiter „Flutter & Rust“, `codeforge-env install flutter;3.47.8` bzw.
   `rust;1.99.1`): Flutter 3.47.8 / Dart für Android-arm64 (nullij/flutter-sdk-android-arm64) und Rust 1.99.1 mit
   cargo, rustfmt und rust-analyzer (nullij/android-rust-toolchain, arm64/armv7/x86_64). Download aus dem Spiegel

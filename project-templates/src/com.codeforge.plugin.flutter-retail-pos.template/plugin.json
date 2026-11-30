@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-retail-pos.template",
+  "name": "Flutter · Kassensystem (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Produkte, Warenkorb, Kasse, Belege.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-retail-pos",
+        "label": "Flutter · Kassensystem",
+        "description": "Produkte, Warenkorb, Kasse, Belege",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Retail POS",
+            "description": "Products, cart, checkout, receipts"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

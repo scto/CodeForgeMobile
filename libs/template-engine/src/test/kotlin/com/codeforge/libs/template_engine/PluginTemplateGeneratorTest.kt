@@ -40,7 +40,7 @@ class PluginTemplateGeneratorTest {
         val src = File(repoRoot, "project-templates/src")
         return src.listFiles().orEmpty().filter { File(it, "plugin.json").isFile }.flatMap { plugin ->
             val manifest = PluginManifestParser.parse(File(plugin, "plugin.json").readText()).getOrThrow()
-            manifest.contributes.projectTemplates.flatMap { t ->
+            manifest.contributes.projectTemplates.filterNot { it.isFlutter }.flatMap { t ->
                 t.languages.flatMap { lang ->
                     t.gradleDsl.map { dsl ->
                         val language = if (lang == "java") ProjectLanguage.JAVA else ProjectLanguage.KOTLIN
@@ -77,6 +77,39 @@ class PluginTemplateGeneratorTest {
                 assertTrue(p.name, p.walkTopDown().any { it.path.contains("com/example/demo") })
             }
         }
+    }
+
+    @Test
+    fun flutterTemplatesGenerate() {
+        val src = File(repoRoot, "project-templates/src")
+        val flutter = src.listFiles().orEmpty().filter { it.name.startsWith("com.codeforge.plugin.flutter-") }
+        assertEquals(7, flutter.size)
+        flutter.forEach { dir ->
+            val t = PluginManifestParser.parse(File(dir, "plugin.json").readText()).getOrThrow().contributes.projectTemplates.single()
+            assertTrue(dir.name, t.isFlutter)
+            val out = File(keepDir ?: tmp.root, t.id).apply { deleteRecursively(); mkdirs() }
+            val req = request(ProjectLanguage.KOTLIN, true, "MyFlutterApp").copy(
+                template = ProjectTemplateDescriptor("t", PluginTemplateRef("p", "t", "", "", flutter = true))
+            )
+            generator.generate(req, File(dir, t.path), out)
+            assertTrue(dir.name, File(out, "pubspec.yaml").readText().startsWith("name: my_flutter_app\n"))
+            assertTrue(dir.name, File(out, "lib/main.dart").isFile)
+            assertFalse(dir.name, File(out, "gradlew").exists())
+            assertEquals("--org com.example --project-name my_flutter_app\n", File(out, ".codeforge/flutter-create").readText())
+            val known = Regex("""\{\{(projectName|packageName|packagePath|dartName|org|minSdk)\}\}""")
+            val leftovers = out.walkTopDown()
+                .filter { it.isFile && (known.containsMatchIn(it.readText()) || "package:core/" in it.readText()) }
+                .map { it.name }
+                .toList()
+            assertTrue("${dir.name}: $leftovers", leftovers.isEmpty())
+        }
+    }
+
+    @Test
+    fun dartNames() {
+        assertEquals("my_flutter_app", PluginTemplateGenerator.dartName("MyFlutterApp"))
+        assertEquals("my_app_2", PluginTemplateGenerator.dartName("my-app 2"))
+        assertEquals("app_3d", PluginTemplateGenerator.dartName("3D"))
     }
 
     @Test

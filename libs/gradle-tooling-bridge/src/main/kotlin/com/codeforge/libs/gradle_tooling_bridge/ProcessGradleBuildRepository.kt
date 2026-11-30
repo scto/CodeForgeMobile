@@ -120,7 +120,8 @@ class ProcessGradleBuildRepository(
         val customGradle = settings.customGradleHome.trim().takeIf { it.isNotEmpty() }
             ?.let { File(it, "bin/gradle") }?.takeIf { it.isFile }
         val gradlewFile = customGradle ?: File(rootDir, "gradlew")
-        if (!gradlewFile.exists()) {
+        val flutter = customGradle == null && FlutterCommand.isFlutterProject(rootDir)
+        if (!flutter && !gradlewFile.exists()) {
             isBuilding.set(false)
             emit(BuildEvent.BuildFailed(Res.string(R.string.build_gradlew_nicht_gefunden, root)))
             return@flow
@@ -128,7 +129,7 @@ class ProcessGradleBuildRepository(
 
         // Auf externem Speicher (/storage/emulated/0) gibt es kein Exec-Bit (noexec/FUSE):
         // gradlew wird daher immer über die Shell gestartet, nicht direkt (sonst error=13).
-        if (customGradle == null && !gradlewFile.canExecute()) {
+        if (!flutter && customGradle == null && !gradlewFile.canExecute()) {
             gradlewFile.setExecutable(true, false)
         }
 
@@ -155,12 +156,16 @@ class ProcessGradleBuildRepository(
         outputBuffer.clear()
 
         val taskArgs = GradleCommandLine.split(taskName)
-        val command = buildList {
-            add(TermuxEnvironment.bashPath)
-            add(gradlewFile.absolutePath)
-            addAll(taskArgs)
-            addAll(settings.toArgs(present = taskArgs))
-            add("--console=plain")
+        val command = if (flutter) {
+            listOf(TermuxEnvironment.bashPath, "-c", FlutterCommand.script(rootDir, FlutterCommand.argsFor(taskName)))
+        } else {
+            buildList {
+                add(TermuxEnvironment.bashPath)
+                add(gradlewFile.absolutePath)
+                addAll(taskArgs)
+                addAll(settings.toArgs(present = taskArgs))
+                add("--console=plain")
+            }
         }
 
         val env = TermuxEnvironment.environment().toMutableMap().apply {

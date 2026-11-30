@@ -24,7 +24,9 @@ object PluginManifestParser {
     private val ID_REGEX = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
     private val ENV_KEY = Regex("[A-Z_][A-Z0-9_]{0,63}")
     private val SHA256 = Regex("[0-9a-f]{64}")
-    private val TEMPLATE_LANGUAGES = setOf(ProjectTemplateContribution.LANGUAGE_KOTLIN, ProjectTemplateContribution.LANGUAGE_JAVA)
+    private val TEMPLATE_LANGUAGES = setOf(
+        ProjectTemplateContribution.LANGUAGE_KOTLIN, ProjectTemplateContribution.LANGUAGE_JAVA, ProjectTemplateContribution.LANGUAGE_DART
+    )
     private val TEMPLATE_DSL = setOf(ProjectTemplateContribution.DSL_KTS, ProjectTemplateContribution.DSL_GROOVY)
     private val MIN_SDK_RANGE = 21..36
     private val CATEGORY_REGEX = Regex("[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*){0,3}")
@@ -307,7 +309,10 @@ object PluginManifestParser {
         val id = obj.req("id")
         require(ID_REGEX.matches(id)) { "projectTemplates: ungültige ID '$id'" }
         val languages = obj.stringList("languages").ifEmpty { listOf(ProjectTemplateContribution.LANGUAGE_KOTLIN) }
-        require(languages.all { it in TEMPLATE_LANGUAGES }) { "projectTemplates: 'languages' erlaubt nur kotlin, java" }
+        require(languages.all { it in TEMPLATE_LANGUAGES }) { "projectTemplates: 'languages' erlaubt nur kotlin, java, dart" }
+        require(ProjectTemplateContribution.LANGUAGE_DART !in languages || languages.toSet().size == 1) {
+            "projectTemplates: 'dart' (Flutter) lässt sich nicht mit kotlin/java kombinieren"
+        }
         val dsl = obj.stringList("gradleDsl").ifEmpty { listOf(ProjectTemplateContribution.DSL_KTS) }
         require(dsl.all { it in TEMPLATE_DSL }) { "projectTemplates: 'gradleDsl' erlaubt nur kts, groovy" }
         val minSdk = (obj["minSdk"] as? JsonPrimitive)?.intOrNull

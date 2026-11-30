@@ -18,6 +18,8 @@ data class PluginTemplateRef(
     val minSdk: Int? = null,
     /** Mit der App ausgeliefert (vorinstalliert). */
     val builtin: Boolean = false,
+    /** Flutter-Projekt (Dart, ohne Gradle-Auswahl). */
+    val flutter: Boolean = false,
     val labels: Map<String, String> = emptyMap(),
     val descriptions: Map<String, String> = emptyMap()
 )

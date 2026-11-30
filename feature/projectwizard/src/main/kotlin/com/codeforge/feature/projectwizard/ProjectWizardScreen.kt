@@ -250,6 +250,14 @@ private fun BuildOptions(
     onEvent: (ProjectWizardUiEvent) -> Unit,
     enabled: Boolean,
 ) {
+    if (template.plugin.flutter) {
+        Text(
+            text = stringRes(CoreR.string.pw_flutter_hinweis),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        return
+    }
     Dropdown(
         label = CoreR.string.pw_field_language,
         selectedText = if (state.language == ProjectLanguage.KOTLIN) Res.string(CoreR.string.projectwizard_kotlin) else Res.string(CoreR.string.projectwizard_java),

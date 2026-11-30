@@ -73,9 +73,10 @@ class TemplateEngineRepositoryImpl @Inject constructor(
         return ProjectTemplateDescriptor(
             id = "$pluginId/${t.id}",
             supportsJava = ProjectTemplateContribution.LANGUAGE_JAVA in t.languages,
+            // Flutter: keine Gradle-DSL-Auswahl
+            supportsKts = ProjectTemplateContribution.DSL_KTS in t.gradleDsl && !t.isFlutter,
+            supportsGroovy = ProjectTemplateContribution.DSL_GROOVY in t.gradleDsl && !t.isFlutter,
             supportsKotlin = ProjectTemplateContribution.LANGUAGE_KOTLIN in t.languages,
-            supportsKts = ProjectTemplateContribution.DSL_KTS in t.gradleDsl,
-            supportsGroovy = ProjectTemplateContribution.DSL_GROOVY in t.gradleDsl,
             plugin = PluginTemplateRef(
                 pluginId = pluginId,
                 label = t.label,
@@ -85,6 +86,7 @@ class TemplateEngineRepositoryImpl @Inject constructor(
                 android = t.android,
                 minSdk = t.minSdk,
                 builtin = BuiltinTemplates.isBuiltin(pluginId),
+                flutter = t.isFlutter,
                 labels = t.l10n.mapValues { it.value.label }.filterValues { it.isNotBlank() },
                 descriptions = t.l10n.mapValues { it.value.description }.filterValues { it.isNotBlank() }
             )

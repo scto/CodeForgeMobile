@@ -185,13 +185,17 @@ object AppFeature {
  * überschreiben gleichnamige Dateien.
  * In Pfaden und Textdateien werden `{{projectName}}`, `{{packageName}}`, `{{packagePath}}`, `{{packageJni}}` (JNI-Symbolname) und `{{minSdk}}` ersetzt.
  * Fehlen Gradle-Wrapper oder `gradle/libs.versions.toml`, ergänzt die App ihre eigenen.
+ *
+ * Flutter-Vorlagen (`languages: ["dart"]`, nur diese Sprache): Ebenen `common/` und `dart/`, zusätzlich `{{dartName}}`
+ * (Paketname für `pubspec.yaml`) und `{{org}}`; kein Gradle. Den Ordner `android/` legt der erste Build per
+ * `flutter create --platforms=android .` an (passend zur installierten Flutter-Version).
  */
 data class ProjectTemplateContribution(
     val id: String,
     val label: String,
     val description: String = "",
     val path: String,
-    /** Wählbare Sprachen: `kotlin`, `java`. */
+    /** Wählbare Sprachen: `kotlin`, `java` – oder allein `dart` (Flutter). */
     val languages: List<String> = listOf(LANGUAGE_KOTLIN),
     /** Wählbare Gradle-DSL: `kts`, `groovy`. */
     val gradleDsl: List<String> = listOf(DSL_KTS),
@@ -204,6 +208,9 @@ data class ProjectTemplateContribution(
     /** Übersetzungen (`l10n`): Sprachcode (z. B. `en`) → Anzeigename/Beschreibung. */
     val l10n: Map<String, TemplateText> = emptyMap()
 ) {
+    /** Flutter-Projekt (Sprache `dart`). */
+    val isFlutter: Boolean get() = LANGUAGE_DART in languages
+
     /** Übersetzter Text einer Vorlage; leere Felder fallen auf `label`/`description` zurück. */
     data class TemplateText(val label: String = "", val description: String = "")
 
@@ -211,6 +218,7 @@ data class ProjectTemplateContribution(
     companion object {
         const val LANGUAGE_KOTLIN = "kotlin"
         const val LANGUAGE_JAVA = "java"
+        const val LANGUAGE_DART = "dart"
         const val DSL_KTS = "kts"
         const val DSL_GROOVY = "groovy"
     }

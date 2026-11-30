@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-food-delivery.template",
+  "name": "Flutter · Essenslieferung (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Restaurants, Menü, Warenkorb, Bestellung verfolgen.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-food-delivery",
+        "label": "Flutter · Essenslieferung",
+        "description": "Restaurants, Menü, Warenkorb, Bestellung verfolgen",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Food delivery",
+            "description": "Restaurants, menu, cart, order tracking"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

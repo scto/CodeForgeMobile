@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-banking-wallet.template",
+  "name": "Flutter · Banking-Wallet (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Konten, Karten, Überweisungen, Verlauf.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-banking-wallet",
+        "label": "Flutter · Banking-Wallet",
+        "description": "Konten, Karten, Überweisungen, Verlauf",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Banking wallet",
+            "description": "Accounts, cards, transfers, history"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

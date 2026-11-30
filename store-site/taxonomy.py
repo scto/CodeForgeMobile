@@ -47,6 +47,7 @@ TITLES = {
     "templates": ("Projektvorlagen", "Project templates"),
     "templates/android": ("Android", "Android"),
     "templates/jvm": ("JVM", "JVM"),
+    "templates/flutter": ("Flutter", "Flutter"),
     "tools": ("Werkzeuge", "Tools"),
     "tools/project": ("Projekt", "Project"),
     "tools/android": ("Android-Ressourcen", "Android resources"),
@@ -163,7 +164,11 @@ def derive(manifest, category):
         tags.append("formatter")
     elif category == "template":
         for t in c.get("projectTemplates", []):
-            cats.append("templates/jvm" if t.get("android") is False else "templates/android")
+            if "dart" in t.get("languages", []):
+                cats.append("templates/flutter")
+                tags.append("flutter")
+            else:
+                cats.append("templates/jvm" if t.get("android") is False else "templates/android")
             tags += [x.lower() for x in t.get("languages", [])]
         tags += ["template", "compose"] if "compose" in pid else ["template"]
         cats.insert(0, "templates")

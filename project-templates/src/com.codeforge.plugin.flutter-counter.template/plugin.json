@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-counter.template",
+  "name": "Flutter · Zähler-App (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Einfache Flutter-App (Material 3) mit Widget-Test.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-counter",
+        "label": "Flutter · Zähler-App",
+        "description": "Einfache Flutter-App (Material 3) mit Widget-Test",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Counter app",
+            "description": "Simple Flutter app (Material 3) with a widget test"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

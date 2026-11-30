@@ -163,6 +163,9 @@ class BuildViewModel internal constructor(
         val root = File(rootPath)
         currentProjectRoot = root
         BuildVariants.load(root)?.let { variant -> _uiState.update { it.copy(buildVariant = variant) } }
+        if (FlutterTasks.isFlutterProject(root)) {
+            _uiState.update { it.copy(availableTasks = FlutterTasks.ALL.map { t -> t.name }, availableTaskInfos = FlutterTasks.ALL) }
+        }
         scope.launch {
             gradleBuildRepository.connect(rootPath)
             testRunnerRepository?.loadLastResults(root)
@@ -454,7 +457,8 @@ class BuildViewModel internal constructor(
                             if (event.success) {
                                 if (isSync) {
                                     val infos = GradleTaskListParser.withListAllTask(GradleTaskListParser.parseDetailed(syncOutput.orEmpty()))
-                                    if (infos.isNotEmpty()) {
+                                    val flutterRoot = currentProjectRoot?.takeIf { FlutterTasks.isFlutterProject(it) }
+                                    if (infos.isNotEmpty() && flutterRoot == null) {
                                         _uiState.update { it.copy(availableTasks = infos.map { t -> t.name }, availableTaskInfos = infos) }
                                     }
                                     _effects.send(BuildUiEffect.ShowSnackbar(Res.string(R.string.build_sync_erfolgreich)))

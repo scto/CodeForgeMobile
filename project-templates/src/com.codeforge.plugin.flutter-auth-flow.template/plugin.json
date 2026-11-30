@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.flutter-auth-flow.template",
+  "name": "Flutter · Login-Ablauf (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Flutter-Projektvorlage: Anmelden, Registrieren, E-Mail-Bestätigung, Passwort zurücksetzen, Einstellungen.",
+  "permissions": [],
+  "minHostVersion": "3.6.3",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "flutter-auth-flow",
+        "label": "Flutter · Login-Ablauf",
+        "description": "Anmelden, Registrieren, E-Mail-Bestätigung, Passwort zurücksetzen, Einstellungen",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Auth flow",
+            "description": "Sign in, sign up, email verification, password reset, settings"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}
