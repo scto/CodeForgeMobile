@@ -56,6 +56,16 @@ class ProjectInputValidatorTest {
         )
     }
 
+    @Test fun flutterNoLanguageError() {
+        val flutter = ProjectTemplateDescriptor(
+            "flutter",
+            PluginTemplateRef("p", "flutter", "", "", flutter = true),
+            supportsJava = false,
+            supportsKotlin = false,
+        )
+        assertTrue(ProjectInputValidator.validate(req(t = flutter, lang = ProjectLanguage.JAVA)) { false }.isEmpty())
+    }
+
     @Test fun suggestPackage() {
         assertEquals("com.empty.myapp", ProjectInputValidator.suggestPackageName("Empty Activity", "MyApp"))
         assertEquals("com.example", ProjectInputValidator.suggestPackageName("", "123"))

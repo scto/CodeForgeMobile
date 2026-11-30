@@ -78,6 +78,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **Flutter-Vorlagen erstellten kein Projekt:** Der Assistent stellte die Sprache auf Java um und meldete dann einen
+  Sprachfehler im ausgeblendeten Sprachfeld, sodass „Erstellen“ scheinbar nichts tat. Vorlagen ohne Kotlin/Java
+  (Dart) werden jetzt nicht mehr auf die Sprache geprüft. / Flutter templates silently failed to create a project.
 - **Absturz beim Abbrechen eines Plugin-Werkzeugs** (`InterruptedIOException: read interrupted by close()` in
   `PluginToolRunnerImpl`): Wird der Prozess bei Abbruch oder Zeitüberschreitung beendet, endet das Lesen der Ausgabe
   jetzt sauber. / Fixed crash when a plugin tool run is cancelled or times out.

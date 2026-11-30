@@ -96,10 +96,11 @@ class ProjectWizardViewModel @Inject constructor(
     }
 
     // Sprache, DSL und Mindest-SDK auf das beschränken, was die Vorlage kann (z. B. Compose nur Kotlin).
+    // Vorlagen ohne Kotlin und Java (Flutter/Dart) behalten die Auswahl, sie wird dort nicht verwendet.
     private fun ProjectWizardUiState.fittedTo(template: ProjectTemplateDescriptor): ProjectWizardUiState {
         val lang = when {
-            language == ProjectLanguage.KOTLIN && !template.supportsKotlin -> ProjectLanguage.JAVA
-            language == ProjectLanguage.JAVA && !template.supportsJava -> ProjectLanguage.KOTLIN
+            language == ProjectLanguage.KOTLIN && !template.supportsKotlin && template.supportsJava -> ProjectLanguage.JAVA
+            language == ProjectLanguage.JAVA && !template.supportsJava && template.supportsKotlin -> ProjectLanguage.KOTLIN
             else -> language
         }
         val kts = when {

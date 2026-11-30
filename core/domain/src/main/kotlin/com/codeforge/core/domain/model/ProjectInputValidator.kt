@@ -48,7 +48,11 @@ object ProjectInputValidator {
         else if (hasReservedSegment(request.packageName)) errors[Field.PACKAGE_NAME] = Error.RESERVED_PACKAGE_SEGMENT
         if (request.targetDir.isBlank()) errors[Field.TARGET_DIR] = Error.TARGET_BLANK
         else if (Field.PROJECT_NAME !in errors && directoryExists(request.projectName)) errors[Field.TARGET_DIR] = Error.DIRECTORY_EXISTS
-        if (!request.template.supportsJava && request.language == ProjectLanguage.JAVA) errors[Field.LANGUAGE] = Error.COMPOSE_REQUIRES_KOTLIN
+        // Nur prüfen, wenn die Vorlage überhaupt Kotlin/Java kennt – Flutter-Vorlagen (Dart) haben keine Sprachwahl.
+        val template = request.template
+        if (template.supportsKotlin && !template.supportsJava && request.language == ProjectLanguage.JAVA) {
+            errors[Field.LANGUAGE] = Error.COMPOSE_REQUIRES_KOTLIN
+        }
         return errors
     }
 
