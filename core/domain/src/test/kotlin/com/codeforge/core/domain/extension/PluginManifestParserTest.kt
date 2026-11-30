@@ -45,6 +45,27 @@ class PluginManifestParserTest {
     }
 
     @Test
+    fun packChoices() {
+        val json = """{"id":"p.pack","name":"Pack","version":"1","contributes":{""" +
+            """"extensionPack":["p.fmt"],"extensionPackChoices":[""" +
+            """{"id":"java","label":"Java","options":["p.a","p.b"],"default":"p.a"},""" +
+            """{"id":"xml","label":"XML","options":["p.x"],"default":"p.x","optional":true}]}}"""
+        val m = PluginManifestParser.parse(json).getOrThrow()
+        val c = m.contributes.extensionPackChoices
+        assertEquals(listOf("java", "xml"), c.map { it.id })
+        assertEquals("p.a", c[0].default)
+        assertTrue(c[1].optional)
+        assertTrue(m.isDeclarativeOnly)
+    }
+
+    @Test
+    fun packChoiceBadDefault() {
+        val json = """{"id":"p.pack","name":"P","version":"1","contributes":{"extensionPackChoices":[""" +
+            """{"id":"j","options":["p.a"],"default":"p.z"}]}}"""
+        assertTrue(PluginManifestParser.parse(json).isFailure)
+    }
+
+    @Test
     fun `Pfad-Traversal und absolute Pfade werden abgelehnt`() {
         for (p in listOf("../x.json", "/etc/passwd", "a/../../b.json")) {
             val r = PluginManifestParser.parse(

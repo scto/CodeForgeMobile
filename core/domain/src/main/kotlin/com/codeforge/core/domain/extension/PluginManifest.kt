@@ -124,6 +124,24 @@ data class PluginManifest(
     val isDeclarativeOnly: Boolean get() = entryPointClass == null
 }
 
+/**
+ * Auswahlgruppe eines Bundles (`contributes.extensionPackChoices`), z. B. „Java-Sprachserver: JDT LS oder
+ * java-language-server“. Der Store fragt vor der Installation; ohne Auswahl gilt [default].
+ * Eine optionale Gruppe mit einer Option erscheint als Kontrollkästchen.
+ */
+data class ExtensionPackChoice(
+    /** Schlüssel der Gruppe (a-z, 0-9, -). */
+    val id: String,
+    /** Überschrift der Gruppe. */
+    val label: String,
+    /** Plugin-IDs, aus denen gewählt wird. */
+    val options: List<String>,
+    /** Vorauswahl (eine der [options]) oder `null` = keine. */
+    val default: String? = null,
+    /** Ob die Gruppe abgewählt werden darf (keine Installation). */
+    val optional: Boolean = false,
+)
+
 /** Beiträge eines Plugins zur IDE (Themes, Sprachpakete, Grammatiken, Snippets, LSP-Server, Formatter, Werkzeuge, Voraussetzungen). */
 data class Contributes(
     val colorThemes: List<ColorThemeContribution> = emptyList(),
@@ -136,6 +154,8 @@ data class Contributes(
     val lspServers: List<LspServerContribution> = emptyList(),
     /** IDs weiterer Plugins, die zusammen mit diesem Bundle installiert werden sollen. */
     val extensionPack: List<String> = emptyList(),
+    /** Auswahl im Bundle: je Gruppe ein Plugin (oder keins, wenn optional); installiert zusätzlich zu [extensionPack]. */
+    val extensionPackChoices: List<ExtensionPackChoice> = emptyList(),
     val formatters: List<FormatterContribution> = emptyList(),
     /** Aufrufbare Werkzeuge im „PT"-Menü des Dateibaums (führen Programme aus → nur Sideload, Berechtigung `shell`). */
     val tools: List<ToolContribution> = emptyList(),
@@ -161,7 +181,7 @@ data class Contributes(
     /** Ob das Plugin keinerlei Contributions enthält. */
     val isEmpty: Boolean
         get() = colorThemes.isEmpty() && iconThemes.isEmpty() && terminalThemes.isEmpty() && languagePacks.isEmpty() &&
-            grammars.isEmpty() && snippets.isEmpty() && lspServers.isEmpty() && extensionPack.isEmpty() &&
+            grammars.isEmpty() && snippets.isEmpty() && lspServers.isEmpty() && extensionPack.isEmpty() && extensionPackChoices.isEmpty() &&
             formatters.isEmpty() && tools.isEmpty() && requires.isEmpty() &&
             agentTools.isEmpty() && mcpServers.isEmpty() && projectTemplates.isEmpty() && features.isEmpty() &&
             commands.isEmpty() && menus.isEmpty() && keybindings.isEmpty()
@@ -479,7 +499,7 @@ fun Contributes.kinds(): List<String> = listOf(
     "grammars" to grammars.isNotEmpty(),
     "snippets" to snippets.isNotEmpty(),
     "lspServers" to lspServers.isNotEmpty(),
-    "extensionPack" to extensionPack.isNotEmpty(),
+    "extensionPack" to (extensionPack.isNotEmpty() || extensionPackChoices.isNotEmpty()),
     "formatters" to formatters.isNotEmpty(),
     "tools" to tools.isNotEmpty(),
     "requires" to requires.isNotEmpty(),

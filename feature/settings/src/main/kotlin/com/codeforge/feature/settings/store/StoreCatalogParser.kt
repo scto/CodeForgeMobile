@@ -19,6 +19,9 @@ import kotlinx.serialization.json.jsonObject
  */
 object StoreCatalogParser {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val CATEGORY = Regex("[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*){0,5}")
+    private const val MAX_TAGS = 20
+    private const val MAX_CHOICES = 8
 
     /** Liest den Katalog aus JSON; wählt Texte in [language]. Fehler bei nicht unterstütztem Schema. */
     fun parse(body: String, language: String): Result<StoreCatalog> = runCatching {
@@ -52,6 +55,7 @@ object StoreCatalogParser {
                 permissions = o.strings("permissions"),
                 mirrorUrl = o.str("mirrorUrl")?.takeIf { it.startsWith("https://") },
                 kind = o.str("kind").orEmpty().take(20),
+                packChoices = o.packChoices(language),
             )
         }
         val tree = (root["tree"] as? JsonArray).orEmpty().mapNotNull { el ->
@@ -91,11 +95,23 @@ object StoreCatalogParser {
         StoreStats(root.str("updated").orEmpty(), items)
     }.getOrDefault(StoreStats())
 
-    private val CATEGORY = Regex("[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*){0,5}")
-    private const val MAX_TAGS = 20
 
     private fun JsonObject.strings(key: String): List<String> = (this[key] as? JsonArray).orEmpty()
         .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotEmpty() && s.length <= 60 } }
+
+    private fun JsonObject.packChoices(language: String): List<StorePackChoice> =
+        (this["packChoices"] as? JsonArray).orEmpty().mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            val id = o.str("id") ?: return@mapNotNull null
+            val options = o.strings("options").distinct().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            StorePackChoice(
+                id = id,
+                label = o.text("label", language) ?: id,
+                options = options,
+                default = o.str("default")?.takeIf { it in options },
+                optional = (o["optional"] as? JsonPrimitive)?.contentOrNull == "true",
+            )
+        }.take(MAX_CHOICES)
 
     private fun JsonObject?.orEmptyMap(): Map<String, JsonElement> = this ?: emptyMap()
 

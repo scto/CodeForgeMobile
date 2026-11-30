@@ -59,6 +59,15 @@ LSP = [
     ("jdtls", "Eclipse JDT LS (Java)",
      [("jdtls", ["java"], ["python3", "${deps}/jdtls/bin/jdtls", "--jvm-arg=${jvmArg}"])],
      "Download jdt-language-server 1.45.0 von eclipse.org, JDK 17, Python"),
+    # java-language-server (georgewfraser, MIT): schlanker Java-Server auf Basis von javac, Alternative zu JDT LS.
+    # Gebaut für Java 17 in scto/codeforge-tools (upstream/java-language-server, scripts/build-java-language-server.sh).
+    ("java-language-server", "java-language-server (Java)",
+     [("java-language-server", ["java"], ["java", "${jvmArg}"] + [
+         a for m in ("api", "code", "comp", "main", "tree", "model", "util")
+         for a in ("--add-exports", f"jdk.compiler/com.sun.tools.javac.{m}=ALL-UNNAMED")] + [
+         "--add-opens", "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+         "-cp", "${deps}/java-language-server/classpath/*", "org.javacs.Main"])],
+     "Download java-language-server 0.2.49 aus scto/codeforge-tools, JDK 17"),
     ("lemminx", "LemMinX (XML)",
      [("lemminx", ["xml"], ["java", "${jvmArg}", "-jar", "${deps}/lemminx/org.eclipse.lemminx-uber.jar"])],
      "Download lemminx-uber.jar 0.31.2 von eclipse.org, JDK 17"),
@@ -118,6 +127,10 @@ REQUIRES = {
         {**_dl("kmp-lsp", "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-x86_64.tar.gz",
                "b0a554fe44dbe07e2ca9c9d4871bb9dc05a9fe0b40ab3aa07b2b1596ed765c1a", "tar.gz", "kmp-lsp"),
          "arch": "x86_64", "stripTopDir": True}],
+    "java-language-server": [JDK, _dl(
+        "java-language-server",
+        "https://github.com/scto/codeforge-tools/raw/main/dist/java-language-server-0.2.49-r1.tar.gz",
+        "8be7cc93fa1952f04fdd35b66352da2fd4c8dd45b6e4209a23e377a164d1c416", "tar.gz", "classpath/java-language-server.jar")],
     "lemminx": [JDK, _dl(
         "lemminx", "https://download.eclipse.org/lemminx/releases/0.31.2/org.eclipse.lemminx-uber.jar",
         "f4fde164e785c635e5f86361dbf4b993bfe2c5f83fdb52891d058b7dfc9bcfc8", "file", "org.eclipse.lemminx-uber.jar")],
@@ -252,7 +265,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.1.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.1", "com.codeforge.plugin.google-java-format.formatter": "1.0.1", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.1.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.1", "com.codeforge.plugin.google-java-format.formatter": "1.0.1", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):
@@ -350,13 +363,19 @@ def main(out):
                                                {"extensionPack": ids}))
         pack(out, pid, folder)
     # Sprachpakete wie die „Extension Packs“ von VS Code: Server + Formatierer einer Sprache in einem Schritt.
-    for name, title, desc, members in LANGUAGE_PACKS:
+    for name, title, desc, members, *rest in LANGUAGE_PACKS:
         pid = f"com.codeforge.plugin.{name}.bundle"
         folder = ROOT / "src" / pid
-        missing = [m for m in members if m not in fmt_ids + lsp_ids + toolchain_ids]
+        choices = rest[0] if rest else []
+        known = fmt_ids + lsp_ids + toolchain_ids
+        missing = [m for m in members + [o for c in choices for o in c["options"]] if m not in known]
         assert not missing, f"{pid}: unbekannte Mitglieder {missing}"
-        m = manifest(pid, f"{title} (Bundle)", desc, {"extensionPack": members})
-        if any(x in toolchain_ids for x in members):
+        contributes = {"extensionPack": members}
+        if choices:
+            # Auswahl im Store-Dialog (ab 3.6.3); der Host liest „label“, die Store-Seite zusätzlich „l10n“.
+            contributes["extensionPackChoices"] = [{**c, "label": c["label"]["de"], "l10n": {"en": c["label"]["en"]}} for c in choices]
+        m = manifest(pid, f"{title} (Bundle)", desc, contributes)
+        if choices or any(x in toolchain_ids for x in members):
             m["minHostVersion"] = JVM_FORMATTER_HOST
         dump(folder / "plugin.json", m)
         pack(out, pid, folder)
@@ -436,9 +455,18 @@ LANGUAGE_PACKS = [
      ["com.codeforge.plugin.bash-language-server.lsp", "com.codeforge.plugin.shfmt.formatter"]),
     ("config-pack", "Konfigurationsdateien (YAML, TOML, XML)", "YAML-, TOML- (Taplo) und XML-Server (LemMinX) samt Taplo-Formatierer.",
      ["com.codeforge.plugin.yaml-language-server.lsp", "com.codeforge.plugin.taplo.lsp", "com.codeforge.plugin.lemminx.lsp", "com.codeforge.plugin.taplo-format.formatter"]),
-    ("jvm-pack", "Kotlin und Java", "Kotlin Language Server, Eclipse JDT LS (Java), LemMinX für Android-XML sowie ktfmt und google-java-format.",
-     ["com.codeforge.plugin.kotlin-language-server.lsp", "com.codeforge.plugin.jdtls.lsp", "com.codeforge.plugin.lemminx.lsp",
-      "com.codeforge.plugin.ktfmt.formatter", "com.codeforge.plugin.google-java-format.formatter"]),
+    ("jvm-pack", "Kotlin und Java", "Kotlin- und Java-Unterstützung mit ktfmt und google-java-format. Bei der Installation "
+     "wählst du den Java-Sprachserver (Eclipse JDT LS oder java-language-server), den Kotlin-Sprachserver (Kotlin Language "
+     "Server von fwcd oder kmp-lsp) und ob LemMinX für Android-XML dazukommt.",
+     ["com.codeforge.plugin.ktfmt.formatter", "com.codeforge.plugin.google-java-format.formatter"],
+     [{"id": "java", "label": {"de": "Java-Sprachserver", "en": "Java language server"},
+       "options": ["com.codeforge.plugin.jdtls.lsp", "com.codeforge.plugin.java-language-server.lsp"],
+       "default": "com.codeforge.plugin.jdtls.lsp", "optional": True},
+      {"id": "kotlin", "label": {"de": "Kotlin-Sprachserver", "en": "Kotlin language server"},
+       "options": ["com.codeforge.plugin.kotlin-language-server.lsp", "com.codeforge.plugin.kmp-lsp.lsp"],
+       "default": "com.codeforge.plugin.kotlin-language-server.lsp", "optional": True},
+      {"id": "xml", "label": {"de": "XML-Sprachserver (LemMinX) für Android-XML", "en": "XML language server (LemMinX) for Android XML"},
+       "options": ["com.codeforge.plugin.lemminx.lsp"], "default": "com.codeforge.plugin.lemminx.lsp", "optional": True}]),
 ]
 
 

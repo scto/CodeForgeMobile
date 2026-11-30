@@ -1,0 +1,58 @@
+{
+  "id": "com.codeforge.plugin.java-language-server.lsp",
+  "name": "java-language-server (Java) (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet java-language-server (Java) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download java-language-server 0.2.49 aus scto/codeforge-tools, JDK 17).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "java-language-server",
+        "label": "java-language-server (Java)",
+        "languages": [
+          "java"
+        ],
+        "command": [
+          "java",
+          "${jvmArg}",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+          "--add-opens",
+          "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+          "-cp",
+          "${deps}/java-language-server/classpath/*",
+          "org.javacs.Main"
+        ]
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "openjdk-17",
+        "check": "java"
+      },
+      {
+        "manager": "download",
+        "name": "java-language-server",
+        "url": "https://github.com/scto/codeforge-tools/raw/main/dist/java-language-server-0.2.49-r1.tar.gz",
+        "sha256": "8be7cc93fa1952f04fdd35b66352da2fd4c8dd45b6e4209a23e377a164d1c416",
+        "archive": "tar.gz",
+        "check": "classpath/java-language-server.jar"
+      }
+    ]
+  }
+}

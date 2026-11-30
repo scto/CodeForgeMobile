@@ -54,8 +54,8 @@ sealed interface StoreUiEvent {
     data object Reload : StoreUiEvent
     /** Kategorie wählen. */
     data class SelectCategory(val id: String) : StoreUiEvent
-    /** Eintrag installieren. */
-    data class Install(val item: StoreItem) : StoreUiEvent
+    /** Eintrag installieren; [chosen] = im Bundle-Dialog gewählte Plugins. */
+    data class Install(val item: StoreItem, val chosen: List<String> = emptyList()) : StoreUiEvent
     /** Server-Programm eines Eintrags installieren. */
     data class InstallServer(val item: StoreItem) : StoreUiEvent
     /** Eintrag entfernen (Plugin und – bei Sprachservern – das Server-Programm). */

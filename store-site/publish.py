@@ -91,6 +91,13 @@ def item_for(m, data, cat, old, today):
     if prev and prev.get("version") != version:
         updated = today
     desc = m.get("description", "")
+    extra = {}
+    choices = m.get("contributes", {}).get("extensionPackChoices") or []
+    if choices:
+        extra["packChoices"] = [{
+            "id": c["id"], "label": {"de": c.get("label", c["id"]), "en": c.get("l10n", {}).get("en") or c.get("label", c["id"])},
+            "options": c["options"], "default": c.get("default"), "optional": bool(c.get("optional")),
+        } for c in choices]
     return {
         "id": pid, "category": cat, "categories": cats, "tags": tags,
         "kind": ("sandbox" if m.get("sandbox") else "code") if cat == "plugin" else "declarative",
@@ -100,7 +107,7 @@ def item_for(m, data, cat, old, today):
         "apiVersion": m.get("apiVersion", 1), "permissions": m.get("permissions", []),
         "homepage": HOME, "downloadUrl": f"{RELEASE}/{asset_name(pid, version)}", "mirrorUrl": f"{BASE}/packages/{pid}.zip",
         "sha256": hashlib.sha256(data).hexdigest(), "size": len(data),
-        "published": published, "updated": updated,
+        "published": published, "updated": updated, **extra,
     }
 
 

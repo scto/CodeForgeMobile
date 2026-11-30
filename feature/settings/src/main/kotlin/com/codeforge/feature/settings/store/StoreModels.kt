@@ -17,6 +17,16 @@ object StoreConfig {
 @Immutable
 data class StoreCategory(val id: String, val title: String)
 
+/** Auswahlgruppe eines Bundles: genau eine der [options] (oder keine, wenn [optional]). */
+@Immutable
+data class StorePackChoice(
+    val id: String,
+    val label: String,
+    val options: List<String>,
+    val default: String?,
+    val optional: Boolean,
+)
+
 /** Eintrag im Store (Plugin, Theme, Tool usw.). */
 @Immutable
 data class StoreItem(
@@ -44,6 +54,8 @@ data class StoreItem(
     val mirrorUrl: String? = null,
     /** `declarative`, `code` (nur Sideload) oder `sandbox` (Code im isolierten Prozess, installierbar). */
     val kind: String = "",
+    /** Auswahlgruppen eines Bundles (z. B. welcher Java-Sprachserver); vor der Installation abgefragt. */
+    val packChoices: List<StorePackChoice> = emptyList(),
 ) {
     /** Sandbox-Plugin: Code läuft isoliert und darf aus dem Store installiert werden. */
     val isSandboxPlugin: Boolean get() = categoryId == PLUGIN_CATEGORY && kind == KIND_SANDBOX

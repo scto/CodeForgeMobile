@@ -36,16 +36,20 @@ class StoreInstaller internal constructor(
         @ApplicationContext context: Context,
     ) : this(downloader as FileDownloader, plugins, File(context.cacheDir, "store"))
 
-    /** Lädt den Eintrag, prüft SHA-256 und installiert ihn als Plugin. */
+    /**
+     * Lädt den Eintrag, prüft SHA-256 und installiert ihn als Plugin. [chosen] sind die im Bundle-Dialog gewählten
+     * Plugins ([StoreItem.packChoices]); sie werden nach den festen Bundle-Mitgliedern installiert.
+     */
     suspend fun install(
         item: StoreItem,
         onDownloadProgress: (Float) -> Unit = {},
         onInstallProgress: (Int) -> Unit = {},
         catalog: List<StoreItem> = emptyList(),
         installedIds: Set<String> = emptySet(),
+        chosen: List<String> = emptyList(),
     ): StoreInstallResult {
         val done = HashSet<String>().apply { addAll(installedIds) }
-        return installRecursive(item, onDownloadProgress, onInstallProgress, catalog, done, depth = 1)
+        return installRecursive(item, onDownloadProgress, onInstallProgress, catalog, done, depth = 1, chosen)
     }
 
     /** Installiert [item] und danach fehlende Bundle-Mitglieder, die im Katalog stehen (Tiefe ≤ 4, ohne Zyklen). */
@@ -56,6 +60,7 @@ class StoreInstaller internal constructor(
         catalog: List<StoreItem>,
         done: MutableSet<String>,
         depth: Int,
+        chosen: List<String> = emptyList(),
     ): StoreInstallResult {
         val url = item.downloadUrl
         val expected = item.sha256
@@ -83,7 +88,7 @@ class StoreInstaller internal constructor(
                     is PluginInstallEvent.Success -> {
                         result = StoreInstallResult.Installed(event.plugin.name)
                         done.add(event.plugin.id)
-                        members = event.plugin.packMembers
+                        members = event.plugin.packMembers + chosen
                     }
                     is PluginInstallEvent.Failed -> result = StoreInstallResult.Failed(event.message)
                 }

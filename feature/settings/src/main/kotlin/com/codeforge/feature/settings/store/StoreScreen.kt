@@ -208,20 +208,16 @@ private fun StoreContent(
         var pendingTool by remember { androidx.compose.runtime.mutableStateOf<StoreItem?>(null) }
         var expandedSections by rememberSaveable { mutableStateOf(listOf<String>()) }
         pendingTool?.let { tool ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { pendingTool = null },
-                title = { Text(tool.name) },
-                text = { Text(stringRes(R.string.store_tool_confirm)) },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
-                        pendingTool = null
-                        onEvent(StoreUiEvent.Install(tool))
-                    }) { Text(stringRes(R.string.store_install)) }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { pendingTool = null }) { Text(stringRes(R.string.common_abbrechen)) }
-                },
-            )
+            if (tool.packChoices.isNotEmpty()) {
+                StorePackChoiceDialog(
+                    item = tool,
+                    catalog = catalog.items,
+                    onConfirm = { chosen -> pendingTool = null; onEvent(StoreUiEvent.Install(tool, chosen)) },
+                    onDismiss = { pendingTool = null },
+                )
+            } else {
+                StoreToolConfirmDialog(tool = tool, onConfirm = { pendingTool = null; onEvent(StoreUiEvent.Install(tool)) }, onDismiss = { pendingTool = null })
+            }
         }
         if (filter == StoreUiState.FILTER_INSTALLED) {
             com.codeforge.feature.plugins.InstalledPluginsPanel(onMessage = { onEvent(StoreUiEvent.ShowMessage(it)) })
@@ -288,7 +284,7 @@ private fun LazyListScope.storeItems(
             installing = uiState.installingId == entry.id,
             progress = uiState.installProgress.takeIf { uiState.installingId == entry.id },
             installBusy = uiState.installingId != null,
-            onInstall = { if (entry.needsConfirmation) onConfirmTool(entry) else onEvent(StoreUiEvent.Install(entry)) },
+            onInstall = { if (entry.needsConfirmation || entry.packChoices.isNotEmpty()) onConfirmTool(entry) else onEvent(StoreUiEvent.Install(entry)) },
         )
     }
 }
@@ -688,4 +684,16 @@ private fun formatSize(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"
     bytes < 1024 * 1024 -> String.format(Locale.ROOT, "%.1f KB", bytes / 1024.0)
     else -> String.format(Locale.ROOT, "%.1f MB", bytes / 1024.0 / 1024.0)
+}
+
+@Composable
+private fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.AlertDialog(
+        modifier = modifier,
+        onDismissRequest = onDismiss,
+        title = { Text(tool.name) },
+        text = { Text(stringRes(R.string.store_tool_confirm)) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onConfirm) { Text(stringRes(R.string.store_install)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringRes(R.string.common_abbrechen)) } },
+    )
 }

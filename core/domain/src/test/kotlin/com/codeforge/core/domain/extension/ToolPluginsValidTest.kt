@@ -17,7 +17,7 @@ class ToolPluginsValidTest {
 
     @Test
     fun `alle Tool-Plugins sind gueltig, deklarativ und haben Publisher codeforge`() {
-        assertEquals(48, manifests.size) // 37 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full
+        assertEquals(49, manifests.size) // 37 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server
         manifests.forEach { (dirName, m) ->
             assertEquals(dirName, m.id)
             assertEquals("codeforge", m.publisher)
@@ -39,7 +39,7 @@ class ToolPluginsValidTest {
         val lsp = manifests.values.flatMap { it.contributes.lspServers }
         val fmt = manifests.values.flatMap { it.contributes.formatters }
         assertEquals(8, fmt.size)
-        assertEquals(18, lsp.size)
+        assertEquals(19, lsp.size)
         (lsp.map { it.command } + fmt.map { it.command }).forEach { c ->
             assertTrue(c.toString(), !c.first().startsWith("/") && !c.first().contains("sh -c"))
         }
@@ -67,7 +67,7 @@ class ToolPluginsValidTest {
     @Test
     fun `Formatierer und Language Server deklarieren erlaubte Voraussetzungen`() {
         val withRequires = manifests.values.filter { it.id.endsWith(".formatter") || it.id.endsWith(".lsp") }
-        assertEquals(24, withRequires.size)
+        assertEquals(25, withRequires.size)
         withRequires.forEach { m ->
             assertTrue(m.id, m.contributes.requires.isNotEmpty())
             m.contributes.requires.forEach { assertTrue("${m.id}: ${it.name}", RequirementPolicy.isStoreAllowed(it)) }
@@ -75,8 +75,8 @@ class ToolPluginsValidTest {
         // JVM-Server laden ihre Dateien als geprüften Download und nehmen JVM-Optionen an.
         val downloads = withRequires.filter { m -> m.contributes.requires.any { it.manager == RequirementManager.DOWNLOAD } }
         val servers = downloads.flatMap { it.contributes.lspServers }
-        assertEquals(setOf("kotlin-language-server", "jdtls", "lemminx", "kmp-lsp"), servers.map { it.id }.toSet())
-        assertEquals(setOf("kotlin-language-server", "jdtls", "lemminx", "kmp-lsp"), servers.filter { it.acceptsJvmOptions }.map { it.id }.toSet())
+        assertEquals(setOf("kotlin-language-server", "jdtls", "java-language-server", "lemminx", "kmp-lsp"), servers.map { it.id }.toSet())
+        assertEquals(setOf("kotlin-language-server", "jdtls", "java-language-server", "lemminx", "kmp-lsp"), servers.filter { it.acceptsJvmOptions }.map { it.id }.toSet())
         // Architektur-abhängige Downloads decken aarch64 und x86_64 ab.
         val kmp = downloads.single { m -> m.id.endsWith("kmp-lsp.lsp") }.contributes.requires
         assertEquals(setOf("aarch64", "x86_64"), kmp.mapNotNull { it.arch }.toSet())
@@ -126,6 +126,17 @@ class ToolPluginsValidTest {
                 // Grammatiken/Snippets erzeugt content-plugins, Projektvorlagen project-templates
                 assertTrue(it, it in manifests || it in templates || it.endsWith(".grammar") || it.endsWith(".snippets"))
             }
+            b.contributes.extensionPackChoices.flatMap { it.options }.forEach { assertTrue(it, it in manifests) }
         }
+    }
+
+    @Test
+    fun jvmPackChoices() {
+        val c = manifests.getValue("com.codeforge.plugin.jvm-pack.bundle").contributes.extensionPackChoices
+        assertEquals(listOf("java", "kotlin", "xml"), c.map { it.id })
+        assertTrue("com.codeforge.plugin.java-language-server.lsp" in c[0].options)
+        assertTrue("com.codeforge.plugin.kmp-lsp.lsp" in c[1].options)
+        val jls = manifests.getValue("com.codeforge.plugin.java-language-server.lsp")
+        assertTrue(jls.contributes.requires.all { RequirementPolicy.isStoreAllowed(it) })
     }
 }

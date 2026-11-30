@@ -19,7 +19,7 @@
       installSideload: "Code-Plugin: ZIP herunterladen und in der App unter Einstellungen → Plugins → „+“ installieren.",
       stats: "Stand der Statistik: {d}", loading: "Katalog wird geladen …", error: "Katalog konnte nicht geladen werden ({e}).",
       clear: "Filter zurücksetzen", sideload: "Sideload", mirror: "Spiegel", copied: "kopiert", copy: "SHA-256 kopieren",
-      notFound: "Paket nicht gefunden.", totalDl: "{n} Downloads insgesamt", selected: "{n} ausgewählt",
+      notFound: "Paket nicht gefunden.", totalDl: "{n} Downloads insgesamt", selected: "{n} ausgewählt", choices: "Auswahl bei der Installation", optional: "optional", choicesHint: "Die App fragt beim Installieren, welche Server dazukommen (✓ = Vorauswahl).",
     },
     en: {
       search: "Search plugins, themes, languages …", all: "All", sort: "Sort", relevance: "Relevance",
@@ -32,7 +32,7 @@
       installSideload: "Code plugin: download the ZIP and install it in the app via Settings → Plugins → “+”.",
       stats: "Statistics as of {d}", loading: "Loading catalog …", error: "Could not load the catalog ({e}).",
       clear: "Reset filters", sideload: "Sideload", mirror: "Mirror", copied: "copied", copy: "Copy SHA-256",
-      notFound: "Package not found.", totalDl: "{n} downloads in total", selected: "{n} selected",
+      notFound: "Package not found.", totalDl: "{n} downloads in total", selected: "{n} selected", choices: "Choices at install time", optional: "optional", choicesHint: "The app asks which servers to add when installing (✓ = preselected).",
     },
   }[lang === "de" ? "de" : "en"];
 
@@ -325,6 +325,24 @@
         chips.appendChild(b);
       });
       detail.appendChild(chips);
+
+      // Bundle mit Auswahl: Gruppen und Optionen (Vorauswahl markiert); gewählt wird in der App.
+      if ((i.packChoices || []).length) {
+        detail.appendChild(el("h3", null, t("choices")));
+        var cl = el("ul", "cf-choices");
+        i.packChoices.forEach(function (c) {
+          var names = (c.options || []).map(function (o) {
+            var m = items.filter(function (x) { return x.id === o; })[0];
+            return (m ? m._name : o) + (o === c.default ? " ✓" : "");
+          });
+          if (c.optional && (c.options || []).length > 1) names.push(t("none"));
+          var li = el("li");
+          li.append(el("strong", null, loc(c.label) + ": "), document.createTextNode(names.join(" · ") + (c.optional && c.options.length === 1 ? " (" + t("optional") + ")" : "")));
+          cl.appendChild(li);
+        });
+        detail.appendChild(cl);
+        detail.appendChild(el("p", "cf-muted", t("choicesHint")));
+      }
 
       detail.appendChild(el("h3", null, t("install")));
       detail.appendChild(el("p", null, i.kind === "code" ? t("installSideload") : t("installStore")));

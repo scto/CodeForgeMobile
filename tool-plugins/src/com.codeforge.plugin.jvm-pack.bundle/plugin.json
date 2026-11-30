@@ -1,18 +1,56 @@
 {
   "id": "com.codeforge.plugin.jvm-pack.bundle",
   "name": "Kotlin und Java (Bundle)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Kotlin Language Server, Eclipse JDT LS (Java), LemMinX für Android-XML sowie ktfmt und google-java-format.",
+  "description": "Kotlin- und Java-Unterstützung mit ktfmt und google-java-format. Bei der Installation wählst du den Java-Sprachserver (Eclipse JDT LS oder java-language-server), den Kotlin-Sprachserver (Kotlin Language Server von fwcd oder kmp-lsp) und ob LemMinX für Android-XML dazukommt.",
   "permissions": [],
   "contributes": {
     "extensionPack": [
-      "com.codeforge.plugin.kotlin-language-server.lsp",
-      "com.codeforge.plugin.jdtls.lsp",
-      "com.codeforge.plugin.lemminx.lsp",
       "com.codeforge.plugin.ktfmt.formatter",
       "com.codeforge.plugin.google-java-format.formatter"
+    ],
+    "extensionPackChoices": [
+      {
+        "id": "java",
+        "label": "Java-Sprachserver",
+        "options": [
+          "com.codeforge.plugin.jdtls.lsp",
+          "com.codeforge.plugin.java-language-server.lsp"
+        ],
+        "default": "com.codeforge.plugin.jdtls.lsp",
+        "optional": true,
+        "l10n": {
+          "en": "Java language server"
+        }
+      },
+      {
+        "id": "kotlin",
+        "label": "Kotlin-Sprachserver",
+        "options": [
+          "com.codeforge.plugin.kotlin-language-server.lsp",
+          "com.codeforge.plugin.kmp-lsp.lsp"
+        ],
+        "default": "com.codeforge.plugin.kotlin-language-server.lsp",
+        "optional": true,
+        "l10n": {
+          "en": "Kotlin language server"
+        }
+      },
+      {
+        "id": "xml",
+        "label": "XML-Sprachserver (LemMinX) für Android-XML",
+        "options": [
+          "com.codeforge.plugin.lemminx.lsp"
+        ],
+        "default": "com.codeforge.plugin.lemminx.lsp",
+        "optional": true,
+        "l10n": {
+          "en": "XML language server (LemMinX) for Android XML"
+        }
+      }
     ]
-  }
+  },
+  "minHostVersion": "3.6.3"
 }

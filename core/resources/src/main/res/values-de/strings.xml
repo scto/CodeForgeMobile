@@ -3099,4 +3099,6 @@
     <string name="plugin_typ_bereich">%1$s (%2$d)</string>
     <string name="store_tags_bereich">Tags (%1$d)</string>
     <string name="store_tags_gewaehlt">%1$d ausgewählt</string>
+    <string name="store_bundle_auswahl">Wähle, was dieses Bundle installiert:</string>
+    <string name="store_bundle_keiner">Keiner</string>
 </resources>

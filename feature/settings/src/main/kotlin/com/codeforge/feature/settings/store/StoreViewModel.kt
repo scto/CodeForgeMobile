@@ -86,7 +86,7 @@ class StoreViewModel @Inject constructor(
         when (event) {
             StoreUiEvent.Reload -> load(force = true)
             is StoreUiEvent.SelectCategory -> _uiState.update { it.copy(selectedCategoryId = event.id) }
-            is StoreUiEvent.Install -> install(event.item)
+            is StoreUiEvent.Install -> install(event.item, event.chosen)
             is StoreUiEvent.InstallServer -> installServer(event.item)
             is StoreUiEvent.Uninstall -> uninstall(event.item)
             is StoreUiEvent.ShowMessage -> _uiState.update { it.copy(message = event.text) }
@@ -117,7 +117,7 @@ class StoreViewModel @Inject constructor(
         }
     }
 
-    private fun install(item: StoreItem) {
+    private fun install(item: StoreItem, chosen: List<String> = emptyList()) {
         if (_uiState.value.installingId != null) return
         _uiState.update { it.copy(installingId = item.id, installProgress = null) }
         viewModelScope.launch {
@@ -127,6 +127,7 @@ class StoreViewModel @Inject constructor(
                 onInstallProgress = { pct -> _uiState.update { it.copy(installProgress = pct / 100f) } },
                 catalog = _uiState.value.catalog?.items.orEmpty(),
                 installedIds = _uiState.value.installedPluginIds,
+                chosen = chosen,
             )
             val text = when (result) {
                 is StoreInstallResult.Installed -> context.getString(R.string.store_install_success, result.name)

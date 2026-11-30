@@ -23,6 +23,9 @@ object PluginManifestParser {
 
     private val ID_REGEX = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
     private val ENV_KEY = Regex("[A-Z_][A-Z0-9_]{0,63}")
+    private val CHOICE_ID = Regex("[a-z0-9][a-z0-9-]{0,31}")
+    private const val OPTIONS = "options"
+    private const val DEFAULT = "default"
     private val SHA256 = Regex("[0-9a-f]{64}")
     private val TEMPLATE_LANGUAGES = setOf(
         ProjectTemplateContribution.LANGUAGE_KOTLIN, ProjectTemplateContribution.LANGUAGE_JAVA, ProjectTemplateContribution.LANGUAGE_DART
@@ -166,6 +169,7 @@ object PluginManifestParser {
                 )
             },
             extensionPack = obj.stringList("extensionPack"),
+            extensionPackChoices = obj.objects("extensionPackChoices").map(::parsePackChoice),
             features = obj.stringList("features").filter { it in AppFeature.ALL }.distinct(),
             commands = obj.objects("commands").map {
                 com.codeforge.core.domain.extension.ide.CommandContribution(it.req("id"), it.req(TITLE), it.string("category"))
@@ -201,7 +205,7 @@ object PluginManifestParser {
                 val timeout = (it["timeoutSeconds"] as? JsonPrimitive)?.intOrNull ?: 120
                 require(timeout in 1..900) { "tools: 'timeoutSeconds' muss 1..900 sein" }
                 val prompt = (it["prompt"] as? JsonObject)?.let { p ->
-                    val options = (p["options"] as? JsonArray).orEmpty().map { o ->
+                    val options = (p[OPTIONS] as? JsonArray).orEmpty().map { o ->
                         val obj = o as? JsonObject ?: throw IllegalArgumentException("tools: 'options' erwartet Objekte {value,label}")
                         val value = obj.req("value")
                         require(value.isNotBlank() && value.none { c -> c.isWhitespace() }) { "tools: Option '$value' darf keine Leerzeichen enthalten" }
@@ -211,7 +215,7 @@ object PluginManifestParser {
                     ToolPrompt(
                         label = p.req("label"),
                         hint = p.string("hint").orEmpty(),
-                        default = p.string("default").orEmpty(),
+                        default = p.string(DEFAULT).orEmpty(),
                         options = options,
                         textLabel = p.string("textLabel").orEmpty(),
                         textHint = p.string("textHint").orEmpty()
@@ -396,6 +400,17 @@ object PluginManifestParser {
             "Ungültiger Pfad '$p' (nur relative Pfade innerhalb des Plugins erlaubt)"
         }
         return p
+    }
+
+    private fun parsePackChoice(o: JsonObject): ExtensionPackChoice {
+        val id = o.req("id").also { require(CHOICE_ID.matches(it)) { "extensionPackChoices: ungültige ID '$it'" } }
+        val options = o.stringList(OPTIONS).distinct()
+        require(options.isNotEmpty() && options.all { ID_REGEX.matches(it) && ".." !in it }) {
+            "extensionPackChoices '$id': 'options' braucht gültige Plugin-IDs"
+        }
+        val default = o.string(DEFAULT)
+        require(default == null || default in options) { "extensionPackChoices '$id': 'default' fehlt in 'options'" }
+        return ExtensionPackChoice(id, o.string("label") ?: id, options, default, (o["optional"] as? JsonPrimitive)?.booleanOrNull ?: false)
     }
 
     private fun JsonObject.stringList(key: String): List<String> =

@@ -12,6 +12,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Neuer Java-Sprachserver „java-language-server“** (georgewfraser, MIT) im Store: schlanker Server auf Basis von
+  javac, Alternative zu Eclipse JDT LS. Für Java 17 gebaut (läuft mit openjdk-17/-21), Quelle und Archiv in
+  scto/codeforge-tools. / New store plugin java-language-server.
+- **Bundles mit Auswahl** (`contributes.extensionPackChoices`): Vor der Installation fragt der Store je Gruppe, welches
+  Plugin dazukommt (Optionsfelder bzw. Kontrollkästchen). „Kotlin und Java“ 1.2.0 nutzt das: Java-Sprachserver (Eclipse
+  JDT LS oder java-language-server), Kotlin-Sprachserver (Kotlin Language Server von fwcd oder kmp-lsp) und LemMinX
+  für Android-XML ja/nein; ktfmt und google-java-format kommen immer mit. Die Store-Webseite zeigt die Auswahl in der
+  Detailansicht. / Bundles can ask which members to install; the Kotlin & Java bundle lets you pick the Java, Kotlin
+  and XML servers.
 - **SDK-Manager: vollständige build-tools und platform-tools 28.0.0 – 37.0.3** aus msmt2018/android-sdk-tools
   (gespiegelt in scto/codeforge-tools, `arm64-v8a` und `armeabi-v7a`): offizielle Google-Pakete mit `d8.jar` und
   `apksigner`, die nativen Programme statisch für Android gebaut. Sie haben im SDK-Manager Vorrang vor den bisherigen
