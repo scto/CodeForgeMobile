@@ -70,8 +70,14 @@ class PluginRepositoryImpl @Inject constructor(
     ideBuiltins: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeBuiltinCommands>
 ) : PluginRepository, ContributionRepository {
 
+    // Debug-Builds (debuggable) melden keine Version: `minHostVersion` wird dann nicht geprüft, damit Store-Plugins für
+    // die nächste, noch nicht veröffentlichte Version vorab getestet werden können.
     override val hostVersion: String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            ""
+        } else {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }
     }.getOrNull().orEmpty()
 
     private val pluginsDir = File(context.filesDir, "plugins")

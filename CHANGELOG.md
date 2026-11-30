@@ -17,6 +17,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   `apksigner`, die nativen Programme statisch für Android gebaut. Sie haben im SDK-Manager Vorrang vor den bisherigen
   Quellen. Die Lzhiyong-Pakete (nur Binaries, keine Jars) werden nicht mehr angeboten. / Complete build-tools and
   platform-tools 28.0.0–37.0.3; Lzhiyong packages removed.
+- **Debug-Builds prüfen `minHostVersion` nicht mehr**, damit Store-Plugins für die nächste Version vorab getestet
+  werden können (Release-Builds unverändert). / Debug builds skip the minHostVersion check.
 - **Flutter-Projekte:** 7 neue Projektvorlagen im Store (Kategorie „Projektvorlagen → Flutter“): Zähler-App,
   Login-Ablauf, Banking-Wallet, Essenslieferung, Kassensystem, Team-Chat und ein Widget-Katalog mit rund 250 Screens
   in 38 Kategorien (Apps und Screens aus fluttertemplates.dev, MIT). Vorlagen mit `languages: ["dart"]` haben die
