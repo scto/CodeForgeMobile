@@ -3097,4 +3097,6 @@
     <string name="plugin_typ_bundle">Bundles</string>
     <string name="plugin_typ_plugin">Code plugins</string>
     <string name="plugin_typ_bereich">%1$s (%2$d)</string>
+    <string name="store_tags_bereich">Tags (%1$d)</string>
+    <string name="store_tags_gewaehlt">%1$d selected</string>
 </resources>

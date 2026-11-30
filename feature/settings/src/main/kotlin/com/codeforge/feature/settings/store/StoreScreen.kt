@@ -2,6 +2,9 @@
 package com.codeforge.feature.settings.store
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -544,23 +547,47 @@ private fun StoreSubCategories(
     }
 }
 
-/** Häufigste Tags der aktuellen Auswahl; mehrere wählbar. */
+// Häufigste Tags der aktuellen Auswahl als aufklappbarer Bereich; gewählte Tags bleiben zugeklappt sichtbar.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StoreTagChips(tags: List<Pair<String, Int>>, selected: Set<String>, onToggle: (String) -> Unit, modifier: Modifier = Modifier) {
     if (tags.isEmpty() && selected.isEmpty()) return
-    val shown = (selected.map { it to 0 } + tags.filter { it.first !in selected })
-    androidx.compose.foundation.lazy.LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    var open by rememberSaveable { mutableStateOf(false) }
+    val shown = selected.map { it to 0 } + if (open) tags.filter { it.first !in selected } else emptyList()
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        StoreTagHeader(count = tags.size, selectedCount = selected.size, open = open, onToggle = { open = !open })
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            shown.forEach { (tag, count) ->
+                FilterChip(
+                    selected = tag in selected,
+                    onClick = { onToggle(tag) },
+                    label = { Text(if (count > 0) "#$tag $count" else "#$tag", style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoreTagHeader(count: Int, selectedCount: Int, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        items(shown, key = { "tag:" + it.first }) { (tag, count) ->
-            FilterChip(
-                selected = tag in selected,
-                onClick = { onToggle(tag) },
-                label = { Text(if (count > 0) "#$tag $count" else "#$tag", style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+        Text(stringRes(R.string.store_tags_bereich, count), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        if (selectedCount > 0) {
+            Text(
+                "  ·  " + stringRes(R.string.store_tags_gewaehlt, selectedCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Spacer(Modifier.weight(1f))
+        Icon(
+            imageVector = if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

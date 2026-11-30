@@ -159,3 +159,14 @@ img.cf-basti, .cf-basti-hero { image-rendering: pixelated; image-rendering: cris
 .cf-hist-bar { height: .5rem; border-radius: 999px; background: var(--cf-surface-2); overflow: hidden; }
 .cf-hist-fill { display: block; height: 100%; background: #e3a008; }
 .cf-review { border-left: 3px solid var(--cf-primary); margin: .6rem 0; padding: .2rem .8rem; }
+
+/* Aufklappbare Bereiche (Tags, Typen in „Alle“) */
+.cf-fold { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; background: none; border: 0;
+  padding: .45rem .2rem; cursor: pointer; font: inherit; color: var(--cf-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; text-align: left; }
+.cf-fold::after { content: "▾"; transition: transform .15s; }
+.cf-fold[aria-expanded="true"]::after { transform: rotate(180deg); }
+.cf-fold:hover { color: var(--cf-text); }
+.cf-sections { margin: 16px 0; }
+.cf-section { border-bottom: 1px solid var(--cf-border); }
+.cf-fold--section { font-size: .95rem; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--cf-text); padding: .8rem .2rem; }
+.cf-section .cf-grid { margin: 4px 0 20px; }

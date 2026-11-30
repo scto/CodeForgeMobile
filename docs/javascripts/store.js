@@ -19,7 +19,7 @@
       installSideload: "Code-Plugin: ZIP herunterladen und in der App unter Einstellungen → Plugins → „+“ installieren.",
       stats: "Stand der Statistik: {d}", loading: "Katalog wird geladen …", error: "Katalog konnte nicht geladen werden ({e}).",
       clear: "Filter zurücksetzen", sideload: "Sideload", mirror: "Spiegel", copied: "kopiert", copy: "SHA-256 kopieren",
-      notFound: "Paket nicht gefunden.", totalDl: "{n} Downloads insgesamt",
+      notFound: "Paket nicht gefunden.", totalDl: "{n} Downloads insgesamt", selected: "{n} ausgewählt",
     },
     en: {
       search: "Search plugins, themes, languages …", all: "All", sort: "Sort", relevance: "Relevance",
@@ -32,7 +32,7 @@
       installSideload: "Code plugin: download the ZIP and install it in the app via Settings → Plugins → “+”.",
       stats: "Statistics as of {d}", loading: "Loading catalog …", error: "Could not load the catalog ({e}).",
       clear: "Reset filters", sideload: "Sideload", mirror: "Mirror", copied: "copied", copy: "Copy SHA-256",
-      notFound: "Package not found.", totalDl: "{n} downloads in total",
+      notFound: "Package not found.", totalDl: "{n} downloads in total", selected: "{n} selected",
     },
   }[lang === "de" ? "de" : "en"];
 
@@ -89,7 +89,7 @@
       i._hay = (i._name + " " + loc(i.summary) + " " + i.id + " " + (i.tags || []).join(" ") + " " + (i.categories || []).map(function (c) { return titles[c] || c; }).join(" ")).toLowerCase();
       byId[i.id] = i;
     });
-    var state = { q: "", cat: "", tags: [], kind: "", sort: "relevance", open: {} };
+    var state = { q: "", cat: "", tags: [], kind: "", sort: "relevance", open: {}, tagsOpen: false, sec: {} };
 
     // ---- Bausteine ----
     var search = el("input", "cf-search");
@@ -160,13 +160,19 @@
       });
       side.appendChild(kinds);
 
-      side.appendChild(el("h4", null, t("tags")));
       var tagCount = {};
       filtered(true).forEach(function (i) { (i.tags || []).forEach(function (g) { tagCount[g] = (tagCount[g] || 0) + 1; }); });
+      var tagKeys = Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a] || a.localeCompare(b); }).slice(0, 40);
+      // Tags als aufklappbarer Bereich; zugeklappt bleiben gewählte Tags sichtbar.
+      var th = el("button", "cf-fold", t("tags") + " (" + tagKeys.length + ")" + (state.tags.length ? " · " + t("selected", { n: state.tags.length }) : ""));
+      th.type = "button"; th.setAttribute("aria-expanded", String(state.tagsOpen));
+      th.onclick = function () { state.tagsOpen = !state.tagsOpen; renderSide(); };
+      side.appendChild(th);
       var tags = el("div", "cf-chips");
-      Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a] || a.localeCompare(b); }).slice(0, 40).forEach(function (g) {
+      state.tags.filter(function (g) { return !(g in tagCount); }).forEach(function (g) { tagCount[g] = 0; tagKeys.unshift(g); });
+      tagKeys.filter(function (g) { return state.tagsOpen || state.tags.indexOf(g) >= 0; }).forEach(function (g) {
         var on = state.tags.indexOf(g) >= 0;
-        var b = el("button", "cf-chip cf-tag", "#" + g + " " + tagCount[g]);
+        var b = el("button", "cf-chip cf-tag", "#" + g + (tagCount[g] ? " " + tagCount[g] : ""));
         b.type = "button"; b.setAttribute("aria-pressed", String(on));
         b.onclick = function () { state.tags = on ? state.tags.filter(function (x) { return x !== g; }) : state.tags.concat([g]); update(); };
         tags.appendChild(b);
@@ -238,7 +244,24 @@
       if (stats.updated) info += " · " + t("stats", { d: String(stats.updated).slice(0, 10) });
       if (stats.totals && stats.totals.downloads) info += " · " + t("totalDl", { n: fmtNum(stats.totals.downloads) });
       meta.textContent = info;
-      grid.replaceChildren.apply(grid, list.map(card));
+      // „Alle“: aufklappbare Bereiche nach Typ (oberste Kategorie); Suche oder Tags öffnen alle Bereiche.
+      if (state.cat) { grid.className = "cf-grid"; grid.replaceChildren.apply(grid, list.map(card)); return; }
+      var searching = !!(state.q || state.tags.length);
+      var groups = {};
+      list.forEach(function (i) { var top = String((i.categories || [])[0] || "other").split("/")[0]; (groups[top] = groups[top] || []).push(i); });
+      var order = children(null).map(function (n) { return n.id; });
+      Object.keys(groups).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+      grid.className = "cf-sections";
+      grid.replaceChildren.apply(grid, order.filter(function (k) { return groups[k]; }).map(function (k) {
+        var open = searching || !!state.sec[k];
+        var sec = el("section", "cf-section");
+        var h = el("button", "cf-fold cf-fold--section", (titles[k] || k) + " (" + groups[k].length + ")");
+        h.type = "button"; h.setAttribute("aria-expanded", String(open));
+        h.onclick = function () { state.sec[k] = !open; renderList(); };
+        sec.appendChild(h);
+        if (open) { var g = el("div", "cf-grid"); g.append.apply(g, groups[k].map(card)); sec.appendChild(g); }
+        return sec;
+      }));
     }
 
     function renderDetail(id) {

@@ -50,6 +50,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Koreanisch (Teilübersetzung wie die bisherigen 10 Pakete). / 8 new language packs (da, sv, nb, fi, cs, hu, uk, ko).
 
 ### Geändert / Changed
+- **Tags im Store aufklappbar** (App und Web-Store): zugeklappt bleiben nur die gewählten Tags sichtbar, der Titel
+  zeigt Anzahl und Auswahl. Der Web-Store gliedert „Alle“ jetzt ebenfalls in aufklappbare Bereiche nach Typ; Suche
+  oder Tags öffnen alle Bereiche. / Collapsible tag area in the app and web store; web store „All“ grouped by type.
 - **Plugins und Store übersichtlicher:** Die Ansichten „Alle“ (Store) und „Installiert“ gliedern die Einträge in
   aufklappbare Bereiche nach Typ (Bundles, Sprachserver, Formatierer, Grammatiken, Snippets, Projektvorlagen,
   Werkzeuge, Code-Plugins, Farbschemata, Icons, App-Sprachen) mit Anzahl im Titel. Bei Suche oder gewählten Tags sind
