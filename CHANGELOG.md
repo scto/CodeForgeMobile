@@ -50,6 +50,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Koreanisch (Teilübersetzung wie die bisherigen 10 Pakete). / 8 new language packs (da, sv, nb, fi, cs, hu, uk, ko).
 
 ### Geändert / Changed
+- **Plugins und Store übersichtlicher:** Die Ansichten „Alle“ (Store) und „Installiert“ gliedern die Einträge in
+  aufklappbare Bereiche nach Typ (Bundles, Sprachserver, Formatierer, Grammatiken, Snippets, Projektvorlagen,
+  Werkzeuge, Code-Plugins, Farbschemata, Icons, App-Sprachen) mit Anzahl im Titel. Bei Suche oder gewählten Tags sind
+  alle Bereiche offen; installierte Plugins mit Hinweisen öffnen ihren Bereich selbst. Store-Kategorien bereinigt:
+  jeder Eintrag liegt in genau einem Reiter (höchstens eine Unterkategorie). Programmiersprachen sind nur noch Tags,
+  Vorschau-, Build-, Test- und Beispiel-Plugins liegen unter „Werkzeuge“, Flutter SDK und Rust-Toolchain unter
+  „Werkzeuge → Toolchains“. / Store „All“ and „Installed“ grouped into collapsible sections by type; every store item
+  now appears in exactly one tab.
 - **Build kompakt wie in Android Code Studio:** In der Editor-Leiste sitzen jetzt drei Knöpfe statt des großen Panels:
   grüner **Start** baut die projektweite Build-Variante (`assemble<Variante>`), installiert und startet sie – gedrückt
   halten wählt die Variante (aus den `assemble…`-Tasks, gespeichert in `.codeforge/build-variant`); während des Builds
@@ -70,6 +78,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **Absturz beim Abbrechen eines Plugin-Werkzeugs** (`InterruptedIOException: read interrupted by close()` in
+  `PluginToolRunnerImpl`): Wird der Prozess bei Abbruch oder Zeitüberschreitung beendet, endet das Lesen der Ausgabe
+  jetzt sauber. / Fixed crash when a plugin tool run is cancelled or times out.
 - **Absturz beim Öffnen eines Projekts (3.6.0/3.6.1):** Der Editor las beim Start der Plugin-Menüs
   (`contributes.menus`) das Projektverzeichnis, bevor es angelegt war (NullPointerException in `EditorViewModel`).
   Regressionstest mit `Dispatchers.Main.immediate`. / Crash when opening a project.

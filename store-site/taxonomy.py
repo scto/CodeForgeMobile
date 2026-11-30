@@ -43,7 +43,7 @@ TITLES = {
     "formatters": ("Formatierer", "Formatters"),
     "snippets": ("Snippets", "Snippets"),
     "grammars": ("Grammatiken", "Grammars"),
-    "localization": ("Sprachpakete", "Language packs"),
+    "localization": ("App-Sprachen", "App languages"),
     "templates": ("Projektvorlagen", "Project templates"),
     "templates/android": ("Android", "Android"),
     "templates/jvm": ("JVM", "JVM"),
@@ -58,6 +58,16 @@ TITLES = {
     "tools/text": ("Text", "Text"),
     "tools/debug": ("Debugger", "Debugger"),
     "tools/productivity": ("Produktivität", "Productivity"),
+    "tools/toolchains": ("Toolchains (Flutter, Rust)", "Toolchains (Flutter, Rust)"),
+    "tools/previews": ("Vorschauen", "Previews"),
+    "tools/previews/markdown": ("Markdown", "Markdown"),
+    "tools/previews/data": ("Daten", "Data"),
+    "tools/build": ("Build", "Build"),
+    "tools/build/gradle": ("Gradle", "Gradle"),
+    "tools/build/tasks": ("Aufgaben", "Tasks"),
+    "tools/testing": ("Tests", "Testing"),
+    "tools/testing/python": ("Python", "Python"),
+    "tools/samples": ("Beispiele (Plugin-API)", "Samples (plugin API)"),
     "samples": ("Beispiele", "Samples"),
     "samples/api": ("Plugin-API", "Plugin API"),
     "previews": ("Vorschauen", "Previews"),
@@ -69,7 +79,7 @@ TITLES = {
     "testing": ("Tests", "Testing"),
     "testing/python": ("Python", "Python"),
     "bundles": ("Bundles", "Bundles"),
-    "bundles/language-packs": ("Sprachpakete", "Language bundles"),
+    "bundles/language-packs": ("Programmiersprachen", "Programming languages"),
     "bundles/collections": ("Sammlungen", "Collections"),
 }
 
@@ -117,9 +127,8 @@ def derive(manifest, category):
     cats, tags = [], []
 
     def add_lang(lid):
-        p = lang_path(lid)
-        if p and p not in cats:
-            cats.append(p)
+        # Sprachen sind Schlagwörter, keine Kategorie: jedes Paket steht genau in einem Bereich (keine Doppelungen
+        # zwischen „Sprachen“ und Grammatiken/Snippets/Sprachservern).
         if lid:
             tags.append(lid.lower())
 
@@ -181,6 +190,8 @@ def derive(manifest, category):
             cats.append("tools/import"); tags += ["vscode", "import"]
         elif name in ("androidx-migrate", "catalog-migrate", "agp9-migrate", "unused-resources", "format-all"):
             cats.append("tools/refactoring"); tags += ["android", "gradle"] if name != "format-all" else ["format"]
+        elif name in ("flutter-sdk", "rust-toolchain"):
+            cats.append("tools/toolchains"); tags += ["toolchain", name.split("-")[0]]
         else:
             cats.append("tools/project")
         tags.append("tool")
@@ -191,9 +202,25 @@ def derive(manifest, category):
     elif category == "plugin":
         tags += ["code-plugin", "sandbox"] if manifest.get("sandbox") else ["code-plugin", "sideload"]
 
+    # Eigene Kategorien aus dem Manifest: Sprachpfade werden Schlagwörter, kleine Bereiche wandern unter „Werkzeuge“,
+    # und es bleibt nur der erste Hauptbereich (ein Paket = ein Bereich).
     for p in manifest.get("categories", []) or []:
-        if p not in cats:
+        if p.startswith("languages/") or p == "languages":
+            tags.append(p.rsplit("/", 1)[-1])
+            continue
+        top, _, rest = p.partition("/")
+        if top in MERGED_INTO_TOOLS:
+            p = f"tools/{MERGED_INTO_TOOLS[top]}" + (f"/{rest}" if rest and top != "samples" else "")
+        if not cats:
+            cats.append(p.split("/")[0])
+        if p.split("/")[0] == cats[0].split("/")[0] and p not in cats:
             cats.append(p)
+    if not cats:
+        cats.append("tools")
+    # Genau ein Hauptbereich und höchstens ein Unterbereich (keine Doppelungen in den Unter-Chips)
+    top = cats[0].split("/")[0]
+    subs = [c for c in cats if c != top and c.split("/")[0] == top]
+    cats = [top] + subs[:1]
     tags += [t.lower() for t in manifest.get("tags", []) or []]
     # Eindeutig, Reihenfolge behalten
     seen, out_tags = set(), []
@@ -203,6 +230,10 @@ def derive(manifest, category):
             seen.add(t)
             out_tags.append(t)
     return list(dict.fromkeys(cats)), out_tags
+
+
+# Kleine Bereiche der Code-Plugins → Unterbereiche von „Werkzeuge“
+MERGED_INTO_TOOLS = {"previews": "previews", "build": "build", "testing": "testing", "samples": "samples"}
 
 
 def tree(paths):

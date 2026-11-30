@@ -143,9 +143,15 @@ class PluginToolRunnerImpl internal constructor(
         }
         val reader = launch {
             val br = process.inputStream.bufferedReader()
-            while (true) {
-                val line = br.readLine() ?: break
-                send(ToolRunEvent.Line(line))
+            // Abbruch/Timeout zerstört den Prozess und schließt dessen Ausgabe; das blockierte readLine() endet dann mit
+            // InterruptedIOException – das ist das normale Ende, kein Fehler (früher: Absturz der App).
+            try {
+                while (true) {
+                    val line = br.readLine() ?: break
+                    send(ToolRunEvent.Line(line))
+                }
+            } catch (_: java.io.IOException) {
+                // Ausgabe geschlossen
             }
         }
         try {

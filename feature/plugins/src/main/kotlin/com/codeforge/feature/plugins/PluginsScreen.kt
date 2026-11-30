@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -35,6 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -293,6 +297,7 @@ fun InstalledPluginsPanel(
             onDismiss = { viewModel.onEvent(PluginsUiEvent.InfoDismissed) },
         )
     }
+    var expanded by rememberSaveable { mutableStateOf(listOf<String>()) }
     Column(modifier = modifier.fillMaxSize()) {
         uiState.installProgressPercent?.let { percent ->
             LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
@@ -322,17 +327,42 @@ fun InstalledPluginsPanel(
                     )
                 }
             } else {
-                items(uiState.plugins, key = { it.id }) { plugin ->
-                    PluginRow(
-                        plugin = plugin,
-                        isLoaded = plugin.id in uiState.loadedPluginIds,
-                        missing = uiState.missingRequirements[plugin.id].orEmpty(),
-                        hasSettings = plugin.id in uiState.pluginsWithSettings,
-                        issues = uiState.issues[plugin.id].orEmpty(),
-                        onEvent = viewModel::onEvent,
-                    )
-                }
+                pluginSections(
+                    uiState = uiState,
+                    expanded = expanded,
+                    onToggle = { key -> expanded = expanded.toggled(key) },
+                    onEvent = viewModel::onEvent,
+                )
             }
         }
     }
 }
+
+// Aufklappbare Bereiche nach Typ (Bundles, Sprachserver, …); Plugins mit Hinweisen öffnen ihren Bereich.
+private fun LazyListScope.pluginSections(
+    uiState: PluginsUiState,
+    expanded: List<String>,
+    onToggle: (String) -> Unit,
+    onEvent: (PluginsUiEvent) -> Unit,
+) {
+    PluginType.group(uiState.plugins, PluginType::ofPlugin).forEach { (type, plugins) ->
+        val open = type.key in expanded || plugins.any { uiState.issues[it.id].orEmpty().isNotEmpty() }
+        item(key = "section:${type.key}") {
+            PluginTypeHeader(type = type, count = plugins.size, expanded = open, onToggle = { onToggle(type.key) })
+        }
+        if (open) {
+            items(plugins, key = { it.id }) { plugin ->
+                PluginRow(
+                    plugin = plugin,
+                    isLoaded = plugin.id in uiState.loadedPluginIds,
+                    missing = uiState.missingRequirements[plugin.id].orEmpty(),
+                    hasSettings = plugin.id in uiState.pluginsWithSettings,
+                    issues = uiState.issues[plugin.id].orEmpty(),
+                    onEvent = onEvent,
+                )
+            }
+        }
+    }
+}
+
+private fun List<String>.toggled(key: String): List<String> = if (key in this) this - key else this + key

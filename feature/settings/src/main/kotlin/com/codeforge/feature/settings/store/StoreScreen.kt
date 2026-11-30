@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -49,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +64,8 @@ import com.codeforge.core.ui.EmbeddedActionsBar
 import com.codeforge.core.ui.SettingsTopBar
 import com.codeforge.core.ui.embeddedAwareInsets
 import com.codeforge.core.ui.TooltipIconButton
+import com.codeforge.feature.plugins.PluginType
+import com.codeforge.feature.plugins.PluginTypeHeader
 
 /** Route des Stores. */
 @Composable
@@ -199,6 +203,7 @@ private fun StoreContent(
             }
         }
         var pendingTool by remember { androidx.compose.runtime.mutableStateOf<StoreItem?>(null) }
+        var expandedSections by rememberSaveable { mutableStateOf(listOf<String>()) }
         pendingTool?.let { tool ->
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { pendingTool = null },
@@ -232,26 +237,60 @@ private fun StoreContent(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(entries, key = { it.id }) { entry ->
-                    StoreItemCard(
-                        item = entry,
-                        stats = uiState.stats[entry.id],
-                        onOpen = { onEvent(StoreUiEvent.ShowDetail(entry.id)) },
-                        installed = entry.id in uiState.installedPluginIds,
-                        onUninstall = { onEvent(StoreUiEvent.Uninstall(entry)) },
-                        serverState = uiState.serverStates[entry.id],
-                        installingServer = entry.id in uiState.installingServerIds,
-                        onInstallServer = { onEvent(StoreUiEvent.InstallServer(entry)) },
-                        installing = uiState.installingId == entry.id,
-                        progress = uiState.installProgress.takeIf { uiState.installingId == entry.id },
-                        installBusy = uiState.installingId != null,
-                        onInstall = { if (entry.needsConfirmation) pendingTool = entry else onEvent(StoreUiEvent.Install(entry)) },
-                    )
+                // „Alle“: aufklappbare Bereiche nach Typ; Suche oder Tags öffnen alle Bereiche. Kategorien bleiben flach.
+                val sectioned = filter == StoreUiState.FILTER_ALL
+                val searching = uiState.query.isNotBlank() || uiState.selectedTags.isNotEmpty()
+                val groups = if (sectioned) {
+                    PluginType.group(entries) { PluginType.ofStoreCategory(it.categoryId) }
+                } else {
+                    listOf(null to entries)
+                }
+                groups.forEach { (type, sectionEntries) ->
+                    val open = type == null || searching || type.key in expandedSections
+                    if (type != null) {
+                        item(key = "section:${type.key}") {
+                            PluginTypeHeader(
+                                type = type,
+                                count = sectionEntries.size,
+                                expanded = open,
+                                onToggle = {
+                                    expandedSections = expandedSections.toggle(type.key)
+                                },
+                            )
+                        }
+                    }
+                    if (open) storeItems(sectionEntries, uiState, onEvent) { pendingTool = it }
                 }
             }
         }
     }
 }
+
+private fun LazyListScope.storeItems(
+    entries: List<StoreItem>,
+    uiState: StoreUiState,
+    onEvent: (StoreUiEvent) -> Unit,
+    onConfirmTool: (StoreItem) -> Unit,
+) {
+    items(entries, key = { it.id }) { entry ->
+        StoreItemCard(
+            item = entry,
+            stats = uiState.stats[entry.id],
+            onOpen = { onEvent(StoreUiEvent.ShowDetail(entry.id)) },
+            installed = entry.id in uiState.installedPluginIds,
+            onUninstall = { onEvent(StoreUiEvent.Uninstall(entry)) },
+            serverState = uiState.serverStates[entry.id],
+            installingServer = entry.id in uiState.installingServerIds,
+            onInstallServer = { onEvent(StoreUiEvent.InstallServer(entry)) },
+            installing = uiState.installingId == entry.id,
+            progress = uiState.installProgress.takeIf { uiState.installingId == entry.id },
+            installBusy = uiState.installingId != null,
+            onInstall = { if (entry.needsConfirmation) onConfirmTool(entry) else onEvent(StoreUiEvent.Install(entry)) },
+        )
+    }
+}
+
+private fun List<String>.toggle(key: String): List<String> = if (key in this) this - key else this + key
 
 @Composable
 private fun StoreItemCard(
