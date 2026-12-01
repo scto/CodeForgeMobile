@@ -32,8 +32,28 @@ data class PluginsUiState(
     /** Plugins mit Einstellungsseite (`contributes.settings`). */
     val pluginsWithSettings: Set<String> = emptySet(),
     /** Offene Einstellungsseite. */
-    val settingsSheet: PluginSettingsSheet? = null
-)
+    val settingsSheet: PluginSettingsSheet? = null,
+    /** Plugins mit leeren Pflicht-Einstellungen. */
+    val needsSettings: Set<String> = emptySet(),
+) {
+    /**
+     * Plugins, die nicht in Ordnung sind (roter Marker): fehlende Programme, Inkompatibilität, fehlende Pflicht-
+     * Einstellungen, fehlende Bundle-Mitglieder oder ein aktiviertes Code-Plugin, das nicht geladen ist.
+     */
+    val problemIds: Set<String>
+        get() {
+            val installed = plugins.mapTo(HashSet()) { it.id }
+            return plugins.filter { p ->
+                p.isEnabled && (
+                    missingRequirements[p.id].orEmpty().isNotEmpty() ||
+                        issues[p.id].orEmpty().isNotEmpty() ||
+                        p.id in needsSettings ||
+                        p.packMembers.any { it !in installed } ||
+                        (!p.isDeclarativeOnly && p.id !in loadedPluginIds && !isLoading)
+                    )
+            }.mapTo(HashSet()) { it.id }
+        }
+}
 
 /** Einstellungsseite eines Plugins; [values] = wirksame Werte (Nutzer oder Vorgabe). */
 @Immutable

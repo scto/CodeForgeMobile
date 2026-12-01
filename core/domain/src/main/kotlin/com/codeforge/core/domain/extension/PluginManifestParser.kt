@@ -303,7 +303,8 @@ object PluginManifestParser {
             default = default,
             options = options,
             min = obj.int("min"),
-            max = obj.int("max")
+            max = obj.int("max"),
+            required = type == PluginSettingType.TEXT && (obj["required"] as? JsonPrimitive)?.booleanOrNull == true
         )
         require(item.normalize(default) == default) { "settings: Vorgabe von '$key' ist ungültig" }
         return item

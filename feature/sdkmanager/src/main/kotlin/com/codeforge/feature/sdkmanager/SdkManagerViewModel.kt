@@ -142,17 +142,34 @@ class SdkManagerViewModel @Inject constructor(
     private fun List<ToolItem>.sortedByVersionDescending(): List<ToolItem> =
         sortedWith(compareByDescending(VersionComparator) { it.version })
 
-    private object VersionComparator : Comparator<String> {
+    // Zahlen numerisch, Buchstaben alphabetisch: r29 > r28, r27c > r27b, 37.0.3 > 37.0.2, 36.1 > 36; ein führendes
+    // „r“ (NDK) zählt nicht.
+    internal object VersionComparator : Comparator<String> {
+        private val TOKEN = Regex("""\d+|[A-Za-z]+""")
+
         override fun compare(a: String, b: String): Int {
-            val partsA = a.split('.', '-')
-            val partsB = b.split('.', '-')
-            val maxLength = maxOf(partsA.size, partsB.size)
-            for (i in 0 until maxLength) {
-                val numA = partsA.getOrNull(i)?.toIntOrNull() ?: 0
-                val numB = partsB.getOrNull(i)?.toIntOrNull() ?: 0
-                if (numA != numB) return numA.compareTo(numB)
+            val ta = tokens(a)
+            val tb = tokens(b)
+            for (i in 0 until maxOf(ta.size, tb.size)) {
+                val c = compareToken(ta.getOrNull(i), tb.getOrNull(i))
+                if (c != 0) return c
             }
             return 0
+        }
+
+        private fun tokens(v: String) = TOKEN.findAll(v.removePrefix("r").removePrefix("R")).map { it.value }.toList()
+
+        private fun compareToken(x: String?, y: String?): Int {
+            val nx = x?.toLongOrNull()
+            val ny = y?.toLongOrNull()
+            return when {
+                x == null -> if (y == null) 0 else -1
+                y == null -> 1
+                nx != null && ny != null -> nx.compareTo(ny)
+                nx != null -> 1
+                ny != null -> -1
+                else -> x.compareTo(y)
+            }
         }
     }
 }

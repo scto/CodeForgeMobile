@@ -69,7 +69,9 @@ private fun PluginRow(
     missing: List<com.codeforge.core.domain.extension.RequirementContribution>,
     issues: List<com.codeforge.core.domain.extension.PluginIssue>,
     onEvent: (PluginsUiEvent) -> Unit,
-    hasSettings: Boolean = false
+    hasSettings: Boolean = false,
+    problem: Boolean = false,
+    needsSettings: Boolean = false,
 ) {
     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -79,7 +81,10 @@ private fun PluginRow(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(plugin.name, style = MaterialTheme.typography.titleSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(plugin.name, style = MaterialTheme.typography.titleSmall)
+                        if (problem) ProblemMarker()
+                    }
                     Text(
                         stringRes(
                             R.string.plugins_version_status,
@@ -167,6 +172,14 @@ private fun PluginRow(
                 )
             }
 
+            if (needsSettings) {
+                Text(
+                    stringRes(R.string.plugins_einstellungen_fehlen),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             if (missing.isNotEmpty()) {
                 Text(
                     stringRes(R.string.plugins_fehlt, missing.joinToString { it.name }),
@@ -345,10 +358,12 @@ private fun LazyListScope.pluginSections(
     onToggle: (String) -> Unit,
     onEvent: (PluginsUiEvent) -> Unit,
 ) {
+    val problems = uiState.problemIds
     PluginType.group(uiState.plugins.sortedBy { it.name.lowercase() }, PluginType::ofPlugin).forEach { (type, plugins) ->
-        val open = type.key in expanded || plugins.any { uiState.issues[it.id].orEmpty().isNotEmpty() }
+        val bad = plugins.count { it.id in problems }
+        val open = type.key in expanded || bad > 0
         item(key = "section:${type.key}") {
-            PluginTypeHeader(type = type, count = plugins.size, expanded = open, onToggle = { onToggle(type.key) })
+            PluginTypeHeader(type = type, count = plugins.size, expanded = open, onToggle = { onToggle(type.key) }, problems = bad)
         }
         if (open) {
             items(plugins, key = { it.id }) { plugin ->
@@ -359,6 +374,8 @@ private fun LazyListScope.pluginSections(
                     hasSettings = plugin.id in uiState.pluginsWithSettings,
                     issues = uiState.issues[plugin.id].orEmpty(),
                     onEvent = onEvent,
+                    problem = plugin.id in problems,
+                    needsSettings = plugin.id in uiState.needsSettings,
                 )
             }
         }

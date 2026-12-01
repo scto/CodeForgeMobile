@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.codeforge.core.domain.extension.PluginLogRepository
 import com.codeforge.core.domain.extension.PluginSettingsRepository
+import com.codeforge.core.domain.extension.missingRequiredSettings
 import com.codeforge.core.domain.extension.effectiveValues
 import com.codeforge.core.domain.extension.normalize
 
@@ -64,6 +65,7 @@ class PluginsViewModel @Inject constructor(
             repo.contributions.onEach { c ->
                 refreshMissing()
                 _uiState.update { it.copy(pluginsWithSettings = c.settings.map { s -> s.pluginId }.toSet()) }
+                refreshNeedsSettings()
             }.launchIn(viewModelScope)
         }
         combine(
@@ -107,7 +109,10 @@ class PluginsViewModel @Inject constructor(
             is PluginsUiEvent.SettingChanged -> {
                 val sheet = _uiState.value.settingsSheet ?: return
                 val item = sheet.items.firstOrNull { it.key == event.key } ?: return
-                viewModelScope.launch { pluginSettings?.set(sheet.pluginId, item.key, event.value?.let(item::normalize)) }
+                viewModelScope.launch {
+                    pluginSettings?.set(sheet.pluginId, item.key, event.value?.let(item::normalize))
+                    refreshNeedsSettings()
+                }
             }
             PluginsUiEvent.RequirementsDismissed -> {
                 installJob?.cancel()
@@ -212,6 +217,15 @@ class PluginsViewModel @Inject constructor(
         logJob = logs.observe(pluginId)
             .onEach { lines -> _uiState.update { it.copy(logDialog = PluginLogDialog(pluginId, title, lines)) } }
             .launchIn(viewModelScope)
+    }
+
+    // Plugins mit leeren Pflicht-Einstellungen (roter Marker in „Installiert“).
+    private fun refreshNeedsSettings() {
+        val repo = contributionRepository ?: return
+        val needs = repo.contributions.value.settings.filter { s ->
+            missingRequiredSettings(s.item.items, repo.settingValues(s.pluginId)).isNotEmpty()
+        }.mapTo(HashSet()) { it.pluginId }
+        _uiState.update { it.copy(needsSettings = needs) }
     }
 
     private fun openSettings(pluginId: String) {

@@ -3146,4 +3146,6 @@
     <string name="pw_err_version_name">Letters, digits, . _ + - (max. 40)</string>
     <string name="pw_err_target_sdk">Must not be below the minimum SDK</string>
     <string name="build_leiste_titel">Build output · Logcat · Problems</string>
+    <string name="plugins_einstellungen_fehlen">Settings required – open the settings (⚙) and fill in the marked fields.</string>
+    <string name="store_installiert_probleme">%1$d plugin(s) need attention</string>
 </resources>

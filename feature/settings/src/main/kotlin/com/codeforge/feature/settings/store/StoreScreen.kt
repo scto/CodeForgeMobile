@@ -169,6 +169,7 @@ private fun StoreContent(
             categories = if (hasTree) StoreQuery.children(catalog.tree, catalog.items, null).map { it.first } else catalog.categories,
             selected = if (hasTree && path != null) path.substringBefore('/') else filter,
             onSelect = { onEvent(StoreUiEvent.SelectCategory(it)) },
+            problems = installedProblemCount(),
         )
         if (hasTree && path != null) {
             StoreSubCategories(tree = catalog.tree, items = catalog.items, path = path, onSelect = { onEvent(StoreUiEvent.SelectCategory(it)) })
@@ -433,6 +434,14 @@ private fun pluginInstallLabel(installing: Boolean, installed: Boolean): Int = w
 }
 
 
+// Anzahl installierter Plugins, die nicht in Ordnung sind (gleiches ViewModel wie die Ansicht „Installiert“).
+@Composable
+private fun installedProblemCount(): Int {
+    val vm: com.codeforge.feature.plugins.PluginsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val state by vm.uiState.collectAsState()
+    return remember(state) { state.problemIds.size }
+}
+
 /** Filterleiste: Alle, Installiert und die Kategorien des Katalogs. */
 @Composable
 private fun StoreFilterChips(
@@ -440,6 +449,7 @@ private fun StoreFilterChips(
     selected: String,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
+    problems: Int = 0,
 ) {
     val chips = listOf(
         StoreCategory(StoreUiState.FILTER_ALL, stringRes(R.string.store_filter_all)),
@@ -455,6 +465,12 @@ private fun StoreFilterChips(
                 selected = chip.id == selected,
                 onClick = { onSelect(chip.id) },
                 label = { Text(chip.title, maxLines = 1) },
+                // Roter Marker an „Installiert“: Plugins, die nicht in Ordnung sind
+                trailingIcon = if (chip.id == StoreUiState.FILTER_INSTALLED && problems > 0) {
+                    { com.codeforge.feature.plugins.ProblemMarker(problems) }
+                } else {
+                    null
+                },
             )
         }
     }

@@ -3146,4 +3146,6 @@
     <string name="pw_err_version_name">Buchstaben, Ziffern, . _ + - (max. 40)</string>
     <string name="pw_err_target_sdk">Darf nicht unter dem Mindest-SDK liegen</string>
     <string name="build_leiste_titel">Build-Ausgabe · Logcat · Probleme</string>
+    <string name="plugins_einstellungen_fehlen">Einstellungen nötig – Einstellungen (⚙) öffnen und die Pflichtfelder ausfüllen.</string>
+    <string name="store_installiert_probleme">%1$d Plugin(s) brauchen Aufmerksamkeit</string>
 </resources>

@@ -76,6 +76,7 @@ fun PluginTypeHeader(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    problems: Int = 0,
 ) {
     Row(
         modifier = modifier
@@ -90,10 +91,20 @@ fun PluginTypeHeader(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
+        if (problems > 0) ProblemMarker(problems)
         Icon(
             imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** Roter Marker: Plugin(s) nicht in Ordnung (fehlende Programme, Einstellungen, Inkompatibilität). */
+@Composable
+fun ProblemMarker(count: Int = 0, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Badge(
+        containerColor = MaterialTheme.colorScheme.error,
+        modifier = modifier.padding(horizontal = 8.dp),
+    ) { if (count > 0) Text("$count") }
 }

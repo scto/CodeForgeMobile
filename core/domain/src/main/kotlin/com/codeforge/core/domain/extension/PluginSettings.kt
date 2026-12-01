@@ -24,8 +24,14 @@ data class PluginSettingItem(
     val default: String = "",
     val options: List<PluginSettingOption> = emptyList(),
     val min: Int? = null,
-    val max: Int? = null
+    val max: Int? = null,
+    /** Pflichtfeld (`"required": true`, nur Text): leer = Plugin braucht noch Einstellungen. */
+    val required: Boolean = false
 )
+
+/** Pflichtfelder von [items], die mit [values] (wirksame Werte) noch leer sind. */
+fun missingRequiredSettings(items: List<PluginSettingItem>, values: Map<String, String>): List<PluginSettingItem> =
+    items.filter { it.required && (values[it.key] ?: it.default).isBlank() }
 
 /** Einstellungsseite eines Plugins (`contributes.settings`). */
 data class PluginSettingsContribution(val title: String?, val items: List<PluginSettingItem>)
