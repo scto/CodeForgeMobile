@@ -202,6 +202,29 @@ jobs:
             dist/SIGNER.txt
           fail_on_unmatched_files: true
 
+      - name: update.json schreiben (App-Update-Prüfung, nur stabile Releases)
+        if: steps.meta.outputs.prerelease != 'true'
+        env:
+          VER: ${{ steps.meta.outputs.version }}
+          CODE: ${{ steps.meta.outputs.code }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          APK: ${{ steps.apk.outputs.file }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin main
+          git checkout -q -B update-json origin/main
+          python3 scripts/write_update_json.py --version "$VER" --code "$CODE" --tag "$TAG" --apk "$APK" \
+            --repo "${GITHUB_REPOSITORY}" --out update.json
+          git add update.json
+          git diff --cached --quiet || git commit -q -m "update.json: $VER ($CODE)"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::update.json konnte nicht gepusht werden"; exit 1
+
       - name: Keystore entfernen
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"

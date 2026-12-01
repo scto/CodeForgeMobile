@@ -90,6 +90,8 @@ class MainActivity : ComponentActivity() {
                         IdeProgressFlashbar(modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopCenter))
                         // Rückfragen von Plugins (Bestätigung/Auswahl).
                         PluginPromptHost()
+                        // Neue App-Version (update.json, Intervall in Einstellungen → Updates und Kataloge).
+                        com.codeforge.feature.settings.update.AppUpdatePrompt()
                     }
                 }
             }

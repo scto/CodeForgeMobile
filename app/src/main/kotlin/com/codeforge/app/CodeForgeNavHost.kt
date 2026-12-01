@@ -86,6 +86,7 @@ internal object Routes {
     const val SETTINGS_USE_WITH_CLAUDE = "settings_use_with_claude"
     const val SETTINGS_STORAGE = "settings_storage"
     const val SETTINGS_DATA_PRIVACY = "settings_data_privacy"
+    const val SETTINGS_UPDATES = "settings_updates"
     const val TERMINAL = "terminal"
     const val TERMINAL_PATTERN = "terminal?initialCommand={initialCommand}"
     const val PROJECT_WORKSPACE_PATTERN = "workspace/{rootPath}"
@@ -254,8 +255,12 @@ fun CodeForgeNavHost(
                 onNavigateToSnippets = { navController.navigate(Routes.SETTINGS_SNIPPETS) },
                 onNavigateToUseWithClaude = { navController.navigate(Routes.SETTINGS_USE_WITH_CLAUDE) },
                 onNavigateToStorage = { navController.navigate(Routes.SETTINGS_STORAGE) },
-                onNavigateToDataPrivacy = { navController.navigate(Routes.SETTINGS_DATA_PRIVACY) }
+                onNavigateToDataPrivacy = { navController.navigate(Routes.SETTINGS_DATA_PRIVACY) },
+                onNavigateToUpdates = { navController.navigate(Routes.SETTINGS_UPDATES) }
             )
+        }
+        composable(Routes.SETTINGS_UPDATES) {
+            com.codeforge.feature.settings.update.UpdatesSettingsRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_USE_WITH_CLAUDE) {
             com.codeforge.feature.agent.UseWithClaudeRoute(onBack = { navigateBackOrStart() })

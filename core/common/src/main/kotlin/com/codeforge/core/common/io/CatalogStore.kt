@@ -69,6 +69,11 @@ class CatalogStore internal constructor(
         write(m)
     }
 
+    /** Macht [name] fällig: der nächste Zugriff gleicht online ab. */
+    fun markStale(name: String) = synchronized(lock) {
+        write(read() - key(name, CHECKED))
+    }
+
     /** Ersetzt [name] atomar durch [body] (erst temporäre Datei, dann umbenennen). */
     fun save(name: String, body: String) {
         val target = file(name)

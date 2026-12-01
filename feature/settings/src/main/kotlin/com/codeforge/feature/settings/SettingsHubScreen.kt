@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -90,6 +91,7 @@ fun SettingsHubRoute(
     onNavigateToUseWithClaude: () -> Unit = {},
     onNavigateToStorage: () -> Unit = {},
     onNavigateToDataPrivacy: () -> Unit = {},
+    onNavigateToUpdates: () -> Unit = {},
     pluginSettings: List<PluginSettingsLink> = emptyList(),
     onOpenPluginSettings: (pluginId: String) -> Unit = {}
 ) {
@@ -128,6 +130,7 @@ fun SettingsHubRoute(
         SettingsSection(
             R.string.settings_section_system,
             listOf(
+                SettingsEntry(R.string.updates_settings_title, Icons.Filled.SystemUpdate, onNavigateToUpdates, R.string.updates_settings_summary),
                 SettingsEntry(R.string.storage_title, Icons.Filled.Layers, onNavigateToStorage, R.string.settings_hub_storage_summary),
                 SettingsEntry(R.string.data_privacy_title, Icons.Filled.Shield, onNavigateToDataPrivacy, R.string.settings_hub_data_privacy_summary),
                 SettingsEntry(R.string.settings_hub_projects_root, Icons.Filled.Folder, onNavigateToProjectsRoot, R.string.settings_hub_projects_root_summary),
