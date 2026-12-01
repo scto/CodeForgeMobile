@@ -3,7 +3,7 @@
  * @author Thomas Schmid
  *
  * Inhalt des Projekt-Drawers: oben eine horizontal scrollbare Icon-Leiste (Files, Suche, Git,
- * Module, Terminal, Einstellungen — beliebig erweiterbar über [DrawerSection]), darunter das
+ * Module, Plugins/Store, Terminal, Einstellungen — beliebig erweiterbar über [DrawerSection]), darunter das
  * Panel des gewählten Bereichs. „Navigations“-Bereiche (Terminal, Einstellungen) öffnen eine
  * eigene Route statt eines Panels.
  */
@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Palette
@@ -72,6 +73,7 @@ import com.codeforge.feature.layoutdesigner.files.LayoutFilesPanel
 import com.codeforge.feature.modulemaker.ModuleMakerRoute
 import com.codeforge.feature.agent.AgentRoute
 import com.codeforge.feature.search.SearchRoute
+import com.codeforge.feature.settings.store.StoreSidebarPanel
 
 /** Bereiche der Drawer-Leiste. [isPanel] = false → öffnet stattdessen eine Route. */
 enum class DrawerSection(@StringRes val labelRes: Int, val icon: ImageVector, val isPanel: Boolean = true) {
@@ -82,6 +84,7 @@ enum class DrawerSection(@StringRes val labelRes: Int, val icon: ImageVector, va
     MODULES(R.string.drawer_modules, Icons.Filled.CreateNewFolder),
     LAYOUTS(R.string.drawer_layouts, Icons.Filled.GridView),
     ASSETS(R.string.assetstudio_title, Icons.Filled.Brush),
+    PLUGINS(R.string.drawer_plugins, Icons.Filled.Extension),
     THEME(R.string.drawer_themes, Icons.Filled.Palette, isPanel = false),
     PROJECT_INFO(R.string.projectinfo_title, Icons.Filled.Insights, isPanel = false),
     DEPENDENCIES(R.string.drawer_dependencies, Icons.Filled.AccountTree, isPanel = false),
@@ -235,6 +238,13 @@ fun WorkspaceDrawer(
                                     onCloseDrawer()
                                     onNavigate(Routes.assetStudio(rootPath, action.name))
                                 }
+                            )
+                            DrawerSection.PLUGINS -> StoreSidebarPanel(
+                                onOpenStore = {
+                                    onCloseDrawer()
+                                    onNavigate(Routes.SETTINGS_STORE)
+                                },
+                                onMessage = { message = it },
                             )
                             DrawerSection.TERMINAL, DrawerSection.SETTINGS, DrawerSection.DEPENDENCIES, DrawerSection.PROJECT_INFO,
                             DrawerSection.THEME -> Unit

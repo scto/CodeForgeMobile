@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Plugins in der Seitenleiste** (neues Symbol „Plugins“ neben Git, Layouts, Asset Studio): kompakter Store wie bei
+  Acode – Suche, Sortierung, „+“ (Plugin-Archiv installieren), „Store öffnen“; aufklappbar „Entdecken“ (eine Zeile je
+  Paket mit Typ-Symbol, Version, Downloads und Installieren-Knopf) und „Installiert“ (roter Marker, Menü mit
+  Aktivieren/Deaktivieren, Voraussetzungen, Einstellungen, Info, Protokoll, Entfernen). Tippen öffnet die Details.
+  / Plugins panel in the workspace sidebar (compact store and installed plugins).
 - **Konfigurationsdateien wie bei VS Code/Zed:** `~/.codeforge/settings.json` (Plugin-Einstellungen, Programmpfade,
   Umgebung, Editor), `~/.codeforge/lsp.json` (Sprachserver: Kommando, Argumente, Umgebung, `initializationOptions`,
   `settings`, an/aus) und `<projekt>/.codeforge/workspace.json` (dieselben Abschnitte, Vorrang im Projekt); JSON mit

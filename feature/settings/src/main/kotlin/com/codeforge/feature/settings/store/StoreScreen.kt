@@ -365,7 +365,7 @@ private fun StoreItemCard(
 // Zeichen um und blähte die Karte auf.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StoreItemActions(
+internal fun StoreItemActions(
     item: StoreItem,
     installed: Boolean,
     serverState: LspServerState?,
@@ -414,9 +414,9 @@ private fun StoreButton(label: Int, onClick: () -> Unit, enabled: Boolean = true
     }
 }
 
-private enum class StoreMainAction { INSTALL_SERVER, REMOVE_SERVER, PLUGIN, DOWNLOAD }
+internal enum class StoreMainAction { INSTALL_SERVER, REMOVE_SERVER, PLUGIN, DOWNLOAD }
 
-private fun storeMainAction(item: StoreItem, installed: Boolean, serverState: LspServerState?): StoreMainAction {
+internal fun storeMainAction(item: StoreItem, installed: Boolean, serverState: LspServerState?): StoreMainAction {
     val isServer = serverState != null
     val serverReady = installed && serverState != LspServerState.MISSING
     return when {
@@ -436,7 +436,7 @@ private fun pluginInstallLabel(installing: Boolean, installed: Boolean): Int = w
 
 // Anzahl installierter Plugins, die nicht in Ordnung sind (gleiches ViewModel wie die Ansicht „Installiert“).
 @Composable
-private fun installedProblemCount(): Int {
+internal fun installedProblemCount(): Int {
     val vm: com.codeforge.feature.plugins.PluginsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val state by vm.uiState.collectAsState()
     return remember(state) { state.problemIds.size }
@@ -517,7 +517,7 @@ private fun StoreSearchBar(
     }
 }
 
-private fun sortLabel(sort: StoreSort): Int = when (sort) {
+internal fun sortLabel(sort: StoreSort): Int = when (sort) {
     StoreSort.RELEVANCE -> R.string.store_sort_relevance
     StoreSort.DOWNLOADS -> R.string.store_sort_downloads
     StoreSort.RATING -> R.string.store_sort_rating
@@ -623,7 +623,7 @@ private fun stars(rating: Double): String {
 /** Detailansicht: Angaben, Kategorien und Tags, Bewertungen, „Bewerten“. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun StoreDetailSheet(
+internal fun StoreDetailSheet(
     item: StoreItem,
     stats: StoreItemStats,
     titles: Map<String, String>,
@@ -631,6 +631,7 @@ private fun StoreDetailSheet(
     onDismiss: () -> Unit,
     onTag: (String) -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
 ) {
     val uri = LocalUriHandler.current
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = modifier) {
@@ -641,6 +642,7 @@ private fun StoreDetailSheet(
             Text(item.name, style = MaterialTheme.typography.headlineSmall)
             Text(item.id, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             StoreRatingLine(item, stats)
+            actions()
             if (item.summary.isNotBlank()) Text(item.summary, style = MaterialTheme.typography.bodyMedium)
             val facts = listOfNotNull(
                 stringRes(R.string.store_version, item.version).takeIf { item.version.isNotBlank() },
@@ -703,7 +705,7 @@ private fun formatSize(bytes: Long): String = when {
 }
 
 @Composable
-private fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+internal fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     androidx.compose.material3.AlertDialog(
         modifier = modifier,
         onDismissRequest = onDismiss,

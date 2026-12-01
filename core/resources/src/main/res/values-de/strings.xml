@@ -3148,4 +3148,14 @@
     <string name="build_leiste_titel">Build-Ausgabe · Logcat · Probleme</string>
     <string name="plugins_einstellungen_fehlen">Einstellungen nötig – Einstellungen (⚙) öffnen und die Pflichtfelder ausfüllen.</string>
     <string name="store_installiert_probleme">%1$d Plugin(s) brauchen Aufmerksamkeit</string>
+    <string name="drawer_plugins">Plugins</string>
+    <string name="sidebar_explore">Entdecken</string>
+    <string name="sidebar_plugins_search">Plugins suchen</string>
+    <string name="store_open_full">Store öffnen</string>
+    <string name="store_sort">Sortieren</string>
+    <string name="plugins_deaktivieren">Deaktivieren</string>
+    <string name="plugins_aktivieren">Aktivieren</string>
+    <string name="plugins_inkompatibel">Inkompatibel</string>
+    <string name="plugins_einstellungen_kurz">Einstellungen fehlen</string>
+    <string name="sidebar_section_count">%1$s (%2$d)</string>
 </resources>

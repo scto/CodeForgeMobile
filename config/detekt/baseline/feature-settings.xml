@@ -48,7 +48,7 @@
     <ID>CognitiveComplexMethod:StoreScreen.kt:@Composable private fun StoreContent</ID>
     <ID>CognitiveComplexMethod:StoreScreen.kt:@Composable private fun StoreItemCard</ID>
     <ID>CognitiveComplexMethod:StoreScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun StoreScreen</ID>
-    <ID>CognitiveComplexMethod:StoreScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable private fun StoreDetailSheet</ID>
+    <ID>CognitiveComplexMethod:StoreScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun StoreDetailSheet</ID>
     <ID>CognitiveComplexMethod:TerminalSettingsContract.kt:ExtraKeysConfig$fun isValid: Boolean</ID>
     <ID>CognitiveComplexMethod:TerminalSettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun TerminalSettingsScreen</ID>
     <ID>CyclomaticComplexMethod:KeymapScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun KeyCaptureDialog</ID>
@@ -63,7 +63,7 @@
     <ID>DocumentationOverPrivateFunction:StoreScreen.kt:@Composable private fun StoreSearchBar</ID>
     <ID>DocumentationOverPrivateFunction:StoreScreen.kt:@Composable private fun StoreSubCategories</ID>
     <ID>DocumentationOverPrivateFunction:StoreScreen.kt:@Composable private fun StoreTagChips</ID>
-    <ID>DocumentationOverPrivateFunction:StoreScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable private fun StoreDetailSheet</ID>
+    <ID>DocumentationOverPrivateFunction:StoreScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun StoreDetailSheet</ID>
     <ID>DocumentationOverPrivateFunction:StoreViewModel.kt:StoreViewModel$private fun refreshServerStates</ID>
     <ID>DocumentationOverPrivateFunction:StoreViewModel.kt:StoreViewModel$private fun uninstall</ID>
     <ID>DocumentationOverPrivateFunction:TerminalSettingsViewModel.kt:TerminalSettingsViewModel$private fun notifyTermuxStylingReload</ID>

@@ -54,7 +54,7 @@ import java.io.File
  * SAF liefert nur eine content://-Uri, aber PluginRepository.installFromFile erwartet
  * einen realen Dateisystempfad — daher Kopie in den App-Cache vor der Installation.
  */
-private fun copyToCacheFile(context: android.content.Context, uri: Uri): File? = runCatching {
+internal fun copyToCacheFile(context: android.content.Context, uri: Uri): File? = runCatching {
     val targetFile = File(context.cacheDir, "plugin_import_${System.currentTimeMillis()}.zip")
     context.contentResolver.openInputStream(uri)?.use { input ->
         targetFile.outputStream().use { output -> input.copyTo(output) }
@@ -230,7 +230,7 @@ private fun PluginRow(
 
 
 @Composable
-private fun RequirementDialogView(dialog: RequirementDialog, onEvent: (PluginsUiEvent) -> Unit) {
+internal fun RequirementDialogView(dialog: RequirementDialog, onEvent: (PluginsUiEvent) -> Unit) {
     val dismiss = { onEvent(PluginsUiEvent.RequirementsDismissed) }
     when (dialog) {
         is RequirementDialog.Confirm -> androidx.compose.material3.AlertDialog(
@@ -300,16 +300,7 @@ fun InstalledPluginsPanel(
             if (effect is PluginsUiEffect.ShowSnackbar) onMessage(effect.message)
         }
     }
-    uiState.requirementDialog?.let { RequirementDialogView(it, viewModel::onEvent) }
-    uiState.logDialog?.let { PluginLogDialogView(it, viewModel::onEvent) }
-    uiState.settingsSheet?.let { PluginSettingsSheetView(it, viewModel::onEvent) }
-    uiState.infoDialog?.let { info ->
-        com.codeforge.core.ui.LspInfoDialog(
-            model = info.model,
-            runtime = info.runtime,
-            onDismiss = { viewModel.onEvent(PluginsUiEvent.InfoDismissed) },
-        )
-    }
+    PluginDialogs(uiState, viewModel::onEvent)
     var expanded by rememberSaveable { mutableStateOf(listOf<String>()) }
     Column(modifier = modifier.fillMaxSize()) {
         uiState.installProgressPercent?.let { percent ->
