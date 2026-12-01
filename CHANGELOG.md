@@ -134,6 +134,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **Flutter-Build zeigte nach „Got dependencies!“ minutenlang nichts:** `flutter build` läuft jetzt mit `-v`,
+  gefiltert auf Gradle-Tasks, Fehler, Warnungen und Downloads (nach einem Fehler die ganze Ausgabe).
+  / Flutter builds now show Gradle progress.
 - **SDK-Manager: NDK** jetzt neueste zuerst (r30 … r20; „r“-Versionen wurden nicht als Zahl verglichen).
   / NDK list sorted newest first.
 - **Flutter-Build im gemeinsamen Speicher** („lacked sufficient permissions to execute …/android/gradlew“): In

@@ -46,6 +46,6 @@ class FlutterCommandTest {
         assertTrue(script.contains("flutter create --platforms=android --org com.example --project-name my_app"))
         assertFalse(script.contains("x;rm"))
         assertTrue(script.contains("set -- build apk --debug"))
-        assertTrue(script.endsWith("exec flutter \"\$@\""))
+        assertTrue(script.endsWith("cf_flutter \"\$@\"; exit \$?"))
     }
 }

@@ -33,13 +33,29 @@ object FlutterCommand {
             tar -C "${'$'}src" --exclude=./build --exclude=./.dart_tool --exclude=./android/.gradle --exclude=./.git -cf - .               | tar -C "${'$'}work" -xf - || exit 1
             chmod +x "${'$'}work/android/gradlew" 2>/dev/null
             cd "${'$'}work" || exit 1
-            flutter "${'$'}@"; rc=${'$'}?
+            cf_flutter "${'$'}@"; rc=${'$'}?
             if [ -d "${'$'}work/build/app/outputs" ]; then
               mkdir -p "${'$'}src/build/app" && rm -rf "${'$'}src/build/app/outputs" && cp -r "${'$'}work/build/app/outputs" "${'$'}src/build/app/"
               echo "> Ergebnisse nach ${'$'}src/build/app/outputs kopiert"
             fi
             exit ${'$'}rc ;;
         esac
+
+    """.trimIndent() + "\n"
+
+    // `flutter build` ruft Gradle sonst mit `-q` auf und zeigt minutenlang nichts (die Zeile „Running Gradle task …“
+    // endet erst nach dem Build). Mit `-v` kommt die Gradle-Ausgabe zeilenweise; der Filter entfernt die
+    // Zeitstempel und lässt nur Tasks, Fehler, Warnungen und Downloads durch – nach einem Fehler alles.
+    private val FLUTTER_FN = """
+        cf_flutter() {
+          case "${'$'}1" in build) ;; *) flutter "${'$'}@"; return ${'$'}? ;; esac
+          flutter -v "${'$'}@" 2>&1 | awk '
+            { line = ${'$'}0; traced = sub(/^\[[ +0-9a-z.]*\] /, "", line) }
+            !traced { print line; fflush(); next }
+            fail || line ~ /^> Task |^BUILD |FAILURE|What went wrong|^\* |[Ee]rror|[Ee]xception|^e: |^w: |[Ww]arning:|Running Gradle task|Built build|Downloading / { print line; fflush() }
+            line ~ /FAILURE|What went wrong/ { fail = 1 }'
+          return ${'$'}{PIPESTATUS[0]}
+        }
 
     """.trimIndent() + "\n"
 
@@ -92,8 +108,9 @@ object FlutterCommand {
             appendLine("if [ ! -d android ]; then echo '> flutter create --platforms=android .'; flutter create --platforms=android $createArgs . || exit \$?; fi")
             appendLine("set -- $quoted")
             appendLine("echo \"> flutter \$*\"")
+            append(FLUTTER_FN)
             append(MIRROR_BUILD)
-            append("exec flutter \"\$@\"")
+            append("cf_flutter \"\$@\"; exit \$?")
         }
     }
 
