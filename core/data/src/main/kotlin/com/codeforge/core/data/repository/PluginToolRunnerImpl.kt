@@ -38,15 +38,25 @@ class PluginToolRunnerImpl internal constructor(
     /** Ordner der Download-Voraussetzungen (`${'$'}{deps}`). */
     private val depsDir: File,
     /** CPU-Architektur für `requires[].arch`; in Tests ersetzbar. */
-    private val cpuArch: String = RequirementPolicy.currentArch()
+    private val cpuArch: String = RequirementPolicy.currentArch(),
+    /** settings.json/workspace.json: Programmpfade, Umgebung, PATH-Ordner. */
+    private val ideConfig: () -> com.codeforge.core.domain.config.IdeConfig = { com.codeforge.core.domain.config.IdeConfig() }
 ) : PluginToolRunner {
 
     /** Dispatcher für Ein-/Ausgabe; in Tests ersetzbar. */
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
     @Inject
-    constructor(contributionRepository: ContributionRepository, downloader: HttpFileDownloader) :
-        this(contributionRepository, downloader, File(TERMUX_PREFIX, RequirementPolicy.DEPS_SUBDIR))
+    constructor(
+        contributionRepository: ContributionRepository,
+        downloader: HttpFileDownloader,
+        config: com.codeforge.core.domain.config.IdeConfigRepository,
+    ) : this(
+        contributionRepository,
+        downloader,
+        File(TERMUX_PREFIX, RequirementPolicy.DEPS_SUBDIR),
+        ideConfig = { config.config.value },
+    )
 
     override suspend fun missingRequirements(pluginId: String): List<RequirementContribution> =
         withContext(ioDispatcher) {
@@ -123,7 +133,8 @@ class PluginToolRunnerImpl internal constructor(
     ): StreamResult {
         var timedOut = false
         val program = command.first()
-        val executable = resolve(program)
+        // settings.json → tools.paths ersetzt das Programm (z. B. eigenes java)
+        val executable = resolve(ideConfig().toolPaths[program] ?: program)
         if (executable == null) {
             send(ToolRunEvent.Line("Programm nicht gefunden: $program"))
             return StreamResult(127)
@@ -246,11 +257,13 @@ class PluginToolRunnerImpl internal constructor(
     private fun termuxEnvironment(): Map<String, String> = termuxExecPreload() + mapOf(
         "PREFIX" to TERMUX_PREFIX,
         "HOME" to TERMUX_HOME,
-        "PATH" to listOf("$TERMUX_PREFIX/bin", System.getenv("PATH").orEmpty()).filter { it.isNotEmpty() }.joinToString(":"),
+        "PATH" to (ideConfig().extraPath + listOf("$TERMUX_PREFIX/bin", System.getenv("PATH").orEmpty()))
+            .filter { it.isNotEmpty() }
+            .joinToString(":"),
         "LD_LIBRARY_PATH" to "$TERMUX_PREFIX/lib",
         "TMPDIR" to "$TERMUX_PREFIX/tmp",
         "LANG" to "en_US.UTF-8"
-    )
+    ) + ideConfig().toolEnv
 
     private fun termuxExecPreload(): Map<String, String> =
         listOf("libtermux-exec-ld-preload.so", "libtermux-exec.so").map { File("$TERMUX_PREFIX/lib", it) }

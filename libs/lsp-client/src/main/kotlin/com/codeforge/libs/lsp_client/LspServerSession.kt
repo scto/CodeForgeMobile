@@ -27,7 +27,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -50,6 +52,9 @@ class LspServerSession(
     private val onApplyEdit: (suspend (LspWorkspaceEdit) -> Boolean)? = null
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // Einstellungen (JSON-Objekt) aus lsp.json/workspace.json für workspace/configuration.
+    @Volatile private var configSettings: String? = null
 
     private companion object {
         const val TAG = "CF-LSP"
@@ -117,13 +122,18 @@ class LspServerSession(
      *
      * @param serverCommand Kommando mit Argumenten.
      * @param extraProcessEnv zusätzliche Umgebungsvariablen.
+     * @param initializationOptions JSON für initialize, aus lsp.json bzw. workspace.json.
+     * @param serverSettings JSON-Objekt, das der Server über workspace/configuration abfragt.
      * @return Erfolg oder der Startfehler.
      */
     suspend fun start(
         serverCommand: List<String>,
-        extraProcessEnv: Map<String, String> = emptyMap()
+        extraProcessEnv: Map<String, String> = emptyMap(),
+        initializationOptions: String? = null,
+        serverSettings: String? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
         touch()
+        configSettings = serverSettings
         runCatching {
             _serverState.value = LspServerState.STARTING
 
@@ -145,7 +155,14 @@ class LspServerSession(
             val initializeParams = buildJsonObject {
                 put("processId", android.os.Process.myPid())
                 put("rootUri", "file://$workspaceRootPath")
+                // lsp.json / workspace.json → "initializationOptions"
+                initializationOptions?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
+                    ?.let { put("initializationOptions", it) }
                 put("capabilities", buildJsonObject {
+                    put("workspace", buildJsonObject {
+                        put("configuration", true)
+                        put("didChangeConfiguration", buildJsonObject { put("dynamicRegistration", false) })
+                    })
                     put("textDocument", buildJsonObject {
                         put("synchronization", buildJsonObject {
                             put("dynamicRegistration", true)
@@ -224,6 +241,10 @@ class LspServerSession(
             val initResponse = rpcConnection.sendRequest("initialize", initializeParams)
             _serverCapabilities.value = parseServerCapabilities(initResponse["result"])
             rpcConnection.sendNotification("initialized", buildJsonObject { })
+            // Einstellungen aus lsp.json/workspace.json gleich mitteilen (Server ohne workspace/configuration).
+            serverSettings?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }?.let { s ->
+                rpcConnection.sendNotification("workspace/didChangeConfiguration", buildJsonObject { put("settings", s) })
+            }
 
             _serverState.value = LspServerState.RUNNING
         }.onFailure {
@@ -233,6 +254,7 @@ class LspServerSession(
     }
 
     private val stderrTail = ArrayDeque<String>()
+
 
     // Android-Log; in JVM-Unit-Tests ohne Android-Stubs ein No-op.
     private fun logI(msg: String) { runCatching { Log.i(TAG, msg) } }
@@ -731,6 +753,14 @@ class LspServerSession(
     }
 
     private suspend fun handleServerRequest(method: String, id: JsonElement, params: JsonObject?): JsonElement? {
+        if (method == "workspace/configuration") {
+            // Je angefragtem Abschnitt den Wert aus lsp.json/workspace.json → "settings" (sonst null).
+            val items = (params?.get("items") as? JsonArray).orEmpty()
+            return JsonArray(items.map { item ->
+                val section = ((item as? JsonObject)?.get("section") as? JsonPrimitive)?.content
+                com.codeforge.core.domain.config.lspSettingsSection(configSettings, section) ?: JsonNull
+            })
+        }
         if (method == "workspace/applyEdit" && params != null) {
             val edit = parseWorkspaceEdit(params["edit"])
             val applied = if (edit != null) {

@@ -9,5 +9,9 @@ data class LspServerLaunch(
     /** Dateien, die den Arbeitsordner des Servers markieren (nächster Ordner aufwärts mit einer davon). */
     val rootMarkers: List<String> = emptyList(),
     /** Zusätzlicher Server neben dem Hauptserver der Sprache. */
-    val alongside: Boolean = false
+    val alongside: Boolean = false,
+    /** `initializationOptions` (JSON) aus lsp.json/workspace.json. */
+    val initializationOptions: String? = null,
+    /** Einstellungen (JSON-Objekt) für `workspace/configuration` und `didChangeConfiguration`. */
+    val settings: String? = null
 )

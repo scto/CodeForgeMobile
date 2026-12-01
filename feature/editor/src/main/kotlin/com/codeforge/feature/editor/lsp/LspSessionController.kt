@@ -199,7 +199,9 @@ class LspSessionController @Inject constructor(
                 languageIds = languageSet,
                 serverCommand = launch.command,
                 workspaceRootPath = spec.root,
-                extraProcessEnv = launch.env
+                extraProcessEnv = launch.env,
+                initializationOptions = launch.initializationOptions,
+                settings = launch.settings
             )
         }
 

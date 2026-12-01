@@ -1,6 +1,9 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.lsp
 
+import com.codeforge.core.domain.config.IdeConfig
+import com.codeforge.core.domain.config.IdeConfigRepository
+import com.codeforge.core.domain.config.lspFor
 import com.codeforge.core.domain.extension.ContributionRepository
 import com.codeforge.core.domain.extension.LspServerContribution
 import com.codeforge.core.domain.extension.withSettings
@@ -25,16 +28,22 @@ class LspServerResolverImpl internal constructor(
     private val lspSettings: LspSettingsRepository,
     private val home: String,
     private val depsDir: File,
+    private val ideConfig: () -> IdeConfig = { IdeConfig() },
     private val baseEnvironment: () -> Map<String, String>
 ) : LspServerResolver {
 
     @Inject
-    constructor(contributionRepository: ContributionRepository, lspSettings: LspSettingsRepository) : this(
+    constructor(
+        contributionRepository: ContributionRepository,
+        lspSettings: LspSettingsRepository,
+        configRepository: IdeConfigRepository,
+    ) : this(
         contributionRepository,
         lspSettings,
         TermuxEnvironment.home,
         File(TermuxEnvironment.prefix, RequirementPolicy.DEPS_SUBDIR),
-        { TermuxEnvironment.environment() }
+        { configRepository.config.value },
+        { TermuxEnvironment.environment(configRepository.config.value.extraPath) }
     )
 
     override suspend fun resolve(languageId: String): LspServerLaunch? {
@@ -44,7 +53,7 @@ class LspServerResolverImpl internal constructor(
         // Erster eingeschalteter Server, dessen Dateien vorhanden sind; abgeschaltete werden übersprungen.
         for (hit in candidates) {
             val key = LspServerDefaults.keyFor(hit.item.id)
-            if (!lspSettings.of(key).enabled) continue
+            if (!isEnabled(key, hit.item.id, hit.pluginId)) continue
             launchOf(hit.item, hit.pluginDir, key, hit.pluginId)?.let { return it }
         }
         return null
@@ -60,19 +69,31 @@ class LspServerResolverImpl internal constructor(
             .filter { r -> r.item.languages.any { it.equals(wanted, ignoreCase = true) } }
             .mapNotNull { hit ->
                 val key = LspServerDefaults.keyFor(hit.item.id)
-                if (!lspSettings.of(key).enabled) null else launchOf(hit.item, hit.pluginDir, key, hit.pluginId)
+                if (!isEnabled(key, hit.item.id, hit.pluginId)) null else launchOf(hit.item, hit.pluginDir, key, hit.pluginId)
             }
             .distinctBy { it.serverId }
         val primary = launches.firstOrNull { !it.alongside } ?: launches.firstOrNull() ?: return emptyList()
         return listOf(primary.copy(alongside = false)) + launches.filter { it.alongside && it !== primary }
     }
 
+    // lsp.json/workspace.json ("enabled": false) schaltet ab; sonst die Einstellung der App.
+    private suspend fun isEnabled(key: String, serverId: String, pluginId: String): Boolean =
+        ideConfig().lspFor(serverId, pluginId)?.enabled ?: lspSettings.of(key).enabled
+
     private suspend fun launchOf(server: LspServerContribution, pluginDir: String, key: String, pluginId: String): LspServerLaunch? {
         val jvmArgs = if (server.acceptsJvmOptions) lspSettings.jvmOptions(key)?.toArgs().orEmpty() else emptyList()
-        val (rawCommand, rawEnv) = server.expand(pluginDir, home, depsDir.absolutePath, jvmArgs)
-        // `${'$'}{setting:key}` aus der Einstellungsseite des Plugins.
+        val cfg = ideConfig()
+        val override = cfg.lspFor(server.id, pluginId)
+        // lsp.json: Kommando ersetzen, Argumente anhängen, Umgebung ergänzen (Platzhalter wie im Manifest).
+        val effective = server.copy(
+            command = (override?.command ?: server.command) + override?.args.orEmpty(),
+            env = server.env + override?.env.orEmpty(),
+        )
+        val (rawCommand, rawEnv) = effective.expand(pluginDir, home, depsDir.absolutePath, jvmArgs)
+        // `${'$'}{setting:key}` aus der Einstellungsseite des Plugins bzw. settings.json → plugins.
         val command = contributionRepository.withSettings(pluginId, rawCommand)
-        val env = rawEnv.keys.zip(contributionRepository.withSettings(pluginId, rawEnv.values.toList())).toMap()
+            .let { c -> c.mapIndexed { i, arg -> if (i == 0) cfg.toolPaths[arg] ?: arg else arg } }
+        val env = rawEnv.keys.zip(contributionRepository.withSettings(pluginId, rawEnv.values.toList())).toMap() + cfg.toolEnv
         // Absolute Pfade (Programm oder Downloads unter ${deps}) müssen existieren, sonst startet der Server nicht.
         val missing = command.withIndex().any { (i, arg) ->
             arg.startsWith("/") && (i == 0 || arg.startsWith(depsDir.absolutePath)) && !File(arg).exists()
@@ -86,7 +107,9 @@ class LspServerResolverImpl internal constructor(
             env = merged,
             serverId = server.id,
             rootMarkers = server.rootMarkers,
-            alongside = lspSettings.of(key).alongside
+            alongside = lspSettings.of(key).alongside,
+            initializationOptions = override?.initializationOptions,
+            settings = override?.settings
         )
     }
 }

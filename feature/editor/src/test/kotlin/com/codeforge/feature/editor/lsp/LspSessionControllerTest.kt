@@ -58,7 +58,9 @@ class LspSessionControllerTest {
             languageIds: Set<String>,
             serverCommand: List<String>,
             workspaceRootPath: String,
-            extraProcessEnv: Map<String, String>
+            extraProcessEnv: Map<String, String>,
+            initializationOptions: String?,
+            settings: String?
         ): Result<Unit> {
             startCount++
             lastCommand = serverCommand

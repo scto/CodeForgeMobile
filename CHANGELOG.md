@@ -12,6 +12,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Konfigurationsdateien wie bei VS Code/Zed:** `~/.codeforge/settings.json` (Plugin-Einstellungen, Programmpfade,
+  Umgebung, Editor), `~/.codeforge/lsp.json` (Sprachserver: Kommando, Argumente, Umgebung, `initializationOptions`,
+  `settings`, an/aus) und `<projekt>/.codeforge/workspace.json` (dieselben Abschnitte, Vorrang im Projekt); JSON mit
+  Kommentaren, wirkt nach dem Speichern ohne Neustart. Plugin-Einstellungen aus den Dateien überschreiben die
+  Einstellungsseite; Sprachserver erhalten `initializationOptions`, beantworten `workspace/configuration` und bekommen
+  `didChangeConfiguration`. Befehlspalette „Konfiguration: …“ (Dateien öffnen, neu laden, wirksame Werte, VS Code
+  übernehmen). Siehe `docs/config-files.md`. / settings.json, lsp.json and workspace.json like VS Code/Zed.
+- **VS-Code-settings.json übernehmen** (Befehlspalette): Sprachserver-Einstellungen → `lsp.json`, Pfade → `tools`,
+  Editor → `editor`, Rest unter `vscode`; Sicherung als `.bak`. / Import VS Code settings.
+- **Roter Marker bei Plugins mit Problemen** (Installiert und am Reiter): fehlende Programme, leere Pflicht-
+  Einstellungen (`"required": true`), Inkompatibilität, fehlende Bundle-Mitglieder, nicht geladener Code.
+  / Red marker for plugins that need attention.
 - **Leiste „Build-Ausgabe · Logcat · Probleme“ am unteren Rand** des Arbeitsbereichs: Tippen öffnet das Blatt;
   Status und Fehler-/Warnungszahl sind immer sichtbar (bei offener Tastatur ausgeblendet). / Bottom bar opens the build panel.
 - **Programme gleich mit dem Plugin installieren:** Nach der Installation aus dem Store holt die App die fehlenden
@@ -122,6 +134,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **SDK-Manager: NDK** jetzt neueste zuerst (r30 … r20; „r“-Versionen wurden nicht als Zahl verglichen).
+  / NDK list sorted newest first.
 - **Flutter-Build im gemeinsamen Speicher** („lacked sufficient permissions to execute …/android/gradlew“): In
   `/storage/emulated/0` gibt es keine Ausführrechte. `flutter build` läuft dort jetzt in einer Kopie unter
   `~/.cache/codeforge/flutter-build/`; die APKs landen wie gewohnt in `build/app/outputs` im Projekt.

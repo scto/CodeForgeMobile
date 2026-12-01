@@ -66,7 +66,9 @@ interface LspClientRepository {
         languageIds: Set<String>,
         serverCommand: List<String>,
         workspaceRootPath: String,
-        extraProcessEnv: Map<String, String> = emptyMap()
+        extraProcessEnv: Map<String, String> = emptyMap(),
+        initializationOptions: String? = null,
+        settings: String? = null
     ): Result<Unit> = start(serverCommand, workspaceRootPath, extraProcessEnv)
 
     /**

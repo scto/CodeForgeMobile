@@ -62,6 +62,11 @@ abstract class PluginApiModule {
     @Singleton
     abstract fun bindPluginSettingsRepository(impl: PluginSettingsStore): com.codeforge.core.domain.extension.PluginSettingsRepository
 
+    /** Konfiguration in Textdateien (settings.json, lsp.json, workspace.json). */
+    @Binds
+    @Singleton
+    abstract fun bindIdeConfigRepository(impl: IdeConfigStore): com.codeforge.core.domain.config.IdeConfigRepository
+
     /** Bindet die Protokolle der Plugins. */
     @Binds
     @Singleton

@@ -131,7 +131,9 @@ class LspClientRepositoryImpl(
         languageIds: Set<String>,
         serverCommand: List<String>,
         workspaceRootPath: String,
-        extraProcessEnv: Map<String, String>
+        extraProcessEnv: Map<String, String>,
+        initializationOptions: String?,
+        settings: String?
     ): Result<Unit> {
         val existing = sessions[sessionId]
         if (existing != null && (existing.serverState.value == LspServerState.RUNNING || existing.serverState.value == LspServerState.STARTING)) {
@@ -152,7 +154,7 @@ class LspClientRepositoryImpl(
         startedAt[sessionId] = startOrder.incrementAndGet()
         updateSessionStates()
 
-        val result = session.start(serverCommand, extraProcessEnv)
+        val result = session.start(serverCommand, extraProcessEnv, initializationOptions, settings)
         updateSessionStates()
         updateActiveSessionState()
         return result

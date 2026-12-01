@@ -1,6 +1,7 @@
 // Modul: :libs:plugin-impl
 package com.codeforge.libs.plugin_impl.ide
 
+import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.extension.ide.IdeCommandHandler
 import com.codeforge.core.domain.extension.ide.IdeCommandInfo
 import com.codeforge.core.domain.extension.ide.IdeEditorRequest
@@ -29,7 +30,9 @@ import javax.inject.Singleton
 class IdeBuiltinCommands @Inject constructor(
     private val host: IdeHost,
     private val hooks: PluginHooks,
-    private val testRuns: TestRunRequestBridge
+    private val testRuns: TestRunRequestBridge,
+    private val config: IdeConfigRepository,
+    private val editorSync: IdeConfigEditorSync,
 ) {
     private val installed = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -40,6 +43,8 @@ class IdeBuiltinCommands @Inject constructor(
         registerGit()
         registerNavigation()
         registerOther()
+        registerConfig()
+        editorSync.start(scope)
         scope.launch {
             host.settings.changes.collect { key -> host.bus.publish(IdeEvent(IdeTopics.SETTINGS_CHANGED, mapOf("key" to key))) }
         }
@@ -99,7 +104,41 @@ class IdeBuiltinCommands @Inject constructor(
         }
     }
 
+    // settings.json, lsp.json, workspace.json (wie VS Code/Zed) und die Übernahme einer VS-Code-settings.json.
+    private fun registerConfig() {
+        add("cfm.config.openSettings", "Konfiguration: settings.json öffnen (global)", CONFIG) { open(config.settingsFile) }
+        add("cfm.config.openLsp", "Konfiguration: lsp.json öffnen (Sprachserver)", CONFIG) { open(config.lspFile) }
+        add("cfm.config.openWorkspace", "Konfiguration: workspace.json öffnen (Projekt)", CONFIG) {
+            open(config.workspaceFile() ?: throw IOException("Kein Projekt geöffnet"))
+        }
+        add("cfm.config.reload", "Konfiguration: neu laden", CONFIG) {
+            config.reload()
+            config.config.value.errors.joinToString("\n").ifBlank { "Konfiguration neu geladen." }
+        }
+        add("cfm.config.show", "Konfiguration: wirksame Werte anzeigen", CONFIG) { IdeConfigSummary.summarize(config.config.value) }
+        add(
+            "cfm.config.importVsCode", "Konfiguration: VS-Code-settings.json übernehmen", CONFIG,
+            mapOf(PATH to "VS-Code-settings.json (leer = offene Datei, .vscode/settings.json im Projekt oder Download/settings.json)"),
+        ) { a -> importVsCode(a[PATH]) }
+    }
+
+    private suspend fun open(path: String): String? {
+        val file = config.ensureFile(path)
+        return if (host.editor.request(IdeEditorRequest.Open(file))) null else "Datei: $file"
+    }
+
+    private suspend fun importVsCode(path: String?): String {
+        val source = VsCodeImport.findSource(path, hooks.activeProjectRoot, listOf(config.settingsFile, config.lspFile))
+            ?: throw IOException("Keine VS-Code-settings.json gefunden (Datei im Editor öffnen oder unter Download/settings.json ablegen)")
+        val report = withContext(Dispatchers.IO) { VsCodeImport.run(source, File(config.settingsFile), File(config.lspFile)) }
+        config.reload()
+        open(config.settingsFile)
+        return report
+    }
+
     private companion object {
+        const val CONFIG = "Konfiguration"
+        const val PATH = "path"
         const val GIT = "Git"
         const val NAV = "Navigation"
         const val BUILD = "Build"

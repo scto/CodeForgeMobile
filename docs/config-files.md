@@ -1,0 +1,74 @@
+# Konfigurationsdateien (settings.json, lsp.json, workspace.json)
+
+CodeForgeMobile liest – wie VS Code und Zed – Einstellungen auch aus Textdateien. Kommentare (`//`, `/* */`) und
+abschließende Kommas sind erlaubt. Gespeicherte Änderungen wirken nach etwa zwei Sekunden, ohne Neustart.
+
+| Datei | Ort | Inhalt |
+|---|---|---|
+| `settings.json` | `~/.codeforge/settings.json` | `plugins`, `tools`, `editor` (global) |
+| `lsp.json` | `~/.codeforge/lsp.json` | Sprachserver (global) |
+| `workspace.json` | `<projekt>/.codeforge/workspace.json` | `plugins`, `lsp`, `tools`, `editor` – nur für dieses Projekt, mit Vorrang |
+
+`~` ist das Home der Terminal-Umgebung (`/data/data/com.codeforge.app/files/home`).
+
+**Befehlspalette** (Kategorie „Konfiguration“): settings.json / lsp.json / workspace.json öffnen (legt sie mit einer
+kommentierten Vorlage an), neu laden, wirksame Werte anzeigen, VS-Code-settings.json übernehmen.
+
+## Rangfolge
+
+Plugin-Einstellungen: Vorgabe des Plugins < Einstellungsseite des Plugins < `settings.json` < `workspace.json`.
+Sprachserver: Manifest des Plugins < Einstellungen der App (an/aus, JVM-Optionen) < `lsp.json` < `workspace.json → lsp`.
+
+## settings.json
+
+```jsonc
+{
+  "plugins": {
+    "com.codeforge.plugin.google-java-format.formatter": { "style": "aosp", "maxLineLength": 120 }
+  },
+  "tools": {
+    "paths": { "java": "/data/data/com.codeforge.app/files/usr/lib/jvm/java-21-openjdk/bin/java" },
+    "env": { "JAVA_HOME": "/data/data/com.codeforge.app/files/usr/lib/jvm/java-21-openjdk" },
+    "path": ["/data/data/com.codeforge.app/files/usr/opt/flutter-3.47.8/bin"]
+  },
+  "editor": { "fontSize": 14, "tabSize": 4, "wordWrap": true, "formatOnSave": true }
+}
+```
+
+- `plugins`: Schlüssel wie auf der Einstellungsseite des Plugins (`contributes.settings`); gelten auch für
+  `${setting:…}` in Kommandos von Formatierern, Werkzeugen und Sprachservern.
+- `tools.paths`: Programmname → Pfad; ersetzt das erste Element von Sprachserver- und Werkzeug-Kommandos.
+- `tools.env`, `tools.path`: Umgebung bzw. PATH-Ordner für Sprachserver und Werkzeuge.
+- `editor`: `fontSize`, `tabSize`, `fontFamily`, `wordWrap`, `lineNumbers`, `minimap`, `stickyScroll`, `formatOnSave`
+  – werden beim Start und nach jedem Speichern in die Editor-Einstellungen der App übernommen (die Datei hat Vorrang).
+
+## lsp.json
+
+Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clangd`) oder Plugin-ID.
+
+```jsonc
+{
+  "rust-analyzer": {
+    "enabled": true,
+    "command": ["rust-analyzer"],
+    "args": [],
+    "env": { "RUST_LOG": "error" },
+    "initializationOptions": {},
+    "settings": { "rust-analyzer": { "check": { "command": "clippy" } } }
+  },
+  "jdtls": { "settings": { "java": { "format": { "enabled": false } } } }
+}
+```
+
+- `settings` beantwortet `workspace/configuration` (Abschnitt `rust-analyzer.check` usw.) und wird nach dem Start
+  per `workspace/didChangeConfiguration` gesendet.
+- `initializationOptions` geht mit `initialize` an den Server.
+- `enabled: false` startet den Server nicht.
+
+## VS Code übernehmen
+
+Befehl „Konfiguration: VS-Code-settings.json übernehmen“. Quelle: die gerade offene `settings.json`, sonst
+`.vscode/settings.json` im Projekt, sonst `Download/settings.json`. Sprachserver-Schlüssel (`rust-analyzer.*`,
+`java.*`, `python.*`, `yaml.*`, `gopls`, `dart.*`, `clangd.*`, …) landen in `lsp.json`, Pfade (`java.jdt.ls.java.home`,
+`dart.flutterSdkPath`, `rust-analyzer.server.path`, `clangd.path`) in `tools`, Editor-Werte in `editor`; alles andere
+unverändert unter `vscode`. Die bisherigen Dateien werden als `.bak` gesichert.

@@ -56,6 +56,26 @@ class LspServerResolverTest {
     }
 
     @Test
+    fun lspJsonOverrides() = runBlocking {
+        val pluginDir = tempFolder.newFolder("plugin_ra")
+        val exe = File(pluginDir, "ra").apply { writeText("#!/bin/sh") }
+        val repo = repoOf(Resolved("p.ra", pluginDir.absolutePath, LspServerContribution("ra", "RA", listOf("rust"), listOf("${'$'}{pluginDir}/ra"))))
+        val cfg = com.codeforge.core.domain.config.IdeConfigParser.parseSettings(
+            """{"lsp":{"ra":{"command":["ra2"],"args":["--x"],"env":{"A":"1"},"initializationOptions":{"i":1},""" +
+                """"settings":{"ra":{"check":"clippy"}}}},"tools":{"paths":{"ra2":"${exe.absolutePath}"},"env":{"B":"2"}}}""",
+            "test",
+        )
+        val launch = LspServerResolverImpl(repo, FakeLspSettings(), "/home", tempFolder.root, { cfg }) { emptyMap() }.resolve("rust")
+        assertEquals(listOf(exe.absolutePath, "--x"), launch!!.command)
+        assertEquals("1", launch.env["A"])
+        assertEquals("2", launch.env["B"])
+        assertEquals("""{"i":1}""", launch.initializationOptions)
+        assertTrue(launch.settings!!.contains("clippy"))
+        val off = com.codeforge.core.domain.config.IdeConfigParser.parseLsp("""{"p.ra":{"enabled":false}}""", "t")
+        assertNull(LspServerResolverImpl(repo, FakeLspSettings(), "/home", tempFolder.root, { off }) { emptyMap() }.resolve("rust"))
+    }
+
+    @Test
     fun missingFileGivesNull() = runBlocking {
         val repo = repoOf(Resolved("p", "/nonexistent", LspServerContribution("x", "X", listOf("zig"), listOf("${'$'}{pluginDir}/missing"))))
         assertNull(resolver(repo).resolve("zig"))
