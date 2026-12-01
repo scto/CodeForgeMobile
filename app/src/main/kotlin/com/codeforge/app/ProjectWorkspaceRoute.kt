@@ -80,7 +80,7 @@ import com.codeforge.feature.x2c.ui.X2cResultScreen
 import kotlinx.coroutines.launch
 
 /** Route des Arbeitsbereichs: Editor, Dateibaum, Build, Terminal und Git. */
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectWorkspaceRoute(
     modifier: Modifier = Modifier,
@@ -240,11 +240,7 @@ fun ProjectWorkspaceRoute(
             modifier = contentModifier,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             // Leiste unten: Build-Ausgabe, Logcat, Probleme (ausgeblendet, solange die Tastatur offen ist)
-            bottomBar = {
-                if (!WindowInsets.isImeVisible) {
-                    com.codeforge.feature.build.BuildPanelHandle(state = buildState, onOpen = { showBuildSheet = true })
-                }
-            },
+            bottomBar = { WorkspaceBottomBar(buildState) { showBuildSheet = true } },
             topBar = {
                 TopAppBar(
                     title = { Text(rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) }) },
@@ -420,3 +416,12 @@ fun ProjectWorkspaceRoute(
 // Ein X2C-Bericht liegt vor, wird aber gerade nicht angezeigt (Knopf zum erneuten Öffnen).
 private fun com.codeforge.feature.x2c.X2cUiState.hasHiddenResult(): Boolean =
     report != null && !showResultScreen && !isConverting
+
+// Leiste unten: Build-Ausgabe, Logcat, Probleme (ausgeblendet, solange die Tastatur offen ist).
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun WorkspaceBottomBar(state: com.codeforge.feature.build.BuildUiState, onOpen: () -> Unit) {
+    if (!WindowInsets.isImeVisible) {
+        com.codeforge.feature.build.BuildPanelHandle(state = state, onOpen = onOpen)
+    }
+}

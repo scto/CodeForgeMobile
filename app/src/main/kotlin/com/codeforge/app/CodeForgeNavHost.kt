@@ -89,8 +89,6 @@ internal object Routes {
     const val SETTINGS_UPDATES = "settings_updates"
     const val DECLARED_PLUGIN_SETTINGS_PATTERN = "declared_plugin_settings/{pluginId}"
 
-    /** Einstellungen eines Plugins aus `contributes.settings`. */
-    fun declaredPluginSettings(pluginId: String) = "declared_plugin_settings/" + android.net.Uri.encode(pluginId)
     const val TERMINAL = "terminal"
     const val TERMINAL_PATTERN = "terminal?initialCommand={initialCommand}"
     const val PROJECT_WORKSPACE_PATTERN = "workspace/{rootPath}"
@@ -233,7 +231,7 @@ fun CodeForgeNavHost(
                 pluginSettings = pluginSettings.map { com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary) },
                 onOpenPluginSettings = { pluginId ->
                     val hasPage = pluginSettings.firstOrNull { it.pluginId == pluginId }?.hasPage == true
-                    navController.navigate(if (hasPage) PluginRoutes.settings(pluginId) else Routes.declaredPluginSettings(pluginId))
+                    navController.navigate(if (hasPage) PluginRoutes.settings(pluginId) else declaredPluginSettingsRoute(pluginId))
                 },
                 onBack = { navigateBackOrStart() },
                 onNavigateToTheme = { navController.navigate(Routes.SETTINGS_THEME) },
@@ -567,3 +565,6 @@ fun CodeForgeNavHost(
         }
     }
 }
+
+/** Route der Einstellungen eines Plugins aus `contributes.settings`. */
+internal fun declaredPluginSettingsRoute(pluginId: String) = "declared_plugin_settings/" + android.net.Uri.encode(pluginId)
