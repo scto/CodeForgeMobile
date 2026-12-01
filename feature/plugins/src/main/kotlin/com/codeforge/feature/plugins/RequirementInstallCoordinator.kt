@@ -57,23 +57,38 @@ class RequirementInstallCoordinator internal constructor(
     /** Startet die Installation für [pluginId] mit dem Titel [title]; ohne fehlende Voraussetzungen sofort erfolgreich. */
     fun install(pluginId: String, title: String) {
         if (pluginId in _active.value) return
-        _active.update { it + (pluginId to RequirementInstall(pluginId)) }
+        scope.launch { installNow(pluginId, title) }
+    }
+
+    /**
+     * Nach der Installation von Plugins: deren fehlende Programme nacheinander installieren (Paketverwaltung verträgt
+     * keine parallelen Läufe). [plugins] = Plugin-ID → Titel; Plugins ohne Voraussetzungen werden übersprungen.
+     */
+    fun installAll(plugins: List<Pair<String, String>>) {
         scope.launch {
-            val progressId = IdeProgressRegistry.begin(IdeProgressKind.INSTALL, title)
-            val tail = ArrayDeque<String>()
-            val exitCode = try {
-                runCatching { run(pluginId, title, progressId, tail) }
-                    .onFailure { if (it is CancellationException) throw it }
-                    .getOrElse {
-                        tail.addLast(it.message ?: it.javaClass.simpleName)
-                        -1
-                    }
-            } finally {
-                IdeProgressRegistry.end(progressId)
-                _active.update { it - pluginId }
+            plugins.distinctBy { it.first }.forEach { (id, title) ->
+                if (id !in _active.value && runner.missingRequirements(id).isNotEmpty()) installNow(id, title)
             }
-            _outcomes.emit(RequirementInstallOutcome(pluginId, exitCode, tail.toList()))
         }
+    }
+
+    private suspend fun installNow(pluginId: String, title: String) {
+        if (pluginId in _active.value) return
+        _active.update { it + (pluginId to RequirementInstall(pluginId)) }
+        val progressId = IdeProgressRegistry.begin(IdeProgressKind.INSTALL, title)
+        val tail = ArrayDeque<String>()
+        val exitCode = try {
+            runCatching { run(pluginId, title, progressId, tail) }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrElse {
+                    tail.addLast(it.message ?: it.javaClass.simpleName)
+                    -1
+                }
+        } finally {
+            IdeProgressRegistry.end(progressId)
+            _active.update { it - pluginId }
+        }
+        _outcomes.emit(RequirementInstallOutcome(pluginId, exitCode, tail.toList()))
     }
 
     private suspend fun run(pluginId: String, title: String, progressId: Long, tail: ArrayDeque<String>): Int {

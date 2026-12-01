@@ -46,27 +46,38 @@ internal fun PluginSettingsSheetView(
     modifier: Modifier = Modifier
 ) {
     ModalBottomSheet(onDismissRequest = { onEvent(PluginsUiEvent.SettingsDismissed) }, modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(sheet.title, style = MaterialTheme.typography.titleLarge)
-            sheet.items.forEach { item ->
-                SettingItemView(item, sheet.values[item.key] ?: item.default) { value ->
-                    onEvent(PluginsUiEvent.SettingChanged(item.key, value))
-                }
+        PluginSettingsContent(sheet, onEvent, showTitle = true)
+    }
+}
+
+/** Inhalt der Einstellungen (Blatt in „Installiert“ bzw. eigene Seite unter Einstellungen → Plugin-Einstellungen). */
+@Composable
+internal fun PluginSettingsContent(
+    sheet: PluginSettingsSheet,
+    onEvent: (PluginsUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    showTitle: Boolean = false,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        if (showTitle) Text(sheet.title, style = MaterialTheme.typography.titleLarge)
+        sheet.items.forEach { item ->
+            SettingItemView(item, sheet.values[item.key] ?: item.default) { value ->
+                onEvent(PluginsUiEvent.SettingChanged(item.key, value))
             }
-            Text(
-                stringRes(R.string.plugins_settings_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
+        Text(
+            stringRes(R.string.plugins_settings_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

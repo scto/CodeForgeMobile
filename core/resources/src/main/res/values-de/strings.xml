@@ -3145,4 +3145,5 @@
     <string name="pw_err_version_code">Ganze Zahl ab 1</string>
     <string name="pw_err_version_name">Buchstaben, Ziffern, . _ + - (max. 40)</string>
     <string name="pw_err_target_sdk">Darf nicht unter dem Mindest-SDK liegen</string>
+    <string name="build_leiste_titel">Build-Ausgabe · Logcat · Probleme</string>
 </resources>

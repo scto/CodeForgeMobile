@@ -13,6 +13,7 @@ package com.codeforge.app
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,7 +80,7 @@ import com.codeforge.feature.x2c.ui.X2cResultScreen
 import kotlinx.coroutines.launch
 
 /** Route des Arbeitsbereichs: Editor, Dateibaum, Build, Terminal und Git. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ProjectWorkspaceRoute(
     modifier: Modifier = Modifier,
@@ -238,6 +239,12 @@ fun ProjectWorkspaceRoute(
         Scaffold(
             modifier = contentModifier,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            // Leiste unten: Build-Ausgabe, Logcat, Probleme (ausgeblendet, solange die Tastatur offen ist)
+            bottomBar = {
+                if (!WindowInsets.isImeVisible) {
+                    com.codeforge.feature.build.BuildPanelHandle(state = buildState, onOpen = { showBuildSheet = true })
+                }
+            },
             topBar = {
                 TopAppBar(
                     title = { Text(rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) }) },

@@ -19,6 +19,30 @@ object FlutterCommand {
     private val ORG = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*""")
     private val DART_NAME = Regex("""[a-z][a-z0-9_]*""")
 
+    // Bau im gemeinsamen Speicher: Quelle in einen privaten Arbeitsordner spiegeln (Caches build/, .dart_tool/ und
+    // android/.gradle bleiben dort), bauen, Ergebnisse zurückkopieren.
+    private val MIRROR_BUILD = """
+        src=${'$'}(pwd -P)
+        case "${'$'}1:${'$'}src" in
+          build:/storage/*|build:/sdcard/*|build:/mnt/*)
+            work="${'$'}HOME/.cache/codeforge/flutter-build/${'$'}(printf '%s' "${'$'}src" | md5sum | cut -c1-12)"
+            echo "> Projekt im gemeinsamen Speicher (ohne Ausführrechte) – baue in ${'$'}work"
+            mkdir -p "${'$'}work"
+            find "${'$'}work" -mindepth 1 -maxdepth 1 ! -name build ! -name .dart_tool ! -name android -exec rm -rf {} +
+            [ -d "${'$'}work/android" ] && find "${'$'}work/android" -mindepth 1 -maxdepth 1 ! -name .gradle -exec rm -rf {} +
+            tar -C "${'$'}src" --exclude=./build --exclude=./.dart_tool --exclude=./android/.gradle --exclude=./.git -cf - .               | tar -C "${'$'}work" -xf - || exit 1
+            chmod +x "${'$'}work/android/gradlew" 2>/dev/null
+            cd "${'$'}work" || exit 1
+            flutter "${'$'}@"; rc=${'$'}?
+            if [ -d "${'$'}work/build/app/outputs" ]; then
+              mkdir -p "${'$'}src/build/app" && rm -rf "${'$'}src/build/app/outputs" && cp -r "${'$'}work/build/app/outputs" "${'$'}src/build/app/"
+              echo "> Ergebnisse nach ${'$'}src/build/app/outputs kopiert"
+            fi
+            exit ${'$'}rc ;;
+        esac
+
+    """.trimIndent() + "\n"
+
     /** Ob [root] ein Flutter-Projekt ohne eigenen Gradle-Wrapper ist. */
     fun isFlutterProject(root: File): Boolean = File(root, PUBSPEC).isFile && !File(root, "gradlew").exists()
 
@@ -55,16 +79,21 @@ object FlutterCommand {
     /**
      * Shell-Skript für `bash -c`: prüft, ob `flutter` installiert ist, legt beim ersten Mal `android/` per
      * `flutter create --platforms=android .` an (Argumente aus `.codeforge/flutter-create`) und führt [args] aus.
+     * `flutter build` im gemeinsamen Speicher (`/storage/…`, ohne Ausführrechte – `android/gradlew` lässt sich dort nicht
+     * starten) läuft in einer Kopie unter `$HOME/.cache/codeforge/flutter-build/`; die Ergebnisse (`build/app/outputs`)
+     * kommen danach ins Projekt zurück.
      */
     fun script(root: File, args: List<String>): String {
         val createArgs = createArgs(File(root, CREATE_ARGS).takeIf { it.isFile }?.readText().orEmpty())
         val quoted = args.joinToString(" ") { quote(it) }
         return buildString {
-            appendLine("command -v flutter >/dev/null 2>&1 || { echo 'Flutter ist nicht installiert: SDK-Manager → Flutter & Rust → flutter;… installieren'; exit 127; }")
+            appendLine("command -v flutter >/dev/null 2>&1 || { echo 'Flutter ist nicht installiert: Store → Flutter SDK installieren'; exit 127; }")
             appendLine("export CI=true FLUTTER_SUPPRESS_ANALYTICS=true")
             appendLine("if [ ! -d android ]; then echo '> flutter create --platforms=android .'; flutter create --platforms=android $createArgs . || exit \$?; fi")
-            appendLine("echo '> flutter $quoted'")
-            append("exec flutter $quoted")
+            appendLine("set -- $quoted")
+            appendLine("echo \"> flutter \$*\"")
+            append(MIRROR_BUILD)
+            append("exec flutter \"\$@\"")
         }
     }
 

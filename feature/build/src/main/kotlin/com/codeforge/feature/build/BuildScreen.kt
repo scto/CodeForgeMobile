@@ -45,6 +45,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -230,6 +232,39 @@ private fun OutputIcon(state: BuildUiState) {
             Icon(Icons.Filled.Terminal, contentDescription = description)
         }
         else -> Icon(Icons.Filled.Terminal, contentDescription = description)
+    }
+}
+
+/**
+ * Schmale Leiste am unteren Rand des Arbeitsbereichs: öffnet per Tippen das Blatt mit Build-Ausgabe, Logcat und
+ * Problemen; zeigt Status und Fehler-/Warnungszahl.
+ */
+@Composable
+fun BuildPanelHandle(state: BuildUiState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Surface(
+        onClick = onOpen,
+        tonalElevation = 3.dp,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutputIcon(state)
+            Text(
+                stringRes(R.string.build_leiste_titel),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+            )
+            Icon(
+                Icons.Filled.KeyboardArrowUp,
+                contentDescription = stringRes(R.string.build_ausgabe_oeffnen),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

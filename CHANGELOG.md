@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Leiste „Build-Ausgabe · Logcat · Probleme“ am unteren Rand** des Arbeitsbereichs: Tippen öffnet das Blatt;
+  Status und Fehler-/Warnungszahl sind immer sichtbar (bei offener Tastatur ausgeblendet). / Bottom bar opens the build panel.
+- **Programme gleich mit dem Plugin installieren:** Nach der Installation aus dem Store holt die App die fehlenden
+  Programme (`requires`) aller neu installierten Plugins nacheinander nach – auch für Bundle-Mitglieder, Werkzeuge,
+  Formatierer und Toolchains, nicht nur Sprachserver. / Store installs plugin requirements right away.
 - **Neues Projekt: Gruppen, Ziel-SDK, Version.** Vorlagen stehen in aufklappbaren Gruppen (Android – Compose,
   Android – Views, Android – Native (C++), Flutter, Kotlin/JVM, CodeForge-Plugins, Weitere), darin alphabetisch;
   aufgeklappte Gruppen bleiben gemerkt. Store-Vorlagen fallen automatisch in die passende Gruppe (oder ihre eigene
@@ -117,6 +122,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **Flutter-Build im gemeinsamen Speicher** („lacked sufficient permissions to execute …/android/gradlew“): In
+  `/storage/emulated/0` gibt es keine Ausführrechte. `flutter build` läuft dort jetzt in einer Kopie unter
+  `~/.cache/codeforge/flutter-build/`; die APKs landen wie gewohnt in `build/app/outputs` im Projekt.
+  / Flutter builds work for projects in shared storage.
+- **Einstellungen → Plugin-Einstellungen:** Plugins mit `contributes.settings` öffnen ihre Einstellungen statt des
+  Stores. / Plugin settings entries open the plugin's settings instead of the store.
 - **Flutter: Build und Dart-Sprachserver starteten nicht** („Cannot run program "dart": error=2“): Das Flutter-SDK
   nutzt Skripte mit `#!/usr/bin/env bash`, den Pfad gibt es auf Android nicht. App-Prozesse (Build, Sprachserver,
   Werkzeuge, Formatierer) laufen jetzt wie das Terminal mit termux-exec (`LD_PRELOAD`), und `codeforge-env` stellt

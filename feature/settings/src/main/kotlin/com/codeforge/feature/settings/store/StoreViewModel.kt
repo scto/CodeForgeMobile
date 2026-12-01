@@ -87,6 +87,20 @@ class StoreViewModel @Inject constructor(
 
     private fun installServer(item: StoreItem) = requirements.install(item.id, item.name)
 
+    // Neu installierte Plugins (auch Bundle-Mitglieder) = installierte IDs jetzt minus vorher.
+    private suspend fun installRequirementsAfter(item: StoreItem, before: Set<String>) {
+        kotlinx.coroutines.withTimeoutOrNull(CONTRIBUTIONS_TIMEOUT_MS) {
+            _uiState.first { item.id in it.installedPluginIds }
+        }
+        val ids = listOf(item.id) + (_uiState.value.installedPluginIds - before - item.id)
+        // Die Contributions der neuen Plugins kommen asynchron an; vorher wären keine Voraussetzungen bekannt.
+        kotlinx.coroutines.withTimeoutOrNull(CONTRIBUTIONS_TIMEOUT_MS) {
+            contributions.contributions.first { c -> c.requires.any { it.pluginId in ids } }
+        }
+        val names = _uiState.value.catalog?.items.orEmpty().associate { it.id to it.name }
+        requirements.installAll(ids.map { it to (names[it] ?: it) })
+    }
+
     /** Verarbeitet eine Aktion des Nutzers. */
     fun onEvent(event: StoreUiEvent) {
         when (event) {
@@ -126,6 +140,7 @@ class StoreViewModel @Inject constructor(
     private fun install(item: StoreItem, chosen: List<String> = emptyList()) {
         if (_uiState.value.installingId != null) return
         _uiState.update { it.copy(installingId = item.id, installProgress = null) }
+        val before = _uiState.value.installedPluginIds
         viewModelScope.launch {
             val result = installer.install(
                 item,
@@ -142,14 +157,9 @@ class StoreViewModel @Inject constructor(
             }
             _uiState.update { it.copy(installingId = null, installProgress = null, message = text) }
             refreshServerStates()
-            // Sprachserver: Plugin installiert → fehlende Programme im selben Zug nachholen (ohne fehlende sofort fertig).
-            if (result is StoreInstallResult.Installed && item.categoryId == StoreItem.LSP_CATEGORY) {
-                // Die Contributions des neuen Plugins kommen asynchron an; vorher wären keine Voraussetzungen bekannt.
-                kotlinx.coroutines.withTimeoutOrNull(CONTRIBUTIONS_TIMEOUT_MS) {
-                    contributions.contributions.first { c -> c.lspServers.any { it.pluginId == item.id } }
-                }
-                installServer(item)
-            }
+            // Plugin installiert → fehlende Programme (contributes.requires) im selben Zug nachholen, auch für die
+            // Mitglieder eines Bundles; nacheinander, Plugins ohne Voraussetzungen werden übersprungen.
+            if (result is StoreInstallResult.Installed) installRequirementsAfter(item, before)
         }
     }
 

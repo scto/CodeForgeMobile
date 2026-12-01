@@ -3145,4 +3145,5 @@
     <string name="pw_err_version_code">Whole number from 1</string>
     <string name="pw_err_version_name">Letters, digits, . _ + - (max. 40)</string>
     <string name="pw_err_target_sdk">Must not be below the minimum SDK</string>
+    <string name="build_leiste_titel">Build output · Logcat · Problems</string>
 </resources>
