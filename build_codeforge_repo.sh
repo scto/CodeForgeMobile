@@ -1158,6 +1158,14 @@ if [ -f "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" ]; then
         || [ "${CONSISTENCY_CHECK}" = "warn" ] || die "Konsistenzprüfung des APT-Repositories fehlgeschlagen."
 fi
 
+# packages.json: Paketliste für die Sofortansicht des Paketmanagers in CodeForgeMobile (files/catalogs/packages.json)
+if [ -f "${WORKSPACE_DIR}/scripts/apt_packages_json.py" ]; then
+    pj_large="${REPO_DIR}/large-packages.txt"
+    [ -s "${pj_large}" ] || pj_large="${BASE_REPO_DIR:+${BASE_REPO_DIR}/large-packages.txt}"
+    python3 -I "${WORKSPACE_DIR}/scripts/apt_packages_json.py" "${REPO_DIR}" ${pj_large:+"${pj_large}"} \
+        || echo "WARNUNG: packages.json konnte nicht erzeugt werden." >&2
+fi
+
 # ----------------------------------------------------
 # Step 9: Dokumentation
 # ----------------------------------------------------

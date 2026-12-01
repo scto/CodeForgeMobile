@@ -37,7 +37,11 @@ class PackageManagerViewModel @Inject constructor(
     val effect: SharedFlow<PackageManagerEffect> = _effect.asSharedFlow()
 
     init {
-        reload()
+        // Sofort die letzte bzw. eingebaute Liste zeigen, dann im Hintergrund mit dem Gerät abgleichen.
+        viewModelScope.launch {
+            repository.cachedPackages()?.let { list -> _uiState.update { it.copy(packages = list) } }
+            reload()
+        }
     }
 
     /** Verarbeitet eine Aktion des Nutzers. */

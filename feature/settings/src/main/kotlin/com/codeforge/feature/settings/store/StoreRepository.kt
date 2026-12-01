@@ -1,6 +1,10 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.store
 
+import com.codeforge.core.common.io.CatalogInterval
+import com.codeforge.core.common.io.CatalogStore
+import com.codeforge.core.datastore.SettingsRepository
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import com.codeforge.feature.settings.lsp.ConditionalText
 import com.codeforge.feature.settings.lsp.DefaultHttpTextFetcher
@@ -40,6 +44,10 @@ class StoreRepository internal constructor(
     private val url: String = StoreConfig.CATALOG_URL,
     private val bundled: () -> String? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Ob der Online-Abgleich laut Intervall (Einstellungen → Updates und Kataloge) fällig ist. */
+    private val isDue: suspend () -> Boolean = { true },
+    /** Vermerkt einen erfolgreichen Abgleich. */
+    private val onChecked: () -> Unit = {},
 ) {
     private val etagFile get() = File(cacheFile.parentFile, cacheFile.name + ".etag")
     private val statsFile get() = File(cacheFile.parentFile, "store-stats.json")
@@ -52,7 +60,15 @@ class StoreRepository internal constructor(
     @Inject constructor(
         fetcher: DefaultHttpTextFetcher,
         @ApplicationContext context: Context,
-    ) : this(fetcher, File(context.filesDir, "store-catalog.json"), bundled = { readBundledCatalog(context) })
+        catalogs: CatalogStore,
+        settings: SettingsRepository,
+    ) : this(
+        fetcher,
+        migratedCacheFile(context, catalogs),
+        bundled = { readBundledCatalog(context) },
+        isDue = { storeDue(settings, catalogs) },
+        onChecked = { catalogs.markChecked(CatalogStore.STORE, null) },
+    )
 
     /** Letzte bekannte Fassung ohne Netz: Datei, sonst eingebauter Katalog; `null`, wenn keine lesbar ist. */
     suspend fun cached(language: String): StoreLoadResult.Cached? = withContext(Dispatchers.IO) {
@@ -74,6 +90,13 @@ class StoreRepository internal constructor(
         memo?.takeIf { !force && it.language == language && clock() - it.at < MEMO_MS }?.let {
             return@withContext StoreLoadResult.Online(it.catalog)
         }
+        // Nicht fällig: gespeicherte Fassung gilt als aktuell (kein Netz).
+        if (!force && cacheFile.isFile && !isDue()) {
+            runCatching { StoreCatalogParser.parse(cacheFile.readText(), language).getOrNull() }.getOrNull()?.let { catalog ->
+                memo = Memo(language, catalog, clock())
+                return@withContext StoreLoadResult.Online(catalog)
+            }
+        }
         val etag = etagFile.takeIf { it.isFile && cacheFile.isFile }?.let { runCatching { it.readText().trim() }.getOrNull() }
         val response = fetcher.fetchIfChanged(url, etag?.ifBlank { null })
         val body = when (val r = response.getOrNull()) {
@@ -83,6 +106,7 @@ class StoreRepository internal constructor(
         } ?: return@withContext StoreLoadResult.Failed("Zwischenspeicher nicht lesbar")
         val parsed = StoreCatalogParser.parse(body, language)
         parsed.getOrNull()?.let { catalog ->
+            onChecked()
             memo = Memo(language, catalog, clock())
             return@withContext StoreLoadResult.Online(catalog)
         }
@@ -130,6 +154,21 @@ class StoreRepository internal constructor(
         /** Eingebauter Katalog (vom Gradle-Task `fetchBundledStoreCatalog`). */
         const val BUNDLED_ASSET = "store/store.json"
     }
+}
+
+private suspend fun storeDue(settings: SettingsRepository, catalogs: CatalogStore): Boolean {
+    val code = kotlin.runCatching { settings.appSettings.first().updates.storeInterval }.getOrDefault(0)
+    return catalogs.isDue(CatalogStore.STORE, CatalogInterval.fromCode(code))
+}
+
+// Katalog liegt seit 3.6.3 in files/catalogs/store.json (gemeinsam mit SDK-Manager und Paketliste).
+private fun migratedCacheFile(context: Context, catalogs: CatalogStore): File {
+    val target = catalogs.file(CatalogStore.STORE)
+    listOf("store-catalog.json" to target, "store-catalog.json.etag" to File(target.parentFile, target.name + ".etag")).forEach { (old, new) ->
+        val f = File(context.filesDir, old)
+        if (f.isFile && !new.isFile) runCatching { f.copyTo(new); f.delete() }
+    }
+    return target
 }
 
 private fun readBundledCatalog(context: Context): String? =

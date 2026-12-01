@@ -15,6 +15,7 @@ message AppSettings {
   GitConfig git = 9;
   FileTreeConfig file_tree = 10;
   ComposePreviewConfig compose_preview = 11;
+  UpdatesConfig updates = 12;
 }
 
 message ComposePreviewConfig {
@@ -153,12 +154,24 @@ message EditorConfig {
 }
 
 
+// Abgleich der Listen (Store, SDK-Manager, Pakete) und App-Updates. Intervall: 0 = Standard (täglich),
+// 1 = bei jedem Start, 2 = täglich, 3 = wöchentlich, 4 = nur manuell (CatalogInterval.code).
+message UpdatesConfig {
+  int32 store_interval = 1;
+  int32 sdk_interval = 2;
+  int32 packages_interval = 3;
+  int32 app_interval = 4;
+  int32 skipped_version_code = 5;  // „Diese Version überspringen“ (0 = keine)
+}
+
 message WizardConfig {
   string last_save_location = 1;
   string language = 2;      // "KOTLIN" | "JAVA" (leer = KOTLIN)
   int32 min_sdk = 3;        // 0 = Standard
   bool use_groovy_dsl = 4;  // false = Kotlin DSL
   bool skip_git_init = 5;   // false = neue Projekte mit git init anlegen
+  int32 target_sdk = 6;     // 0 = höchste installierte Plattform
+  repeated string open_groups = 7;  // aufgeklappte Vorlagen-Gruppen
 }
 
 message FileHeaderConfig {

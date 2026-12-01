@@ -30,7 +30,7 @@ data class StoreUiState(
     val query: String = "",
     /** Ausgewählte Tags (alle müssen passen). */
     val selectedTags: Set<String> = emptySet(),
-    val sort: StoreSort = StoreSort.RELEVANCE,
+    val sort: StoreSort = StoreSort.NAME,
     /** Downloads und Bewertungen (leer, solange nicht geladen). */
     val stats: StoreStats = StoreStats(),
     /** Geöffnete Detailansicht (Item-ID). */

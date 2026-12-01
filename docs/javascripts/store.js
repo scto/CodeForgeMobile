@@ -89,7 +89,9 @@
       i._hay = (i._name + " " + loc(i.summary) + " " + i.id + " " + (i.tags || []).join(" ") + " " + (i.categories || []).map(function (c) { return titles[c] || c; }).join(" ")).toLowerCase();
       byId[i.id] = i;
     });
-    var state = { q: "", cat: "", tags: [], kind: "", sort: "relevance", open: {}, tagsOpen: false, sec: {} };
+    var savedSort = null;
+    try { savedSort = localStorage.getItem("cf-store-sort"); } catch (e) {}
+    var state = { q: "", cat: "", tags: [], kind: "", sort: savedSort || "name", open: {}, tagsOpen: false, sec: {} };
 
     // ---- Bausteine ----
     var search = el("input", "cf-search");
@@ -99,6 +101,7 @@
     ["relevance", "downloads", "rating", "name", "updated", "newest"].forEach(function (k) {
       var o = el("option", null, t(k)); o.value = k; sort.appendChild(o);
     });
+    sort.value = state.sort;
     var side = el("aside", "cf-side"), main = el("section", "cf-main"), meta = el("p", "cf-muted"), grid = el("div", "cf-grid");
     var toolbar = el("div", "cf-toolbar");
     toolbar.append(search, sort);
@@ -397,7 +400,11 @@
       clearTimeout(timer);
       timer = setTimeout(function () { state.q = search.value.trim().toLowerCase(); update(); }, 120);
     });
-    sort.addEventListener("change", function () { state.sort = sort.value; update(); });
+    sort.addEventListener("change", function () {
+      state.sort = sort.value;
+      try { localStorage.setItem("cf-store-sort", state.sort); } catch (e) {}
+      update();
+    });
     window.addEventListener("hashchange", update);
     update();
   }

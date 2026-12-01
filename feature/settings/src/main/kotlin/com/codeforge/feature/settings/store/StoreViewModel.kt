@@ -36,7 +36,13 @@ class StoreViewModel @Inject constructor(
     /** UI-Zustand. */
     val uiState: StateFlow<StoreUiState> = _uiState.asStateFlow()
 
+    // Sortierung bleibt über App-Starts erhalten (Standard A–Z).
+    private val sortPrefs = context.getSharedPreferences("store", android.content.Context.MODE_PRIVATE)
+
     init {
+        sortPrefs.getString(SORT_KEY, null)?.let { saved ->
+            StoreSort.entries.firstOrNull { it.name == saved }?.let { s -> _uiState.update { it.copy(sort = s) } }
+        }
         load()
         viewModelScope.launch {
             plugins.installedPlugins.collect { list ->
@@ -95,7 +101,7 @@ class StoreViewModel @Inject constructor(
             is StoreUiEvent.ToggleTag -> _uiState.update {
                 it.copy(selectedTags = if (event.tag in it.selectedTags) it.selectedTags - event.tag else it.selectedTags + event.tag)
             }
-            is StoreUiEvent.SetSort -> _uiState.update { it.copy(sort = event.sort) }
+            is StoreUiEvent.SetSort -> setSort(event.sort)
             is StoreUiEvent.ShowDetail -> _uiState.update { it.copy(detailId = event.id) }
             StoreUiEvent.ClearFilters -> _uiState.update { it.copy(query = "", selectedTags = emptySet(), selectedCategoryId = null) }
         }
@@ -195,8 +201,14 @@ class StoreViewModel @Inject constructor(
         _uiState.update { it.copy(stats = stats) }
     }
 
+    private fun setSort(sort: StoreSort) {
+        _uiState.update { it.copy(sort = sort) }
+        sortPrefs.edit().putString(SORT_KEY, sort.name).apply()
+    }
+
     private companion object {
         const val CONTRIBUTIONS_TIMEOUT_MS = 5_000L
         const val MAX_QUERY = 100
+        const val SORT_KEY = "sort"
     }
 }

@@ -17,7 +17,7 @@
 #   pkglist                      alle Repo-Pakete mit Version, Größe und Status (für den Paketmanager der App)
 #   search <begriff>             sucht Pakete im Repo
 #   remove <paket> [paket …]     entfernt Repo-Pakete
-#   setup [--jdk 17|21] [--sdk 37.0.0] [--platform 36] [--ndk r29] [--cmake 4.1.2] [--web]   (Standard: JDK 21, CMake 4.1.2; Python/Node.js/TypeScript nur mit --web –
+#   setup [--jdk 17|21|25] [--sdk 37.0.0] [--platform 36] [--ndk r29] [--cmake 4.1.2] [--web]   (Standard: JDK 21, CMake 4.1.2; Python/Node.js/TypeScript nur mit --web –
 #         sonst installieren sie die Store-Pakete python-pack/web-pack bei Bedarf)
 #         [--no-ndk] [--no-cmake] [--no-gradle] [--no-kotlin] [--no-extras] [--minimal]
 #                                Basis-Setup für Android-Entwicklung (ohne Optionen alles):
@@ -153,11 +153,16 @@ CMAKE_CUSTOM_REPO="${CMAKE_REPO:-HomuHomu833/cmake-custom}"
 
 DEFAULT_MANIFEST='jdk;17|17|pkg|openjdk-17|||
 jdk;21|21|pkg|openjdk-21|||
+jdk;25|25|pkg|openjdk-25|||
 cmake;termux|termux|cmake|cmake|||'
 if [ -n "$CMDLINE_TOOLS_URL" ]; then
   DEFAULT_MANIFEST="$DEFAULT_MANIFEST"$'\n'"cmdline-tools;latest|$CMDLINE_REV|archive|$CMDLINE_TOOLS_URL|$CMDLINE_TOOLS_SHA256|cmdline-tools/latest|strip=1"
-  DEFAULT_MANIFEST="$DEFAULT_MANIFEST"$'\n''platforms;android-35|35|sdkmanager|platforms;android-35|||'
-  DEFAULT_MANIFEST="$DEFAULT_MANIFEST"$'\n''platforms;android-36|36|sdkmanager|platforms;android-36|||'
+  # Plattformen 28–37 über Googles sdkmanager (ab 36.1 mit Nebenversion, wie Google sie benennt: android-37.0);
+  # gespiegelte (android-platform-<N> in $TOOLS_REPO) ersetzen sie in build_manifest.
+  for _api in 28 29 30 31 32 33 34 35 36 36.1 37.0 37.1 37.2; do
+    DEFAULT_MANIFEST="$DEFAULT_MANIFEST"$'\n'"platforms;android-$_api|$_api|sdkmanager|platforms;android-$_api|||"
+  done
+  unset _api
 fi
 
 # ---------- Toolchains (Flutter, Rust) ----------
@@ -262,7 +267,10 @@ installed_path() { # id
       # Nur mit source.properties als installiert werten (AGP: "[CXX1101] NDK … did not have a source.properties file").
       if [ -f "$mk" ]; then rev=$(cat "$mk"); [ -f "$SDK_ROOT/ndk/$rev/source.properties" ] && printf '%s' "$SDK_ROOT/ndk/$rev"; fi ;;
     archive)
-      [ -n "$dest" ] && [ -d "$SDK_ROOT/$dest" ] && printf '%s' "$SDK_ROOT/$dest" ;;
+      case "$id" in
+        platforms\;*) [ -n "$dest" ] && [ -f "$SDK_ROOT/$dest/android.jar" ] && printf '%s' "$SDK_ROOT/$dest" ;;
+        *) [ -n "$dest" ] && [ -d "$SDK_ROOT/$dest" ] && printf '%s' "$SDK_ROOT/$dest" ;;
+      esac ;;
     toolchain)
       local tx tb tl; tx=$(entry_field "$id" 7); tb=$(xval "$tx" bin); tl=$(xval "$tx" links); tl=${tl%%:*}
       [ -n "$dest" ] && [ -x "$OPT_DIR/$dest/$tb/$tl" ] && printf '%s' "$OPT_DIR/$dest" ;;
@@ -704,6 +712,19 @@ mirror_fullsdk() {
        "platform-tools;\($n)|\($n)|ghptfull|\($repo)|||tagprefix=android-sdk-")' 2>/dev/null
 }
 
+# mirror_platforms: Android-Plattformen (android.jar) aus Releases android-platform-<N> mit Asset platform-<N>.zip
+# (Google-Archiv, gespiegelt von mirror-platforms.yml). Prüfsumme = GitHubs digest. Ersetzt den sdkmanager-Eintrag.
+mirror_platforms() {
+  [ -n "$TOOLS_REPO" ] || return 0
+  command -v jq >/dev/null 2>&1 || return 0
+  gh_releases_json "$TOOLS_REPO" | jq -r '
+    .[]?
+    | select(.tag_name | test("^android-platform-[0-9]+(\\.[0-9]+)?$"))
+    | (.tag_name | ltrimstr("android-platform-")) as $n
+    | (.assets[]? | select(.name == "platform-" + $n + ".zip")) as $a
+    | "platforms;android-\($n)|\($n)|archive|\($a.browser_download_url)|\(($a.digest // "") | ltrimstr("sha256:"))|platforms/android-\($n)|strip=1"' 2>/dev/null
+}
+
 # Pro Komponente: Mirror, sonst Upstream, sonst feste Rückfallliste
 build_manifest() {
   local m="$DEFAULT_MANIFEST" remote="" dyn d
@@ -727,6 +748,8 @@ build_manifest() {
   [ -n "$dyn" ] || dyn=$(gh_dynamic "$CMAKE_CUSTOM_REPO" cmake ghcmake)
   [ -n "$dyn" ] || dyn=$FALLBACK_CMAKE
   m="$m"$'\n'"$dyn"
+  # Gespiegelte Plattformen nach den Standardeinträgen: das letzte Vorkommen einer ID gewinnt
+  d=$(mirror_platforms); [ -n "$d" ] && m="$m"$'\n'"$d"
   case "$MANIFEST_URL" in
     *@*) ;; # nicht ersetzter Platzhalter
     *) remote=$(manifest_remote) ;;

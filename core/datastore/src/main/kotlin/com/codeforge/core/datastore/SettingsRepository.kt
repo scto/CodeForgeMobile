@@ -85,6 +85,13 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** Ändert die Einstellungen für Listen-Abgleich und App-Updates. */
+    suspend fun updateUpdates(transform: (com.codeforge.core.datastore.proto.UpdatesConfig) -> com.codeforge.core.datastore.proto.UpdatesConfig) {
+        dataStore.updateData { current ->
+            current.toBuilder().setUpdates(transform(current.updates)).build()
+        }
+    }
+
     /** Ändert die Wizard-Einstellungen. */
     suspend fun updateWizard(transform: (WizardConfig) -> WizardConfig) {
         dataStore.updateData { current ->

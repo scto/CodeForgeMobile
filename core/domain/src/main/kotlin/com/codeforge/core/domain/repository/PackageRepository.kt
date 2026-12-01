@@ -18,6 +18,12 @@ interface PackageRepository {
     /** Alle Pakete des Repos mit lokalem Status. */
     suspend fun listPackages(): Result<List<AptPackage>>
 
+    /**
+     * Sofortansicht ohne Skriptlauf: letzte Liste, ergänzt um die Paketliste aus `files/catalogs/packages.json`
+     * (beim ersten Start die eingebaute Fassung); `null`, wenn nichts da ist.
+     */
+    suspend fun cachedPackages(): List<AptPackage>? = null
+
     /** Installiert oder aktualisiert ein Paket (installiert immer die neueste Version). */
     fun install(name: String): Flow<PackageEvent>
 

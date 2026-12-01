@@ -345,7 +345,7 @@ private fun LazyListScope.pluginSections(
     onToggle: (String) -> Unit,
     onEvent: (PluginsUiEvent) -> Unit,
 ) {
-    PluginType.group(uiState.plugins, PluginType::ofPlugin).forEach { (type, plugins) ->
+    PluginType.group(uiState.plugins.sortedBy { it.name.lowercase() }, PluginType::ofPlugin).forEach { (type, plugins) ->
         val open = type.key in expanded || plugins.any { uiState.issues[it.id].orEmpty().isNotEmpty() }
         item(key = "section:${type.key}") {
             PluginTypeHeader(type = type, count = plugins.size, expanded = open, onToggle = { onToggle(type.key) })

@@ -101,12 +101,12 @@ private data class CategoryTab(@StringRes val labelRes: Int, val toolType: ToolT
 
 private val TABS = listOf(
     CategoryTab(R.string.sdkmanager_category_build_tools, ToolType.BUILD_TOOLS, Icons.Filled.Build),
-    CategoryTab(R.string.sdkmanager_category_ndk, ToolType.NDK, Icons.Filled.DataObject),
-    CategoryTab(R.string.sdkmanager_category_cmake, ToolType.CMAKE, Icons.Filled.Construction),
     CategoryTab(R.string.sdkmanager_category_platforms, ToolType.PLATFORM, Icons.Filled.Layers),
     CategoryTab(R.string.sdkmanager_category_platform_tools, ToolType.PLATFORM_TOOLS, Icons.Filled.Usb),
     CategoryTab(R.string.sdkmanager_category_cmdline_tools, ToolType.CMDLINE_TOOLS, Icons.Filled.Terminal),
     CategoryTab(R.string.sdkmanager_category_jdk, ToolType.JDK, Icons.Filled.Coffee),
+    CategoryTab(R.string.sdkmanager_category_ndk, ToolType.NDK, Icons.Filled.DataObject),
+    CategoryTab(R.string.sdkmanager_category_cmake, ToolType.CMAKE, Icons.Filled.Construction),
 )
 
 @Composable

@@ -15,7 +15,12 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import com.codeforge.core.common.io.CatalogInterval
+import com.codeforge.core.common.io.CatalogStore
+import com.codeforge.core.common.io.CatalogSync
+import com.codeforge.core.datastore.SettingsRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -29,10 +34,15 @@ import javax.inject.Singleton
 @Singleton
 class TermuxScriptPackageRepository @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val catalogs: CatalogStore,
+    private val catalogSync: CatalogSync,
+    private val settings: SettingsRepository,
 ) : PackageRepository {
 
     /** dpkg/apt sperren ihre Datenbank: Aktionen laufen nacheinander. */
     private val lock = Mutex()
+
+    private val listCache get() = java.io.File(context.filesDir, "pkg-list.cache")
 
     private fun prepare(): Result<Unit> = runCatching {
         check(TermuxEnvironment.isBootstrapInstalled()) { Res.string(R.string.common_termux_umgebung_ist_noch_nicht) }
@@ -48,7 +58,20 @@ class TermuxScriptPackageRepository @Inject constructor(
             .start()
     }
 
+    override suspend fun cachedPackages(): List<AptPackage>? = withContext(Dispatchers.IO) {
+        catalogs.seed(CatalogStore.PACKAGES) { PackagesCatalog.bundled(context) }
+        val last = runCatching { PackagesCatalog.decode(listCache.readText()) }.getOrNull().orEmpty()
+        val listed = runCatching { PackagesCatalog.parse(catalogs.file(CatalogStore.PACKAGES).readText(), SdkManagerCatalog.arch()) }
+            .getOrNull()
+            .orEmpty()
+        val known = last.mapTo(HashSet()) { it.name }
+        (last + listed.filter { it.name !in known }).sortedBy { it.name }.takeIf { it.isNotEmpty() }
+    }
+
     override suspend fun listPackages(): Result<List<AptPackage>> = withContext(Dispatchers.IO) {
+        // Paketliste auf GitHub abgleichen (Intervall aus den Einstellungen) – für die nächste Sofortansicht.
+        val code = runCatching { settings.appSettings.first().updates.packagesInterval }.getOrDefault(0)
+        catalogSync.sync(CatalogStore.PACKAGES, PackagesCatalog.URL, CatalogInterval.fromCode(code), validate = PackagesCatalog::isValid)
         runCatching {
             prepare().getOrThrow()
             val process = start("pkglist")
@@ -69,6 +92,7 @@ class TermuxScriptPackageRepository @Inject constructor(
             }
             val exit = process.waitFor()
             if (exit != 0 && items.isEmpty()) error(failure ?: Res.string(R.string.terminal_engine_codeforge_env_list_endete_mit, exit))
+            runCatching { listCache.writeText(PackagesCatalog.encode(items)) }
             items
         }
     }

@@ -20,7 +20,7 @@ object RequirementPolicy {
     private val STORE_ALLOWED: Map<RequirementManager, Set<String>> = mapOf(
         RequirementManager.PKG to setOf(
             "clang", "cmake", "nodejs", "python", "golang", "rust", "rust-analyzer", "flutter", "ruff", "shfmt", "shellcheck",
-            "taplo", "gopls", "dart", "neocmakelsp", "ktlint", "git", "jq", "ripgrep", "librsvg", "openjdk-17", "openjdk-21"
+            "taplo", "gopls", "dart", "neocmakelsp", "ktlint", "git", "jq", "ripgrep", "librsvg", "openjdk-17", "openjdk-21", "openjdk-25"
         ),
         RequirementManager.NPM to setOf(
             "prettier", "typescript", "typescript-language-server", "pyright", "bash-language-server",

@@ -19,6 +19,7 @@ import com.codeforge.core.resources.Res
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
@@ -31,6 +32,9 @@ import javax.inject.Singleton
 @Singleton
 class TermuxScriptSdkRepository @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val catalogs: com.codeforge.core.common.io.CatalogStore,
+    private val catalogSync: com.codeforge.core.common.io.CatalogSync,
+    private val settings: com.codeforge.core.datastore.SettingsRepository,
 ) : SdkRepository {
 
     /**
@@ -70,13 +74,33 @@ class TermuxScriptSdkRepository @Inject constructor(
 
     override suspend fun listAvailablePackages(): Result<List<ToolItem>> = listAvailablePackages(refresh = false)
 
+    /**
+     * Sofortansicht: letzte Liste des Skripts (mit Installationsstand), ergänzt um Einträge aus
+     * `files/catalogs/sdk-manager.json` (beim ersten Start die eingebaute Fassung), die dort noch fehlen.
+     */
     override suspend fun cachedPackages(): List<ToolItem>? = withContext(Dispatchers.IO) {
-        memo?.second ?: runCatching { SdkPackageCache.decode(listCache.readText()) }.getOrNull()?.takeIf { it.isNotEmpty() }
+        memo?.second?.let { return@withContext it }
+        catalogs.seed(com.codeforge.core.common.io.CatalogStore.SDK_MANAGER) { SdkManagerCatalog.bundled(context) }
+        val last = runCatching { SdkPackageCache.decode(listCache.readText()) }.getOrNull().orEmpty()
+        val listed = runCatching {
+            SdkManagerCatalog.parse(catalogs.file(com.codeforge.core.common.io.CatalogStore.SDK_MANAGER).readText(), SdkManagerCatalog.arch())
+        }.getOrNull().orEmpty()
+        val known = last.mapTo(HashSet()) { it.id }
+        (last + listed.filter { it.id !in known }).takeIf { it.isNotEmpty() }
     }
 
     override suspend fun listAvailablePackages(refresh: Boolean): Result<List<ToolItem>> = withContext(Dispatchers.IO) {
         memo?.takeIf { !refresh && System.currentTimeMillis() - it.first < MEMO_MS }?.let { return@withContext Result.success(it.second) }
-        listFromScript(refresh).onSuccess { items ->
+        // Liste auf GitHub abgleichen (Intervall aus den Einstellungen); ist sie neu, lädt auch das Skript frisch.
+        val interval = runCatching {
+            com.codeforge.core.common.io.CatalogInterval.fromCode(settings.appSettings.first().updates.sdkInterval)
+        }.getOrDefault(com.codeforge.core.common.io.CatalogInterval.DAILY)
+        val synced = catalogSync.sync(
+            com.codeforge.core.common.io.CatalogStore.SDK_MANAGER, SdkManagerCatalog.URL, interval, force = refresh,
+            validate = SdkManagerCatalog::isValid,
+        )
+        val fresh = refresh || synced == com.codeforge.core.common.io.CatalogSyncResult.UPDATED
+        listFromScript(fresh).onSuccess { items ->
             memo = System.currentTimeMillis() to items
             runCatching { listCache.writeText(SdkPackageCache.encode(items)) }
         }

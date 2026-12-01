@@ -27,6 +27,12 @@ abstract class FetchBundledToolsCatalog : DefaultTask() {
     @get:Input
     abstract val url: Property<String>
 
+    @get:Input
+    abstract val sdkManagerUrl: Property<String>
+
+    @get:Input
+    abstract val packagesUrl: Property<String>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -46,11 +52,39 @@ abstract class FetchBundledToolsCatalog : DefaultTask() {
             logger.warn("SDK-Katalog nicht geladen – eingebaute Fassung bleibt ${if (target.isFile) "unverändert" else "leer"}.")
             if (!target.isFile) target.writeText("[]")
         }
+        // Einträge des SDK-Managers für die Sofortansicht (files/catalogs/sdk-manager.json beim ersten Start)
+        val sdk = outputDir.get().asFile.resolve("sdk-manager.json")
+        val sdkBody = runCatching {
+            val conn = URI(sdkManagerUrl.get()).toURL().openConnection()
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 30_000
+            conn.getInputStream().bufferedReader().use { it.readText() }
+        }.getOrNull()
+        if (sdkBody != null && sdkBody.contains("\"schema\"") && sdkBody.contains("\"aarch64\"")) {
+            sdk.writeText(sdkBody)
+        } else if (!sdk.isFile) {
+            sdk.writeText("{\"schema\":1,\"items\":{}}")
+        }
+        // Paketliste des APT-Repos für die Sofortansicht des Paketmanagers (files/catalogs/packages.json)
+        val pk = outputDir.get().asFile.resolve("packages.json")
+        val pkBody = runCatching {
+            val conn = URI(packagesUrl.get()).toURL().openConnection()
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 30_000
+            conn.getInputStream().bufferedReader().use { it.readText() }
+        }.getOrNull()
+        if (pkBody != null && pkBody.contains("\"schema\"") && pkBody.contains("\"aarch64\"")) {
+            pk.writeText(pkBody)
+        } else if (!pk.isFile) {
+            pk.writeText("{\"schema\":1,\"items\":{}}")
+        }
     }
 }
 
 val fetchBundledToolsCatalog = tasks.register<FetchBundledToolsCatalog>("fetchBundledToolsCatalog") {
     url.set("https://raw.githubusercontent.com/scto/codeforge-tools/main/catalog.json")
+    sdkManagerUrl.set("https://raw.githubusercontent.com/scto/codeforge-tools/main/sdk-manager.json")
+    packagesUrl.set("https://scto.github.io/terminal-packages-codeforge/packages.json")
     outputDir.set(layout.buildDirectory.dir("generated/toolsCatalog"))
     // Höchstens alle 12 Stunden neu laden; Release-Builds in der CI starten ohnehin frisch.
     outputs.upToDateWhen {
@@ -70,6 +104,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(project(":core:domain"))
     implementation(project(":core:datastore"))
+    implementation(project(":core:common"))
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
