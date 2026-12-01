@@ -331,7 +331,8 @@ object PluginManifestParser {
             android = (obj["android"] as? JsonPrimitive)?.booleanOrNull ?: true,
             minSdk = minSdk,
             icon = if (obj.string("icon").isNullOrBlank()) null else obj.relPath("icon"),
-            l10n = parseTemplateL10n(obj["l10n"] as? JsonObject)
+            l10n = parseTemplateL10n(obj["l10n"] as? JsonObject),
+            group = obj.string("group")?.takeIf { CHOICE_ID.matches(it) }
         )
     }
 

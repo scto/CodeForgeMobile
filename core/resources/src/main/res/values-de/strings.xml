@@ -3131,4 +3131,18 @@
     <string name="updates_result_failed">Prüfung fehlgeschlagen (kein Netz?).</string>
     <string name="updates_refreshed">Kataloge aktualisiert.</string>
     <string name="updates_hint">Die Listen erscheinen sofort aus files/catalogs und werden im gewählten Intervall im Hintergrund online abgeglichen. Als App-Update werden nur stabile Releases angeboten.</string>
+    <string name="pw_gruppe_anzahl">%1$s (%2$d)</string>
+    <string name="pw_gruppe_compose">Android – Compose</string>
+    <string name="pw_gruppe_views">Android – Views</string>
+    <string name="pw_gruppe_native">Android – Native (C++)</string>
+    <string name="pw_gruppe_flutter">Flutter</string>
+    <string name="pw_gruppe_jvm">Kotlin/JVM</string>
+    <string name="pw_gruppe_plugins">CodeForge-Plugins</string>
+    <string name="pw_gruppe_weitere">Weitere</string>
+    <string name="pw_field_target_sdk">Ziel-SDK (targetSdk)</string>
+    <string name="pw_field_version_code">versionCode</string>
+    <string name="pw_field_version_name">versionName</string>
+    <string name="pw_err_version_code">Ganze Zahl ab 1</string>
+    <string name="pw_err_version_name">Buchstaben, Ziffern, . _ + - (max. 40)</string>
+    <string name="pw_err_target_sdk">Darf nicht unter dem Mindest-SDK liegen</string>
 </resources>

@@ -170,7 +170,7 @@ message WizardConfig {
   int32 min_sdk = 3;        // 0 = Standard
   bool use_groovy_dsl = 4;  // false = Kotlin DSL
   bool skip_git_init = 5;   // false = neue Projekte mit git init anlegen
-  int32 target_sdk = 6;     // 0 = höchste installierte Plattform
+  reserved 6;
   repeated string open_groups = 7;  // aufgeklappte Vorlagen-Gruppen
 }
 

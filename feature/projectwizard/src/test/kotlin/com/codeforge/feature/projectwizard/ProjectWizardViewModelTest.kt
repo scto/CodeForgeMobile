@@ -124,6 +124,7 @@ class ProjectWizardViewModelTest {
             recentProjects = fakeRecentProjects,
             settings = settingsRepository,
             gitSettings = fakeGitSettings,
+            sdk = FakeSdk,
         )
     }
 
@@ -259,4 +260,11 @@ class ProjectWizardViewModelTest {
         assertFalse(state.isGenerating)
         assertEquals("Unexpected filesystem crash", state.generationError)
     }
+}
+
+private object FakeSdk : com.codeforge.core.domain.repository.SdkRepository {
+    override suspend fun listAvailablePackages() = Result.success(emptyList<com.codeforge.core.domain.model.ToolItem>())
+    override fun installSdkTool(packagePath: String) = kotlinx.coroutines.flow.emptyFlow<com.codeforge.core.domain.model.SdkInstallEvent>()
+    override suspend fun uninstallSdkTool(packagePath: String) = Result.success(Unit)
+    override suspend fun sdkRootPath(): String? = null
 }

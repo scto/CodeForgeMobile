@@ -27,6 +27,13 @@ data class ProjectWizardUiState(
     val minSdk: Int = ProjectRequest.DEFAULT_MIN_SDK,
     val useKotlinDsl: Boolean = true,
     val initGit: Boolean = true,
+    /** Ziel-SDK (Standard: höchste installierte Plattform). */
+    val targetSdk: Int = ProjectRequest.DEFAULT_TARGET_SDK,
+    /** versionCode als Eingabetext (ungültig → Fehler). */
+    val versionCode: String = ProjectRequest.DEFAULT_VERSION_CODE.toString(),
+    val versionName: String = ProjectRequest.DEFAULT_VERSION_NAME,
+    /** Aufgeklappte Vorlagen-Gruppen (TemplateGroups). */
+    val openGroups: Set<String> = emptySet(),
     /** true, wenn in den Git-Einstellungen Name/E-Mail fehlen → Initial-Commit würde übersprungen. */
     val gitIdentityMissing: Boolean = false,
     val errors: Map<ProjectInputValidator.Field, ProjectInputValidator.Error> = emptyMap(),
@@ -54,6 +61,14 @@ sealed interface ProjectWizardUiEvent {
     data class MinSdkChanged(val value: Int) : ProjectWizardUiEvent
     /** Kotlin-DSL ja/nein. */
     data class KotlinDslChanged(val value: Boolean) : ProjectWizardUiEvent
+    /** Ziel-SDK geändert. */
+    data class TargetSdkChanged(val value: Int) : ProjectWizardUiEvent
+    /** versionCode geändert. */
+    data class VersionCodeChanged(val value: String) : ProjectWizardUiEvent
+    /** versionName geändert. */
+    data class VersionNameChanged(val value: String) : ProjectWizardUiEvent
+    /** Vorlagen-Gruppe auf-/zuklappen. */
+    data class GroupToggled(val group: String) : ProjectWizardUiEvent
     /** Git initialisieren ja/nein. */
     data class InitGitChanged(val value: Boolean) : ProjectWizardUiEvent
     /** Zurück. */

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -54,6 +57,8 @@ import com.codeforge.core.domain.model.ProjectInputValidator.Field
 import com.codeforge.core.domain.model.ProjectLanguage
 import com.codeforge.core.domain.model.ProjectRequest
 import com.codeforge.core.domain.model.ProjectTemplateDescriptor
+import com.codeforge.core.domain.model.TemplateGroups
+import com.codeforge.core.domain.model.labelFor
 import com.codeforge.core.resources.R as CoreR
 import com.codeforge.core.resources.Res
 
@@ -89,6 +94,8 @@ fun ProjectWizardScreen(
             } else {
                 TemplateGrid(
                     templates = state.templates,
+                    openGroups = state.openGroups,
+                    onToggle = { onEvent(ProjectWizardUiEvent.GroupToggled(it)) },
                     onSelect = { onEvent(ProjectWizardUiEvent.TemplateSelected(it)) },
                     modifier = content,
                 )
@@ -111,12 +118,19 @@ fun ProjectWizardScreen(
     }
 }
 
+// Vorlagen in aufklappbaren Gruppen (Android – Compose, Android – Views, …, Flutter, …), darin nach Titel sortiert.
 @Composable
 private fun TemplateGrid(
     templates: List<ProjectTemplateDescriptor>,
+    openGroups: Set<String>,
+    onToggle: (String) -> Unit,
     onSelect: (ProjectTemplateDescriptor) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val groups = remember(templates, language) {
+        TemplateGroups.group(templates) { it.plugin.labelFor(language) }
+    }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
         modifier = modifier,
@@ -124,24 +138,67 @@ private fun TemplateGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(templates, key = { it.id }) { template ->
-            Card(onClick = { onSelect(template) }, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TemplateImage(template, Modifier.fillMaxWidth().height(120.dp))
-                    Text(template.title(), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        template.description(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (!template.plugin.builtin) {
-                        Text(
-                            stringRes(CoreR.string.pw_tpl_plugin),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+        groups.forEach { (group, list) ->
+            val open = group in openGroups
+            item(key = "group:$group", span = { GridItemSpan(maxLineSpan) }) {
+                GroupHeader(group = group, count = list.size, open = open, onToggle = { onToggle(group) })
+            }
+            if (open) {
+                items(list, key = { it.id }) { template -> TemplateCard(template, onSelect) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupHeader(group: String, count: Int, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringRes(CoreR.string.pw_gruppe_anzahl, groupTitle(group), count),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun groupTitle(group: String): String = when (group) {
+    TemplateGroups.ANDROID_COMPOSE -> stringRes(CoreR.string.pw_gruppe_compose)
+    TemplateGroups.ANDROID_VIEWS -> stringRes(CoreR.string.pw_gruppe_views)
+    TemplateGroups.ANDROID_NATIVE -> stringRes(CoreR.string.pw_gruppe_native)
+    TemplateGroups.FLUTTER -> stringRes(CoreR.string.pw_gruppe_flutter)
+    TemplateGroups.KOTLIN_JVM -> stringRes(CoreR.string.pw_gruppe_jvm)
+    TemplateGroups.PLUGINS -> stringRes(CoreR.string.pw_gruppe_plugins)
+    TemplateGroups.OTHER -> stringRes(CoreR.string.pw_gruppe_weitere)
+    else -> group.replace('-', ' ').replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun TemplateCard(template: ProjectTemplateDescriptor, onSelect: (ProjectTemplateDescriptor) -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = { onSelect(template) }, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TemplateImage(template, Modifier.fillMaxWidth().height(120.dp))
+            Text(template.title(), style = MaterialTheme.typography.titleMedium)
+            Text(
+                template.description(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!template.plugin.builtin) {
+                Text(
+                    stringRes(CoreR.string.pw_tpl_plugin),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }
@@ -256,6 +313,7 @@ private fun BuildOptions(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        VersionFields(state, onEvent, enabled)
         return
     }
     Dropdown(
@@ -277,6 +335,15 @@ private fun BuildOptions(
             onSelect = { onEvent(ProjectWizardUiEvent.MinSdkChanged(it)) },
             enabled = enabled,
         )
+        Dropdown(
+            label = CoreR.string.pw_field_target_sdk,
+            selectedText = "API ${state.targetSdk}",
+            options = ProjectRequest.TARGET_SDK_OPTIONS.filter { it >= state.minSdk },
+            optionText = { "API $it" },
+            onSelect = { onEvent(ProjectWizardUiEvent.TargetSdkChanged(it)) },
+            enabled = enabled,
+        )
+        VersionFields(state, onEvent, enabled)
     }
     // Nur umschaltbar, wenn die Vorlage beide Gradle-DSL kennt.
     if (template.supportsKts && template.supportsGroovy) {
@@ -288,6 +355,30 @@ private fun BuildOptions(
                 enabled = enabled,
             )
         }
+    }
+}
+
+// versionCode und versionName (Android und Flutter).
+@Composable
+private fun VersionFields(state: ProjectWizardUiState, onEvent: (ProjectWizardUiEvent) -> Unit, enabled: Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        FormField(
+            value = state.versionCode,
+            onChange = { onEvent(ProjectWizardUiEvent.VersionCodeChanged(it)) },
+            label = CoreR.string.pw_field_version_code,
+            error = state.errors[Field.VERSION_CODE],
+            enabled = enabled,
+            keyboardType = KeyboardType.Number,
+            modifier = Modifier.weight(1f),
+        )
+        FormField(
+            value = state.versionName,
+            onChange = { onEvent(ProjectWizardUiEvent.VersionNameChanged(it)) },
+            label = CoreR.string.pw_field_version_name,
+            error = state.errors[Field.VERSION_NAME],
+            enabled = enabled,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -359,4 +450,7 @@ private fun Error.message(): Int = when (this) {
     Error.DIRECTORY_EXISTS -> CoreR.string.pw_err_dir_exists
     Error.TARGET_BLANK -> CoreR.string.pw_err_target_blank
     Error.COMPOSE_REQUIRES_KOTLIN -> CoreR.string.pw_err_compose_kotlin
+    Error.INVALID_VERSION_CODE -> CoreR.string.pw_err_version_code
+    Error.INVALID_VERSION_NAME -> CoreR.string.pw_err_version_name
+    Error.TARGET_SDK_BELOW_MIN -> CoreR.string.pw_err_target_sdk
 }

@@ -87,6 +87,7 @@ class TemplateEngineRepositoryImpl @Inject constructor(
                 minSdk = t.minSdk,
                 builtin = BuiltinTemplates.isBuiltin(pluginId),
                 flutter = t.isFlutter,
+                group = t.group,
                 labels = t.l10n.mapValues { it.value.label }.filterValues { it.isNotBlank() },
                 descriptions = t.l10n.mapValues { it.value.description }.filterValues { it.isNotBlank() }
             )

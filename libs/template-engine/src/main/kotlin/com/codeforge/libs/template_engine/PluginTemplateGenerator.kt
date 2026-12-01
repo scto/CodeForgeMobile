@@ -35,6 +35,7 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
             }
         }
         if (request.template.plugin.flutter) writeFlutterCreateArgs(root, values) else addHostFiles(root)
+        VersionPatcher.apply(root, request)
         val modules = root.walkTopDown().maxDepth(MODULE_SCAN_DEPTH)
             .count { it.isFile && it.name in BUILD_FILES && it.parentFile != root }
         return ProjectHandle(rootPath = projectDir.path, projectName = request.projectName, moduleCount = modules.coerceAtLeast(1))
@@ -75,7 +76,9 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
         private const val GRADLEW = "gradlew"
         private const val TPL_SUFFIX = ".tpl"
         private val BUILD_FILES = setOf("build.gradle", "build.gradle.kts")
-        private val PLACEHOLDER = Regex("""\{\{(\{?)(projectName|packageName|packagePath|packageJni|minSdk|dartName|org)\}\}(\}?)""")
+        private val PLACEHOLDER = Regex(
+            """\{\{(\{?)(projectName|packageName|packagePath|packageJni|minSdk|targetSdk|versionCode|versionName|dartName|org)\}\}(\}?)"""
+        )
         private val DART_INVALID = Regex("[^a-z0-9_]+")
 
         /** Datei mit den Argumenten für `flutter create` (relativ zum Projekt). */
@@ -100,6 +103,9 @@ class PluginTemplateGenerator(private val assets: AssetSource) {
             // JNI-Symbolname (`Java_<packageJni>_Klasse_methode`): `_` → `_1`, `.` → `_`.
             "packageJni" to request.packageName.replace("_", "_1").replace('.', '_'),
             "minSdk" to request.minSdk.toString(),
+            "targetSdk" to (request.targetSdk.takeIf { it > 0 } ?: ProjectRequest.DEFAULT_TARGET_SDK).toString(),
+            "versionCode" to request.versionCode.toString(),
+            "versionName" to request.versionName,
             "dartName" to dartName(request.projectName),
             // Flutter `--org`: Paketname ohne letzten Teil (com.example.app → com.example)
             "org" to request.packageName.substringBeforeLast('.', request.packageName).ifBlank { "com.example" }

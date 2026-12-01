@@ -226,7 +226,9 @@ data class ProjectTemplateContribution(
     /** Vorschaubild (PNG/WebP) relativ zum Plugin. */
     val icon: String? = null,
     /** Übersetzungen (`l10n`): Sprachcode (z. B. `en`) → Anzeigename/Beschreibung. */
-    val l10n: Map<String, TemplateText> = emptyMap()
+    val l10n: Map<String, TemplateText> = emptyMap(),
+    /** Gruppe im Projektassistenten (z. B. `android-compose`, `flutter`); leer = aus der Plugin-ID abgeleitet. */
+    val group: String? = null
 ) {
     /** Flutter-Projekt (Sprache `dart`). */
     val isFlutter: Boolean get() = LANGUAGE_DART in languages

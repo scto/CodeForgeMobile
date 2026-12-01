@@ -6,6 +6,8 @@ object ProjectInputValidator {
 
     private val PROJECT_NAME = Regex("^[A-Za-z][A-Za-z0-9_\\-+]{1,50}$")
     private val PACKAGE_NAME = Regex("^[a-zA-Z]+(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
+    private val VERSION_NAME = Regex("^[0-9A-Za-z][0-9A-Za-z._+-]{0,39}$")
+    private const val MAX_VERSION_CODE = 2_100_000_000
 
     private val JAVA_KEYWORDS = setOf(
         "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const",
@@ -17,7 +19,10 @@ object ProjectInputValidator {
     )
 
     /** Fehlerarten bei der Projekteingabe. */
-    enum class Error { INVALID_NAME, INVALID_PACKAGE, RESERVED_PACKAGE_SEGMENT, DIRECTORY_EXISTS, TARGET_BLANK, COMPOSE_REQUIRES_KOTLIN }
+    enum class Error {
+        INVALID_NAME, INVALID_PACKAGE, RESERVED_PACKAGE_SEGMENT, DIRECTORY_EXISTS, TARGET_BLANK, COMPOSE_REQUIRES_KOTLIN,
+        INVALID_VERSION_CODE, INVALID_VERSION_NAME, TARGET_SDK_BELOW_MIN
+    }
 
     /** Ob [name] ein gültiger Projektname ist. */
     fun isValidProjectName(name: String): Boolean = PROJECT_NAME.matches(name)
@@ -53,9 +58,12 @@ object ProjectInputValidator {
         if (template.supportsKotlin && !template.supportsJava && request.language == ProjectLanguage.JAVA) {
             errors[Field.LANGUAGE] = Error.COMPOSE_REQUIRES_KOTLIN
         }
+        if (request.versionCode !in 1..MAX_VERSION_CODE) errors[Field.VERSION_CODE] = Error.INVALID_VERSION_CODE
+        if (!VERSION_NAME.matches(request.versionName)) errors[Field.VERSION_NAME] = Error.INVALID_VERSION_NAME
+        if (request.targetSdk in 1 until request.minSdk) errors[Field.TARGET_SDK] = Error.TARGET_SDK_BELOW_MIN
         return errors
     }
 
     /** Eingabefelder, denen ein Fehler zugeordnet wird. */
-    enum class Field { PROJECT_NAME, PACKAGE_NAME, TARGET_DIR, LANGUAGE }
+    enum class Field { PROJECT_NAME, PACKAGE_NAME, TARGET_DIR, LANGUAGE, VERSION_CODE, VERSION_NAME, TARGET_SDK }
 }

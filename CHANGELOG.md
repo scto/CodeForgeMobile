@@ -12,6 +12,29 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Neues Projekt: Gruppen, Ziel-SDK, Version.** Vorlagen stehen in aufklappbaren Gruppen (Android – Compose,
+  Android – Views, Android – Native (C++), Flutter, Kotlin/JVM, CodeForge-Plugins, Weitere), darin alphabetisch;
+  aufgeklappte Gruppen bleiben gemerkt. Store-Vorlagen fallen automatisch in die passende Gruppe (oder ihre eigene
+  über `group` im Manifest). Neu wählbar: Ziel-SDK (Standard: höchste installierte Plattform, sonst 36; `compileSdk`
+  wird mindestens so hoch gesetzt), versionCode und versionName (Flutter: `version: x.y.z+code` in `pubspec.yaml`).
+  Gilt auch für Vorlagen ohne Platzhalter; neue Platzhalter `{{targetSdk}}`, `{{versionCode}}`, `{{versionName}}`.
+  / New project: grouped, sorted templates; target SDK, versionCode and versionName.
+- **Updates und Kataloge** (Einstellungen → System): Intervall je Liste (bei jedem Start / täglich / wöchentlich /
+  nur manuell, Standard täglich) für Plugin-Store, SDK-Manager und Paketmanager, „Kataloge jetzt aktualisieren“.
+  Die Listen liegen gemeinsam in `files/catalogs/` (`store.json`, `sdk-manager.json`, `packages.json`,
+  `state.json` mit letztem Abgleich und ETag) und erscheinen sofort; abgeglichen wird bedingt im Hintergrund.
+  / Updates & catalogs settings; lists in files/catalogs shown instantly.
+- **App-Updates über `update.json`:** Beim Start (laut Intervall) prüft die App die Datei im App-Repo; bei einer
+  neueren stabilen Version fragt sie „Jetzt aktualisieren / Später / Diese Version überspringen“, lädt die APK,
+  prüft die SHA-256 und startet den Installer. Der Release-Workflow schreibt `update.json` bei stabilen Releases.
+  Debug-Builds prüfen nicht (andere Signatur). / In-app updates for stable releases.
+- **SDK-Manager:** Sofortansicht aus `sdk-manager.json` (scto/codeforge-tools, vom Katalog-Workflow erzeugt;
+  eingebaute Fassung beim ersten Start), JDK 25 (`openjdk-25` aus dem APT-Repo), Plattformen 28 bis 37.2 (Google
+  benennt sie ab 36.1 mit Nebenversion: android-37.0 – daher fehlte „37“ bisher); gespiegelte Plattformen
+  (`android-platform-<N>` in codeforge-tools, Workflow „Mirror Android Platforms“) haben Vorrang vor Googles
+  sdkmanager. / SDK manager: instant list, JDK 25, platforms up to 37.2.
+- **Paketmanager:** Sofortansicht aus `packages.json` des APT-Repos (erzeugt `build_codeforge_repo.sh` mit
+  `scripts/apt_packages_json.py`) bzw. der letzten Liste. / Package manager shows its list instantly.
 - **Neuer Java-Sprachserver „java-language-server“** (georgewfraser, MIT) im Store: schlanker Server auf Basis von
   javac, Alternative zu Eclipse JDT LS. Für Java 17 gebaut (läuft mit openjdk-17/-21), Quelle und Archiv in
   scto/codeforge-tools. / New store plugin java-language-server.
@@ -59,6 +82,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Koreanisch (Teilübersetzung wie die bisherigen 10 Pakete). / 8 new language packs (da, sv, nb, fi, cs, hu, uk, ko).
 
 ### Geändert / Changed
+- **SDK-Manager-Reiter** in neuer Reihenfolge: Build-Tools, SDK Platforms, Platform-Tools (adb), Commandline-Tools,
+  JDK, NDK, CMake; alle Listen neueste zuerst. / New tab order in the SDK manager.
+- **Store sortiert standardmäßig A–Z** (App und Webseite, Wahl wird gemerkt); „Installiert“ ebenfalls nach Name.
+  / Store sorted A–Z by default.
 - **Tags im Store aufklappbar** (App und Web-Store): zugeklappt bleiben nur die gewählten Tags sichtbar, der Titel
   zeigt Anzahl und Auswahl. Der Web-Store gliedert „Alle“ jetzt ebenfalls in aufklappbare Bereiche nach Typ; Suche
   oder Tags öffnen alle Bereiche. / Collapsible tag area in the app and web store; web store „All“ grouped by type.

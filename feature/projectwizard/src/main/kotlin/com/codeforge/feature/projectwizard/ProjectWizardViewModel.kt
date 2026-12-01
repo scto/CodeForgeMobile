@@ -11,6 +11,8 @@ import com.codeforge.core.domain.model.ProjectTemplateDescriptor
 import com.codeforge.core.domain.model.RecentProject
 import com.codeforge.core.domain.repository.GitSettingsRepository
 import com.codeforge.core.domain.repository.RecentProjectsRepository
+import com.codeforge.core.domain.repository.SdkRepository
+import com.codeforge.core.domain.model.TemplateGroups
 import com.codeforge.core.domain.repository.TemplateEngineRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +34,7 @@ class ProjectWizardViewModel @Inject constructor(
     private val recentProjects: RecentProjectsRepository,
     private val settings: SettingsRepository,
     private val gitSettings: GitSettingsRepository,
+    private val sdk: SdkRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectWizardUiState())
@@ -58,6 +61,8 @@ class ProjectWizardViewModel @Inject constructor(
                     minSdk = wizard.minSdk.takeIf { v -> v in ProjectRequest.MIN_SDK_OPTIONS } ?: ProjectRequest.DEFAULT_MIN_SDK,
                     useKotlinDsl = !wizard.useGroovyDsl,
                     initGit = !wizard.skipGitInit,
+                    targetSdk = highestInstalledPlatform(),
+                    openGroups = wizard.openGroupsList.toSet().ifEmpty { setOf(TemplateGroups.ORDER.first()) },
                 )
             }
         }
@@ -83,6 +88,10 @@ class ProjectWizardViewModel @Inject constructor(
             is ProjectWizardUiEvent.MinSdkChanged -> _uiState.update { it.copy(minSdk = event.value) }
             is ProjectWizardUiEvent.KotlinDslChanged -> _uiState.update { it.copy(useKotlinDsl = event.value) }
             is ProjectWizardUiEvent.InitGitChanged -> _uiState.update { it.copy(initGit = event.value) }
+            is ProjectWizardUiEvent.TargetSdkChanged -> _uiState.update { it.copy(targetSdk = event.value).validated() }
+            is ProjectWizardUiEvent.VersionCodeChanged -> _uiState.update { it.copy(versionCode = event.value.filter(Char::isDigit).take(10)).validated() }
+            is ProjectWizardUiEvent.VersionNameChanged -> _uiState.update { it.copy(versionName = event.value.trim().take(40)).validated() }
+            is ProjectWizardUiEvent.GroupToggled -> toggleGroup(event.group)
             ProjectWizardUiEvent.ErrorDismissed -> _uiState.update { it.copy(generationError = null) }
             ProjectWizardUiEvent.BackClicked -> {
                 if (_uiState.value.step == WizardStep.CONFIGURE && !_uiState.value.isGenerating) {
@@ -94,6 +103,22 @@ class ProjectWizardViewModel @Inject constructor(
             ProjectWizardUiEvent.CreateClicked -> create()
         }
     }
+
+    private fun toggleGroup(group: String) {
+        val open = _uiState.value.openGroups.let { if (group in it) it - group else it + group }
+        _uiState.update { it.copy(openGroups = open) }
+        viewModelScope.launch {
+            runCatching { settings.updateWizard { it.toBuilder().clearOpenGroups().addAllOpenGroups(open).build() } }
+        }
+    }
+
+    // Höchste installierte Android-Plattform (platforms;android-37.0 → 37), sonst der Standard.
+    private suspend fun highestInstalledPlatform(): Int =
+        runCatching { sdk.cachedPackages() }.getOrNull().orEmpty()
+            .filter { it.isInstalled && it.id.startsWith("platforms;android-") }
+            .mapNotNull { it.id.removePrefix("platforms;android-").substringBefore('.').substringBefore('-').toIntOrNull() }
+            .maxOrNull()
+            ?: ProjectRequest.DEFAULT_TARGET_SDK
 
     // Sprache, DSL und Mindest-SDK auf das beschränken, was die Vorlage kann (z. B. Compose nur Kotlin).
     // Vorlagen ohne Kotlin und Java (Flutter/Dart) behalten die Auswahl, sie wird dort nicht verwendet.
@@ -130,6 +155,9 @@ class ProjectWizardViewModel @Inject constructor(
             language = language,
             useKotlinDsl = useKotlinDsl,
             initGit = initGit,
+            targetSdk = if (template.plugin.android && !template.plugin.flutter) targetSdk else 0,
+            versionCode = versionCode.toIntOrNull() ?: 0,
+            versionName = versionName,
         )
     }
 
