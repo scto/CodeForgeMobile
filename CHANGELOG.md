@@ -117,6 +117,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **Flutter: Build und Dart-Sprachserver starteten nicht** („Cannot run program "dart": error=2“): Das Flutter-SDK
+  nutzt Skripte mit `#!/usr/bin/env bash`, den Pfad gibt es auf Android nicht. App-Prozesse (Build, Sprachserver,
+  Werkzeuge, Formatierer) laufen jetzt wie das Terminal mit termux-exec (`LD_PRELOAD`), und `codeforge-env` stellt
+  Shebangs von Toolchains bei der Installation auf `$PREFIX` um. / Flutter build and Dart LSP failed to start.
 - **Flutter-Vorlagen erstellten kein Projekt:** Der Assistent stellte die Sprache auf Java um und meldete dann einen
   Sprachfehler im ausgeblendeten Sprachfeld, sodass „Erstellen“ scheinbar nichts tat. Vorlagen ohne Kotlin/Java
   (Dart) werden jetzt nicht mehr auf die Sprache geprüft. / Flutter templates silently failed to create a project.

@@ -242,7 +242,8 @@ class PluginToolRunnerImpl internal constructor(
     /** Ob das Programm im Termux-`bin` oder im `PATH` ausführbar ist. */
     internal fun isAvailable(program: String): Boolean = resolve(program) != null
 
-    private fun termuxEnvironment(): Map<String, String> = mapOf(
+    // termux-exec (wie im Terminal): Shebangs `#!/usr/bin/env …`/`#!/bin/sh` aus Fremd-SDKs (flutter, dart) funktionieren.
+    private fun termuxEnvironment(): Map<String, String> = termuxExecPreload() + mapOf(
         "PREFIX" to TERMUX_PREFIX,
         "HOME" to TERMUX_HOME,
         "PATH" to listOf("$TERMUX_PREFIX/bin", System.getenv("PATH").orEmpty()).filter { it.isNotEmpty() }.joinToString(":"),
@@ -250,6 +251,12 @@ class PluginToolRunnerImpl internal constructor(
         "TMPDIR" to "$TERMUX_PREFIX/tmp",
         "LANG" to "en_US.UTF-8"
     )
+
+    private fun termuxExecPreload(): Map<String, String> =
+        listOf("libtermux-exec-ld-preload.so", "libtermux-exec.so").map { File("$TERMUX_PREFIX/lib", it) }
+            .firstOrNull { it.isFile }
+            ?.let { mapOf("LD_PRELOAD" to it.absolutePath) }
+            .orEmpty()
 
     private companion object {
         const val ENV_SCRIPT = "codeforge-env"

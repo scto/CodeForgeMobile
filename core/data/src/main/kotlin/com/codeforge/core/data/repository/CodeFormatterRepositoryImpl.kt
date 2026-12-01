@@ -203,7 +203,10 @@ class CodeFormatterRepositoryImpl @Inject constructor(
             "LD_LIBRARY_PATH" to "$TERMUX_PREFIX/lib",
             "TMPDIR" to "$TERMUX_PREFIX/tmp",
             "LANG" to "en_US.UTF-8"
-        )
+        ) + listOf("libtermux-exec-ld-preload.so", "libtermux-exec.so").map { java.io.File("$TERMUX_PREFIX/lib", it) }
+            .firstOrNull { it.isFile }
+            ?.let { mapOf("LD_PRELOAD" to it.absolutePath) }
+            .orEmpty()
     }
 
     private suspend fun tryProcessFormat(path: String, content: String): Result<FormattedCode>? {

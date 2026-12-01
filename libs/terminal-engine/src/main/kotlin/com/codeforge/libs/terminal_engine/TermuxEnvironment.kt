@@ -56,11 +56,22 @@ object TermuxEnvironment {
             "LANG" to "en_US.UTF-8",
             "TERM" to "xterm-256color",
         )
+        // termux-exec wie in der Terminal-Sitzung (login): leitet Shebangs wie `#!/usr/bin/env bash` und `#!/bin/sh`
+        // auf $PREFIX um. Ohne ihn starten Skripte aus Fremd-SDKs (flutter, dart, gradlew von `flutter create`) aus
+        // App-Prozessen nicht („Cannot run program … error=2“).
+        termuxExecPreload()?.let { env["LD_PRELOAD"] = it }
         // ANDROID_HOME, ANDROID_SDK_ROOT, ANDROID_USER_HOME, GRADLE_USER_HOME, JAVA_HOME, SYSROOT, PROJECTS,
         // TERMUX_PKG_NO_MIRROR_SELECT – dieselbe Quelle wie die Termux-Shell (AndroidIDE Environment.putEnvironment).
         TermuxDevEnvironment.putEnvironment(env, false)
         return env
     }
+
+    /** Bibliothek von termux-exec (wie `login` sie setzt) oder `null`, wenn das Paket fehlt. */
+    fun termuxExecPreload(): String? =
+        listOf("libtermux-exec-ld-preload.so", "libtermux-exec.so")
+            .map { File(TermuxConstants.TERMUX_LIB_PREFIX_DIR_PATH, it) }
+            .firstOrNull { it.isFile }
+            ?.absolutePath
 
     /** `bash -lc "<script>"` — Login-Shell, damit `profile.d/codeforge-android.sh` (JAVA_HOME …) gilt. */
     fun launchSpec(

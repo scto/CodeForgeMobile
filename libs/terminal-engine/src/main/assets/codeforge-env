@@ -1083,6 +1083,18 @@ _do_install() { # id
   ok "$id"
 }
 
+# fix_shebangs <dir>: `#!/usr/bin/env …` und `#!/bin/…` in Skripten unter <dir> (2 Ebenen) auf $PREFIX umstellen –
+# wie termux-fix-shebang. Fremd-SDKs (Flutter) laufen damit auch ohne termux-exec (LD_PRELOAD).
+fix_shebangs() {
+  local f
+  [ -d "$1" ] || return 0
+  find "$1" -maxdepth 2 -type f 2>/dev/null | while IFS= read -r f; do
+    case "$(head -c 2 "$f" 2>/dev/null)" in '#!') ;; *) continue ;; esac
+    sed -i -e "1s|^#![[:space:]]*/usr/bin/env |#!$PREFIX/bin/env |" -e "1s|^#![[:space:]]*/bin/|#!$PREFIX/bin/|" \
+      -e "1s|^#![[:space:]]*/usr/bin/|#!$PREFIX/bin/|" "$f" 2>/dev/null || true
+  done
+}
+
 # install_toolchain <id> <url> <sha> <dest> <extra> <strip>: lädt (Mirror, sonst Upstream), prüft SHA-256, entpackt nach
 # $OPT_DIR/<dest> und legt die Programme als Links in $PREFIX/bin an.
 install_toolchain() {
@@ -1105,6 +1117,7 @@ install_toolchain() {
   mkdir -p "$OPT_DIR"
   extract "$file" "$OPT_DIR/$dest" "$strip" || { rm -f "$file"; die "Entpacken fehlgeschlagen für $id"; }
   rm -f "$file"
+  fix_shebangs "$OPT_DIR/$dest/$bin"
   progress 92 "Lege Programme an …"
   for l in $(printf '%s' "$links" | tr ':' ' '); do
     [ -e "$OPT_DIR/$dest/$bin/$l" ] || continue
