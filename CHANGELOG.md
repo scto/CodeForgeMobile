@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.6.3] - 2026-12-02
+
 ### Neu / Added
 - **KI-Anbieter OpenCode (Zen)** in den KI-Einstellungen, für Chat, Editor und Agent: Schlüssel aus der
   OpenCode-Console, Modelle über Chat Completions (`opencode.ai/inference/openai/v1`), „Modelle abrufen“ lädt die
