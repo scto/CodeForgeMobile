@@ -55,7 +55,9 @@ enum class AiProviderType(
     val defaultModel: String,
     val suggestedModels: List<String>,
     /** Spricht die OpenAI-Chat-Schnittstelle (`/chat/completions`, `/models`) und nutzt deren Client. */
-    val openAiCompatible: Boolean = false
+    val openAiCompatible: Boolean = false,
+    /** Eigene Adresse der Modellliste, wenn sie nicht unter `<Basis-URL>/models` liegt. */
+    val modelsUrl: String? = null
 ) {
     ANTHROPIC(
         id = "anthropic",
@@ -134,9 +136,43 @@ enum class AiProviderType(
             "meta-llama/llama-3.3-70b-instruct"
         ),
         openAiCompatible = true
+    ),
+    OPENCODE(
+        id = "opencode",
+        displayName = "OpenCode (Zen)",
+        // Console-Inference von opencode.ai (Stand Dez. 2026): Chat Completions unter /inference/openai/v1, die
+        // öffentliche Modellliste unter /inference/v1/models. Claude/Qwen (Messages) und GPT (Responses) laufen über
+        // andere Schnittstellen, Gratis-Modelle („-free“) nur in OpenCode selbst (HTTP 403) – siehe chatModelsOf.
+        defaultBaseUrl = "https://opencode.ai/inference/openai/v1",
+        defaultModel = "kimi-k2.6",
+        suggestedModels = listOf(
+            "kimi-k2.6",
+            "glm-5.3",
+            "glm-5.2",
+            "deepseek-v4-pro",
+            "deepseek-v4-flash",
+            "minimax-m3",
+            "grok-4.5"
+        ),
+        openAiCompatible = true,
+        modelsUrl = "https://opencode.ai/inference/v1/models"
     );
 
     companion object {
+        /**
+         * Modelle aus einer Live-Liste, die dieser Anbieter über Chat Completions bedienen kann. Bei OpenCode fallen
+         * Claude/Qwen (Messages), GPT (Responses) und Gratis-Modelle (nur in OpenCode) weg; sonst bleibt alles.
+         */
+        fun chatModelsOf(provider: AiProviderType, ids: List<String>): List<String> =
+            if (provider != OPENCODE) {
+                ids
+            } else {
+                ids.filterNot { id ->
+                    val m = id.lowercase()
+                    m.startsWith("claude") || m.startsWith("qwen") || m.startsWith("gpt-") || m.endsWith("-free")
+                }
+            }
+
         /** Erkennt den Anbieter am Schlüssel-Präfix (Gemini `AIza…`/`AQ.…`, Anthropic `sk-ant-…`, OpenRouter `sk-or-…`, xAI `xai-…`), sonst `null`. */
         fun detectFromKey(rawKey: String): AiProviderType? {
             val key = rawKey.trim()

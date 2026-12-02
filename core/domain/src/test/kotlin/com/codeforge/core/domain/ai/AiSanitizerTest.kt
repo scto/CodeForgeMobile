@@ -91,4 +91,11 @@ class AiProviderDetectionTest {
         org.junit.Assert.assertEquals(AiProviderType.OPENROUTER, AiProviderType.detectFromKey("sk-or-v1-abc"))
         org.junit.Assert.assertEquals(AiProviderType.GROK, AiProviderType.detectFromKey("xai-abc"))
     }
+
+    @org.junit.Test
+    fun opencodeChatModels() {
+        val ids = listOf("kimi-k2.6", "claude-sonnet-5", "gpt-5.5", "qwen3.8-max", "glm-5.3", "mimo-v2.5-free")
+        org.junit.Assert.assertEquals(listOf("kimi-k2.6", "glm-5.3"), AiProviderType.chatModelsOf(AiProviderType.OPENCODE, ids))
+        org.junit.Assert.assertEquals(ids, AiProviderType.chatModelsOf(AiProviderType.OPENAI, ids))
+    }
 }

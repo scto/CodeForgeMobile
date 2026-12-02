@@ -12,6 +12,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **KI-Anbieter OpenCode (Zen)** in den KI-Einstellungen, für Chat, Editor und Agent: Schlüssel aus der
+  OpenCode-Console, Modelle über Chat Completions (`opencode.ai/inference/openai/v1`), „Modelle abrufen“ lädt die
+  öffentliche Liste und blendet Claude/Qwen/GPT (andere Schnittstellen) und Gratis-Modelle (nur in OpenCode) aus.
+  / OpenCode (Zen) AI provider.
 - **Plugins in der Seitenleiste** (neues Symbol „Plugins“ neben Git, Layouts, Asset Studio): kompakter Store wie bei
   Acode – Suche, Sortierung, „+“ (Plugin-Archiv installieren), „Store öffnen“; aufklappbar „Entdecken“ (eine Zeile je
   Paket mit Typ-Symbol, Version, Downloads und Installieren-Knopf) und „Installiert“ (roter Marker, Menü mit

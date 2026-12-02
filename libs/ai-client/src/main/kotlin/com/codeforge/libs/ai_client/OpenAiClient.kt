@@ -231,7 +231,12 @@ class OpenAiClient @Inject constructor() {
      */
     suspend fun fetchModels(options: AiChatOptions): Result<List<String>> = withContext(Dispatchers.IO) {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://api.openai.com/v1")
-        val url = if (baseUrl.endsWith("/models")) {
+        // Eigene Modellliste des Anbieters (OpenCode), solange die Standard-Basis-URL gilt
+        val listUrl = options.provider.modelsUrl
+            ?.takeIf { options.baseUrl.isNullOrBlank() || baseUrl == options.provider.defaultBaseUrl }
+        val url = if (listUrl != null) {
+            URL(listUrl)
+        } else if (baseUrl.endsWith("/models")) {
             URL(baseUrl)
         } else {
             URL("$baseUrl/models")

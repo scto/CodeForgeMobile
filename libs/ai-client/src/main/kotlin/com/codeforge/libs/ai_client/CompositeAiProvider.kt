@@ -21,22 +21,22 @@ class CompositeAiProvider @Inject constructor(
     override fun streamChat(messages: List<AiChatMessage>, options: AiChatOptions): Flow<AiEvent> =
         when (options.provider) {
             AiProviderType.ANTHROPIC -> anthropicClient.stream(messages, options)
-            AiProviderType.OPENAI, AiProviderType.GROK, AiProviderType.OPENROUTER -> openAiClient.stream(messages, options)
+            AiProviderType.OPENAI, AiProviderType.GROK, AiProviderType.OPENROUTER, AiProviderType.OPENCODE -> openAiClient.stream(messages, options)
             AiProviderType.GEMINI -> geminiClient.stream(messages, options)
         }
 
     override suspend fun testConnection(options: AiChatOptions): Result<String> =
         when (options.provider) {
             AiProviderType.ANTHROPIC -> anthropicClient.testConnection(options)
-            AiProviderType.OPENAI, AiProviderType.GROK, AiProviderType.OPENROUTER -> openAiClient.testConnection(options)
+            AiProviderType.OPENAI, AiProviderType.GROK, AiProviderType.OPENROUTER, AiProviderType.OPENCODE -> openAiClient.testConnection(options)
             AiProviderType.GEMINI -> geminiClient.testConnection(options)
         }
 
     override suspend fun fetchAvailableModels(options: AiChatOptions): Result<List<String>> =
         when (options.provider) {
             AiProviderType.ANTHROPIC -> Result.success(options.provider.suggestedModels)
-            AiProviderType.OPENAI, AiProviderType.GROK, AiProviderType.OPENROUTER -> {
-                val remote = openAiClient.fetchModels(options)
+            AiProviderType.OPENAI, AiProviderType.GROK, AiProviderType.OPENROUTER, AiProviderType.OPENCODE -> {
+                val remote = openAiClient.fetchModels(options).map { AiProviderType.chatModelsOf(options.provider, it) }
                 if (remote.isSuccess && remote.getOrNull()?.isNotEmpty() == true) {
                     remote
                 } else {

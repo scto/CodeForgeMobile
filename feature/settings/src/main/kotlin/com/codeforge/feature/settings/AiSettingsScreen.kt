@@ -424,6 +424,7 @@ private fun endpointHint(provider: AiProviderType): String? = when (provider) {
     AiProviderType.GEMINI -> stringRes(R.string.aiset_endpoint_hint_gemini)
     AiProviderType.ANTHROPIC -> stringRes(R.string.aiset_endpoint_hint_anthropic)
     AiProviderType.OPENAI -> stringRes(R.string.aiset_endpoint_hint_openai)
+    AiProviderType.OPENCODE -> stringRes(R.string.aiset_endpoint_hint_opencode)
     AiProviderType.GROK, AiProviderType.OPENROUTER -> null
 }
 
@@ -433,6 +434,7 @@ private fun keyPlaceholder(provider: AiProviderType): String = when (provider) {
     AiProviderType.OPENAI -> "sk-…"
     AiProviderType.GROK -> "xai-…"
     AiProviderType.OPENROUTER -> "sk-or-…"
+    AiProviderType.OPENCODE -> "sk-…"
 }
 
 private const val MAX_MODELS = 12
