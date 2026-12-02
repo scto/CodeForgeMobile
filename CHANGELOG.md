@@ -108,6 +108,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Koreanisch (Teilübersetzung wie die bisherigen 10 Pakete). / 8 new language packs (da, sv, nb, fi, cs, hu, uk, ko).
 
 ### Geändert / Changed
+- **`codeforge-env setup` installiert jetzt die SDK-Plattform 37.0** statt 36 (`--platform 36` wählt die alte).
+  / `codeforge-env setup` now installs SDK platform 37.0 instead of 36.
 - **SDK-Manager-Reiter** in neuer Reihenfolge: Build-Tools, SDK Platforms, Platform-Tools (adb), Commandline-Tools,
   JDK, NDK, CMake; alle Listen neueste zuerst. / New tab order in the SDK manager.
 - **Store sortiert standardmäßig A–Z** (App und Webseite, Wahl wird gemerkt); „Installiert“ ebenfalls nach Name.
