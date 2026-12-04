@@ -40,6 +40,8 @@ data class AppearanceUiState(
     val schemes: List<SchemeOption> = emptyList(),
     val iconThemes: List<ExtensionIconTheme> = emptyList(),
     val iconThemeId: String = "",
+    /** Darstellungsdichte: "" = kompakt (UI3), "standard" = größer. */
+    val uiDensity: String = "",
     val languagePacks: List<ExtensionLanguagePack> = emptyList(),
     val languagePackId: String = "",
     val loading: Boolean = true,
@@ -58,6 +60,9 @@ sealed interface AppearanceUiEvent {
 
     /** Icon-Paket (leer = Standard). */
     data class IconThemeSelected(val key: String) : AppearanceUiEvent
+
+    /** Dichte gewählt ("" oder "standard"). */
+    data class DensitySelected(val value: String) : AppearanceUiEvent
 
     /** Sprachpaket (leer = App-Sprache). */
     data class LanguagePackSelected(val key: String) : AppearanceUiEvent

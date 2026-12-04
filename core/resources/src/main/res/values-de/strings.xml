@@ -3159,4 +3159,8 @@
     <string name="plugins_einstellungen_kurz">Einstellungen fehlen</string>
     <string name="sidebar_section_count">%1$s (%2$d)</string>
     <string name="aiset_endpoint_hint_opencode">OpenCode Zen (opencode.ai): Schlüssel aus der OpenCode-Console. Nur bezahlte Modelle und Go – Gratis-Modelle antworten nur in OpenCode selbst (HTTP 403). Claude und GPT über Zen werden hier nicht angeboten.</string>
+    <string name="appearance_density">Darstellungsdichte</string>
+    <string name="appearance_density_hint">Kompakt zeigt auf Telefonen mehr Inhalt (Figma UI3); Standard nutzt größere Schrift und Zeilen.</string>
+    <string name="appearance_density_compact">Kompakt</string>
+    <string name="appearance_density_standard">Standard</string>
 </resources>

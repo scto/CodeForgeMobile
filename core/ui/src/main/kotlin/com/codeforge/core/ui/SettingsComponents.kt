@@ -8,6 +8,7 @@
  */
 package com.codeforge.core.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,11 +31,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -45,18 +46,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconTile
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.LocalCfDensity
 
-// Radius der Einstellungsgruppen.
-private val GroupShape = RoundedCornerShape(20.dp)
+// Radius der Einstellungsgruppen (UI3-Karte).
+private val GroupShape = RoundedCornerShape(CfRadius.Card)
 
-/** Seitenrahmen mit großem, beim Scrollen einklappendem Titel. */
+/** Seitenrahmen im UI3-Stil: kompakte Kopfzeile (48 dp, Haarlinie), Inhalt auf der Arbeitsfläche. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScaffold(
@@ -69,24 +76,24 @@ fun SettingsScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier,
+        containerColor = CfColors.canvas,
         topBar = {
-            LargeTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringRes(R.string.common_zurueck))
-                    }
-                },
-                actions = actions,
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+            Column {
+                TopAppBar(
+                    title = { Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringRes(R.string.common_zurueck))
+                        }
+                    },
+                    actions = actions,
+                    expandedHeight = LocalCfDensity.current.barHeight,
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 )
-            )
+                HorizontalDivider(thickness = CfSize.Hairline, color = CfColors.border)
+            }
         },
         snackbarHost = snackbarHost,
         floatingActionButton = floatingActionButton,
@@ -106,21 +113,21 @@ fun SettingsSectionLabel(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 12.dp, top = 20.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 12.dp, top = CfSpace.L, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            color = CfColors.textSecondary,
             modifier = Modifier.weight(1f)
         )
         trailing?.invoke()
     }
 }
 
-/** Abgerundete Gruppe auf `surfaceContainer`; Zeilen bei Bedarf mit [SettingsDivider] trennen. */
+/** UI3-Gruppe: Karte (Radius 12, Haarlinie) auf der Panel-Fläche; Zeilen mit [SettingsDivider] trennen. */
 @Composable
 fun SettingsGroup(
     modifier: Modifier = Modifier,
@@ -131,19 +138,17 @@ fun SettingsGroup(
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
         shape = GroupShape,
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = CfColors.panel,
+        border = BorderStroke(CfSize.Hairline, CfColors.border)
     ) {
-        Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
+        Column(content = content)
     }
 }
 
 /** Trennlinie innerhalb einer [SettingsGroup]. */
 @Composable
 fun SettingsDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(
-        modifier = modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    )
+    HorizontalDivider(modifier = modifier.padding(start = CfSpace.M), thickness = CfSize.Hairline, color = CfColors.border)
 }
 
 /** Hinweistext innerhalb oder unter einer Gruppe. */
@@ -162,7 +167,7 @@ private fun RowTexts(title: String, summary: String?, enabled: Boolean, modifier
     Column(modifier = modifier) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         )
         if (!summary.isNullOrBlank()) {
@@ -178,8 +183,8 @@ private fun RowTexts(title: String, summary: String?, enabled: Boolean, modifier
 @Composable
 private fun LeadingIcon(icon: ImageVector?) {
     if (icon != null) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(16.dp))
+        CfIconTile(icon)
+        Spacer(Modifier.width(CfSpace.M))
     }
 }
 
@@ -197,8 +202,9 @@ fun SettingsSwitchRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = LocalCfDensity.current.rowHeight)
             .clickable(enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = CfSpace.M, vertical = CfSpace.S),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LeadingIcon(icon)
@@ -221,8 +227,9 @@ fun SettingsLinkRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = LocalCfDensity.current.rowHeight)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(start = CfSpace.M, end = CfSpace.S, top = CfSpace.S, bottom = CfSpace.S),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LeadingIcon(icon)
@@ -256,15 +263,11 @@ fun <T> SettingsChipsRow(
         RowTexts(title, summary, enabled = true)
         FlowRow(
             modifier = Modifier.padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             options.forEach { option ->
-                FilterChip(
-                    selected = option == selected,
-                    onClick = { onSelect(option) },
-                    label = { Text(label(option)) }
-                )
+                CfChip(label = label(option), selected = option == selected, onClick = { onSelect(option) })
             }
         }
     }

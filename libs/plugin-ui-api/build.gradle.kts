@@ -12,4 +12,5 @@ android {
 // (DexClassLoader mit App-Classloader als Parent) – Plugins müssen gegen dieselbe Compose-Version kompilieren.
 dependencies {
     api(project(":core:domain"))
+    api(project(":libs:ui3-kit"))
 }

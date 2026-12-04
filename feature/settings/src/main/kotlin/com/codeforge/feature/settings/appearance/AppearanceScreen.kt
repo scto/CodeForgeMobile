@@ -48,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.datastore.proto.ThemeMode
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.core.ui.SettingsChipsRow
 import com.codeforge.core.ui.SettingsDivider
 import com.codeforge.core.ui.SettingsGroup
 import com.codeforge.core.ui.SettingsScaffold
@@ -100,6 +101,15 @@ fun AppearanceContent(
                         checked = state.useDynamicColor && state.dynamicSupported,
                         enabled = state.dynamicSupported,
                         onCheckedChange = { onEvent(AppearanceUiEvent.DynamicToggled) },
+                    )
+                    SettingsDivider()
+                    SettingsChipsRow(
+                        title = stringRes(R.string.appearance_density),
+                        summary = stringRes(R.string.appearance_density_hint),
+                        options = listOf(DENSITY_COMPACT, DENSITY_STANDARD),
+                        selected = if (state.uiDensity == DENSITY_STANDARD) DENSITY_STANDARD else DENSITY_COMPACT,
+                        label = { stringRes(if (it == DENSITY_STANDARD) R.string.appearance_density_standard else R.string.appearance_density_compact) },
+                        onSelect = { onEvent(AppearanceUiEvent.DensitySelected(it)) },
                     )
                 }
             }
@@ -241,3 +251,7 @@ private fun ChipSection(options: List<Pair<String, String>>, selected: String, o
         }
     }
 }
+
+// Werte von ThemeConfig.ui_density
+private const val DENSITY_COMPACT = ""
+private const val DENSITY_STANDARD = "standard"

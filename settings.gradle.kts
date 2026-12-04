@@ -90,6 +90,7 @@ include(
     ":libs:x2c",
     ":libs:color-utilities",
     ":libs:theme-kit",
+    ":libs:ui3-kit",
 
     // Termux-Vendoring (siehe docs/sub/TERMUX-PORTING.md) — :libs:terminal-engine nutzt
     // diese jetzt statt PRoot für die interaktive :feature:terminal-Session

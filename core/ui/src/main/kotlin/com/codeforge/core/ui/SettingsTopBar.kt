@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
@@ -21,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.LocalCfDensity
 
 /** Obere Leiste für Einstellungsseiten mit Titel, Zurück-Pfeil und optionalen Aktionen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +35,7 @@ fun SettingsTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
-        title = { Text(title) },
+        title = { Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1) },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
@@ -42,6 +45,8 @@ fun SettingsTopBar(
             }
         },
         actions = actions,
+        expandedHeight = LocalCfDensity.current.barHeight,
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
         modifier = modifier,
     )
 }
@@ -57,7 +62,7 @@ fun SettingsTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
-        title = { Text(title) },
+        title = { Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1) },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
@@ -67,6 +72,7 @@ fun SettingsTopBar(
             }
         },
         actions = actions,
+        expandedHeight = LocalCfDensity.current.barHeight,
         colors = colors,
         modifier = modifier,
     )

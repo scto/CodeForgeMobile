@@ -1,0 +1,27 @@
+---
+name: codeforge-plugin-ui
+description: Oberflächen von Plugins und Werkzeugen (PluginPanel, Plugin-Fenster, deklarative Einstellungsseiten, mitgelieferte code-plugins) im UI3-Stil und der Leitfaden für externe Plugin-Entwickler. Laden bei Arbeit an libs/plugin-ui-api, code-plugins/*, templates/code-plugin, Plugin-SDK oder Plugin-Dokumentation.
+---
+
+# Plugin-UI
+
+- Plugins zeichnen über `PluginPanel.Content(host, modifier)` (Compose) und erben `MaterialTheme` der App
+  (Farben, Typo, Formen, Dichte). Seit UI3 stellt `:libs:plugin-ui-api` per `api` das Modul `:libs:ui3-kit` bereit:
+  Plugins nutzen `CfPanelHeader`, `CfListRow`, `CfCard`, `CfGroup`, `CfField`, `CfTabs`, `CfEmptyState` usw.
+- Externer Leitfaden: `docs/plugins/UI3-PLUGIN-LEITFADEN.md` (Pflicht für Store-Einreichungen),
+  Beispiel `docs/plugins/beispiel-ui3-panel/`.
+- Plugin-SDK: `scripts/build_plugin_sdk.py` packt heute nur `plugin-api` (+ erreichbare Klassen aus `core:domain`,
+  `terminal-engine`). UI-Plugins entstehen im Repo (`compileOnly(project(":libs:plugin-ui-api"))`, das `ui3-kit` per
+  `api` mitbringt). Stufe 5: `plugin-ui-api` + `ui3-kit` ins SDK aufnehmen, `templates/code-plugin` mit UI3-Panel,
+  `project-templates/make_plugin_templates.py` neu laufen lassen.
+- Mitgelieferte Plugins (`code-plugins/*`): eigene `Color(0x…)`/Formen durch Kit-Bausteine ersetzen
+  (ide-showcase, string-editor, rest-client, sqlite-viewer, data-viewer, markdown-preview, gradle-tasks).
+- Deklarative Einstellungsseiten (`DeclaredPluginSettingsRoute`) nutzen `SettingsScaffold`/`SettingsGroup` aus
+  `:core:ui` → werden mit Stufe 1 automatisch UI3.
+- API-Kompatibilität: ui3-kit ist additiv (API-Level +1, z. B. „API 6: UI3-Bausteine“); alte Plugins laufen
+  unverändert und sehen nur neue Typo/Formen.
+
+## Prüfung eines Plugins (Store-Review)
+
+Kopf = `CfPanelHeader` · keine Hex-Farben · Touch ≥ 48 dp · Text ≥ 11 sp · funktioniert hell/dunkel und in Dichte
+Standard · keine eigenen Schatten · Fehler/Leer-Zustand vorhanden · keine Arbeit in der Komposition.

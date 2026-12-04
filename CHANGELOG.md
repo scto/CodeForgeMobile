@@ -14,6 +14,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.3] - 2026-12-02
 
 ### Neu / Added
+- **Skills-System und Design-Doku:** `CLAUDE.md`, 13 Skills unter `.claude/skills/`, `docs/design/` (UI3-Designsystem,
+  Migrationsplan, Schritt 2, Einschätzung, Inventar, Screen-Spezifikationen) und `docs/plugins/UI3-PLUGIN-LEITFADEN.md`
+  mit Beispiel-Plugin. / Skills system and UI3 design docs incl. plugin developer guide.
 - **KI-Anbieter OpenCode (Zen)** in den KI-Einstellungen, für Chat, Editor und Agent: Schlüssel aus der
   OpenCode-Console, Modelle über Chat Completions (`opencode.ai/inference/openai/v1`), „Modelle abrufen“ lädt die
   öffentliche Liste und blendet Claude/Qwen/GPT (andere Schnittstellen) und Gratis-Modelle (nur in OpenCode) aus.
@@ -110,6 +113,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Koreanisch (Teilübersetzung wie die bisherigen 10 Pakete). / 8 new language packs (da, sv, nb, fi, cs, hu, uk, ko).
 
 ### Geändert / Changed
+- **Neues Design (Figma UI3, CodeForge-Farben), Stufe 1:** kompaktere Schrift, einheitliche Radien (6/8/12/16),
+  Einstellungsseiten mit 48-dp-Kopfzeile, Gruppen als Karten mit Haarlinie und 56-dp-Zeilen mit Symbolkacheln;
+  neues Modul `:libs:ui3-kit` mit Bausteinen für App und Plugins; Einstellung Darstellung → Darstellungsdichte
+  (Kompakt/Standard). / New UI3-based design (stage 1): denser typography, unified shapes, compact settings, density
+  option, ui3-kit building blocks for app and plugins.
 - **`codeforge-env setup` installiert jetzt die SDK-Plattform 37.0** statt 36 (`--platform 36` wählt die alte).
   / `codeforge-env setup` now installs SDK platform 37.0 instead of 36.
 - **SDK-Manager-Reiter** in neuer Reihenfolge: Build-Tools, SDK Platforms, Platform-Tools (adb), Commandline-Tools,

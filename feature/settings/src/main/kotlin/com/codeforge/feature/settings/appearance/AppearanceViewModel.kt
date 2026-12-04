@@ -44,6 +44,7 @@ class AppearanceViewModel @Inject constructor(
             schemes = listOf(codeForgeOption) + familiesOf(colorThemes),
             iconThemes = icons,
             iconThemeId = theme.iconThemeId,
+            uiDensity = theme.uiDensity,
             languagePacks = packs,
             languagePackId = theme.languagePackId,
             loading = false,
@@ -58,6 +59,7 @@ class AppearanceViewModel @Inject constructor(
             is AppearanceUiEvent.SchemeSelected -> persist {
                 it.toBuilder().setColorSchemeId(event.key).setUseDynamicColor(false).build()
             }
+            is AppearanceUiEvent.DensitySelected -> persist { it.toBuilder().setUiDensity(event.value).build() }
             is AppearanceUiEvent.IconThemeSelected -> persist { it.toBuilder().setIconThemeId(event.key).build() }
             is AppearanceUiEvent.LanguagePackSelected -> persist { it.toBuilder().setLanguagePackId(event.key).build() }
         }

@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.codeforge.ui3.CfDensity
+import com.codeforge.ui3.CfStatusColors
+import com.codeforge.ui3.LocalCfDensity
+import com.codeforge.ui3.LocalCfStatusColors
 import com.codeforge.core.datastore.proto.ThemeConfig
 import com.codeforge.core.datastore.proto.ThemeMode
 import com.codeforge.core.domain.extension.ExtensionColorTheme
@@ -97,11 +101,16 @@ fun CodeForgeTheme(
         extensionThemes.mapNotNull { t -> t.textMateThemePath?.let { EditorThemeOverride(t.key, it, t.isDark) } }
     }
 
+    // UI3: Dichte aus den Einstellungen ("standard" = größer, sonst kompakt), Formen und Statusfarben für alle Screens
+    val density = if (themeState.uiDensity == "standard") CfDensity.STANDARD else CfDensity.COMPACT
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = CodeForgeTypography
+        typography = codeForgeTypography(density),
+        shapes = CodeForgeShapes
     ) {
         CompositionLocalProvider(
+            LocalCfDensity provides density,
+            LocalCfStatusColors provides CfStatusColors(),
             LocalEditorThemeOverride provides editorOverride,
             LocalEditorThemes provides editorThemes,
             LocalIconTheme provides iconTheme,
