@@ -3197,4 +3197,5 @@
     <string name="debug_onboarding_reset_button">Reset and restart</string>
     <string name="debug_onboarding_reset_confirm_title">Reset onboarding?</string>
     <string name="debug_onboarding_reset_confirm_text">The app restarts and begins with the onboarding. Components that are already installed are skipped.</string>
+    <string name="layout_template">Template</string>
 </resources>

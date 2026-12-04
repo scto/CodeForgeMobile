@@ -7,11 +7,10 @@
  */
 package com.codeforge.feature.layoutdesigner.files
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,29 +18,34 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Transform
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontFamily
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.feature.layoutdesigner.model.LayoutTemplate
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfIconTile
+import com.codeforge.ui3.CfListRow
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSectionHeader
+import com.codeforge.ui3.CfSpace
 
 /** Panel mit der Liste der Layout-Dateien des Projekts. */
 @Composable
@@ -79,92 +83,80 @@ private fun LayoutFilesContent(
     modifier: Modifier = Modifier,
     onConvertLayoutsToCompose: (() -> Unit)? = null,
 ) {
-    Column(modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringRes(R.string.layout_files_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+    Column(modifier.fillMaxSize().background(CfColors.panel)) {
+        CfPanelHeader(stringRes(R.string.layout_files_title)) {
             if (onConvertLayoutsToCompose != null) {
-                IconButton(onClick = onConvertLayoutsToCompose) {
-                    Icon(
-                        Icons.Filled.Transform,
-                        contentDescription = stringRes(R.string.x2c_menu_convert_layouts),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                CfIconButton(Icons.Filled.Transform, stringRes(R.string.x2c_menu_convert_layouts), onConvertLayoutsToCompose)
             }
-            IconButton(onClick = { onEvent(LayoutFilesUiEvent.Refresh) }) {
-                Icon(Icons.Filled.Refresh, contentDescription = stringRes(R.string.common_aktualisieren))
-            }
-            IconButton(onClick = { onEvent(LayoutFilesUiEvent.ShowCreate) }) {
-                Icon(Icons.Filled.Add, contentDescription = stringRes(R.string.layout_new))
-            }
+            CfIconButton(Icons.Filled.Refresh, stringRes(R.string.common_aktualisieren), { onEvent(LayoutFilesUiEvent.Refresh) })
+            CfIconButton(Icons.Filled.Add, stringRes(R.string.layout_new), { onEvent(LayoutFilesUiEvent.ShowCreate) })
         }
-        if (state.isScanning) LinearProgressIndicator(Modifier.fillMaxWidth())
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+        if (state.isScanning) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CfColors.brand, trackColor = CfColors.elevated)
+        state.error?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = CfColors.error, modifier = Modifier.padding(CfSpace.L))
+        }
         if (!state.isScanning && state.files.isEmpty() && state.error == null) {
-            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(stringRes(R.string.layout_files_empty), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(state.files, key = { it.path }) { file ->
-                Column(
-                    Modifier.fillMaxWidth().clickable { onEvent(LayoutFilesUiEvent.Open(file.path)) }.padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Text(file.path.substringAfterLast('/'), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        file.relativePath,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            CfEmptyState(
+                title = stringRes(R.string.layout_files_empty),
+                icon = Icons.Filled.GridView,
+                action = { CfPrimaryButton(stringRes(R.string.layout_new), { onEvent(LayoutFilesUiEvent.ShowCreate) }) },
+            )
+        } else {
+            if (state.files.isNotEmpty()) CfSectionHeader(stringRes(R.string.layout_files_title), count = state.files.size)
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(state.files, key = { it.path }) { file ->
+                    CfListRow(
+                        title = file.path.substringAfterLast('/'),
+                        subtitle = file.relativePath,
+                        leading = { CfIconTile(Icons.Filled.GridView) },
+                        onClick = { onEvent(LayoutFilesUiEvent.Open(file.path)) },
                     )
                 }
-                HorizontalDivider()
             }
         }
     }
 
-    if (state.showCreate) {
-        AlertDialog(
-            onDismissRequest = { onEvent(LayoutFilesUiEvent.DismissCreate) },
-            title = { Text(stringRes(R.string.layout_new)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = state.newName,
-                        onValueChange = { onEvent(LayoutFilesUiEvent.NameChanged(it)) },
-                        label = { Text(stringRes(R.string.layout_new_name)) },
-                        singleLine = true,
-                        isError = state.createError != null,
-                        supportingText = state.createError?.let { { Text(it) } },
-                    )
-                    Text(stringRes(R.string.layout_new_module), style = MaterialTheme.typography.labelMedium)
-                    state.resDirs.forEach { dir ->
-                        FilterChip(
-                            selected = dir == state.selectedResDir,
-                            onClick = { onEvent(LayoutFilesUiEvent.ResDirSelected(dir)) },
-                            label = { Text(dir, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        )
-                    }
-                    Text("Vorlage", style = MaterialTheme.typography.labelMedium)
-                    com.codeforge.feature.layoutdesigner.model.LayoutTemplate.entries.forEach { tpl ->
-                        FilterChip(
-                            selected = tpl == state.selectedTemplate,
-                            onClick = { onEvent(LayoutFilesUiEvent.TemplateSelected(tpl)) },
-                            label = { Text(tpl.displayName) },
-                        )
-                    }
+    if (state.showCreate) CreateLayoutDialog(state, onEvent)
+}
+
+@Composable
+private fun CreateLayoutDialog(state: LayoutFilesUiState, onEvent: (LayoutFilesUiEvent) -> Unit) {
+    CfDialog(
+        title = stringRes(R.string.layout_new),
+        confirmLabel = stringRes(R.string.layout_create),
+        dismissLabel = stringRes(R.string.common_abbrechen),
+        onConfirm = { onEvent(LayoutFilesUiEvent.ConfirmCreate) },
+        onDismiss = { onEvent(LayoutFilesUiEvent.DismissCreate) },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+            OutlinedTextField(
+                value = state.newName,
+                onValueChange = { onEvent(LayoutFilesUiEvent.NameChanged(it)) },
+                label = { Text(stringRes(R.string.layout_new_name)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                isError = state.createError != null,
+                supportingText = state.createError?.let { { Text(it) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            DialogLabel(stringRes(R.string.layout_new_module))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap), verticalArrangement = Arrangement.spacedBy(CfSpace.ChipGap)) {
+                state.resDirs.forEach { dir ->
+                    CfChip(dir.substringAfterLast('/').ifEmpty { dir }, dir == state.selectedResDir, { onEvent(LayoutFilesUiEvent.ResDirSelected(dir)) })
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { onEvent(LayoutFilesUiEvent.ConfirmCreate) }) { Text(stringRes(R.string.layout_create)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { onEvent(LayoutFilesUiEvent.DismissCreate) }) { Text(stringRes(R.string.common_abbrechen)) }
-            },
-        )
+            }
+            DialogLabel(stringRes(R.string.layout_template))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap), verticalArrangement = Arrangement.spacedBy(CfSpace.ChipGap)) {
+                LayoutTemplate.entries.forEach { tpl ->
+                    CfChip(tpl.displayName, tpl == state.selectedTemplate, { onEvent(LayoutFilesUiEvent.TemplateSelected(tpl)) })
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun DialogLabel(text: String) {
+    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
 }

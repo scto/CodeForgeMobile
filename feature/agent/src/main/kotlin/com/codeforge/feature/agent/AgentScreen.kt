@@ -7,60 +7,72 @@
  */
 package com.codeforge.feature.agent
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.codeforge.core.domain.agent.AgentAttachment
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.codeforge.core.domain.agent.AgentAttachment
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.libs.agent.PermissionMode
 import com.codeforge.libs.mcp.McpStatus
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSegmentedControl
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
 
 /** Einstieg des Panels; [rootPath] ist der Projektstamm. */
 @Composable
@@ -98,20 +110,20 @@ fun AgentScreen(
         if (state.items.isNotEmpty()) listState.animateScrollToItem(state.items.lastIndex)
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize().background(CfColors.panel)) {
         Header(state, onEvent)
         if (state.items.isEmpty()) {
-            Text(
-                stringRes(R.string.agent_empty_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f).padding(16.dp),
+            CfEmptyState(
+                title = stringRes(R.string.agent_title),
+                message = stringRes(R.string.agent_empty_hint),
+                icon = Icons.Filled.AutoAwesome,
+                modifier = Modifier.weight(1f),
             )
         } else {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(state.items, key = { it.id }) { item -> ChatItem(item, running = state.running, onEvent = onEvent) }
@@ -119,24 +131,17 @@ fun AgentScreen(
         }
         if (state.todos.isNotEmpty()) TodoStrip(state.todos)
         state.untrustedContext?.let { summary ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-            ) {
-                Column(Modifier.padding(10.dp)) {
-                    Text(stringRes(R.string.agent_context_untrusted, summary), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { onEvent(AgentUiEvent.TrustContext) }, modifier = Modifier.align(Alignment.End)) {
-                        Text(stringRes(R.string.agent_context_trust))
-                    }
-                }
+            CfCard(Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
+                Text(stringRes(R.string.agent_context_untrusted, summary), style = MaterialTheme.typography.bodySmall, color = CfColors.text)
+                CfSecondaryButton(stringRes(R.string.agent_context_trust), { onEvent(AgentUiEvent.TrustContext) }, Modifier.align(Alignment.End))
             }
         }
         state.pacingSeconds?.let { sec ->
             Text(
                 stringRes(R.string.agent_pacing, sec),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                color = CfColors.textSecondary,
+                modifier = Modifier.padding(horizontal = CfSpace.M, vertical = 2.dp),
             )
         }
         state.pendingQuestion?.let { QuestionCard(it, onEvent) }
@@ -148,51 +153,45 @@ fun AgentScreen(
 
 @Composable
 private fun Header(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
-    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringRes(R.string.agent_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            IconButton(onClick = { onEvent(AgentUiEvent.ShowConnections(true)) }) {
-                Icon(Icons.Filled.Extension, contentDescription = stringRes(R.string.agent_connections_title))
-            }
-            IconButton(onClick = { onEvent(AgentUiEvent.NewChat) }, enabled = !state.running) {
-                Icon(Icons.Filled.Add, contentDescription = stringRes(R.string.agent_new_chat))
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeChip(PermissionMode.ASK_EACH, R.string.agent_mode_ask, state, onEvent)
-            ModeChip(PermissionMode.AUTO_ACCEPT, R.string.agent_mode_auto, state, onEvent)
-            ModeChip(PermissionMode.PLAN_ONLY, R.string.agent_mode_plan, state, onEvent)
-        }
+    CfPanelHeader(stringRes(R.string.agent_title)) {
+        CfIconButton(Icons.Filled.Extension, stringRes(R.string.agent_connections_title), { onEvent(AgentUiEvent.ShowConnections(true)) })
+        CfIconButton(Icons.Filled.Add, stringRes(R.string.agent_new_chat), { onEvent(AgentUiEvent.NewChat) }, enabled = !state.running)
     }
-}
-
-@Composable
-private fun ModeChip(mode: PermissionMode, label: Int, state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
-    FilterChip(
-        selected = state.mode == mode,
-        onClick = { onEvent(AgentUiEvent.ModeChanged(mode)) },
-        label = { Text(stringRes(label), style = MaterialTheme.typography.labelMedium) },
+    CfSegmentedControl(
+        options = listOf(
+            stringRes(R.string.agent_mode_ask),
+            stringRes(R.string.agent_mode_auto),
+            stringRes(R.string.agent_mode_plan),
+        ),
+        selected = MODES.indexOf(state.mode).coerceAtLeast(0),
+        onSelect = { onEvent(AgentUiEvent.ModeChanged(MODES[it])) },
+        fillWidth = true,
+        modifier = Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.S),
     )
 }
+
+private val MODES = listOf(PermissionMode.ASK_EACH, PermissionMode.AUTO_ACCEPT, PermissionMode.PLAN_ONLY)
 
 @Composable
 private fun ChatItem(item: AgentChatItem, running: Boolean, onEvent: (AgentUiEvent) -> Unit) {
     when (item) {
-        is AgentChatItem.User -> Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(item.text, modifier = Modifier.padding(10.dp), style = MaterialTheme.typography.bodyMedium) }
+        is AgentChatItem.User -> Text(
+            item.text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = CfColors.text,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(CfColors.brand.copy(alpha = USER_BUBBLE_ALPHA), MaterialTheme.shapes.medium)
+                .padding(CfSpace.M),
+        )
 
-        is AgentChatItem.Assistant -> Text(item.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth())
+        is AgentChatItem.Assistant -> Text(item.text, style = MaterialTheme.typography.bodyMedium, color = CfColors.text, modifier = Modifier.fillMaxWidth())
 
-        is AgentChatItem.ToolCall -> Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(10.dp)) {
+        is AgentChatItem.ToolCall -> CfCard(contentPadding = PaddingValues(CfSpace.M)) {
+            Column {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (item.status == ToolCallStatus.RUNNING) {
-                        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = CfColors.brand)
                     } else {
                         Text(
                             when (item.status) {
@@ -200,13 +199,13 @@ private fun ChatItem(item: AgentChatItem, running: Boolean, onEvent: (AgentUiEve
                                 ToolCallStatus.DENIED -> "⊘"
                                 else -> "✗"
                             },
-                            color = if (item.status == ToolCallStatus.OK) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            color = if (item.status == ToolCallStatus.OK) CfColors.success else CfColors.error,
                         )
                     }
-                    Text(item.summary, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    Text(item.summary, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = CfColors.text)
                 }
                 if (item.status == ToolCallStatus.ERROR || item.status == ToolCallStatus.DENIED) {
-                    Text(item.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Text(item.detail, style = MaterialTheme.typography.bodySmall, color = CfColors.error)
                 }
             }
         }
@@ -214,20 +213,18 @@ private fun ChatItem(item: AgentChatItem, running: Boolean, onEvent: (AgentUiEve
         is AgentChatItem.Notice -> Text(
             item.text,
             style = MaterialTheme.typography.bodySmall,
-            color = if (item.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (item.isError) CfColors.error else CfColors.textSecondary,
         )
 
-        is AgentChatItem.Changes -> Card(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(10.dp)) {
-                Text(stringRes(R.string.agent_changes_title, item.paths.size), style = MaterialTheme.typography.labelLarge)
+        is AgentChatItem.Changes -> CfCard(contentPadding = PaddingValues(CfSpace.M)) {
+            Column {
+                Text(stringRes(R.string.agent_changes_title, item.paths.size), style = MaterialTheme.typography.titleSmall, color = CfColors.text)
                 item.files.take(MAX_LISTED_PATHS).forEach { file -> ChangedFileRow(file) }
                 if (item.files.size > MAX_LISTED_PATHS) Text("… +${item.files.size - MAX_LISTED_PATHS}", style = MaterialTheme.typography.bodySmall)
                 if (item.reverted) {
-                    Text(stringRes(R.string.agent_reverted), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    CfBadge(stringRes(R.string.agent_reverted), CfColors.success, Modifier.padding(top = CfSpace.S))
                 } else {
-                    TextButton(onClick = { onEvent(AgentUiEvent.Revert(item.turnId)) }, enabled = !running) {
-                        Text(stringRes(R.string.agent_revert))
-                    }
+                    CfSecondaryButton(stringRes(R.string.agent_revert), { onEvent(AgentUiEvent.Revert(item.turnId)) }, Modifier.padding(top = CfSpace.S), enabled = !running)
                 }
             }
         }
@@ -252,9 +249,9 @@ private fun ChangedFileRow(file: ChangedFile) {
 /** Unified-Diff mit farbigen Plus-/Minus-Zeilen, waagerecht scrollbar und in der Höhe begrenzt. */
 @Composable
 private fun DiffView(diff: String, modifier: Modifier = Modifier) {
-    val added = MaterialTheme.colorScheme.primary
-    val removed = MaterialTheme.colorScheme.error
-    val hunk = MaterialTheme.colorScheme.tertiary
+    val added = CfColors.success
+    val removed = CfColors.error
+    val hunk = CfColors.blueprint
     val text = remember(diff, added, removed, hunk) {
         buildAnnotatedString {
             diff.lines().forEachIndexed { i, line ->
@@ -274,9 +271,12 @@ private fun DiffView(diff: String, modifier: Modifier = Modifier) {
         fontFamily = FontFamily.Monospace,
         fontSize = 11.sp,
         softWrap = false,
+        color = CfColors.text,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(max = 240.dp)
+            .background(CfColors.canvas, MaterialTheme.shapes.small)
+            .padding(CfSpace.S)
             .verticalScroll(rememberScrollState())
             .horizontalScroll(rememberScrollState()),
     )
@@ -284,32 +284,30 @@ private fun DiffView(diff: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun TodoStrip(todos: List<AgentTodo>) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
         todos.forEach {
             val mark = when (it.status) {
                 "done" -> "☑"
                 "in_progress" -> "▶"
                 else -> "☐"
             }
-            Text("$mark ${it.content}", style = MaterialTheme.typography.bodySmall)
+            Text("$mark ${it.content}", style = MaterialTheme.typography.bodySmall, color = if (it.status == "done") CfColors.textSecondary else CfColors.text)
         }
     }
 }
 
 @Composable
 private fun ApprovalCard(approval: PendingApproval, onEvent: (AgentUiEvent) -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-    ) {
-        Column(Modifier.padding(10.dp)) {
-            Text(stringRes(R.string.agent_approval_title), style = MaterialTheme.typography.labelLarge)
-            Text(approval.summary, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            approval.preview?.let { DiffView(it, Modifier.padding(top = 6.dp)) }
-            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { onEvent(AgentUiEvent.Decide(false)) }) { Text(stringRes(R.string.agent_deny)) }
-                TextButton(onClick = { onEvent(AgentUiEvent.Decide(true)) }) { Text(stringRes(R.string.agent_approve)) }
-            }
+    CfCard(Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
+        Text(stringRes(R.string.agent_approval_title), style = MaterialTheme.typography.titleSmall, color = CfColors.rating)
+        Text(approval.summary, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = CfColors.text)
+        approval.preview?.let { DiffView(it, Modifier.padding(top = 6.dp)) }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.S, Alignment.End),
+            modifier = Modifier.fillMaxWidth().padding(top = CfSpace.S),
+        ) {
+            CfSecondaryButton(stringRes(R.string.agent_deny), { onEvent(AgentUiEvent.Decide(false)) })
+            CfPrimaryButton(stringRes(R.string.agent_approve), { onEvent(AgentUiEvent.Decide(true)) })
         }
     }
 }
@@ -317,16 +315,11 @@ private fun ApprovalCard(approval: PendingApproval, onEvent: (AgentUiEvent) -> U
 @Composable
 private fun QuestionCard(question: PendingQuestion, onEvent: (AgentUiEvent) -> Unit) {
     var own by rememberSaveable(question) { mutableStateOf("") }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(question.question, style = MaterialTheme.typography.bodyMedium)
+    CfCard(Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(question.question, style = MaterialTheme.typography.bodyMedium, color = CfColors.text)
             question.options.forEach { option ->
-                androidx.compose.material3.OutlinedButton(onClick = { onEvent(AgentUiEvent.AnswerQuestion(option)) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(option)
-                }
+                CfSecondaryButton(option, { onEvent(AgentUiEvent.AnswerQuestion(option)) }, Modifier.fillMaxWidth())
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -334,11 +327,10 @@ private fun QuestionCard(question: PendingQuestion, onEvent: (AgentUiEvent) -> U
                     onValueChange = { own = it },
                     placeholder = { Text(stringRes(R.string.agent_question_own)) },
                     singleLine = true,
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { onEvent(AgentUiEvent.AnswerQuestion(own)) }, enabled = own.isNotBlank()) {
-                    Icon(Icons.Filled.Send, contentDescription = stringRes(R.string.agent_send))
-                }
+                CfIconButton(Icons.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.AnswerQuestion(own)) }, enabled = own.isNotBlank())
             }
             TextButton(onClick = { onEvent(AgentUiEvent.AnswerQuestion(null)) }, modifier = Modifier.align(Alignment.End)) {
                 Text(stringRes(R.string.agent_question_skip))
@@ -370,9 +362,11 @@ private fun InputRow(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             }
         }
     }
+    HorizontalDivider(thickness = CfSize.Hairline, color = CfColors.border)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().imePadding().padding(horizontal = CfSpace.M, vertical = CfSpace.S),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.Xs),
     ) {
         OutlinedTextField(
             value = state.input,
@@ -380,21 +374,20 @@ private fun InputRow(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             placeholder = { Text(stringRes(R.string.agent_input_hint)) },
             enabled = !state.running,
             maxLines = 5,
+            shape = MaterialTheme.shapes.small,
+            textStyle = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
         if (state.running) {
-            IconButton(onClick = { onEvent(AgentUiEvent.Stop) }) {
-                Icon(Icons.Filled.Stop, contentDescription = stringRes(R.string.agent_stop))
-            }
+            CfIconButton(Icons.Filled.Stop, stringRes(R.string.agent_stop), { onEvent(AgentUiEvent.Stop) }, active = true)
         } else {
-            IconButton(onClick = { onEvent(AgentUiEvent.Send) }, enabled = state.input.isNotBlank()) {
-                Icon(Icons.Filled.Send, contentDescription = stringRes(R.string.agent_send))
-            }
+            CfIconButton(Icons.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.Send) }, enabled = state.input.isNotBlank(), active = state.input.isNotBlank())
         }
     }
 }
 
 private const val MAX_LISTED_PATHS = 8
+private const val USER_BUBBLE_ALPHA = 0.14f
 
 @Composable
 private fun ConnectionsDialog(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
@@ -433,8 +426,8 @@ private fun ConnectionsDialog(state: AgentUiState, onEvent: (AgentUiEvent) -> Un
 
 @Composable
 private fun McpServerRow(server: McpServerUi, onEvent: (AgentUiEvent) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(10.dp)) {
+    CfCard(contentPadding = PaddingValues(CfSpace.M)) {
+        Column {
             Text(server.name + if (server.fromProject) " · .mcp.json" else "", style = MaterialTheme.typography.labelLarge)
             Text(server.target, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             val status = when (server.status) {
@@ -448,7 +441,7 @@ private fun McpServerRow(server: McpServerUi, onEvent: (AgentUiEvent) -> Unit) {
             Text(
                 status,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (server.status == McpStatus.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (server.status == McpStatus.FAILED) CfColors.error else CfColors.textSecondary,
             )
             Row {
                 if (server.status == McpStatus.NEEDS_TRUST) {
@@ -477,8 +470,8 @@ private fun McpServerRow(server: McpServerUi, onEvent: (AgentUiEvent) -> Unit) {
 @Composable
 private fun McpHostCard(host: McpHostUi, onEvent: (AgentUiEvent) -> Unit) {
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    CfCard(contentPadding = PaddingValues(CfSpace.M)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringRes(R.string.agent_host_title), style = MaterialTheme.typography.labelLarge)
@@ -486,11 +479,11 @@ private fun McpHostCard(host: McpHostUi, onEvent: (AgentUiEvent) -> Unit) {
                 }
                 androidx.compose.material3.Switch(checked = host.enabled, onCheckedChange = { onEvent(AgentUiEvent.ToggleMcpHost(it)) })
             }
-            host.error?.let { Text(stringRes(R.string.agent_host_error, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+            host.error?.let { Text(stringRes(R.string.agent_host_error, it), style = MaterialTheme.typography.bodySmall, color = CfColors.error) }
             if (host.running) {
                 val config = McpHostConfig.json(host.url, host.token)
                 Text(host.url, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-                Text(stringRes(R.string.agent_host_approval_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.agent_host_approval_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(config)) }) {
                     Text(stringRes(R.string.agent_host_copy_config))
                 }

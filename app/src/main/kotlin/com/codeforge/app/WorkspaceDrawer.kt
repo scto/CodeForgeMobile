@@ -2,9 +2,9 @@
  * Modul: :app
  * @author Thomas Schmid
  *
- * Inhalt des Projekt-Drawers: oben eine horizontal scrollbare Icon-Leiste (Files, Suche, Git,
- * Module, Plugins/Store, Terminal, Einstellungen — beliebig erweiterbar über [DrawerSection]), darunter das
- * Panel des gewählten Bereichs. „Navigations“-Bereiche (Terminal, Einstellungen) öffnen eine
+ * Inhalt des Projekt-Drawers (UI3): links eine senkrechte Icon-Leiste (Rail, 56 dp: Dateien, Suche, Agent, Git,
+ * Module, Layouts, Asset Studio, Plugins, Plugin-Ansichten, Themes, Projekt-Info, Abhängigkeiten, Terminal; Einstellungen
+ * unten fest), rechts das Panel des gewählten Bereichs mit Kopfzeile. „Navigations“-Bereiche (Terminal, Einstellungen) öffnen eine
  * eigene Route statt eines Panels.
  */
 package com.codeforge.app
@@ -14,20 +14,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -35,9 +37,9 @@ import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Source
@@ -66,25 +68,31 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.feature.agent.AgentRoute
 import com.codeforge.feature.assetstudio.ui.AssetStudioPanel
 import com.codeforge.feature.filetree.FileTreeRoute
 import com.codeforge.feature.git.GitPanel
 import com.codeforge.feature.layoutdesigner.files.LayoutFilesPanel
 import com.codeforge.feature.modulemaker.ModuleMakerRoute
-import com.codeforge.feature.agent.AgentRoute
 import com.codeforge.feature.search.SearchRoute
 import com.codeforge.feature.settings.store.StoreSidebarPanel
 
 /** Bereiche der Drawer-Leiste. [isPanel] = false → öffnet stattdessen eine Route. */
-enum class DrawerSection(@StringRes val labelRes: Int, val icon: ImageVector, val isPanel: Boolean = true) {
-    FILES(R.string.drawer_files, Icons.Filled.Folder),
+enum class DrawerSection(
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val isPanel: Boolean = true,
+    /** Panel zeichnet seinen UI3-Kopf selbst (sonst setzt ihn der Drawer). */
+    val hasOwnHeader: Boolean = false,
+) {
+    FILES(R.string.drawer_files, Icons.Filled.Folder, hasOwnHeader = true),
     SEARCH(R.string.drawer_search, Icons.Filled.Search),
-    AGENT(R.string.drawer_agent, Icons.Filled.AutoAwesome),
-    GIT(R.string.common_git, Icons.Filled.Source),
+    AGENT(R.string.drawer_agent, Icons.Filled.AutoAwesome, hasOwnHeader = true),
+    GIT(R.string.common_git, Icons.Filled.Source, hasOwnHeader = true),
     MODULES(R.string.drawer_modules, Icons.Filled.CreateNewFolder),
-    LAYOUTS(R.string.drawer_layouts, Icons.Filled.GridView),
+    LAYOUTS(R.string.drawer_layouts, Icons.Filled.GridView, hasOwnHeader = true),
     ASSETS(R.string.assetstudio_title, Icons.Filled.Brush),
-    PLUGINS(R.string.drawer_plugins, Icons.Filled.Extension),
+    PLUGINS(R.string.drawer_plugins, Icons.Filled.Extension, hasOwnHeader = true),
     THEME(R.string.drawer_themes, Icons.Filled.Palette, isPanel = false),
     PROJECT_INFO(R.string.projectinfo_title, Icons.Filled.Insights, isPanel = false),
     DEPENDENCIES(R.string.drawer_dependencies, Icons.Filled.AccountTree, isPanel = false),
@@ -135,8 +143,7 @@ fun WorkspaceDrawer(
 
     Surface(
         modifier = modifier.fillMaxHeight().width(drawerWidth),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
+        color = com.codeforge.ui3.CfColors.panel,
         shape = if (permanent) RectangleShape else RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
     ) {
         // Edge-to-Edge: Drawer zeichnet unter die Systemleisten, Inhalt hält Abstand (Status-/Navigationsleiste, Cutout, IME).
@@ -149,7 +156,7 @@ fun WorkspaceDrawer(
                     ),
                 ),
         ) {
-            Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize()) {
                 SectionRail(
                     selected = selected.takeIf { activePlugin == null },
                     pluginViews = pluginViews,
@@ -173,7 +180,14 @@ fun WorkspaceDrawer(
                         }
                     },
                 )
-                HorizontalDivider()
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                // Panels ohne eigene Kopfzeile bekommen den UI3-Kopf vom Drawer (bis zu ihrer eigenen Umstellung).
+                val header = when {
+                    activePlugin != null -> activePlugin.value.title
+                    selected.hasOwnHeader -> null
+                    else -> stringRes(selected.labelRes)
+                }
+                if (header != null) com.codeforge.ui3.CfPanelHeader(header)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     if (activePlugin != null) {
                         PluginSidebarContent(activePlugin, rootPath, onCloseDrawer, onNavigate, Modifier.fillMaxSize())
@@ -251,13 +265,14 @@ fun WorkspaceDrawer(
                         }
                     }
                 }
+                }
             }
             SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
         }
     }
 }
 
-/** Horizontal scrollbare Icon-Leiste; bei genug Platz passen alle Einträge, sonst wird gewischt. */
+/** Senkrechte Icon-Leiste (Rail, 56 dp, Arbeitsfläche + Haarlinie); Einstellungen unten fest. */
 @Composable
 private fun SectionRail(
     selected: DrawerSection?,
@@ -267,23 +282,33 @@ private fun SectionRail(
     onSelect: (DrawerSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Plugin-Symbole stehen hinter den eingebauten Bereichen (nach Themes), vor Projektinfo/Terminal/Einstellungen.
-    val split = DrawerSection.entries.indexOf(DrawerSection.PROJECT_INFO)
-    val before = DrawerSection.entries.take(split)
-    val after = DrawerSection.entries.drop(split)
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
-    ) {
-        items(before, key = { it.name }) { section ->
-            RailButton(section.icon, stringRes(section.labelRes), section == selected && section.isPanel) { onSelect(section) }
+    // Plugin-Symbole stehen hinter den eingebauten Panels, vor Themes/Projektinfo/Abhängigkeiten/Terminal.
+    val split = DrawerSection.entries.indexOf(DrawerSection.THEME)
+    val panels = DrawerSection.entries.take(split)
+    val routes = DrawerSection.entries.drop(split) - DrawerSection.SETTINGS
+    Row(modifier.fillMaxHeight()) {
+        Column(
+            Modifier.width(56.dp).fillMaxHeight().background(com.codeforge.ui3.CfColors.canvas),
+        ) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
+                panels.forEach { section ->
+                    RailButton(section.icon, stringRes(section.labelRes), section == selected) { onSelect(section) }
+                }
+                pluginViews.forEach { view ->
+                    RailButton(view.value.icon, view.value.title, view.sidebarKey == selectedPlugin) { onSelectPlugin(view.sidebarKey) }
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = com.codeforge.ui3.CfColors.border)
+                routes.forEach { section ->
+                    RailButton(section.icon, stringRes(section.labelRes), selected = false) { onSelect(section) }
+                }
+            }
+            RailButton(DrawerSection.SETTINGS.icon, stringRes(DrawerSection.SETTINGS.labelRes), selected = false) {
+                onSelect(DrawerSection.SETTINGS)
+            }
+            Spacer(Modifier.height(6.dp))
         }
-        items(pluginViews, key = { "plugin:" + it.sidebarKey }) { view ->
-            RailButton(view.value.icon, view.value.title, view.sidebarKey == selectedPlugin) { onSelectPlugin(view.sidebarKey) }
-        }
-        items(after, key = { it.name }) { section ->
-            RailButton(section.icon, stringRes(section.labelRes), section == selected && section.isPanel) { onSelect(section) }
-        }
+        androidx.compose.foundation.layout.Box(
+            Modifier.width(com.codeforge.ui3.CfSize.Hairline).fillMaxHeight().background(com.codeforge.ui3.CfColors.border),
+        )
     }
 }

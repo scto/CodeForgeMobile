@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +45,7 @@ internal fun StashTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier
                 Button(
                     onClick = { onEvent(GitUiEvent.StashSaveRequested) },
                     enabled = enabled && hasChanges,
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.Filled.MoveToInbox, null, Modifier.size(18.dp))
@@ -60,7 +62,7 @@ internal fun StashTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier
         }
         if (state.stashes.isEmpty()) {
             item(key = "empty") {
-                Text(stringRes(R.string.git_keine_stashes), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp))
+                GitEmptyHint(stringRes(R.string.git_keine_stashes))
             }
         }
         items(state.stashes, key = { it.hash }) { stash -> StashRow(stash, enabled, dateFormat, onEvent) }
@@ -70,12 +72,12 @@ internal fun StashTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier
 @Composable
 private fun StashRow(stash: GitStash, enabled: Boolean, dateFormat: DateFormat, onEvent: (GitUiEvent) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onEvent(GitUiEvent.OpenCommit(stash.hash, readOnly = true)) }.padding(start = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onEvent(GitUiEvent.OpenCommit(stash.hash, readOnly = true)) }.padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Filled.Inventory2, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f).padding(start = 10.dp, top = 6.dp, bottom = 6.dp)) {
-            Text(stash.message.ifBlank { stash.ref }, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(stash.message.ifBlank { stash.ref }, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 "${stash.ref} · ${dateFormat.format(Date(stash.timestampEpochMillis))}",
                 style = MaterialTheme.typography.labelSmall,

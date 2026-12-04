@@ -11,6 +11,17 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **UI3 Stufe 2 – Seitenleiste:** senkrechte Icon-Leiste (Rail, 56 dp) mit Tooltips, Aktiv-Markierung und
+  festem Einstellungs-Knopf statt der waagerechten Reiterleiste; einheitlicher Panel-Kopf. Umgestellt: Git
+  (Kopf mit Fetch/Pull/Push, Branch-Zeile mit ↑↓, Reiter mit Zählern, Commit-Box unten fixiert, farbige
+  Status-Badges), Dateien (Kopf mit Aktionen, 40-dp-Zeilen, Git-Farben), Suche (Suchfeld, Optionen als Chips,
+  Trefferzahl als Badge, Ersetzen-Dialog), Asset Studio (Karte + Schnellaktionen), Module (Segmented Control,
+  Felder, Vorschau, Knopf unten), Layouts (Liste mit Kacheln, leerer Zustand mit Aktion, Anlege-Dialog mit
+  Chips) und Agent (Modus als Segmented Control, Chat-Blasen, Werkzeug-/Änderungskarten, Freigabe-Karte,
+  Eingabe unten). / UI3 stage 2: vertical sidebar rail and migrated Git, Files, Search, Asset Studio, Modules,
+  Layouts and Agent panels.
+
 ## [3.6.3] - 2026-12-02
 
 ### Neu / Added

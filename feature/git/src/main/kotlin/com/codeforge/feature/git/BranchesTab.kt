@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -43,6 +42,8 @@ import com.codeforge.core.domain.model.GitTag
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfColors
 
 /** Tab „Branches“: lokale und Remote-Branches, Tags und Remotes. */
 @Composable
@@ -56,7 +57,7 @@ internal fun BranchesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modif
 
         item(key = "new") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringRes(R.string.git_lokale_branches, local.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                Text(stringRes(R.string.git_lokale_branches, local.size).uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.weight(1f))
                 OutlinedButton(onClick = { onEvent(GitUiEvent.NewBranchRequested()) }, enabled = enabled) {
                     Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
                     Text(stringRes(R.string.git_neu), modifier = Modifier.padding(start = 4.dp))
@@ -72,7 +73,7 @@ internal fun BranchesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modif
 
         item(key = "tags-h") {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringRes(R.string.git_tags_count, state.tags.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                Text(stringRes(R.string.git_tags_count, state.tags.size).uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.weight(1f))
                 OutlinedButton(onClick = { onEvent(GitUiEvent.NewTagRequested()) }, enabled = enabled && state.status?.hasCommits == true) {
                     Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
                     Text(stringRes(R.string.git_tag), modifier = Modifier.padding(start = 4.dp))
@@ -90,12 +91,12 @@ internal fun BranchesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modif
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp))
+    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
 }
 
 @Composable
 private fun RemoteCard(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
+    CfCard(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
         Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp, end = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -188,7 +189,7 @@ private fun TagRow(tag: GitTag, enabled: Boolean, hasRemote: Boolean, onEvent: (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Filled.Sell, null, Modifier.size(18.dp), tint = androidx.compose.ui.graphics.Color(0xFFD9A400))
+        Icon(Icons.Filled.Sell, null, Modifier.size(18.dp), tint = CfColors.rating)
         Column(Modifier.weight(1f)) {
             Text(tag.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(

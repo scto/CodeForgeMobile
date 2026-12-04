@@ -1,11 +1,11 @@
 # UI3-Inventar – alle Module mit Oberfläche
 
-Automatisch erzeugt aus dem Stand `main` @ 9042af8; Stufe 0+1 umgesetzt am 2026-12-04 (Zählung im Quelltext ohne Tests). Spalte **Stand** nach jedem
+Automatisch erzeugt aus dem Stand `main` @ 9042af8; Stufe 0+1 umgesetzt am 2026-12-04, Stufe 2 (Seitenleiste) am 2026-12-04 (Zählung im Quelltext ohne Tests). Spalte **Stand** nach jedem
 umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 h, M 1–3 h, L ½–1 Tag, XL > 1 Tag.
 
 | Modul | @Composable | Card | TopAppBar | ListItem | Chips | TextField | Dialog | Color-Literale | Aufwand | Stufe | Stand |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `:app` | 25 | 0 | 3 | 1 | 0 | 0 | 3 | 0 | M | 4 (Shell) | offen |
+| `:app` | 25 | 0 | 3 | 1 | 0 | 0 | 3 | 0 | M | 4 (Shell) | teilweise (Stufe 2: Rail + Panel-Rahmen) |
 | `:code-plugins:data-viewer` | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | S | Plugins | offen |
 | `:code-plugins:gradle-tasks` | 1 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | offen |
 | `:code-plugins:ide-showcase` | 13 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | S | Plugins | offen |
@@ -15,26 +15,26 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:code-plugins:string-editor` | 9 | 0 | 0 | 0 | 1 | 4 | 2 | 0 | S | Plugins | offen |
 | `:core:designsystem` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 | UI3 |
 | `:core:ui` | 45 | 0 | 4 | 0 | 1 | 0 | 1 | 3 | M | 1 | UI3 (Settings-Bausteine) |
-| `:feature:agent` | 17 | 8 | 0 | 0 | 2 | 5 | 1 | 0 | M | 2 | offen |
-| `:feature:assetstudio` | 12 | 5 | 2 | 0 | 2 | 3 | 2 | 0 | M | 2 | offen |
+| `:feature:agent` | 17 | 8 | 0 | 0 | 2 | 5 | 1 | 0 | M | 2 | UI3 (Panel; Verbindungsdialog teilweise) |
+| `:feature:assetstudio` | 12 | 5 | 2 | 0 | 2 | 3 | 2 | 0 | M | 2 | teilweise (Seitenpanel UI3, Vollbild Stufe 3) |
 | `:feature:build` | 66 | 20 | 1 | 0 | 26 | 7 | 3 | 44 | XL | 4 | offen |
 | `:feature:composepreview` | 37 | 0 | 1 | 0 | 3 | 0 | 0 | 2 | M | 3 (Vorschau-Inhalt ausnehmen) | offen |
 | `:feature:debug` | 13 | 1 | 0 | 0 | 2 | 8 | 3 | 7 | M | 4 | offen |
 | `:feature:dependencies` | 8 | 0 | 1 | 0 | 4 | 3 | 0 | 0 | M | 3 | offen |
 | `:feature:dependencyupdates` | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | S | 3 | offen |
 | `:feature:editor` | 56 | 2 | 0 | 1 | 6 | 13 | 13 | 21 | L | 4 (Chrome) + Schritt 2 (Editor-Inhalt) | offen |
-| `:feature:filetree` | 18 | 0 | 0 | 7 | 0 | 4 | 9 | 9 | M | 2 | offen |
-| `:feature:git` | 50 | 6 | 1 | 0 | 5 | 11 | 23 | 38 | L | 2 | offen |
+| `:feature:filetree` | 18 | 0 | 0 | 7 | 0 | 4 | 9 | 9 | M | 2 | teilweise (Kopf, Zeilen, Git-Farben; Dialoge offen) |
+| `:feature:git` | 50 | 6 | 1 | 0 | 5 | 11 | 23 | 38 | L | 2 | teilweise (Panel, Tabs, Commit-Box; Dialoge offen) |
 | `:feature:hardcodedstrings` | 5 | 1 | 1 | 0 | 5 | 2 | 1 | 0 | M | 3 | offen |
 | `:feature:j2k` | 8 | 2 | 0 | 0 | 1 | 0 | 1 | 3 | S | 3 | offen |
-| `:feature:layoutdesigner` | 35 | 4 | 1 | 0 | 21 | 11 | 9 | 1 | L | 2 | offen |
-| `:feature:modulemaker` | 4 | 2 | 0 | 0 | 2 | 2 | 0 | 0 | S | 2 | offen |
+| `:feature:layoutdesigner` | 35 | 4 | 1 | 0 | 21 | 11 | 9 | 1 | L | 2 | teilweise (Dateipanel UI3, Designer offen) |
+| `:feature:modulemaker` | 4 | 2 | 0 | 0 | 2 | 2 | 0 | 0 | S | 2 | UI3 |
 | `:feature:onboarding` | 13 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | teilweise (ToolchainScreen UI3) |
-| `:feature:plugins` | 19 | 1 | 1 | 0 | 1 | 1 | 3 | 0 | M | 2 | offen |
+| `:feature:plugins` | 19 | 1 | 1 | 0 | 1 | 1 | 3 | 0 | M | 2 | teilweise (Seitenleiste kompakt) |
 | `:feature:projectsettings` | 24 | 1 | 0 | 0 | 1 | 0 | 0 | 8 | M | 3 | offen |
 | `:feature:projectwizard` | 17 | 1 | 1 | 0 | 0 | 3 | 3 | 0 | M | 3 | offen |
 | `:feature:sdkmanager` | 4 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | S | 3 | offen |
-| `:feature:search` | 7 | 0 | 0 | 0 | 3 | 4 | 1 | 0 | S | 2 | offen |
+| `:feature:search` | 7 | 0 | 0 | 0 | 3 | 4 | 1 | 0 | S | 2 | UI3 |
 | `:feature:settings` | 180 | 35 | 1 | 2 | 25 | 44 | 20 | 1 | XL | 1 (automatisch) + 2 (Store, Hub-Feinschliff) | teilweise (Stufe 1: Einstellungsseiten über :core:ui) |
 | `:feature:signing` | 13 | 10 | 0 | 0 | 1 | 20 | 6 | 4 | L | 3 | offen |
 | `:feature:terminal` | 2 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | S | Schritt 2 | offen |

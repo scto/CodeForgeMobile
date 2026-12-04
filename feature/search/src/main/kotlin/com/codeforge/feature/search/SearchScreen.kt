@@ -7,7 +7,6 @@
  */
 package com.codeforge.feature.search
 
-import com.codeforge.core.designsystem.OptionalThemedFileIcon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ExpandMore
@@ -27,9 +25,8 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.FindReplace
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,17 +46,24 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.codeforge.core.designsystem.OptionalThemedFileIcon
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.libs.code_tools.search.FileMatches
 import com.codeforge.libs.code_tools.search.TextMatch
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSpace
 
 /**
  * @param onMatchOpened wird aufgerufen, nachdem ein Treffer im Editor geöffnet wurde (Drawer schließen).
@@ -103,46 +107,39 @@ fun SearchScreen(
 
     if (state.confirmReplaceAll) {
         val r = state.result
-        AlertDialog(
-            onDismissRequest = { onEvent(SearchUiEvent.DismissReplaceAll) },
-            title = { Text(stringRes(R.string.search_alle_ersetzen)) },
-            text = {
-                Text(
-                    stringRes(R.string.search_treffer_in_datei_en_werden, r?.totalMatches ?: 0, r?.files?.size ?: 0, state.replacement)
-                )
-            },
-            confirmButton = { TextButton(onClick = { onEvent(SearchUiEvent.ConfirmReplaceAll) }) { Text(stringRes(R.string.search_ersetzen)) } },
-            dismissButton = { TextButton(onClick = { onEvent(SearchUiEvent.DismissReplaceAll) }) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        CfDialog(
+            title = stringRes(R.string.search_alle_ersetzen),
+            confirmLabel = stringRes(R.string.search_ersetzen),
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            onConfirm = { onEvent(SearchUiEvent.ConfirmReplaceAll) },
+            onDismiss = { onEvent(SearchUiEvent.DismissReplaceAll) },
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.search_treffer_in_datei_en_werden, r?.totalMatches ?: 0, r?.files?.size ?: 0, state.replacement))
+        }
     }
 }
 
 @Composable
 private fun SearchInputs(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = { onEvent(SearchUiEvent.QueryChanged(it)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            label = { Text(stringRes(R.string.search_im_projekt_suchen)) },
-            isError = state.error != null,
-            supportingText = state.error?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            trailingIcon = {
-                IconButton(onClick = { onEvent(SearchUiEvent.ToggleFilters) }) {
-                    Icon(Icons.Filled.FilterList, contentDescription = stringRes(R.string.search_dateifilter))
-                }
-            },
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(selected = state.caseSensitive, onClick = { onEvent(SearchUiEvent.ToggleCase) }, label = { Text(stringRes(R.string.common_aa)) })
-            FilterChip(selected = state.wholeWord, onClick = { onEvent(SearchUiEvent.ToggleWholeWord) }, label = { Text(stringRes(R.string.common_wort)) })
-            FilterChip(selected = state.regex, onClick = { onEvent(SearchUiEvent.ToggleRegex) }, label = { Text(".*") })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CfSearchField(
+                query = state.query,
+                onQuery = { onEvent(SearchUiEvent.QueryChanged(it)) },
+                placeholder = stringRes(R.string.search_im_projekt_suchen),
+                leadingIcon = Icons.Filled.Search,
+                modifier = Modifier.weight(1f),
+            )
+            CfIconButton(Icons.Filled.FilterList, stringRes(R.string.search_dateifilter), { onEvent(SearchUiEvent.ToggleFilters) }, active = state.showFilters)
+        }
+        state.error?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = CfColors.error, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap), verticalAlignment = Alignment.CenterVertically) {
+            CfChip(stringRes(R.string.common_aa), state.caseSensitive, { onEvent(SearchUiEvent.ToggleCase) })
+            CfChip(stringRes(R.string.common_wort), state.wholeWord, { onEvent(SearchUiEvent.ToggleWholeWord) })
+            CfChip(".*", state.regex, { onEvent(SearchUiEvent.ToggleRegex) })
             Box(Modifier.weight(1f))
-            IconButton(onClick = { onEvent(SearchUiEvent.ToggleReplace) }) {
-                Icon(Icons.Filled.FindReplace, contentDescription = stringRes(R.string.search_ersetzen_ein_ausblenden))
-            }
+            CfIconButton(Icons.Filled.FindReplace, stringRes(R.string.search_ersetzen_ein_ausblenden), { onEvent(SearchUiEvent.ToggleReplace) }, active = state.showReplace)
         }
         if (state.showFilters) {
             OutlinedTextField(
@@ -150,6 +147,8 @@ private fun SearchInputs(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit)
                 onValueChange = { onEvent(SearchUiEvent.IncludeChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium,
                 label = { Text(stringRes(R.string.search_nur_dateien_kt_kts)) },
             )
             OutlinedTextField(
@@ -157,6 +156,8 @@ private fun SearchInputs(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit)
                 onValueChange = { onEvent(SearchUiEvent.ExcludeChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium,
                 label = { Text(stringRes(R.string.search_ausschliessen_json)) },
             )
         }
@@ -166,6 +167,8 @@ private fun SearchInputs(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit)
                 onValueChange = { onEvent(SearchUiEvent.ReplacementChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium,
                 label = { Text(if (state.regex) stringRes(R.string.search_ersetzen_durch_1_name) else stringRes(R.string.common_ersetzen_durch)) },
             )
         }
@@ -184,7 +187,7 @@ private fun SummaryLine(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit) 
             r == null -> if (state.isSearching) Res.string(R.string.search_suche_laeuft) else ""
             else -> Res.string(R.string.search_treffer_in_datei_en, r.totalMatches, if (r.truncated) "+" else "", r.files.size)
         }
-        Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.weight(1f))
         IconButton(onClick = { onEvent(SearchUiEvent.Rerun) }) {
             Icon(Icons.Filled.Refresh, contentDescription = stringRes(R.string.search_erneut_suchen))
         }
@@ -230,11 +233,11 @@ private fun FileHeader(file: FileMatches, collapsed: Boolean, showReplace: Boole
         Icon(if (collapsed) Icons.Filled.ChevronRight else Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp))
         OptionalThemedFileIcon(file.relativePath.substringAfterLast('/'), Modifier.padding(start = 4.dp).size(16.dp))
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
-            Text(file.relativePath.substringAfterLast('/'), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(file.relativePath.substringAfterLast('/'), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val dir = file.relativePath.substringBeforeLast('/', "")
             if (dir.isNotEmpty()) Text(dir, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text("${file.matches.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        CfBadge("${file.matches.size}", CfColors.brand)
         if (showReplace) {
             IconButton(onClick = { onEvent(SearchUiEvent.ReplaceInFile(file.path)) }) {
                 Icon(Icons.Filled.Replay, contentDescription = stringRes(R.string.search_in_dieser_datei_ersetzen), modifier = Modifier.size(18.dp))

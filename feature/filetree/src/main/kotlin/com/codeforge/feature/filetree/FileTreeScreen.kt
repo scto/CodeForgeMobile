@@ -29,32 +29,32 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Transform
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -83,11 +83,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.codeforge.core.designsystem.ThemedFileIcon
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
-import com.codeforge.core.designsystem.ThemedFileIcon
 import com.codeforge.core.ui.TooltipIconButton
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPanelHeader
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.flow.collectLatest
@@ -139,33 +142,13 @@ private fun FileTreeScreen(
     canConvertLayout: Boolean = true
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = uiState.rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) },
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(start = 4.dp)
-            )
-            Row {
-                TooltipIconButton(onClick = { onEvent(FileTreeUiEvent.CreateFileClicked) }, label = stringRes(R.string.filetree_neue_datei)) {
-                    Icon(Icons.Filled.NoteAdd, contentDescription = stringRes(R.string.filetree_neue_datei))
-                }
-                TooltipIconButton(onClick = { onEvent(FileTreeUiEvent.CreateDirectoryClicked) }, label = stringRes(R.string.filetree_neuer_ordner)) {
-                    Icon(Icons.Filled.CreateNewFolder, contentDescription = stringRes(R.string.filetree_neuer_ordner))
-                }
-                TooltipIconButton(onClick = { onEvent(FileTreeUiEvent.Refresh) }, label = stringRes(R.string.common_aktualisieren)) {
-                    Icon(Icons.Filled.Refresh, contentDescription = stringRes(R.string.common_aktualisieren))
-                }
-                FileTreeToolsMenu(tools = uiState.tools, onEvent = onEvent)
-                FileTreeOptionsMenu(options = uiState.options, onEvent = onEvent)
-            }
+        // UI3-Kopf: Projektname, Neu-Datei/-Ordner/Aktualisieren als Kacheln, Werkzeuge und Optionen als Menüs
+        CfPanelHeader(uiState.rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) }) {
+            CfIconButton(Icons.Filled.NoteAdd, stringRes(R.string.filetree_neue_datei), { onEvent(FileTreeUiEvent.CreateFileClicked) })
+            CfIconButton(Icons.Filled.CreateNewFolder, stringRes(R.string.filetree_neuer_ordner), { onEvent(FileTreeUiEvent.CreateDirectoryClicked) })
+            CfIconButton(Icons.Filled.Refresh, stringRes(R.string.common_aktualisieren), { onEvent(FileTreeUiEvent.Refresh) })
+            FileTreeToolsMenu(tools = uiState.tools, onEvent = onEvent)
+            FileTreeOptionsMenu(options = uiState.options, onEvent = onEvent)
         }
 
         if (uiState.rootPath.isNotBlank()) {
@@ -262,11 +245,11 @@ private fun FileTreeScreen(
 private fun gitNameColor(path: String, isDirectory: Boolean, status: FileTreeGitStatus): Color {
     val status0 = status.files[path]
     return when {
-        status0 == com.codeforge.core.domain.model.GitFileStatus.CONFLICTING -> MaterialTheme.colorScheme.error
-        status0 == com.codeforge.core.domain.model.GitFileStatus.MODIFIED -> Color(0xFFD9A441)
+        status0 == com.codeforge.core.domain.model.GitFileStatus.CONFLICTING -> CfColors.error
+        status0 == com.codeforge.core.domain.model.GitFileStatus.MODIFIED -> CfColors.rating
         status0 == com.codeforge.core.domain.model.GitFileStatus.ADDED ||
-            status0 == com.codeforge.core.domain.model.GitFileStatus.UNTRACKED -> Color(0xFF4CAF50)
-        isDirectory && path in status.dirsWithChanges -> Color(0xFFD9A441)
+            status0 == com.codeforge.core.domain.model.GitFileStatus.UNTRACKED -> CfColors.success
+        isDirectory && path in status.dirsWithChanges -> CfColors.rating
         else -> Color.Unspecified
     }
 }
@@ -284,8 +267,8 @@ private fun FileTreeNodeRow(
     val isDirectory = entry.isDirectory
     val isExpandable = entry.expandable
     val isExpanded = entry.expanded
-    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val indentWidth = 20.dp
+    val outlineVariant = CfColors.border
+    val indentWidth = 16.dp
 
     Row(
         modifier = modifier
@@ -298,7 +281,8 @@ private fun FileTreeNodeRow(
                     if (entry.isReal) onContextMenu(file.absolutePath, isDirectory)
                 }
             )
-            .padding(vertical = 4.dp, horizontal = 6.dp),
+            .heightIn(min = 40.dp)
+            .padding(vertical = 2.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Theme-adaptive durchgehende Einrückungslinien
@@ -306,7 +290,7 @@ private fun FileTreeNodeRow(
             Box(
                 modifier = Modifier
                     .width(indentWidth * entry.depth)
-                    .height(44.dp)
+                    .height(40.dp)
                     .drawBehind {
                         val strokePx = 1.dp.toPx()
                         val stepPx = indentWidth.toPx()
@@ -396,7 +380,7 @@ private fun FileTreeNodeRow(
                 Text(
                     text = FileTreeFormatters.formatSubtitle(file, isDirectory),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

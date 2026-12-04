@@ -1,6 +1,8 @@
 // Modul: :app
 package com.codeforge.app
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -9,7 +11,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -60,25 +66,41 @@ internal fun PluginSidebarContent(
     contribution.value.Content(scope, modifier)
 }
 
-/** Symbol mit Beschriftung in der Leiste der Seitenleiste (eingebaute Bereiche und Plugins). */
+/** UI3-Rail-Kachel (40 dp, Radius 8): aktiv = Markenfarbe 14 % + 3-dp-Indikator links; Beschriftung als Tooltip/TalkBack. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RailButton(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .width(64.dp)
-            .background(if (selected) colors.secondaryContainer else Color.Transparent, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
     ) {
-        Icon(icon, contentDescription = label, tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant)
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        )
+        Box(Modifier.size(width = 56.dp, height = 44.dp), contentAlignment = Alignment.Center) {
+            if (selected) {
+                Box(
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .size(width = 3.dp, height = 20.dp)
+                        .background(com.codeforge.ui3.CfColors.brand, RoundedCornerShape(topEnd = 2.dp, bottomEnd = 2.dp)),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        if (selected) com.codeforge.ui3.CfColors.brand.copy(alpha = 0.14f) else Color.Transparent,
+                        RoundedCornerShape(com.codeforge.ui3.CfRadius.Control),
+                    )
+                    .clickable(onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = label,
+                    tint = if (selected) com.codeforge.ui3.CfColors.brand else com.codeforge.ui3.CfColors.textSecondary,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
     }
 }

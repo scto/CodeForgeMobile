@@ -1,48 +1,48 @@
 // Modul: :feature:git
 package com.codeforge.feature.git
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CallSplit
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.filled.Difference
-import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,7 +52,18 @@ import com.codeforge.core.domain.model.GitRepoState
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
-import com.codeforge.core.ui.TooltipIconButton
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
 import kotlinx.coroutines.flow.collectLatest
 
 /** Vollbild-Variante (Route `git/{repoPath}`), z. B. aus Deep-Links. Im Workspace wird [GitPanel] im Drawer genutzt. */
@@ -64,25 +75,14 @@ fun GitRoute(
     onBack: (() -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringRes(R.string.common_git)) },
-                navigationIcon = {
-                    if (onBack != null) TooltipIconButton(onClick = onBack, label = stringRes(R.string.git_zurueck)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringRes(R.string.git_zurueck))
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        GitPanel(repoPath = repoPath, onOpenSettings = onOpenSettings, modifier = Modifier.padding(padding))
+    // Vollbild: GitPanel bringt den UI3-Kopf mit; Zurück nur, wenn es eine Rücknavigation gibt.
+    Scaffold(modifier = modifier, containerColor = CfColors.panel) { padding ->
+        GitPanel(repoPath = repoPath, onOpenSettings = onOpenSettings, onBack = onBack, modifier = Modifier.padding(padding))
     }
 }
 
 /**
- * Git-Panel für den Workspace-Drawer: Status/Änderungen, Graph, Branches. Eigenständig (eigener ViewModel,
+ * Git-Panel für den Workspace-Drawer (UI3): Kopf mit Fetch/Pull/Push, Branch-Zeile, Tabs Änderungen/Graph/Branches/Stash. Eigenständig (eigener ViewModel,
  * eigene Snackbar), damit es in jeden Container passt.
  */
 @Composable
@@ -91,6 +91,7 @@ fun GitPanel(
     modifier: Modifier = Modifier,
     onFileOpened: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     viewModel: GitViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(repoPath) { viewModel.initialize(repoPath) }
@@ -107,7 +108,10 @@ fun GitPanel(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        GitContent(state = state, onEvent = viewModel::onEvent, onOpenSettings = onOpenSettings, modifier = Modifier.fillMaxSize())
+        Column(Modifier.fillMaxSize().background(CfColors.panel)) {
+            GitTopBar(state, viewModel::onEvent, onOpenSettings, onBack)
+            GitContent(state = state, onEvent = viewModel::onEvent, onOpenSettings = onOpenSettings, modifier = Modifier.fillMaxSize())
+        }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
 
@@ -137,26 +141,23 @@ private fun GitContent(
         null -> Box(modifier, contentAlignment = Alignment.Center) { LinearProgressIndicator(Modifier.fillMaxWidth().padding(24.dp)) }
         false -> NotARepository(state, onEvent, modifier)
         true -> Column(modifier) {
-            GitHeader(state, onEvent, onOpenSettings)
+            BranchRow(state)
             if (state.busy != null) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(state.busy, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
+                Text(state.busy, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.padding(horizontal = CfSpace.L, vertical = 2.dp))
             }
             OperationBanner(state, onEvent)
             if (state.identityMissing) IdentityBanner(onOpenSettings)
-
-            ScrollableTabRow(selectedTabIndex = state.tab.ordinal, edgePadding = 0.dp) {
-                Tab(selected = state.tab == GitTab.CHANGES, onClick = { onEvent(GitUiEvent.TabSelected(GitTab.CHANGES)) },
-                    icon = { Icon(Icons.Filled.Difference, null, Modifier.size(20.dp)) },
-                    text = { Text(stringRes(R.string.git_aenderungen) + (state.status?.entries?.size?.takeIf { it > 0 }?.let { " ($it)" } ?: ""), maxLines = 1, overflow = TextOverflow.Ellipsis) })
-                Tab(selected = state.tab == GitTab.GRAPH, onClick = { onEvent(GitUiEvent.TabSelected(GitTab.GRAPH)) },
-                    icon = { Icon(Icons.Filled.AccountTree, null, Modifier.size(20.dp)) }, text = { Text(stringRes(R.string.git_graph)) })
-                Tab(selected = state.tab == GitTab.BRANCHES, onClick = { onEvent(GitUiEvent.TabSelected(GitTab.BRANCHES)) },
-                    icon = { Icon(Icons.Filled.CallSplit, null, Modifier.size(20.dp)) }, text = { Text(stringRes(R.string.git_branches)) })
-                Tab(selected = state.tab == GitTab.STASH, onClick = { onEvent(GitUiEvent.TabSelected(GitTab.STASH)) },
-                    icon = { Icon(Icons.Filled.Inventory2, null, Modifier.size(20.dp)) },
-                    text = { Text(stringRes(R.string.git_stash) + (state.stashes.size.takeIf { it > 0 }?.let { " ($it)" } ?: "")) })
-            }
+            CfTabs(
+                tabs = listOf(
+                    CfTab(stringRes(R.string.git_aenderungen), state.status?.entries?.size?.takeIf { it > 0 }),
+                    CfTab(stringRes(R.string.git_graph)),
+                    CfTab(stringRes(R.string.git_branches)),
+                    CfTab(stringRes(R.string.git_stash), state.stashes.size.takeIf { it > 0 }),
+                ),
+                selected = state.tab.ordinal,
+                onSelect = { onEvent(GitUiEvent.TabSelected(GitTab.entries[it])) },
+            )
             when (state.tab) {
                 GitTab.CHANGES -> ChangesTab(state, onEvent, Modifier.fillMaxSize())
                 GitTab.GRAPH -> GraphTab(state, onEvent, Modifier.fillMaxSize())
@@ -167,41 +168,64 @@ private fun GitContent(
     }
 }
 
+// UI3-Kopf: Titel „Git“, Fetch/Pull/Push als Kacheln, Aktualisieren und Einstellungen im Menü.
 @Composable
-private fun GitHeader(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSettings: () -> Unit) {
-    val status = state.status
-    val enabled = state.busy == null
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = status?.branch ?: if (status?.detachedHead == true) stringRes(R.string.git_head_losgeloest) else stringRes(R.string.git_noch_kein_commit),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val upstream = status?.upstream
-                Text(
-                    text = upstream ?: stringRes(R.string.git_kein_upstream),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+private fun GitTopBar(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSettings: () -> Unit, onBack: (() -> Unit)?) {
+    val enabled = state.busy == null && state.isRepository == true
+    var menu by remember { mutableStateOf(false) }
+    CfPanelHeader(stringRes(R.string.common_git)) {
+        if (onBack != null) {
+            CfIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringRes(R.string.git_zurueck), onBack)
+        }
+        CfIconButton(Icons.Filled.Sync, stringRes(R.string.git_fetch), { onEvent(GitUiEvent.FetchClicked) }, enabled = enabled)
+        CfIconButton(Icons.Filled.CloudDownload, stringRes(R.string.git_pull), { onEvent(GitUiEvent.PullClicked) }, enabled = enabled)
+        CfIconButton(Icons.Filled.CloudUpload, stringRes(R.string.git_push), { onEvent(GitUiEvent.PushClicked) }, enabled = enabled)
+        Box {
+            CfIconButton(Icons.Filled.MoreVert, stringRes(R.string.git_mehr), { menu = true })
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.common_aktualisieren)) },
+                    leadingIcon = { Icon(Icons.Filled.Refresh, null) },
+                    onClick = { menu = false; onEvent(GitUiEvent.Refresh) },
                 )
-                if (status != null && upstream != null) {
-                    Icon(Icons.Filled.ArrowUpward, null, Modifier.size(12.dp).padding(start = 4.dp))
-                    Text("${status.ahead}", style = MaterialTheme.typography.labelSmall)
-                    Icon(Icons.Filled.ArrowDownward, null, Modifier.size(12.dp).padding(start = 4.dp))
-                    Text("${status.behind}", style = MaterialTheme.typography.labelSmall)
-                }
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_einstellungen)) },
+                    leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                    onClick = { menu = false; onOpenSettings() },
+                )
             }
         }
-        TooltipIconButton(onClick = { onEvent(GitUiEvent.FetchClicked) }, enabled = enabled, label = stringRes(R.string.git_fetch)) { Icon(Icons.Filled.Sync, stringRes(R.string.git_fetch)) }
-        TooltipIconButton(onClick = { onEvent(GitUiEvent.PullClicked) }, enabled = enabled, label = stringRes(R.string.git_pull)) { Icon(Icons.Filled.CloudDownload, stringRes(R.string.git_pull)) }
-        TooltipIconButton(onClick = { onEvent(GitUiEvent.PushClicked) }, enabled = enabled, label = stringRes(R.string.git_push)) { Icon(Icons.Filled.CloudUpload, stringRes(R.string.git_push)) }
-        TooltipIconButton(onClick = { onEvent(GitUiEvent.Refresh) }, label = stringRes(R.string.common_aktualisieren)) { Icon(Icons.Filled.Refresh, stringRes(R.string.common_aktualisieren)) }
-        TooltipIconButton(onClick = onOpenSettings, label = stringRes(R.string.git_einstellungen)) { Icon(Icons.Filled.Settings, stringRes(R.string.git_einstellungen)) }
+    }
+}
+
+// Branch-Zeile (48 dp): Branch, Upstream-Badge, voraus/zurück.
+@Composable
+private fun BranchRow(state: GitUiState) {
+    val status = state.status
+    Column(Modifier.fillMaxWidth().background(CfColors.panel)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = CfSpace.M),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.CallSplit, null, Modifier.size(18.dp), tint = CfColors.blueprint)
+            Text(
+                text = status?.branch ?: if (status?.detachedHead == true) stringRes(R.string.git_head_losgeloest) else stringRes(R.string.git_noch_kein_commit),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = CfSpace.S).weight(1f, fill = false),
+            )
+            CfBadge(status?.upstream ?: stringRes(R.string.git_kein_upstream), CfColors.textSecondary)
+            Spacer(Modifier.weight(1f))
+            if (status != null && status.upstream != null) {
+                Text(
+                    "↑${status.ahead} ↓${status.behind}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (status.ahead > 0 || status.behind > 0) CfColors.brand else CfColors.textSecondary,
+                )
+            }
+        }
+        HorizontalDivider(thickness = CfSize.Hairline, color = CfColors.border)
     }
 }
 
@@ -232,13 +256,10 @@ private fun OperationBanner(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             if (conflicts > 0) Res.string(R.string.git_konflikt_loesen_vormerken_committen, conflicts) else Res.string(R.string.git_konflikte_geloest_commit_erstellen)
         else -> Res.string(R.string.git_git_vorgang_laeuft) to Res.string(R.string.git_zustand_wird_von_der_app)
     }
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
-    ) {
-        Column(Modifier.padding(10.dp)) {
+    CfCard(modifier = Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs), contentPadding = PaddingValues(CfSpace.M)) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Warning, null)
+                Icon(Icons.Filled.Warning, null, tint = CfColors.rating)
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                     Text(title, style = MaterialTheme.typography.titleSmall)
                     Text(hint, style = MaterialTheme.typography.bodySmall)
@@ -246,11 +267,11 @@ private fun OperationBanner(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 if (operation == GitRepoState.REBASING) {
-                    OutlinedButton(onClick = { onEvent(GitUiEvent.RebaseSkip) }, enabled = enabled) { Text(stringRes(R.string.common_ueberspringen)) }
-                    Button(onClick = { onEvent(GitUiEvent.RebaseContinue) }, enabled = enabled && conflicts == 0, modifier = Modifier.padding(horizontal = 6.dp)) { Text(stringRes(R.string.git_fortsetzen)) }
-                    OutlinedButton(onClick = { onEvent(GitUiEvent.RebaseAbortRequested) }, enabled = enabled) { Text(stringRes(R.string.common_abbrechen)) }
+                    CfSecondaryButton(stringRes(R.string.common_ueberspringen), { onEvent(GitUiEvent.RebaseSkip) }, enabled = enabled)
+                    CfPrimaryButton(stringRes(R.string.git_fortsetzen), { onEvent(GitUiEvent.RebaseContinue) }, enabled = enabled && conflicts == 0, modifier = Modifier.padding(horizontal = 6.dp))
+                    CfSecondaryButton(stringRes(R.string.common_abbrechen), { onEvent(GitUiEvent.RebaseAbortRequested) }, enabled = enabled)
                 } else {
-                    OutlinedButton(onClick = { onEvent(GitUiEvent.AbortMergeRequested) }, enabled = enabled) { Text(stringRes(R.string.common_abbrechen)) }
+                    CfSecondaryButton(stringRes(R.string.common_abbrechen), { onEvent(GitUiEvent.AbortMergeRequested) }, enabled = enabled)
                 }
             }
         }
@@ -259,26 +280,30 @@ private fun OperationBanner(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
 
 @Composable
 private fun IdentityBanner(onOpenSettings: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-    ) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringRes(R.string.git_name_und_mail_fuer_commits), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = onOpenSettings) { Text(stringRes(R.string.git_einstellen)) }
+    CfCard(modifier = Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs), contentPadding = PaddingValues(CfSpace.M)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Warning, null, tint = CfColors.error, modifier = Modifier.size(18.dp))
+            Text(
+                stringRes(R.string.git_name_und_mail_fuer_commits),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f).padding(horizontal = CfSpace.S),
+            )
+            CfSecondaryButton(stringRes(R.string.git_einstellen), onOpenSettings)
         }
     }
 }
 
 @Composable
 private fun NotARepository(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier: Modifier) {
-    Column(modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringRes(R.string.git_kein_git_repository), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringRes(R.string.git_dieses_projekt_wird_noch_nicht),
-            style = MaterialTheme.typography.bodyMedium,
+    Column(modifier) {
+        CfEmptyState(
+            title = stringRes(R.string.git_kein_git_repository),
+            message = stringRes(R.string.git_dieses_projekt_wird_noch_nicht),
+            icon = Icons.Filled.CallSplit,
+            action = {
+                CfPrimaryButton(stringRes(R.string.git_repository_initialisieren), { onEvent(GitUiEvent.InitRepository) }, enabled = state.busy == null)
+            },
         )
-        Button(onClick = { onEvent(GitUiEvent.InitRepository) }, enabled = state.busy == null) { Text(stringRes(R.string.git_repository_initialisieren)) }
-        if (state.busy != null) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.busy != null) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = CfSpace.L))
     }
 }

@@ -3197,4 +3197,5 @@
     <string name="debug_onboarding_reset_button">Zurücksetzen und neu starten</string>
     <string name="debug_onboarding_reset_confirm_title">Onboarding zurücksetzen?</string>
     <string name="debug_onboarding_reset_confirm_text">Die App startet neu und beginnt mit dem Onboarding. Bereits installierte Komponenten werden übersprungen.</string>
+    <string name="layout_template">Vorlage</string>
 </resources>
