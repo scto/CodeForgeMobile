@@ -19,7 +19,9 @@ data class DebugSettingsUiState(
     val compressLogs: Boolean = false,
     /** Ein Export läuft. */
     val isExporting: Boolean = false,
-    val lastMessage: DebugMessage? = null
+    val lastMessage: DebugMessage? = null,
+    /** Onboarding wurde zurückgesetzt – die UI startet die App neu. */
+    val restartPending: Boolean = false,
 )
 
 /** Einmalige Hinweise. */
@@ -48,4 +50,6 @@ sealed interface DebugSettingsUiEvent {
     data object RefreshStats : DebugSettingsUiEvent
     /** Hinweis wurde angezeigt. */
     data object MessageShown : DebugSettingsUiEvent
+    /** Onboarding zurücksetzen (danach Neustart der App). */
+    data object ResetOnboarding : DebugSettingsUiEvent
 }

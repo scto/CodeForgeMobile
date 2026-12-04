@@ -3192,4 +3192,9 @@
     <string name="onboarding_toolchain_cmake_skip">CMake überspringen</string>
     <string name="onboarding_toolchain_cmake_skip_desc">Nur für nativen Code nötig</string>
     <string name="onboarding_toolchain_recommended_badge">Empfohlen</string>
+    <string name="debug_onboarding_reset_title">Onboarding zurücksetzen</string>
+    <string name="debug_onboarding_reset_sum">Zeigt beim nächsten Start Einführung, Berechtigungen und Auswahl der Entwicklungsumgebung erneut. Installierte Werkzeuge, Projekte und Einstellungen bleiben erhalten.</string>
+    <string name="debug_onboarding_reset_button">Zurücksetzen und neu starten</string>
+    <string name="debug_onboarding_reset_confirm_title">Onboarding zurücksetzen?</string>
+    <string name="debug_onboarding_reset_confirm_text">Die App startet neu und beginnt mit dem Onboarding. Bereits installierte Komponenten werden übersprungen.</string>
 </resources>

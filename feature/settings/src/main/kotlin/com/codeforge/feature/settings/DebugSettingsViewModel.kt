@@ -74,6 +74,11 @@ class DebugSettingsViewModel @Inject constructor(
             }
             DebugSettingsUiEvent.RefreshStats -> refreshStats()
             DebugSettingsUiEvent.MessageShown -> _uiState.update { it.copy(lastMessage = null) }
+            DebugSettingsUiEvent.ResetOnboarding -> viewModelScope.launch {
+                // Erst speichern, dann Neustart anstoßen: der Start liest onboardingCompleted aus dem DataStore.
+                settingsRepository.setOnboardingCompleted(false)
+                _uiState.update { it.copy(restartPending = true) }
+            }
         }
     }
 

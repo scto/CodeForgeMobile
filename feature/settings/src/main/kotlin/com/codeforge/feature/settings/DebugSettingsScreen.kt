@@ -4,6 +4,8 @@
  */
 package com.codeforge.feature.settings
 
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,14 +26,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSpace
 
 /** Route der Debug-Einstellungen. */
 @Composable
@@ -62,6 +71,23 @@ internal fun DebugSettingsScreen(
     onOpenSystemInfo: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    var confirmReset by remember { mutableStateOf(false) }
+    LaunchedEffect(uiState.restartPending) {
+        if (uiState.restartPending) context.restartApp()
+    }
+    if (confirmReset) {
+        CfDialog(
+            title = stringRes(R.string.debug_onboarding_reset_confirm_title),
+            confirmLabel = stringRes(R.string.debug_onboarding_reset_button),
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            onConfirm = {
+                confirmReset = false
+                onEvent(DebugSettingsUiEvent.ResetOnboarding)
+            },
+            onDismiss = { confirmReset = false },
+        ) { Text(stringRes(R.string.debug_onboarding_reset_confirm_text)) }
+    }
     val message = uiState.lastMessage?.let { msg ->
         when (msg) {
             is DebugMessage.LogsCleared -> stringRes(R.string.debug_logs_geloescht, msg.count)
@@ -202,6 +228,17 @@ internal fun DebugSettingsScreen(
                 }
             }
 
+            CfCard {
+                Text(stringRes(R.string.debug_onboarding_reset_title), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringRes(R.string.debug_onboarding_reset_sum),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = CfSpace.Xs, bottom = CfSpace.S)
+                )
+                CfSecondaryButton(text = stringRes(R.string.debug_onboarding_reset_button), onClick = { confirmReset = true })
+            }
+
             Text(
                 stringRes(R.string.debug_crash_hinweis),
                 style = MaterialTheme.typography.bodySmall,
@@ -216,4 +253,11 @@ internal fun formatSize(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"
     bytes < 1024 * 1024 -> "%.1f KiB".format(bytes / 1024.0)
     else -> "%.1f MiB".format(bytes / (1024.0 * 1024.0))
+}
+
+// Startet die App neu (Launcher-Activity als neue Aufgabe), damit der Start das Onboarding-Flag frisch liest.
+private fun Context.restartApp() {
+    val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
+    startActivity(Intent.makeRestartActivityTask(launch.component))
+    Runtime.getRuntime().exit(0)
 }

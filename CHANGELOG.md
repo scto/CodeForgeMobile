@@ -14,6 +14,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.3] - 2026-12-02
 
 ### Neu / Added
+- **Debug-Einstellungen: „Onboarding zurücksetzen“** mit Bestätigung – startet die App neu und zeigt Einführung,
+  Berechtigungen und Auswahl der Entwicklungsumgebung erneut; Werkzeuge, Projekte und Einstellungen bleiben,
+  installierte Komponenten werden übersprungen. / Debug settings: reset onboarding (restarts the app).
 - **Onboarding: Auswahl der Entwicklungsumgebung** vor dem Terminal (UI3): Android-SDK 36/37 (Plattform,
   Platform-Tools, Build-Tools; Standard 37), JDK 17/21/25 (Standard 21), NDK r27–r30 (Standard r29), CMake
   3.22.1/3.31.6/4.1.2 (Standard 4.1.2), NDK und CMake auch überspringbar, Vorschau des Befehls, „Los geht's – installieren“; die Auswahl geht als
