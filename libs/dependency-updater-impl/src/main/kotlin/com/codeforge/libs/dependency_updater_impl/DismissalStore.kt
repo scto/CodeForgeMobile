@@ -12,6 +12,8 @@ interface DismissalStore {
     fun dismissed(rootPath: String): Set<String>
     /** Merkt den Schlüssel [key] als ignoriert. */
     fun add(rootPath: String, key: String)
+    /** Löscht alle Einträge; liefert ihre Anzahl. */
+    fun clear(): Int = 0
 }
 
 /** Einfaches Textformat: eine Zeile je Eintrag `projektpfad<TAB>schlüssel`. */
@@ -32,6 +34,12 @@ class FileDismissalStore(private val file: File) : DismissalStore {
             file.parentFile?.mkdirs()
             AtomicFiles.write(file, entries.joinToString("\n") { "${it.first}\t${it.second}" } + "\n")
         }
+    }
+
+    override fun clear(): Int = synchronized(lock) {
+        val count = readAll().size
+        if (file.isFile) file.delete()
+        count
     }
 
     private fun readAll(): List<Pair<String, String>> {

@@ -11,6 +11,24 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Abhängigkeits-Updates nach Revert/Reset:** Ändern sich Versionskatalog, `*.gradle(.kts)` oder
+  `gradle.properties` außerhalb des Dialogs (Git-Revert, Reset, Checkout, Pull, Agent, Speichern im Editor),
+  wird sofort neu geprüft und zurückgenommene Updates werden wieder angeboten. Bisher geschah das erst nach
+  Schließen und erneutem Öffnen des Projekts. / Dependency updates are re-checked after external build-file
+  changes (git revert/reset, editor save).
+- Nach einem Update wird das Projekt nur noch einmal statt zweimal indexiert. / Applying an update no longer
+  indexes the project twice.
+
+### Neu / Added
+- Editor-Einstellungen → Projekt-Indexierung: **„Ignorierte Abhängigkeits-Updates zurücksetzen“**; mit
+  „Ignorieren“ abgelehnte Updates werden wieder angeboten. / Reset ignored dependency updates.
+
+### Geändert / Changed
+- Der Schalter „Projekte automatisch indizieren“ heißt jetzt „Beim Öffnen nach Konvertierbarem suchen“ und
+  beschreibt, was er tut (Java→Kotlin- und XML→Compose-Scan); der Index für Abhängigkeits-Updates wird immer
+  erstellt. / Indexing switch renamed to reflect that it only controls the converter scans.
+
 ### Geändert / Changed
 - **UI3 Stufe 2 – Seitenleiste:** senkrechte Icon-Leiste (Rail, 56 dp) mit Tooltips, Aktiv-Markierung und
   festem Einstellungs-Knopf statt der waagerechten Reiterleiste; einheitlicher Panel-Kopf. Umgestellt: Git

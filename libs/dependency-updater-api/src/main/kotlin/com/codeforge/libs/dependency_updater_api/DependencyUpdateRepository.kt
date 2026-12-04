@@ -40,4 +40,13 @@ interface DependencyUpdateRepository {
      * Zeile stehen. Schnell und nicht blockierend.
      */
     fun annotate(rootPath: String, filePath: String, text: String): List<FileUpdateAnnotation>
+
+    /**
+     * Prüft erneut, nachdem sich Build-Dateien außerhalb des Dialogs geändert haben (Git-Revert,
+     * Reset, Bearbeiten im Editor oder Terminal): Index neu aufbauen, Metadaten aus dem Cache.
+     */
+    suspend fun recheck(rootPath: String): Result<List<DependencyUpdate>> = check(rootPath, force = false)
+
+    /** Löscht alle dauerhaft ignorierten Updates (alle Projekte); liefert die Anzahl der Einträge. */
+    suspend fun clearDismissed(): Int = 0
 }

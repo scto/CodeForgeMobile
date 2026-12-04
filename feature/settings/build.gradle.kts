@@ -64,6 +64,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
+    implementation(project(":libs:dependency-updater-api"))
     implementation(project(":core:datastore"))
     implementation(project(":libs:terminal-engine"))
     implementation(project(":feature:plugins"))

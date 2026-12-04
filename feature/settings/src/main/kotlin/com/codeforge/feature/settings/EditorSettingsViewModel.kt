@@ -10,8 +10,11 @@ import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.designsystem.theme.TextMateThemeCatalog
 import com.codeforge.core.domain.extension.ExtensionColorTheme
 import com.codeforge.core.domain.extension.ExtensionThemeRepository
+import com.codeforge.libs.dependency_updater_api.DependencyUpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
@@ -24,8 +27,13 @@ import javax.inject.Inject
 @HiltViewModel
 class EditorSettingsViewModel internal constructor(
     private val settingsRepository: SettingsRepository,
-    pluginThemes: Flow<List<ExtensionColorTheme>>
+    pluginThemes: Flow<List<ExtensionColorTheme>>,
+    private val dependencyUpdates: DependencyUpdateRepository? = null,
 ) : ViewModel() {
+
+    private val _ignoredUpdatesReset = MutableStateFlow<Int?>(null)
+    /** Anzahl zurückgesetzter ignorierter Updates für eine einmalige Meldung (`null` = keine). */
+    val ignoredUpdatesReset: StateFlow<Int?> = _ignoredUpdatesReset.asStateFlow()
 
     /** UI-Zustand; Editor-Themes: eingebaute und die der installierten Theme-Plugins. */
     val uiState: StateFlow<EditorSettingsUiState> = settingsRepository.appSettings
@@ -99,8 +107,9 @@ class EditorSettingsViewModel internal constructor(
     @Inject
     constructor(
         settingsRepository: SettingsRepository,
-        extensionThemes: ExtensionThemeRepository
-    ) : this(settingsRepository, extensionThemes.themes)
+        extensionThemes: ExtensionThemeRepository,
+        dependencyUpdates: DependencyUpdateRepository,
+    ) : this(settingsRepository, extensionThemes.themes, dependencyUpdates)
 
     /** Verarbeitet eine Aktion des Nutzers. */
     fun onEvent(event: EditorSettingsUiEvent) {
@@ -174,6 +183,9 @@ class EditorSettingsViewModel internal constructor(
                             .build()
                     }
 
+                EditorSettingsUiEvent.ResetIgnoredUpdates ->
+                    _ignoredUpdatesReset.value = dependencyUpdates?.clearDismissed() ?: 0
+                EditorSettingsUiEvent.IgnoredUpdatesResetShown -> _ignoredUpdatesReset.value = null
                 EditorSettingsUiEvent.ProjectIndexingToggled ->
                     settingsRepository.updateEditor {
                         it.toBuilder().setProjectIndexingDisabled(!it.projectIndexingDisabled).build()

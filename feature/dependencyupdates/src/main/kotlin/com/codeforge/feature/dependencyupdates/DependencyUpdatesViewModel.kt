@@ -12,12 +12,18 @@ import com.codeforge.core.resources.Res
 import com.codeforge.libs.dependency_updater_api.DependencyUpdate
 import com.codeforge.libs.dependency_updater_api.DependencyUpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
 import javax.inject.Inject
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -42,6 +48,10 @@ class DependencyUpdatesViewModel @Inject constructor(
     /** Alle noch nicht entschiedenen Updates (das erste steht im Dialog). */
     private var queue: List<DependencyUpdate> = emptyList()
     private var observeJob: Job? = null
+    private var watchJob: Job? = null
+
+    // Von diesem Dialog selbst geschriebene Dateien – ihre Änderungsmeldung löst keine Neuprüfung aus.
+    private var ownWrites: Set<String> = emptySet()
 
     /** Schlüssel erfolgreich angewendeter Updates — verhindert kurzes „Wiederauftauchen“ bis zur Neuprüfung. */
     private val handledKeys = MutableStateFlow<Set<String>>(emptySet())
@@ -58,6 +68,30 @@ class DependencyUpdatesViewModel @Inject constructor(
                 publish(state.promptable.filter { it.key !in handledKeys.value })
             }
         }
+        watchBuildFiles(rootPath)
+    }
+
+    // Git (Revert, Reset, Checkout, Pull), Agent, Plugins, Editor-Speichern: geänderte Build-Dateien → neu prüfen.
+    @OptIn(FlowPreview::class)
+    private fun watchBuildFiles(rootPath: String) {
+        val root = normalize(rootPath)
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            merge(
+                fileSyncBridge.externalChanges
+                    .filter { paths -> paths != ownWrites && paths.any { isBuildFile(it, root) } }
+                    .map { },
+                fileSyncBridge.savedFiles.filter { isBuildFile(it, root) }.map { },
+                fileSyncBridge.directoryChanges.filter { dir -> isInside(normalize(dir), root) || isInside(root, normalize(dir)) }.map { },
+            ).debounce(RECHECK_DEBOUNCE_MS).collect { recheck(rootPath) }
+        }
+    }
+
+    private suspend fun recheck(rootPath: String) {
+        if (_uiState.value.isApplying) return
+        // Rückgängig gemachte Updates sollen wieder angeboten werden.
+        handledKeys.value = emptySet()
+        repository.recheck(rootPath)
     }
 
     /** Verarbeitet eine Aktion des Nutzers. */
@@ -80,7 +114,8 @@ class DependencyUpdatesViewModel @Inject constructor(
             fileSyncBridge.requestFlush(update.locations.map { it.filePath }.toSet())
             repository.apply(root, listOf(update))
                 .onSuccess { result ->
-                    fileSyncBridge.notifyExternalChange(result.changedFiles)
+                    ownWrites = result.changedFiles.map(::normalize).toSet()
+                    fileSyncBridge.notifyExternalChange(ownWrites)
                     val error = result.failed.firstOrNull()?.second
                     if (error == null) {
                         handledKeys.update { it + update.key }
@@ -110,6 +145,20 @@ class DependencyUpdatesViewModel @Inject constructor(
                 remaining = (queue.size - 1).coerceAtLeast(0),
                 errorMessage = if (queue.firstOrNull()?.key == it.current?.key) it.errorMessage else null
             )
+        }
+    }
+
+    private companion object {
+        const val RECHECK_DEBOUNCE_MS = 800L
+        val BUILD_FILE_SUFFIXES = listOf(".versions.toml", ".gradle", ".gradle.kts", "gradle.properties")
+
+        fun normalize(path: String): String = File(path).absoluteFile.normalize().path
+
+        fun isInside(path: String, root: String): Boolean = path == root || path.startsWith(root + File.separator)
+
+        fun isBuildFile(path: String, root: String): Boolean {
+            val p = normalize(path)
+            return isInside(p, root) && BUILD_FILE_SUFFIXES.any { p.endsWith(it) }
         }
     }
 }

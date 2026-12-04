@@ -1051,8 +1051,8 @@
 
     <!-- Editor Ultimate Setup & Erweiterungen (Task 16) -->
     <string name="settings_editor_section_indexing">Projekt-Indexierung</string>
-    <string name="settings_project_indexing">Projekte automatisch indizieren</string>
-    <string name="settings_project_indexing_desc">Beim Öffnen eines Projekts im Hintergrund scannen (Vorschläge für Java→Kotlin und XML→Compose). Bei großen Projekten oder zum Akkusparen ausschalten; manuelle Aktionen funktionieren weiterhin.</string>
+    <string name="settings_project_indexing">Beim Öffnen nach Konvertierbarem suchen</string>
+    <string name="settings_project_indexing_desc">Sucht beim Öffnen eines Projekts im Hintergrund nach Java-Dateien (→ Kotlin) und XML-Layouts (→ Compose). Bei großen Projekten oder zum Akkusparen ausschalten; manuelle Aktionen funktionieren weiterhin. Der Projektindex für Abhängigkeits-Updates wird immer erstellt.</string>
     <string name="settings_minimap">Minimap anzeigen</string>
     <string name="settings_minimap_desc">Miniatur-Codeübersicht am rechten Bildschirmrand einblenden.</string>
     <string name="settings_code_folding">Code-Faltung</string>
@@ -3198,4 +3198,7 @@
     <string name="debug_onboarding_reset_confirm_title">Onboarding zurücksetzen?</string>
     <string name="debug_onboarding_reset_confirm_text">Die App startet neu und beginnt mit dem Onboarding. Bereits installierte Komponenten werden übersprungen.</string>
     <string name="layout_template">Vorlage</string>
+    <string name="settings_depupdates_reset">Ignorierte Abhängigkeits-Updates zurücksetzen</string>
+    <string name="settings_depupdates_reset_desc">Mit „Ignorieren“ abgelehnte Updates werden in einem offenen Projekt sofort, sonst beim nächsten Öffnen wieder angeboten.</string>
+    <string name="settings_depupdates_reset_done">%1$d ignorierte Updates zurückgesetzt</string>
 </resources>

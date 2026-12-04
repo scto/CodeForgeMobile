@@ -139,6 +139,10 @@ sealed interface EditorSettingsUiEvent {
     data object MinimapToggled : EditorSettingsUiEvent
     /** Projektindexierung umgeschaltet. */
     data object ProjectIndexingToggled : EditorSettingsUiEvent
+    /** Dauerhaft ignorierte Abhängigkeits-Updates aller Projekte löschen. */
+    data object ResetIgnoredUpdates : EditorSettingsUiEvent
+    /** Rückmeldung zum Zurücksetzen wurde angezeigt. */
+    data object IgnoredUpdatesResetShown : EditorSettingsUiEvent
     /** Java→Kotlin-Konverter an/aus. */
     data object J2kToggled : EditorSettingsUiEvent
     /** XML→Compose-Konverter an/aus. */

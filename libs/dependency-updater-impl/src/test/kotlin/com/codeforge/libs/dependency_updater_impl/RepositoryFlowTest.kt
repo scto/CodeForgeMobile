@@ -27,6 +27,7 @@ class RepositoryFlowTest {
         val map = HashMap<String, MutableSet<String>>()
         override fun dismissed(rootPath: String): Set<String> = map[rootPath].orEmpty()
         override fun add(rootPath: String, key: String) { map.getOrPut(rootPath) { HashSet() } += key }
+        override fun clear(): Int = map.values.sumOf { it.size }.also { map.clear() }
     }
 
     private fun project(): File {
@@ -95,6 +96,36 @@ class RepositoryFlowTest {
             val res = r.apply(root.path, listOf(ui)).getOrThrow()
             assertEquals(1, res.failed.size)
             assertEquals(0, res.applied.size)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun revertedUpdateIsOfferedAgain() = runBlocking {
+        val root = project()
+        try {
+            val r = repo(FakeClient(server))
+            val catalog = File(root, "gradle/libs.versions.toml")
+            val original = catalog.readText()
+            val ui = r.check(root.path).getOrThrow().first { it.currentVersion == "1.7.0" }
+            r.apply(root.path, listOf(ui)).getOrThrow()
+            assertTrue(r.observeOnce(root.path).updates.none { it.key == ui.key })
+
+            catalog.writeText(original) // wie git revert / reset --hard
+            r.recheck(root.path).getOrThrow()
+            assertTrue(r.observeOnce(root.path).promptable.any { it.key == ui.key })
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun clearDismissedReoffers() = runBlocking {
+        val root = project()
+        try {
+            val store = MemoryStore()
+            val r = repo(FakeClient(server), store)
+            val updates = r.check(root.path).getOrThrow()
+            updates.forEach { r.dismiss(root.path, it) }
+            assertEquals(0, r.observeOnce(root.path).promptable.size)
+
+            assertEquals(2, r.clearDismissed())
+            assertEquals(2, r.observeOnce(root.path).promptable.size)
         } finally { root.deleteRecursively() }
     }
 

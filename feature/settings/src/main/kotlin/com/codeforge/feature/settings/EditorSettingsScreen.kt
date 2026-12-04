@@ -7,6 +7,7 @@
  */
 package com.codeforge.feature.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -19,12 +20,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -33,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -61,6 +65,15 @@ fun EditorSettingsRoute(
     viewModel: EditorSettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val resetCount by viewModel.ignoredUpdatesReset.collectAsState()
+    val context = LocalContext.current
+    val resetMessage = resetCount?.let { stringRes(R.string.settings_depupdates_reset_done, it) }
+    LaunchedEffect(resetMessage) {
+        if (resetMessage != null) {
+            Toast.makeText(context, resetMessage, Toast.LENGTH_SHORT).show()
+            viewModel.onEvent(EditorSettingsUiEvent.IgnoredUpdatesResetShown)
+        }
+    }
     EditorSettingsScreen(
         modifier = modifier,
         uiState = uiState,
@@ -468,6 +481,12 @@ private fun IndexingGroup(uiState: EditorSettingsUiState, onEvent: (EditorSettin
                     onEvent(EditorSettingsUiEvent.X2cToggled)
                 }
             )
+        )
+        SettingsLinkRow(
+            title = stringRes(R.string.settings_depupdates_reset),
+            summary = stringRes(R.string.settings_depupdates_reset_desc),
+            icon = Icons.Filled.RestartAlt,
+            onClick = { onEvent(EditorSettingsUiEvent.ResetIgnoredUpdates) },
         )
     }
 }

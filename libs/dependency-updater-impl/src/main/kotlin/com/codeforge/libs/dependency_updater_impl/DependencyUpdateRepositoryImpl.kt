@@ -79,12 +79,21 @@ class DependencyUpdateRepositoryImpl internal constructor(
         }
     }
 
-    override suspend fun check(rootPath: String, force: Boolean): Result<List<DependencyUpdate>> {
-        val key = key(rootPath)
-        return lock.withLock {
+    override suspend fun check(rootPath: String, force: Boolean): Result<List<DependencyUpdate>> =
+        runCheck(key(rootPath), force, reindex = true)
+
+    override suspend fun clearDismissed(): Int {
+        val count = withContext(ioDispatcher) { dismissals.clear() }
+        states.update { all -> all.mapValues { (_, state) -> state.copy(dismissedKeys = emptySet()) } }
+        return count
+    }
+
+    // reindex = false: Struktur unverändert (nach eigenem Schreiben nur Versionsnummern) → Index aus dem Cache.
+    private suspend fun runCheck(key: String, force: Boolean, reindex: Boolean): Result<List<DependencyUpdate>> =
+        lock.withLock {
             modify(key) { it.copy(status = CheckStatus.CHECKING, errorMessage = null) }
             try {
-                val index = indexer.index(key, forceRefresh = true).getOrThrow()
+                val index = indexer.index(key, forceRefresh = reindex).getOrThrow()
                 val candidates = withContext(ioDispatcher) { DependencyScanner.scan(index, ::readFile) }
                 val wanted = candidates.flatMap { it.usages }.map { it.coordinate to it.scope }.distinct()
 
@@ -116,7 +125,6 @@ class DependencyUpdateRepositoryImpl internal constructor(
                 Result.failure(e)
             }
         }
-    }
 
     override suspend fun dismiss(rootPath: String, update: DependencyUpdate) {
         val key = key(rootPath)
@@ -140,8 +148,8 @@ class DependencyUpdateRepositoryImpl internal constructor(
         } catch (e: Exception) {
             return Result.failure(e)
         }
-        indexer.invalidate(key)
-        check(key, force = false) // neu prüfen: angewendete Updates verschwinden aus dem State
+        // Neu prüfen (angewendete Updates verschwinden); nur Versionen geändert → kein zweiter Projekt-Scan.
+        runCheck(key, force = false, reindex = false)
         return Result.success(result)
     }
 

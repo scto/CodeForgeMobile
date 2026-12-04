@@ -1051,8 +1051,8 @@
 
     <!-- Editor Ultimate Setup & Erweiterungen (Task 16) -->
     <string name="settings_editor_section_indexing">Project indexing</string>
-    <string name="settings_project_indexing">Index projects automatically</string>
-    <string name="settings_project_indexing_desc">When a project opens, scan it in the background (Java→Kotlin and XML→Compose suggestions). Turn off for large projects or to save battery; manual actions still work.</string>
+    <string name="settings_project_indexing">Scan for converters on open</string>
+    <string name="settings_project_indexing_desc">When a project opens, look for Java files (→ Kotlin) and XML layouts (→ Compose) in the background. Turn off for large projects or to save battery; manual actions still work. The project index for dependency updates is always built.</string>
     <string name="settings_minimap">Show Minimap</string>
     <string name="settings_minimap_desc">Display miniature code overview on the right edge.</string>
     <string name="settings_code_folding">Code folding</string>
@@ -3198,4 +3198,7 @@
     <string name="debug_onboarding_reset_confirm_title">Reset onboarding?</string>
     <string name="debug_onboarding_reset_confirm_text">The app restarts and begins with the onboarding. Components that are already installed are skipped.</string>
     <string name="layout_template">Template</string>
+    <string name="settings_depupdates_reset">Reset ignored dependency updates</string>
+    <string name="settings_depupdates_reset_desc">Updates you dismissed with “Ignore” are offered again right away in an open project, otherwise the next time a project opens.</string>
+    <string name="settings_depupdates_reset_done">%1$d ignored updates reset</string>
 </resources>
