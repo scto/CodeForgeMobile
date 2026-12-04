@@ -190,6 +190,12 @@ fun OnboardingRoute(
                     onStart = { viewModel.onEvent(OnboardingUiEvent.PermissionsContinueClicked) }
                 )
 
+                OnboardingStep.TOOLCHAIN -> ToolchainScreen(
+                    choice = uiState.toolchain,
+                    onChange = { viewModel.onEvent(OnboardingUiEvent.ToolchainChanged(it)) },
+                    onInstall = { viewModel.onEvent(OnboardingUiEvent.ToolchainConfirmed) }
+                )
+
                 OnboardingStep.SETUP -> SetupScreen(
                     setupPhase = uiState.setupPhase,
                     setupErrorMessage = uiState.setupErrorMessage,

@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -137,7 +138,7 @@ fun CfChip(
     }
 }
 
-/** Segment-Umschalter (z. B. „Entdecken | Installiert 4“). */
+/** Segment-Umschalter (z. B. „Entdecken | Installiert 4“); [fillWidth] verteilt die Segmente auf die ganze Breite. */
 @Composable
 fun CfSegmentedControl(
     options: List<String>,
@@ -145,6 +146,7 @@ fun CfSegmentedControl(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     counts: List<Int?> = emptyList(),
+    fillWidth: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -154,25 +156,37 @@ fun CfSegmentedControl(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         options.forEachIndexed { index, label ->
-            val active = index == selected
-            Row(
-                modifier = Modifier
-                    .height(CfSize.Control - 4.dp)
-                    .background(if (active) CfColors.panel else Color.Transparent, RoundedCornerShape(6.dp))
-                    .clickable { onSelect(index) }
-                    .padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (active) CfColors.text else CfColors.textSecondary,
-                )
-                counts.getOrNull(index)?.let { count ->
-                    Spacer(Modifier.width(6.dp))
-                    CfBadge(count.toString(), CfColors.brand)
-                }
-            }
+            Segment(
+                label = label,
+                active = index == selected,
+                count = counts.getOrNull(index),
+                onClick = { onSelect(index) },
+                modifier = if (fillWidth) Modifier.weight(1f) else Modifier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Segment(label: String, active: Boolean, count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .height(CfSize.Control - 4.dp)
+            .background(if (active) CfColors.panel else Color.Transparent, RoundedCornerShape(6.dp))
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (active) CfColors.text else CfColors.textSecondary,
+            maxLines = 1,
+        )
+        if (count != null) {
+            Spacer(Modifier.width(6.dp))
+            CfBadge(count.toString(), CfColors.brand)
         }
     }
 }

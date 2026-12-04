@@ -25,7 +25,7 @@ import com.codeforge.core.designsystem.CodeForgeTheme
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 
-/** Bildschirm der Terminal-Einrichtung: feste Umgebung (SDK, JDK 21, NDK r29, CMake 4.1.2), nur „Einrichtung starten“. */
+/** Bildschirm der Terminal-Einrichtung (Fortschritt/Fehler); die Umgebung wurde vorher in [ToolchainScreen] gewählt. */
 @Composable
 fun SetupScreen(
     setupPhase: SetupPhase,

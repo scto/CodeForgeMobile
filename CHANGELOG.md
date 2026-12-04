@@ -14,6 +14,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.3] - 2026-12-02
 
 ### Neu / Added
+- **Onboarding: Auswahl der Entwicklungsumgebung** vor dem Terminal (UI3): Android-SDK 36/37 (Plattform,
+  Platform-Tools, Build-Tools; Standard 37), JDK 17/21/25 (Standard 21), NDK r27–r30 (Standard r29), CMake
+  3.22.1/3.31.6/4.1.2 (Standard 4.1.2), NDK und CMake auch überspringbar, Vorschau des Befehls, „Los geht's – installieren“; die Auswahl geht als
+  `codeforge-env setup …` ins Terminal. / Onboarding toolchain selection before the setup terminal.
 - **Skills-System und Design-Doku:** `CLAUDE.md`, 13 Skills unter `.claude/skills/`, `docs/design/` (UI3-Designsystem,
   Migrationsplan, Schritt 2, Einschätzung, Inventar, Screen-Spezifikationen) und `docs/plugins/UI3-PLUGIN-LEITFADEN.md`
   mit Beispiel-Plugin. / Skills system and UI3 design docs incl. plugin developer guide.
@@ -155,6 +159,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.6.2] - 2026-11-27
 
 ### Behoben / Fixed
+- **Ersteinrichtung installierte die SDK-Plattform 36:** Das Onboarding übergab `--platform 36`; jetzt
+  `android-37.0` passend zu Build-/Platform-Tools 37. / Initial setup now installs platform 37 instead of 36.
 - **Flutter-Build zeigte nach „Got dependencies!“ minutenlang nichts:** `flutter build` läuft jetzt mit `-v`,
   gefiltert auf Gradle-Tasks, Fehler, Warnungen und Downloads (nach einem Fehler die ganze Ausgabe).
   / Flutter builds now show Gradle progress.
