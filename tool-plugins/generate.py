@@ -65,7 +65,7 @@ LSP = [
     ("kotlin-language-server", "Kotlin Language Server",
      [("kotlin-language-server", ["kotlin"], ["${deps}/kotlin-language-server/server/bin/kotlin-language-server"],
        {"KOTLIN_LANGUAGE_SERVER_OPTS": "${jvmArgs}", "JAVA_HOME": JDK21_HOME})],
-     "Download server.zip 1.3.13 von GitHub, JDK 21"),
+     "Download server.zip 1.3.15 (Android Code Studio) von GitHub, JDK 21"),
     ("jdtls", "Eclipse JDT LS (Java)",
      [("jdtls", ["java"], ["python3", "${deps}/jdtls/bin/jdtls", "--jvm-arg=${jvmArg}"], {"JAVA_HOME": JDK21_HOME})],
      "Download jdt-language-server 1.45.0 von eclipse.org, JDK 21, Python"),
@@ -135,9 +135,11 @@ REQUIRES = {
     "pyright": [_r("pkg", "python", "python3"), NODE, _r("npm", "pyright", "pyright-langserver")],
     "web-langservers": [NODE, _r("npm", "vscode-langservers-extracted", "vscode-html-language-server")],
     "yaml-language-server": [NODE, _r("npm", "yaml-language-server")],
+    # Build 1.3.15 aus dem Android-Code-Studio-Umfeld (fwcd-Basis, MIT, Java-17-Bytecode; ohne SQLite/H2-Symbolcache,
+    # dessen glibc-Native-Libs unter Android nicht laden). Upstream fwcd hat zuletzt 1.3.13 veröffentlicht.
     "kotlin-language-server": [JDK, _dl(
-        "kotlin-language-server", "https://github.com/fwcd/kotlin-language-server/releases/download/1.3.13/server.zip",
-        "4fe7d71d087b307c7869036171bd9d8c6a4284cd7c25b89098b0a24eb2d9b6d2", "zip", "server/bin/kotlin-language-server")],
+        "kotlin-language-server", "https://github.com/AndroidCSOfficial/acs-language-servers/releases/download/v1.3.15/server.zip",
+        "a8b2e5f4a97939bc7a0c8c79d02aec74ceef1235b405b0df07058025dfd3e462", "zip", "server/bin/kotlin-language-server")],
     "jdtls": [JDK, _r("pkg", "python", "python3"), _dl(
         "jdtls", "https://download.eclipse.org/jdtls/milestones/1.45.0/jdt-language-server-1.45.0-202502271238.tar.gz",
         "c09e79e958beb5ce41fb3b5097aec0455298bc88a14c8e41462b57edb2812797", "tar.gz", "bin/jdtls")],
@@ -306,7 +308,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.1.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.2.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.2.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):

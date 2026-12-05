@@ -12,6 +12,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Kotlin Language Server 1.3.15** (Build aus dem Android-Code-Studio-Umfeld, `AndroidCSOfficial/acs-language-servers`,
+  fwcd-Basis, MIT): ohne SQLite/H2-Symbolcache (glibc-Native-Libs laden unter Android nicht), JetBrains-Decompiler
+  statt fernflower, neuere Guava/jcommander. Plugin 1.2.0. / Kotlin LS 1.3.15 build from the ACS project.
 - **Neue Sprachserver-Plugins:** `light-json-lsp` (Rust, aus Xed-Editor/JSON-LSP; JSON/JSONC mit Schemas,
   Formatierung, Schlüssel-Sortierung – ohne Node.js) und **ZLS (Zig)** samt Zig 0.17.1 (ZLS 0.17.0, statische
   Binaries für aarch64/arm/x86_64). `.zig`/`.zon` öffnen jetzt als Zig, `.jsonc` als JSON. / New LSP plugins
