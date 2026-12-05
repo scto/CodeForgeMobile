@@ -1,6 +1,7 @@
 // Modul: :core:common
 package com.codeforge.core.common.io
 
+import org.tukaani.xz.XZInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -65,9 +66,23 @@ object ArchiveUtils {
      * Verwendet [GZIPInputStream] und einen integrierten ustar/GNU-Tar-Parser.
      * Schützt vor Zip-Slip/Pfad-Traversal und Symlink-Ausbrüchen.
      */
-    fun extractTarGz(tarGzFile: File, destinationDir: File): Result<Unit> = runCatching {
-        if (!tarGzFile.exists() || !tarGzFile.isFile) {
-            throw IllegalArgumentException("Source tar.gz file does not exist: ${tarGzFile.absolutePath}")
+    fun extractTarGz(tarGzFile: File, destinationDir: File): Result<Unit> =
+        extractCompressedTar(tarGzFile, destinationDir) { GZIPInputStream(it) }
+
+    /**
+     * Entpackt eine TAR_XZ- (.tar.xz) Datei in [destinationDir] (z. B. Zig/ZLS-Releases).
+     * Verwendet [XZInputStream] (org.tukaani:xz) und denselben Tar-Parser wie [extractTarGz].
+     */
+    fun extractTarXz(tarXzFile: File, destinationDir: File): Result<Unit> =
+        extractCompressedTar(tarXzFile, destinationDir) { XZInputStream(it) }
+
+    private fun extractCompressedTar(
+        archive: File,
+        destinationDir: File,
+        decompress: (InputStream) -> InputStream,
+    ): Result<Unit> = runCatching {
+        if (!archive.exists() || !archive.isFile) {
+            throw IllegalArgumentException("Source archive does not exist: ${archive.absolutePath}")
         }
         if (!destinationDir.exists()) {
             destinationDir.mkdirs()
@@ -75,8 +90,8 @@ object ArchiveUtils {
         val destCanonicalPath = destinationDir.canonicalPath
 
         try {
-            GZIPInputStream(FileInputStream(tarGzFile).buffered()).use { gzipIn ->
-                extractTarStream(gzipIn, destinationDir, destCanonicalPath)
+            decompress(FileInputStream(archive).buffered()).use { input ->
+                extractTarStream(input, destinationDir, destCanonicalPath)
             }
         } catch (e: Exception) {
             destinationDir.deleteRecursively()

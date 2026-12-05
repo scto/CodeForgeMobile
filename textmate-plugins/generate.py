@@ -168,8 +168,66 @@ def textmate(label, p, dark):
     }
 
 
+# Xed-Editor-Themes (textmate-plugins/xed/<slug>.json, Format Xed-Editor/Theme-Template): (slug, Anzeigename, Autor, Quelle)
+XED_THEMES = [
+    ("feslake", "Feslake", "KiquarSL", "https://github.com/KiquarSL/xed-feslake"),
+]
+# Xed-`editorColors` → VS-Code-Farbschlüssel, die der Sora-TextMate-Loader liest.
+XED_EDITOR_KEYS = {
+    "whole_background": "editor.background", "text_normal": "editor.foreground",
+    "current_line": "editor.lineHighlightBackground", "selected_text_background": "editor.selectionBackground",
+    "selection_insert": "editorCursor.foreground", "line_number_panel_text": "editorLineNumber.foreground",
+    "line_number_current": "editorLineNumber.activeForeground", "non_printable_char": "editorWhitespace.foreground",
+    "matched_text_background": "editor.findMatchBackground", "text_highlight_background": "editor.wordHighlightBackground",
+    "text_highlight_strong_background": "editor.wordHighlightStrongBackground",
+    "completion_wnd_background": "editorSuggestWidget.background", "completion_wnd_text_primary": "editorSuggestWidget.foreground",
+    "completion_wnd_text_matched": "editorSuggestWidget.highlightForeground",
+    "completion_wnd_item_current": "editorSuggestWidget.selectedBackground",
+    "diagnostic_tooltip_background": "tooltipBackground", "diagnostic_tooltip_action": "tooltipActionColor",
+    "diagnostic_tooltip_brief_msg": "tooltipBriefMessageColor", "diagnostic_tooltip_detailed_msg": "tooltipDetailedMessageColor",
+}
+
+
+def xed_textmate(name, mode, dark):
+    """Xed-Theme-Variante (baseColors/editorColors/tokenColors) → (App-Farben, VS-Code/TextMate-Theme)."""
+    ec = mode["editorColors"]
+    colors = {vs: ec[k] for k, vs in XED_EDITOR_KEYS.items() if k in ec}
+    tokens = [{"settings": {"foreground": ec.get("text_normal"), "background": ec.get("whole_background")}}]
+    for t in mode.get("tokenColors", []):
+        st = dict(t["settings"])
+        if "style" in st:
+            st["fontStyle"] = st.pop("style")
+        tokens.append({"scope": [x.strip() for x in t["scope"].split(",")], "settings": st})
+    app = {k: c for k, c in mode["baseColors"].items()}
+    tm = {"name": name, "type": "dark" if dark else "light", "colors": colors, "tokenColors": tokens}
+    return app, tm
+
+
+def xed_themes(out):
+    import json
+    for slug, label, author, url in XED_THEMES:
+        src = json.loads((ROOT / "xed" / f"{slug}.json").read_text(encoding="utf-8"))
+        plugin_id = f"com.codeforge.plugin.{slug}.theme"
+        folder = ROOT / "src" / plugin_id
+        themes = []
+        for mode in ("dark", "light"):
+            if mode not in src:
+                continue
+            app, tm = xed_textmate(f"{label} {mode.capitalize()}", src[mode], mode == "dark")
+            pluginkit.dump_json(folder / "themes" / f"{mode}.json", {"colors": app, "textmateTheme": f"syntax/{mode}.json"})
+            pluginkit.dump_json(folder / "syntax" / f"{mode}.json", tm)
+            themes.append({"id": f"{slug}-{mode}", "label": f"{label} {mode.capitalize()}", "uiTheme": mode, "path": f"themes/{mode}.json"})
+        pluginkit.dump_json(folder / "plugin.json", {
+            "id": plugin_id, "name": f"{label} (Editor-Theme)", "version": "1.0.0", "apiVersion": 2, "publisher": "codeforge",
+            "description": f"{label} von {author} (Xed-Editor-Theme, {url}) als Farbschema mit TextMate-Editor-Theme, Dunkel- und Hell-Variante.",
+            "permissions": [], "contributes": {"colorThemes": themes},
+        })
+        pluginkit.pack(folder, out / f"{plugin_id}.zip", "textmate-plugins/generate.py")
+
+
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
+    xed_themes(out)
     for slug, label, dark_p, light_p in FAMILIES:
         plugin_id = f"com.codeforge.plugin.{slug}.theme"
         folder = ROOT / "src" / plugin_id

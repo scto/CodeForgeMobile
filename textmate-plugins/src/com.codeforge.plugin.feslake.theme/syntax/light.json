@@ -1,0 +1,111 @@
+{
+  "name": "Feslake Light",
+  "type": "light",
+  "colors": {
+    "editor.background": "#FFFFFF",
+    "editor.foreground": "#1A1A1A",
+    "editor.lineHighlightBackground": "#F0F0F0",
+    "editor.selectionBackground": "#D0D0D0",
+    "editorCursor.foreground": "#333333",
+    "editorLineNumber.foreground": "#666666",
+    "editorLineNumber.activeForeground": "#B05C13",
+    "editorWhitespace.foreground": "#D0D0D0",
+    "editor.findMatchBackground": "#E0E0E0",
+    "editor.wordHighlightBackground": "#E8E8E8",
+    "editor.wordHighlightStrongBackground": "#E0E0E0",
+    "editorSuggestWidget.background": "#F0F0F0",
+    "editorSuggestWidget.foreground": "#333333",
+    "editorSuggestWidget.highlightForeground": "#555555",
+    "editorSuggestWidget.selectedBackground": "#D0D0D0",
+    "tooltipBackground": "#F0F0F0",
+    "tooltipActionColor": "#333333",
+    "tooltipBriefMessageColor": "#333333",
+    "tooltipDetailedMessageColor": "#333333"
+  },
+  "tokenColors": [
+    {
+      "settings": {
+        "foreground": "#1A1A1A",
+        "background": "#FFFFFF"
+      }
+    },
+    {
+      "scope": [
+        "comment"
+      ],
+      "settings": {
+        "foreground": "#616161",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "comment.line.documentation",
+        "comment.block.documentation"
+      ],
+      "settings": {
+        "foreground": "#46B451"
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric"
+      ],
+      "settings": {
+        "foreground": "#54D044"
+      }
+    },
+    {
+      "scope": [
+        "constant.character"
+      ],
+      "settings": {
+        "foreground": "#BD41BB"
+      }
+    },
+    {
+      "scope": [
+        "constant.language"
+      ],
+      "settings": {
+        "foreground": "#DC952E"
+      }
+    },
+    {
+      "scope": [
+        "entity.name"
+      ],
+      "settings": {
+        "foreground": "#56A6E0"
+      }
+    },
+    {
+      "scope": [
+        "invalid"
+      ],
+      "settings": {
+        "foreground": "#B24021"
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage",
+        "variable.language"
+      ],
+      "settings": {
+        "foreground": "#E29539"
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "entity.name.section"
+      ],
+      "settings": {
+        "foreground": "#C87CBD"
+      }
+    }
+  ]
+}

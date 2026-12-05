@@ -7,9 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.XZOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -153,6 +156,26 @@ class ArchiveUtilsTest {
     /**
      * Erzeugt ein syntaktisch valides .tar.gz-Archiv im ustar-Format im Speicher.
      */
+    @Test
+    fun `extractTarXz keeps mode`() {
+        val tarXzFile = tempFolder.newFile("sample.tar.xz")
+        val destDir = tempFolder.newFolder("dest_tarxz")
+        val tarGz = createTarGzArchive(
+            files = mapOf("zig" to "binary".toByteArray(Charsets.UTF_8)),
+            modes = mapOf("zig" to 0b111_101_101),
+        )
+        val rawTar = GZIPInputStream(tarGz.inputStream()).use { it.readBytes() }
+        val xzOut = ByteArrayOutputStream()
+        XZOutputStream(xzOut, LZMA2Options()).use { it.write(rawTar) }
+        tarXzFile.writeBytes(xzOut.toByteArray())
+
+        val result = ArchiveUtils.extractTarXz(tarXzFile, destDir)
+        assertTrue(result.isSuccess)
+        val zig = File(destDir, "zig")
+        assertEquals("binary", zig.readText())
+        assertTrue(zig.canExecute())
+    }
+
     private fun createTarGzArchive(
         files: Map<String, ByteArray>,
         modes: Map<String, Int> = emptyMap(),

@@ -263,7 +263,10 @@ fun SoraCodeEditor(
             // dem Erzeugen der View -> Grammatiken waren noch nicht registriert (kein Highlighting).
             TextMateAssetLoader.ensureInitialized(ctx)
             CodeEditor(ctx).apply {
-                colorScheme = EditorColorScheme().also(com.codeforge.feature.editor.treesitter.TreeSitterColors::apply)
+                colorScheme = EditorColorScheme().also {
+                    com.codeforge.feature.editor.treesitter.TreeSitterColors.apply(it)
+                    emphasizeBlockLines(it)
+                }
                 setText(content)
 
                 setEditorLanguage(
@@ -557,6 +560,20 @@ private fun emphasizeBracketPair(scheme: EditorColorScheme) {
     scheme.setColor(EditorColorScheme.HIGHLIGHTED_DELIMITERS_FOREGROUND, accent)
     scheme.setColor(EditorColorScheme.HIGHLIGHTED_DELIMITERS_BACKGROUND, androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x44))
     scheme.setColor(EditorColorScheme.HIGHLIGHTED_DELIMITERS_UNDERLINE, accent)
+    emphasizeBlockLines(scheme)
+}
+
+// Einrückungs-/Faltungslinien deutlich sichtbar (wie Android Code Studio): grüne Blocklinien, der Block um den Cursor
+// kräftig, alle übrigen halbtransparent. Viele Themes setzen `editorIndentGuide.background` kaum heller als den
+// Hintergrund – daher feste Akzentfarbe, nach Helligkeit des Hintergrunds gewählt.
+private fun emphasizeBlockLines(scheme: EditorColorScheme) {
+    val dark = androidx.core.graphics.ColorUtils.calculateLuminance(
+        scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND)
+    ) < HALF
+    val accent = if (dark) BLOCK_LINE_DARK else BLOCK_LINE_LIGHT
+    scheme.setColor(EditorColorScheme.BLOCK_LINE, androidx.core.graphics.ColorUtils.setAlphaComponent(accent, BLOCK_LINE_ALPHA))
+    scheme.setColor(EditorColorScheme.BLOCK_LINE_CURRENT, accent)
+    scheme.setColor(EditorColorScheme.SIDE_BLOCK_LINE, accent)
 }
 
 /**
@@ -589,12 +606,18 @@ private const val DIAGNOSTIC_DOUBLE = 2
 private const val DIAGNOSTIC_NONE = 3
 private const val ANIMATION_FADE = 1
 private const val ANIMATION_SCALE = 2
+private const val HALF = 0.5
+private const val BLOCK_LINE_WIDTH_DP = 1.5f
+private const val BLOCK_LINE_ALPHA = 0x80
+private const val BLOCK_LINE_DARK = 0xFF5FBF63.toInt()
+private const val BLOCK_LINE_LIGHT = 0xFF2E8B37.toInt()
 
 // Weitere Darstellungsoptionen von sora-editor: Zeile, Einrückungslinien, Cursor, Bildlaufleisten, Diagnosen.
 private fun applySoraDisplay(editor: CodeEditor, settings: EditorDisplaySettings) {
     editor.isHighlightCurrentLine = settings.highlightCurrentLine
     editor.isBlockLineEnabled = settings.indentGuides
     editor.isHighlightCurrentBlock = settings.indentGuides
+    editor.blockLineWidth = BLOCK_LINE_WIDTH_DP
     editor.setCursorBlinkPeriod(if (settings.cursorBlink) CURSOR_BLINK_MS else 0)
     val animatorClass = when (settings.cursorAnimationStyle) {
         ANIMATION_FADE -> io.github.rosemoe.sora.widget.style.builtin.FadeCursorAnimator::class.java

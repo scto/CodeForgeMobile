@@ -3233,4 +3233,5 @@
     <string name="output_window_drag">Ziehen zum Verschieben</string>
     <string name="output_window_not_found">Datei %1$s im geöffneten Projekt nicht gefunden</string>
     <string name="build_tab_leeren">Leeren</string>
+    <string name="lspfeat_alongside_warning">Jeder zusätzliche Server braucht eigenen Speicher und CPU (JVM-Server oft 300–800 MB) und analysiert dieselben Dateien erneut. Doppelte Vorschläge, Hover-Texte oder Warnungen sind möglich. Empfohlen: ein Hauptserver je Sprache; einen zweiten nur für Funktionen starten, die dem Hauptserver fehlen.</string>
 </resources>

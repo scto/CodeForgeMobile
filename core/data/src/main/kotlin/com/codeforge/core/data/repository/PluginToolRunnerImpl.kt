@@ -242,6 +242,7 @@ class PluginToolRunnerImpl internal constructor(
             when (r.archive ?: DownloadArchive.FILE) {
                 DownloadArchive.ZIP -> ArchiveUtils.extractZip(archive, staging).getOrThrow()
                 DownloadArchive.TAR_GZ -> ArchiveUtils.extractTarGz(archive, staging).getOrThrow()
+                DownloadArchive.TAR_XZ -> ArchiveUtils.extractTarXz(archive, staging).getOrThrow()
                 DownloadArchive.FILE -> archive.copyTo(File(staging, r.check), overwrite = true)
             }
             if (r.stripTopDir) stripTopDir(staging)

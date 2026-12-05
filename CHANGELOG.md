@@ -11,7 +11,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Neue Sprachserver-Plugins:** `light-json-lsp` (Rust, aus Xed-Editor/JSON-LSP; JSON/JSONC mit Schemas,
+  Formatierung, Schlüssel-Sortierung – ohne Node.js) und **ZLS (Zig)** samt Zig 0.17.1 (ZLS 0.17.0, statische
+  Binaries für aarch64/arm/x86_64). `.zig`/`.zon` öffnen jetzt als Zig, `.jsonc` als JSON. / New LSP plugins
+  light-json-lsp and ZLS (incl. Zig 0.17.1); `.zig`/`.zon` and `.jsonc` mapped.
+- **Plugin-Downloads als `tar.xz`** (`archive: "tar.xz"`, über org.tukaani:xz) und `ziglang.org` als erlaubter
+  Store-Download-Host. `PATH` in `env` eines Sprachservers wird dem vorhandenen PATH vorangestellt. / tar.xz
+  downloads, ziglang.org allowed, LSP `env.PATH` is prepended.
+- **Editor-Theme „Feslake“** (KiquarSL, Xed-Editor) als Farbschema-Plugin mit TextMate-Theme, Dunkel/Hell; Xed-Themes
+  lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
+
 ### Geändert / Changed
+- **Einrückungs-/Faltungslinien deutlicher:** grüne Blocklinien (1,5 dp), der Block um den Cursor kräftig, die
+  übrigen halbtransparent – unabhängig vom Theme gut sichtbar. / Clearer indent/fold guides, current block highlighted.
+- **Sprachserver „Zusätzlich starten“:** Hinweis auf Speicher-/CPU-Bedarf und mögliche doppelte Meldungen, sobald
+  die Option aktiv ist. / Alongside option shows a RAM/CPU and duplicate-results warning.
 - **JVM-Werkzeuge auf JDK 21:** Kotlin Language Server (jetzt 1.3.13), Eclipse JDT LS, java-language-server, LemMinX,
   ktfmt und google-java-format verlangen `openjdk-21` statt `openjdk-17` (JDT LS braucht mindestens Java 21). Kotlin LS
   und JDT LS starten mit fest eingestelltem `JAVA_HOME` auf JDK 21 – unabhängig vom JDK, das für Gradle gewählt ist.

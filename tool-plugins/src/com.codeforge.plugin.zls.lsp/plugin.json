@@ -1,0 +1,86 @@
+{
+  "id": "com.codeforge.plugin.zls.lsp",
+  "name": "ZLS (Zig) (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet ZLS (Zig) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download Zig 0.17.1 von ziglang.org und ZLS 0.17.0 von GitHub (aarch64/arm/x86_64)).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "zls",
+        "label": "ZLS (Zig)",
+        "languages": [
+          "zig"
+        ],
+        "command": [
+          "${deps}/zls/zls"
+        ],
+        "env": {
+          "PATH": "${deps}/zig"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "manager": "download",
+        "name": "zig",
+        "url": "https://ziglang.org/download/0.17.1/zig-aarch64-linux-0.17.1.tar.xz",
+        "sha256": "a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795",
+        "archive": "tar.xz",
+        "check": "zig",
+        "arch": "aarch64",
+        "stripTopDir": true
+      },
+      {
+        "manager": "download",
+        "name": "zig",
+        "url": "https://ziglang.org/download/0.17.1/zig-arm-linux-0.17.1.tar.xz",
+        "sha256": "45b5262ef4d4d1e70d21683b2ef4c1b765b067f34a13e2aa57d5f92bb02382a9",
+        "archive": "tar.xz",
+        "check": "zig",
+        "arch": "arm",
+        "stripTopDir": true
+      },
+      {
+        "manager": "download",
+        "name": "zig",
+        "url": "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz",
+        "sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a",
+        "archive": "tar.xz",
+        "check": "zig",
+        "arch": "x86_64",
+        "stripTopDir": true
+      },
+      {
+        "manager": "download",
+        "name": "zls",
+        "url": "https://github.com/zigtools/zls/releases/download/0.17.0/zls-aarch64-linux.tar.xz",
+        "sha256": "0d314f3cab30da770328e1b8c84ab89bb308e56dbc26a85ac82429ff02b44873",
+        "archive": "tar.xz",
+        "check": "zls",
+        "arch": "aarch64"
+      },
+      {
+        "manager": "download",
+        "name": "zls",
+        "url": "https://github.com/zigtools/zls/releases/download/0.17.0/zls-arm-linux.tar.xz",
+        "sha256": "51542693ec0a19cf870f95e6f06971af84779cbe294d8899fa6484131ced43e7",
+        "archive": "tar.xz",
+        "check": "zls",
+        "arch": "arm"
+      },
+      {
+        "manager": "download",
+        "name": "zls",
+        "url": "https://github.com/zigtools/zls/releases/download/0.17.0/zls-x86_64-linux.tar.xz",
+        "sha256": "dfa4514e1868803fdf2ae56832c88b9d400094d70ea6bb136b57bcc91af10258",
+        "archive": "tar.xz",
+        "check": "zls",
+        "arch": "x86_64"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.4"
+}

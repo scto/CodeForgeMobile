@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -190,6 +191,32 @@ private fun AlongsideRow(settings: LspServerSettings, onChange: (Boolean) -> Uni
             )
         }
         Switch(checked = settings.alongside, enabled = settings.enabled, onCheckedChange = onChange)
+    }
+    if (settings.alongside) AlongsideWarning()
+}
+
+// Hinweis bei parallelen Servern: Speicher/CPU und doppelte Meldungen (Store-Plugins können mehrere Server je Sprache liefern).
+@Composable
+private fun AlongsideWarning() {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp),
+    ) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+            Icon(
+                Icons.Filled.WarningAmber,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                stringRes(R.string.lspfeat_alongside_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
     }
 }
 

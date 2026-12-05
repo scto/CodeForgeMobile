@@ -1,0 +1,24 @@
+{
+  "colors": {
+    "background": "#1D1D1D",
+    "onBackground": "#bbbbbb",
+    "surface": "#1D1D1D",
+    "onSurface": "#bbbbbb",
+    "surfaceVariant": "#2D2D2D",
+    "onSurfaceVariant": "#bbbbbb",
+    "surfaceContainer": "#2D2D2D",
+    "primary": "#D97D2D",
+    "onPrimary": "#bbbbbb",
+    "primaryContainer": "#2D2D2D",
+    "onPrimaryContainer": "#bbbbbb",
+    "secondary": "#D97D2D",
+    "onSecondary": "#bbbbbb",
+    "secondaryContainer": "#2D2D2D",
+    "onSecondaryContainer": "#bbbbbb",
+    "error": "#F2392B",
+    "onError": "#bbbbbb",
+    "outline": "#43413F",
+    "outlineVariant": "#4B4B4B"
+  },
+  "textmateTheme": "syntax/dark.json"
+}

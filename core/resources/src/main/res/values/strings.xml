@@ -3233,4 +3233,5 @@
     <string name="output_window_drag">Drag to move</string>
     <string name="output_window_not_found">File %1$s not found in the open project</string>
     <string name="build_tab_leeren">Clear</string>
+    <string name="lspfeat_alongside_warning">Each additional server needs its own memory and CPU (JVM servers often 300–800 MB) and analyses the same files again. Duplicate completions, hover texts or warnings are possible. Recommended: one main server per language; start a second one only for features the main server lacks.</string>
 </resources>

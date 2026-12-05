@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.xz)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

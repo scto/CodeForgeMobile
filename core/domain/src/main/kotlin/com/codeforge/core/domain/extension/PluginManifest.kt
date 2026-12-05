@@ -460,7 +460,7 @@ enum class RequirementManager(val id: String) {
 
 /** Format einer Download-Voraussetzung: [FILE] wird unverändert gespeichert (z. B. ein JAR). */
 enum class DownloadArchive(val id: String) {
-    ZIP("zip"), TAR_GZ("tar.gz"), FILE("file");
+    ZIP("zip"), TAR_GZ("tar.gz"), TAR_XZ("tar.xz"), FILE("file");
 
     companion object {
         /** Liefert das Format zur [id] oder `null`. */

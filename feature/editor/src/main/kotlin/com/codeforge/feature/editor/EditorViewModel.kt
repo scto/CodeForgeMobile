@@ -2316,7 +2316,7 @@ class EditorViewModel @Inject constructor(
                 "kt", "kts" -> "kotlin"
                 "java" -> "java"
                 "xml", "xsd", "xsl", "xslt", "svg", "plist" -> "xml"
-                "json" -> "json"
+                "json", "jsonc" -> "json"
                 "py" -> "python"
                 "c", "h" -> "c"
                 "cpp", "cc", "cxx", "hpp", "hh" -> "cpp"
@@ -2330,6 +2330,7 @@ class EditorViewModel @Inject constructor(
                 "ts", "tsx", "mts", "cts" -> "typescript"
                 "js", "jsx", "mjs", "cjs" -> "javascript"
                 "dart" -> "dart"
+                "zig", "zon" -> "zig"
                 "cmake" -> "cmake"
                 "gradle" -> "plaintext"
                 else -> {

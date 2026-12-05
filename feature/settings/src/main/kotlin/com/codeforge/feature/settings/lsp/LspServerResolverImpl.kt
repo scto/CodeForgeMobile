@@ -100,10 +100,14 @@ class LspServerResolverImpl internal constructor(
         }
         if (command.isEmpty() || missing) return null
         val base = baseEnvironment()
-        // Optionen (…_OPTS/…_OPTIONS) werden an eigene Werte des Nutzers angehängt; alles andere (z. B. JAVA_HOME
-        // des Plugins: JDT LS braucht JDK 21, egal welches JDK für Gradle eingestellt ist) ersetzt den Wert.
+        // Optionen (…_OPTS/…_OPTIONS) werden an eigene Werte des Nutzers angehängt, PATH wird vorangestellt (z. B. zig
+        // für zls); alles andere (z. B. JAVA_HOME des Plugins: JDT LS braucht JDK 21) ersetzt den Wert.
         val merged = base + env.filterValues { it.isNotBlank() }.mapValues { (k, v) ->
-            if (k.endsWith("OPTS") || k.endsWith("OPTIONS")) listOfNotNull(base[k], v).joinToString(" ") else v
+            when {
+                k.endsWith("OPTS") || k.endsWith("OPTIONS") -> listOfNotNull(base[k], v).joinToString(" ")
+                k == "PATH" -> listOfNotNull(v, base[k] ?: System.getenv("PATH")).joinToString(":")
+                else -> v
+            }
         }
         return LspServerLaunch(
             command = command,

@@ -31,6 +31,11 @@ FORMATTERS = [
     ("taplo-format", "Taplo Format", ["toml"], [], ["taplo", "format", "-"], "pkg install taplo"),
 ]
 
+ZIG_VERSION, ZLS_VERSION = "0.17.1", "0.17.0"
+# Server, die neue Host-Funktionen brauchen (zls: tar.xz-Downloads, ziglang.org, PATH-Voranstellung).
+LSP_MIN_HOST = {"zls": "3.6.4"}
+LIGHT_JSON_COMMIT = "5b6eb9a3f082c467eb080f9e47ea2ba0df80518a"
+
 # (name, label, languages, command, install) – `languages` = Sprach-IDs des Editors; mehrere Server je Plugin möglich
 LSP = [
     ("clangd", "clangd (C/C++)", [("clangd", ["c", "cpp"], ["clangd", "--background-index"])], "pkg install clang"),
@@ -83,6 +88,16 @@ LSP = [
      # java-Launcher liest JDK_JAVA_OPTIONS – darüber kommen die JVM-Optionen aus den Einstellungen an.
      [("kmp-lsp", ["kotlin", "java", "swift"], ["${deps}/kmp-lsp/kmp-lsp"], {"JDK_JAVA_OPTIONS": "${jvmArgs}"})],
      "Download kmp-lsp termux-2 von GitHub (aarch64/x86_64)"),
+    # light-json-lsp (Rust, tree-sitter, MIT) aus Xed-Editor/JSON-LSP: schneller JSON/JSONC-Server mit Schemas,
+    # Formatierung und Schlüssel-Sortierung – Alternative zu vscode-json-language-server ohne Node.js.
+    ("light-json-lsp", "light-json-lsp (JSON)",
+     [("light-json-lsp", ["json"], ["${deps}/light-json-lsp/light-json-lsp"])],
+     "Download light-json-lsp von GitHub (aarch64/arm/x86_64)"),
+    # ZLS braucht `zig` im PATH; beide sind statische Binaries (Zig-Release von ziglang.org, ZLS von GitHub).
+    # PATH aus `env` wird dem PATH der Umgebung vorangestellt (LspServerResolverImpl).
+    ("zls", "ZLS (Zig)",
+     [("zls", ["zig"], ["${deps}/zls/zls"], {"PATH": "${deps}/zig"})],
+     f"Download Zig {ZIG_VERSION} von ziglang.org und ZLS {ZLS_VERSION} von GitHub (aarch64/arm/x86_64)"),
 ]
 
 
@@ -133,6 +148,26 @@ REQUIRES = {
         {**_dl("kmp-lsp", "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-x86_64.tar.gz",
                "b0a554fe44dbe07e2ca9c9d4871bb9dc05a9fe0b40ab3aa07b2b1596ed765c1a", "tar.gz", "kmp-lsp"),
          "arch": "x86_64", "stripTopDir": True}],
+    "light-json-lsp": [
+        {**_dl("light-json-lsp", f"https://github.com/Xed-Editor/JSON-LSP/raw/{LIGHT_JSON_COMMIT}/bin/{abi}/light-json-lsp",
+               sha, "file", "light-json-lsp"), "arch": arch}
+        for arch, abi, sha in (
+            ("aarch64", "arm64-v8a", "64b2ec7d5dd412716bdd846ababc87f6fa6aeaf300a19af7e1e4e77a876d6f92"),
+            ("arm", "armeabi-v7a", "c991031f0a5731871e45db09ac6f0f90e1dc0b4b5a6709719d36ecb53abfe3f0"),
+            ("x86_64", "x86_64", "e2715e29ad59af3168dc5c5ba3d596dd033099c57b986d7f5b5e1e5dd4504047"))],
+    "zls": [
+        *({**_dl("zig", f"https://ziglang.org/download/{ZIG_VERSION}/zig-{arch}-linux-{ZIG_VERSION}.tar.xz",
+                 sha, "tar.xz", "zig"), "arch": arch, "stripTopDir": True}
+          for arch, sha in (
+              ("aarch64", "a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795"),
+              ("arm", "45b5262ef4d4d1e70d21683b2ef4c1b765b067f34a13e2aa57d5f92bb02382a9"),
+              ("x86_64", "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"))),
+        *({**_dl("zls", f"https://github.com/zigtools/zls/releases/download/{ZLS_VERSION}/zls-{arch}-linux.tar.xz",
+                 sha, "tar.xz", "zls"), "arch": arch}
+          for arch, sha in (
+              ("aarch64", "0d314f3cab30da770328e1b8c84ab89bb308e56dbc26a85ac82429ff02b44873"),
+              ("arm", "51542693ec0a19cf870f95e6f06971af84779cbe294d8899fa6484131ced43e7"),
+              ("x86_64", "dfa4514e1868803fdf2ae56832c88b9d400094d70ea6bb136b57bcc91af10258")))],
     "java-language-server": [JDK, _dl(
         "java-language-server",
         "https://github.com/scto/codeforge-tools/raw/main/dist/java-language-server-0.2.49-r1.tar.gz",
@@ -271,7 +306,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.1.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.1.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.1.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.2.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):
@@ -316,9 +351,12 @@ def main(out):
             if env:
                 item["env"] = env[0]
             items.append(item)
-        dump(folder / "plugin.json", manifest(pid, f"{label} (Language Server)",
-             f"Bindet {label} ein. Fehlende Programme installiert die App nach Bestätigung (sonst: {install}).",
-             {"lspServers": items, "requires": REQUIRES[name]}))
+        m = manifest(pid, f"{label} (Language Server)",
+                     f"Bindet {label} ein. Fehlende Programme installiert die App nach Bestätigung (sonst: {install}).",
+                     {"lspServers": items, "requires": REQUIRES[name]})
+        if name in LSP_MIN_HOST:
+            m["minHostVersion"] = LSP_MIN_HOST[name]
+        dump(folder / "plugin.json", m)
         pack(out, pid, folder)
     tool_ids = []
     for name, label, desc, tid, tlabel, tdesc, script, prompt, confirm, req, timeout in TOOLS:

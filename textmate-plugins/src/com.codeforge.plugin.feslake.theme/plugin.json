@@ -1,0 +1,25 @@
+{
+  "id": "com.codeforge.plugin.feslake.theme",
+  "name": "Feslake (Editor-Theme)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Feslake von KiquarSL (Xed-Editor-Theme, https://github.com/KiquarSL/xed-feslake) als Farbschema mit TextMate-Editor-Theme, Dunkel- und Hell-Variante.",
+  "permissions": [],
+  "contributes": {
+    "colorThemes": [
+      {
+        "id": "feslake-dark",
+        "label": "Feslake Dark",
+        "uiTheme": "dark",
+        "path": "themes/dark.json"
+      },
+      {
+        "id": "feslake-light",
+        "label": "Feslake Light",
+        "uiTheme": "light",
+        "path": "themes/light.json"
+      }
+    ]
+  }
+}

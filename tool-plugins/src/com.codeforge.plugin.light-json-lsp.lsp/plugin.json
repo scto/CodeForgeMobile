@@ -1,0 +1,52 @@
+{
+  "id": "com.codeforge.plugin.light-json-lsp.lsp",
+  "name": "light-json-lsp (JSON) (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet light-json-lsp (JSON) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download light-json-lsp von GitHub (aarch64/arm/x86_64)).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "light-json-lsp",
+        "label": "light-json-lsp (JSON)",
+        "languages": [
+          "json"
+        ],
+        "command": [
+          "${deps}/light-json-lsp/light-json-lsp"
+        ]
+      }
+    ],
+    "requires": [
+      {
+        "manager": "download",
+        "name": "light-json-lsp",
+        "url": "https://github.com/Xed-Editor/JSON-LSP/raw/5b6eb9a3f082c467eb080f9e47ea2ba0df80518a/bin/arm64-v8a/light-json-lsp",
+        "sha256": "64b2ec7d5dd412716bdd846ababc87f6fa6aeaf300a19af7e1e4e77a876d6f92",
+        "archive": "file",
+        "check": "light-json-lsp",
+        "arch": "aarch64"
+      },
+      {
+        "manager": "download",
+        "name": "light-json-lsp",
+        "url": "https://github.com/Xed-Editor/JSON-LSP/raw/5b6eb9a3f082c467eb080f9e47ea2ba0df80518a/bin/armeabi-v7a/light-json-lsp",
+        "sha256": "c991031f0a5731871e45db09ac6f0f90e1dc0b4b5a6709719d36ecb53abfe3f0",
+        "archive": "file",
+        "check": "light-json-lsp",
+        "arch": "arm"
+      },
+      {
+        "manager": "download",
+        "name": "light-json-lsp",
+        "url": "https://github.com/Xed-Editor/JSON-LSP/raw/5b6eb9a3f082c467eb080f9e47ea2ba0df80518a/bin/x86_64/light-json-lsp",
+        "sha256": "e2715e29ad59af3168dc5c5ba3d596dd033099c57b986d7f5b5e1e5dd4504047",
+        "archive": "file",
+        "check": "light-json-lsp",
+        "arch": "x86_64"
+      }
+    ]
+  }
+}

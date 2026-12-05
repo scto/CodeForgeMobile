@@ -28,9 +28,9 @@ class TextMatePluginsValidTest {
     }
 
     @Test
-    fun `15 TextMate-Plugins sind gueltig und deklarativ`() {
+    fun `TextMate-Plugins sind gueltig`() {
         val folders = root("textmate-plugins/src").listFiles { f -> f.isDirectory }.orEmpty()
-        assertEquals(15, folders.size)
+        assertEquals(16, folders.size)
         folders.forEach { dir ->
             checkPlugin(dir)
             val m = PluginManifestParser.parse(File(dir, "plugin.json").readText()).getOrThrow()
