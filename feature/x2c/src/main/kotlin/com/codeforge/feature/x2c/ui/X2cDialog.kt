@@ -1,5 +1,6 @@
 package com.codeforge.feature.x2c.ui
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,6 +77,8 @@ fun X2cDialog(
     val hasCatalog = plan?.hasVersionCatalog ?: false
 
     AlertDialog(
+
+        containerColor = CfColors.panel,
         onDismissRequest = { onIntent(X2cIntent.DismissDialog(dontAskAgain = false)) },
         // Plattform-Standardbreite (~280 dp) ist für die Layout-Liste und drei Buttons zu schmal.
         properties = DialogProperties(usePlatformDefaultWidth = false),

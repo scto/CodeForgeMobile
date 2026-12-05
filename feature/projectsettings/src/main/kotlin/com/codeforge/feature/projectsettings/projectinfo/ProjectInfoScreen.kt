@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.projectsettings.projectinfo
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,13 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +41,13 @@ import com.codeforge.core.domain.model.CreationSource
 import com.codeforge.core.domain.model.ProjectStats
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
-import com.codeforge.core.ui.SettingsTopBar
+import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -69,18 +72,12 @@ fun ProjectInfoScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
+    SettingsScaffold(
+        title = stringRes(R.string.projectinfo_title),
+        onBack = onBack,
         modifier = modifier,
-        topBar = {
-            SettingsTopBar(
-                title = stringRes(R.string.projectinfo_title),
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = onRefresh, enabled = state !is ProjectInfoState.Loading) {
-                        Icon(Icons.Filled.Refresh, contentDescription = stringRes(R.string.common_aktualisieren))
-                    }
-                },
-            )
+        actions = {
+            CfIconButton(Icons.Filled.Refresh, stringRes(R.string.common_aktualisieren), onRefresh, enabled = state !is ProjectInfoState.Loading)
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
@@ -90,14 +87,14 @@ fun ProjectInfoScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = CfColors.brand)
                     Text(
                         if (state.filesRead > 0) stringRes(R.string.projectinfo_reading, state.filesRead) else stringRes(R.string.projectinfo_analyzing),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 is ProjectInfoState.Failed -> Text(
-                    state.message, color = MaterialTheme.colorScheme.error,
+                    state.message, color = CfColors.error,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
                 is ProjectInfoState.Loaded -> StatsContent(state.stats)
@@ -133,7 +130,7 @@ private fun StatsContent(s: ProjectStats, modifier: Modifier = Modifier) {
         Text(
             stringRes(R.string.projectinfo_analyzed_at, f.date(s.analyzedAtMillis)),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             modifier = Modifier.padding(start = 8.dp, bottom = 16.dp),
         )
     }
@@ -144,14 +141,14 @@ private fun StatsContent(s: ProjectStats, modifier: Modifier = Modifier) {
 private fun HeaderBlock(s: ProjectStats) {
     Block {
         Text(s.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(s.rootPath, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.StartEllipsis)
+        Text(s.rootPath, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 2, overflow = TextOverflow.StartEllipsis)
         if (s.projectKinds.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                s.projectKinds.forEach { AssistChip(onClick = {}, label = { Text(it) }) }
+                s.projectKinds.forEach { CfBadge(it, CfColors.blueprint) }
             }
         }
         if (s.truncated) {
-            Text(stringRes(R.string.projectinfo_truncated), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(stringRes(R.string.projectinfo_truncated), style = MaterialTheme.typography.bodySmall, color = CfColors.error)
         }
     }
 }
@@ -185,7 +182,7 @@ private fun LanguageChartSection(s: ProjectStats, f: Formats) {
             otherLabel = other,
             formatValue = f::number,
         )
-        Text(stringRes(R.string.projectinfo_chart_languages_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringRes(R.string.projectinfo_chart_languages_note), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
     }
 }
 
@@ -213,7 +210,7 @@ private fun ModulesSection(s: ProjectStats, f: Formats) {
             Text(
                 stringRes(R.string.projectinfo_more_modules, s.modules.size - MAX_BARS),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
     }
@@ -285,29 +282,44 @@ private fun LargestFilesSection(s: ProjectStats, f: Formats) {
 }
 
 private const val MAX_BARS = 8
+private const val TILE_MIN_WIDTH = 120
+private const val KEY_WEIGHT = 0.45f
 
+// Block im UI3-Stil: Panel, 1-dp-Rand, Radius 12.
 @Composable
 private fun Block(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    Surface(
+        shape = RoundedCornerShape(CfRadius.Card),
+        color = CfColors.panel,
+        border = BorderStroke(CfSize.Hairline, CfColors.border),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(CfSpace.CardPadding), verticalArrangement = Arrangement.spacedBy(CfSpace.S), content = content)
     }
 }
 
+// Abschnitt: Kopf in Großbuchstaben (11 sp), Haarlinie, Inhalt.
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Block {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        HorizontalDivider()
+        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
+        HorizontalDivider(color = CfColors.border)
         content()
     }
 }
 
+// Kennzahl-Kachel: Beschriftung klein, Wert groß.
 @Composable
 private fun Tile(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.widthIn(min = 120.dp)) {
-        Column(Modifier.padding(14.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Surface(
+        shape = RoundedCornerShape(CfRadius.Card),
+        color = CfColors.panel,
+        border = BorderStroke(CfSize.Hairline, CfColors.border),
+        modifier = modifier.widthIn(min = TILE_MIN_WIDTH.dp),
+    ) {
+        Column(Modifier.padding(CfSpace.M)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -315,8 +327,8 @@ private fun Tile(label: String, value: String, modifier: Modifier = Modifier) {
 @Composable
 private fun KeyValue(key: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Text(key, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.45f))
-        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.55f))
+        Text(key, style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary, modifier = Modifier.weight(KEY_WEIGHT))
+        Text(value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f - KEY_WEIGHT))
     }
 }
 

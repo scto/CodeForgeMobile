@@ -1,6 +1,12 @@
 // Modul: :feature:onboarding
 package com.codeforge.feature.onboarding
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSize
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -135,7 +141,10 @@ private fun PermissionRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (canRequest) Modifier.clickable(onClick = { onRequest?.invoke() }) else Modifier)
+            .then(if (canRequest) Modifier.clickable(onClick = { onRequest?.invoke() }) else Modifier),
+        shape = RoundedCornerShape(CfRadius.Card),
+        colors = CardDefaults.cardColors(containerColor = CfColors.panel),
+        border = BorderStroke(CfSize.Hairline, if (granted) CfColors.success else CfColors.border),
     ) {
         Row(
             modifier = Modifier.padding(16.dp),

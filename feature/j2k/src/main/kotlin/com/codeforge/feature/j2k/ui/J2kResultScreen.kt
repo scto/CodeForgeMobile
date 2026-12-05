@@ -1,5 +1,10 @@
 package com.codeforge.feature.j2k.ui
 
+import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,13 +24,11 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,6 +61,7 @@ fun J2kResultScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = CfColors.canvas,
         bottomBar = {
             Row(
                 modifier = Modifier
@@ -65,18 +69,8 @@ fun J2kResultScreen(
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
-                    onClick = { onIntent(J2kIntent.RestoreBackup) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(text = stringRes(R.string.j2k_action_undo))
-                }
-                Button(
-                    onClick = { onIntent(J2kIntent.DismissResult) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(text = stringRes(R.string.j2k_action_close))
-                }
+                CfSecondaryButton(stringRes(R.string.j2k_action_undo), { onIntent(J2kIntent.RestoreBackup) }, Modifier.weight(1f))
+                CfPrimaryButton(stringRes(R.string.j2k_action_close), { onIntent(J2kIntent.DismissResult) }, Modifier.weight(1f))
             }
         }
     ) { padding ->
@@ -90,8 +84,7 @@ fun J2kResultScreen(
 
             Text(
                 text = stringRes(R.string.j2k_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleLarge
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -100,7 +93,7 @@ fun J2kResultScreen(
             Text(
                 text = stringRes(R.string.j2k_disclaimer),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -108,9 +101,8 @@ fun J2kResultScreen(
             // Summary Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                colors = CardDefaults.cardColors(containerColor = CfColors.panel),
+                border = BorderStroke(CfSize.Hairline, CfColors.border)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -181,7 +173,8 @@ private fun FileResultRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = CfColors.panel),
+                border = BorderStroke(CfSize.Hairline, CfColors.border)
     ) {
         Row(
             modifier = Modifier

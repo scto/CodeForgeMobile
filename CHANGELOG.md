@@ -63,7 +63,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Mono und Modul-Badge, ab 600 dp zweispaltig, UI3-Dialoge), Projekt-Assistent (Vorlagenkarten, Formular in
   Gruppen Allgemein/Build/Versionsverwaltung mit Beschriftung über dem Feld), Dialog für Abhängigkeits-Updates und
   Keystore-Manager (Hinweisleisten, Tabs, Keystore-Karten mit Badges „Aktiv für Builds“/„Debug-Key“, SHA-256 in Mono).
-  / UI3 stage 3: welcome screen, project wizard, dependency update dialog, keystore manager.
+  Dazu Projekteinstellungen (Tabs Release/Debug, Gruppen Build-Optionen und Signatur), Projekt-Info (Blöcke und
+  Kacheln im UI3-Stil, Diagramme unverändert), Abhängigkeitsgraph (Suche, Filter-Chips), Hardcoded Strings (Suche,
+  Chips, Fundkarten, Aktionsleiste) sowie Rahmen und Dialogflächen von J2K, X2C, Theme-Builder und Onboarding. /
+  UI3 stage 3: welcome screen, project wizard, dependency update dialog, keystore manager, project settings/info,
+  dependency graph, hardcoded strings, frames of J2K/X2C/theme builder/onboarding.
 - **Einrückungs-/Faltungslinien deutlicher:** grüne Blocklinien (1,5 dp), der Block um den Cursor kräftig, die
   übrigen halbtransparent – unabhängig vom Theme gut sichtbar. / Clearer indent/fold guides, current block highlighted.
 - **Sprachserver „Zusätzlich starten“:** Hinweis auf Speicher-/CPU-Bedarf und mögliche doppelte Meldungen, sobald

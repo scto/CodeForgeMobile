@@ -1,5 +1,6 @@
 package com.codeforge.feature.x2c.ui
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -331,6 +332,7 @@ private fun UndoConflictDialog(
     onResolve: (UndoConflictPolicy) -> Unit
 ) {
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = {},
         title = { Text(stringRes(R.string.x2c_undo_conflict_title)) },
         text = { Text(stringRes(R.string.x2c_undo_conflict_message, path)) },

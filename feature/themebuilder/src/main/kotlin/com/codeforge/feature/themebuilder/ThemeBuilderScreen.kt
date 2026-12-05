@@ -1,6 +1,8 @@
 // Modul: :feature:themebuilder
 package com.codeforge.feature.themebuilder
 
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfColors
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -144,6 +146,7 @@ fun ThemeBuilderContent(
 
     Scaffold(
         modifier = modifier,
+        containerColor = CfColors.canvas,
         topBar = {
             SettingsTopBar(
                 title = if (state.projectName.isBlank()) {
@@ -153,9 +156,7 @@ fun ThemeBuilderContent(
                 },
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = { onEvent(ThemeBuilderUiEvent.Reset) }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = stringRes(R.string.themebuilder_reset))
-                    }
+                    CfIconButton(Icons.Filled.Refresh, stringRes(R.string.themebuilder_reset), { onEvent(ThemeBuilderUiEvent.Reset) })
                 },
             )
         },
@@ -498,6 +499,7 @@ private fun RolesSection(roles: ColorRoles) {
 private fun InstallDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(stringRes(R.string.themebuilder_install_title)) },
         text = {

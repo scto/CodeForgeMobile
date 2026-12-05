@@ -3271,4 +3271,7 @@
     <string name="pw_group_git">Version control</string>
     <string name="signing_gradle_active_badge">Active for builds</string>
     <string name="signing_debug_key_badge">Debug key</string>
+    <string name="project_settings_group_build">Build options</string>
+    <string name="project_settings_signing_assigned">Assigned: %1$s (%2$s)</string>
+    <string name="project_settings_signing_default">No project-specific key assigned – the default key (or the default debug key) is used.</string>
 </resources>

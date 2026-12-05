@@ -20,12 +20,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -36,21 +33,18 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +60,17 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.codeforge.libs.hardcodedstrings.model.ExtractionPlan
 import com.codeforge.libs.hardcodedstrings.model.HardcodedStringFinding
 import com.codeforge.libs.hardcodedstrings.model.ReplacementContextType
@@ -117,66 +122,38 @@ fun HardcodedStringsScreen(
     onNavigateBack: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
-    Scaffold(
+    SettingsScaffold(
+        title = stringRes(R.string.hardcoded_strings_title),
+        onBack = onNavigateBack,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text(stringRes(R.string.hardcoded_strings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringRes(R.string.common_zurueck)
-                        )
-                    }
-                },
-                actions = {
-                    if (uiState.isUndoAvailable) {
-                        IconButton(onClick = { onEvent(HardcodedStringsUiEvent.RequestUndo) }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.Undo,
-                                contentDescription = stringRes(R.string.hardcoded_strings_rueckgaengig)
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = {
-                            onEvent(HardcodedStringsUiEvent.ScanRequested(uiState.targetPath, uiState.projectRoot))
-                        }
-                    ) {
-                        Icon(
-                            Icons.Default.Refresh,
-                            contentDescription = stringRes(R.string.hardcoded_strings_neu_scannen)
-                        )
-                    }
-                }
-            )
+        actions = {
+            if (uiState.isUndoAvailable) {
+                CfIconButton(Icons.AutoMirrored.Filled.Undo, stringRes(R.string.hardcoded_strings_rueckgaengig), {
+                    onEvent(HardcodedStringsUiEvent.RequestUndo)
+                })
+            }
+            CfIconButton(Icons.Default.Refresh, stringRes(R.string.hardcoded_strings_neu_scannen), {
+                onEvent(HardcodedStringsUiEvent.ScanRequested(uiState.targetPath, uiState.projectRoot))
+            })
         },
         bottomBar = {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Column(Modifier.fillMaxWidth().background(CfColors.panel).navigationBarsPadding()) {
+                HorizontalDivider(color = CfColors.border)
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.L, vertical = CfSpace.S),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = stringRes(R.string.hardcoded_strings_ausgewaehlt, uiState.selectedCount),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.labelMedium,
+                        color = CfColors.textSecondary,
                     )
-
-                    Button(
-                        onClick = { onEvent(HardcodedStringsUiEvent.RequestPreview) },
-                        enabled = uiState.selectedCount > 0 && !uiState.isApplying
-                    ) {
-                        Icon(Icons.Default.AutoFixHigh, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringRes(R.string.hardcoded_strings_vorschau_und_anwenden))
-                    }
+                    CfPrimaryButton(
+                        stringRes(R.string.hardcoded_strings_vorschau_und_anwenden),
+                        { onEvent(HardcodedStringsUiEvent.RequestPreview) },
+                        enabled = uiState.selectedCount > 0 && !uiState.isApplying,
+                    )
                 }
             }
         }
@@ -193,20 +170,12 @@ fun HardcodedStringsScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    OutlinedTextField(
-                        value = uiState.searchQuery,
-                        onValueChange = { onEvent(HardcodedStringsUiEvent.SearchQueryChanged(it)) },
-                        placeholder = { Text(stringRes(R.string.hardcoded_strings_suche_platzhalter)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (uiState.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { onEvent(HardcodedStringsUiEvent.SearchQueryChanged("")) }) {
-                                    Icon(Icons.Default.Clear, contentDescription = null)
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                    CfSearchField(
+                        query = uiState.searchQuery,
+                        onQuery = { onEvent(HardcodedStringsUiEvent.SearchQueryChanged(it)) },
+                        placeholder = stringRes(R.string.hardcoded_strings_suche_platzhalter),
+                        leadingIcon = Icons.Default.Search,
+                        modifier = Modifier.fillMaxWidth(),
                     )
 
                     Spacer(Modifier.height(8.dp))
@@ -218,26 +187,18 @@ fun HardcodedStringsScreen(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FilterChip(
-                            selected = uiState.confidenceFilter == null,
-                            onClick = { onEvent(HardcodedStringsUiEvent.ConfidenceFilterChanged(null)) },
-                            label = { Text(stringRes(R.string.hardcoded_strings_alle)) }
-                        )
-                        FilterChip(
-                            selected = uiState.confidenceFilter == StringConfidence.HIGH,
-                            onClick = { onEvent(HardcodedStringsUiEvent.ConfidenceFilterChanged(StringConfidence.HIGH)) },
-                            label = { Text(stringRes(R.string.hardcoded_strings_sicher)) }
-                        )
-                        FilterChip(
-                            selected = uiState.confidenceFilter == StringConfidence.MEDIUM,
-                            onClick = { onEvent(HardcodedStringsUiEvent.ConfidenceFilterChanged(StringConfidence.MEDIUM)) },
-                            label = { Text(stringRes(R.string.hardcoded_strings_wahrscheinlich)) }
-                        )
-                        FilterChip(
-                            selected = uiState.confidenceFilter == StringConfidence.LOW,
-                            onClick = { onEvent(HardcodedStringsUiEvent.ConfidenceFilterChanged(StringConfidence.LOW)) },
-                            label = { Text(stringRes(R.string.hardcoded_strings_unsicher)) }
-                        )
+                        listOf(
+                            null to stringRes(R.string.hardcoded_strings_alle),
+                            StringConfidence.HIGH to stringRes(R.string.hardcoded_strings_sicher),
+                            StringConfidence.MEDIUM to stringRes(R.string.hardcoded_strings_wahrscheinlich),
+                            StringConfidence.LOW to stringRes(R.string.hardcoded_strings_unsicher),
+                        ).forEach { (confidence, label) ->
+                            CfChip(
+                                label = label,
+                                selected = uiState.confidenceFilter == confidence,
+                                onClick = { onEvent(HardcodedStringsUiEvent.ConfidenceFilterChanged(confidence)) },
+                            )
+                        }
                     }
 
                     Spacer(Modifier.height(8.dp))
@@ -363,9 +324,9 @@ private fun FindingCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
+        shape = RoundedCornerShape(CfRadius.Card),
+        border = BorderStroke(CfSize.Hairline, if (isSelected) CfColors.brand else CfColors.border),
+        colors = CardDefaults.cardColors(containerColor = CfColors.panel)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             // Header Row: Checkbox, File path, Confidence badge
@@ -510,6 +471,7 @@ private fun DiffPreviewDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(stringRes(R.string.hardcoded_strings_diff_titel)) },
         text = {

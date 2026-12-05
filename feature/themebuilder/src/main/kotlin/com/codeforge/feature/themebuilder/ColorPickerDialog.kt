@@ -1,6 +1,7 @@
 // Modul: :feature:themebuilder
 package com.codeforge.feature.themebuilder
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,7 @@ internal fun ColorPickerDialog(
 
     val current = Color(red.toInt(), green.toInt(), blue.toInt())
     AlertDialog(
+        containerColor = CfColors.panel,
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = { Text(title) },

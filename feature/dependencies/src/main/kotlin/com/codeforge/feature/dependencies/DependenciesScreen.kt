@@ -23,9 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FolderOpen
@@ -33,24 +31,20 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Badge
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -72,6 +66,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.domain.model.DependencyNode
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSpace
 
 /** Route der Abhängigkeitsansicht. */
 @Composable
@@ -138,39 +138,16 @@ fun DependenciesScreen(
 ) {
     var searchVisible by remember { mutableStateOf(false) }
 
-    Scaffold(
+    SettingsScaffold(
+        title = stringRes(R.string.dep_graph_title),
+        onBack = onNavigateBack,
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringRes(R.string.dep_graph_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { searchVisible = !searchVisible }) {
-                        Icon(Icons.Default.Search, contentDescription = null)
-                    }
-                    IconButton(onClick = { onIntent(DependenciesUiIntent.Reload) }) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
-                    }
-                    IconButton(onClick = { onIntent(DependenciesUiIntent.ExportGraph) }) {
-                        Icon(Icons.Default.Share, contentDescription = stringRes(R.string.dep_graph_export))
-                    }
-                }
-            )
-        }
+        actions = {
+            CfIconButton(Icons.Default.Search, stringRes(R.string.dep_graph_search_hint), { searchVisible = !searchVisible }, active = searchVisible)
+            CfIconButton(Icons.Default.Refresh, stringRes(R.string.common_aktualisieren), { onIntent(DependenciesUiIntent.Reload) })
+            CfIconButton(Icons.Default.Share, stringRes(R.string.dep_graph_export), { onIntent(DependenciesUiIntent.ExportGraph) })
+        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -179,21 +156,12 @@ fun DependenciesScreen(
         ) {
             // Suchleiste (einblendbar)
             AnimatedVisibility(visible = searchVisible) {
-                OutlinedTextField(
-                    value = state.searchQuery,
-                    onValueChange = { onIntent(DependenciesUiIntent.Search(it)) },
-                    placeholder = { Text(stringRes(R.string.dep_graph_search_hint)) },
-                    trailingIcon = {
-                        if (state.searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { onIntent(DependenciesUiIntent.Search("")) }) {
-                                Icon(Icons.Default.Clear, contentDescription = null)
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                CfSearchField(
+                    query = state.searchQuery,
+                    onQuery = { onIntent(DependenciesUiIntent.Search(it)) },
+                    placeholder = stringRes(R.string.dep_graph_search_hint),
+                    leadingIcon = Icons.Default.Search,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.L, vertical = CfSpace.Xs),
                 )
             }
 
@@ -240,7 +208,7 @@ fun DependenciesScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(color = CfColors.brand)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(stringRes(R.string.dep_graph_loading))
                     }
@@ -437,36 +405,17 @@ private fun FilterChipsRow(
 ) {
     FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S)
     ) {
-        FilterChip(
-            selected = currentFilter == DependencyFilterMode.ALL,
-            onClick = { onSelectFilter(DependencyFilterMode.ALL) },
-            label = { Text(stringRes(R.string.dep_graph_filter_all)) }
-        )
-        FilterChip(
-            selected = currentFilter == DependencyFilterMode.ONLY_CONFLICTS,
-            onClick = { onSelectFilter(DependencyFilterMode.ONLY_CONFLICTS) },
-            label = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringRes(R.string.dep_graph_filter_conflicts))
-                    if (conflictsCount > 0) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Badge { Text("$conflictsCount") }
-                    }
-                }
-            }
-        )
-        FilterChip(
-            selected = currentFilter == DependencyFilterMode.ONLY_PROJECTS,
-            onClick = { onSelectFilter(DependencyFilterMode.ONLY_PROJECTS) },
-            label = { Text(stringRes(R.string.dep_graph_filter_projects)) }
-        )
-        FilterChip(
-            selected = currentFilter == DependencyFilterMode.ONLY_DIRECT,
-            onClick = { onSelectFilter(DependencyFilterMode.ONLY_DIRECT) },
-            label = { Text(stringRes(R.string.dep_graph_filter_direct)) }
-        )
+        val conflictsLabel = stringRes(R.string.dep_graph_filter_conflicts).let { if (conflictsCount > 0) "$it · $conflictsCount" else it }
+        listOf(
+            DependencyFilterMode.ALL to stringRes(R.string.dep_graph_filter_all),
+            DependencyFilterMode.ONLY_CONFLICTS to conflictsLabel,
+            DependencyFilterMode.ONLY_PROJECTS to stringRes(R.string.dep_graph_filter_projects),
+            DependencyFilterMode.ONLY_DIRECT to stringRes(R.string.dep_graph_filter_direct),
+        ).forEach { (mode, label) ->
+            CfChip(label = label, selected = currentFilter == mode, onClick = { onSelectFilter(mode) })
+        }
     }
 }
 

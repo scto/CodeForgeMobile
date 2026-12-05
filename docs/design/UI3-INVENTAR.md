@@ -20,27 +20,27 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:build` | 66 | 20 | 1 | 0 | 26 | 7 | 3 | 44 | XL | 4 | offen |
 | `:feature:composepreview` | 37 | 0 | 1 | 0 | 3 | 0 | 0 | 2 | M | 3 (Vorschau-Inhalt ausnehmen) | offen |
 | `:feature:debug` | 13 | 1 | 0 | 0 | 2 | 8 | 3 | 7 | M | 4 | offen |
-| `:feature:dependencies` | 8 | 0 | 1 | 0 | 4 | 3 | 0 | 0 | M | 3 | offen |
+| `:feature:dependencies` | 8 | 0 | 1 | 0 | 4 | 3 | 0 | 0 | M | 3 | UI3 (Rahmen, Suche, Filter-Chips; Baum und Detail-Sheet unverändert) |
 | `:feature:dependencyupdates` | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | S | 3 | UI3 (Dialog: Panel, Versionen Mono, kompakte Buttons) |
 | `:feature:editor` | 56 | 2 | 0 | 1 | 6 | 13 | 13 | 21 | L | 4 (Chrome) + Schritt 2 (Editor-Inhalt) | offen |
 | `:feature:filetree` | 18 | 0 | 0 | 7 | 0 | 4 | 9 | 9 | M | 2 | teilweise (Kopf, Zeilen, Git-Farben; Dialoge offen) |
 | `:feature:git` | 50 | 6 | 1 | 0 | 5 | 11 | 23 | 38 | L | 2 | teilweise (Panel, Tabs, Commit-Box; Dialoge offen) |
-| `:feature:hardcodedstrings` | 5 | 1 | 1 | 0 | 5 | 2 | 1 | 0 | M | 3 | offen |
-| `:feature:j2k` | 8 | 2 | 0 | 0 | 1 | 0 | 1 | 3 | S | 3 | offen |
+| `:feature:hardcodedstrings` | 5 | 1 | 1 | 0 | 5 | 2 | 1 | 0 | M | 3 | UI3 (Rahmen, Suche, Chips, Fundkarten, Aktionsleiste) |
+| `:feature:j2k` | 8 | 2 | 0 | 0 | 1 | 0 | 1 | 3 | S | 3 | teilweise (Ergebnis-Rahmen, Karten, Buttons, Dialogfläche) |
 | `:feature:layoutdesigner` | 35 | 4 | 1 | 0 | 21 | 11 | 9 | 1 | L | 2 | teilweise (Dateipanel UI3, Designer offen) |
 | `:feature:modulemaker` | 4 | 2 | 0 | 0 | 2 | 2 | 0 | 0 | S | 2 | UI3 |
-| `:feature:onboarding` | 13 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | teilweise (ToolchainScreen UI3) |
+| `:feature:onboarding` | 13 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | teilweise (ToolchainScreen UI3, Berechtigungskarten) |
 | `:feature:plugins` | 19 | 1 | 1 | 0 | 1 | 1 | 3 | 0 | M | 2 | teilweise (Seitenleiste kompakt) |
-| `:feature:projectsettings` | 24 | 1 | 0 | 0 | 1 | 0 | 0 | 8 | M | 3 | offen |
+| `:feature:projectsettings` | 24 | 1 | 0 | 0 | 1 | 0 | 0 | 8 | M | 3 | UI3 (Projekteinstellungen: Tabs, Gruppen; Projekt-Info: Rahmen, Blöcke, Kacheln; Diagrammfarben bleiben) |
 | `:feature:projectwizard` | 17 | 1 | 1 | 0 | 0 | 3 | 3 | 0 | M | 3 | UI3 (Vorlagenkarten, Formular in Gruppen, CfField; Ordnerwahl-Dialog offen) |
 | `:feature:sdkmanager` | 4 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | S | 3 | UI3 (Tabs, Zeilen mit Badges, Kette als Sheet, CfDialog) |
 | `:feature:search` | 7 | 0 | 0 | 0 | 3 | 4 | 1 | 0 | S | 2 | UI3 |
 | `:feature:settings` | 180 | 35 | 1 | 2 | 25 | 44 | 20 | 1 | XL | 1 (automatisch) + 2 (Store, Hub-Feinschliff) | teilweise (Stufe 1: Einstellungsseiten über :core:ui) |
 | `:feature:signing` | 13 | 10 | 0 | 0 | 1 | 20 | 6 | 4 | L | 3 | teilweise (Kopf, Hinweise, CfTabs, Keystore-Karten, Dialog-Flächen; Formularfelder offen) |
 | `:feature:terminal` | 2 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | S | Schritt 2 | offen |
-| `:feature:themebuilder` | 20 | 3 | 0 | 0 | 3 | 4 | 2 | 0 | M | 3 (Vorschauen ausnehmen) | offen |
+| `:feature:themebuilder` | 20 | 3 | 0 | 0 | 3 | 4 | 2 | 0 | M | 3 (Vorschauen ausnehmen) | teilweise (Rahmen, Dialogflächen) |
 | `:feature:welcome` | 9 | 4 | 0 | 0 | 0 | 0 | 4 | 0 | M | 3 | UI3 (Aktionsgruppe, Projektkarten zweispaltig ab 600 dp, CfDialog) |
-| `:feature:x2c` | 13 | 0 | 0 | 0 | 1 | 1 | 2 | 0 | S | 3 | offen |
+| `:feature:x2c` | 13 | 0 | 0 | 0 | 1 | 1 | 2 | 0 | S | 3 | teilweise (Dialogflächen) |
 | `:libs:agent` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 2 | offen |
 | `:libs:hardcoded-strings` | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | offen |
 | `:libs:plugin-ui-api` | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 (API)  | UI3 (ui3-kit per api) |

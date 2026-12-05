@@ -1,5 +1,6 @@
 package com.codeforge.feature.j2k.ui
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +44,8 @@ fun J2kDialog(
     val percentStr = String.format("%.0f", scan?.javaPercentage ?: 0f)
 
     AlertDialog(
+
+        containerColor = CfColors.panel,
         onDismissRequest = { onIntent(J2kIntent.DismissDialog(dontAskAgain = false)) },
         modifier = modifier,
         icon = {
