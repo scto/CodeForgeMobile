@@ -5,8 +5,6 @@ import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.extension.PluginToolRunner
 import com.codeforge.core.domain.extension.ToolRunEvent
 import com.codeforge.core.domain.runtime.IdeActivityRegistry.trackedAs
-import com.codeforge.core.domain.runtime.IdeProgressKind
-import com.codeforge.core.domain.runtime.IdeProgressRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,41 +73,41 @@ class RequirementInstallCoordinator internal constructor(
     private suspend fun installNow(pluginId: String, title: String) {
         if (pluginId in _active.value) return
         _active.update { it + (pluginId to RequirementInstall(pluginId)) }
-        val progressId = IdeProgressRegistry.begin(IdeProgressKind.INSTALL, title)
+        // Fortschritt und Ausgabefenster übernimmt PluginToolRunner.install selbst.
         val tail = ArrayDeque<String>()
-        val exitCode = try {
-            runCatching { run(pluginId, title, progressId, tail) }
+        var exitCode = -1
+        try {
+            exitCode = runCatching { run(pluginId, title, tail) }
                 .onFailure { if (it is CancellationException) throw it }
                 .getOrElse {
-                    tail.addLast(it.message ?: it.javaClass.simpleName)
+                    val message = it.message ?: it.javaClass.simpleName
+                    tail.addLast(message)
                     -1
                 }
         } finally {
-            IdeProgressRegistry.end(progressId)
             _active.update { it - pluginId }
         }
         _outcomes.emit(RequirementInstallOutcome(pluginId, exitCode, tail.toList()))
     }
 
-    private suspend fun run(pluginId: String, title: String, progressId: Long, tail: ArrayDeque<String>): Int {
+    private suspend fun run(pluginId: String, title: String, tail: ArrayDeque<String>): Int {
         val missing = runner.missingRequirements(pluginId)
         if (missing.isEmpty()) return 0
         var exitCode = 0
         runner.install(missing).trackedAs(title).collect { event ->
             when (event) {
-                is ToolRunEvent.Line -> onLine(pluginId, progressId, event.text, tail)
+                is ToolRunEvent.Line -> onLine(pluginId, event.text, tail)
                 is ToolRunEvent.Finished -> exitCode = event.exitCode
             }
         }
         return exitCode
     }
 
-    private fun onLine(pluginId: String, progressId: Long, line: String, tail: ArrayDeque<String>) {
+    private fun onLine(pluginId: String, line: String, tail: ArrayDeque<String>) {
         if (line.isBlank()) return
         tail.addLast(line)
         if (tail.size > TAIL_LINES) tail.removeFirst()
         val percent = PERCENT.matchEntire(line.trim())?.groupValues?.get(1)?.toIntOrNull()
-        IdeProgressRegistry.update(progressId, line, percent)
         _active.update { map ->
             map[pluginId]?.let { map + (pluginId to it.copy(lastLine = line, percent = percent ?: it.percent)) } ?: map
         }

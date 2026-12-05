@@ -11,25 +11,34 @@ import com.codeforge.core.domain.extension.ContributionRepository
 import com.codeforge.core.domain.extension.DeclarativeOnly
 import com.codeforge.core.domain.extension.HostEvent
 import com.codeforge.core.domain.extension.PluginApiVersion
+import com.codeforge.core.domain.extension.PluginBuildInfo
 import com.codeforge.core.domain.extension.PluginCompatibility
 import com.codeforge.core.domain.extension.PluginIssue
 import com.codeforge.core.domain.extension.PluginLoadOrder
 import com.codeforge.core.domain.extension.PluginLogRepository
+import com.codeforge.core.domain.extension.PluginManifestParser
 import com.codeforge.core.domain.extension.PluginNode
 import com.codeforge.core.domain.extension.PluginSettingsRepository
 import com.codeforge.core.domain.extension.PluginSignatures
 import com.codeforge.core.domain.extension.SandboxPolicy
-import com.codeforge.core.domain.extension.PluginBuildInfo
-import com.codeforge.core.domain.extension.registry.ExtensionRegistry
-import com.codeforge.core.domain.extension.PluginManifestParser
 import com.codeforge.core.domain.extension.kinds
+import com.codeforge.core.domain.extension.registry.ExtensionRegistry
 import com.codeforge.core.domain.model.InstalledPlugin
 import com.codeforge.core.domain.model.PluginInstallEvent
 import com.codeforge.core.domain.repository.LspClientRepository
 import com.codeforge.core.domain.repository.PluginRepository
+import com.codeforge.core.domain.runtime.IdeProgressKind
+import com.codeforge.core.domain.runtime.IdeProgressRegistry
+import com.codeforge.core.domain.runtime.OutputLevel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.FileInputStream
+import java.util.zip.ZipInputStream
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,12 +48,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import java.io.BufferedInputStream
-import java.io.File
-import java.io.FileInputStream
-import java.util.zip.ZipInputStream
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Extrahiert Plugin-Archive (ZIP mit plugin.json-Manifest) real in den App-privaten
@@ -204,8 +207,15 @@ class PluginRepositoryImpl @Inject constructor(
 
     override fun installFromFile(archivePath: String, declarativeOnly: Boolean, allowTools: Boolean): Flow<PluginInstallEvent> = flow {
         val archiveFile = File(archivePath)
+        // Ausgabefenster: jeder Schritt der Installation Zeile für Zeile.
+        val progressId = IdeProgressRegistry.begin(IdeProgressKind.PLUGIN, "Plugin install ${archiveFile.name}")
+        val log: (String) -> Unit = { IdeProgressRegistry.log(progressId, it) }
+        var ok = false
         if (!archiveFile.isFile) {
-            emit(PluginInstallEvent.Failed(Res.string(R.string.plugin_plugin_archiv_nicht_gefunden, archivePath)))
+            val message = Res.string(R.string.plugin_plugin_archiv_nicht_gefunden, archivePath)
+            IdeProgressRegistry.log(progressId, message, OutputLevel.ERROR)
+            IdeProgressRegistry.end(progressId, failed = true)
+            emit(PluginInstallEvent.Failed(message))
             return@flow
         }
 
@@ -216,6 +226,7 @@ class PluginRepositoryImpl @Inject constructor(
 
             val totalEntries = countZipEntries(archiveFile)
             var processed = 0
+            log("Archiv: ${archiveFile.path} (${archiveFile.length()} Bytes, $totalEntries Einträge)")
 
             ZipInputStream(BufferedInputStream(FileInputStream(archiveFile))).use { zip ->
                 var entry = zip.nextEntry
@@ -229,11 +240,14 @@ class PluginRepositoryImpl @Inject constructor(
                         outFile.mkdirs()
                     } else {
                         outFile.parentFile?.mkdirs()
-                        outFile.outputStream().use { output -> zip.copyTo(output) }
+                        val bytes = outFile.outputStream().use { output -> zip.copyTo(output) }
+                        log("  entpackt ${entry.name} ($bytes Bytes)")
                     }
                     processed++
                     if (totalEntries > 0) {
-                        emit(PluginInstallEvent.Progress(((processed * 100) / totalEntries).coerceIn(0, 100)))
+                        val percent = ((processed * 100) / totalEntries).coerceIn(0, 100)
+                        IdeProgressRegistry.update(progressId, entry.name, percent)
+                        emit(PluginInstallEvent.Progress(percent))
                     }
                     entry = zip.nextEntry
                 }
@@ -245,6 +259,13 @@ class PluginRepositoryImpl @Inject constructor(
             // Validiert u. a. die ID (wird zum Verzeichnisnamen), API-Version, Berechtigungen und Contribution-Pfade.
             val manifest = PluginManifestParser.parse(manifestFile.readText()).getOrThrow()
             val id = manifest.id
+            log(
+                buildString {
+                    append("plugin.json: ${manifest.name} ($id) ${manifest.version}, API ${manifest.apiVersion}")
+                    if (manifest.sandbox) append(", Sandbox")
+                    if (manifest.permissions.isNotEmpty()) append(", Berechtigungen: ${manifest.permissions.joinToString()}")
+                }
+            )
             if (PluginApiVersion.isUnsupported(manifest.apiVersion, manifest.entryPointClass)) {
                 error(Res.string(R.string.plugins_api1_rejected, manifest.name, PluginApiVersion.API1_REMOVED_IN))
             }
@@ -257,7 +278,9 @@ class PluginRepositoryImpl @Inject constructor(
 
             // Signatur (falls vorhanden) prüfen; ein signiertes Plugin darf nur mit demselben Schlüssel aktualisiert werden.
             val signature = PluginSignatures.verify(tempDir)
+            log("Signatur: ${(signature as? PluginSignatures.Result.Signed)?.fingerprint ?: signature.javaClass.simpleName}")
             val previous = _installedPlugins.value.firstOrNull { it.id == id }
+            previous?.let { log("Ersetzt installierte Version ${it.version}") }
             PluginSignatures.updateViolation(previous?.signerFingerprint.orEmpty(), signature)?.let { error(it) }
             val buildInfo = PluginBuildInfo.summary(File(tempDir, PluginBuildInfo.FILE_NAME))
 
@@ -313,11 +336,17 @@ class PluginRepositoryImpl @Inject constructor(
             // (z.B. weil kein classes.dex mitgeliefert wurde), bleibt das Plugin
             // installiert-aber-ungeladen sichtbar — die Installation selbst war erfolgreich.
             attemptLoad(plugin)
+            log("Installiert nach ${finalDir.path}" + if (runtime.isLoaded(id)) " und geladen" else "")
 
+            ok = true
             emit(PluginInstallEvent.Success(plugin))
         } catch (e: Exception) {
             tempDir.deleteRecursively()
-            emit(PluginInstallEvent.Failed(e.message ?: Res.string(R.string.common_installation_fehlgeschlagen)))
+            val message = e.message ?: Res.string(R.string.common_installation_fehlgeschlagen)
+            IdeProgressRegistry.log(progressId, message, OutputLevel.ERROR)
+            emit(PluginInstallEvent.Failed(message))
+        } finally {
+            IdeProgressRegistry.end(progressId, failed = !ok)
         }
     }.flowOn(Dispatchers.IO)
 
@@ -338,7 +367,14 @@ class PluginRepositoryImpl @Inject constructor(
 
     override suspend fun uninstall(pluginId: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
+            IdeProgressRegistry.track(IdeProgressKind.PLUGIN, "Plugin uninstall $pluginId") { id -> uninstallNow(pluginId) { IdeProgressRegistry.log(id, it) } }
+        }
+    }
+
+    private suspend fun uninstallNow(pluginId: String, log: (String) -> Unit) {
+        run {
             val plugin = _installedPlugins.value.find { it.id == pluginId }
+            plugin?.let { log("${it.name} ${it.version}") }
 
             // Falls das Plugin gerade deaktiviert (und damit entladen) ist, kurz nachladen,
             // damit onUninstall() eine echte Instanz zum Aufrufen hat — best-effort: schlägt
@@ -352,6 +388,7 @@ class PluginRepositoryImpl @Inject constructor(
             runtime.uninstall(pluginId)
             _loadedPluginIds.update { it - pluginId }
             File(pluginsDir, pluginId).deleteRecursively()
+            log("Gelöscht: ${File(pluginsDir, pluginId).path}")
             pluginSettings.clear(pluginId)
             val updated = _installedPlugins.value.filterNot { it.id == pluginId }
             registry.saveAll(updated)

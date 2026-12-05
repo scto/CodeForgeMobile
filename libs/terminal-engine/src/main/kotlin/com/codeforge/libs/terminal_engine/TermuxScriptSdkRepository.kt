@@ -9,14 +9,18 @@
  */
 package com.codeforge.libs.terminal_engine
 
-import com.codeforge.core.domain.runtime.IdeActivityRegistry.trackedAs
 import android.content.Context
 import com.codeforge.core.domain.model.SdkInstallEvent
 import com.codeforge.core.domain.model.ToolItem
 import com.codeforge.core.domain.repository.SdkRepository
+import com.codeforge.core.domain.runtime.IdeActivityRegistry.trackedAs
+import com.codeforge.core.domain.runtime.IdeProgressKind
+import com.codeforge.core.domain.runtime.IdeProgressRegistry
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -25,8 +29,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** SDK-Verwaltung über das Skript `codeforge-env` in Termux; liest dessen Zeilenprotokoll als Flow. */
 @Singleton
@@ -131,48 +133,70 @@ class TermuxScriptSdkRepository @Inject constructor(
             emit(SdkInstallEvent.Error(IllegalArgumentException(Res.string(R.string.terminal_engine_ungueltige_paket_id, packagePath))))
             return@flow
         }
-        prepare().onFailure { emit(SdkInstallEvent.Error(it)); return@flow }
-        emit(SdkInstallEvent.Progress(0, Res.string(R.string.common_installation_wartet)))
-        installLock.withLock { runInstall(packagePath) }
-        memo = null
+        val progressId = IdeProgressRegistry.begin(IdeProgressKind.INSTALL, "SDK install $packagePath")
+        var ok = false
+        try {
+            prepare().onFailure {
+                ScriptOutputLog.error(progressId, it.message.orEmpty())
+                emit(SdkInstallEvent.Error(it))
+                return@flow
+            }
+            emit(SdkInstallEvent.Progress(0, Res.string(R.string.common_installation_wartet)))
+            installLock.withLock { ok = runInstall(packagePath, progressId) }
+            memo = null
+        } finally {
+            IdeProgressRegistry.end(progressId, failed = !ok)
+        }
     }.flowOn(Dispatchers.IO).trackedAs("SDK $packagePath")
 
-    private suspend fun kotlinx.coroutines.flow.FlowCollector<SdkInstallEvent>.runInstall(packagePath: String) {
+    // Jede Zeile von codeforge-env (Download, Entpacken, Prüfsummen …) geht ins Ausgabefenster.
+    private suspend fun kotlinx.coroutines.flow.FlowCollector<SdkInstallEvent>.runInstall(packagePath: String, progressId: Long): Boolean {
         var failure: String? = null
         var succeeded = false
         try {
             val process = start("install '$packagePath'")
             process.inputStream.bufferedReader().useLines { lines ->
                 for (raw in lines) {
-                    when (val l = SdkScriptProtocol.parse(raw)) {
+                    when (val l = ScriptOutputLog.line(progressId, raw)) {
                         is SdkScriptLine.Progress -> emit(SdkInstallEvent.Progress(l.percent, l.message))
-                        is SdkScriptLine.Ok -> if (l.id == packagePath) succeeded = true
+                        is SdkScriptLine.Ok -> succeeded = succeeded || l.id == packagePath
                         is SdkScriptLine.Error -> failure = l.message
                         else -> Unit
                     }
                 }
             }
             val exit = process.waitFor()
-            if (exit == 0 && succeeded) emit(SdkInstallEvent.Success(packagePath))
-            else emit(SdkInstallEvent.Error(RuntimeException(failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit))))
+            if (exit == 0 && succeeded) {
+                emit(SdkInstallEvent.Success(packagePath))
+                return true
+            }
+            val message = failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit)
+            if (failure == null) ScriptOutputLog.error(progressId, message)
+            emit(SdkInstallEvent.Error(RuntimeException(message)))
         } catch (e: Exception) {
+            ScriptOutputLog.error(progressId, e.message ?: e.toString())
             emit(SdkInstallEvent.Error(e))
         }
+        return false
     }
 
     override suspend fun uninstallSdkTool(packagePath: String): Result<Unit> = withContext(Dispatchers.IO) {
         memo = null
         runCatching {
             require(SdkScriptProtocol.isSafeId(packagePath)) { Res.string(R.string.terminal_engine_ungueltige_paket_id, packagePath) }
-            prepare().getOrThrow()
-            val process = start("uninstall '$packagePath'")
-            var failure: String? = null
-            process.inputStream.bufferedReader().useLines { lines ->
-                lines.forEach { raw -> (SdkScriptProtocol.parse(raw) as? SdkScriptLine.Error)?.let { failure = it.message } }
-            }
-            val exit = process.waitFor()
-            if (exit != 0) error(failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit))
+            IdeProgressRegistry.track(IdeProgressKind.INSTALL, "SDK uninstall $packagePath") { progressId -> runUninstall(packagePath, progressId) }
         }
+    }
+
+    private fun runUninstall(packagePath: String, progressId: Long) {
+        prepare().getOrThrow()
+        val process = start("uninstall '$packagePath'")
+        var failure: String? = null
+        process.inputStream.bufferedReader().useLines { lines ->
+            lines.forEach { raw -> (ScriptOutputLog.line(progressId, raw) as? SdkScriptLine.Error)?.let { failure = it.message } }
+        }
+        val exit = process.waitFor()
+        if (exit != 0) error(failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit))
     }
 
     private companion object {

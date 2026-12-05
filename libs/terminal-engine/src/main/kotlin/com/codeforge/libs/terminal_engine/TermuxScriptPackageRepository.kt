@@ -7,28 +7,30 @@
 package com.codeforge.libs.terminal_engine
 
 import android.content.Context
-import com.codeforge.core.domain.model.AptPackage
-import com.codeforge.core.domain.model.PackageEvent
-import com.codeforge.core.domain.repository.PackageRepository
-import com.codeforge.core.domain.runtime.IdeActivityRegistry.trackedAs
-import com.codeforge.core.resources.R
-import com.codeforge.core.resources.Res
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
 import com.codeforge.core.common.io.CatalogInterval
 import com.codeforge.core.common.io.CatalogStore
 import com.codeforge.core.common.io.CatalogSync
 import com.codeforge.core.datastore.SettingsRepository
+import com.codeforge.core.domain.model.AptPackage
+import com.codeforge.core.domain.model.PackageEvent
+import com.codeforge.core.domain.repository.PackageRepository
+import com.codeforge.core.domain.runtime.IdeActivityRegistry.trackedAs
+import com.codeforge.core.domain.runtime.IdeProgressKind
+import com.codeforge.core.domain.runtime.IdeProgressRegistry
+import com.codeforge.core.resources.R
+import com.codeforge.core.resources.Res
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Paketverwaltung über das Skript `codeforge-env` (APT-Repo samt `large-packages.txt`). */
 @Singleton
@@ -98,35 +100,46 @@ class TermuxScriptPackageRepository @Inject constructor(
     }
 
     override fun install(name: String): Flow<PackageEvent> =
-        action(name, "pkg '$name'", Res.string(R.string.common_installation_wartet))
+        action(name, "pkg '$name'", Res.string(R.string.common_installation_wartet), "apt install $name")
 
     override fun remove(name: String): Flow<PackageEvent> =
-        action(name, "remove '$name'", Res.string(R.string.pkgmgr_entfernen_wartet))
+        action(name, "remove '$name'", Res.string(R.string.pkgmgr_entfernen_wartet), "apt remove $name")
 
     override fun refreshIndex(): Flow<PackageEvent> =
-        action("update", "update", Res.string(R.string.pkgmgr_listen_wartet), validate = false)
+        action("update", "update", Res.string(R.string.pkgmgr_listen_wartet), "apt update", validate = false)
 
     override fun upgradeAll(): Flow<PackageEvent> =
-        action("upgrade", "upgrade", Res.string(R.string.pkgmgr_upgrade_wartet), validate = false)
+        action("upgrade", "upgrade", Res.string(R.string.pkgmgr_upgrade_wartet), "apt upgrade", validate = false)
 
-    private fun action(name: String, args: String, waiting: String, validate: Boolean = true): Flow<PackageEvent> = flow {
+    // Jede Zeile von codeforge-env (auch die rohe apt-Ausgabe) geht ins Ausgabefenster.
+    private fun action(name: String, args: String, waiting: String, title: String, validate: Boolean = true): Flow<PackageEvent> = flow {
         if (validate && !SdkScriptProtocol.isSafePackageName(name)) {
             emit(PackageEvent.Error(IllegalArgumentException(Res.string(R.string.terminal_engine_ungueltige_paket_id, name))))
             return@flow
         }
-        prepare().onFailure { emit(PackageEvent.Error(it)); return@flow }
-        emit(PackageEvent.Progress(0, waiting))
-        lock.withLock { run(name, args) }
+        val progressId = IdeProgressRegistry.begin(IdeProgressKind.INSTALL, title)
+        var ok = false
+        try {
+            prepare().onFailure {
+                ScriptOutputLog.error(progressId, it.message.orEmpty())
+                emit(PackageEvent.Error(it))
+                return@flow
+            }
+            emit(PackageEvent.Progress(0, waiting))
+            lock.withLock { ok = run(name, args, progressId) }
+        } finally {
+            IdeProgressRegistry.end(progressId, failed = !ok)
+        }
     }.flowOn(Dispatchers.IO).trackedAs("apt $name")
 
-    private suspend fun FlowCollector<PackageEvent>.run(name: String, args: String) {
+    private suspend fun FlowCollector<PackageEvent>.run(name: String, args: String, progressId: Long): Boolean {
         var failure: String? = null
         var succeeded = false
         try {
             val process = start(args)
             process.inputStream.bufferedReader().useLines { lines ->
                 for (raw in lines) {
-                    when (val l = SdkScriptProtocol.parse(raw)) {
+                    when (val l = ScriptOutputLog.line(progressId, raw)) {
                         is SdkScriptLine.Progress -> emit(PackageEvent.Progress(l.percent, l.message))
                         is SdkScriptLine.Ok -> succeeded = true
                         is SdkScriptLine.Error -> failure = l.message
@@ -135,10 +148,17 @@ class TermuxScriptPackageRepository @Inject constructor(
                 }
             }
             val exit = process.waitFor()
-            if (exit == 0 && succeeded) emit(PackageEvent.Success(name))
-            else emit(PackageEvent.Error(RuntimeException(failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit))))
+            if (exit == 0 && succeeded) {
+                emit(PackageEvent.Success(name))
+                return true
+            }
+            val message = failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit)
+            if (failure == null) ScriptOutputLog.error(progressId, message)
+            emit(PackageEvent.Error(RuntimeException(message)))
         } catch (e: Exception) {
+            ScriptOutputLog.error(progressId, e.message ?: e.toString())
             emit(PackageEvent.Error(e))
         }
+        return false
     }
 }

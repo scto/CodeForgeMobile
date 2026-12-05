@@ -83,6 +83,8 @@ class ProjectIndexerImpl internal constructor(
 
     override fun cached(rootPath: String): ProjectIndex? = stateFor(rootPath).value
 
+    override fun cachedIndexes(): List<ProjectIndex> = states.values.mapNotNull { it.value }
+
     override fun changes(rootPath: String): Flow<IndexChange> {
         val key = key(rootPath)
         return changeFlow.filter { it.rootPath == key }

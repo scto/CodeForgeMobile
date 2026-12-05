@@ -44,6 +44,12 @@ data class AppearanceUiState(
     val uiDensity: String = "",
     val languagePacks: List<ExtensionLanguagePack> = emptyList(),
     val languagePackId: String = "",
+    /** Ausgabefenster an (global, auch für Gradle). */
+    val outputWindowEnabled: Boolean = true,
+    /** Position des Ausgabefensters: 0 oben, 1 Mitte, 2 unten. */
+    val outputWindowPosition: Int = 0,
+    /** Anzahl Zeilen im Ausgabefenster und im Build-Panel (200–50000). */
+    val outputHistoryLines: Int = 2_000,
     val loading: Boolean = true,
 )
 
@@ -51,6 +57,15 @@ data class AppearanceUiState(
 sealed interface AppearanceUiEvent {
     /** Hell/Dunkel/System. */
     data class ModeSelected(val mode: ThemeMode) : AppearanceUiEvent
+
+    /** Ausgabefenster an/aus. */
+    data object OutputWindowToggled : AppearanceUiEvent
+
+    /** Position des Ausgabefensters (0 oben, 1 Mitte, 2 unten). */
+    data class OutputWindowPositionSelected(val position: Int) : AppearanceUiEvent
+
+    /** Zeilen im Ausgabefenster. */
+    data class OutputHistorySelected(val lines: Int) : AppearanceUiEvent
 
     /** Dynamische Farben an/aus. */
     data object DynamicToggled : AppearanceUiEvent

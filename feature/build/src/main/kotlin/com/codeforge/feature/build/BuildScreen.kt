@@ -473,11 +473,8 @@ private fun MoreMenu(state: BuildUiState, onIntent: (BuildUiIntent) -> Unit) {
             MenuEntry(R.string.build_tab_kopieren, Icons.Filled.ContentCopy, hasContent) { pick(BuildUiIntent.CopyTab(state.activeTab)) }
             MenuEntry(R.string.build_tab_teilen, Icons.Filled.Share, hasContent) { pick(BuildUiIntent.ShareTab(state.activeTab)) }
             MenuEntry(R.string.build_tab_speichern, Icons.Filled.Save, hasContent) { pick(BuildUiIntent.SaveTab(state.activeTab)) }
-            if (state.activeTab == BuildTab.OUTPUT) {
-                MenuEntry(R.string.build_log_loeschen, Icons.Filled.DeleteSweep, state.outputLines.isNotEmpty()) {
-                    pick(BuildUiIntent.ClearOutput)
-                }
-            }
+            // Jeder Reiter (Ausgabe, Probleme, Logcat, Tests) lässt sich leeren.
+            MenuEntry(R.string.build_tab_leeren, Icons.Filled.DeleteSweep, hasContent) { pick(BuildUiIntent.ClearTab(state.activeTab)) }
         }
     }
 }

@@ -34,6 +34,15 @@ Unteres Panel (WorkspaceBottomBar → CfBottomPanelHeader + CfTabs: Ausgabe · P
   Warnung `rating`, Erfolg `success`.
 - Statusmeldungen: Snackbar über dem unteren Panel, nicht darüber hinweg.
 
+## Ausgabefenster (global, über allen Bildschirmen)
+
+`app/…/OutputWindow.kt` liest `IdeProgressRegistry` (laufende Vorgänge) und `IdeOutputLog` (Zeilen, Ringpuffer
+200–50 000). Wer etwas installiert, deinstalliert, aktualisiert oder baut, meldet es so:
+`val id = IdeProgressRegistry.begin(kind, titel)` → je Zeile `IdeProgressRegistry.log(id, zeile)` (Fortschritt:
+`update(id, text, prozent)`) → `IdeProgressRegistry.end(id, failed = …)`; kurz: `IdeProgressRegistry.track(kind,
+titel) { id -> … }`. Einstellungen: Darstellung → Ausgabefenster (an/aus, Position, Verlauf). Zeilen mit Datei/Zeile
+erkennt `OutputLinks` (Sprung über `OutputWindowEntryPoint.open`).
+
 ## Breite ≥ 600 dp
 
 Rail dauerhaft sichtbar, Panel angedockt (320–420 dp), Editor rechts; unteres Panel als feste Leiste (resizable).

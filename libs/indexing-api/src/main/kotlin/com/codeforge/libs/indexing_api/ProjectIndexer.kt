@@ -29,6 +29,9 @@ interface ProjectIndexer {
     /** Verwirft den gecachten Index (z. B. nach Dateisystem-Änderungen). */
     fun invalidate(rootPath: String)
 
+    /** Alle derzeit gecachten Indizes (z. B. um einen Dateinamen aus einem Stacktrace aufzulösen). */
+    fun cachedIndexes(): List<ProjectIndex> = emptyList()
+
     /** Inkrementelle Änderungen des Index (nach dem ersten Scan); Standard: keine (Fakes). */
     fun changes(rootPath: String): Flow<IndexChange> = emptyFlow()
 

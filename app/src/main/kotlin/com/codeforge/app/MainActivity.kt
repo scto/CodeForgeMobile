@@ -86,8 +86,8 @@ class MainActivity : ComponentActivity() {
                             startOnboarding = !settings.onboardingCompleted,
                             useCompactTerminal = settings.terminal.useCompactTerminal
                         )
-                        // Laufende Indexierung und Gradle-Läufe, sichtbar auf jedem Bildschirm.
-                        IdeProgressFlashbar(modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopCenter))
+                        // Ausgabefenster: Installationen, Updates, Deinstallationen, Gradle – auf jedem Bildschirm.
+                        OutputWindowHost(settings.outputWindow, androidx.compose.ui.Modifier.matchParentSize())
                         // Rückfragen von Plugins (Bestätigung/Auswahl).
                         PluginPromptHost()
                         // Neue App-Version (update.json, Intervall in Einstellungen → Updates und Kataloge).
@@ -104,3 +104,23 @@ private val EditorPreviewImpl: @androidx.compose.runtime.Composable (
     com.codeforge.core.designsystem.EditorPreviewSpec,
     androidx.compose.ui.Modifier,
 ) -> Unit = { spec, modifier -> com.codeforge.feature.editor.EditorPreview(spec, modifier) }
+
+// Ausgabefenster mit globalen Einstellungen (an/aus, Position, Verlauf); Länge gilt auch für die Build-Ausgabe.
+@androidx.compose.runtime.Composable
+private fun OutputWindowHost(config: com.codeforge.core.datastore.proto.OutputWindowConfig, modifier: androidx.compose.ui.Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val entryPoint = androidx.compose.runtime.remember {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, OutputWindowEntryPoint::class.java)
+    }
+    LaunchedEffect(config.historyLines) {
+        com.codeforge.core.domain.runtime.IdeOutputLog.setCapacity(
+            config.historyLines.takeIf { it > 0 } ?: com.codeforge.core.domain.runtime.IdeOutputLog.DEFAULT_LINES
+        )
+    }
+    OutputWindow(
+        enabled = !config.disabled,
+        position = OutputWindowPosition.entries.getOrElse(config.position) { OutputWindowPosition.TOP },
+        onOpenLink = { entryPoint.open(it) },
+        modifier = modifier,
+    )
+}

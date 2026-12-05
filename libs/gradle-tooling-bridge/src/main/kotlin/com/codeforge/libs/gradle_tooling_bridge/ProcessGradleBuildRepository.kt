@@ -184,6 +184,8 @@ class ProcessGradleBuildRepository(
                 // Fortschrittsleiste: laufender Task („> Task :app:compileDebugKotlin“), sonst die letzte Ausgabezeile –
                 // so ist auch in der Konfigurationsphase (Sync) zu sehen, was Gradle gerade tut.
                 progressDetail(line)?.let { IdeProgressRegistry.update(progressId, it) }
+                // Ausgabefenster: jede Gradle-Zeile (Länge/Position global in den Einstellungen).
+                IdeProgressRegistry.log(progressId, line)
                 emit(BuildEvent.Output(line))
 
                 val problems = parserSession.feedLine(line)
@@ -260,7 +262,7 @@ class ProcessGradleBuildRepository(
             emit(BuildEvent.BuildFailed(e.message ?: "Build failed with exception"))
         } finally {
             IdeActivityRegistry.end(activityId)
-            IdeProgressRegistry.end(progressId)
+            IdeProgressRegistry.end(progressId, failed = _currentSession.value?.status.let { it == null || it != BuildStatus.SUCCEEDED })
             BuildForegroundService.onCancelRequested = null
             activeProcess = null
             isBuilding.set(false)

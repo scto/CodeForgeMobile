@@ -38,6 +38,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -53,6 +56,7 @@ import com.codeforge.core.ui.SettingsDivider
 import com.codeforge.core.ui.SettingsGroup
 import com.codeforge.core.ui.SettingsScaffold
 import com.codeforge.core.ui.SettingsSectionLabel
+import com.codeforge.core.ui.SettingsSliderRow
 import com.codeforge.core.ui.SettingsSwitchRow
 
 /**
@@ -113,6 +117,7 @@ fun AppearanceContent(
                     )
                 }
             }
+            item { OutputWindowGroup(state, onEvent) }
             item {
                 SettingsSectionLabel(stringRes(R.string.themebuilder_farbschema))
                 SettingsGroup(Modifier.alpha(if (state.useDynamicColor && state.dynamicSupported) DISABLED_ALPHA else 1f)) {
@@ -251,6 +256,45 @@ private fun ChipSection(options: List<Pair<String, String>>, selected: String, o
         }
     }
 }
+
+// Ausgabefenster: an/aus, Position (oben/Mitte/unten), Zeilen 200–50000 – gilt global, auch für Gradle.
+@Composable
+private fun OutputWindowGroup(state: AppearanceUiState, onEvent: (AppearanceUiEvent) -> Unit) {
+    SettingsSectionLabel(stringRes(R.string.output_window_title))
+    SettingsGroup {
+        SettingsSwitchRow(
+            title = stringRes(R.string.output_window_enabled),
+            summary = stringRes(R.string.output_window_enabled_hint),
+            checked = state.outputWindowEnabled,
+            onCheckedChange = { onEvent(AppearanceUiEvent.OutputWindowToggled) },
+        )
+        SettingsDivider()
+        SettingsChipsRow(
+            title = stringRes(R.string.output_window_position),
+            options = listOf(0, 1, 2),
+            selected = state.outputWindowPosition.coerceIn(0, 2),
+            label = { stringRes(POSITION_LABELS[it]) },
+            onSelect = { onEvent(AppearanceUiEvent.OutputWindowPositionSelected(it)) },
+        )
+        SettingsDivider()
+        var index by remember(state.outputHistoryLines) {
+            mutableFloatStateOf(HISTORY_PRESETS.indexOfFirst { it >= state.outputHistoryLines }.coerceAtLeast(0).toFloat())
+        }
+        SettingsSliderRow(
+            title = stringRes(R.string.output_window_history),
+            summary = stringRes(R.string.output_window_history_hint),
+            value = index,
+            onValueChange = { index = it },
+            valueRange = 0f..(HISTORY_PRESETS.size - 1).toFloat(),
+            steps = HISTORY_PRESETS.size - 2,
+            valueLabel = stringRes(R.string.output_window_lines, HISTORY_PRESETS[index.toInt()]),
+            onValueChangeFinished = { onEvent(AppearanceUiEvent.OutputHistorySelected(HISTORY_PRESETS[index.toInt()])) },
+        )
+    }
+}
+
+private val HISTORY_PRESETS = listOf(200, 500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000)
+private val POSITION_LABELS = listOf(R.string.output_window_top, R.string.output_window_middle, R.string.output_window_bottom)
 
 // Werte von ThemeConfig.ui_density
 private const val DENSITY_COMPACT = ""

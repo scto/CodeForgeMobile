@@ -12,6 +12,26 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Ausgabefenster** (ersetzt die Fortschrittsleiste oben): zeigt laufende Vorgänge und jede Ausgabezeile von
+  Installationen, Updates und Deinstallationen (Plugins inkl. Download und Prüfsumme, Pakete/apt, SDK-Werkzeuge,
+  Plugin-Voraussetzungen) sowie Gradle-Builds. Verschiebbar (am Griff ziehen), minimierbar zu einem Knopf (Tipp
+  stellt es wieder her), schließbar bis zur nächsten Ausgabe; Text markierbar, Kopieren, Teilen, Leeren; Tipp auf
+  Zeilen mit Datei/Zeile (Compiler-Fehler, Stacktrace) springt in den Editor. Einstellungen → Darstellung →
+  Ausgabefenster: an/aus, Position oben/Mitte/unten, Verlauf 200–50 000 Zeilen (gilt auch für die Build-Ausgabe).
+  / Output window for installs, updates, removals and Gradle builds: movable, minimisable, selectable, copy/share/
+  clear, jump to file:line; configurable (on/off, position, 200–50,000 lines).
+- **Build-Panel:** jeder Reiter (Ausgabe, Probleme, Logcat, Tests) lässt sich über ⋮ leeren; Zeilen der Ausgabe mit
+  Datei/Zeile sind unterstrichen und springen in den Editor; Länge der Ausgabe folgt der globalen Einstellung.
+  / Build panel: clear every tab, jump from output lines, global line limit.
+
+### Behoben / Fixed
+- **Mehrere Sprachserver je Sprache** (kmp-lsp + kotlin-language-server, jdtls + Java-Server): „unresolved“-Fehler
+  eines zusätzlichen Servers ohne Android-Classpath erscheinen nur noch, wenn der Hauptserver sie bestätigt;
+  doppelte Meldungen werden zusammengefasst. Hover, Definition, Signatur fragen den nächsten Server, wenn der erste
+  nichts liefert; Vervollständigung wartet nicht mehr auf einen langsamen Server (Zeitlimit je Server).
+  / Multiple language servers: filtered unresolved diagnostics, hover/definition fallback, per-server timeouts.
+
+### Neu / Added
 - **Virtuelles Dateisystem (VFS) und inkrementeller Projektindex:** Der Index wird einmal aufgebaut und danach
   von einem eigenen Beobachter aktuell gehalten (inotify für Terminal/andere Apps plus Meldungen aus Editor, Git,
   Agent, Plugins); nur geänderte Dateien/Ordner werden neu gelesen. Dazu ein Inhalts-Cache (begrenzt, gültig

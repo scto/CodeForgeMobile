@@ -5,6 +5,7 @@
 package com.codeforge.feature.build
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,12 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VerticalAlignBottom
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -30,13 +31,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.codeforge.core.domain.runtime.OutputLinks
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 
@@ -140,7 +144,7 @@ fun OutputTab(
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     itemsIndexed(state.filteredLines) { _, line ->
-                        OutputLineItem(line = line)
+                        OutputLineItem(line = line, onOpen = { onIntent(BuildUiIntent.OpenOutputLine(line)) })
                     }
                 }
             }
@@ -151,8 +155,11 @@ fun OutputTab(
 @Composable
 private fun OutputLineItem(
     line: String,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Zeilen mit Datei/Zeile (Compiler-Fehler, Stacktrace) sind unterstrichen; Tipp springt in den Editor.
+    val hasLink = remember(line) { OutputLinks.parse(line) != null }
     val textColor = when {
         line.startsWith("> Task") -> MaterialTheme.colorScheme.primary
         line.contains("error:", ignoreCase = true) || line.startsWith("e:") || line.startsWith("ERROR:") || line.contains("BUILD FAILED") -> MaterialTheme.colorScheme.error
@@ -166,6 +173,7 @@ private fun OutputLineItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (hasLink) Modifier.clickable(onClick = onOpen) else Modifier)
             .padding(vertical = 1.dp)
     ) {
         Text(
@@ -174,6 +182,7 @@ private fun OutputLineItem(
             fontSize = 11.sp,
             lineHeight = 15.sp,
             fontWeight = if (isBold) FontWeight.SemiBold else FontWeight.Normal,
+            textDecoration = if (hasLink) TextDecoration.Underline else null,
             color = textColor
         )
     }

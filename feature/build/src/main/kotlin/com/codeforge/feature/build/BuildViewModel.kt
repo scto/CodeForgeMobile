@@ -23,6 +23,9 @@ import com.codeforge.core.domain.repository.BuildEvent
 import com.codeforge.core.domain.repository.GradleBuildRepository
 import com.codeforge.core.domain.repository.LogcatRepository
 import com.codeforge.core.domain.repository.TestRunnerRepository
+import com.codeforge.core.domain.runtime.IdeOutputLog
+import com.codeforge.core.domain.runtime.OutputLink
+import com.codeforge.core.domain.runtime.OutputLinks
 import com.codeforge.core.navigation.OpenFileRequestBridge
 import com.codeforge.core.navigation.TestRunRequestBridge
 import com.codeforge.core.resources.R
@@ -240,12 +243,7 @@ class BuildViewModel internal constructor(
             is BuildUiIntent.CancelBuild -> {
                 cancelBuild()
             }
-            is BuildUiIntent.ClearOutput -> {
-                synchronized(lineBufferLock) {
-                    pendingLines.clear()
-                }
-                _uiState.update { it.copy(outputLines = emptyList()) }
-            }
+            is BuildUiIntent.ClearOutput, is BuildUiIntent.ClearTab, is BuildUiIntent.OpenOutputLine -> handleOutputIntent(intent)
             is BuildUiIntent.CopyTab -> sendTabText(intent.tab) { text, _ -> BuildUiEffect.CopyToClipboard(text) }
             is BuildUiIntent.ShareTab -> sendTabText(intent.tab) { text, _ ->
                 BuildUiEffect.ShareText(text, Res.string(R.string.build_tab_teilen_titel))
@@ -844,12 +842,55 @@ class BuildViewModel internal constructor(
 
         _uiState.update { current ->
             val combined = current.outputLines + linesToAppend
-            val capped = if (combined.size > 20_000) {
-                combined.subList(combined.size - 20_000, combined.size)
+            // Länge global aus den Einstellungen (Ausgabefenster → Verlauf), wie im Ausgabefenster.
+            val limit = IdeOutputLog.capacity
+            val capped = if (combined.size > limit) {
+                combined.subList(combined.size - limit, combined.size)
             } else {
                 combined
             }
             current.copy(outputLines = capped)
+        }
+    }
+
+    // Ausgabe-Reiter: leeren (jeder Reiter) und Sprung aus einer Ausgabezeile.
+    private fun handleOutputIntent(intent: BuildUiIntent) {
+        when (intent) {
+            is BuildUiIntent.ClearTab -> when (intent.tab) {
+                BuildTab.OUTPUT -> handleOutputIntent(BuildUiIntent.ClearOutput)
+                BuildTab.PROBLEMS -> _uiState.update { it.copy(problems = emptyList()) }
+                BuildTab.LOGCAT -> handleIntent(BuildUiIntent.ClearLogcat)
+                BuildTab.TESTS -> _uiState.update { it.copy(testRunResult = null, selectedTestCase = null) }
+            }
+            is BuildUiIntent.OpenOutputLine -> openOutputLine(intent.line)
+            else -> {
+                synchronized(lineBufferLock) {
+                    pendingLines.clear()
+                }
+                _uiState.update { it.copy(outputLines = emptyList()) }
+            }
+        }
+    }
+
+    // Compiler-Fehler mit Pfad direkt, Stacktrace-Zeilen („Datei.kt:42“) über den Projektindex bzw. das Projekt.
+    private fun openOutputLine(line: String) {
+        val link = OutputLinks.parse(line) ?: return
+        scope.launch {
+            val target = when (link) {
+                is OutputLink.FilePosition -> Triple(link.path, link.line, link.column).takeIf { File(link.path).isFile }
+                is OutputLink.FileName -> {
+                    val root = currentProjectRoot
+                    val fromIndex = root?.let { indexer?.index(it.path)?.getOrNull()?.findByName(link.name)?.firstOrNull()?.path }
+                    fromIndex?.let { Triple(it, link.line, 1) }
+                }
+            }
+            if (target == null) {
+                val name = (link as? OutputLink.FileName)?.name ?: (link as OutputLink.FilePosition).path
+                _effects.send(BuildUiEffect.ShowSnackbar(Res.string(R.string.test_runner_datei_nicht_gefunden, name)))
+                return@launch
+            }
+            openFileRequestBridge.requestOpenAt(target.first, target.second, target.third)
+            _effects.send(BuildUiEffect.OpenEditorAt(target.first, target.second, target.third))
         }
     }
 

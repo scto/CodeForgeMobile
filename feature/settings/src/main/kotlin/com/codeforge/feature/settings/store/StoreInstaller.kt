@@ -1,12 +1,15 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.store
 
-import com.codeforge.core.domain.model.PluginInstallEvent
-import com.codeforge.core.domain.repository.PluginRepository
+import android.content.Context
 import com.codeforge.core.common.io.FileDownloader
 import com.codeforge.core.common.io.HttpFileDownloader
 import com.codeforge.core.common.io.Sha256Utils
-import android.content.Context
+import com.codeforge.core.domain.model.PluginInstallEvent
+import com.codeforge.core.domain.repository.PluginRepository
+import com.codeforge.core.domain.runtime.IdeProgressKind
+import com.codeforge.core.domain.runtime.IdeProgressRegistry
+import com.codeforge.core.domain.runtime.OutputLevel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -69,16 +72,7 @@ class StoreInstaller internal constructor(
         }
         val target = File(tempDir, "${item.id.filter { it.isLetterOrDigit() || it in "._-" }}.zip")
         try {
-            var download = downloader.download(url, target) { done, total ->
-                if (total > 0) onDownloadProgress(done.toFloat() / total)
-            }
-            // Release nicht erreichbar (z. B. Upload noch nicht fertig): Spiegel auf GitHub Pages versuchen.
-            val mirror = item.mirrorUrl
-            if (download.isFailure && mirror != null && mirror != url) {
-                download = downloader.download(mirror, target) { done, total -> if (total > 0) onDownloadProgress(done.toFloat() / total) }
-            }
-            download.exceptionOrNull()?.let { return StoreInstallResult.Failed(it.message ?: it.javaClass.simpleName) }
-            if (!Sha256Utils.verifySha256(target, expected)) return StoreInstallResult.HashMismatch
+            downloadVerified(item, url, expected, target, onDownloadProgress)?.let { return it }
 
             var result: StoreInstallResult = StoreInstallResult.Failed("keine Rückmeldung")
             var members: List<String> = emptyList()
@@ -110,5 +104,63 @@ class StoreInstaller internal constructor(
         }
     }
 
-    private companion object { const val MAX_PACK_DEPTH = 4 }
+    // Download mit Ausgabefenster: URL, Fortschritt in 10-%-Schritten, Spiegel-Versuch, Prüfsumme.
+    // Liefert null bei Erfolg, sonst das Fehlerergebnis.
+    private suspend fun downloadVerified(item: StoreItem, url: String, expected: String, target: File, onProgress: (Float) -> Unit): StoreInstallResult? {
+        val id = IdeProgressRegistry.begin(IdeProgressKind.PLUGIN, "Download ${item.name} ${item.version}")
+        var ok = false
+        try {
+            val progress = DownloadProgressLog(id, onProgress)
+            IdeProgressRegistry.log(id, "GET $url")
+            var download = downloader.download(url, target, progress::report)
+            // Release nicht erreichbar (z. B. Upload noch nicht fertig): Spiegel auf GitHub Pages versuchen.
+            val mirror = item.mirrorUrl
+            if (download.isFailure && mirror != null && mirror != url) {
+                IdeProgressRegistry.log(id, download.exceptionOrNull()?.message.orEmpty(), OutputLevel.WARNING)
+                IdeProgressRegistry.log(id, "GET $mirror")
+                progress.reset()
+                download = downloader.download(mirror, target, progress::report)
+            }
+            val error = download.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
+            if (error != null) {
+                IdeProgressRegistry.log(id, error, OutputLevel.ERROR)
+            } else {
+                ok = Sha256Utils.verifySha256(target, expected)
+                IdeProgressRegistry.log(id, "SHA-256 ${if (ok) "OK" else "stimmt nicht"}: $expected", if (ok) OutputLevel.INFO else OutputLevel.ERROR)
+            }
+            return when {
+                error != null -> StoreInstallResult.Failed(error)
+                ok -> null
+                else -> StoreInstallResult.HashMismatch
+            }
+        } finally {
+            IdeProgressRegistry.end(id, failed = !ok)
+        }
+    }
+
+    // Fortschritt eines Downloads: Leiste laufend, Ausgabefenster in 10-%-Schritten.
+    private class DownloadProgressLog(private val id: Long, private val onProgress: (Float) -> Unit) {
+        private var lastStep = -1
+
+        fun reset() {
+            lastStep = -1
+        }
+
+        fun report(done: Long, total: Long) {
+            if (total <= 0) return
+            onProgress(done.toFloat() / total)
+            val percent = (done * PERCENT_MAX / total).toInt()
+            IdeProgressRegistry.update(id, "$done / $total Bytes", percent)
+            if (percent / PROGRESS_STEP > lastStep) {
+                lastStep = percent / PROGRESS_STEP
+                IdeProgressRegistry.log(id, "$percent % ($done / $total Bytes)")
+            }
+        }
+    }
+
+    private companion object {
+        const val MAX_PACK_DEPTH = 4
+        const val PERCENT_MAX = 100L
+        const val PROGRESS_STEP = 10
+    }
 }

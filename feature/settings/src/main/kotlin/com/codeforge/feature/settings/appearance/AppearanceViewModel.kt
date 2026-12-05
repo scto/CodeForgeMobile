@@ -4,11 +4,13 @@ package com.codeforge.feature.settings.appearance
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codeforge.core.datastore.SettingsRepository
+import com.codeforge.core.datastore.proto.OutputWindowConfig
 import com.codeforge.core.datastore.proto.ThemeConfig
 import com.codeforge.core.designsystem.familyLabel
 import com.codeforge.core.designsystem.supportsDynamicColor
 import com.codeforge.core.domain.extension.ExtensionColorTheme
 import com.codeforge.core.domain.extension.ExtensionThemeRepository
+import com.codeforge.core.domain.runtime.IdeOutputLog
 import com.codeforge.libs.theme_kit.ColorHex
 import com.codeforge.libs.theme_kit.ColorRole
 import com.codeforge.libs.theme_kit.ThemeEngine
@@ -47,6 +49,9 @@ class AppearanceViewModel @Inject constructor(
             uiDensity = theme.uiDensity,
             languagePacks = packs,
             languagePackId = theme.languagePackId,
+            outputWindowEnabled = !settings.outputWindow.disabled,
+            outputWindowPosition = settings.outputWindow.position,
+            outputHistoryLines = settings.outputWindow.historyLines.takeIf { it > 0 } ?: IdeOutputLog.DEFAULT_LINES,
             loading = false,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AppearanceUiState())
@@ -62,11 +67,20 @@ class AppearanceViewModel @Inject constructor(
             is AppearanceUiEvent.DensitySelected -> persist { it.toBuilder().setUiDensity(event.value).build() }
             is AppearanceUiEvent.IconThemeSelected -> persist { it.toBuilder().setIconThemeId(event.key).build() }
             is AppearanceUiEvent.LanguagePackSelected -> persist { it.toBuilder().setLanguagePackId(event.key).build() }
+            AppearanceUiEvent.OutputWindowToggled -> output { it.toBuilder().setDisabled(!it.disabled).build() }
+            is AppearanceUiEvent.OutputWindowPositionSelected -> output { it.toBuilder().setPosition(event.position).build() }
+            is AppearanceUiEvent.OutputHistorySelected -> output {
+                it.toBuilder().setHistoryLines(event.lines.coerceIn(IdeOutputLog.MIN_LINES, IdeOutputLog.MAX_LINES)).build()
+            }
         }
     }
 
     private fun persist(transform: (ThemeConfig) -> ThemeConfig) {
         viewModelScope.launch { settingsRepository.updateTheme(transform) }
+    }
+
+    private fun output(transform: (OutputWindowConfig) -> OutputWindowConfig) {
+        viewModelScope.launch { settingsRepository.updateOutputWindow(transform) }
     }
 
     private companion object {

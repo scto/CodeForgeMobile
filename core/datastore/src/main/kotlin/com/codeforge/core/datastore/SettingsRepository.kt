@@ -92,6 +92,15 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** Ändert die Einstellungen des Ausgabefensters. */
+    suspend fun updateOutputWindow(
+        transform: (com.codeforge.core.datastore.proto.OutputWindowConfig) -> com.codeforge.core.datastore.proto.OutputWindowConfig
+    ) {
+        dataStore.updateData { current ->
+            current.toBuilder().setOutputWindow(transform(current.outputWindow)).build()
+        }
+    }
+
     /** Ändert die Wizard-Einstellungen. */
     suspend fun updateWizard(transform: (WizardConfig) -> WizardConfig) {
         dataStore.updateData { current ->

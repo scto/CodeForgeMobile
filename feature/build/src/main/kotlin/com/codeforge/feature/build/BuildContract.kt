@@ -176,6 +176,10 @@ sealed interface BuildUiIntent {
     data object SyncGradle : BuildUiIntent
     /** Ausgabe leeren. */
     data object ClearOutput : BuildUiIntent
+    /** Inhalt eines Reiters leeren (Ausgabe, Probleme, Logcat, Tests). */
+    data class ClearTab(val tab: BuildTab) : BuildUiIntent
+    /** Zeile der Ausgabe mit Datei/Zeile (Compiler-Fehler, Stacktrace) im Editor öffnen. */
+    data class OpenOutputLine(val line: String) : BuildUiIntent
     /** Ausgabe kopieren. */
     data object CopyOutput : BuildUiIntent
 

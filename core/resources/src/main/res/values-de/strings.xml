@@ -3212,4 +3212,25 @@
     <string name="build_tasks_all_modules">Alle Module</string>
     <string name="modulemaker_modul_existiert_bereits">Modul %1$s ist bereits in settings.gradle eingetragen</string>
     <string name="modulemaker_vorhandene_module">Vorhandene Module (%1$d)</string>
+    <string name="output_window_title">Ausgabefenster</string>
+    <string name="output_window_enabled">Ausgabefenster anzeigen</string>
+    <string name="output_window_enabled_hint">Installationen, Updates und Deinstallationen von Plugins, Paketen und SDK-Werkzeugen sowie Gradle-Builds, Zeile für Zeile</string>
+    <string name="output_window_position">Position</string>
+    <string name="output_window_top">Oben</string>
+    <string name="output_window_middle">Mitte</string>
+    <string name="output_window_bottom">Unten</string>
+    <string name="output_window_history">Verlauf</string>
+    <string name="output_window_history_hint">Zeilen im Ausgabefenster und in der Build-Ausgabe</string>
+    <string name="output_window_lines">%1$d Zeilen</string>
+    <string name="output_window_copy">Kopieren</string>
+    <string name="output_window_share">Teilen</string>
+    <string name="output_window_clear">Leeren</string>
+    <string name="output_window_minimize">Minimieren</string>
+    <string name="output_window_restore">Ausgabefenster wiederherstellen</string>
+    <string name="output_window_close">Schließen</string>
+    <string name="output_window_empty">Noch keine Ausgabe</string>
+    <string name="output_window_copied">Ausgabe kopiert</string>
+    <string name="output_window_drag">Ziehen zum Verschieben</string>
+    <string name="output_window_not_found">Datei %1$s im geöffneten Projekt nicht gefunden</string>
+    <string name="build_tab_leeren">Leeren</string>
 </resources>

@@ -3212,4 +3212,25 @@
     <string name="build_tasks_all_modules">All modules</string>
     <string name="modulemaker_modul_existiert_bereits">Module %1$s is already in settings.gradle</string>
     <string name="modulemaker_vorhandene_module">Existing modules (%1$d)</string>
+    <string name="output_window_title">Output window</string>
+    <string name="output_window_enabled">Show output window</string>
+    <string name="output_window_enabled_hint">Installs, updates and removals of plugins, packages and SDK tools and Gradle builds, line by line</string>
+    <string name="output_window_position">Position</string>
+    <string name="output_window_top">Top</string>
+    <string name="output_window_middle">Middle</string>
+    <string name="output_window_bottom">Bottom</string>
+    <string name="output_window_history">History</string>
+    <string name="output_window_history_hint">Lines kept in the output window and the build output</string>
+    <string name="output_window_lines">%1$d lines</string>
+    <string name="output_window_copy">Copy</string>
+    <string name="output_window_share">Share</string>
+    <string name="output_window_clear">Clear</string>
+    <string name="output_window_minimize">Minimize</string>
+    <string name="output_window_restore">Restore output window</string>
+    <string name="output_window_close">Close</string>
+    <string name="output_window_empty">No output yet</string>
+    <string name="output_window_copied">Output copied</string>
+    <string name="output_window_drag">Drag to move</string>
+    <string name="output_window_not_found">File %1$s not found in the open project</string>
+    <string name="build_tab_leeren">Clear</string>
 </resources>

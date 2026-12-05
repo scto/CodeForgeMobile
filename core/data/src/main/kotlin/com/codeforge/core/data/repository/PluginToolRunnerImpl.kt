@@ -14,18 +14,22 @@ import com.codeforge.core.domain.extension.ToolRunEvent
 import com.codeforge.core.domain.extension.appliesTo
 import com.codeforge.core.domain.extension.expandCommand
 import com.codeforge.core.domain.extension.withSettings
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.codeforge.core.domain.runtime.IdeProgressKind
+import com.codeforge.core.domain.runtime.IdeProgressRegistry
+import com.codeforge.core.domain.runtime.OutputLevel
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Startet Plugin-Werkzeuge und Installationen ohne Shell (Argumentliste) mit dem Termux-Environment.
@@ -98,7 +102,33 @@ class PluginToolRunnerImpl internal constructor(
             }
         }
         send(ToolRunEvent.Finished(0))
-    }.flowOn(ioDispatcher)
+    }.reportedAs(IdeProgressKind.INSTALL, "Install ${requirements.joinToString { it.name }}").flowOn(ioDispatcher)
+
+    // Ausgabefenster und Fortschrittsleiste: jede Zeile, Prozentangaben („42 %“) als Fortschritt, Ergebnis am Ende.
+    private fun Flow<ToolRunEvent>.reportedAs(kind: IdeProgressKind, title: String): Flow<ToolRunEvent> = flow {
+        val id = IdeProgressRegistry.begin(kind, title)
+        var failed: Boolean? = null
+        try {
+            collect { event ->
+                when (event) {
+                    is ToolRunEvent.Line -> {
+                        if (event.text.isNotBlank()) {
+                            val percent = PERCENT.find(event.text)?.groupValues?.get(1)?.toIntOrNull()
+                            IdeProgressRegistry.update(id, event.text, percent)
+                            IdeProgressRegistry.log(id, event.text)
+                        }
+                    }
+                    is ToolRunEvent.Finished -> {
+                        failed = event.exitCode != 0
+                        if (event.timedOut) IdeProgressRegistry.log(id, "Timeout", OutputLevel.ERROR)
+                    }
+                }
+                emit(event)
+            }
+        } finally {
+            IdeProgressRegistry.end(id, failed ?: true)
+        }
+    }
 
     override fun run(pluginId: String, toolId: String, projectDir: String, input: String): Flow<ToolRunEvent> = channelFlow {
         val active = contributionRepository.contributions.value
@@ -273,6 +303,7 @@ class PluginToolRunnerImpl internal constructor(
 
     private companion object {
         const val ENV_SCRIPT = "codeforge-env"
+        val PERCENT = Regex("(\\d{1,3}) ?%")
         private const val INSTALL_TIMEOUT_SECONDS = 900L
         private const val TOOLCHAIN_TIMEOUT_SECONDS = 3600L
         const val TERMUX_PREFIX = "/data/data/com.codeforge.app/files/usr"

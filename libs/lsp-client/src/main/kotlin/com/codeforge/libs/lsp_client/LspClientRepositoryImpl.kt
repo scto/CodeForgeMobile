@@ -4,36 +4,38 @@ package com.codeforge.libs.lsp_client
 import com.codeforge.core.domain.model.LspCodeAction
 import com.codeforge.core.domain.model.LspCompletionItem
 import com.codeforge.core.domain.model.LspDiagnostic
-import com.codeforge.core.domain.model.LspFileRename
 import com.codeforge.core.domain.model.LspDocumentSymbol
+import com.codeforge.core.domain.model.LspFeature
+import com.codeforge.core.domain.model.LspFileRename
+import com.codeforge.core.domain.model.LspFoldingRange
 import com.codeforge.core.domain.model.LspHoverInfo
+import com.codeforge.core.domain.model.LspInlayHint
 import com.codeforge.core.domain.model.LspLocation
 import com.codeforge.core.domain.model.LspPosition
-import com.codeforge.core.domain.model.LspFoldingRange
-import com.codeforge.core.domain.model.LspInlayHint
-import com.codeforge.core.domain.model.LspRange
-import com.codeforge.core.domain.model.LspSignatureHelp
 import com.codeforge.core.domain.model.LspPrepareRenameResult
+import com.codeforge.core.domain.model.LspRange
 import com.codeforge.core.domain.model.LspServerCapabilities
 import com.codeforge.core.domain.model.LspServerState
+import com.codeforge.core.domain.model.LspSignatureHelp
 import com.codeforge.core.domain.model.LspWorkspaceEdit
 import com.codeforge.core.domain.repository.LspClientRepository
+import com.codeforge.core.domain.repository.LspSettingsRepository
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
-import kotlinx.coroutines.flow.Flow
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeoutException
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import com.codeforge.core.domain.model.LspFeature
-import com.codeforge.core.domain.repository.LspSettingsRepository
-import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Multi-Session Router für LSP-Sitzungen.
@@ -58,8 +60,7 @@ class LspClientRepositoryImpl(
         val serverId = sessions[sessionId]?.serverId ?: sessionId.substringBefore('@')
         val shown = if (allows(serverId, LspFeature.DIAGNOSTICS)) diags else emptyList()
         diagnosticsBySession.computeIfAbsent(sessionId) { ConcurrentHashMap() }[path] = shown
-        // Mehrere Server je Datei: Diagnosen aller Sitzungen zusammen melden, sonst überschreibt einer den anderen.
-        _diagnostics.tryEmit(path to diagnosticsBySession.values.flatMap { it[path].orEmpty() })
+        _diagnostics.tryEmit(path to mergedDiagnostics(path))
     }
 
     private val sessions = ConcurrentHashMap<String, LspServerSession>()
@@ -252,7 +253,9 @@ class LspClientRepositoryImpl(
             .map { items -> items.distinctBy { it.label to it.insertText } }
 
     override suspend fun requestHover(path: String, position: LspPosition): Result<LspHoverInfo?> =
-        first(path, LspFeature.HOVER, { it.hoverProvider }, null, memo = "hover:$position") { it.requestHover(path, position) }
+        firstUseful(path, LspFeature.HOVER, { it.hoverProvider }, null, memo = "hover:$position", useful = { it != null }) {
+            it.requestHover(path, position)
+        }
 
     override suspend fun requestFormat(path: String, content: String): Result<String> {
         if (sessionsForPath(path).isEmpty()) return Result.failure(noServer())
@@ -316,16 +319,24 @@ class LspClientRepositoryImpl(
         first(path, LspFeature.NAVIGATION, { it.documentSymbolProvider }, emptyList(), memo = "symbols") { it.requestDocumentSymbols(path) }
 
     override suspend fun requestDefinition(path: String, position: LspPosition): Result<List<LspLocation>> =
-        first(path, LspFeature.NAVIGATION, { it.definitionProvider }, emptyList(), memo = "definition:$position") { it.requestDefinition(path, position) }
+        firstUseful(path, LspFeature.NAVIGATION, { it.definitionProvider }, emptyList(), memo = "definition:$position", useful = { it.isNotEmpty() }) {
+            it.requestDefinition(path, position)
+        }
 
     override suspend fun requestTypeDefinition(path: String, position: LspPosition): Result<List<LspLocation>> =
-        first(path, LspFeature.NAVIGATION, { it.typeDefinitionProvider }, emptyList(), memo = "typeDefinition:$position") { it.requestTypeDefinition(path, position) }
+        firstUseful(path, LspFeature.NAVIGATION, { it.typeDefinitionProvider }, emptyList(), memo = "typeDefinition:$position", useful = { it.isNotEmpty() }) {
+            it.requestTypeDefinition(path, position)
+        }
 
     override suspend fun requestImplementation(path: String, position: LspPosition): Result<List<LspLocation>> =
-        first(path, LspFeature.NAVIGATION, { it.implementationProvider }, emptyList(), memo = "implementation:$position") { it.requestImplementation(path, position) }
+        firstUseful(path, LspFeature.NAVIGATION, { it.implementationProvider }, emptyList(), memo = "implementation:$position", useful = { it.isNotEmpty() }) {
+            it.requestImplementation(path, position)
+        }
 
     override suspend fun requestSignatureHelp(path: String, position: LspPosition): Result<LspSignatureHelp?> =
-        first(path, LspFeature.SIGNATURE_HELP, { it.signatureHelpProvider }, null, memo = "signature:$position", cacheable = false) { it.requestSignatureHelp(path, position) }
+        firstUseful(path, LspFeature.SIGNATURE_HELP, { it.signatureHelpProvider }, null, memo = "signature:$position", cacheable = false, useful = { it != null }) {
+            it.requestSignatureHelp(path, position)
+        }
 
     override suspend fun requestFoldingRanges(path: String): Result<List<LspFoldingRange>> =
         first(path, null, { it.foldingRangeProvider }, emptyList(), memo = "folding") { it.requestFoldingRanges(path) }
@@ -377,6 +388,36 @@ class LspClientRepositoryImpl(
         return coalescer.run("${session.sessionId}|$path|$memo", cache = cacheable) { call(session) }
     }
 
+    // Wie first(), aber bei mehreren Servern der Reihe nach: liefert einer nichts Brauchbares (useful), nicht
+    // rechtzeitig oder einen Fehler, fragt der nächste (z. B. Hover von kmp-lsp, wenn ein anderer leer antwortet).
+    private suspend fun <T> firstUseful(
+        path: String,
+        feature: LspFeature?,
+        capability: (LspServerCapabilities) -> Boolean,
+        disabled: T,
+        memo: String,
+        cacheable: Boolean = true,
+        useful: (T) -> Boolean,
+        call: suspend (LspServerSession) -> Result<T>
+    ): Result<T> {
+        val all = sessionsForPath(path)
+        if (all.isEmpty()) return Result.failure(noServer())
+        val targets = all.filter { capable(it, feature, capability) }
+        var answer: Result<T>? = null
+        var last: Result<T> = Result.success(disabled)
+        for ((index, session) in targets.withIndex()) {
+            if (answer != null) break
+            val attempt: suspend () -> Result<T> = { coalescer.run("${session.sessionId}|$path|$memo", cache = cacheable) { call(session) } }
+            val result = if (index == targets.lastIndex) attempt() else withTimeoutOrNull(FALLBACK_TIMEOUT_MS) { attempt() }
+            when {
+                result == null -> Unit
+                result.isSuccess && useful(result.getOrThrow()) -> answer = result
+                else -> last = result
+            }
+        }
+        return answer ?: last.takeIf { it.isSuccess } ?: Result.success(disabled)
+    }
+
     private suspend fun <T> merged(
         path: String,
         feature: LspFeature,
@@ -386,7 +427,15 @@ class LspClientRepositoryImpl(
         val all = sessionsForPath(path)
         if (all.isEmpty()) return Result.failure(noServer())
         val targets = all.filter { capable(it, feature, capability) }
-        val results = coroutineScope { targets.map { s -> async { call(s) } }.awaitAll() }
+        // Ein langsamer Server (z. B. jdtls beim Import) darf die Antworten der anderen nicht blockieren:
+        // mit mehreren Servern zählt, was innerhalb des Zeitlimits ankommt.
+        val results = coroutineScope {
+            targets.map { s ->
+                async {
+                    if (targets.size == 1) call(s) else withTimeoutOrNull(MERGE_TIMEOUT_MS) { call(s) } ?: Result.failure(TimeoutException(s.serverId))
+                }
+            }.awaitAll()
+        }
         // Fehlschlag nur, wenn alle scheitern; sonst zählen die Antworten der übrigen.
         val ok = results.filter { it.isSuccess }
         return if (ok.isEmpty() && results.isNotEmpty()) results.first() else Result.success(ok.flatMap { it.getOrThrow() })
@@ -532,5 +581,23 @@ class LspClientRepositoryImpl(
                 _serverCapabilities.value = null
             }
         }
+    }
+
+    // Mehrere Server je Datei: Hauptserver zuerst, Auflösungsfehler zusätzlicher Server nur mit Bestätigung durch
+    // den Hauptserver (sonst „unresolved“-Flut eines Servers ohne Android-Classpath); Doppelte nur einmal.
+    private fun mergedDiagnostics(path: String): List<LspDiagnostic> {
+        val order = documentSessions[path].orEmpty()
+        val reporting = diagnosticsBySession.filterValues { it.containsKey(path) }.keys
+        val ordered = order.filter { it in reporting } + reporting.filter { it !in order }
+        if (ordered.isEmpty()) return emptyList()
+        val primaryReported = order.firstOrNull()?.let { it in reporting } ?: true
+        return DiagnosticsMerger.merge(ordered.map { diagnosticsBySession[it]?.get(path).orEmpty() }, primaryReported)
+    }
+
+    private companion object {
+        // Nächster Server, wenn der erste nicht rechtzeitig antwortet (Hover, Definition, Signatur).
+        const val FALLBACK_TIMEOUT_MS = 2_500L
+        // Zusammengeführte Antworten (Vervollständigung, Code-Actions): langsame Server nicht abwarten.
+        const val MERGE_TIMEOUT_MS = 4_000L
     }
 }
