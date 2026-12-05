@@ -14,6 +14,9 @@ import os as _os
 sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "scripts"))
 import pluginkit  # noqa: E402
 
+# ${home} = Termux-Home; das JDK liegt unter $PREFIX/lib/jvm (PREFIX = Home/../usr).
+JDK21_HOME = "${home}/../usr/lib/jvm/java-21-openjdk"
+
 ROOT = Path(__file__).resolve().parent
 F = "${file}"
 
@@ -52,13 +55,15 @@ LSP = [
      "npm install -g yaml-language-server"),
     # JVM-Server: Dateien kommen als Download-Voraussetzung (SHA-256 geprüft) nach ${deps}/<name>.
     # ${jvmArg} wird je JVM-Option des Nutzers wiederholt, ${jvmArgs} steht für alle (Einstellungen → Sprachserver).
+    # JAVA_HOME fest auf JDK 21: JDT LS braucht mindestens Java 21, neuere Kotlin-LS-Fassungen ebenfalls –
+    # unabhängig davon, welches JDK der Nutzer für Gradle gewählt hat (codeforge-env setup --jdk).
     ("kotlin-language-server", "Kotlin Language Server",
      [("kotlin-language-server", ["kotlin"], ["${deps}/kotlin-language-server/server/bin/kotlin-language-server"],
-       {"KOTLIN_LANGUAGE_SERVER_OPTS": "${jvmArgs}"})],
-     "Download server.zip 1.3.11 von GitHub, JDK 17"),
+       {"KOTLIN_LANGUAGE_SERVER_OPTS": "${jvmArgs}", "JAVA_HOME": JDK21_HOME})],
+     "Download server.zip 1.3.13 von GitHub, JDK 21"),
     ("jdtls", "Eclipse JDT LS (Java)",
-     [("jdtls", ["java"], ["python3", "${deps}/jdtls/bin/jdtls", "--jvm-arg=${jvmArg}"])],
-     "Download jdt-language-server 1.45.0 von eclipse.org, JDK 17, Python"),
+     [("jdtls", ["java"], ["python3", "${deps}/jdtls/bin/jdtls", "--jvm-arg=${jvmArg}"], {"JAVA_HOME": JDK21_HOME})],
+     "Download jdt-language-server 1.45.0 von eclipse.org, JDK 21, Python"),
     # java-language-server (georgewfraser, MIT): schlanker Java-Server auf Basis von javac, Alternative zu JDT LS.
     # Gebaut für Java 17 in scto/codeforge-tools (upstream/java-language-server, scripts/build-java-language-server.sh).
     ("java-language-server", "java-language-server (Java)",
@@ -67,10 +72,10 @@ LSP = [
          for a in ("--add-exports", f"jdk.compiler/com.sun.tools.javac.{m}=ALL-UNNAMED")] + [
          "--add-opens", "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
          "-cp", "${deps}/java-language-server/classpath/*", "org.javacs.Main"])],
-     "Download java-language-server 0.2.49 aus scto/codeforge-tools, JDK 17"),
+     "Download java-language-server 0.2.49 aus scto/codeforge-tools, JDK 21"),
     ("lemminx", "LemMinX (XML)",
      [("lemminx", ["xml"], ["java", "${jvmArg}", "-jar", "${deps}/lemminx/org.eclipse.lemminx-uber.jar"])],
-     "Download lemminx-uber.jar 0.31.2 von eclipse.org, JDK 17"),
+     "Download lemminx-uber.jar 0.31.2 von eclipse.org, JDK 21"),
     # Rust-Server (tree-sitter, ohne JVM/Gradle-Import); Alternative zu Kotlin LS/JDT LS – beide schaltet man in
     # Einstellungen → Sprachserver getrennt ab. Termux-Binary je Architektur aus dem Release termux-2 von scto/kmp-lsp.
     ("kmp-lsp", "kmp-lsp (Kotlin/Java/Swift)",
@@ -93,7 +98,8 @@ def _r(manager, name, check=None):
 
 
 NODE = _r("pkg", "nodejs", "node")
-JDK = _r("pkg", "openjdk-17", "java")
+# JDK 21 für alle JVM-Werkzeuge (JDT LS verlangt mindestens 21; JDK 17 bleibt nur für alte Gradle-Projekte).
+JDK = _r("pkg", "openjdk-21", "java")
 # Voraussetzungen je Plugin-Name (Formatierer und Language Server)
 REQUIRES = {
     "prettier": [NODE, _r("npm", "prettier")],
@@ -115,8 +121,8 @@ REQUIRES = {
     "web-langservers": [NODE, _r("npm", "vscode-langservers-extracted", "vscode-html-language-server")],
     "yaml-language-server": [NODE, _r("npm", "yaml-language-server")],
     "kotlin-language-server": [JDK, _dl(
-        "kotlin-language-server", "https://github.com/fwcd/kotlin-language-server/releases/download/1.3.11/server.zip",
-        "c65efea1c09d88ddb1fe227d8e2c5dbb3d8dd568453bccbbf2e20dfa2f004dcd", "zip", "server/bin/kotlin-language-server")],
+        "kotlin-language-server", "https://github.com/fwcd/kotlin-language-server/releases/download/1.3.13/server.zip",
+        "4fe7d71d087b307c7869036171bd9d8c6a4284cd7c25b89098b0a24eb2d9b6d2", "zip", "server/bin/kotlin-language-server")],
     "jdtls": [JDK, _r("pkg", "python", "python3"), _dl(
         "jdtls", "https://download.eclipse.org/jdtls/milestones/1.45.0/jdt-language-server-1.45.0-202502271238.tar.gz",
         "c09e79e958beb5ce41fb3b5097aec0455298bc88a14c8e41462b57edb2812797", "tar.gz", "bin/jdtls")],
@@ -265,7 +271,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.1.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.1", "com.codeforge.plugin.google-java-format.formatter": "1.0.1", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.1.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.1.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):

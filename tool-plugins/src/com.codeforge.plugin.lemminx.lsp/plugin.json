@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.lemminx.lsp",
   "name": "LemMinX (XML) (Language Server)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Bindet LemMinX (XML) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download lemminx-uber.jar 0.31.2 von eclipse.org, JDK 17).",
+  "description": "Bindet LemMinX (XML) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download lemminx-uber.jar 0.31.2 von eclipse.org, JDK 21).",
   "permissions": [],
   "contributes": {
     "lspServers": [
@@ -25,7 +25,7 @@
     "requires": [
       {
         "manager": "pkg",
-        "name": "openjdk-17",
+        "name": "openjdk-21",
         "check": "java"
       },
       {

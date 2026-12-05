@@ -1178,7 +1178,13 @@ do_uninstall() { # id
   ok "$id"
 }
 
-first_jdk() { local d; for d in "$JVM_DIR"/java-*-openjdk; do [ -x "$d/bin/java" ] && { printf '%s' "$d"; return; }; done; }
+# Bevorzugt JDK 21 (Standard, von JDT LS & Co. verlangt), dann 25, dann 17, dann jedes andere –
+# früher gewann alphabetisch JDK 17, sobald es zusätzlich installiert war.
+first_jdk() {
+  local v d
+  for v in 21 25 17; do d=$(jdk_home "$v"); [ -x "$d/bin/java" ] && { printf '%s' "$d"; return; }; done
+  for d in "$JVM_DIR"/java-*-openjdk; do [ -x "$d/bin/java" ] && { printf '%s' "$d"; return; }; done
+}
 
 # ---------- list ----------
 do_list() {

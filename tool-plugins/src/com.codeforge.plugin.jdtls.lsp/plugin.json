@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.jdtls.lsp",
   "name": "Eclipse JDT LS (Java) (Language Server)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Bindet Eclipse JDT LS (Java) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download jdt-language-server 1.45.0 von eclipse.org, JDK 17, Python).",
+  "description": "Bindet Eclipse JDT LS (Java) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download jdt-language-server 1.45.0 von eclipse.org, JDK 21, Python).",
   "permissions": [],
   "contributes": {
     "lspServers": [
@@ -18,13 +18,16 @@
           "python3",
           "${deps}/jdtls/bin/jdtls",
           "--jvm-arg=${jvmArg}"
-        ]
+        ],
+        "env": {
+          "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
+        }
       }
     ],
     "requires": [
       {
         "manager": "pkg",
-        "name": "openjdk-17",
+        "name": "openjdk-21",
         "check": "java"
       },
       {

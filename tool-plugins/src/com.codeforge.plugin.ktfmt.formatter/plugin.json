@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.ktfmt.formatter",
   "name": "ktfmt (Formatierer)",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "publisher": "codeforge",
   "description": "Formatiert Kotlin mit ktfmt 0.65 (Kotlinlang-, Google- oder Meta-Stil). Einstellungsseite für Stil, Importe, .editorconfig (Breite/Einzüge) und Speicher.",
@@ -37,7 +37,7 @@
     "requires": [
       {
         "manager": "pkg",
-        "name": "openjdk-17",
+        "name": "openjdk-21",
         "check": "java"
       },
       {

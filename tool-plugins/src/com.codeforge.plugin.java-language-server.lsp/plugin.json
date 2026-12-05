@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.java-language-server.lsp",
   "name": "java-language-server (Java) (Language Server)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Bindet java-language-server (Java) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download java-language-server 0.2.49 aus scto/codeforge-tools, JDK 17).",
+  "description": "Bindet java-language-server (Java) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download java-language-server 0.2.49 aus scto/codeforge-tools, JDK 21).",
   "permissions": [],
   "contributes": {
     "lspServers": [
@@ -42,7 +42,7 @@
     "requires": [
       {
         "manager": "pkg",
-        "name": "openjdk-17",
+        "name": "openjdk-21",
         "check": "java"
       },
       {

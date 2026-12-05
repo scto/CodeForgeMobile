@@ -125,6 +125,8 @@ class LspServerResolverTest {
         assertEquals(1, launch.command.size)
         val opts = launch.env.getValue("KOTLIN_LANGUAGE_SERVER_OPTS")
         assertTrue(opts, opts.startsWith("-Duser=1 ") && opts.contains("-XX:+UseSerialGC"))
+        // JAVA_HOME des Plugins ersetzt (statt anzuhängen): JDK 21 unabhängig vom Gradle-JDK.
+        assertEquals("/home/../usr/lib/jvm/java-21-openjdk", launch.env.getValue("JAVA_HOME"))
     }
 
     @Test

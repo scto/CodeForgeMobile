@@ -72,10 +72,15 @@ class PluginToolRunnerImpl internal constructor(
 
     /** Ob die Voraussetzung erfüllt ist; Downloads zählen nur in der deklarierten Version (SHA-256). */
     internal fun isPresent(r: RequirementContribution): Boolean {
-        if (r.manager != RequirementManager.DOWNLOAD) return isAvailable(r.check)
+        val jdk = JDK_PACKAGE.matchEntire(r.name)?.groupValues?.get(1)
         val dir = File(depsDir, r.name)
-        return File(dir, r.check).exists() &&
-            runCatching { File(dir, RequirementPolicy.SHA_MARKER).readText().trim() }.getOrNull() == r.sha256
+        return when {
+            // JDKs liegen parallel unter $PREFIX/lib/jvm; `java` im PATH sagt nichts über die Version (JDT LS braucht 21).
+            jdk != null -> File("$TERMUX_PREFIX/lib/jvm/java-$jdk-openjdk/bin/java").canExecute()
+            r.manager != RequirementManager.DOWNLOAD -> isAvailable(r.check)
+            else -> File(dir, r.check).exists() &&
+                runCatching { File(dir, RequirementPolicy.SHA_MARKER).readText().trim() }.getOrNull() == r.sha256
+        }
     }
 
     override suspend fun releaseDownloads(pluginId: String) = withContext(ioDispatcher) {
@@ -303,6 +308,7 @@ class PluginToolRunnerImpl internal constructor(
 
     private companion object {
         const val ENV_SCRIPT = "codeforge-env"
+        val JDK_PACKAGE = Regex("openjdk-(\\d+)")
         val PERCENT = Regex("(\\d{1,3}) ?%")
         private const val INSTALL_TIMEOUT_SECONDS = 900L
         private const val TOOLCHAIN_TIMEOUT_SECONDS = 3600L

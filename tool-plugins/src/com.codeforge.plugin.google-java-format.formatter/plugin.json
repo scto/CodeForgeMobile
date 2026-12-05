@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.google-java-format.formatter",
   "name": "google-java-format (Formatierer)",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "publisher": "codeforge",
   "description": "Formatiert Java mit google-java-format 1.37.0 (Google- oder AOSP-Stil). Einstellungsseite für alle Optionen der Kommandozeile.",
@@ -45,7 +45,7 @@
     "requires": [
       {
         "manager": "pkg",
-        "name": "openjdk-17",
+        "name": "openjdk-21",
         "check": "java"
       },
       {

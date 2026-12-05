@@ -100,8 +100,11 @@ class LspServerResolverImpl internal constructor(
         }
         if (command.isEmpty() || missing) return null
         val base = baseEnvironment()
-        // Eigene Werte des Nutzers in der Umgebung bleiben erhalten (z. B. KOTLIN_LANGUAGE_SERVER_OPTS).
-        val merged = base + env.filterValues { it.isNotBlank() }.mapValues { (k, v) -> listOfNotNull(base[k], v).joinToString(" ") }
+        // Optionen (…_OPTS/…_OPTIONS) werden an eigene Werte des Nutzers angehängt; alles andere (z. B. JAVA_HOME
+        // des Plugins: JDT LS braucht JDK 21, egal welches JDK für Gradle eingestellt ist) ersetzt den Wert.
+        val merged = base + env.filterValues { it.isNotBlank() }.mapValues { (k, v) ->
+            if (k.endsWith("OPTS") || k.endsWith("OPTIONS")) listOfNotNull(base[k], v).joinToString(" ") else v
+        }
         return LspServerLaunch(
             command = command,
             env = merged,

@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.kotlin-language-server.lsp",
   "name": "Kotlin Language Server (Language Server)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Bindet Kotlin Language Server ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download server.zip 1.3.11 von GitHub, JDK 17).",
+  "description": "Bindet Kotlin Language Server ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download server.zip 1.3.13 von GitHub, JDK 21).",
   "permissions": [],
   "contributes": {
     "lspServers": [
@@ -18,21 +18,22 @@
           "${deps}/kotlin-language-server/server/bin/kotlin-language-server"
         ],
         "env": {
-          "KOTLIN_LANGUAGE_SERVER_OPTS": "${jvmArgs}"
+          "KOTLIN_LANGUAGE_SERVER_OPTS": "${jvmArgs}",
+          "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
         }
       }
     ],
     "requires": [
       {
         "manager": "pkg",
-        "name": "openjdk-17",
+        "name": "openjdk-21",
         "check": "java"
       },
       {
         "manager": "download",
         "name": "kotlin-language-server",
-        "url": "https://github.com/fwcd/kotlin-language-server/releases/download/1.3.11/server.zip",
-        "sha256": "c65efea1c09d88ddb1fe227d8e2c5dbb3d8dd568453bccbbf2e20dfa2f004dcd",
+        "url": "https://github.com/fwcd/kotlin-language-server/releases/download/1.3.13/server.zip",
+        "sha256": "4fe7d71d087b307c7869036171bd9d8c6a4284cd7c25b89098b0a24eb2d9b6d2",
         "archive": "zip",
         "check": "server/bin/kotlin-language-server"
       }

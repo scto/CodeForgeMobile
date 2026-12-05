@@ -11,6 +11,19 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **JVM-Werkzeuge auf JDK 21:** Kotlin Language Server (jetzt 1.3.13), Eclipse JDT LS, java-language-server, LemMinX,
+  ktfmt und google-java-format verlangen `openjdk-21` statt `openjdk-17` (JDT LS braucht mindestens Java 21). Kotlin LS
+  und JDT LS starten mit fest eingestelltem `JAVA_HOME` auf JDK 21 – unabhängig vom JDK, das für Gradle gewählt ist.
+  Ob ein JDK fehlt, wird jetzt über `$PREFIX/lib/jvm/java-<n>-openjdk` geprüft (vorher genügte irgendein `java`).
+  `codeforge-env` bevorzugt ohne Auswahl JDK 21 (bisher gewann alphabetisch JDK 17). / JVM tools moved to JDK 21,
+  Kotlin LS 1.3.13, pinned JAVA_HOME, version-exact JDK check, JDK 21 preferred.
+
+### Behoben / Fixed
+- Umgebungsvariablen aus Sprachserver-Plugins wurden an vorhandene Werte angehängt – `JAVA_HOME` wurde so ungültig.
+  Jetzt werden nur `…_OPTS`/`…_OPTIONS` angehängt, alles andere ersetzt. / Plugin env vars other than *_OPTS now
+  replace instead of append.
+
 ### Neu / Added
 - **Ausgabefenster** (ersetzt die Fortschrittsleiste oben): zeigt laufende Vorgänge und jede Ausgabezeile von
   Installationen, Updates und Deinstallationen (Plugins inkl. Download und Prüfsumme, Pakete/apt, SDK-Werkzeuge,
