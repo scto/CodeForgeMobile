@@ -8,6 +8,7 @@ import com.codeforge.core.domain.model.DistinguishedName
 import com.codeforge.core.domain.model.PasswordStrengthEvaluator
 import com.codeforge.core.domain.model.RecentProject
 import com.codeforge.core.domain.model.SignApkRequest
+import com.codeforge.core.domain.repository.DebugKeyRepository
 import com.codeforge.core.domain.repository.RecentProjectsRepository
 import com.codeforge.core.domain.repository.SigningRepository
 import com.codeforge.core.resources.R
@@ -26,7 +27,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SigningViewModel @Inject constructor(
     private val signingRepository: SigningRepository,
-    private val recentProjectsRepository: RecentProjectsRepository
+    private val recentProjectsRepository: RecentProjectsRepository,
+    private val debugKeyRepository: DebugKeyRepository,
 ) : ViewModel() {
 
     constructor(signingRepository: SigningRepository) : this(
@@ -35,7 +37,12 @@ class SigningViewModel @Inject constructor(
             override val recentProjects = flowOf(emptyList<RecentProject>())
             override suspend fun addOrUpdate(project: RecentProject) {}
             override suspend fun remove(projectId: String) {}
-        }
+        },
+        object : DebugKeyRepository {
+            override suspend fun ensureDefault() = Result.success("")
+            override suspend fun createDebugKeystore() = Result.success("")
+            override suspend fun installInProject(projectRoot: String) = Result.success(Unit)
+        },
     )
 
     private val _uiState = MutableStateFlow(
@@ -71,6 +78,7 @@ class SigningViewModel @Inject constructor(
         when (intent) {
             is SigningUiIntent.SelectTab -> _uiState.update { it.copy(activeTab = intent.tab) }
             SigningUiIntent.RefreshKeystores -> refreshKeystores()
+            SigningUiIntent.CreateDebugKey -> createDebugKey()
 
             // Anlegen
             SigningUiIntent.OpenCreateDialog -> _uiState.update {
@@ -271,6 +279,17 @@ class SigningViewModel @Inject constructor(
             SigningUiIntent.DeactivateBuildSigning -> deactivateBuildSigning()
 
             SigningUiIntent.DismissUserMessage -> _uiState.update { it.copy(userMessage = null) }
+        }
+    }
+
+    private fun createDebugKey() {
+        viewModelScope.launch {
+            val message = debugKeyRepository.createDebugKeystore().fold(
+                onSuccess = { Res.string(R.string.signing_debug_key_created, it) },
+                onFailure = { it.message ?: it.javaClass.simpleName },
+            )
+            _uiState.update { it.copy(userMessage = message) }
+            refreshKeystores()
         }
     }
 

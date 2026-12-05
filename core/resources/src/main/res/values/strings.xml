@@ -3239,4 +3239,7 @@
     <string name="appmsg_summary_failed">%1$d done, %2$d failed</string>
     <string name="appmsg_section_toggle">Expand or collapse output of %1$s</string>
     <string name="appmsg_copy_section">Copy output of this task</string>
+    <string name="signing_create_debug_key">Create debug key</string>
+    <string name="signing_debug_key_hint">Debug keys need no password input (alias androiddebugkey, password android as in Android Studio). The default debug key signs all debug builds and – until you create or import your own key – release builds too. New and imported projects get a copy plus key.properties.</string>
+    <string name="signing_debug_key_created">Debug key %1$s is ready.</string>
 </resources>

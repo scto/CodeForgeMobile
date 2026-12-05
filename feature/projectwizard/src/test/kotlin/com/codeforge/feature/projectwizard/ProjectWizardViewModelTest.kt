@@ -125,7 +125,14 @@ class ProjectWizardViewModelTest {
             settings = settingsRepository,
             gitSettings = fakeGitSettings,
             sdk = FakeSdk,
+            debugKey = FakeDebugKey,
         )
+    }
+
+    private object FakeDebugKey : com.codeforge.core.domain.repository.DebugKeyRepository {
+        override suspend fun ensureDefault() = Result.success("debug.keystore")
+        override suspend fun createDebugKeystore() = Result.success("debug.keystore")
+        override suspend fun installInProject(projectRoot: String) = Result.success(Unit)
     }
 
     @After

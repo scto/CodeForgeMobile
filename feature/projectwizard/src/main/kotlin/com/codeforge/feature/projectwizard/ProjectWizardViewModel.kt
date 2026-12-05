@@ -9,6 +9,7 @@ import com.codeforge.core.domain.model.ProjectLanguage
 import com.codeforge.core.domain.model.ProjectRequest
 import com.codeforge.core.domain.model.ProjectTemplateDescriptor
 import com.codeforge.core.domain.model.RecentProject
+import com.codeforge.core.domain.repository.DebugKeyRepository
 import com.codeforge.core.domain.repository.GitSettingsRepository
 import com.codeforge.core.domain.repository.RecentProjectsRepository
 import com.codeforge.core.domain.repository.SdkRepository
@@ -35,6 +36,7 @@ class ProjectWizardViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val gitSettings: GitSettingsRepository,
     private val sdk: SdkRepository,
+    private val debugKey: DebugKeyRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectWizardUiState())
@@ -181,6 +183,8 @@ class ProjectWizardViewModel @Inject constructor(
             try {
                 templateEngine.generate(request)
                     .onSuccess { handle ->
+                        // Debug-Key, key.properties und .gitignore-Einträge ins neue Projekt.
+                        debugKey.installInProject(handle.rootPath)
                         runCatching {
                             settings.updateWizard {
                                 it.toBuilder()

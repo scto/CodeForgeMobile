@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -349,6 +350,20 @@ private fun KeystoresTabContent(
                         Text(stringRes(R.string.signing_import_keystore))
                     }
                 }
+                // Debug-Key ohne Passworteingabe (Android-Standardwerte), z. B. nach dem Löschen des Standard-Keys.
+                OutlinedButton(
+                    onClick = { onIntent(SigningUiIntent.CreateDebugKey) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.BugReport, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringRes(R.string.signing_create_debug_key))
+                }
+                Text(
+                    stringRes(R.string.signing_debug_key_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

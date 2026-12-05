@@ -12,6 +12,7 @@ package com.codeforge.app
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codeforge.core.domain.model.RecentProject
+import com.codeforge.core.domain.repository.DebugKeyRepository
 import com.codeforge.core.domain.repository.ImportProgress
 import com.codeforge.core.domain.repository.ProjectImportRepository
 import com.codeforge.core.domain.repository.RecentProjectsRepository
@@ -43,7 +44,8 @@ sealed interface ProjectImportUiState {
 @HiltViewModel
 class ProjectImportViewModel @Inject constructor(
     private val projectImportRepository: ProjectImportRepository,
-    private val recentProjectsRepository: RecentProjectsRepository
+    private val recentProjectsRepository: RecentProjectsRepository,
+    private val debugKey: DebugKeyRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ProjectImportUiState>(ProjectImportUiState.ChooseMode)
@@ -65,6 +67,7 @@ class ProjectImportViewModel @Inject constructor(
                             ProjectImportUiState.Copying(progress.currentPath, progress.filesCopiedSoFar)
 
                         is ImportProgress.Done -> {
+                            debugKey.installInProject(progress.result.rootPath)
                             recentProjectsRepository.addOrUpdate(
                                 RecentProject(
                                     id = progress.result.rootPath,
@@ -109,6 +112,7 @@ class ProjectImportViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
+            debugKey.installInProject(path)
             recentProjectsRepository.addOrUpdate(
                 RecentProject(
                     id = path,

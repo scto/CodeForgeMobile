@@ -3239,4 +3239,7 @@
     <string name="appmsg_summary_failed">%1$d erledigt, %2$d mit Fehler</string>
     <string name="appmsg_section_toggle">Ausgabe von %1$s auf- oder zuklappen</string>
     <string name="appmsg_copy_section">Ausgabe dieses Vorgangs kopieren</string>
+    <string name="signing_create_debug_key">Debug-Key erstellen</string>
+    <string name="signing_debug_key_hint">Debug-Keys brauchen keine Passworteingabe (Alias androiddebugkey, Passwort android wie bei Android Studio). Der Standard-Debug-Key signiert alle Debug-Builds und – solange du keinen eigenen Schlüssel erstellt oder importiert hast – auch Release-Builds. Neue und importierte Projekte erhalten eine Kopie samt key.properties.</string>
+    <string name="signing_debug_key_created">Debug-Key %1$s ist bereit.</string>
 </resources>

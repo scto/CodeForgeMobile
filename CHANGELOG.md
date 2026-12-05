@@ -12,6 +12,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Standard-Debug-Key:** Beim ersten Start legt CodeForge einen Debug-Keystore an (ohne JDK, Alias
+  `androiddebugkey`, Passwörter `android` wie Android Studio – keine Eingabe nötig) bzw. übernimmt ein vorhandenes
+  `~/.android/debug.keystore`. Er signiert alle Debug-Builds (`~/.android/debug.keystore` und Gradle-Init-Skript
+  `~/.gradle/init.d/codeforge-debug-signing.gradle`, das `key.properties` des Projekts nutzt) und Release-Builds,
+  solange kein eigener Schlüssel erstellt oder importiert wurde. Keystore-Manager: „Debug-Key erstellen“. Neue und
+  importierte Projekte erhalten `debug.keystore`, `key.properties` und auskommentierte `.gitignore`-Einträge. /
+  Default debug key created on first start, used for debug builds and as release fallback; copied with
+  key.properties into new/imported projects.
 - **Meldungsleiste statt Ausgabefenster:** wieder eine kompakte Flashbar – im Projekt als fester Bereich zwischen
   Symbolleiste und Editor (verdeckt keine Knöpfe), sonst schwebend unten. Tipp auf die Titelleiste klappt auf/zu;
   zugeklappt Fortschrittsbalken im Titel und laufender Text, aufgeklappt je Werkzeug/Plugin/Sprachserver eine per ▸

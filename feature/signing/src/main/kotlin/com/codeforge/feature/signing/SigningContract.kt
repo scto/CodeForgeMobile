@@ -137,6 +137,9 @@ sealed interface SigningUiIntent {
     /** Keystore-Liste neu laden. */
     data object RefreshKeystores : SigningUiIntent
 
+    /** Debug-Key erstellen (ohne Passworteingabe; fehlt der Standard-Debug-Key, wird er neu angelegt). */
+    data object CreateDebugKey : SigningUiIntent
+
     // Anlegen
     /** Erstellen-Dialog öffnen. */
     data object OpenCreateDialog : SigningUiIntent

@@ -156,8 +156,20 @@ open class SigningRepositoryImpl internal constructor(
             return@withContext Result.success(global)
         }
 
-        // 3. Kein Signing
-        Result.success(emptyMap())
+        // 3. Solange der Nutzer keinen eigenen Schlüssel erstellt oder importiert hat: Standard-Debug-Key
+        Result.success(defaultDebugSigning())
+    }
+
+    private fun defaultDebugSigning(): Map<String, String> {
+        val all = keystoresDir.listFiles { f -> f.isFile && KEYSTORE_EXTENSIONS.any { f.name.endsWith(it) } }.orEmpty()
+        val debugKey = File(keystoresDir, DebugKeyRepositoryImpl.DEFAULT_ID)
+        if (!debugKey.isFile || all.any { !it.name.startsWith("debug") }) return emptyMap()
+        return mapOf(
+            GradleSigningSnippet.ENV_KEYSTORE_PATH to debugKey.absolutePath,
+            GradleSigningSnippet.ENV_KEYSTORE_ALIAS to DebugKeystoreGenerator.ALIAS,
+            GradleSigningSnippet.ENV_KEYSTORE_PASSWORD to DebugKeystoreGenerator.PASSWORD,
+            GradleSigningSnippet.ENV_KEY_PASSWORD to DebugKeystoreGenerator.PASSWORD,
+        )
     }
 
     override suspend fun importKeystoreFromStream(
@@ -207,9 +219,7 @@ open class SigningRepositoryImpl internal constructor(
     override fun isApksignerAvailable(): Boolean = resolveApksignerBinary() != null
 
     override suspend fun getKeystores(): List<KeystoreInfo> = withContext(Dispatchers.IO) {
-        val files = keystoresDir.listFiles { f ->
-            f.isFile && (f.name.endsWith(".keystore") || f.name.endsWith(".jks") || f.name.endsWith(".p12"))
-        } ?: emptyArray()
+        val files = keystoresDir.listFiles { f -> f.isFile && KEYSTORE_EXTENSIONS.any { f.name.endsWith(it) } } ?: emptyArray()
 
         files.sortedByDescending { it.lastModified() }.map { file ->
             inspectKeystore(file)
@@ -638,3 +648,5 @@ open class SigningRepositoryImpl internal constructor(
         }
     }
 }
+
+private val KEYSTORE_EXTENSIONS = listOf(".keystore", ".jks", ".p12")
