@@ -26,7 +26,8 @@ import javax.inject.Inject
 /** ViewModel des SDK-Managers. */
 @HiltViewModel
 class SdkManagerViewModel @Inject constructor(
-    private val sdkRepository: SdkRepository
+    private val sdkRepository: SdkRepository,
+    private val queueRunner: SdkQueueRunner,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SdkManagerState())
@@ -42,6 +43,18 @@ class SdkManagerViewModel @Inject constructor(
         viewModelScope.launch {
             sdkRepository.cachedPackages()?.let(::applyItems)
             refresh()
+        }
+        viewModelScope.launch { queueRunner.state.collect { q -> _uiState.update { it.copy(queue = q) } } }
+        viewModelScope.launch {
+            queueRunner.finished.collect { result ->
+                refresh()
+                val message = if (result.failed == 0) {
+                    Res.string(R.string.sdkmanager_queue_finished, result.done)
+                } else {
+                    Res.string(R.string.sdkmanager_queue_failed, result.done)
+                }
+                _effect.emit(SdkManagerEffect.ShowSnackbar(message))
+            }
         }
     }
 
@@ -62,6 +75,21 @@ class SdkManagerViewModel @Inject constructor(
                 uninstall(id)
             }
             SdkManagerEvent.RefreshRemoteList -> refresh(force = true)
+            else -> handleQueue(event)
+        }
+    }
+
+    // Installationskette: vormerken, zurücknehmen, ausführen, Android-Version wechseln.
+    private fun handleQueue(event: SdkManagerEvent) {
+        when (event) {
+            is SdkManagerEvent.QueueToggle -> _uiState.value.selectedItem?.let { queueRunner.toggle(it, event.action) }
+            is SdkManagerEvent.QueueRemove -> queueRunner.remove(event.id)
+            SdkManagerEvent.QueueUndo -> queueRunner.undo()
+            SdkManagerEvent.QueueReset -> queueRunner.reset()
+            SdkManagerEvent.QueueRun -> queueRunner.start()
+            is SdkManagerEvent.QueueSwitchApi -> queueRunner.replace(SdkQueuePlanner.switchApi(_uiState.value::itemsOf, event.api))
+            is SdkManagerEvent.QueueSheet -> _uiState.update { it.copy(queueSheetOpen = event.open) }
+            else -> Unit
         }
     }
 
@@ -129,15 +157,7 @@ class SdkManagerViewModel @Inject constructor(
             .onFailure { _effect.emit(SdkManagerEffect.ShowSnackbar(it.message ?: Res.string(R.string.common_deinstallation_fehlgeschlagen))) }
     }
 
-    private fun categorize(id: String): ToolType = when {
-        id.startsWith("jdk;") -> ToolType.JDK
-        id.startsWith("cmdline-tools;") -> ToolType.CMDLINE_TOOLS
-        id.startsWith("platform-tools;") -> ToolType.PLATFORM_TOOLS
-        id.startsWith("ndk;") -> ToolType.NDK
-        id.startsWith("cmake;") -> ToolType.CMAKE
-        id.startsWith("build-tools;") -> ToolType.BUILD_TOOLS
-        else -> ToolType.PLATFORM
-    }
+    private fun categorize(id: String): ToolType = SdkQueuePlanner.typeOf(id)
 
     private fun List<ToolItem>.sortedByVersionDescending(): List<ToolItem> =
         sortedWith(compareByDescending(VersionComparator) { it.version })

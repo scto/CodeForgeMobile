@@ -25,7 +25,11 @@ data class SdkManagerState(
     /** Paket-ID des gewählten Eintrags (zeigt die Aktionsleiste). */
     val selectedId: String? = null,
     /** Paket-ID, deren Entfernen bestätigt werden soll. */
-    val pendingUninstallId: String? = null
+    val pendingUninstallId: String? = null,
+    /** Installationskette (vorgemerkte Schritte). */
+    val queue: SdkQueueState = SdkQueueState(),
+    /** Ansicht der Kette offen. */
+    val queueSheetOpen: Boolean = false,
 ) {
     /** Einträge eines Reiters. */
     fun itemsOf(type: ToolType): List<ToolItem> = when (type) {
@@ -58,6 +62,21 @@ sealed interface SdkManagerEvent {
     data object UninstallDismissed : SdkManagerEvent
     /** Liste der verfügbaren Versionen neu laden. */
     data object RefreshRemoteList : SdkManagerEvent
+
+    /** Gewählten Eintrag zum Installieren bzw. Entfernen vormerken (erneut = Vormerkung aufheben). */
+    data class QueueToggle(val action: SdkStepAction) : SdkManagerEvent
+    /** Schritt aus der Kette entfernen. */
+    data class QueueRemove(val id: String) : SdkManagerEvent
+    /** Letzten Schritt zurücknehmen. */
+    data object QueueUndo : SdkManagerEvent
+    /** Kette leeren. */
+    data object QueueReset : SdkManagerEvent
+    /** Kette ausführen („Los geht's“). */
+    data object QueueRun : SdkManagerEvent
+    /** Kette für den Wechsel auf Android [api] erstellen (ersetzt die bisherige). */
+    data class QueueSwitchApi(val api: Int) : SdkManagerEvent
+    /** Ansicht der Kette öffnen/schließen. */
+    data class QueueSheet(val open: Boolean) : SdkManagerEvent
 }
 
 /** Einmalige Effekte. */

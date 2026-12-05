@@ -33,7 +33,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:plugins` | 19 | 1 | 1 | 0 | 1 | 1 | 3 | 0 | M | 2 | teilweise (Seitenleiste kompakt) |
 | `:feature:projectsettings` | 24 | 1 | 0 | 0 | 1 | 0 | 0 | 8 | M | 3 | offen |
 | `:feature:projectwizard` | 17 | 1 | 1 | 0 | 0 | 3 | 3 | 0 | M | 3 | offen |
-| `:feature:sdkmanager` | 4 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | S | 3 | offen |
+| `:feature:sdkmanager` | 4 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | S | 3 | UI3 (Tabs, Zeilen mit Badges, Kette als Sheet, CfDialog) |
 | `:feature:search` | 7 | 0 | 0 | 0 | 3 | 4 | 1 | 0 | S | 2 | UI3 |
 | `:feature:settings` | 180 | 35 | 1 | 2 | 25 | 44 | 20 | 1 | XL | 1 (automatisch) + 2 (Store, Hub-Feinschliff) | teilweise (Stufe 1: Einstellungsseiten über :core:ui) |
 | `:feature:signing` | 13 | 10 | 0 | 0 | 1 | 20 | 6 | 4 | L | 3 | offen |

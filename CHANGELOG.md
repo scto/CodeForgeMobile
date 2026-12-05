@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **SDK-Manager: Installationskette.** Einträge in jedem Reiter zum Installieren oder Entfernen vormerken (Badge,
+  Zähler im Tab); „Los geht's“ führt alles nacheinander aus (erst Entfernen, dann Installieren, Halt beim ersten
+  Fehler, erneut startet bei den offenen Schritten). Rückgängig, Zurücksetzen, einzelne Schritte entfernen.
+  „Android-Version wechseln“ erzeugt die Kette für Plattform, Build-Tools und Platform-Tools in einem Zug (z. B.
+  36 → 37). Die Kette läuft weiter, wenn man den SDK-Manager verlässt. SDK-Manager im UI3-Stil (Tabs, Zeilen mit
+  Badges, UI3-Dialog). / SDK manager install chain with queue, run, undo/reset and Android version switch; UI3 look.
 - **aapt2 für alle Gradle-Builds:** CodeForge wählt das aapt2 der installierten build-tools passend zum Projekt
   (`buildToolsVersion`, sonst `compileSdk` aus build.gradle[.kts], Versionskatalog, build-logic: gleiche Version →
   gleiche Hauptversion → höchste) und übergibt es bei App-Builds als `-Pandroid.aapt2FromMavenOverride`. Für Terminal-
