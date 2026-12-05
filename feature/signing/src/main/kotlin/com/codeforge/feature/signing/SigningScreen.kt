@@ -88,6 +88,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.domain.model.GradleSigningSnippet
 import com.codeforge.core.domain.model.KeyAlgorithm
@@ -100,6 +103,18 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsGroup
 import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfIconTile
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
 import androidx.compose.material3.PrimaryTabRow
 import java.io.File
 
@@ -144,9 +159,7 @@ fun SigningScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         actions = {
-            IconButton(onClick = { onIntent(SigningUiIntent.RefreshKeystores) }) {
-                Icon(Icons.Default.Refresh, contentDescription = stringRes(R.string.common_aktualisieren))
-            }
+            CfIconButton(Icons.Default.Refresh, stringRes(R.string.common_aktualisieren), { onIntent(SigningUiIntent.RefreshKeystores) })
         }
     ) { padding ->
         Column(
@@ -156,105 +169,34 @@ fun SigningScreen(
         ) {
             // Warnung bei fehlenden Tools
             if (!state.isJdkAvailable) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = stringRes(R.string.signing_jdk_nicht_installiert),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                    }
-                }
+                SigningBanner(Icons.Default.Warning, stringRes(R.string.signing_jdk_nicht_installiert), CfColors.error)
             }
-
             if (!state.isApksignerAvailable) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = stringRes(R.string.signing_apksigner_nicht_installiert),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                    }
-                }
+                SigningBanner(Icons.Default.Warning, stringRes(R.string.signing_apksigner_nicht_installiert), CfColors.error)
             }
 
             // Aktive Build-Signatur-Banner
             if (state.activeBuildSigning.isNotEmpty()) {
                 val activeKsPath = state.activeBuildSigning[GradleSigningSnippet.ENV_KEYSTORE_PATH].orEmpty()
                 val activeAlias = state.activeBuildSigning[GradleSigningSnippet.ENV_KEYSTORE_ALIAS].orEmpty()
-                val ksName = activeKsPath.substringAfterLast("/")
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = stringRes(R.string.signing_gradle_active_banner, ksName, activeAlias),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                        TextButton(onClick = { onIntent(SigningUiIntent.DeactivateBuildSigning) }) {
-                            Text(stringRes(R.string.signing_gradle_deactivate_btn), fontSize = 12.sp)
-                        }
-                    }
-                }
+                SigningBanner(
+                    Icons.Default.Security,
+                    stringRes(R.string.signing_gradle_active_banner, activeKsPath.substringAfterLast("/"), activeAlias),
+                    CfColors.brand,
+                    actionLabel = stringRes(R.string.signing_gradle_deactivate_btn),
+                    onAction = { onIntent(SigningUiIntent.DeactivateBuildSigning) },
+                )
             }
 
-            // Tabs
-            PrimaryTabRow(selectedTabIndex = state.activeTab.ordinal) {
-                Tab(
-                    selected = state.activeTab == SigningTab.KEYSTORES,
-                    onClick = { onIntent(SigningUiIntent.SelectTab(SigningTab.KEYSTORES)) },
-                    text = { Text(stringRes(R.string.signing_tab_keystores)) },
-                    icon = { Icon(Icons.Default.Key, contentDescription = null) }
-                )
-                Tab(
-                    selected = state.activeTab == SigningTab.SIGN_APK,
-                    onClick = { onIntent(SigningUiIntent.SelectTab(SigningTab.SIGN_APK)) },
-                    text = { Text(stringRes(R.string.signing_tab_sign_apk)) },
-                    icon = { Icon(Icons.Default.Security, contentDescription = null) }
-                )
-                Tab(
-                    selected = state.activeTab == SigningTab.GRADLE_CONFIG,
-                    onClick = { onIntent(SigningUiIntent.SelectTab(SigningTab.GRADLE_CONFIG)) },
-                    text = { Text(stringRes(R.string.signing_tab_gradle_config)) },
-                    icon = { Icon(Icons.Default.ContentCopy, contentDescription = null) }
-                )
-            }
+            CfTabs(
+                tabs = listOf(
+                    CfTab(stringRes(R.string.signing_tab_keystores), state.keystores.size.takeIf { it > 0 }),
+                    CfTab(stringRes(R.string.signing_tab_sign_apk)),
+                    CfTab(stringRes(R.string.signing_tab_gradle_config)),
+                ),
+                selected = state.activeTab.ordinal,
+                onSelect = { onIntent(SigningUiIntent.SelectTab(SigningTab.entries[it])) },
+            )
 
             when (state.activeTab) {
                 SigningTab.KEYSTORES -> KeystoresTabContent(state = state, onIntent = onIntent)
@@ -434,101 +376,83 @@ private fun KeystoreCard(
     onActivateBuild: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isActiveForBuild) {
-                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            }
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Key, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = keystore.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+    CfCard(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
+            CfIconTile(Icons.Default.Key, tint = if (keystore.isDebugKeystore) CfColors.rating else CfColors.brand)
+            Column(Modifier.weight(1f)) {
+                Text(keystore.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    text = "${keystore.fileSizeBytes / 1024} KB",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
+                    "${stringRes(R.string.signing_aliases)}: ${keystore.entries.joinToString { it.alias }.ifEmpty { "—" }}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CfColors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-
-            if (keystore.isDebugKeystore) {
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFD32F2F), modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringRes(R.string.signing_debug_key_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFD32F2F)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-            val aliasCount = keystore.entries.size
-            val primaryEntry = keystore.entries.firstOrNull()
+            CfBadge("${keystore.fileSizeBytes / BYTES_PER_KB} KB", CfColors.textSecondary)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), modifier = Modifier.padding(top = CfSpace.S)) {
+            if (isActiveForBuild) CfBadge(stringRes(R.string.signing_gradle_active_badge), CfColors.success)
+            if (keystore.isDebugKeystore) CfBadge(stringRes(R.string.signing_debug_key_badge), CfColors.rating)
+        }
+        if (keystore.isDebugKeystore) {
             Text(
-                text = "${stringRes(R.string.signing_aliases)}: ${if (aliasCount > 0) keystore.entries.joinToString { it.alias } else "—"}",
-                style = MaterialTheme.typography.bodyMedium
+                stringRes(R.string.signing_debug_key_warning),
+                style = MaterialTheme.typography.labelSmall,
+                color = CfColors.rating,
+                modifier = Modifier.padding(top = CfSpace.Xs),
             )
-
-            primaryEntry?.primaryCertificate?.let { cert ->
-                if (cert.sha256Fingerprint.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "SHA-256: ${cert.sha256Fingerprint}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.outline,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+        }
+        keystore.entries.firstOrNull()?.primaryCertificate?.sha256Fingerprint?.takeIf { it.isNotBlank() }?.let { sha ->
+            Text(
+                "SHA-256: $sha",
+                fontFamily = FontFamily.Monospace,
+                fontSize = MONO_SP.sp,
+                color = CfColors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = CfSpace.Xs),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = CfSpace.M),
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CfSecondaryButton(stringRes(R.string.signing_details_title), onDetails)
+            CfIconButton(Icons.Default.Share, stringRes(R.string.signing_export_keystore), onExport)
+            CfIconButton(Icons.Default.Delete, stringRes(R.string.signing_delete_keystore), onDelete)
+            Spacer(Modifier.weight(1f))
+            if (!isActiveForBuild && keystore.primaryAlias != null) {
+                CfPrimaryButton(stringRes(R.string.signing_gradle_activate_btn), onActivateBuild)
             }
+        }
+    }
+}
 
-            Spacer(Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onDetails) {
-                        Text(stringRes(R.string.signing_details_title))
-                    }
-                    OutlinedButton(onClick = onExport) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringRes(R.string.signing_export_keystore))
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                    }
-                }
-
-                if (!isActiveForBuild && keystore.primaryAlias != null) {
-                    FilledTonalButton(onClick = onActivateBuild) {
-                        Text(stringRes(R.string.signing_gradle_activate_btn), fontSize = 12.sp)
-                    }
-                }
-            }
+// Hinweisleiste unter dem Kopf (fehlende Werkzeuge, aktive Build-Signatur): getönte Fläche, Rand, optional Aktion.
+@Composable
+private fun SigningBanner(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+    color: Color,
+    actionLabel: String? = null,
+    onAction: () -> Unit = {},
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = CfSpace.L, vertical = CfSpace.Xs)
+            .background(color.copy(alpha = BANNER_ALPHA), RoundedCornerShape(CfRadius.Control))
+            .border(CfSize.Hairline, color.copy(alpha = BANNER_BORDER_ALPHA), RoundedCornerShape(CfRadius.Control))
+            .padding(horizontal = CfSpace.M, vertical = CfSpace.S),
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = CfColors.text, modifier = Modifier.weight(1f))
+        if (actionLabel != null) {
+            TextButton(onClick = onAction) { Text(actionLabel, style = MaterialTheme.typography.labelMedium, color = color) }
         }
     }
 }
@@ -678,7 +602,7 @@ private fun SignApkTabContent(
         form.signResult?.let { res ->
             if (res.success) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    colors = CardDefaults.cardColors(containerColor = CfColors.elevated),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -749,7 +673,7 @@ private fun GradleConfigTabContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            colors = CardDefaults.cardColors(containerColor = CfColors.elevated),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -769,7 +693,7 @@ private fun GradleConfigTabContent(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = CfColors.elevated),
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -810,6 +734,7 @@ private fun CreateKeystoreDialog(
     onIntent: (SigningUiIntent) -> Unit
 ) {
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = { onIntent(SigningUiIntent.DismissCreateDialog) },
         title = { Text(stringRes(R.string.signing_new_keystore)) },
         text = {
@@ -993,6 +918,7 @@ private fun ImportKeystoreDialog(
     }
 
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = { onIntent(SigningUiIntent.DismissImportDialog) },
         title = { Text(stringRes(R.string.signing_import_keystore)) },
         text = {
@@ -1077,6 +1003,7 @@ private fun KeystoreDetailsDialog(
     val context = LocalContext.current
 
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(keystore.name) },
         text = {
@@ -1091,7 +1018,7 @@ private fun KeystoreDetailsDialog(
 
                 // 47.5: Verwendet in Projekten
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    colors = CardDefaults.cardColors(containerColor = CfColors.elevated),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1163,7 +1090,7 @@ private fun KeystoreDetailsDialog(
 
                 keystore.entries.forEach { entry ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        colors = CardDefaults.cardColors(containerColor = CfColors.elevated),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1249,6 +1176,7 @@ private fun AssignProjectDialog(
     val availableAliases = remember(keystore) { keystore.entries.map { it.alias }.ifEmpty { listOf(keystore.primaryAlias.orEmpty()).filter { it.isNotBlank() } } }
 
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(stringRes(R.string.signing_assign_project_title)) },
         text = {
@@ -1370,6 +1298,7 @@ private fun ExportConfirmDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1423,6 +1352,7 @@ private fun DeleteConfirmDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(stringRes(R.string.signing_delete_confirm_title)) },
         text = {
@@ -1431,7 +1361,7 @@ private fun DeleteConfirmDialog(
 
                 if (warningProjects.isNotEmpty()) {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                        colors = CardDefaults.cardColors(containerColor = CfColors.elevated),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -1462,3 +1392,8 @@ private fun DeleteConfirmDialog(
         }
     )
 }
+
+private const val BYTES_PER_KB = 1024
+private const val MONO_SP = 11
+private const val BANNER_ALPHA = 0.10f
+private const val BANNER_BORDER_ALPHA = 0.35f

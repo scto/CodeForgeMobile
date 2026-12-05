@@ -13,6 +13,7 @@ dependencies {
     // Nur -api-Module: die Implementierung (:libs:dependency-updater-impl) wird in :app per Hilt gebunden.
     implementation(project(":libs:dependency-updater-api"))
     implementation(project(":core:navigation"))
+    implementation(project(":libs:ui3-kit"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

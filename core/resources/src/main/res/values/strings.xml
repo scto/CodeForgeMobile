@@ -3266,4 +3266,9 @@
     <string name="sdkmanager_queue_finished">Chain finished: %1$d steps done.</string>
     <string name="sdkmanager_queue_failed">Chain stopped: %1$d done, one step failed. “Let\'s go” again continues.</string>
     <string name="sdkmanager_queue_incomplete">Install ended without completion</string>
+    <string name="pw_group_general">General</string>
+    <string name="pw_group_build">Build</string>
+    <string name="pw_group_git">Version control</string>
+    <string name="signing_gradle_active_badge">Active for builds</string>
+    <string name="signing_debug_key_badge">Debug key</string>
 </resources>

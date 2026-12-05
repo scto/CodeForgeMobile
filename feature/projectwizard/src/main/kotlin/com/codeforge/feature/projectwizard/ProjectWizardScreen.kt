@@ -3,6 +3,7 @@
 
 package com.codeforge.feature.projectwizard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,35 +13,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,9 +43,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import com.codeforge.core.resources.stringRes
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.codeforge.core.domain.model.ProjectInputValidator.Error
 import com.codeforge.core.domain.model.ProjectInputValidator.Field
@@ -61,36 +56,37 @@ import com.codeforge.core.domain.model.TemplateGroups
 import com.codeforge.core.domain.model.labelFor
 import com.codeforge.core.resources.R as CoreR
 import com.codeforge.core.resources.Res
+import com.codeforge.core.resources.stringRes
+import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfField
+import com.codeforge.ui3.CfGroup
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfSwitchRow
 
-/** Bildschirm des Projektassistenten. */
+/** Bildschirm des Projektassistenten (UI3: Vorlagen als Karten-Raster, Formular in Gruppen). */
 @Composable
 fun ProjectWizardScreen(
     state: ProjectWizardUiState,
     onEvent: (ProjectWizardUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
+    SettingsScaffold(
+        title = stringRes(CoreR.string.pw_title),
+        onBack = { if (!state.isGenerating) onEvent(ProjectWizardUiEvent.BackClicked) },
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringRes(CoreR.string.pw_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { onEvent(ProjectWizardUiEvent.BackClicked) }, enabled = !state.isGenerating) {
-                        Icon(painterResource(R.drawable.pw_ic_back), contentDescription = stringRes(CoreR.string.pw_back))
-                    }
-                },
-            )
-        },
     ) { padding ->
         val content = Modifier.fillMaxSize().padding(padding)
         when (state.step) {
             WizardStep.SELECT_TEMPLATE -> if (state.templatesLoaded && state.templates.isEmpty()) {
-                Text(
-                    stringRes(CoreR.string.pw_no_templates),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = content.padding(24.dp),
-                )
+                CfEmptyState(title = stringRes(CoreR.string.pw_no_templates), modifier = content)
             } else {
                 TemplateGrid(
                     templates = state.templates,
@@ -105,16 +101,12 @@ fun ProjectWizardScreen(
     }
 
     state.generationError?.let { message ->
-        AlertDialog(
-            onDismissRequest = { onEvent(ProjectWizardUiEvent.ErrorDismissed) },
-            title = { Text(stringRes(CoreR.string.pw_error_title)) },
-            text = { Text(message) },
-            confirmButton = {
-                TextButton(onClick = { onEvent(ProjectWizardUiEvent.ErrorDismissed) }) {
-                    Text(stringRes(CoreR.string.pw_ok))
-                }
-            },
-        )
+        CfDialog(
+            title = stringRes(CoreR.string.pw_error_title),
+            confirmLabel = stringRes(CoreR.string.pw_ok),
+            onConfirm = { onEvent(ProjectWizardUiEvent.ErrorDismissed) },
+            onDismiss = { onEvent(ProjectWizardUiEvent.ErrorDismissed) },
+        ) { Text(message, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
@@ -132,11 +124,11 @@ private fun TemplateGrid(
         TemplateGroups.group(templates) { it.plugin.labelFor(language) }
     }
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = GridCells.Adaptive(minSize = TEMPLATE_MIN_WIDTH.dp),
         modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(CfSpace.L),
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.M),
+        verticalArrangement = Arrangement.spacedBy(CfSpace.M),
     ) {
         groups.forEach { (group, list) ->
             val open = group in openGroups
@@ -150,22 +142,21 @@ private fun TemplateGrid(
     }
 }
 
+// Abschnittskopf einer Vorlagengruppe: Großbuchstaben, Zähler, ▾/▴.
 @Composable
 private fun GroupHeader(group: String, count: Int, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = CfSpace.S),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
     ) {
-        Text(
-            stringRes(CoreR.string.pw_gruppe_anzahl, groupTitle(group), count),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
+        Text(groupTitle(group).uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
+        CfBadge(count.toString(), CfColors.textSecondary)
+        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
         Icon(
             if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = CfColors.textSecondary,
         )
     }
 }
@@ -182,24 +173,28 @@ private fun groupTitle(group: String): String = when (group) {
     else -> group.replace('-', ' ').replaceFirstChar { it.uppercase() }
 }
 
+// Vorlagenkarte: Vorschau auf canvas, Name 13 sp, Beschreibung zwei Zeilen, Plugin-Badge.
 @Composable
 private fun TemplateCard(template: ProjectTemplateDescriptor, onSelect: (ProjectTemplateDescriptor) -> Unit, modifier: Modifier = Modifier) {
-    Card(onClick = { onSelect(template) }, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TemplateImage(template, Modifier.fillMaxWidth().height(120.dp))
-            Text(template.title(), style = MaterialTheme.typography.titleMedium)
-            Text(
-                template.description(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!template.plugin.builtin) {
-                Text(
-                    stringRes(CoreR.string.pw_tpl_plugin),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+    CfCard(onClick = { onSelect(template) }, modifier = modifier, contentPadding = PaddingValues(CfSpace.M)) {
+        TemplateImage(
+            template,
+            Modifier
+                .fillMaxWidth()
+                .height(PREVIEW_HEIGHT.dp)
+                .background(CfColors.canvas, RoundedCornerShape(CfRadius.Control))
+                .padding(CfSpace.S),
+        )
+        Text(template.title(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = CfSpace.S), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            template.description(),
+            style = MaterialTheme.typography.labelSmall,
+            color = CfColors.textSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (!template.plugin.builtin) {
+            CfBadge(stringRes(CoreR.string.pw_tpl_plugin), CfColors.brand, Modifier.padding(top = CfSpace.Xs))
         }
     }
 }
@@ -212,90 +207,86 @@ private fun ConfigForm(
 ) {
     val template = state.selected ?: return
     val enabled = !state.isGenerating
-    fun error(field: Field): Error? = if (state.showErrors || field != Field.TARGET_DIR) state.errors[field] else null
-
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(bottom = CfSpace.L),
+        verticalArrangement = Arrangement.spacedBy(CfSpace.S),
     ) {
-        Text(template.title(), style = MaterialTheme.typography.titleLarge)
-
-        FormField(
-            value = state.projectName,
-            onChange = { onEvent(ProjectWizardUiEvent.ProjectNameChanged(it)) },
-            label = CoreR.string.pw_field_name,
-            error = if (state.showErrors) error(Field.PROJECT_NAME) else null,
-            enabled = enabled,
+        Text(
+            template.title(),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = CfSpace.L, end = CfSpace.L, top = CfSpace.L),
         )
-        FormField(
-            value = state.packageName,
-            onChange = { onEvent(ProjectWizardUiEvent.PackageNameChanged(it)) },
-            label = CoreR.string.pw_field_package,
-            error = if (state.showErrors) error(Field.PACKAGE_NAME) else null,
-            enabled = enabled,
-            keyboardType = KeyboardType.Uri,
-        )
-        var showDirPicker by remember { mutableStateOf(false) }
-
-        FormField(
-            value = state.targetDir,
-            onChange = { onEvent(ProjectWizardUiEvent.TargetDirChanged(it)) },
-            label = CoreR.string.pw_field_location,
-            error = if (state.showErrors) error(Field.TARGET_DIR) else null,
-            enabled = enabled,
-            keyboardType = KeyboardType.Uri,
-            trailingIcon = {
-                IconButton(onClick = { showDirPicker = true }, enabled = enabled) {
-                    Icon(
-                        imageVector = Icons.Default.Folder,
-                        contentDescription = stringRes(CoreR.string.pw_choose_directory),
-                    )
-                }
-            },
-        )
-
-        if (showDirPicker) {
-            ProjectDirectoryPickerDialog(
-                initialDir = state.targetDir,
-                onDismiss = { showDirPicker = false },
-                onSelectDir = { selectedPath ->
-                    onEvent(ProjectWizardUiEvent.TargetDirChanged(selectedPath))
-                    showDirPicker = false
-                },
-            )
+        GeneralGroup(state, onEvent, enabled)
+        CfGroup(title = stringRes(CoreR.string.pw_group_build)) {
+            BuildOptions(state, template, onEvent, enabled)
         }
-
-        BuildOptions(state, template, onEvent, enabled)
-
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(stringRes(CoreR.string.pw_field_git), modifier = Modifier.weight(1f))
-            Switch(
+        CfGroup(title = stringRes(CoreR.string.pw_group_git)) {
+            CfSwitchRow(
+                title = stringRes(CoreR.string.pw_field_git),
                 checked = state.initGit,
                 onCheckedChange = { onEvent(ProjectWizardUiEvent.InitGitChanged(it)) },
+                subtitle = if (state.initGit && state.gitIdentityMissing) stringRes(CoreR.string.pw_git_identity_missing) else null,
                 enabled = enabled,
             )
         }
+        CreateButton(state, onEvent)
+    }
+}
 
-        if (state.initGit && state.gitIdentityMissing) {
-            Text(
-                stringRes(CoreR.string.pw_git_identity_missing),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+// Allgemein: Name, Paket, Speicherort (Pfad Mono, Ordnerwahl).
+@Composable
+private fun GeneralGroup(state: ProjectWizardUiState, onEvent: (ProjectWizardUiEvent) -> Unit, enabled: Boolean) {
+    fun error(field: Field): Error? = if (state.showErrors) state.errors[field] else null
+    var showDirPicker by remember { mutableStateOf(false) }
+    CfGroup(title = stringRes(CoreR.string.pw_group_general)) {
+        FormField(state.projectName, { onEvent(ProjectWizardUiEvent.ProjectNameChanged(it)) }, CoreR.string.pw_field_name, error(Field.PROJECT_NAME), enabled)
+        FormField(
+            state.packageName,
+            { onEvent(ProjectWizardUiEvent.PackageNameChanged(it)) },
+            CoreR.string.pw_field_package,
+            error(Field.PACKAGE_NAME),
+            enabled,
+            keyboardType = KeyboardType.Uri,
+        )
+        FormField(
+            state.targetDir,
+            { onEvent(ProjectWizardUiEvent.TargetDirChanged(it)) },
+            CoreR.string.pw_field_location,
+            error(Field.TARGET_DIR),
+            enabled,
+            keyboardType = KeyboardType.Uri,
+            monospace = true,
+            trailingIcon = {
+                CfIconButton(Icons.Filled.Folder, stringRes(CoreR.string.pw_choose_directory), { showDirPicker = true }, enabled = enabled)
+            },
+        )
+    }
+    if (showDirPicker) {
+        ProjectDirectoryPickerDialog(
+            initialDir = state.targetDir,
+            onDismiss = { showDirPicker = false },
+            onSelectDir = { selectedPath ->
+                onEvent(ProjectWizardUiEvent.TargetDirChanged(selectedPath))
+                showDirPicker = false
+            },
+        )
+    }
+}
 
-        Button(
-            onClick = { onEvent(ProjectWizardUiEvent.CreateClicked) },
+@Composable
+private fun CreateButton(state: ProjectWizardUiState, onEvent: (ProjectWizardUiEvent) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.L, vertical = CfSpace.S),
+    ) {
+        if (state.isGenerating) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = CfColors.brand)
+        CfPrimaryButton(
+            stringRes(if (state.isGenerating) CoreR.string.pw_creating else CoreR.string.pw_create),
+            { onEvent(ProjectWizardUiEvent.CreateClicked) },
+            Modifier.weight(1f).height(CREATE_HEIGHT.dp),
             enabled = state.canCreate,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (state.isGenerating) {
-                CircularProgressIndicator(Modifier.height(18.dp), strokeWidth = 2.dp)
-                Text(stringRes(CoreR.string.pw_creating), modifier = Modifier.padding(start = 8.dp))
-            } else {
-                Text(stringRes(CoreR.string.pw_create))
-            }
-        }
+        )
     }
 }
 
@@ -310,78 +301,84 @@ private fun BuildOptions(
     if (template.plugin.flutter) {
         Text(
             text = stringRes(CoreR.string.pw_flutter_hinweis),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.labelSmall,
+            color = CfColors.textSecondary,
+            modifier = Modifier.padding(horizontal = CfSpace.L, vertical = CfSpace.S),
         )
         VersionFields(state, onEvent, enabled)
         return
     }
+    val languageText: (ProjectLanguage) -> String = {
+        if (it == ProjectLanguage.KOTLIN) Res.string(CoreR.string.projectwizard_kotlin) else Res.string(CoreR.string.projectwizard_java)
+    }
     Dropdown(
         label = CoreR.string.pw_field_language,
-        selectedText = if (state.language == ProjectLanguage.KOTLIN) Res.string(CoreR.string.projectwizard_kotlin) else Res.string(CoreR.string.projectwizard_java),
-        options = ProjectLanguage.entries.filter {
-            if (it == ProjectLanguage.KOTLIN) template.supportsKotlin else template.supportsJava
-        },
-        optionText = { if (it == ProjectLanguage.KOTLIN) Res.string(CoreR.string.projectwizard_kotlin) else Res.string(CoreR.string.projectwizard_java) },
+        selectedText = languageText(state.language),
+        options = ProjectLanguage.entries.filter { if (it == ProjectLanguage.KOTLIN) template.supportsKotlin else template.supportsJava },
+        optionText = languageText,
         onSelect = { onEvent(ProjectWizardUiEvent.LanguageChanged(it)) },
         enabled = enabled,
     )
     if (template.plugin.android) {
-        Dropdown(
-            label = CoreR.string.pw_field_min_sdk,
-            selectedText = "API ${state.minSdk}",
-            options = ProjectRequest.MIN_SDK_OPTIONS.filter { it >= (template.plugin.minSdk ?: 0) },
-            optionText = { "API $it" },
-            onSelect = { onEvent(ProjectWizardUiEvent.MinSdkChanged(it)) },
-            enabled = enabled,
-        )
-        Dropdown(
-            label = CoreR.string.pw_field_target_sdk,
-            selectedText = "API ${state.targetSdk}",
-            options = ProjectRequest.TARGET_SDK_OPTIONS.filter { it >= state.minSdk },
-            optionText = { "API $it" },
-            onSelect = { onEvent(ProjectWizardUiEvent.TargetSdkChanged(it)) },
-            enabled = enabled,
-        )
+        Row(Modifier.fillMaxWidth()) {
+            Dropdown(
+                label = CoreR.string.pw_field_min_sdk,
+                selectedText = "API ${state.minSdk}",
+                options = ProjectRequest.MIN_SDK_OPTIONS.filter { it >= (template.plugin.minSdk ?: 0) },
+                optionText = { "API $it" },
+                onSelect = { onEvent(ProjectWizardUiEvent.MinSdkChanged(it)) },
+                enabled = enabled,
+                modifier = Modifier.weight(1f),
+            )
+            Dropdown(
+                label = CoreR.string.pw_field_target_sdk,
+                selectedText = "API ${state.targetSdk}",
+                options = ProjectRequest.TARGET_SDK_OPTIONS.filter { it >= state.minSdk },
+                optionText = { "API $it" },
+                onSelect = { onEvent(ProjectWizardUiEvent.TargetSdkChanged(it)) },
+                enabled = enabled,
+                modifier = Modifier.weight(1f),
+            )
+        }
         VersionFields(state, onEvent, enabled)
     }
     // Nur umschaltbar, wenn die Vorlage beide Gradle-DSL kennt.
     if (template.supportsKts && template.supportsGroovy) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(stringRes(CoreR.string.pw_field_kts), modifier = Modifier.weight(1f))
-            Switch(
-                checked = state.useKotlinDsl,
-                onCheckedChange = { onEvent(ProjectWizardUiEvent.KotlinDslChanged(it)) },
-                enabled = enabled,
-            )
-        }
+        HorizontalDivider(color = CfColors.border)
+        CfSwitchRow(
+            title = stringRes(CoreR.string.pw_field_kts),
+            checked = state.useKotlinDsl,
+            onCheckedChange = { onEvent(ProjectWizardUiEvent.KotlinDslChanged(it)) },
+            enabled = enabled,
+        )
     }
 }
 
 // versionCode und versionName (Android und Flutter).
 @Composable
 private fun VersionFields(state: ProjectWizardUiState, onEvent: (ProjectWizardUiEvent) -> Unit, enabled: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(modifier = Modifier.fillMaxWidth()) {
         FormField(
-            value = state.versionCode,
-            onChange = { onEvent(ProjectWizardUiEvent.VersionCodeChanged(it)) },
-            label = CoreR.string.pw_field_version_code,
-            error = state.errors[Field.VERSION_CODE],
-            enabled = enabled,
+            state.versionCode,
+            { onEvent(ProjectWizardUiEvent.VersionCodeChanged(it)) },
+            CoreR.string.pw_field_version_code,
+            state.errors[Field.VERSION_CODE],
+            enabled,
             keyboardType = KeyboardType.Number,
             modifier = Modifier.weight(1f),
         )
         FormField(
-            value = state.versionName,
-            onChange = { onEvent(ProjectWizardUiEvent.VersionNameChanged(it)) },
-            label = CoreR.string.pw_field_version_name,
-            error = state.errors[Field.VERSION_NAME],
-            enabled = enabled,
+            state.versionName,
+            { onEvent(ProjectWizardUiEvent.VersionNameChanged(it)) },
+            CoreR.string.pw_field_version_name,
+            state.errors[Field.VERSION_NAME],
+            enabled,
             modifier = Modifier.weight(1f),
         )
     }
 }
 
+// Formularfeld nach UI3: Beschriftung über dem Feld (CfField), Feld mit kleiner Form, Fehler darunter.
 @Composable
 private fun FormField(
     value: String,
@@ -391,20 +388,23 @@ private fun FormField(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
+    monospace: Boolean = false,
     trailingIcon: @Composable (() -> Unit)? = null,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(stringRes(label)) },
-        isError = error != null,
-        supportingText = error?.let { { Text(stringRes(it.message())) } },
-        singleLine = true,
-        enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        trailingIcon = trailingIcon,
-        modifier = modifier.fillMaxWidth(),
-    )
+    CfField(label = stringRes(label), modifier = modifier, error = error?.let { stringRes(it.message()) }) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            isError = error != null,
+            singleLine = true,
+            enabled = enabled,
+            shape = MaterialTheme.shapes.small,
+            textStyle = if (monospace) MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace) else MaterialTheme.typography.bodyMedium,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            trailingIcon = trailingIcon,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @Composable
@@ -418,26 +418,32 @@ private fun <T> Dropdown(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { if (enabled) expanded = it },
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        OutlinedTextField(
-            value = selectedText,
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            label = { Text(stringRes(label)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(optionText(option)) },
-                    onClick = { onSelect(option); expanded = false },
-                )
+    CfField(label = stringRes(label), modifier = modifier) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { if (enabled) expanded = it },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            OutlinedTextField(
+                value = selectedText,
+                onValueChange = {},
+                readOnly = true,
+                enabled = enabled,
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+                modifier = Modifier.menuAnchor().fillMaxWidth(),
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = CfColors.panel) {
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(optionText(option), style = MaterialTheme.typography.bodyMedium) },
+                        onClick = {
+                            onSelect(option)
+                            expanded = false
+                        },
+                    )
+                }
             }
         }
     }
@@ -454,3 +460,7 @@ private fun Error.message(): Int = when (this) {
     Error.INVALID_VERSION_NAME -> CoreR.string.pw_err_version_name
     Error.TARGET_SDK_BELOW_MIN -> CoreR.string.pw_err_target_sdk
 }
+
+private const val TEMPLATE_MIN_WIDTH = 160
+private const val PREVIEW_HEIGHT = 112
+private const val CREATE_HEIGHT = 40

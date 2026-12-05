@@ -59,6 +59,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 Stufe 3 (Vollbild):** Startbildschirm (Aktionen als Gruppe mit farbigen Kacheln, Projektkarten mit Pfad in
+  Mono und Modul-Badge, ab 600 dp zweispaltig, UI3-Dialoge), Projekt-Assistent (Vorlagenkarten, Formular in
+  Gruppen Allgemein/Build/Versionsverwaltung mit Beschriftung über dem Feld), Dialog für Abhängigkeits-Updates und
+  Keystore-Manager (Hinweisleisten, Tabs, Keystore-Karten mit Badges „Aktiv für Builds“/„Debug-Key“, SHA-256 in Mono).
+  / UI3 stage 3: welcome screen, project wizard, dependency update dialog, keystore manager.
 - **Einrückungs-/Faltungslinien deutlicher:** grüne Blocklinien (1,5 dp), der Block um den Cursor kräftig, die
   übrigen halbtransparent – unabhängig vom Theme gut sichtbar. / Clearer indent/fold guides, current block highlighted.
 - **Sprachserver „Zusätzlich starten“:** Hinweis auf Speicher-/CPU-Bedarf und mögliche doppelte Meldungen, sobald

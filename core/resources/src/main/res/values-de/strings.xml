@@ -3266,4 +3266,9 @@
     <string name="sdkmanager_queue_finished">Kette abgeschlossen: %1$d Schritte erledigt.</string>
     <string name="sdkmanager_queue_failed">Kette angehalten: %1$d erledigt, ein Schritt fehlgeschlagen. Erneut „Los geht\'s“ macht weiter.</string>
     <string name="sdkmanager_queue_incomplete">Installation ohne Abschluss beendet</string>
+    <string name="pw_group_general">Allgemein</string>
+    <string name="pw_group_build">Build</string>
+    <string name="pw_group_git">Versionsverwaltung</string>
+    <string name="signing_gradle_active_badge">Aktiv für Builds</string>
+    <string name="signing_debug_key_badge">Debug-Key</string>
 </resources>
