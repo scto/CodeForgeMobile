@@ -30,13 +30,13 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:layoutdesigner` | 35 | 4 | 1 | 0 | 21 | 11 | 9 | 1 | L | 2 | teilweise (Dateipanel UI3, Designer offen) |
 | `:feature:modulemaker` | 4 | 2 | 0 | 0 | 2 | 2 | 0 | 0 | S | 2 | UI3 |
 | `:feature:onboarding` | 13 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | teilweise (ToolchainScreen UI3, Berechtigungskarten) |
-| `:feature:plugins` | 19 | 1 | 1 | 0 | 1 | 1 | 3 | 0 | M | 2 | teilweise (Seitenleiste kompakt) |
+| `:feature:plugins` | 19 | 1 | 1 | 0 | 1 | 1 | 3 | 0 | M | 2 | teilweise (Seitenleiste kompakt; Store-Vollansicht in :feature:settings UI3) |
 | `:feature:projectsettings` | 24 | 1 | 0 | 0 | 1 | 0 | 0 | 8 | M | 3 | UI3 (Projekteinstellungen: Tabs, Gruppen; Projekt-Info: Rahmen, Blöcke, Kacheln; Diagrammfarben bleiben) |
-| `:feature:projectwizard` | 17 | 1 | 1 | 0 | 0 | 3 | 3 | 0 | M | 3 | UI3 (Vorlagenkarten, Formular in Gruppen, CfField; Ordnerwahl-Dialog offen) |
+| `:feature:projectwizard` | 17 | 1 | 1 | 0 | 0 | 3 | 3 | 0 | M | 3 | UI3 (Vorlagenkarten, Formular in Gruppen, CfField, Ordnerwahl-Dialog) |
 | `:feature:sdkmanager` | 4 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | S | 3 | UI3 (Tabs, Zeilen mit Badges, Kette als Sheet, CfDialog) |
 | `:feature:search` | 7 | 0 | 0 | 0 | 3 | 4 | 1 | 0 | S | 2 | UI3 |
-| `:feature:settings` | 180 | 35 | 1 | 2 | 25 | 44 | 20 | 1 | XL | 1 (automatisch) + 2 (Store, Hub-Feinschliff) | teilweise (Stufe 1: Einstellungsseiten über :core:ui) |
-| `:feature:signing` | 13 | 10 | 0 | 0 | 1 | 20 | 6 | 4 | L | 3 | teilweise (Kopf, Hinweise, CfTabs, Keystore-Karten, Dialog-Flächen; Formularfelder offen) |
+| `:feature:settings` | 180 | 35 | 1 | 2 | 25 | 44 | 20 | 1 | XL | 1 (automatisch) + 2 (Store, Hub-Feinschliff) | teilweise (Stufe 1: Einstellungsseiten über :core:ui; Store-Vollansicht und Seitenleisten-Suche UI3; Hub-Feinschliff offen) |
+| `:feature:signing` | 13 | 10 | 0 | 0 | 1 | 20 | 6 | 4 | L | 3 | UI3 (Kopf, Hinweise, CfTabs, Keystore-Karten, Dialogflächen, Felder mit kleiner Form) |
 | `:feature:terminal` | 2 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | S | Schritt 2 | offen |
 | `:feature:themebuilder` | 20 | 3 | 0 | 0 | 3 | 4 | 2 | 0 | M | 3 (Vorschauen ausnehmen) | teilweise (Rahmen, Dialogflächen) |
 | `:feature:welcome` | 9 | 4 | 0 | 0 | 0 | 0 | 4 | 0 | M | 3 | UI3 (Aktionsgruppe, Projektkarten zweispaltig ab 600 dp, CfDialog) |

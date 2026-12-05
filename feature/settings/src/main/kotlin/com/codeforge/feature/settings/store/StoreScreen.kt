@@ -15,21 +15,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -38,7 +32,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.mutableStateOf
 import java.util.Locale
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SnackbarHost
@@ -46,7 +39,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,10 +55,26 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.feature.plugins.icon
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfIconTile
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSpace
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.ui.text.style.TextOverflow
 import com.codeforge.core.ui.EmbeddedActionsBar
 import com.codeforge.core.ui.SettingsTopBar
 import com.codeforge.core.ui.embeddedAwareInsets
-import com.codeforge.core.ui.TooltipIconButton
 import com.codeforge.feature.plugins.PluginType
 import com.codeforge.feature.plugins.PluginTypeHeader
 
@@ -101,13 +109,12 @@ fun StoreScreen(
     }
     Scaffold(
         modifier = modifier,
+        containerColor = CfColors.canvas,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = embeddedAwareInsets(embedded),
         topBar = {
             val reloadAction: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                TooltipIconButton(onClick = { onEvent(StoreUiEvent.Reload) }, label = stringRes(R.string.store_retry)) {
-                    Icon(Icons.Filled.Refresh, contentDescription = stringRes(R.string.store_retry))
-                }
+                CfIconButton(Icons.Filled.Refresh, stringRes(R.string.store_retry), { onEvent(StoreUiEvent.Reload) })
             }
             if (embedded) EmbeddedActionsBar(actions = reloadAction)
             else SettingsTopBar(title = stringRes(R.string.store_title), onBack = onBack, actions = reloadAction)
@@ -124,18 +131,15 @@ fun StoreScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularProgressIndicator()
-                    Text(stringRes(R.string.store_loading), modifier = Modifier.padding(start = 12.dp))
+                    CircularProgressIndicator(color = CfColors.brand)
+                    Text(stringRes(R.string.store_loading), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = CfSpace.M))
                 }
-                catalog == null -> Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-                    Text(
-                        text = if (uiState.unsupportedSchema) stringRes(R.string.store_unsupported_schema)
-                        else stringRes(R.string.store_error, uiState.errorMessage.orEmpty()),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Button(onClick = { onEvent(StoreUiEvent.Reload) }) { Text(stringRes(R.string.store_retry)) }
-                }
+                catalog == null -> CfEmptyState(
+                    title = if (uiState.unsupportedSchema) stringRes(R.string.store_unsupported_schema)
+                    else stringRes(R.string.store_error, uiState.errorMessage.orEmpty()),
+                    icon = Icons.Filled.Refresh,
+                    action = { CfPrimaryButton(stringRes(R.string.store_retry), { onEvent(StoreUiEvent.Reload) }) },
+                )
                 else -> StoreContent(uiState = uiState, catalog = catalog, onEvent = onEvent)
             }
         }
@@ -190,8 +194,8 @@ private fun StoreContent(
             Text(
                 note,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                color = CfColors.textSecondary,
+                modifier = Modifier.padding(horizontal = CfSpace.L, vertical = CfSpace.S),
             )
         }
         uiState.detailId?.let { id ->
@@ -223,19 +227,23 @@ private fun StoreContent(
         if (filter == StoreUiState.FILTER_INSTALLED) {
             com.codeforge.feature.plugins.InstalledPluginsPanel(onMessage = { onEvent(StoreUiEvent.ShowMessage(it)) })
         } else if (entries.isEmpty()) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringRes(R.string.store_empty_category))
-                if (uiState.query.isNotBlank() || uiState.selectedTags.isNotEmpty()) {
-                    androidx.compose.material3.TextButton(onClick = { onEvent(StoreUiEvent.ClearFilters) }) {
-                        Text(stringRes(R.string.store_clear_filters))
-                    }
-                }
-            }
+            CfEmptyState(
+                title = stringRes(R.string.store_empty_category),
+                icon = Icons.Filled.Search,
+                action = if (uiState.query.isNotBlank() || uiState.selectedTags.isNotEmpty()) {
+                    { CfSecondaryButton(stringRes(R.string.store_clear_filters), { onEvent(StoreUiEvent.ClearFilters) }) }
+                } else {
+                    null
+                },
+            )
         } else {
-            LazyColumn(
+            // Karten-Raster: 1 Spalte am Telefon, ab 600 dp zwei (UI3-Store).
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = CARD_MIN_WIDTH.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(CfSpace.L),
+                verticalArrangement = Arrangement.spacedBy(CfSpace.M),
+                horizontalArrangement = Arrangement.spacedBy(CfSpace.M),
             ) {
                 // „Alle“: aufklappbare Bereiche nach Typ; Suche oder Tags öffnen alle Bereiche. Kategorien bleiben flach.
                 val sectioned = filter == StoreUiState.FILTER_ALL
@@ -248,7 +256,7 @@ private fun StoreContent(
                 groups.forEach { (type, sectionEntries) ->
                     val open = type == null || searching || type.key in expandedSections
                     if (type != null) {
-                        item(key = "section:${type.key}") {
+                        item(key = "section:${type.key}", span = { GridItemSpan(maxLineSpan) }) {
                             PluginTypeHeader(
                                 type = type,
                                 count = sectionEntries.size,
@@ -266,13 +274,13 @@ private fun StoreContent(
     }
 }
 
-private fun LazyListScope.storeItems(
+private fun LazyGridScope.storeItems(
     entries: List<StoreItem>,
     uiState: StoreUiState,
     onEvent: (StoreUiEvent) -> Unit,
     onConfirmTool: (StoreItem) -> Unit,
 ) {
-    items(entries, key = { it.id }) { entry ->
+    gridItems(entries, key = { it.id }) { entry ->
         StoreItemCard(
             item = entry,
             stats = uiState.stats[entry.id],
@@ -308,55 +316,59 @@ private fun StoreItemCard(
     onInstall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(item.name, style = MaterialTheme.typography.titleMedium)
-            StoreRatingLine(item, stats)
-            val meta = listOfNotNull(
-                item.version.takeIf { it.isNotBlank() }?.let { stringRes(R.string.store_version, it) },
-                item.author.takeIf { it.isNotBlank() }?.let { stringRes(R.string.store_by_author, it) },
-            ).joinToString(" · ")
-            if (meta.isNotEmpty()) {
-                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    CfCard(onClick = onOpen, modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
+            val type = PluginType.ofStoreCategory(item.categoryId)
+            CfIconTile(type.icon, tint = if (installed) CfColors.success else CfColors.brand)
+            Column(Modifier.weight(1f)) {
+                Text(item.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val meta = listOfNotNull(
+                    item.version.takeIf { it.isNotBlank() }?.let { stringRes(R.string.store_version, it) },
+                    item.author.takeIf { it.isNotBlank() }?.let { stringRes(R.string.store_by_author, it) },
+                ).joinToString(" · ")
+                if (meta.isNotEmpty()) {
+                    Text(meta, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            if (item.summary.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(item.summary, style = MaterialTheme.typography.bodyMedium)
-            }
-            if (installing) {
-                Spacer(modifier = Modifier.height(8.dp))
-                if (progress != null) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-            // Das Plugin bindet den Server nur ein: Zustand des Programms getrennt ausweisen.
-            if (serverState != null && installed) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringRes(
-                        if (serverState == LspServerState.MISSING) R.string.store_server_missing else R.string.store_server_ready
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (serverState == LspServerState.MISSING) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (installingServer) {
-                Spacer(modifier = Modifier.height(8.dp))
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            StoreItemActions(
-                item = item,
-                installed = installed,
-                serverState = serverState,
-                installing = installing,
-                installingServer = installingServer,
-                installBusy = installBusy,
-                onInstall = onInstall,
-                onInstallServer = onInstallServer,
-                onUninstall = onUninstall,
+            if (installed) CfBadge(stringRes(R.string.store_filter_installed), CfColors.success)
+        }
+        StoreRatingLine(item, stats, Modifier.padding(top = CfSpace.S))
+        if (item.summary.isNotBlank()) {
+            Text(
+                item.summary,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = SUMMARY_LINES,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = CfSpace.Xs),
             )
         }
+        if (installing) {
+            val bar = Modifier.fillMaxWidth().padding(top = CfSpace.S)
+            if (progress != null) LinearProgressIndicator(progress = { progress }, modifier = bar, color = CfColors.brand)
+            else LinearProgressIndicator(modifier = bar, color = CfColors.brand)
+        }
+        // Das Plugin bindet den Server nur ein: Zustand des Programms getrennt ausweisen.
+        if (serverState != null && installed) {
+            val missing = serverState == LspServerState.MISSING
+            CfBadge(
+                stringRes(if (missing) R.string.store_server_missing else R.string.store_server_ready),
+                if (missing) CfColors.error else CfColors.success,
+                Modifier.padding(top = CfSpace.S),
+            )
+        }
+        if (installingServer) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = CfSpace.S), color = CfColors.brand)
+        StoreItemActions(
+            item = item,
+            installed = installed,
+            serverState = serverState,
+            installing = installing,
+            installingServer = installingServer,
+            installBusy = installBusy,
+            onInstall = onInstall,
+            onInstallServer = onInstallServer,
+            onUninstall = onUninstall,
+            modifier = Modifier.padding(top = CfSpace.M),
+        )
     }
 }
 
@@ -407,11 +419,7 @@ internal fun StoreItemActions(
 
 @Composable
 private fun StoreButton(label: Int, onClick: () -> Unit, enabled: Boolean = true, outlined: Boolean = false) {
-    if (outlined) {
-        OutlinedButton(onClick = onClick, enabled = enabled) { Text(stringRes(label), maxLines = 1) }
-    } else {
-        Button(onClick = onClick, enabled = enabled) { Text(stringRes(label), maxLines = 1) }
-    }
+    if (outlined) CfSecondaryButton(stringRes(label), onClick, enabled = enabled) else CfPrimaryButton(stringRes(label), onClick, enabled = enabled)
 }
 
 internal enum class StoreMainAction { INSTALL_SERVER, REMOVE_SERVER, PLUGIN, DOWNLOAD }
@@ -457,21 +465,15 @@ private fun StoreFilterChips(
     ) + categories
     androidx.compose.foundation.lazy.LazyRow(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = CfSpace.L, vertical = CfSpace.Xs),
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
     ) {
         items(chips, key = { it.id }) { chip ->
-            androidx.compose.material3.FilterChip(
-                selected = chip.id == selected,
-                onClick = { onSelect(chip.id) },
-                label = { Text(chip.title, maxLines = 1) },
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CfChip(label = chip.title, selected = chip.id == selected, onClick = { onSelect(chip.id) })
                 // Roter Marker an „Installiert“: Plugins, die nicht in Ordnung sind
-                trailingIcon = if (chip.id == StoreUiState.FILTER_INSTALLED && problems > 0) {
-                    { com.codeforge.feature.plugins.ProblemMarker(problems) }
-                } else {
-                    null
-                },
-            )
+                if (chip.id == StoreUiState.FILTER_INSTALLED && problems > 0) com.codeforge.feature.plugins.ProblemMarker(problems)
+            }
         }
     }
 }
@@ -488,27 +490,19 @@ private fun StoreSearchBar(
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(start = CfSpace.L, end = CfSpace.L, top = CfSpace.S),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQuery,
-            singleLine = true,
-            placeholder = { Text(stringRes(R.string.store_search_hint)) },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    TooltipIconButton(onClick = { onQuery("") }, label = stringRes(R.string.store_clear_filters)) {
-                        Icon(Icons.Filled.Close, contentDescription = stringRes(R.string.store_clear_filters))
-                    }
-                }
-            },
+        CfSearchField(
+            query = query,
+            onQuery = onQuery,
+            placeholder = stringRes(R.string.store_search_hint),
+            leadingIcon = Icons.Filled.Search,
             modifier = Modifier.weight(1f),
         )
         Box {
-            TextButton(onClick = { menu = true }) { Text(stringRes(sortLabel(sort)), maxLines = 1) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            CfChip(label = "⇅ " + stringRes(sortLabel(sort)), selected = false, onClick = { menu = true }, modifier = Modifier.padding(start = CfSpace.S))
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = CfColors.panel) {
                 StoreSort.entries.forEach { s ->
                     DropdownMenuItem(text = { Text(stringRes(sortLabel(s))) }, onClick = { menu = false; onSort(s) })
                 }
@@ -548,13 +542,13 @@ private fun StoreSubCategories(
     ) {
         if (parent.isNotEmpty()) {
             item(key = "up") {
-                androidx.compose.material3.AssistChip(onClick = { onSelect(parent) }, label = { Text("‹ " + (tree.firstOrNull { it.id == parent }?.title ?: parent)) })
+                CfChip(label = "‹ " + (tree.firstOrNull { it.id == parent }?.title ?: parent), selected = false, onClick = { onSelect(parent) })
             }
         } else if (kids.isNotEmpty()) {
-            item(key = "self") { FilterChip(selected = true, onClick = {}, label = { Text(title) }) }
+            item(key = "self") { CfChip(label = title, selected = true, onClick = {}) }
         }
         items(shown, key = { it.first.id }) { (node, count) ->
-            FilterChip(selected = node.id == path, onClick = { onSelect(node.id) }, label = { Text("${node.title} ($count)", maxLines = 1) })
+            CfChip(label = "${node.title} ($count)", selected = node.id == path, onClick = { onSelect(node.id) })
         }
     }
 }
@@ -570,11 +564,7 @@ private fun StoreTagChips(tags: List<Pair<String, Int>>, selected: Set<String>, 
         StoreTagHeader(count = tags.size, selectedCount = selected.size, open = open, onToggle = { open = !open })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             shown.forEach { (tag, count) ->
-                FilterChip(
-                    selected = tag in selected,
-                    onClick = { onToggle(tag) },
-                    label = { Text(if (count > 0) "#$tag $count" else "#$tag", style = MaterialTheme.typography.labelSmall, maxLines = 1) },
-                )
+                CfChip(label = if (count > 0) "#$tag $count" else "#$tag", selected = tag in selected, onClick = { onToggle(tag) })
             }
         }
     }
@@ -586,19 +576,19 @@ private fun StoreTagHeader(count: Int, selectedCount: Int, open: Boolean, onTogg
         modifier = modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringRes(R.string.store_tags_bereich, count), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringRes(R.string.store_tags_bereich, count).uppercase(), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
         if (selectedCount > 0) {
             Text(
                 "  ·  " + stringRes(R.string.store_tags_gewaehlt, selectedCount),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
         Spacer(Modifier.weight(1f))
         Icon(
             imageVector = if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = CfColors.textSecondary,
         )
     }
 }
@@ -612,7 +602,7 @@ private fun StoreRatingLine(item: StoreItem, stats: StoreItemStats, modifier: Mo
         stringRes(R.string.store_sideload_badge).takeIf { item.isCodePlugin },
         stringRes(R.string.store_sandbox_badge).takeIf { item.isSandboxPlugin },
     )
-    Text(parts.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+    Text(parts.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary, modifier = modifier)
 }
 
 private fun stars(rating: Double): String {
@@ -634,13 +624,18 @@ internal fun StoreDetailSheet(
     actions: @Composable () -> Unit = {},
 ) {
     val uri = LocalUriHandler.current
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = modifier) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        modifier = modifier,
+        containerColor = CfColors.panel,
+    ) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(item.name, style = MaterialTheme.typography.headlineSmall)
-            Text(item.id, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(item.name, style = MaterialTheme.typography.titleLarge)
+            Text(item.id, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
             StoreRatingLine(item, stats)
             actions()
             if (item.summary.isNotBlank()) Text(item.summary, style = MaterialTheme.typography.bodyMedium)
@@ -656,16 +651,16 @@ internal fun StoreDetailSheet(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item.categories.forEach { c ->
                         val label = c.split('/').indices.joinToString(" › ") { i -> titles[c.split('/').take(i + 1).joinToString("/")] ?: c.split('/')[i] }
-                        androidx.compose.material3.AssistChip(onClick = {}, label = { Text(label, style = MaterialTheme.typography.labelSmall) })
+                        CfBadge(label, CfColors.blueprint)
                     }
-                    item.tags.forEach { t -> androidx.compose.material3.AssistChip(onClick = { onTag(t) }, label = { Text("#$t", style = MaterialTheme.typography.labelSmall) }) }
+                    item.tags.forEach { t -> CfChip(label = "#$t", selected = false, onClick = { onTag(t) }) }
                 }
             }
             if (item.isSandboxPlugin) {
-                Text(stringRes(R.string.store_sandbox_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.store_sandbox_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             }
             if (item.isCodePlugin) {
-                Text(stringRes(R.string.store_sideload_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.store_sideload_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             }
             if (stats.ratings > 0) {
                 Text(stringRes(R.string.store_ratings_title, stats.ratings), style = MaterialTheme.typography.titleSmall)
@@ -673,15 +668,15 @@ internal fun StoreDetailSheet(
                     val count = stats.stars.getOrElse(n - 1) { 0 }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("$n★", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(28.dp))
-                        Box(Modifier.weight(1f).height(6.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(3.dp))) {
-                            Box(Modifier.fillMaxWidth(count.toFloat() / stats.ratings).height(6.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(3.dp)))
+                        Box(Modifier.weight(1f).height(6.dp).background(CfColors.elevated, RoundedCornerShape(3.dp))) {
+                            Box(Modifier.fillMaxWidth(count.toFloat() / stats.ratings).height(6.dp).background(CfColors.rating, RoundedCornerShape(3.dp)))
                         }
                         Text("$count", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 8.dp).width(24.dp))
                     }
                 }
                 stats.reviews.forEach { r ->
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
+                    CfCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(CfSpace.M)) {
+                        Column {
                             Text("${stars(r.stars.toDouble())}  ${r.user} · ${r.date}", style = MaterialTheme.typography.labelMedium)
                             if (r.text.isNotBlank()) Text(r.text, style = MaterialTheme.typography.bodySmall)
                         }
@@ -690,10 +685,10 @@ internal fun StoreDetailSheet(
             } else {
                 Text(stringRes(R.string.store_no_ratings), style = MaterialTheme.typography.bodySmall)
             }
-            OutlinedButton(onClick = {
+            CfSecondaryButton(stringRes(R.string.store_rate), {
                 val url = ratingUrl + "&title=" + java.net.URLEncoder.encode("Bewertung: ${item.id}", "UTF-8") + "&plugin=" + java.net.URLEncoder.encode(item.id, "UTF-8")
                 runCatching { uri.openUri(url) }
-            }) { Text(stringRes(R.string.store_rate)) }
+            })
         }
     }
 }
@@ -708,6 +703,7 @@ private fun formatSize(bytes: Long): String = when {
 internal fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     androidx.compose.material3.AlertDialog(
         modifier = modifier,
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(tool.name) },
         text = { Text(stringRes(R.string.store_tool_confirm)) },
@@ -715,3 +711,6 @@ internal fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDi
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringRes(R.string.common_abbrechen)) } },
     )
 }
+
+private const val CARD_MIN_WIDTH = 300
+private const val SUMMARY_LINES = 2

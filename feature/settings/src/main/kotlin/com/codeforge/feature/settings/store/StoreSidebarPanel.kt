@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -39,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSpace
 import com.codeforge.core.ui.TooltipIconButton
 import com.codeforge.feature.plugins.PluginDialogs
 import com.codeforge.feature.plugins.PluginType
@@ -260,23 +260,12 @@ private fun SidebarHeader(
 
 @Composable
 private fun SidebarSearch(query: String, onQuery: (String) -> Unit, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQuery,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyMedium,
-        placeholder = { Text(stringRes(R.string.sidebar_plugins_search), style = MaterialTheme.typography.bodyMedium) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-        trailingIcon = if (query.isNotEmpty()) {
-            {
-                IconButton(onClick = { onQuery("") }) {
-                    Icon(Icons.Filled.Clear, contentDescription = stringRes(R.string.store_clear_filters), modifier = Modifier.size(20.dp))
-                }
-            }
-        } else {
-            null
-        },
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp),
+    CfSearchField(
+        query = query,
+        onQuery = onQuery,
+        placeholder = stringRes(R.string.sidebar_plugins_search),
+        leadingIcon = Icons.Filled.Search,
+        modifier = modifier.fillMaxWidth().padding(horizontal = CfSpace.M),
     )
 }
 

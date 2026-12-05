@@ -1,6 +1,10 @@
 // Modul: :feature:projectwizard
 package com.codeforge.feature.projectwizard
 
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSecondaryButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,13 +23,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,10 +77,11 @@ fun ProjectDirectoryPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier.fillMaxWidth(),
+        containerColor = CfColors.panel,
         title = {
             Text(
                 text = stringRes(CoreR.string.pw_select_directory_title),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
             )
         },
         text = {
@@ -93,7 +94,7 @@ fun ProjectDirectoryPickerDialog(
                     text = currentDir.absolutePath,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = CfColors.brand,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -104,22 +105,16 @@ fun ProjectDirectoryPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(
-                        onClick = { currentDir.parentFile?.let { currentDir = it } },
+                    CfIconButton(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        stringRes(CoreR.string.pw_folder_up),
+                        { currentDir.parentFile?.let { currentDir = it } },
                         enabled = canGoUp,
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringRes(CoreR.string.pw_folder_up),
-                        )
-                    }
-
-                    OutlinedButton(onClick = { showNewFolderDialog = true }) {
-                        Text(stringRes(CoreR.string.pw_new_folder))
-                    }
+                    )
+                    CfSecondaryButton(stringRes(CoreR.string.pw_new_folder), { showNewFolderDialog = true })
                 }
 
-                HorizontalDivider(color = DividerDefaults.color)
+                HorizontalDivider(color = CfColors.border)
 
                 // Verzeichnisliste
                 LazyColumn(
@@ -132,7 +127,7 @@ fun ProjectDirectoryPickerDialog(
                             Text(
                                 text = "-",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                                 modifier = Modifier.padding(16.dp),
                             )
                         }
@@ -148,7 +143,7 @@ fun ProjectDirectoryPickerDialog(
                                 Icon(
                                     imageVector = Icons.Default.Folder,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = CfColors.brand,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(Modifier.width(8.dp))
@@ -165,9 +160,7 @@ fun ProjectDirectoryPickerDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSelectDir(currentDir.absolutePath) }) {
-                Text(stringRes(CoreR.string.pw_select_this_directory))
-            }
+            CfPrimaryButton(stringRes(CoreR.string.pw_select_this_directory), { onSelectDir(currentDir.absolutePath) })
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
@@ -182,6 +175,7 @@ fun ProjectDirectoryPickerDialog(
 
         AlertDialog(
             onDismissRequest = { showNewFolderDialog = false },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(CoreR.string.pw_new_folder_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -194,12 +188,13 @@ fun ProjectDirectoryPickerDialog(
                         label = { Text(stringRes(CoreR.string.pw_new_folder_hint)) },
                         isError = folderError,
                         singleLine = true,
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             },
             confirmButton = {
-                Button(
+                TextButton(
                     onClick = {
                         val name = newFolderName.trim()
                         if (name.isNotEmpty() && !name.contains("/") && !name.contains("..")) {

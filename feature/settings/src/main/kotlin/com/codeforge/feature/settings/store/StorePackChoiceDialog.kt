@@ -43,6 +43,7 @@ fun StorePackChoiceDialog(
     }
     val names = catalog.associate { it.id to it.name }
     AlertDialog(
+        containerColor = com.codeforge.ui3.CfColors.panel,
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = { Text(item.name) },

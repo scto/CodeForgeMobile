@@ -65,7 +65,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Keystore-Manager (Hinweisleisten, Tabs, Keystore-Karten mit Badges „Aktiv für Builds“/„Debug-Key“, SHA-256 in Mono).
   Dazu Projekteinstellungen (Tabs Release/Debug, Gruppen Build-Optionen und Signatur), Projekt-Info (Blöcke und
   Kacheln im UI3-Stil, Diagramme unverändert), Abhängigkeitsgraph (Suche, Filter-Chips), Hardcoded Strings (Suche,
-  Chips, Fundkarten, Aktionsleiste) sowie Rahmen und Dialogflächen von J2K, X2C, Theme-Builder und Onboarding. /
+  Chips, Fundkarten, Aktionsleiste) sowie Rahmen und Dialogflächen von J2K, X2C, Theme-Builder und Onboarding.
+  Store-Vollansicht: Suchfeld mit Sortier-Chip, Kategorie-/Tag-Chips, Karten mit Typ-Kachel, Badge „Installiert“,
+  Server-Status als Badge, zwei Zeilen Beschreibung, ab 600 dp zweispaltig; Detail-Sheet mit Kategorie-Badges.
+  Ordnerwahl im Projekt-Assistenten und Felder der Signier-Dialoge im UI3-Stil. /
   UI3 stage 3: welcome screen, project wizard, dependency update dialog, keystore manager, project settings/info,
   dependency graph, hardcoded strings, frames of J2K/X2C/theme builder/onboarding.
 - **Einrückungs-/Faltungslinien deutlicher:** grüne Blocklinien (1,5 dp), der Block um den Cursor kräftig, die

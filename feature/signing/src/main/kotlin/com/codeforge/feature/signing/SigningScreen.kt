@@ -473,6 +473,7 @@ private fun SignApkTabContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedTextField(
+            shape = MaterialTheme.shapes.small,
             value = form.inputApkPath,
             onValueChange = { onIntent(SigningUiIntent.UpdateSignInputPath(it)) },
             label = { Text(stringRes(R.string.signing_input_apk)) },
@@ -481,6 +482,8 @@ private fun SignApkTabContent(
         )
 
         OutlinedTextField(
+
+            shape = MaterialTheme.shapes.small,
             value = form.outputApkPath,
             onValueChange = { onIntent(SigningUiIntent.UpdateSignOutputPath(it)) },
             label = { Text(stringRes(R.string.signing_output_apk)) },
@@ -500,6 +503,7 @@ private fun SignApkTabContent(
                 onExpandedChange = { expandedKs = !expandedKs }
             ) {
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     value = selectedKs?.name.orEmpty(),
                     onValueChange = {},
                     readOnly = true,
@@ -534,6 +538,7 @@ private fun SignApkTabContent(
                     onExpandedChange = { expandedAlias = !expandedAlias }
                 ) {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.small,
                         value = form.selectedAlias,
                         onValueChange = {},
                         readOnly = true,
@@ -745,6 +750,7 @@ private fun CreateKeystoreDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     value = state.fileName,
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateFileName(it)) },
                     label = { Text(stringRes(R.string.signing_file_name)) },
@@ -753,6 +759,8 @@ private fun CreateKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.alias,
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateAlias(it)) },
                     label = { Text(stringRes(R.string.signing_alias)) },
@@ -761,6 +769,8 @@ private fun CreateKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.validityYears.toString(),
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateValidityYears(it.toIntOrNull() ?: 25)) },
                     label = { Text(stringRes(R.string.signing_validity_years)) },
@@ -769,6 +779,8 @@ private fun CreateKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.commonName,
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateCommonName(it)) },
                     label = { Text(stringRes(R.string.signing_common_name)) },
@@ -777,6 +789,8 @@ private fun CreateKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.organization,
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateOrganization(it)) },
                     label = { Text(stringRes(R.string.signing_organization)) },
@@ -785,6 +799,8 @@ private fun CreateKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.country,
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateCountry(it)) },
                     label = { Text(stringRes(R.string.signing_country)) },
@@ -806,6 +822,7 @@ private fun CreateKeystoreDialog(
 
                 // Passwort
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     value = state.storePassword,
                     onValueChange = { onIntent(SigningUiIntent.UpdateCreateStorePassword(it)) },
                     label = { Text(stringRes(R.string.signing_store_password)) },
@@ -853,6 +870,7 @@ private fun CreateKeystoreDialog(
 
                 if (!state.useSamePassword) {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.small,
                         value = state.keyPassword,
                         onValueChange = { onIntent(SigningUiIntent.UpdateCreateKeyPassword(it)) },
                         label = { Text(stringRes(R.string.signing_key_password)) },
@@ -942,6 +960,8 @@ private fun ImportKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.filePath,
                     onValueChange = { onIntent(SigningUiIntent.UpdateImportFilePath(it)) },
                     label = { Text(stringRes(R.string.signing_file_name)) },
@@ -951,6 +971,8 @@ private fun ImportKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.storePassword,
                     onValueChange = { onIntent(SigningUiIntent.UpdateImportPassword(it)) },
                     label = { Text(stringRes(R.string.signing_store_password)) },
@@ -960,6 +982,8 @@ private fun ImportKeystoreDialog(
                 )
 
                 OutlinedTextField(
+
+                    shape = MaterialTheme.shapes.small,
                     value = state.customName,
                     onValueChange = { onIntent(SigningUiIntent.UpdateImportCustomName(it)) },
                     label = { Text("Neuer Name (optional)") },
@@ -1191,6 +1215,7 @@ private fun AssignProjectDialog(
                         onExpandedChange = { expandedProject = it }
                     ) {
                         OutlinedTextField(
+                            shape = MaterialTheme.shapes.small,
                             value = selectedProjectPath,
                             onValueChange = onProjectChange,
                             label = { Text(stringRes(R.string.signing_select_project)) },
@@ -1222,6 +1247,7 @@ private fun AssignProjectDialog(
                     }
                 } else {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.small,
                         value = selectedProjectPath,
                         onValueChange = onProjectChange,
                         label = { Text(stringRes(R.string.signing_select_project)) },
@@ -1238,6 +1264,7 @@ private fun AssignProjectDialog(
                         onExpandedChange = { expandedAlias = it }
                     ) {
                         OutlinedTextField(
+                            shape = MaterialTheme.shapes.small,
                             value = selectedAlias,
                             onValueChange = onAliasChange,
                             label = { Text(stringRes(R.string.signing_select_alias)) },
@@ -1264,6 +1291,7 @@ private fun AssignProjectDialog(
                     }
                 } else {
                     OutlinedTextField(
+                        shape = MaterialTheme.shapes.small,
                         value = selectedAlias,
                         onValueChange = onAliasChange,
                         label = { Text(stringRes(R.string.signing_alias)) },
@@ -1320,6 +1348,7 @@ private fun ExportConfirmDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     value = targetPath,
                     onValueChange = onTargetPathChange,
                     label = { Text("Zielpfad") },
