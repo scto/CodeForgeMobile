@@ -2,6 +2,8 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -199,8 +201,10 @@ fun HoverSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),
-        modifier = modifier
+        modifier = modifier,
+        containerColor = CfColors.panel,
     ) {
+        CfPanelHeader(title = stringRes(R.string.lsp_hover_title))
         SelectionContainer {
             Column(
                 modifier = Modifier
@@ -208,11 +212,6 @@ fun HoverSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Text(
-                    text = stringRes(R.string.lsp_hover_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
                 blocks.forEachIndexed { index, block ->
                     if (parsed != null && parsed.first == index) {
                         HoverSignatureCard(parsed.second, pkg, colors)

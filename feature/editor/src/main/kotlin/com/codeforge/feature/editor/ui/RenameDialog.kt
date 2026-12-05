@@ -2,6 +2,10 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.font.FontFamily
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,16 +35,21 @@ fun RenameDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             modifier = modifier,
+            containerColor = CfColors.panel,
+            shape = MaterialTheme.shapes.large,
             title = {
-                Text(text = stringRes(R.string.lsp_rename_title))
+                Text(text = stringRes(R.string.lsp_rename_title), style = MaterialTheme.typography.titleMedium)
             },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(stringRes(R.string.lsp_rename_new_name), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
+                    Spacer(modifier = Modifier.height(CfSpace.Xs))
                     OutlinedTextField(
                         value = state.newName,
                         onValueChange = onNameChanged,
-                        label = { Text(stringRes(R.string.lsp_rename_new_name)) },
                         singleLine = true,
+                        shape = MaterialTheme.shapes.small,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -60,40 +69,28 @@ fun RenameDialog(
             }
         )
     } else {
-        AlertDialog(
-            onDismissRequest = onDismiss,
+        CfDialog(
+            title = stringRes(R.string.lsp_rename_preview_title),
+            confirmLabel = stringRes(R.string.common_umbenennen),
+            onConfirm = onConfirm,
+            onDismiss = onDismiss,
             modifier = modifier,
-            title = {
-                Text(text = stringRes(R.string.lsp_rename_preview_title))
-            },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = stringRes(
-                            R.string.lsp_rename_preview_summary,
-                            state.pendingEditCount,
-                            state.pendingFileCount
-                        ),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "${state.currentName} → ${state.newName}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onConfirm) {
-                    Text(text = stringRes(R.string.common_umbenennen))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(text = stringRes(R.string.common_abbrechen))
-                }
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringRes(R.string.lsp_rename_preview_summary, state.pendingEditCount, state.pendingFileCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CfColors.text
+                )
+                Spacer(modifier = Modifier.height(CfSpace.S))
+                Text(
+                    text = "${state.currentName} → ${state.newName}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace,
+                    color = CfColors.brand
+                )
             }
-        )
+        }
     }
 }

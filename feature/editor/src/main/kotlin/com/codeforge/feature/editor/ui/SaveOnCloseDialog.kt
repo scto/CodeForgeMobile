@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,11 +42,12 @@ fun SaveOnCloseDialog(
 
     AlertDialog(
         onDismissRequest = onCancel,
+        containerColor = CfColors.panel,
         modifier = modifier,
         title = {
             Text(
                 text = stringRes(R.string.save_on_close_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleMedium
             )
         },
         text = {
@@ -53,7 +55,7 @@ fun SaveOnCloseDialog(
                 Text(
                     text = stringRes(R.string.save_on_close_message),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -78,26 +80,26 @@ fun SaveOnCloseDialog(
                                 Icon(
                                     imageVector = Icons.Default.Description,
                                     contentDescription = null,
-                                    tint = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                    tint = if (error != null) CfColors.error else CfColors.brand,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
                                 Text(
                                     text = file.path.substringAfterLast('/'),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (error != null) CfColors.error else CfColors.text
                                 )
                             }
                             Text(
                                 text = file.path,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline,
+                                color = CfColors.textSecondary,
                                 modifier = Modifier.padding(start = 32.dp)
                             )
                             if (error != null) {
                                 Text(
                                     text = error,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
+                                    color = CfColors.error,
                                     modifier = Modifier.padding(start = 32.dp, top = 2.dp)
                                 )
                             }
@@ -115,7 +117,7 @@ fun SaveOnCloseDialog(
             Row {
                 TextButton(
                     onClick = onDiscardAll,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.textButtonColors(contentColor = CfColors.error)
                 ) {
                     Text(stringRes(R.string.save_on_close_discard))
                 }

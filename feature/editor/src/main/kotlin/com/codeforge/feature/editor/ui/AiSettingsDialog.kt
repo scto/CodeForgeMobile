@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -78,6 +79,7 @@ fun AiSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.ai_settings_title)) },
         text = {
             Column(
@@ -212,7 +214,7 @@ fun AiSettingsDialog(
                         verticalAlignment = Alignment.Top
                     ) {
                         val ok = res.isSuccess
-                        val tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        val tint = if (ok) CfColors.brand else CfColors.error
                         Icon(
                             imageVector = if (ok) Icons.Default.CheckCircle else Icons.Default.Error,
                             contentDescription = null,
@@ -284,7 +286,7 @@ fun AiSettingsDialog(
                         AiSanitizer.EXCLUDED_FILE_PATTERNS.joinToString(", ")
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         },

@@ -2,6 +2,8 @@
 package com.codeforge.feature.editor.palette
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,13 +71,9 @@ fun CommandPaletteSheet(
     val items = remember(state) { state.visibleItems }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, modifier = modifier) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = CfColors.panel, modifier = modifier) {
+        CfPanelHeader(title = stringRes(R.string.palette_title))
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Text(
-                text = stringRes(R.string.palette_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
             OutlinedTextField(
                 value = state.query,
                 onValueChange = onQueryChange,
@@ -90,7 +88,7 @@ fun CommandPaletteSheet(
                 Text(
                     text = stringRes(R.string.palette_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(vertical = 24.dp)
                 )
             } else {
@@ -109,7 +107,7 @@ private fun PaletteList(items: List<PaletteItem>, grouped: Boolean, onSelect: (P
                     Text(
                         text = stringRes(item.category.titleRes),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = CfColors.brand,
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                     )
                 }
@@ -128,7 +126,7 @@ private fun PaletteRow(item: PaletteItem, onClick: () -> Unit) {
         Icon(
             imageVector = item.category.icon(),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = CfColors.textSecondary,
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(12.dp))
@@ -138,7 +136,7 @@ private fun PaletteRow(item: PaletteItem, onClick: () -> Unit) {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -148,7 +146,7 @@ private fun PaletteRow(item: PaletteItem, onClick: () -> Unit) {
             Text(
                 text = it,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }

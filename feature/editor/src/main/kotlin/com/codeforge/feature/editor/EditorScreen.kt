@@ -5,6 +5,8 @@
 package com.codeforge.feature.editor
 
 import android.os.SystemClock
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -858,57 +860,39 @@ fun EditorRoute(
     }
 
     uiState.aiFileConflictChange?.let { conflict ->
-        AlertDialog(
-            onDismissRequest = { viewModel.onEvent(EditorUiEvent.DismissAiFileConflict) },
-            title = { Text(stringRes(R.string.ai_file_changed_warning)) },
-            text = { Text(stringRes(R.string.ai_file_changed_message, conflict.filePath.substringAfterLast('/'))) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(EditorUiEvent.AcceptAiProposedChange(conflict, forceOverwrite = true)) }) {
-                    Text(stringRes(R.string.editor_los))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.onEvent(EditorUiEvent.DismissAiFileConflict) }) {
-                    Text(stringRes(R.string.common_abbrechen))
-                }
-            }
-        )
+        CfDialog(
+            title = stringRes(R.string.ai_file_changed_warning),
+            confirmLabel = stringRes(R.string.editor_los),
+            onConfirm = { viewModel.onEvent(EditorUiEvent.AcceptAiProposedChange(conflict, forceOverwrite = true)) },
+            onDismiss = { viewModel.onEvent(EditorUiEvent.DismissAiFileConflict) },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(stringRes(R.string.ai_file_changed_message, conflict.filePath.substringAfterLast('/')), color = CfColors.textSecondary)
+        }
     }
 
     if (uiState.isAiPrivacyWarningVisible) {
-        AlertDialog(
-            onDismissRequest = { viewModel.onEvent(EditorUiEvent.DismissAiPrivacyWarning) },
-            title = { Text(stringRes(R.string.ai_privacy_warning_title)) },
-            text = { Text(stringRes(R.string.ai_privacy_warning_message, uiState.aiChatOptions.provider.displayName)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(EditorUiEvent.ConfirmAiPrivacyWarning) }) {
-                    Text(stringRes(R.string.ai_send))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.onEvent(EditorUiEvent.DismissAiPrivacyWarning) }) {
-                    Text(stringRes(R.string.common_abbrechen))
-                }
-            }
-        )
+        CfDialog(
+            title = stringRes(R.string.ai_privacy_warning_title),
+            confirmLabel = stringRes(R.string.ai_send),
+            onConfirm = { viewModel.onEvent(EditorUiEvent.ConfirmAiPrivacyWarning) },
+            onDismiss = { viewModel.onEvent(EditorUiEvent.DismissAiPrivacyWarning) },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(stringRes(R.string.ai_privacy_warning_message, uiState.aiChatOptions.provider.displayName), color = CfColors.textSecondary)
+        }
     }
 
     if (uiState.isAiDailyLimitWarningVisible) {
-        AlertDialog(
-            onDismissRequest = { viewModel.onEvent(EditorUiEvent.DismissAiDailyLimit) },
-            title = { Text(stringRes(R.string.ai_daily_limit)) },
-            text = { Text(stringRes(R.string.ai_daily_limit_reached, uiState.aiDailyLimit)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(EditorUiEvent.ConfirmAiDailyLimit) }) {
-                    Text(stringRes(R.string.ai_send))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.onEvent(EditorUiEvent.DismissAiDailyLimit) }) {
-                    Text(stringRes(R.string.common_abbrechen))
-                }
-            }
-        )
+        CfDialog(
+            title = stringRes(R.string.ai_daily_limit),
+            confirmLabel = stringRes(R.string.ai_send),
+            onConfirm = { viewModel.onEvent(EditorUiEvent.ConfirmAiDailyLimit) },
+            onDismiss = { viewModel.onEvent(EditorUiEvent.DismissAiDailyLimit) },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(stringRes(R.string.ai_daily_limit_reached, uiState.aiDailyLimit), color = CfColors.textSecondary)
+        }
     }
 
     if (uiState.isSaveOnCloseDialogVisible) {

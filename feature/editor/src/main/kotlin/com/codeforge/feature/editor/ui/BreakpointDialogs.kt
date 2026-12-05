@@ -1,6 +1,12 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfSectionHeader
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +63,8 @@ fun EditBreakpointDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${stringRes(R.string.debug_breakpoint_edit)} (Zeile ${breakpoint.line})") },
+        title = { Text("${stringRes(R.string.debug_breakpoint_edit)} (${stringRes(R.string.debug_breakpoint_line, breakpoint.line)})") },
+        containerColor = CfColors.panel,
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -114,7 +121,7 @@ fun EditBreakpointDialog(
             Row {
                 TextButton(
                     onClick = { onDelete(breakpoint.id) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.textButtonColors(contentColor = CfColors.error)
                 ) {
                     Text(stringRes(R.string.common_loeschen))
                 }
@@ -139,70 +146,25 @@ fun BreakpointsOverviewSheet(
 ) {
     var showDeleteAllDialog by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = CfColors.panel) {
+        CfPanelHeader(title = stringRes(R.string.debug_tab_breakpoints)) {
+            if (breakpointsByPath.values.any { it.isNotEmpty() }) {
+                CfIconButton(Icons.Default.Delete, stringRes(R.string.debug_breakpoints_remove_all), { showDeleteAllDialog = true })
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 24.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringRes(R.string.debug_tab_breakpoints),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-
-                if (breakpointsByPath.values.any { it.isNotEmpty() }) {
-                    TextButton(
-                        onClick = { showDeleteAllDialog = true },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringRes(R.string.debug_breakpoints_remove_all))
-                    }
-                }
-            }
-
             if (breakpointsByPath.values.all { it.isEmpty() }) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringRes(R.string.debug_breakpoints_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                CfEmptyState(title = stringRes(R.string.debug_breakpoints_empty), icon = Icons.Default.Delete)
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                     breakpointsByPath.forEach { (path, bps) ->
                         if (bps.isNotEmpty()) {
                             item(key = "hdr_$path") {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = MaterialTheme.colorScheme.surfaceVariant
-                                ) {
-                                    Text(
-                                        text = File(path).name,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                                    )
-                                }
+                                CfSectionHeader(title = File(path).name, count = bps.size)
                             }
 
                             items(bps, key = { it.id }) { bp ->
@@ -210,7 +172,7 @@ fun BreakpointsOverviewSheet(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { onBreakpointClick(bp.path, bp.line) },
-                                    color = MaterialTheme.colorScheme.surface
+                                    color = CfColors.panel
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -218,7 +180,7 @@ fun BreakpointsOverviewSheet(
                                             .padding(horizontal = 16.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        val dotColor = if (bp.enabled) Color(0xFFE53935) else MaterialTheme.colorScheme.outline
+                                        val dotColor = if (bp.enabled) CfColors.error else CfColors.textSecondary
                                         Box(
                                             modifier = Modifier
                                                 .size(10.dp)
@@ -237,7 +199,7 @@ fun BreakpointsOverviewSheet(
                                                 Text(
                                                     text = "(${stringRes(R.string.debug_breakpoint_unverified)})",
                                                     style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.error
+                                                    color = CfColors.error
                                                 )
                                             }
                                         }
@@ -246,7 +208,7 @@ fun BreakpointsOverviewSheet(
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
                                                 contentDescription = stringRes(R.string.common_loeschen),
-                                                tint = MaterialTheme.colorScheme.outline,
+                                                tint = CfColors.textSecondary,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -261,26 +223,18 @@ fun BreakpointsOverviewSheet(
     }
 
     if (showDeleteAllDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteAllDialog = false },
-            title = { Text(stringRes(R.string.debug_breakpoints_remove_all)) },
-            text = { Text(stringRes(R.string.debug_breakpoints_remove_all_confirm)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteAll()
-                        showDeleteAllDialog = false
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text(stringRes(R.string.common_loeschen))
-                }
+        CfDialog(
+            title = stringRes(R.string.debug_breakpoints_remove_all),
+            confirmLabel = stringRes(R.string.common_loeschen),
+            onConfirm = {
+                onDeleteAll()
+                showDeleteAllDialog = false
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteAllDialog = false }) {
-                    Text(stringRes(R.string.common_abbrechen))
-                }
-            }
-        )
+            onDismiss = { showDeleteAllDialog = false },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.debug_breakpoints_remove_all_confirm), color = CfColors.textSecondary)
+        }
     }
 }

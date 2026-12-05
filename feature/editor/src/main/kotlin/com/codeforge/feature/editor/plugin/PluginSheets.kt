@@ -2,6 +2,10 @@
 package com.codeforge.feature.editor.plugin
 
 import androidx.compose.foundation.horizontalScroll
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,9 +50,9 @@ fun PluginRunSheet(
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(state.lines.size) { if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.lastIndex) }
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, containerColor = CfColors.panel) {
+        RunHeader(state = state, onCancel = onCancel)
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            RunHeader(state = state, onCancel = onCancel)
             if (state.tests.isNotEmpty()) TestSummary(tests = state.tests)
             LazyColumn(
                 state = listState,
@@ -75,27 +79,33 @@ fun PluginPanelSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        modifier = modifier
+        modifier = modifier,
+        containerColor = CfColors.panel,
     ) {
+        CfPanelHeader(title = panel.title)
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Text(panel.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
             panel.Content(host, Modifier.fillMaxWidth())
         }
     }
 }
 
+// Kopf des Ausführungsblatts: Titel, Abbrechen bzw. Exit-Code, Fortschritt während des Laufs.
 @Composable
 private fun RunHeader(state: PluginRunState, onCancel: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        CfPanelHeader(title = state.title) {
             if (state.running) {
-                TextButton(onClick = onCancel) { Text(stringRes(R.string.common_abbrechen)) }
+                CfSecondaryButton(text = stringRes(R.string.common_abbrechen), onClick = onCancel)
             } else {
-                Text(stringRes(R.string.plugin_run_exit, state.exitCode ?: 0), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    stringRes(R.string.plugin_run_exit, state.exitCode ?: 0),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if ((state.exitCode ?: 0) == 0) CfColors.success else CfColors.error,
+                    modifier = Modifier.padding(end = CfSpace.M),
+                )
             }
         }
-        if (state.running) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+        if (state.running) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = CfColors.brand, trackColor = CfColors.elevated)
     }
 }
 
@@ -108,14 +118,14 @@ private fun TestSummary(tests: List<PluginTestResult>, modifier: Modifier = Modi
         Text(
             stringRes(R.string.plugin_test_summary, passed, tests.size - passed),
             style = MaterialTheme.typography.labelLarge,
-            color = if (passed == tests.size) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            color = if (passed == tests.size) CfColors.brand else CfColors.error
         )
         Column(modifier = Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState())) {
             shown.forEach { t ->
                 Text(
                     (if (t.passed) "✓ " else "✗ ") + t.name + t.message?.takeIf { !t.passed }?.let { ": $it" }.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (t.passed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                    color = if (t.passed) CfColors.textSecondary else CfColors.error
                 )
             }
         }

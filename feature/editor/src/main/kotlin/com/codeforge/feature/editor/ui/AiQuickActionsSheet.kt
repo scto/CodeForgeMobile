@@ -2,6 +2,8 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,19 +52,15 @@ fun AiQuickActionsSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier
+        modifier = modifier,
+        containerColor = CfColors.panel,
     ) {
+        CfPanelHeader(title = stringRes(R.string.ai_quick_actions))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = stringRes(R.string.ai_quick_actions),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
             if (onAskAgent != null) {
                 QuickActionItem(
                     icon = Icons.Default.AutoAwesome,
@@ -125,7 +123,7 @@ private fun QuickActionItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
+            tint = CfColors.brand
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(

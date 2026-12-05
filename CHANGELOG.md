@@ -65,6 +65,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Tests) mit UI3-Kopf, Tabs mit Zählern und eingeklapptem Griff mit Fehler-/Warnungs-Badges; Referenzen, Gliederung,
   Quick-Fix und Test-Aktionen mit Panel-Kopf; feste Farben durch UI3-Rollen ersetzt. / UI3 stage 4: 48 dp workspace
   header, new editor tabs, 32 dp symbol keys, UI3 bottom panel and editor sheet headers.
+- **UI3 Stufe 4 abgeschlossen – Editor-Sheets und -Dialoge:** KI-Assistent, KI-Schnellaktionen, Befehlspalette,
+  Quick Open, Plugin-Lauf und Plugin-Panel, Hover-Dokumentation und Haltepunkt-Übersicht mit Panel-Kopf und
+  Panel-Fläche; Haltepunkte nach Datei gruppiert mit Abschnittskopf, leerer Zustand, Löschen-Bestätigung als
+  UI3-Dialog; Umbenennen-Vorschau, KI-Konflikt, Datenschutz- und Tageslimit-Hinweis als UI3-Dialoge; Speichern beim
+  Schließen, Update-Chip und KI-Einstellungen auf Panel-Fläche. Fest kodiertes „Zeile“ im Haltepunkt-Dialog
+  übersetzt. / UI3 stage 4 complete: editor sheets and dialogs with panel header, UI3 dialogs and colors.
 - **UI3 Stufe 3 (Vollbild):** Startbildschirm (Aktionen als Gruppe mit farbigen Kacheln, Projektkarten mit Pfad in
   Mono und Modul-Badge, ab 600 dp zweispaltig, UI3-Dialoge), Projekt-Assistent (Vorlagenkarten, Formular in
   Gruppen Allgemein/Build/Versionsverwaltung mit Beschriftung über dem Feld), Dialog für Abhängigkeits-Updates und

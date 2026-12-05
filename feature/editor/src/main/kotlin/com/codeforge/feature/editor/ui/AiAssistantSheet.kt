@@ -2,6 +2,9 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -98,37 +101,19 @@ fun AiAssistantSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier
+        modifier = modifier,
+        containerColor = CfColors.panel,
     ) {
+        CfPanelHeader(title = stringRes(R.string.ai_assistant_title)) {
+            CfIconButton(Icons.Default.Settings, stringRes(R.string.ai_settings_title), onOpenSettings)
+            CfIconButton(Icons.Default.Delete, stringRes(R.string.ai_clear_history), onClearHistory)
+            CfIconButton(Icons.Default.Close, stringRes(R.string.common_schliessen), onDismiss)
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringRes(R.string.ai_assistant_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
-                )
-
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = stringRes(R.string.ai_settings_title))
-                }
-
-                IconButton(onClick = onClearHistory) {
-                    Icon(Icons.Default.Delete, contentDescription = stringRes(R.string.ai_clear_history))
-                }
-
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = stringRes(R.string.common_schliessen))
-                }
-            }
-
             // Context sources row
             Row(
                 modifier = Modifier
@@ -198,14 +183,14 @@ fun AiAssistantSheet(
                         Text(
                             text = " · " + stringRes(R.string.ai_context_redacted_notice, ctx.redactedCount),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary
+                            color = CfColors.blueprint
                         )
                     }
                 }
 
                 AnimatedVisibility(visible = isContextDetailsExpanded) {
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        color = CfColors.elevated.copy(alpha = 0.5f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -230,7 +215,7 @@ fun AiAssistantSheet(
                                 Text(
                                     text = stringRes(R.string.ai_context_truncated_notice),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.error
+                                    color = CfColors.error
                                 )
                             }
                         }
@@ -243,7 +228,7 @@ fun AiAssistantSheet(
                 Text(
                     text = stringRes(R.string.ai_tokens_usage, u.promptTokens, u.completionTokens, u.totalTokens),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
@@ -268,7 +253,7 @@ fun AiAssistantSheet(
                 if (isStreaming) {
                     item {
                         Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = CfColors.elevated,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -309,7 +294,7 @@ fun AiAssistantSheet(
                         Icon(
                             imageVector = Icons.Default.Stop,
                             contentDescription = stringRes(R.string.ai_stop),
-                            tint = MaterialTheme.colorScheme.error
+                            tint = CfColors.error
                         )
                     }
                 } else {
@@ -325,7 +310,7 @@ fun AiAssistantSheet(
                         Icon(
                             imageVector = Icons.Default.Send,
                             contentDescription = stringRes(R.string.ai_send),
-                            tint = if (input.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (input.isNotBlank()) CfColors.brand else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                         )
                     }
                 }
@@ -357,8 +342,8 @@ private fun ChatMessageItem(
     modifier: Modifier = Modifier
 ) {
     val isUser = message.role == AiRole.USER
-    val bgColor = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    val textColor = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val bgColor = if (isUser) MaterialTheme.colorScheme.primaryContainer else CfColors.elevated
+    val textColor = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else CfColors.textSecondary
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -380,7 +365,7 @@ private fun ChatMessageItem(
                     Spacer(modifier = Modifier.height(8.dp))
                     for (change in message.proposedChanges) {
                         Surface(
-                            color = MaterialTheme.colorScheme.surface,
+                            color = CfColors.panel,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -390,7 +375,7 @@ private fun ChatMessageItem(
                                 Text(
                                     text = change.filePath,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = CfColors.brand
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row {

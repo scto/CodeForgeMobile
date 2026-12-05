@@ -5,6 +5,7 @@
 package com.codeforge.feature.editor.palette
 
 import androidx.compose.foundation.layout.Column
+import com.codeforge.ui3.CfPanelHeader
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -56,13 +57,8 @@ fun QuickOpenSheet(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = CfColors.panel, modifier = modifier) {
+        CfPanelHeader(title = stringRes(R.string.quick_open_title))
         Column(Modifier.fillMaxWidth().padding(horizontal = CfSpace.L)) {
-            Text(
-                stringRes(R.string.quick_open_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = CfColors.text,
-                modifier = Modifier.padding(bottom = CfSpace.S),
-            )
             OutlinedTextField(
                 value = state.query,
                 onValueChange = onQueryChange,
