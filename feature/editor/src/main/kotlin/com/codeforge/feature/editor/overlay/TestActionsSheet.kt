@@ -2,6 +2,8 @@
 package com.codeforge.feature.editor.overlay
 
 import android.graphics.BitmapFactory
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,25 +58,21 @@ fun TestActionsSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, containerColor = CfColors.panel) {
+        CfPanelHeader(title = state.target.label)
         Column(modifier = Modifier.padding(bottom = 24.dp)) {
-            Text(
-                text = state.target.label,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
             state.module?.let { module ->
                 Text(
                     text = "${module.gradlePath} · ${toolLabel(module.screenshotTool)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
                 )
                 if (module.screenshotTool == ScreenshotTool.COMPOSE_PLUGIN || module.screenshotTool == ScreenshotTool.TEST_SUITE) {
                     Text(
                         text = stringRes(R.string.test_gutter_module_scope),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         modifier = Modifier.padding(horizontal = 24.dp)
                     )
                 }

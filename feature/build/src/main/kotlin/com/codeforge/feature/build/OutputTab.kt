@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -105,7 +105,7 @@ fun OutputTab(
                 Icon(
                     imageVector = Icons.Default.VerticalAlignBottom,
                     contentDescription = stringRes(R.string.build_auto_scroll),
-                    tint = if (state.autoScroll) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (state.autoScroll) CfColors.brand else CfColors.textSecondary
                 )
             }
 
@@ -114,7 +114,7 @@ fun OutputTab(
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = stringRes(R.string.build_log_loeschen),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = CfColors.textSecondary
                 )
             }
         }
@@ -130,7 +130,7 @@ fun OutputTab(
                 Text(
                     text = stringRes(R.string.build_keine_ausgabe),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         } else {
@@ -140,7 +140,7 @@ fun OutputTab(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                        .background(CfColors.elevated.copy(alpha = 0.35f))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     itemsIndexed(state.filteredLines) { _, line ->
@@ -161,11 +161,11 @@ private fun OutputLineItem(
     // Zeilen mit Datei/Zeile (Compiler-Fehler, Stacktrace) sind unterstrichen; Tipp springt in den Editor.
     val hasLink = remember(line) { OutputLinks.parse(line) != null }
     val textColor = when {
-        line.startsWith("> Task") -> MaterialTheme.colorScheme.primary
-        line.contains("error:", ignoreCase = true) || line.startsWith("e:") || line.startsWith("ERROR:") || line.contains("BUILD FAILED") -> MaterialTheme.colorScheme.error
-        line.contains("warning:", ignoreCase = true) || line.startsWith("w:") -> Color(0xFFF57C00) // Orange/Warning
-        line.contains("BUILD SUCCESSFUL") -> Color(0xFF2E7D32) // Grün
-        else -> MaterialTheme.colorScheme.onSurface
+        line.startsWith("> Task") -> CfColors.brand
+        line.contains("error:", ignoreCase = true) || line.startsWith("e:") || line.startsWith("ERROR:") || line.contains("BUILD FAILED") -> CfColors.error
+        line.contains("warning:", ignoreCase = true) || line.startsWith("w:") -> CfColors.rating // Orange/Warning
+        line.contains("BUILD SUCCESSFUL") -> CfColors.success // Grün
+        else -> CfColors.text
     }
 
     val isBold = line.startsWith("> Task") || line.contains("BUILD ")

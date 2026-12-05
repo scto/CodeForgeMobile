@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -105,7 +106,7 @@ fun LogcatTab(
             modifier = Modifier.fillMaxWidth()
         )
 
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(thickness = 0.5.dp, color = CfColors.border)
 
         // Aktionsleiste (Pause, Clear, Source, Share, Count)
         LogcatActionBar(
@@ -114,7 +115,7 @@ fun LogcatTab(
             modifier = Modifier.fillMaxWidth()
         )
 
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(thickness = 0.5.dp, color = CfColors.border)
 
         // Log-Liste
         if (state.filteredLogcatEntries.isEmpty()) {
@@ -127,7 +128,7 @@ fun LogcatTab(
                 Text(
                     text = stringRes(R.string.logcat_keine_eintraege),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         } else {
@@ -136,7 +137,7 @@ fun LogcatTab(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f))
+                        .background(CfColors.elevated.copy(alpha = 0.2f))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -179,7 +180,7 @@ private fun LogcatFilterBar(
 
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface)
+            .background(CfColors.panel)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -336,7 +337,7 @@ private fun LogcatFilterBar(
                     Text(
                         text = stringRes(R.string.logcat_filter_crashes_only),
                         fontSize = 11.sp,
-                        color = if (state.logcatFilter.crashesOnly) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                        color = if (state.logcatFilter.crashesOnly) CfColors.error else CfColors.text
                     )
                 },
                 leadingIcon = {
@@ -344,7 +345,7 @@ private fun LogcatFilterBar(
                         Icon(
                              imageVector = Icons.Default.Error,
                              contentDescription = null,
-                             tint = MaterialTheme.colorScheme.error,
+                             tint = CfColors.error,
                              modifier = Modifier.size(14.dp)
                         )
                     }
@@ -362,7 +363,7 @@ private fun LogcatActionBar(
 ) {
     Row(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface)
+            .background(CfColors.panel)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -380,7 +381,7 @@ private fun LogcatActionBar(
                 Icon(
                     imageVector = if (state.isLogcatPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
                     contentDescription = if (state.isLogcatPaused) stringRes(R.string.logcat_aktion_resume) else stringRes(R.string.logcat_aktion_pause),
-                    tint = if (state.isLogcatPaused) Color(0xFFF57C00) else MaterialTheme.colorScheme.primary,
+                    tint = if (state.isLogcatPaused) CfColors.rating else CfColors.brand,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -406,7 +407,7 @@ private fun LogcatActionBar(
                 Icon(
                     imageVector = Icons.Default.VerticalAlignBottom,
                     contentDescription = stringRes(R.string.logcat_auto_scroll),
-                    tint = if (state.autoScroll) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    tint = if (state.autoScroll) CfColors.brand else CfColors.textSecondary.copy(alpha = 0.5f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -456,7 +457,7 @@ private fun LogcatActionBar(
             Text(
                 text = stringRes(R.string.logcat_eintraege_anzahl, state.filteredLogcatEntries.size),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(end = 4.dp)
             )
 
@@ -493,25 +494,25 @@ private fun LogcatEntryItem(
     modifier: Modifier = Modifier
 ) {
     val levelColor = when (entry.level) {
-        LogLevel.VERBOSE -> Color(0xFF9E9E9E)
-        LogLevel.DEBUG -> Color(0xFF1976D2)
-        LogLevel.INFO -> Color(0xFF388E3C)
-        LogLevel.WARN -> Color(0xFFF57C00)
-        LogLevel.ERROR -> Color(0xFFD32F2F)
-        LogLevel.FATAL -> Color(0xFF7B1FA2)
+        LogLevel.VERBOSE -> CfColors.textSecondary
+        LogLevel.DEBUG -> CfColors.brand
+        LogLevel.INFO -> CfColors.success
+        LogLevel.WARN -> CfColors.rating
+        LogLevel.ERROR -> CfColors.error
+        LogLevel.FATAL -> CfColors.blueprint
     }
 
     val cardColor = if (entry.isCrash) {
         MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
     } else {
-        MaterialTheme.colorScheme.surface
+        CfColors.panel
     }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (entry.isCrash) Modifier.border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(8.dp))
+                if (entry.isCrash) Modifier.border(1.dp, CfColors.error, RoundedCornerShape(8.dp))
                 else Modifier
             ),
         shape = RoundedCornerShape(8.dp),
@@ -557,7 +558,7 @@ private fun LogcatEntryItem(
                     Text(
                         text = "${entry.pid}/${entry.tid}  ${entry.timestamp}",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 
@@ -569,7 +570,7 @@ private fun LogcatEntryItem(
                         imageVector = Icons.Default.ContentCopy,
                         contentDescription = stringRes(R.string.logcat_aktion_copy_entry),
                         modifier = Modifier.size(13.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = CfColors.textSecondary
                     )
                 }
             }
@@ -586,13 +587,13 @@ private fun LogcatEntryItem(
                     Icon(
                         imageVector = Icons.Default.Error,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
+                        tint = CfColors.error,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = stringRes(R.string.logcat_absturz_erkannt, entry.tag),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -604,7 +605,7 @@ private fun LogcatEntryItem(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.5.sp,
                 lineHeight = 14.sp,
-                color = if (entry.isCrash) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
+                color = if (entry.isCrash) MaterialTheme.colorScheme.onErrorContainer else CfColors.text,
                 modifier = Modifier.padding(top = 2.dp)
             )
 
@@ -614,7 +615,7 @@ private fun LogcatEntryItem(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                        .background(CfColors.elevated.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
@@ -655,7 +656,7 @@ private fun StackFrameRow(
             text = frameText,
             fontFamily = FontFamily.Monospace,
             fontSize = 9.5.sp,
-            color = MaterialTheme.colorScheme.primary,
+            color = CfColors.brand,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -664,7 +665,7 @@ private fun StackFrameRow(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.Launch,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = CfColors.brand,
             modifier = Modifier
                 .size(13.dp)
                 .padding(start = 2.dp)
@@ -704,7 +705,7 @@ private fun LogcatSourceDialog(
                             containerColor = if (isSelected) {
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                             } else {
-                                MaterialTheme.colorScheme.surface
+                                CfColors.panel
                             }
                         ),
                         shape = RoundedCornerShape(8.dp),
@@ -727,9 +728,9 @@ private fun LogcatSourceDialog(
                                         Icons.Default.RadioButtonUnchecked
                                     }
                                     val radioTint = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
+                                        CfColors.brand
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        CfColors.textSecondary
                                     }
                                     Icon(
                                         imageVector = radioIcon,
@@ -748,14 +749,14 @@ private fun LogcatSourceDialog(
                                     Icon(
                                         imageVector = Icons.Default.CheckCircle,
                                         contentDescription = null,
-                                        tint = Color(0xFF2E7D32),
+                                        tint = CfColors.success,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 } else {
                                     Icon(
                                         imageVector = Icons.Default.Warning,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
+                                        tint = CfColors.error,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -764,7 +765,7 @@ private fun LogcatSourceDialog(
                             Text(
                                 text = stringRes(item.explanationResId),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                                 modifier = Modifier.padding(top = 4.dp)
                             )
 
@@ -774,7 +775,7 @@ private fun LogcatSourceDialog(
                                     text = stringRes(helpRes),
                                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
                                     fontFamily = FontFamily.Monospace,
-                                    color = MaterialTheme.colorScheme.error,
+                                    color = CfColors.error,
                                     modifier = Modifier
                                         .padding(top = 4.dp)
                                         .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f), RoundedCornerShape(4.dp))

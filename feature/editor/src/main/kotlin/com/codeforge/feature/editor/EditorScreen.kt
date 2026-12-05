@@ -7,7 +7,6 @@ package com.codeforge.feature.editor
 import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -72,14 +70,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
+import com.codeforge.feature.editor.ui.EditorTabAction
+import com.codeforge.feature.editor.ui.EditorTabStrip
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -106,7 +103,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codeforge.core.designsystem.OptionalThemedFileIcon
 import com.codeforge.core.domain.editor.KeyChord
 import com.codeforge.core.domain.editor.Keymap
 import com.codeforge.core.domain.editor.KeymapAction
@@ -449,70 +445,22 @@ fun EditorRoute(
                 CircularProgressIndicator()
             }
 
-            var tabMenuIndex by remember { mutableStateOf<Int?>(null) }
             if (uiState.openFiles.isNotEmpty()) {
-                val safeTabIndex = uiState.activeFileIndex.coerceIn(0, uiState.openFiles.lastIndex)
-                // Beim Öffnen einer neuen Datei ist tabPositions im selben Frame noch veraltet
-                // (Länge n, Index n) -> Standard-Indikator crasht. Eigener Indikator mit Bounds-Check.
-                ScrollableTabRow(
-                    selectedTabIndex = safeTabIndex,
-                    indicator = { tabPositions ->
-                        tabPositions.getOrNull(safeTabIndex)?.let { position ->
-                            TabRowDefaults.SecondaryIndicator(
-                                Modifier.tabIndicatorOffset(position)
-                            )
-                        }
-                    }
-                ) {
-                    uiState.openFiles.forEachIndexed { index, file ->
-                        // Eigener Tab statt Material-Tab: Long-Click (Kontextmenü) geht mit
-                        // Tab/selectable nicht zuverlässig neben onClick.
-                        Box {
-                            val selected = index == safeTabIndex
-                            Box(
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .combinedClickable(
-                                        onClick = { viewModel.onEvent(EditorUiEvent.SelectTab(index)) },
-                                        onLongClick = { tabMenuIndex = index }
-                                    )
-                                    .padding(horizontal = 16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    OptionalThemedFileIcon(
-                                        file.path.substringAfterLast('/'),
-                                        Modifier.padding(end = 6.dp).size(16.dp)
-                                    )
-                                    Text(
-                                        (if (file.isDirty) "• " else "") + file.path.substringAfterLast('/'),
-                                        color = if (selected) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
+                EditorTabStrip(
+                    names = uiState.openFiles.map { it.path.substringAfterLast('/') },
+                    dirty = uiState.openFiles.map { it.isDirty },
+                    selected = uiState.activeFileIndex.coerceIn(0, uiState.openFiles.lastIndex),
+                    onSelect = { viewModel.onEvent(EditorUiEvent.SelectTab(it)) },
+                    onAction = { index, action ->
+                        viewModel.onEvent(
+                            when (action) {
+                                EditorTabAction.CLOSE -> EditorUiEvent.CloseTab(index)
+                                EditorTabAction.CLOSE_OTHERS -> EditorUiEvent.CloseOtherTabs(index)
+                                EditorTabAction.CLOSE_ALL -> EditorUiEvent.CloseAllTabs
                             }
-                            DropdownMenu(
-                                expanded = tabMenuIndex == index,
-                                onDismissRequest = { tabMenuIndex = null }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringRes(R.string.editor_tab_close)) },
-                                    onClick = { tabMenuIndex = null; viewModel.onEvent(EditorUiEvent.CloseTab(index)) }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringRes(R.string.editor_tab_close_others)) },
-                                    enabled = uiState.openFiles.size > 1,
-                                    onClick = { tabMenuIndex = null; viewModel.onEvent(EditorUiEvent.CloseOtherTabs(index)) }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringRes(R.string.editor_tab_close_all)) },
-                                    onClick = { tabMenuIndex = null; viewModel.onEvent(EditorUiEvent.CloseAllTabs) }
-                                )
-                            }
-                        }
-                    }
-                }
+                        )
+                    },
+                )
             }
 
             EditorToolbar(

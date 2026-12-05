@@ -2,6 +2,8 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,18 +55,15 @@ fun DocumentOutlineSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
+        modifier = modifier,
+        containerColor = CfColors.panel,
     ) {
+        CfPanelHeader(title = stringRes(R.string.lsp_outline_title))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = stringRes(R.string.lsp_outline_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
 
             OutlinedTextField(
                 value = filter,
@@ -89,7 +88,7 @@ fun DocumentOutlineSheet(
                 Text(
                     text = stringRes(R.string.lsp_outline_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
             } else {
@@ -140,7 +139,7 @@ private fun SymbolItemRow(
         Icon(
             imageVector = symbolKindIcon(symbol.kind),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = CfColors.brand,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -153,14 +152,14 @@ private fun SymbolItemRow(
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         }
         Text(
             text = "L${symbol.selectionRange.start.line + 1}",
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = CfColors.textSecondary
         )
     }
 }

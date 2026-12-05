@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,7 +91,7 @@ fun ProblemsTab(
                 Text(
                     text = stringRes(R.string.build_keine_probleme),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         } else {
@@ -130,7 +130,7 @@ private fun FileProblemGroup(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = CfColors.panel
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
@@ -147,7 +147,7 @@ private fun FileProblemGroup(
                     imageVector = Icons.Default.Description,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = CfColors.brand
                 )
                 val fileName = filePath?.let { File(it).name } ?: stringRes(R.string.build_datei_ohne_position)
                 Text(
@@ -158,11 +158,11 @@ private fun FileProblemGroup(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Badge(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+                Badge(containerColor = CfColors.elevated) {
                     Text(
                         text = "${problems.size}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -199,7 +199,7 @@ private fun ProblemItem(
                     isExpanded = !isExpanded
                 }
             },
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        color = CfColors.elevated.copy(alpha = 0.4f),
         shape = MaterialTheme.shapes.small
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
@@ -212,19 +212,19 @@ private fun ProblemItem(
                     ProblemSeverity.ERROR -> Icon(
                         imageVector = Icons.Default.Error,
                         contentDescription = stringRes(R.string.common_fehler),
-                        tint = MaterialTheme.colorScheme.error,
+                        tint = CfColors.error,
                         modifier = Modifier.size(16.dp)
                     )
                     ProblemSeverity.WARNING -> Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = "Warning",
-                        tint = Color(0xFFF57C00),
+                        tint = CfColors.rating,
                         modifier = Modifier.size(16.dp)
                     )
                     ProblemSeverity.INFO -> Icon(
                         imageVector = Icons.Default.Description,
                         contentDescription = "Info",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = CfColors.textSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -236,7 +236,7 @@ private fun ProblemItem(
                         text = posText,
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = CfColors.brand,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -256,14 +256,14 @@ private fun ProblemItem(
                         imageVector = Icons.Default.ChevronRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = CfColors.textSecondary
                     )
                 } else {
                     Icon(
                         imageVector = if (isExpanded) Icons.Default.ExpandMore else Icons.Default.ChevronRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = CfColors.textSecondary
                     )
                 }
             }

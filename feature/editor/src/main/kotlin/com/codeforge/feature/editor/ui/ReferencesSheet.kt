@@ -2,6 +2,8 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,24 +44,21 @@ fun ReferencesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
+        modifier = modifier,
+        containerColor = CfColors.panel,
     ) {
+        CfPanelHeader(title = "${stringRes(R.string.lsp_references_title)}: $symbolName")
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = "${stringRes(R.string.lsp_references_title)}: $symbolName",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
 
             if (locations.isEmpty()) {
                 Text(
                     text = stringRes(R.string.lsp_references_not_found),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
             } else {
@@ -79,7 +78,7 @@ fun ReferencesSheet(
                             Icon(
                                 imageVector = Icons.Default.Place,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = CfColors.brand,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
@@ -91,7 +90,7 @@ fun ReferencesSheet(
                                 Text(
                                     text = "${loc.uri.removePrefix("file://")} ($line:$col)",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = CfColors.textSecondary
                                 )
                             }
                         }

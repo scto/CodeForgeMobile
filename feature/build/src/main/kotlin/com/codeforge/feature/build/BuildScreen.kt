@@ -48,8 +48,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -62,7 +60,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -70,7 +67,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -79,12 +75,17 @@ import com.codeforge.core.domain.model.BuildStatus
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.TooltipIconButton
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfBottomPanelHeader
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.codeforge.feature.build.testrunner.TestDetailSheet
 import com.codeforge.feature.build.testrunner.TestsTab
-
-private val SuccessGreen = Color(0xFF2E7D32)
-private val RunGreen = Color(0xFF43A047)
-private val WarningOrange = Color(0xFFF57C00)
 
 /**
  * Build-Knöpfe für die Symbolleiste des Editors (statt eines eigenen Panels):
@@ -178,7 +179,7 @@ private fun RunStopButton(
             CircularProgressIndicator(modifier = Modifier.size(30.dp), strokeWidth = 2.dp)
             Icon(Icons.Filled.Stop, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
         } else {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = RunGreen, modifier = Modifier.size(30.dp))
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CfColors.success, modifier = Modifier.size(30.dp))
         }
     }
 }
@@ -227,9 +228,9 @@ private fun OutputIcon(state: BuildUiState) {
             }
         }) { Icon(Icons.Filled.Terminal, contentDescription = description) }
         state.warningCount > 0 -> BadgedBox(badge = {
-            Badge(containerColor = WarningOrange) { Text("${state.warningCount}") }
+            Badge(containerColor = CfColors.rating) { Text("${state.warningCount}") }
         }) { Icon(Icons.Filled.Terminal, contentDescription = description) }
-        status == BuildStatus.SUCCEEDED -> BadgedBox(badge = { Badge(containerColor = SuccessGreen) }) {
+        status == BuildStatus.SUCCEEDED -> BadgedBox(badge = { Badge(containerColor = CfColors.success) }) {
             Icon(Icons.Filled.Terminal, contentDescription = description)
         }
         else -> Icon(Icons.Filled.Terminal, contentDescription = description)
@@ -242,28 +243,36 @@ private fun OutputIcon(state: BuildUiState) {
  */
 @Composable
 fun BuildPanelHandle(state: BuildUiState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Surface(
-        onClick = onOpen,
-        tonalElevation = 3.dp,
-        modifier = modifier.fillMaxWidth(),
+    // UI3: eingeklapptes unteres Panel = Kopf (40 dp) mit Griff, Titel, Status und Zählern.
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(CfColors.panel)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .navigationBarsPadding(),
     ) {
+        HorizontalDivider(color = CfColors.border)
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 32.dp, height = 4.dp).background(CfColors.border, RoundedCornerShape(2.dp)))
+        }
         Row(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().height(36.dp).padding(start = CfSpace.L, end = CfSpace.S),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
         ) {
-            OutputIcon(state)
+            StatusIcon(state)
             Text(
                 stringRes(R.string.build_leiste_titel),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
             )
+            StatusLabel(state = state, modifier = Modifier.weight(1f), showIcon = false)
+            if (state.errorCount > 0) CfBadge("${state.errorCount}", CfColors.error)
+            if (state.warningCount > 0) CfBadge("${state.warningCount}", CfColors.rating)
             Icon(
                 Icons.Filled.KeyboardArrowUp,
                 contentDescription = stringRes(R.string.build_ausgabe_oeffnen),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = CfColors.textSecondary,
             )
         }
     }
@@ -321,7 +330,7 @@ fun BuildPanel(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(CfColors.canvas)
     ) {
         BuildHeader(state = state, onIntent = onIntent, onClose = onClose)
         ApkInstallSection(state = state, onIntent = onIntent)
@@ -356,46 +365,23 @@ private fun BuildHeader(
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 12.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        StatusLabel(state = state, modifier = Modifier.weight(1f))
+    CfBottomPanelHeader(title = stringRes(R.string.build_leiste_titel), modifier = modifier) {
+        StatusLabel(state = state, modifier = Modifier.weight(1f).padding(start = CfSpace.S))
         if (state.isBuilding) {
-            TooltipIconButton(onClick = { onIntent(BuildUiIntent.CancelBuild) }, label = stringRes(R.string.build_stoppen)) {
-                Icon(Icons.Filled.Stop, contentDescription = stringRes(R.string.build_stoppen), tint = MaterialTheme.colorScheme.error)
-            }
+            CfIconButton(Icons.Filled.Stop, stringRes(R.string.build_stoppen), { onIntent(BuildUiIntent.CancelBuild) }, active = true)
         } else {
-            TooltipIconButton(
-                onClick = { onIntent(BuildUiIntent.StartBuild(state.selectedTask)) },
-                label = stringRes(R.string.build_bauen)
-            ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = stringRes(R.string.build_bauen), tint = RunGreen)
-            }
-            TooltipIconButton(onClick = { onIntent(BuildUiIntent.SyncGradle) }, label = stringRes(R.string.build_gradle_sync)) {
-                Icon(Icons.Filled.Sync, contentDescription = stringRes(R.string.build_gradle_sync))
-            }
+            CfIconButton(Icons.Filled.PlayArrow, stringRes(R.string.build_bauen), { onIntent(BuildUiIntent.StartBuild(state.selectedTask)) })
+            CfIconButton(Icons.Filled.Sync, stringRes(R.string.build_gradle_sync), { onIntent(BuildUiIntent.SyncGradle) })
         }
-        TooltipIconButton(
-            onClick = { onIntent(BuildUiIntent.ShowTaskSelector(true)) },
-            label = stringRes(R.string.build_tasks_titel)
-        ) {
-            Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = stringRes(R.string.build_tasks_titel))
-        }
+        CfIconButton(Icons.AutoMirrored.Filled.PlaylistPlay, stringRes(R.string.build_tasks_titel), { onIntent(BuildUiIntent.ShowTaskSelector(true)) })
         MoreMenu(state = state, onIntent = onIntent)
-        if (onClose != null) {
-            TooltipIconButton(onClick = onClose, label = stringRes(R.string.build_sheet_schliessen)) {
-                Icon(Icons.Filled.Close, contentDescription = stringRes(R.string.build_sheet_schliessen))
-            }
-        }
+        if (onClose != null) CfIconButton(Icons.Filled.Close, stringRes(R.string.build_sheet_schliessen), onClose)
     }
 }
 
 // Status in einer Zeile: Symbol + Task bzw. Ergebnis mit Dauer, gekürzt statt umbrochen.
 @Composable
-private fun StatusLabel(state: BuildUiState, modifier: Modifier = Modifier) {
+private fun StatusLabel(state: BuildUiState, modifier: Modifier = Modifier, showIcon: Boolean = true) {
     val session = state.currentSession
     val (text, color) = when {
         state.isBuilding -> {
@@ -403,7 +389,7 @@ private fun StatusLabel(state: BuildUiState, modifier: Modifier = Modifier) {
         }
         session?.status == BuildStatus.SUCCEEDED -> {
             val seconds = (session.durationMillis / 1000).toInt()
-            "${state.selectedTask} · ${stringRes(R.string.build_dauer, seconds)}" to SuccessGreen
+            "${state.selectedTask} · ${stringRes(R.string.build_dauer, seconds)}" to CfColors.success
         }
         session?.status == BuildStatus.FAILED -> {
             stringRes(R.string.build_fehlgeschlagen) to MaterialTheme.colorScheme.error
@@ -419,15 +405,14 @@ private fun StatusLabel(state: BuildUiState, modifier: Modifier = Modifier) {
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatusIcon(state)
+        if (showIcon) StatusIcon(state)
         Text(
             text = text,
             color = color,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 8.dp)
+            modifier = Modifier.padding(start = if (showIcon) CfSpace.S else 0.dp)
         )
     }
 }
@@ -441,12 +426,12 @@ private fun StatusIcon(state: BuildUiState) {
         else -> null
     }
     val tint = when (state.currentSession?.status) {
-        BuildStatus.SUCCEEDED -> SuccessGreen
+        BuildStatus.SUCCEEDED -> CfColors.success
         BuildStatus.FAILED -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     when {
-        state.isBuilding -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        state.isBuilding -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = CfColors.brand)
         icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         else -> Icon(Icons.Filled.Terminal, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
@@ -457,10 +442,8 @@ private fun MoreMenu(state: BuildUiState, onIntent: (BuildUiIntent) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val hasContent = state.textFor(state.activeTab).isNotBlank()
     Box {
-        TooltipIconButton(onClick = { open = true }, label = stringRes(R.string.build_mehr)) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringRes(R.string.build_mehr))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        CfIconButton(Icons.Filled.MoreVert, stringRes(R.string.build_mehr), { open = true })
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = CfColors.panel) {
             val pick: (BuildUiIntent) -> Unit = {
                 open = false
                 onIntent(it)
@@ -489,40 +472,19 @@ private fun MenuEntry(label: Int, icon: ImageVector, enabled: Boolean = true, on
     )
 }
 
-// Schmale Reiter (36 dp) mit Zählern statt großer Badges.
+// Reiter im UI3-Stil (CfTabs) mit Zählern: Probleme (Fehler + Warnungen), Logcat-Abstürze, fehlgeschlagene Tests.
 @Composable
 private fun BuildTabs(state: BuildUiState, onIntent: (BuildUiIntent) -> Unit) {
     val tabs = listOf(
-        TabSpec(BuildTab.OUTPUT, stringRes(R.string.build_ausgabe), 0, null),
-        TabSpec(
-            BuildTab.PROBLEMS,
-            stringRes(R.string.build_probleme),
-            state.errorCount + state.warningCount,
-            if (state.errorCount > 0) MaterialTheme.colorScheme.error else WarningOrange
-        ),
-        TabSpec(BuildTab.LOGCAT, stringRes(R.string.logcat_titel), state.crashCount, MaterialTheme.colorScheme.error),
-        TabSpec(BuildTab.TESTS, stringRes(R.string.test_runner_tab_titel), state.testFailedCount, MaterialTheme.colorScheme.error),
+        BuildTab.OUTPUT to CfTab(stringRes(R.string.build_ausgabe)),
+        BuildTab.PROBLEMS to CfTab(stringRes(R.string.build_probleme), (state.errorCount + state.warningCount).takeIf { it > 0 }),
+        BuildTab.LOGCAT to CfTab(stringRes(R.string.logcat_titel), state.crashCount.takeIf { it > 0 }),
+        BuildTab.TESTS to CfTab(stringRes(R.string.test_runner_tab_titel), state.testFailedCount.takeIf { it > 0 }),
     )
-    TabRow(
-        selectedTabIndex = tabs.indexOfFirst { it.tab == state.activeTab }.coerceAtLeast(0),
-        containerColor = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        tabs.forEach { spec ->
-            Tab(
-                selected = state.activeTab == spec.tab,
-                onClick = { onIntent(BuildUiIntent.SelectTab(spec.tab)) },
-                modifier = Modifier.height(36.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = spec.label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (spec.count > 0 && spec.color != null) {
-                        Badge(containerColor = spec.color) { Text("${spec.count}") }
-                    }
-                }
-            }
-        }
-    }
+    CfTabs(
+        tabs = tabs.map { it.second },
+        selected = tabs.indexOfFirst { it.first == state.activeTab }.coerceAtLeast(0),
+        onSelect = { onIntent(BuildUiIntent.SelectTab(tabs[it].first)) },
+    )
 }
 
-private data class TabSpec(val tab: BuildTab, val label: String, val count: Int, val color: Color?)

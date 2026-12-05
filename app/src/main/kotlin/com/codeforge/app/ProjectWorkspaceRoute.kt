@@ -39,6 +39,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -245,7 +251,21 @@ fun ProjectWorkspaceRoute(
             bottomBar = { WorkspaceBottomBar(buildState) { showBuildSheet = true } },
             topBar = {
                 TopAppBar(
-                    title = { Text(rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) }) },
+                    title = {
+                        Text(
+                            rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) },
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                            color = CfColors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    expandedHeight = CfSize.Bar,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = CfColors.panel,
+                        navigationIconContentColor = CfColors.textSecondary,
+                        actionIconContentColor = CfColors.textSecondary,
+                    ),
                     navigationIcon = {
                         if (!permanentDrawer) {
                             TooltipIconButton(onClick = { coroutineScope.launch { drawerState.open() } }, label = stringRes(R.string.app_menue_oeffnen)) {

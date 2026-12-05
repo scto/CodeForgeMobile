@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.ui3.CfColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,7 +43,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -268,7 +268,7 @@ fun ApkInstallSection(
                                 Icon(
                                     imageVector = Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    tint = Color(0xFF2E7D32),
+                                    tint = CfColors.success,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -277,14 +277,14 @@ fun ApkInstallSection(
                                     text = stringRes(R.string.install_status_erfolgreich, label),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF2E7D32)
+                                    color = CfColors.success
                                 )
                             }
 
                             Button(
                                 onClick = { onIntent(BuildUiIntent.LaunchInstalledApp) },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF2E7D32)
+                                    containerColor = CfColors.success
                                 )
                             ) {
                                 Icon(

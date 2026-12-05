@@ -7,9 +7,20 @@
  */
 package com.codeforge.feature.editor.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,11 +28,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -218,20 +226,20 @@ fun EditorSymbolBar(
     }
     val barDescription = stringRes(R.string.editor_symbol_bar)
 
-    Surface(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .background(CfColors.panel)
             .semantics { contentDescription = barDescription },
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
-        tonalElevation = 2.dp
     ) {
+        HorizontalDivider(thickness = CfSize.Hairline, color = CfColors.border)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(BAR_HEIGHT.dp)
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                .padding(horizontal = CfSpace.Xs),
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.Xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
             for (entry in visible) {
@@ -241,6 +249,7 @@ fun EditorSymbolBar(
     }
 }
 
+// UI3-Taste: 32-dp-Kachel, Radius 8, erhöhte Fläche; Aktionen als Symbol in der Markenfarbe.
 @Composable
 private fun SymbolKey(
     entry: SymbolBarEntry,
@@ -248,33 +257,47 @@ private fun SymbolKey(
     onAction: (SymbolBarAction) -> Unit
 ) {
     val action = entry.action
+    val shape = RoundedCornerShape(KEY_RADIUS.dp)
+    val tile = Modifier
+        .height(CfSize.Control)
+        .widthIn(min = CfSize.Control)
+        .clip(shape)
+        .background(CfColors.elevated, shape)
     if (action != null) {
         val label = stringRes(symbolActionLabelRes(action.id))
         val icon = symbolActionIcon(action.id)
-        IconButton(onClick = { onAction(action) }, modifier = Modifier.size(width = 40.dp, height = 34.dp)) {
+        Box(
+            tile.clickable(role = Role.Button, onClickLabel = label) { onAction(action) }.padding(horizontal = CfSpace.S),
+            contentAlignment = Alignment.Center,
+        ) {
             if (icon != null) {
-                Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = label, tint = CfColors.brand, modifier = Modifier.size(ICON_SIZE.dp))
             } else {
-                Text(label, fontSize = 12.sp)
+                Text(label, style = MaterialTheme.typography.labelMedium, color = CfColors.text)
             }
         }
         return
     }
     val isMacro = entry.kind == SymbolEntryKind.MACRO
-    TextButton(
-        onClick = {
-            val (text, offset) = SymbolBarConfig.expandMacro(entry.text)
-            onInsertText(text, offset)
-        },
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-        modifier = Modifier.height(34.dp)
+    Box(
+        tile
+            .clickable(role = Role.Button) {
+                val (text, offset) = SymbolBarConfig.expandMacro(entry.text)
+                onInsertText(text, offset)
+            }
+            .padding(horizontal = CfSpace.S),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = entry.label,
             fontFamily = if (isMacro) FontFamily.Default else FontFamily.Monospace,
-            fontWeight = if (isMacro) FontWeight.Bold else FontWeight.Medium,
-            fontSize = if (isMacro) 13.sp else 15.sp,
-            color = if (isMacro) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+            fontWeight = if (isMacro) FontWeight.SemiBold else FontWeight.Medium,
+            fontSize = if (isMacro) 12.sp else 15.sp,
+            color = if (isMacro) CfColors.blueprint else CfColors.text
         )
     }
 }
+
+private const val BAR_HEIGHT = 40
+private const val KEY_RADIUS = 8
+private const val ICON_SIZE = 18
