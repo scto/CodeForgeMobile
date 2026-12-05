@@ -24,7 +24,12 @@ class DebugKeyRepositoryImplTest {
         override suspend fun removeSecret(key: String) { map.remove(key) }
     }
 
-    private fun repo() = DebugKeyRepositoryImpl(tmp.root.resolve("keystores"), tmp.root.resolve("home"), secrets)
+    private fun repo() = DebugKeyRepositoryImpl(
+        tmp.root.resolve("keystores"),
+        tmp.root.resolve("home/.android"),
+        tmp.root.resolve("home/.gradle/init.d"),
+        secrets,
+    )
 
     @Test
     fun generatesDebugKey() {

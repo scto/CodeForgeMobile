@@ -63,6 +63,8 @@ class CodeForgeApplication : Application() {
         appScope.launch { builtinTemplates.get().ensureInstalled() }
         // Standard-Debug-Key (einmalig anlegen bzw. ~/.android/debug.keystore übernehmen) und Gradle-Init-Skript.
         appScope.launch { debugKey.get().ensureDefault() }
+        // aapt2 für alle Gradle-Builds (Init-Skript in ~/.gradle/init.d, gepflegte Zeile in gradle.properties).
+        appScope.launch { com.codeforge.libs.terminal_engine.GradleAapt2Setup.install(this@CodeForgeApplication) }
     }
 
     /**

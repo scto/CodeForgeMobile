@@ -167,6 +167,8 @@ class TermuxScriptSdkRepository @Inject constructor(
             }
             val exit = process.waitFor()
             if (exit == 0 && succeeded) {
+                // build-tools ausführbar machen und aapt2 für Gradle neu wählen (auch wenn codeforge-env es tut).
+                runCatching { GradleAapt2Setup.refreshGlobal() }
                 emit(SdkInstallEvent.Success(packagePath))
                 return true
             }
@@ -197,6 +199,7 @@ class TermuxScriptSdkRepository @Inject constructor(
         }
         val exit = process.waitFor()
         if (exit != 0) error(failure ?: Res.string(R.string.terminal_engine_codeforge_env_endete_mit_code, exit))
+        runCatching { GradleAapt2Setup.refreshGlobal() }
     }
 
     private companion object {

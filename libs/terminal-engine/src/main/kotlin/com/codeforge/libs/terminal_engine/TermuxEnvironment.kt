@@ -32,6 +32,14 @@ object TermuxEnvironment {
 
     /** ANDROID_HOME — muss mit `SDK_ROOT` in assets/codeforge-env übereinstimmen. */
     val sdkRoot: String get() = TermuxDevEnvironment.getSdkRoot()
+    /** `GRADLE_USER_HOME` (`$HOME/.gradle`). */
+    val gradleUserHome: String get() = TermuxDevEnvironment.getGradleUserHome()
+    /** Init-Skripte, die Gradle für jeden Build lädt (`$GRADLE_USER_HOME/init.d`). */
+    val gradleInitDir: String get() = "$gradleUserHome/init.d"
+    /** `ANDROID_USER_HOME` (`$HOME/.android`, u. a. `debug.keystore`). */
+    val androidUserHome: String get() = TermuxDevEnvironment.getAndroidUserHome()
+    /** aapt2 aus dem Termux-Paket `aapt2` (Rückfall ohne build-tools). */
+    val termuxAapt2: String get() = "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/aapt2"
     /** Pfad des SDK-Skripts `codeforge-env`. */
     val sdkScriptPath: String get() = "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/$SDK_SCRIPT_NAME"
     /** Pfad der Bash. */

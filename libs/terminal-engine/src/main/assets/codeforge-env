@@ -840,6 +840,8 @@ do_install() { # id
   trap 'rm -rf "$lock"' EXIT INT TERM
   CF_INSTALL_LOCK_HELD=1
   _do_install "$@"; rc=$?
+  # Nach jeder Installation: SDK-Lizenzen annehmen, build-tools ausführbar und aapt2 für Gradle aktualisieren.
+  if [ "$rc" -eq 0 ]; then accept_licenses; update_aapt2_override; fi
   CF_INSTALL_LOCK_HELD=0
   rm -rf "$lock"; trap - EXIT INT TERM
   return $rc
@@ -1175,6 +1177,7 @@ do_uninstall() { # id
     ghndk) rm -rf "$p" "$SDK_ROOT/ndk/.cf-$(entry_field "$id" 2)"
            [ -e "$SDK_ROOT/ndk-bundle" ] || rm -f "$SDK_ROOT/ndk-bundle" ;;
   esac
+  update_aapt2_override
   ok "$id"
 }
 
@@ -1222,18 +1225,55 @@ write_env() { # jdkVer ndkId cmakeId
     if [ -n "$cmake" ]; then p=$(installed_path "$cmake"); [ -n "$p" ] && path_add="$p/bin:$path_add"; fi
     echo "export PATH=\"$path_add:\$PATH\""
   } > "$ENV_FILE"
-  # Gradle braucht ein aapt2, das auf dem Gerät läuft: das aapt2 (aarch64 bzw. arm) aus den eigenen build-tools
-  # (build-tools), sonst ein Termux-Paket 'aapt2'. Das x86-aapt2 von Google/Maven läuft hier nicht.
-  local bt aapt2
-  bt=$(ls -d "$SDK_ROOT"/build-tools/* 2>/dev/null | sort -V | tail -n1)
-  aapt2="$bt/aapt2"
-  [ -n "$bt" ] && [ -x "$aapt2" ] || aapt2="$PREFIX/bin/aapt2"
-  if [ -x "$aapt2" ]; then
-    mkdir -p "$HOME/.gradle"
-    local gp="$HOME/.gradle/gradle.properties"
-    grep -v '^android.aapt2FromMavenOverride=' "$gp" 2>/dev/null > "$gp.new" || true
-    echo "android.aapt2FromMavenOverride=$aapt2" >> "$gp.new"; mv "$gp.new" "$gp"
+  update_aapt2_override
+}
+
+# Gradle braucht ein aapt2, das auf dem Gerät läuft: aapt2 (aarch64 bzw. arm) der höchsten build-tools, sonst das
+# Termux-Paket 'aapt2' – das x86-aapt2 von Google/Maven läuft hier nicht. Die Zeile in ~/.gradle/gradle.properties
+# trägt eine Markierung (gleich wie GradleAapt2Setup in der App); eine eigene Zeile des Nutzers ohne Markierung bleibt.
+# Builds aus der App wählen zusätzlich je Projekt passend zu buildToolsVersion/compileSdk (-P).
+AAPT2_MARKER='# codeforge-aapt2: automatisch gepflegt (höchste build-tools); eigene Zeile ohne diese Markierung hat Vorrang'
+update_aapt2_override() {
+  local bt aapt2="" gp="$HOME/.gradle/gradle.properties" d t
+  for d in "$SDK_ROOT"/build-tools/*/; do
+    [ -d "$d" ] || continue
+    for t in aapt2 aapt aidl zipalign apksigner d8 dexdump split-select; do [ -f "$d$t" ] && chmod +x "$d$t" 2>/dev/null; done
+  done
+  bt=$(for d in "$SDK_ROOT"/build-tools/*; do [ -x "$d/aapt2" ] && printf '%s\n' "$d"; done | sort -V | tail -n1)
+  [ -n "$bt" ] && aapt2="$bt/aapt2"
+  [ -z "$aapt2" ] && [ -x "$PREFIX/bin/aapt2" ] && aapt2="$PREFIX/bin/aapt2"
+  mkdir -p "$HOME/.gradle"
+  # Eigene Zeile des Nutzers (ohne Markierung, nicht von früheren Fassungen dieses Skripts) nicht anfassen.
+  if [ -f "$gp" ] && awk -v m="$AAPT2_MARKER" -v sdk="$SDK_ROOT/build-tools/" -v tp="$PREFIX/bin/aapt2" '
+      /^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*[=:]/ {
+        v=$0; sub(/^[^=:]*[=:][[:space:]]*/, "", v)
+        if (prev != m && index(v, sdk) != 1 && v != tp) own=1
+      }
+      { prev=$0 } END { exit own ? 0 : 1 }' "$gp"; then
+    return 0
   fi
+  { [ -f "$gp" ] && awk -v m="$AAPT2_MARKER" '$0 == m { next } /^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*[=:]/ { next } { print }' "$gp"
+    [ -n "$aapt2" ] && { printf '%s\n' "$AAPT2_MARKER"; printf 'android.aapt2FromMavenOverride=%s\n' "$aapt2"; }
+  } > "$gp.new" && mv "$gp.new" "$gp"
+}
+
+# Android-SDK-Lizenzen annehmen (wie `yes | sdkmanager --licenses`): bekannte Lizenz-Hashes in $SDK_ROOT/licenses,
+# zusätzlich sdkmanager, falls cmdline-tools und Java da sind. Nach jeder SDK-Installation.
+accept_licenses() {
+  local dir="$SDK_ROOT/licenses" sm="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+  mkdir -p "$dir" 2>/dev/null || return 0
+  _lic() { local f="$dir/$1" h; shift; for h in "$@"; do grep -qx "$h" "$f" 2>/dev/null || printf '\n%s' "$h" >> "$f"; done; }
+  _lic android-sdk-license 8933bad161af4178b1185d1a37fbf41ea5269c55 d56f5187479451eabf01fb78af6dfcb131a6481e 24333f8a63b6825ea9c5514f83c2829b004d1fee
+  _lic android-sdk-preview-license 84831b9409646a918e30573bab4c9c91346d8abd
+  _lic android-sdk-arm-dbt-license 859f317696f67ef3d7f30a50a5560e7834b43903
+  _lic android-googletv-license 601085b94cd77f0b54ff86406957099ebe79c4d6
+  _lic google-gdk-license 33b6a2b64607f11b759f320ef9dff4ae5c47d97a
+  _lic intel-android-extra-license d975f751698a77b662f1254ddbeed3901e976f5a
+  _lic mips-android-sysimage-license e9acab5b5fbb560a72cfaecce8946896ff6aab9d
+  if [ -x "$sm" ] && { [ -n "${JAVA_HOME:-}" ] || command -v java >/dev/null 2>&1; }; then
+    yes 2>/dev/null | timeout 180 "$sm" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+  fi
+  progress 100 "Android-SDK-Lizenzen akzeptiert"
 }
 
 ALLOWED_REPAIR_PKGS="dpkg-perl dpkg-scanpackages doxygen docbook-xml docbook-xsl xsltproc tor apt-transport-tor unbound pyunbound swig python-tkinter ca-certificates-java"
@@ -1652,6 +1692,7 @@ case "$cmd" in
   list) do_list ;;
   pkglist) do_pkglist ;;
   install) [ $# -ge 1 ] || die "install braucht eine ID"; do_install "$1" ;;
+  licenses) accept_licenses; ok licenses ;;
   uninstall) [ $# -ge 1 ] || die "uninstall braucht eine ID"; do_uninstall "$1" ;;
   pkg) [ $# -ge 1 ] || die "pkg braucht mindestens einen Paketnamen"
        # Rust gibt es im Repo nicht als Paket (nur rust-src): rust/rustfmt/rust-analyzer kommen aus der Toolchain

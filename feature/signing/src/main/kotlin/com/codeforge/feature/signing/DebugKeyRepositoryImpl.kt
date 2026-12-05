@@ -18,7 +18,8 @@ import kotlinx.coroutines.withContext
 @Singleton
 class DebugKeyRepositoryImpl internal constructor(
     private val keystoresDir: File,
-    private val homeDir: File,
+    private val androidUserHome: File,
+    private val gradleInitDir: File,
     private val secretStorage: SecretStorage,
 ) : DebugKeyRepository {
 
@@ -28,7 +29,12 @@ class DebugKeyRepositoryImpl internal constructor(
     constructor(
         @ApplicationContext context: Context,
         secretStorage: SecretStorage,
-    ) : this(File(context.filesDir, "keystores"), File(TermuxEnvironment.home), secretStorage)
+    ) : this(
+        File(context.filesDir, "keystores"),
+        File(TermuxEnvironment.androidUserHome),
+        File(TermuxEnvironment.gradleInitDir),
+        secretStorage,
+    )
 
     override suspend fun ensureDefault(): Result<String> = withContext(Dispatchers.IO) {
         lock.withLock { runCatching { ensureDefaultLocked() } }
@@ -70,7 +76,7 @@ class DebugKeyRepositoryImpl internal constructor(
     // aktualisierbar bleiben), dann für Gradle hinterlegen.
     private suspend fun ensureDefaultLocked(): String {
         val target = defaultFile()
-        val androidKey = File(homeDir, ANDROID_DEBUG_KEYSTORE)
+        val androidKey = File(androidUserHome, DEBUG_KEYSTORE_NAME)
         if (!target.isFile) {
             if (androidKey.isFile && DebugKeystoreGenerator.isReadable(androidKey)) {
                 target.parentFile?.mkdirs()
@@ -81,7 +87,7 @@ class DebugKeyRepositoryImpl internal constructor(
         }
         rememberPasswords(target.name)
         if (!androidKey.isFile) target.copyTo(androidKey)
-        File(homeDir, INIT_SCRIPT).apply {
+        File(gradleInitDir, INIT_SCRIPT_NAME).apply {
             parentFile?.mkdirs()
             if (!isFile || readText() != INIT_SCRIPT_CONTENT) writeText(INIT_SCRIPT_CONTENT)
         }
@@ -104,22 +110,22 @@ class DebugKeyRepositoryImpl internal constructor(
         const val DEFAULT_ID = "debug.keystore"
 
         /** Dateiname des Schlüssels im Projekt. */
-        const val PROJECT_KEYSTORE = "debug.keystore"
+        const val PROJECT_KEYSTORE = DEFAULT_ID
 
         /** Datei mit den Schlüsselangaben im Projekt. */
         const val KEY_PROPERTIES = "key.properties"
 
-        /** Debug-Keystore, den das Android-Gradle-Plugin ohne eigene Signatur verwendet. */
-        const val ANDROID_DEBUG_KEYSTORE = ".android/debug.keystore"
+        /** Debug-Keystore in `ANDROID_USER_HOME`, den das Android-Gradle-Plugin ohne eigene Signatur verwendet. */
+        const val DEBUG_KEYSTORE_NAME = DEFAULT_ID
 
-        /** Gradle-Init-Skript (gilt für alle Builds dieses Nutzers, auch im Terminal). */
-        const val INIT_SCRIPT = ".gradle/init.d/codeforge-debug-signing.gradle"
+        /** Gradle-Init-Skript in `init.d` (gilt für alle Builds dieses Nutzers, auch im Terminal). */
+        const val INIT_SCRIPT_NAME = "codeforge-debug-signing.gradle"
 
         private const val GITIGNORE_MARKER = "# CodeForge-Signatur"
 
         private val KEY_PROPERTIES_CONTENT = """
             |# Signatur-Schlüssel, angelegt von CodeForge (Debug-Key, Android-Standardwerte).
-            |# Debug-Builds signiert CodeForge automatisch damit (~/$INIT_SCRIPT).
+            |# Debug-Builds signiert CodeForge automatisch damit (~/.gradle/init.d/$INIT_SCRIPT_NAME).
             |# Mit einem eigenen Release-Schlüssel: Passwörter nicht ins Git-Repository einchecken (siehe .gitignore).
             |storeFile=$PROJECT_KEYSTORE
             |storePassword=${DebugKeystoreGenerator.PASSWORD}
@@ -132,7 +138,7 @@ class DebugKeyRepositoryImpl internal constructor(
         // Projekt (nach dem Plugin angewendet) hat Vorrang.
         internal val INIT_SCRIPT_CONTENT = """
             |// Angelegt von CodeForge: Debug-Builds signieren mit dem Schlüssel aus key.properties im Projektordner.
-            |// Ohne key.properties gilt ~/$ANDROID_DEBUG_KEYSTORE (Standard des Android-Gradle-Plugins).
+            |// Ohne key.properties gilt ~/.android/$DEBUG_KEYSTORE_NAME (Standard des Android-Gradle-Plugins).
             |allprojects { p ->
             |    p.plugins.withId('com.android.application') {
             |        def props = p.rootProject.file('$KEY_PROPERTIES')

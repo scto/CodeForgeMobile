@@ -12,6 +12,17 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **aapt2 für alle Gradle-Builds:** CodeForge wählt das aapt2 der installierten build-tools passend zum Projekt
+  (`buildToolsVersion`, sonst `compileSdk` aus build.gradle[.kts], Versionskatalog, build-logic: gleiche Version →
+  gleiche Hauptversion → höchste) und übergibt es bei App-Builds als `-Pandroid.aapt2FromMavenOverride`. Für Terminal-
+  und Flutter-Builds pflegt CodeForge eine markierte Zeile in `~/.gradle/gradle.properties` (höchste build-tools,
+  nach jeder Installation/Deinstallation neu); das Init-Skript `~/.gradle/init.d/codeforge-aapt2.init.gradle.kts`
+  meldet im Build-Log, welches aapt2 gilt, und setzt fehlende Ausführungsrechte (aapt2, aidl, zipalign, apksigner, d8 …).
+  Eigene Angaben (-P, gradle.properties) haben Vorrang. Kein x86-aapt2 von Google Maven mehr, kein Fehler wegen
+  `build-tools/37.0.0` bei installiertem 37.0.3. / Per-project aapt2 resolution for all Gradle builds.
+- **SDK-Lizenzen:** Nach jeder SDK-Installation nimmt `codeforge-env` die Android-SDK-Lizenzen an (Lizenz-Hashes,
+  zusätzlich `sdkmanager --licenses`, falls vorhanden); neu `codeforge-env licenses`. / SDK licenses accepted after
+  every install.
 - **Standard-Debug-Key:** Beim ersten Start legt CodeForge einen Debug-Keystore an (ohne JDK, Alias
   `androiddebugkey`, Passwörter `android` wie Android Studio – keine Eingabe nötig) bzw. übernimmt ein vorhandenes
   `~/.android/debug.keystore`. Er signiert alle Debug-Builds (`~/.android/debug.keystore` und Gradle-Init-Skript

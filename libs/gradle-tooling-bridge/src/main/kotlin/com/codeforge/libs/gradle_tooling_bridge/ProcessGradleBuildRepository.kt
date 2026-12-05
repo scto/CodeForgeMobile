@@ -17,6 +17,8 @@ import com.codeforge.core.domain.repository.BuildSettingsRepository
 import com.codeforge.core.domain.runtime.IdeActivityRegistry
 import com.codeforge.core.domain.runtime.IdeProgressKind
 import com.codeforge.core.domain.runtime.IdeProgressRegistry
+import com.codeforge.libs.terminal_engine.Aapt2Resolver
+import com.codeforge.libs.terminal_engine.GradleAapt2Setup
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
@@ -156,6 +158,11 @@ class ProcessGradleBuildRepository(
         outputBuffer.clear()
 
         val taskArgs = GradleCommandLine.split(taskName)
+        // aapt2 passend zum Projekt (ARM-Binary aus build-tools statt x86 von Google Maven); eine eigene Angabe
+        // des Nutzers (-P, gradle.properties) hat Vorrang. Flutter startet Gradle selbst: dort gilt die gepflegte
+        // Zeile in ~/.gradle/gradle.properties.
+        val aapt2 = runCatching { GradleAapt2Setup.prepareBuild(rootDir) }.getOrNull()
+            ?.takeIf { !flutter && taskArgs.none { it.startsWith("-P${Aapt2Resolver.PROPERTY}=") } }
         val command = if (flutter) {
             listOf(TermuxEnvironment.bashPath, "-c", FlutterCommand.script(rootDir, FlutterCommand.argsFor(taskName)))
         } else {
@@ -164,9 +171,11 @@ class ProcessGradleBuildRepository(
                 add(gradlewFile.absolutePath)
                 addAll(taskArgs)
                 addAll(settings.toArgs(present = taskArgs))
+                aapt2?.let { add("-P${Aapt2Resolver.PROPERTY}=${it.aapt2.absolutePath}") }
                 add("--console=plain")
             }
         }
+        aapt2?.let { emit(BuildEvent.Output("CodeForge aapt2: ${it.aapt2.absolutePath} (build-tools ${it.version}, ${it.reason})")) }
 
         val env = TermuxEnvironment.environment().toMutableMap().apply {
             putAll(extraEnvironment)
