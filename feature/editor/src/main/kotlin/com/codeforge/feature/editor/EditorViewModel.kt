@@ -8,6 +8,11 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codeforge.core.datastore.SettingsRepository
+import com.codeforge.core.datastore.proto.AppSettings
+import com.codeforge.core.domain.editor.SymbolBarConfig
+import com.codeforge.core.domain.extension.ActivationEvents
+import com.codeforge.core.domain.extension.hasFeature
+import com.codeforge.core.domain.model.CfmOpenFile
 import com.codeforge.core.domain.model.LspCodeAction
 import com.codeforge.core.domain.model.LspCommand
 import com.codeforge.core.domain.model.LspDocumentSymbol
@@ -15,9 +20,14 @@ import com.codeforge.core.domain.model.LspLocation
 import com.codeforge.core.domain.model.LspPosition
 import com.codeforge.core.domain.model.LspRange
 import com.codeforge.core.domain.model.LspWorkspaceEdit
+import com.codeforge.core.domain.model.UnifiedFormatOptions
+import com.codeforge.core.domain.repository.BreakpointRepository
+import com.codeforge.core.domain.repository.CodeFormatterRepository
 import com.codeforge.core.domain.repository.ComposeSourceAnalyzer
+import com.codeforge.core.domain.repository.DebugRepository
 import com.codeforge.core.domain.repository.FileSystemRepository
 import com.codeforge.core.domain.repository.LspClientRepository
+import com.codeforge.core.domain.repository.WorkspaceRepository
 import com.codeforge.core.domain.usecase.OpenFileUseCase
 import com.codeforge.core.navigation.ActiveComposableFile
 import com.codeforge.core.navigation.ActiveComposablePreviewBridge
@@ -29,72 +39,64 @@ import com.codeforge.core.resources.Res
 import com.codeforge.feature.editor.lsp.LspCompletionProvider
 import com.codeforge.feature.editor.lsp.LspSessionController
 import com.codeforge.feature.editor.outline.SymbolOutlineExtractor
-import com.codeforge.feature.editor.textmate.TextMateAssetLoader
-import com.codeforge.libs.dependency_updater_api.DependencyUpdate
-import com.codeforge.libs.dependency_updater_api.DependencyUpdateRepository
-import com.codeforge.libs.command_palette_api.PaletteContext
-import com.codeforge.libs.command_palette_api.PalettePluginCommand
-import com.codeforge.feature.editor.palette.codeActionKindRank
-import com.codeforge.feature.editor.plugin.BuiltInEditorActions
-import com.codeforge.feature.editor.plugin.PluginEditorBridge
 import com.codeforge.feature.editor.overlay.TestActionsState
 import com.codeforge.feature.editor.overlay.TestCommands
 import com.codeforge.feature.editor.overlay.TestGutterAction
 import com.codeforge.feature.editor.overlay.TestModuleResolver
 import com.codeforge.feature.editor.overlay.TestTarget
-import com.codeforge.feature.editor.plugin.discoverTests
-import com.codeforge.feature.editor.plugin.runTests
-import com.codeforge.libs.command_palette_api.PaletteItem
-import com.codeforge.libs.command_palette_api.PaletteAction
-import com.codeforge.libs.command_palette_api.PaletteCategory
-import com.codeforge.core.domain.extension.hasFeature
-import kotlinx.coroutines.flow.collectLatest
+import com.codeforge.feature.editor.palette.codeActionKindRank
+import com.codeforge.feature.editor.plugin.BuiltInEditorActions
+import com.codeforge.feature.editor.plugin.PluginEditorBridge
+import com.codeforge.feature.editor.plugin.PreviewAsPanel
 import com.codeforge.feature.editor.plugin.definitions
+import com.codeforge.feature.editor.plugin.discoverTests
 import com.codeforge.feature.editor.plugin.references
 import com.codeforge.feature.editor.plugin.rename
+import com.codeforge.feature.editor.plugin.runTests
+import com.codeforge.feature.editor.textmate.TextMateAssetLoader
+import com.codeforge.libs.command_palette_api.PaletteAction
+import com.codeforge.libs.command_palette_api.PaletteCategory
+import com.codeforge.libs.command_palette_api.PaletteContext
+import com.codeforge.libs.command_palette_api.PaletteItem
+import com.codeforge.libs.command_palette_api.PalettePluginCommand
+import com.codeforge.libs.dependency_updater_api.DependencyUpdate
+import com.codeforge.libs.dependency_updater_api.DependencyUpdateRepository
+import com.codeforge.libs.indexing_api.FileNameMatcher
+import com.codeforge.libs.indexing_api.ProjectVfs
+import com.codeforge.libs.lsp_client.LspWorkspaceEditApplier
+import com.codeforge.libs.lsp_client.WorkspaceEditException
 import com.codeforge.libs.plugin_api.EditorContext
 import com.codeforge.libs.plugin_api.EditorEffect
 import com.codeforge.libs.plugin_api.PluginDiagnostic
 import com.codeforge.libs.plugin_api.RunConsole
 import com.codeforge.libs.plugin_ui_api.PluginPanel
-import com.codeforge.core.domain.extension.ActivationEvents
-import com.codeforge.feature.editor.plugin.PreviewAsPanel
 import com.codeforge.libs.plugin_ui_api.PluginUiExtensionPoints
-import com.codeforge.libs.lsp_client.LspWorkspaceEditApplier
-import com.codeforge.libs.lsp_client.WorkspaceEditException
-import com.codeforge.core.domain.editor.SymbolBarConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import com.codeforge.core.datastore.proto.AppSettings
-import com.codeforge.core.domain.model.UnifiedFormatOptions
-import com.codeforge.core.domain.model.CfmOpenFile
-import com.codeforge.core.domain.repository.BreakpointRepository
-import com.codeforge.core.domain.repository.CodeFormatterRepository
-import com.codeforge.core.domain.repository.DebugRepository
-import com.codeforge.core.domain.repository.WorkspaceRepository
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import kotlinx.coroutines.withContext
 
 /** ViewModel des Editors: Tabs, Speichern, LSP, Suche, Haltepunkte, KI und Plugins. */
 @HiltViewModel
@@ -128,8 +130,16 @@ class EditorViewModel @Inject constructor(
     private val ideStatusBar: com.codeforge.core.domain.extension.ide.IdeStatusBar? = null,
     // Befehlspalette (Anbieter je Bereich, :libs:command-palette-impl); leer in Tests ohne Hilt.
     private val commandPalette: com.codeforge.libs.command_palette_api.CommandPalette =
-        com.codeforge.libs.command_palette_api.CommandPalette.EMPTY
+        com.codeforge.libs.command_palette_api.CommandPalette.EMPTY,
+    // Virtuelles Dateisystem: Projektindex für „Datei schnell öffnen“, ungespeicherte Puffer für Suche/Agent.
+    private val projectVfs: ProjectVfs? = null,
 ) : ViewModel() {
+
+    // Ungespeicherte Puffer offener Tabs für Suche, Agent und Scanner sichtbar machen (VFS-Überlagerung).
+    private val bufferRegistration: AutoCloseable? = projectVfs?.registerBufferSource { path ->
+        _uiState.value.openFiles.firstOrNull { it.isDirty && File(it.path).absoluteFile.normalize().path == path }?.content
+    }
+    private var quickOpenJob: Job? = null
 
     // Plugin-API 5: Editor-Zustand, Aufträge und Befehle `cfm.editor.*`; `null` ohne Plugin-System (Tests).
     private val ideConnector: com.codeforge.feature.editor.plugin.EditorIdeConnector? = ideEditor?.let {
@@ -267,6 +277,20 @@ class EditorViewModel @Inject constructor(
     private var breakpointObservationJob: Job? = null
     private var aiStreamJob: Job? = null
     private val aiFileBackups = mutableMapOf<String, String>()
+
+    init {
+        // Dateiänderungen außerhalb des Editors (Terminal, Git, Agent …) aus dem Projektindex an die Sprachserver.
+        val vfs = projectVfs
+        if (vfs != null) {
+            viewModelScope.launch {
+                projectRoot.filterNotNull().flatMapLatest { root -> vfs.changes(root).map { root to it } }.collect { (root, change) ->
+                    val changes = change.added.map { it to WATCHED_CREATED } + change.modified.map { it to WATCHED_CHANGED } +
+                        change.removed.map { it to WATCHED_DELETED }
+                    runCatching { lspClient.didChangeWatchedFiles(root, changes) }
+                }
+            }
+        }
+    }
 
     init {
         observeGitGutter()
@@ -827,6 +851,19 @@ class EditorViewModel @Inject constructor(
                 s.copy(commandPalette = s.commandPalette?.let { commandPalette.query(it, event.query) })
             }
             EditorUiEvent.DismissCommandPalette -> _uiState.update { it.copy(commandPalette = null) }
+            EditorUiEvent.OpenQuickOpen -> {
+                _uiState.update { it.copy(commandPalette = null, quickOpen = QuickOpenState()) }
+                updateQuickOpen("")
+            }
+            is EditorUiEvent.QuickOpenQueryChanged -> updateQuickOpen(event.query)
+            is EditorUiEvent.QuickOpenPick -> {
+                _uiState.update { it.copy(quickOpen = null) }
+                openFile(event.path)
+            }
+            EditorUiEvent.DismissQuickOpen -> {
+                quickOpenJob?.cancel()
+                _uiState.update { it.copy(quickOpen = null) }
+            }
             is EditorUiEvent.RunServerCommand -> runServerCommand(event.command)
             EditorUiEvent.ExtractStringResource -> _uiState.value.activeFile?.path?.let(::extractStringAction)?.let(::applyCodeAction)
             is EditorUiEvent.TriggerRefactor -> {
@@ -1761,7 +1798,30 @@ class EditorViewModel @Inject constructor(
 
     override fun onCleared() {
         ideConnector?.dispose()
+        runCatching { bufferRegistration?.close() }
         super.onCleared()
+    }
+
+    // Leere Suche: offene Tabs; sonst unscharfe Suche über den Index (ohne Ordner-Durchlauf).
+    private fun updateQuickOpen(query: String) {
+        _uiState.update { s -> s.copy(quickOpen = s.quickOpen?.copy(query = query) ?: return) }
+        val root = projectRoot.value
+        quickOpenJob?.cancel()
+        quickOpenJob = viewModelScope.launch {
+            val index = root?.let { projectVfs?.index(it)?.getOrNull() }
+            val rootDir = root?.let(::File)
+            fun item(path: String, rel: String) = QuickOpenItem(path, rel.substringAfterLast('/'), rel.substringBeforeLast('/', ""))
+            val items = if (query.isBlank() || index == null) {
+                _uiState.value.openFiles.map { f ->
+                    item(f.path, rootDir?.let { File(f.path).relativeToOrNull(it)?.path } ?: File(f.path).name)
+                }
+            } else {
+                withContext(Dispatchers.Default) {
+                    FileNameMatcher.search(index.files, query, QUICK_OPEN_LIMIT).map { item(it.file.path, it.file.relativePath) }
+                }
+            }
+            _uiState.update { s -> s.copy(quickOpen = s.quickOpen?.copy(items = items, isLoading = false)) }
+        }
     }
 
     private fun runServerCommand(command: String) = viewModelScope.launch {
@@ -2245,6 +2305,10 @@ class EditorViewModel @Inject constructor(
         private const val INLAY_HINT_DEBOUNCE_MS = 600L
         private const val MAX_RUN_LINE = 2_000
         private const val CANCELLED_EXIT = 130
+        private const val QUICK_OPEN_LIMIT = 100
+        private const val WATCHED_CREATED = 1
+        private const val WATCHED_CHANGED = 2
+        private const val WATCHED_DELETED = 3
 
         fun languageIdFor(path: String): String {
             val extension = path.substringAfterLast('.', "").lowercase()

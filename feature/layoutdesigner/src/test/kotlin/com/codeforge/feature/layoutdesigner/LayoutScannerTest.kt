@@ -35,6 +35,15 @@ class LayoutScannerTest {
             layouts,
         )
         assertEquals(listOf("app/src/main/res", "lib/src/main/res"), LayoutScanner.findResDirs(root))
+
+        // Gleiches Ergebnis aus der Dateiliste des Projektindex (build/ fehlt dort ohnehin).
+        val indexed = root.walkTopDown().onEnter { it.name != "build" }.filter { it.isFile }.map {
+            val rel = it.relativeTo(root).path.replace(File.separatorChar, '/')
+            com.codeforge.libs.indexing_api.IndexedFile(it.path, rel, it.length(), it.lastModified(), com.codeforge.libs.indexing_api.IndexedFileKind.OTHER)
+        }.toList()
+        val (fromIndex, resDirs) = LayoutScanner.fromIndex(indexed)
+        assertEquals(layouts, fromIndex.map { it.relativePath })
+        assertEquals(listOf("app/src/main/res", "lib/src/main/res"), resDirs)
         root.deleteRecursively()
     }
 

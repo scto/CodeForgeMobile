@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
     implementation(project(":libs:agent"))
+    implementation(project(":libs:indexing-api"))
     implementation(project(":libs:ai-client"))
     implementation(project(":libs:mcp"))
     implementation(project(":libs:terminal-engine"))

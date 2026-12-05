@@ -6,6 +6,7 @@
  */
 package com.codeforge.feature.layoutdesigner.files
 
+import com.codeforge.libs.indexing_api.IndexedFile
 import java.io.File
 
 /** Sucht Layout-Dateien in `res/layout*`. */
@@ -40,6 +41,25 @@ object LayoutScanner {
             } else true
         }
         return result.sortedBy { it.relativePath }
+    }
+
+    /**
+     * Wie [findLayouts] und [findResDirs], aber aus der Dateiliste des Projektindex (relative Pfade mit `/`) –
+     * ohne Ordner-Durchlauf. Liefert Layouts und `res`-Ordner.
+     */
+    fun fromIndex(files: List<IndexedFile>): Pair<List<LayoutFileEntry>, List<String>> {
+        val layouts = ArrayList<LayoutFileEntry>()
+        val resDirs = java.util.TreeSet<String>()
+        for (f in files) {
+            val segments = f.relativePath.split('/')
+            if (segments.any { it in skipDirs || it.startsWith('.') }) continue
+            val resIndex = segments.indexOf("res")
+            if (resIndex >= 2 && segments[resIndex - 2] == "src") resDirs += segments.take(resIndex + 1).joinToString("/")
+            val isLayout = segments.size >= 3 && f.name.endsWith(".xml") &&
+                segments[segments.size - 2].startsWith("layout") && segments[segments.size - 3] == "res"
+            if (isLayout) layouts += LayoutFileEntry(f.path, f.relativePath)
+        }
+        return layouts.sortedBy { it.relativePath } to resDirs.toList()
     }
 
     private fun walk(dir: File, depth: Int, visit: (File) -> Boolean) {

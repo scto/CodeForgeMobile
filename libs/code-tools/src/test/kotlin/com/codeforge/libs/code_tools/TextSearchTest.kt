@@ -107,6 +107,19 @@ class TextSearchTest {
         assertEquals(2, r.totalMatches)
     }
 
+    @Test fun searchUsesFileSource() {
+        val root = project()
+        val a = File(root, "app/src/A.kt")
+        val source = object : com.codeforge.libs.code_tools.search.SearchFileSource {
+            override fun files(root: File): List<File> = listOf(a, File(root, "build/gen.kt"))
+            override fun readText(file: File, maxBytes: Long): String? = if (file == a) "token token" else "token"
+        }
+        val r = ProjectSearcher(source = source).search(root, ProjectSearchOptions(SearchOptions("token"))).getOrThrow()
+        // Liste kommt aus der Quelle, build/ bleibt ausgeschlossen, Inhalt (z. B. Editor-Puffer) aus der Quelle.
+        assertEquals(listOf("app/src/A.kt"), r.files.map { it.relativePath })
+        assertEquals(2, r.totalMatches)
+    }
+
     @Test fun includeAndExcludeGlobs() {
         val root = project()
         val kt = ProjectSearcher().search(root, ProjectSearchOptions(SearchOptions("token"), includeGlobs = listOf("*.kt"))).getOrThrow()

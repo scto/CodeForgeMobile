@@ -3,10 +3,15 @@ package com.codeforge.libs.j2k.scanner
 import com.codeforge.core.domain.model.J2kPlan
 import com.codeforge.core.domain.model.J2kScanResult
 import com.codeforge.core.domain.repository.ProjectLanguageScanner
+import com.codeforge.libs.indexing_api.ProjectFiles
+import com.codeforge.libs.indexing_api.ProjectVfs
 import java.io.File
 
 /** Zählt Quelldateien und Zeilen nach Sprache und überspringt Build-Ordner. */
-class ProjectLanguageScannerImpl : ProjectLanguageScanner {
+class ProjectLanguageScannerImpl(
+    // Virtuelles Dateisystem: Dateiliste aus dem Projektindex, Inhalte aus dem Cache (ohne: Platte).
+    private val vfs: ProjectVfs? = null,
+) : ProjectLanguageScanner {
 
     companion object {
         const val AUTO_PROMPT_PERCENTAGE_THRESHOLD = 70.0f
@@ -44,9 +49,7 @@ class ProjectLanguageScannerImpl : ProjectLanguageScanner {
         var hasGroovy = false
         var hasKts = false
 
-        root.walkTopDown()
-            .onEnter { dir -> !EXCLUDED_DIRS.contains(dir.name) }
-            .filter { it.isFile }
+        ProjectFiles.list(root, vfs, EXCLUDED_DIRS)
             .forEach { file ->
                 val name = file.name
                 when {
@@ -104,9 +107,7 @@ class ProjectLanguageScannerImpl : ProjectLanguageScanner {
         val obstacles = mutableListOf<String>()
 
         if (root.exists() && root.isDirectory) {
-            root.walkTopDown()
-                .onEnter { dir -> !EXCLUDED_DIRS.contains(dir.name) }
-                .filter { it.isFile }
+            ProjectFiles.list(root, vfs, EXCLUDED_DIRS)
                 .forEach { file ->
                     val relPath = file.relativeTo(root).path
                     val name = file.name
@@ -159,11 +160,5 @@ class ProjectLanguageScannerImpl : ProjectLanguageScanner {
         )
     }
 
-    private fun countLines(file: File): Int {
-        return try {
-            file.bufferedReader().useLines { lines -> lines.count { it.isNotBlank() } }
-        } catch (_: Exception) {
-            0
-        }
-    }
+    private fun countLines(file: File): Int = ProjectFiles.nonBlankLines(file, vfs)
 }

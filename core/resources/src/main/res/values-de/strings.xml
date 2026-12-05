@@ -3201,4 +3201,15 @@
     <string name="settings_depupdates_reset">Ignorierte Abhängigkeits-Updates zurücksetzen</string>
     <string name="settings_depupdates_reset_desc">Mit „Ignorieren“ abgelehnte Updates werden in einem offenen Projekt sofort, sonst beim nächsten Öffnen wieder angeboten.</string>
     <string name="settings_depupdates_reset_done">%1$d ignorierte Updates zurückgesetzt</string>
+    <string name="search_scope_all">Alle Dateien</string>
+    <string name="search_scope_project">Ganzes Projekt</string>
+    <string name="quick_open_title">Datei schnell öffnen</string>
+    <string name="quick_open_hint">Dateiname, z. B. mainact</string>
+    <string name="quick_open_empty">Keine passende Datei</string>
+    <string name="quick_open_no_tabs">Tippen, um alle Projektdateien zu durchsuchen</string>
+    <string name="keymap_action_quick_open">Datei schnell öffnen</string>
+    <string name="build_tasks_module">Modul</string>
+    <string name="build_tasks_all_modules">Alle Module</string>
+    <string name="modulemaker_modul_existiert_bereits">Modul %1$s ist bereits in settings.gradle eingetragen</string>
+    <string name="modulemaker_vorhandene_module">Vorhandene Module (%1$d)</string>
 </resources>

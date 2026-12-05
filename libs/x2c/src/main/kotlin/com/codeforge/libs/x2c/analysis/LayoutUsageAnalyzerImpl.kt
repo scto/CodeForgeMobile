@@ -2,6 +2,8 @@ package com.codeforge.libs.x2c.analysis
 
 import com.codeforge.core.domain.model.LayoutUsage
 import com.codeforge.core.domain.repository.LayoutUsageAnalyzer
+import com.codeforge.libs.indexing_api.ProjectFiles
+import com.codeforge.libs.indexing_api.ProjectVfs
 import com.codeforge.libs.x2c.scanner.ComposeMigrationScannerImpl
 import java.io.File
 
@@ -13,11 +15,16 @@ import java.io.File
  * `RemoteViews`. Dynamisch gebaute Namen (`getIdentifier`, Reflection) und Verwendungen in generiertem Code
  * werden nicht gefunden. Die UI muss das als „Hinweis“ kennzeichnen, nicht als Beweis.
  */
-class LayoutUsageAnalyzerImpl : LayoutUsageAnalyzer {
+class LayoutUsageAnalyzerImpl(
+    // Virtuelles Dateisystem: Dateiliste aus dem Projektindex, Inhalte aus dem Cache (ohne: Platte).
+    private val vfs: ProjectVfs? = null,
+) : LayoutUsageAnalyzer {
 
     companion object {
         /** Größere Dateien werden übersprungen (generierter Code, Binärreste). */
         const val MAX_FILE_BYTES = 2L * 1024 * 1024
+
+        private val SOURCE_EXTENSIONS = setOf("kt", "java", "xml")
 
         private val ACTIVITY_CLASS = Regex(
             """class\s+\w+[^{=]*(?::|\bextends\b)\s*[^{]*\b(AppCompatActivity|ComponentActivity|FragmentActivity|Activity)\b"""
@@ -59,7 +66,7 @@ class LayoutUsageAnalyzerImpl : LayoutUsageAnalyzer {
 
         for (file in sourceFiles(root)) {
             val rel = file.relativeTo(root).invariantSeparatorsPath
-            val text = runCatching { file.readText() }.getOrNull() ?: continue
+            val text = ProjectFiles.readText(file, vfs) ?: continue
             val lines = text.lines()
             val isXml = file.extension == "xml"
             val isKotlin = file.extension == "kt"
@@ -154,7 +161,7 @@ class LayoutUsageAnalyzerImpl : LayoutUsageAnalyzer {
         for (file in sourceFiles(root)) {
             if (file.extension == "xml") continue
             val rel = file.relativeTo(root).invariantSeparatorsPath
-            val lines = runCatching { file.readLines() }.getOrNull() ?: continue
+            val lines = ProjectFiles.readText(file, vfs)?.lines() ?: continue
             lines.forEachIndexed { idx, raw ->
                 val line = raw.trim()
                 if (line.startsWith("//") || line.startsWith("*") || line.startsWith("/*") || line.startsWith("import ")) return@forEachIndexed
@@ -192,7 +199,7 @@ class LayoutUsageAnalyzerImpl : LayoutUsageAnalyzer {
         return found.toList()
     }
 
-    private fun sourceFiles(root: File): Sequence<File> = root.walkTopDown()
-        .onEnter { dir -> !ComposeMigrationScannerImpl.EXCLUDED_DIRS.contains(dir.name) }
-        .filter { it.isFile && it.length() <= MAX_FILE_BYTES && it.extension in setOf("kt", "java", "xml") }
+    private suspend fun sourceFiles(root: File): Sequence<File> =
+        ProjectFiles.list(root, vfs, ComposeMigrationScannerImpl.EXCLUDED_DIRS)
+            .filter { it.extension in SOURCE_EXTENSIONS && it.length() <= MAX_FILE_BYTES }
 }

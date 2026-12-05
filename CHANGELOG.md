@@ -11,6 +11,38 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Virtuelles Dateisystem (VFS) und inkrementeller Projektindex:** Der Index wird einmal aufgebaut und danach
+  von einem eigenen Beobachter aktuell gehalten (inotify für Terminal/andere Apps plus Meldungen aus Editor, Git,
+  Agent, Plugins); nur geänderte Dateien/Ordner werden neu gelesen. Dazu ein Inhalts-Cache (begrenzt, gültig
+  solange Größe/Zeit gleich) und die Editor-Überlagerung: ungespeicherte Puffer sind für Suche und Agent
+  sichtbar. / Virtual file system with an incrementally updated project index, content cache and unsaved-buffer
+  overlay.
+- **Datei schnell öffnen** (Befehlspalette → Navigation, Strg+Umschalt+N): unscharfe Suche über alle
+  Projektdateien aus dem Index. / Quick Open (fuzzy file search, Ctrl+Shift+N).
+- **Suche:** Filter nach Dateiart (Kotlin, Java, XML, Gradle) und Modul; Ergebnisse aktualisieren sich bei
+  Änderungen am Projekt. / Search scopes by file kind and module; live re-run on changes.
+- **Gradle:** Modul-Auswahl im Task-Sheet (`assembleDebug` → `:app:assembleDebug`) ohne vorherigen Sync;
+  Modulliste exakt aus `settings.gradle`. / Run tasks per module; modules from the index.
+- **Module Maker:** zeigt vorhandene Module und verhindert doppelte Einträge. / Shows existing modules,
+  rejects duplicates.
+- **Agent:** Projektübersicht (Module, Kataloge, Dateiarten) im Kontext; Suchen/Lesen über das VFS.
+  / Project overview in the agent context; file tools use the VFS.
+- **Sprachserver:** Änderungen außerhalb des Editors werden gemeldet (`workspace/didChangeWatchedFiles`),
+  `workspaceFolders` wird gesendet. / LSP receives external file changes and workspace folders.
+
+### Geändert / Changed
+- Java→Kotlin- und XML→Compose-Scanner, Layout-Liste und Projekt-Info lesen aus dem Index statt den Ordner
+  jeweils selbst zu durchlaufen; Projekt-Info merkt sich Zeilenzahlen je Datei. Dateibaum und Layout-Liste
+  aktualisieren sich bei neuen/gelöschten Dateien selbst. / Scanners, layout list and project info use the
+  index; file tree and layout list refresh automatically.
+- Abhängigkeits-Updates reagieren auf Index-Änderungen statt selbst neu zu scannen. / Dependency updates
+  follow index changes.
+
+### Behoben / Fixed
+- Sprachserver: Die Fähigkeiten `workspace.configuration`/`didChangeConfiguration` gingen durch einen doppelten
+  `workspace`-Block im `initialize` verloren. / LSP workspace capabilities were overwritten.
+
 ### Behoben / Fixed
 - **Abhängigkeits-Updates nach Revert/Reset:** Ändern sich Versionskatalog, `*.gradle(.kts)` oder
   `gradle.properties` außerhalb des Dialogs (Git-Revert, Reset, Checkout, Pull, Agent, Speichern im Editor),

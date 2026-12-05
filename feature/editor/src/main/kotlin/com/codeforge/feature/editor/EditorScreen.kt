@@ -4,17 +4,7 @@
  */
 package com.codeforge.feature.editor
 
-import com.codeforge.feature.editor.plugin.PluginPanelSheet
-import com.codeforge.feature.editor.plugin.PluginRunSheet
-import com.codeforge.libs.plugin_ui_api.PanelHost
-import com.codeforge.libs.command_palette_api.BuiltinPaletteAction
-import com.codeforge.feature.editor.palette.CommandPaletteSheet
-import com.codeforge.libs.command_palette_api.PaletteAction
-import com.codeforge.libs.command_palette_api.PaletteItem
-import com.codeforge.libs.command_palette_api.PalettePluginCommand
-import androidx.compose.material.icons.filled.Handyman
-import androidx.compose.material.icons.filled.KeyboardCommandKey
-import com.codeforge.core.designsystem.OptionalThemedFileIcon
+import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -45,11 +35,11 @@ import androidx.compose.material.icons.automirrored.filled.FormatIndentDecrease
 import androidx.compose.material.icons.automirrored.filled.FormatIndentIncrease
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Adjust
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentCut
@@ -58,16 +48,18 @@ import androidx.compose.material.icons.filled.ControlPointDuplicate
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
@@ -95,6 +87,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -113,6 +106,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.codeforge.core.designsystem.OptionalThemedFileIcon
+import com.codeforge.core.domain.editor.KeyChord
+import com.codeforge.core.domain.editor.Keymap
+import com.codeforge.core.domain.editor.KeymapAction
+import com.codeforge.core.domain.editor.SymbolBarAction
+import com.codeforge.core.domain.editor.serialize
 import com.codeforge.core.domain.model.LspServerCapabilities
 import com.codeforge.core.domain.model.LspServerState
 import com.codeforge.core.domain.model.LspSessionInfo
@@ -120,10 +119,15 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.TooltipIconButton
+import com.codeforge.core.ui.keyName
 import com.codeforge.feature.editor.fileprovider.EditorFileProvider
 import com.codeforge.feature.editor.overlay.ConflictChoice
 import com.codeforge.feature.editor.overlay.MergeConflicts
 import com.codeforge.feature.editor.overlay.UpdateChipDialog
+import com.codeforge.feature.editor.palette.CommandPaletteSheet
+import com.codeforge.feature.editor.palette.QuickOpenSheet
+import com.codeforge.feature.editor.plugin.PluginPanelSheet
+import com.codeforge.feature.editor.plugin.PluginRunSheet
 import com.codeforge.feature.editor.ui.AiAssistantSheet
 import com.codeforge.feature.editor.ui.AiDiffDialog
 import com.codeforge.feature.editor.ui.AiQuickActionsSheet
@@ -133,14 +137,6 @@ import com.codeforge.feature.editor.ui.ConflictBar
 import com.codeforge.feature.editor.ui.DocumentOutlineSheet
 import com.codeforge.feature.editor.ui.EditBreakpointDialog
 import com.codeforge.feature.editor.ui.EditorSymbolBar
-import com.codeforge.core.domain.editor.KeyChord
-import com.codeforge.core.domain.editor.Keymap
-import com.codeforge.core.domain.editor.KeymapAction
-import com.codeforge.core.domain.editor.SymbolBarAction
-import com.codeforge.core.domain.editor.serialize
-import com.codeforge.core.ui.keyName
-import android.os.SystemClock
-import androidx.compose.runtime.mutableLongStateOf
 import com.codeforge.feature.editor.ui.HoverSheet
 import com.codeforge.feature.editor.ui.ImageFilePreview
 import com.codeforge.feature.editor.ui.QuickFixSheet
@@ -151,6 +147,11 @@ import com.codeforge.feature.editor.ui.isImageFilePath
 import com.codeforge.libs.code_tools.edit.LineEdits
 import com.codeforge.libs.code_tools.format.CodeFormatter
 import com.codeforge.libs.code_tools.format.FormatOptions
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction
+import com.codeforge.libs.command_palette_api.PaletteAction
+import com.codeforge.libs.command_palette_api.PaletteItem
+import com.codeforge.libs.command_palette_api.PalettePluginCommand
+import com.codeforge.libs.plugin_ui_api.PanelHost
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -267,6 +268,7 @@ fun EditorRoute(
             BuiltinPaletteAction.FOLD_TOGGLE -> controller?.toggleFoldAtCursor()
             BuiltinPaletteAction.FOLD_ALL -> controller?.foldAll()
             BuiltinPaletteAction.UNFOLD_ALL -> controller?.unfoldAll()
+            BuiltinPaletteAction.QUICK_OPEN -> viewModel.onEvent(EditorUiEvent.OpenQuickOpen)
         }
     }
 
@@ -334,6 +336,7 @@ fun EditorRoute(
             KeymapAction.SIGNATURE_HELP -> runBuiltin(BuiltinPaletteAction.SIGNATURE_HELP)
             KeymapAction.ORGANIZE_IMPORTS -> runBuiltin(BuiltinPaletteAction.ORGANIZE_IMPORTS_SERVER)
             KeymapAction.COMMAND_PALETTE -> openPalette()
+            KeymapAction.QUICK_OPEN -> viewModel.onEvent(EditorUiEvent.OpenQuickOpen)
             KeymapAction.FIND -> viewModel.onEvent(EditorUiEvent.ToggleSearchBar)
             KeymapAction.GO_TO_LINE -> showGoToLine = true
             KeymapAction.OUTLINE -> viewModel.onEvent(EditorUiEvent.ToggleOutline)
@@ -735,6 +738,14 @@ fun EditorRoute(
             onQueryChange = { viewModel.onEvent(EditorUiEvent.CommandPaletteQueryChanged(it)) },
             onSelect = ::runPaletteItem,
             onDismiss = { viewModel.onEvent(EditorUiEvent.DismissCommandPalette) }
+        )
+    }
+    uiState.quickOpen?.let { quickOpen ->
+        QuickOpenSheet(
+            state = quickOpen,
+            onQueryChange = { viewModel.onEvent(EditorUiEvent.QuickOpenQueryChanged(it)) },
+            onPick = { viewModel.onEvent(EditorUiEvent.QuickOpenPick(it)) },
+            onDismiss = { viewModel.onEvent(EditorUiEvent.DismissQuickOpen) },
         )
     }
 

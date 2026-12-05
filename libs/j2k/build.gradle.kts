@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":libs:indexing-api"))
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)

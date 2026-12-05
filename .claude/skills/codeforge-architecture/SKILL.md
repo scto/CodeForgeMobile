@@ -57,6 +57,13 @@ class XViewModel @Inject constructor(private val repo: XRepository) : ViewModel(
 - Kataloge (`files/catalogs/`): store.json, sdk-manager.json, packages.json, update.json über `CatalogStore`/
   `CatalogSync` mit Intervall (Start/Täglich/Wöchentlich/Manuell).
 
+## Projektdateien lesen (VFS)
+
+Dateilisten und Inhalte des geöffneten Projekts kommen aus `ProjectVfs`/`ProjectIndexer` (`:libs:indexing-api`),
+nicht aus eigenem `walkTopDown`/`listFiles`. Änderungen: `ProjectVfs.changes(root)`. Reine Kotlin-Libs nutzen
+`ProjectFiles.list/readText` mit optionalem VFS. Schreiben direkt auf die Platte + `FileSyncBridge`-Meldung.
+Details: `docs/vfs-und-projektindex.md`.
+
 ## Neues Feature – Reihenfolge
 
 1. Domain-Modell + Interface (`core:domain`), 2. Implementierung + Hilt-Binding, 3. UiState/Event/Effect,

@@ -17,7 +17,11 @@ import com.codeforge.core.domain.repository.FileSystemRepository
 import com.codeforge.core.navigation.OpenFileRequestBridge
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
+import com.codeforge.libs.indexing_api.ProjectVfs
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,9 +35,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.time.LocalDate
-import javax.inject.Inject
 
 /** ViewModel des Dateibaums. */
 @HiltViewModel
@@ -47,7 +48,9 @@ class FileTreeViewModel @Inject constructor(
     private val contributionRepository: com.codeforge.core.domain.extension.ContributionRepository? = null,
     private val toolRunner: com.codeforge.core.domain.extension.PluginToolRunner? = null,
     private val renameRefactoring: RenameRefactoringService? = null,
-    private val ideCommands: com.codeforge.core.domain.extension.ide.IdeCommandRegistry? = null
+    private val ideCommands: com.codeforge.core.domain.extension.ide.IdeCommandRegistry? = null,
+    // Virtuelles Dateisystem: meldet neue/gelöschte Dateien (auch aus Terminal, Git, Agent) → Baum aktualisiert sich.
+    private val vfs: ProjectVfs? = null,
 ) : ViewModel() {
 
     // Einträge der Plugins mit `registerMenuItem` (API 2); dazu kommen je Ziel die aus contributes.menus (API 5).
@@ -65,6 +68,7 @@ class FileTreeViewModel @Inject constructor(
     private var expanded: Set<String> = emptySet()
     private var rebuildJob: Job? = null
     private var toolJob: Job? = null
+    private var watchJob: Job? = null
 
     init {
         contributionRepository?.let { repo ->
@@ -125,6 +129,21 @@ class FileTreeViewModel @Inject constructor(
         _uiState.update { it.copy(rootPath = rootPath) }
         rebuildEntries()
         refreshGitStatus()
+        watchProject(rootPath)
+    }
+
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private fun watchProject(rootPath: String) {
+        val source = vfs ?: return
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            source.index(rootPath)
+            source.changes(rootPath).debounce(WATCH_DEBOUNCE_MS).collect { change ->
+                // Angelegt/gelöscht → Baum neu; nur geändert → reicht der Git-Status.
+                if (change.added.isNotEmpty() || change.removed.isNotEmpty()) rebuildEntries()
+                refreshGitStatus()
+            }
+        }
     }
 
     /** Lädt den Git-Status neu (Initialisierung, Aktualisieren, Dateisystem-Änderungen); leer bei Deaktivierung. */
@@ -255,6 +274,7 @@ class FileTreeViewModel @Inject constructor(
 
     private companion object {
         const val MAX_TOOL_LINES = 1000
+        const val WATCH_DEBOUNCE_MS = 300L
     }
 
     private fun showProperties() {

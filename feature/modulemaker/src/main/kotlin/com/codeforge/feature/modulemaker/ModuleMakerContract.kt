@@ -34,6 +34,8 @@ data class ModuleMakerUiState(
     val isCreating: Boolean = false,
     val result: ModuleResult? = null,
     val error: String? = null,
+    /** Vorhandene Module aus settings.gradle (Projektindex), z. B. `:app`, `:core:ui`. */
+    val existingModules: List<String> = emptyList(),
 ) {
     /** Ob das Modul erstellt werden kann. */
     val canCreate: Boolean get() = preview != null && inputError == null && hasSettingsFile && !isCreating

@@ -141,7 +141,8 @@ fun BuildToolbarActions(
             isLoading = state.isBuilding && state.availableTaskInfos.isEmpty(),
             onVariantSelected = { onIntent(BuildUiIntent.SetBuildVariant(it)) },
             onRun = { onIntent(BuildUiIntent.RunTasks(it)) },
-            onDismiss = { onIntent(BuildUiIntent.ShowTaskSelector(false)) }
+            onDismiss = { onIntent(BuildUiIntent.ShowTaskSelector(false)) },
+            modules = state.availableModules,
         )
     }
 }

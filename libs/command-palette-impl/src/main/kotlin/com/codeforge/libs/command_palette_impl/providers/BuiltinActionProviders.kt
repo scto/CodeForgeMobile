@@ -27,6 +27,7 @@ import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.ORGANIZE_IMPO
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.ORGANIZE_IMPORTS_SERVER
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.OUTLINE
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.QUICK_FIX
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.QUICK_OPEN
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.REFACTOR
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.REFERENCES
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.RENAME
@@ -99,6 +100,7 @@ object RefactorPaletteProvider : BuiltinActionProvider(
 object NavigationPaletteProvider : BuiltinActionProvider(
     "navigation", PaletteCategory.NAVIGATION,
     listOf(
+        QUICK_OPEN to { true },
         DEFINITION to { has { it.definitionProvider } },
         TYPE_DEFINITION to { has { it.typeDefinitionProvider } },
         IMPLEMENTATION to { has { it.implementationProvider } },
@@ -171,6 +173,7 @@ object BuiltinTitles {
         FOLD_TOGGLE -> R.string.editor_fold_toggle
         FOLD_ALL -> R.string.editor_fold_all
         UNFOLD_ALL -> R.string.editor_unfold_all
+        QUICK_OPEN -> R.string.quick_open_title
     }
 
     /** Tastenkürzel (Hardware-Tastatur), falls vorhanden. */

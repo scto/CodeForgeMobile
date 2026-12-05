@@ -39,6 +39,28 @@ object ProjectScanner {
         return result.sortedBy { it.relativePath }
     }
 
+    /** Listet alle Dateien unterhalb von [dir] (Teil des Projekts [root]); leer bei ignorierten Ordnern. */
+    fun scanSubtree(root: File, dir: File): List<IndexedFile> {
+        if (isIgnored(root, dir)) return emptyList()
+        val result = ArrayList<IndexedFile>()
+        visit(root, dir, result) { }
+        return result
+    }
+
+    /** Eine Datei als Index-Eintrag oder `null` (fehlt, Ordner, ignoriert). */
+    fun entry(root: File, file: File): IndexedFile? {
+        if (!file.isFile || isIgnored(root, file) || Files.isSymbolicLink(file.toPath())) return null
+        val relative = file.relativeTo(root).path.replace(File.separatorChar, '/')
+        return IndexedFile(file.path, relative, file.length(), file.lastModified(), classify(relative))
+    }
+
+    /** Ob [file] in einem ignorierten Ordner liegt (Build-Output, VCS …) oder außerhalb von [root]. */
+    fun isIgnored(root: File, file: File): Boolean {
+        val relative = runCatching { file.relativeTo(root).path }.getOrNull() ?: return true
+        if (relative.startsWith("..")) return true
+        return relative.split(File.separatorChar).any { it in IGNORED_DIRECTORIES }
+    }
+
     private fun walk(root: File, dir: File, out: MutableList<IndexedFile>, onFile: (String) -> Unit) {
         if (out.size >= MAX_FILES) return
         val children = dir.listFiles() ?: return
@@ -52,13 +74,7 @@ object ProjectScanner {
             if (child.name !in IGNORED_DIRECTORIES) walk(root, child, out, onFile)
         } else if (child.isFile) {
             val relative = child.relativeTo(root).path.replace(File.separatorChar, '/')
-            out += IndexedFile(
-                path = child.path,
-                relativePath = relative,
-                sizeBytes = child.length(),
-                lastModified = child.lastModified(),
-                kind = classify(relative)
-            )
+            out += IndexedFile(child.path, relative, child.length(), child.lastModified(), classify(relative))
             // Nicht jede Datei melden: die Anzeige braucht keine 50.000 Aktualisierungen.
             if (out.size % PROGRESS_EVERY == 1) onFile(relative)
         }

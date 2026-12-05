@@ -16,6 +16,7 @@ android {
 dependencies {
     implementation(project(":core:resources"))
     implementation(project(":core:domain"))
+    implementation(project(":core:navigation"))
     api(project(":libs:indexing-api"))
     implementation(libs.kotlinx.coroutines.core)
 
@@ -23,4 +24,5 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

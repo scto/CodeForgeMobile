@@ -9,14 +9,17 @@ import androidx.lifecycle.viewModelScope
 import com.codeforge.core.navigation.FileSyncBridge
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
+import com.codeforge.libs.indexing_api.ProjectVfs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -26,7 +29,10 @@ import kotlinx.coroutines.withContext
 @HiltViewModel
 class LayoutFilesViewModel @Inject constructor(
     private val fileSyncBridge: FileSyncBridge,
+    private val vfs: ProjectVfs,
 ) : ViewModel() {
+
+    private var watchJob: Job? = null
 
     private val _state = MutableStateFlow(LayoutFilesUiState())
     /** UI-Zustand. */
@@ -42,6 +48,7 @@ class LayoutFilesViewModel @Inject constructor(
             is LayoutFilesUiEvent.Initialize -> if (_state.value.rootPath != event.rootPath) {
                 _state.update { LayoutFilesUiState(rootPath = event.rootPath) }
                 scan()
+                watch(event.rootPath)
             }
             LayoutFilesUiEvent.Refresh -> scan()
             LayoutFilesUiEvent.ShowCreate -> _state.update {
@@ -56,16 +63,33 @@ class LayoutFilesViewModel @Inject constructor(
         }
     }
 
+    // Neue, gelöschte oder umbenannte Layouts (Editor, Git, Terminal) erscheinen ohne „Aktualisieren“.
+    private fun watch(rootPath: String) {
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            vfs.changes(rootPath)
+                .filter { change -> (change.added + change.removed).any { "/res/" in it } }
+                .collect { scan() }
+        }
+    }
+
     private fun scan() {
         val root = _state.value.rootPath
         if (root.isEmpty()) return
         viewModelScope.launch {
             _state.update { it.copy(isScanning = true, error = null) }
+            vfs.index(root)
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
                     val dir = File(root)
-                    val res = LayoutScanner.findResDirs(dir).ifEmpty { listOf(DEFAULT_RES_DIR) }
-                    LayoutScanner.findLayouts(dir) to res
+                    // Aus dem Projektindex (kein Ordner-Durchlauf); ohne Index wie bisher von der Platte.
+                    val indexed = vfs.cachedFiles(root)
+                    val (layouts, found) = if (indexed != null) {
+                        LayoutScanner.fromIndex(indexed)
+                    } else {
+                        LayoutScanner.findLayouts(dir) to LayoutScanner.findResDirs(dir)
+                    }
+                    layouts to found.ifEmpty { listOf(DEFAULT_RES_DIR) }
                 }
             }
             outcome

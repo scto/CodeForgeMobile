@@ -80,4 +80,19 @@ class FileAgentWorkspaceTest {
         assertEquals("a/b.kt", ws.diagnostics("./a//b.kt").single().path)
         assertEquals("*", ws.diagnostics(null).single().path)
     }
+
+    @Test
+    fun `Projektsicht wird genutzt`() = runBlocking {
+        File(root, "src").mkdirs()
+        val a = File(root, "src/A.kt").apply { writeText("class A") }
+        File(root, "build/Gen.kt").apply { parentFile.mkdirs(); writeText("needle") }
+        val view = object : AgentFileView {
+            override fun files(): List<String> = listOf(a.absoluteFile.normalize().path, File(root, "build/Gen.kt").absoluteFile.normalize().path)
+            override fun readText(path: String, maxBytes: Long): String? = if (path.endsWith("A.kt")) "class A { val needle = 1 }" else null
+        }
+        val viewWs = FileAgentWorkspace(root, view = view)
+        assertEquals("class A { val needle = 1 }", viewWs.readFile("src/A.kt"))
+        val hits = viewWs.searchText("needle", "", 10)
+        assertEquals(listOf("src/A.kt"), hits.map { it.path })
+    }
 }

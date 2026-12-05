@@ -30,7 +30,9 @@ enum class BuiltinPaletteAction {
     DEFINITION, TYPE_DEFINITION, IMPLEMENTATION, REFERENCES, OUTLINE, GO_TO_LINE,
     HOVER, SIGNATURE_HELP, FORMAT,
     SEARCH, SAVE, LSP_SESSIONS, AI_ASSISTANT,
-    FOLD_TOGGLE, FOLD_ALL, UNFOLD_ALL
+    FOLD_TOGGLE, FOLD_ALL, UNFOLD_ALL,
+    /** Datei schnell öffnen (unscharfe Suche über den Projektindex). */
+    QUICK_OPEN
 }
 
 /** Was ein Eintrag auslöst. */

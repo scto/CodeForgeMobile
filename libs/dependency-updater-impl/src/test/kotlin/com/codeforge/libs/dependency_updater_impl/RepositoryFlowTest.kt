@@ -14,6 +14,8 @@ import org.junit.Test
 
 class RepositoryFlowTest {
 
+    private val indexer = ProjectIndexerImpl()
+
     private class FakeClient(val data: Map<String, List<String>>, val fail: Boolean = false) : MavenMetadataClient {
         var calls = 0
         override suspend fun versions(repository: MavenRepository, coordinate: LibraryCoordinate, forceRefresh: Boolean): Result<List<String>?> {
@@ -41,7 +43,7 @@ class RepositoryFlowTest {
     }
 
     private fun repo(client: MavenMetadataClient, store: DismissalStore = MemoryStore()) =
-        DependencyUpdateRepositoryImpl(ProjectIndexerImpl(), client, store, kotlinx.coroutines.CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        DependencyUpdateRepositoryImpl(indexer, client, store, kotlinx.coroutines.CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
 
     private val server = mapOf(
         "androidx.compose.ui:ui" to listOf("1.7.0", "1.7.3"),
@@ -110,6 +112,7 @@ class RepositoryFlowTest {
             assertTrue(r.observeOnce(root.path).updates.none { it.key == ui.key })
 
             catalog.writeText(original) // wie git revert / reset --hard
+            indexer.update(root.path, listOf(catalog.path)) // meldet sonst der Beobachter
             r.recheck(root.path).getOrThrow()
             assertTrue(r.observeOnce(root.path).promptable.any { it.key == ui.key })
         } finally { root.deleteRecursively() }

@@ -18,6 +18,18 @@ import com.codeforge.core.navigation.JumpTarget
 import com.codeforge.libs.dependency_updater_api.DependencyUpdate
 import com.codeforge.libs.dependency_updater_api.FileUpdateAnnotation
 
+/** Ein Eintrag in „Datei schnell öffnen“: Dateiname, Ordner (relativ) und absoluter Pfad. */
+@Immutable
+data class QuickOpenItem(val path: String, val name: String, val directory: String)
+
+/** Zustand von „Datei schnell öffnen“. */
+@Immutable
+data class QuickOpenState(
+    val query: String = "",
+    val items: List<QuickOpenItem> = emptyList(),
+    val isLoading: Boolean = true,
+)
+
 /** Eine geöffnete Datei im Editor (Pfad, Text, Änderungsstand). */
 data class OpenFile(
     val path: String,
@@ -103,6 +115,8 @@ data class EditorUiState(
     val inlayHintsPath: String? = null,
     /** Geöffnete Befehlspalette, sonst `null`. */
     val commandPalette: com.codeforge.libs.command_palette_api.CommandPaletteState? = null,
+    /** Geöffnetes „Datei schnell öffnen“, sonst `null`. */
+    val quickOpen: QuickOpenState? = null,
     val renameDialog: RenameDialogState? = null,
     val isOutlineVisible: Boolean = false,
     val outlineSymbols: List<LspDocumentSymbol> = emptyList(),
@@ -313,6 +327,14 @@ sealed interface EditorUiEvent {
     data class CommandPaletteQueryChanged(val query: String) : EditorUiEvent
     /** Befehlspalette schließen. */
     data object DismissCommandPalette : EditorUiEvent
+    /** „Datei schnell öffnen“ anzeigen. */
+    data object OpenQuickOpen : EditorUiEvent
+    /** Suchtext in „Datei schnell öffnen“. */
+    data class QuickOpenQueryChanged(val query: String) : EditorUiEvent
+    /** Datei aus „Datei schnell öffnen“ öffnen. */
+    data class QuickOpenPick(val path: String) : EditorUiEvent
+    /** „Datei schnell öffnen“ schließen. */
+    data object DismissQuickOpen : EditorUiEvent
     /** „String-Ressource extrahieren“ für die aktive Datei öffnen. */
     data object ExtractStringResource : EditorUiEvent
     /** Vom Server gemeldeten Befehl ausführen (`workspace/executeCommand`). */

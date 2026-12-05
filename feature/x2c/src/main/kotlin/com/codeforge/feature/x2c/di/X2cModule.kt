@@ -8,7 +8,9 @@ import com.codeforge.core.domain.repository.X2cRepository
 import com.codeforge.feature.x2c.build.GradleRepositoryX2cBuildChecker
 import com.codeforge.feature.x2c.run.AndroidX2cRunNotifier
 import com.codeforge.feature.x2c.run.X2cRunNotifier
+import com.codeforge.libs.indexing_api.ProjectVfs
 import com.codeforge.libs.x2c.X2cRepositoryImpl
+import com.codeforge.libs.x2c.analysis.LayoutUsageAnalyzerImpl
 import com.codeforge.libs.x2c.backup.X2cBackupRepositoryImpl
 import com.codeforge.libs.x2c.build.ComposeBuildEnablerImpl
 import com.codeforge.libs.x2c.scanner.ComposeMigrationScannerImpl
@@ -43,7 +45,8 @@ object X2cModule {
     /** Stellt den Scanner bereit. */
     @Provides
     @Singleton
-    fun provideComposeMigrationScanner(): ComposeMigrationScanner = ComposeMigrationScannerImpl()
+    fun provideComposeMigrationScanner(vfs: ProjectVfs): ComposeMigrationScanner =
+        ComposeMigrationScannerImpl(usageAnalyzer = LayoutUsageAnalyzerImpl(vfs), vfs = vfs)
 
     /** Stellt die Sicherung bereit. */
     @Provides

@@ -5,6 +5,8 @@ import com.codeforge.core.domain.model.LanguageStats
 import com.codeforge.core.domain.model.LargeFile
 import com.codeforge.core.domain.model.ModuleStats
 import com.codeforge.core.domain.model.ProjectStats
+import com.codeforge.libs.indexing_api.IndexedFile
+import com.codeforge.libs.indexing_api.ProjectVfs
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -28,6 +30,8 @@ object ProjectStatsAnalyzer {
     /** Größere Dateien werden nicht zeilenweise gelesen (meist generiert oder Daten). */
     const val MAX_LINE_COUNT_BYTES = 2L * 1024 * 1024
 
+    private const val MAX_CACHED_COUNTS = 60_000
+    private val countCache = java.util.concurrent.ConcurrentHashMap<String, CachedCount>()
     private const val LARGEST_FILES = 5
     private const val PROGRESS_EVERY = 50
     /** Namen der Gradle-Build-Dateien. */
@@ -39,11 +43,19 @@ object ProjectStatsAnalyzer {
      * @param root Projektordner.
      * @param nowMillis Zeitpunkt der Auswertung.
      * @param onProgress erhält regelmäßig die Zahl der gelesenen Dateien.
+     * @param indexed Dateien aus dem Projektindex (kein eigener Ordner-Durchlauf, Größe/Zeit ohne Dateizugriff).
+     * @param vfs Inhalte aus dem VFS-Cache; Zeilenzahlen werden je Datei gemerkt, solange sie unverändert ist.
      */
-    fun analyze(root: File, nowMillis: Long = System.currentTimeMillis(), onProgress: (Int) -> Unit = {}): ProjectStats {
+    fun analyze(
+        root: File,
+        nowMillis: Long = System.currentTimeMillis(),
+        onProgress: (Int) -> Unit = {},
+        indexed: List<IndexedFile>? = null,
+        vfs: ProjectVfs? = null,
+    ): ProjectStats {
         require(root.isDirectory) { "Kein Ordner: ${root.path}" }
-        val scan = scan(root, onProgress)
-        val tally = tally(root, scan, onProgress)
+        val scan = indexed?.let { fromIndex(root, it) } ?: scan(root, onProgress)
+        val tally = tally(root, scan, onProgress, vfs)
         val languages = tally.byLanguage.values
             .map { (lang, a) -> LanguageStats(lang.name, a.files, a.lines, a.code, lang.programming) }
             .sortedByDescending { it.codeLines }
@@ -95,7 +107,24 @@ object ProjectStatsAnalyzer {
         return ""
     }
 
-    private class Scan(val files: List<File>, val buildDirs: Set<String>, val truncated: Boolean)
+    private class Entry(val file: File, val size: Long, val modified: Long)
+
+    private class Scan(val files: List<Entry>, val buildDirs: Set<String>, val truncated: Boolean)
+
+    // Gemerkte Zeilenzahlen je Datei (Pfad → Größe, Zeit, Zählung, @Composable gesehen).
+    private class CachedCount(val size: Long, val modified: Long, val counts: Counts, val compose: Boolean)
+
+    private fun fromIndex(root: File, indexed: List<IndexedFile>): Scan {
+        val base = root.absoluteFile.normalize().path + File.separator
+        val files = indexed.asSequence()
+            .filter { it.path.startsWith(base) }
+            .filter { f -> f.path.substring(base.length).split(File.separatorChar).dropLast(1).none { it in IGNORED_DIRS } }
+            .take(MAX_FILES)
+            .map { Entry(File(it.path), it.sizeBytes, it.lastModified) }
+            .toList()
+        val buildDirs = files.filter { it.file.name in BUILD_FILE_NAMES }.mapTo(HashSet()) { rel(root, it.file.parentFile!!) }
+        return Scan(files, buildDirs, truncated = files.size >= MAX_FILES)
+    }
 
     private class Tally {
         val byLanguage = LinkedHashMap<String, Pair<SourceLanguage, Acc>>()
@@ -109,7 +138,7 @@ object ProjectStatsAnalyzer {
     }
 
     private fun scan(root: File, onProgress: (Int) -> Unit): Scan {
-        val files = ArrayList<File>()
+        val files = ArrayList<Entry>()
         val buildDirs = HashSet<String>()
         val pending = ArrayDeque<File>().apply { add(root) }
         while (pending.isNotEmpty() && files.size < MAX_FILES) {
@@ -123,29 +152,29 @@ object ProjectStatsAnalyzer {
     }
 
     // Symbolische Links werden nie verfolgt (Zyklen, Ziele außerhalb des Projekts).
-    private fun visit(root: File, child: File, files: MutableList<File>, buildDirs: MutableSet<String>, pending: ArrayDeque<File>) {
+    private fun visit(root: File, child: File, files: MutableList<Entry>, buildDirs: MutableSet<String>, pending: ArrayDeque<File>) {
         if (Files.isSymbolicLink(child.toPath())) return
         if (child.isDirectory) {
             if (child.name !in IGNORED_DIRS) pending.add(child)
         } else if (child.isFile) {
-            files += child
+            files += Entry(child, child.length(), child.lastModified())
             if (child.name in BUILD_FILE_NAMES) buildDirs += rel(root, child.parentFile!!)
         }
     }
 
-    private fun tally(root: File, scan: Scan, onProgress: (Int) -> Unit): Tally {
+    private fun tally(root: File, scan: Scan, onProgress: (Int) -> Unit, vfs: ProjectVfs?): Tally {
         val t = Tally()
-        scan.files.forEachIndexed { index, file ->
-            t.sizeBytes += file.length()
-            val modified = file.lastModified()
+        scan.files.forEachIndexed { index, entry ->
+            val file = entry.file
+            t.sizeBytes += entry.size
+            val modified = entry.modified
             t.newestMillis = maxOf(t.newestMillis, modified)
             if (modified > 0) t.oldestMillis = minOf(t.oldestMillis, modified)
             t.fileNames += file.name
             val lang = SourceLanguage.forFile(file)
-            if (lang != null && file.length() <= MAX_LINE_COUNT_BYTES) {
-                val counts = LineCounter.count(file, lang.comments) { line ->
-                    if (!t.usesCompose && lang.name == "Kotlin" && "@Composable" in line) t.usesCompose = true
-                }
+            if (lang != null && entry.size <= MAX_LINE_COUNT_BYTES) {
+                val (counts, compose) = countLines(entry, lang, vfs)
+                if (compose) t.usesCompose = true
                 t.byLanguage.getOrPut(lang.name) { lang to Acc() }.second.add(counts)
                 if (lang.programming) {
                     t.byModule.getOrPut(moduleOf(rel(root, file.parentFile!!), scan.buildDirs)) { Acc() }.add(counts)
@@ -155,6 +184,19 @@ object ProjectStatsAnalyzer {
             if (index % PROGRESS_EVERY == 0) onProgress(scan.files.size)
         }
         return t
+    }
+
+    // Zeilen zählen: aus dem Cache, solange Größe und Zeit gleich sind; sonst aus dem VFS-Text bzw. der Datei.
+    private fun countLines(entry: Entry, lang: SourceLanguage, vfs: ProjectVfs?): Pair<Counts, Boolean> {
+        val key = entry.file.path
+        countCache[key]?.takeIf { it.size == entry.size && it.modified == entry.modified }?.let { return it.counts to it.compose }
+        var compose = false
+        val detect: (String) -> Unit = { line -> if (!compose && lang.name == "Kotlin" && "@Composable" in line) compose = true }
+        val text = vfs?.readText(key, MAX_LINE_COUNT_BYTES)
+        val counts = if (text != null) LineCounter.count(text.lineSequence(), lang.comments, detect) else LineCounter.count(entry.file, lang.comments, detect)
+        if (countCache.size > MAX_CACHED_COUNTS) countCache.clear()
+        countCache[key] = CachedCount(entry.size, entry.modified, counts, compose)
+        return counts to compose
     }
 
     private fun primaryLanguage(languages: List<LanguageStats>): String? {
@@ -258,25 +300,24 @@ internal class Acc {
 internal object LineCounter {
     private enum class Kind { CODE, COMMENT, BLANK }
 
-    fun count(file: File, style: CommentStyle, onLine: (String) -> Unit = {}): Counts {
+    fun count(file: File, style: CommentStyle, onLine: (String) -> Unit = {}): Counts =
+        runCatching { file.bufferedReader().useLines { count(it, style, onLine) } }.getOrElse { Counts(0, 0, 0, 0) }
+
+    fun count(seq: Sequence<String>, style: CommentStyle, onLine: (String) -> Unit = {}): Counts {
         var lines = 0L
         var code = 0L
         var comment = 0L
         var blank = 0L
         var inBlock = false
-        runCatching {
-            file.bufferedReader().useLines { seq ->
-                for (raw in seq) {
-                    lines++
-                    onLine(raw)
-                    val (kind, stillInBlock) = classify(raw.trim(), style, inBlock)
-                    inBlock = stillInBlock
-                    when (kind) {
-                        Kind.CODE -> code++
-                        Kind.COMMENT -> comment++
-                        Kind.BLANK -> blank++
-                    }
-                }
+        for (raw in seq) {
+            lines++
+            onLine(raw)
+            val (kind, stillInBlock) = classify(raw.trim(), style, inBlock)
+            inBlock = stillInBlock
+            when (kind) {
+                Kind.CODE -> code++
+                Kind.COMMENT -> comment++
+                Kind.BLANK -> blank++
             }
         }
         return Counts(lines, code, comment, blank)

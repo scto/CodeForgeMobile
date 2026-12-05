@@ -3201,4 +3201,15 @@
     <string name="settings_depupdates_reset">Reset ignored dependency updates</string>
     <string name="settings_depupdates_reset_desc">Updates you dismissed with “Ignore” are offered again right away in an open project, otherwise the next time a project opens.</string>
     <string name="settings_depupdates_reset_done">%1$d ignored updates reset</string>
+    <string name="search_scope_all">All files</string>
+    <string name="search_scope_project">Whole project</string>
+    <string name="quick_open_title">Open file quickly</string>
+    <string name="quick_open_hint">File name, e.g. mainact</string>
+    <string name="quick_open_empty">No matching file</string>
+    <string name="quick_open_no_tabs">Type to search all project files</string>
+    <string name="keymap_action_quick_open">Open file quickly</string>
+    <string name="build_tasks_module">Module</string>
+    <string name="build_tasks_all_modules">All modules</string>
+    <string name="modulemaker_modul_existiert_bereits">Module %1$s is already in settings.gradle</string>
+    <string name="modulemaker_vorhandene_module">Existing modules (%1$d)</string>
 </resources>

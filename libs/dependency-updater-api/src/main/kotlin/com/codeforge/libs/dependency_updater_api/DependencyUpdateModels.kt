@@ -66,7 +66,12 @@ data class ProjectUpdateState(
     /** „Ask later“ — nur bis zum nächsten Öffnen des Projekts. */
     val snoozedKeys: Set<String> = emptySet(),
     val errorMessage: String? = null,
-    val lastCheckedMillis: Long? = null
+    val lastCheckedMillis: Long? = null,
+    /**
+     * Zählt Neuprüfungen nach Änderungen an Build-Dateien von außen (Git, Editor, Terminal …). Steigt der Wert,
+     * sollen zuvor angewendete Updates wieder angeboten werden dürfen (z. B. nach einem Revert).
+     */
+    val externalChangeCount: Int = 0
 ) {
     /** Nicht dismissed — Basis für Editor-Overlays und „Update All“. */
     val pending: List<DependencyUpdate> get() = updates.filter { it.key !in dismissedKeys }

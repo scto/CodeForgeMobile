@@ -108,3 +108,32 @@ data class ProjectIndex(
     /** Alle Dateien mit dem Namen [fileName]. */
     fun findByName(fileName: String): List<IndexedFile> = files.filter { it.name == fileName }
 }
+
+/** Modul, zu dem [path] gehört (tiefster Modulordner); Root-Projekt, wenn kein anderes passt. */
+fun ProjectIndex.moduleFor(path: String): GradleModule? =
+    modules.filter { !it.isRoot && (path == it.directory || path.startsWith(it.directory + "/")) }.maxByOrNull { it.directory.length }
+        ?: modules.firstOrNull { it.isRoot }
+
+/** Dateien eines Moduls ohne die seiner Untermodule. */
+fun ProjectIndex.filesOf(module: GradleModule): List<IndexedFile> = files.filter { moduleFor(it.path) == module }
+
+/** Anzahl Dateien je Art. */
+fun ProjectIndex.countByKind(): Map<IndexedFileKind, Int> = files.groupingBy { it.kind }.eachCount()
+
+/**
+ * Eine inkrementelle Änderung des Index. Pfade sind absolut; [structureChanged] ist gesetzt, wenn sich
+ * Module, Versionskataloge oder Repositories geändert haben können (Build-/Settings-Dateien betroffen).
+ */
+data class IndexChange(
+    val rootPath: String,
+    val added: List<String>,
+    val modified: List<String>,
+    val removed: List<String>,
+    val structureChanged: Boolean
+) {
+    /** Alle betroffenen Dateien. */
+    val all: List<String> get() = added + modified + removed
+
+    /** Ob keine Datei betroffen ist. */
+    val isEmpty: Boolean get() = added.isEmpty() && modified.isEmpty() && removed.isEmpty()
+}

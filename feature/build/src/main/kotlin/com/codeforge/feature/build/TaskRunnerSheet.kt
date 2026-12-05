@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -98,8 +99,10 @@ fun TaskRunnerSheet(
     onRun: (List<String>) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    modules: List<String> = emptyList(),
 ) {
     var query by remember { mutableStateOf("") }
+    var module by remember { mutableStateOf<String?>(null) }
     var checked by remember { mutableStateOf(emptyList<String>()) }
     val filtered = remember(query, tasks) { filterTasks(tasks, query) }
     val sections = remember(filtered) { GradleTaskListParser.grouped(filtered) }
@@ -119,8 +122,23 @@ fun TaskRunnerSheet(
             SheetHeader(
                 checkedCount = checked.size,
                 onClear = { checked = emptyList() },
-                onRun = { onRun(checked) }
+                onRun = { onRun(TaskScope.qualify(checked, module)) }
             )
+            if (modules.size > 1) {
+                Text(
+                    text = stringRes(R.string.build_tasks_module),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item {
+                        FilterChip(selected = module == null, onClick = { module = null }, label = { Text(stringRes(R.string.build_tasks_all_modules)) })
+                    }
+                    items(modules.filter { it != ":" }) { path ->
+                        FilterChip(selected = module == path, onClick = { module = path }, label = { Text(path) })
+                    }
+                }
+            }
             Text(
                 text = stringRes(R.string.build_variante),
                 style = MaterialTheme.typography.labelMedium,

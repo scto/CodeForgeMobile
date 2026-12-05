@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -142,6 +143,7 @@ private fun SearchInputs(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit)
             CfIconButton(Icons.Filled.FindReplace, stringRes(R.string.search_ersetzen_ein_ausblenden), { onEvent(SearchUiEvent.ToggleReplace) }, active = state.showReplace)
         }
         if (state.showFilters) {
+            ScopeChips(state, onEvent)
             OutlinedTextField(
                 value = state.includeGlobs,
                 onValueChange = { onEvent(SearchUiEvent.IncludeChanged(it)) },
@@ -291,3 +293,28 @@ private fun highlighted(match: TextMatch, accent: Color): AnnotatedString {
 private fun String.trimStartIfFirst(from: Int): String = if (from == 0) trimStart() else this
 
 private const val CONTEXT = 24
+
+// Dateiart und Modul aus dem Projektindex; Modul-Chips nur bei Mehrmodul-Projekten.
+@Composable
+private fun ScopeChips(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit) {
+    val kindLabels = mapOf(
+        SearchKind.ALL to stringRes(R.string.search_scope_all),
+        SearchKind.KOTLIN to "Kotlin",
+        SearchKind.JAVA to "Java",
+        SearchKind.XML to "XML",
+        SearchKind.GRADLE to "Gradle",
+    )
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap)) {
+        items(SearchKind.entries) { kind ->
+            CfChip(kindLabels.getValue(kind), state.scopeKind == kind, { onEvent(SearchUiEvent.ScopeKind(kind)) })
+        }
+    }
+    if (state.modules.isNotEmpty()) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap)) {
+            item { CfChip(stringRes(R.string.search_scope_project), state.scopeModule == null, { onEvent(SearchUiEvent.ScopeModule(null)) }) }
+            items(state.modules) { module ->
+                CfChip(module, state.scopeModule == module, { onEvent(SearchUiEvent.ScopeModule(module)) })
+            }
+        }
+    }
+}

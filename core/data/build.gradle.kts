@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":libs:dependency-updater-api"))
     implementation(project(":libs:code-tools"))
+    implementation(project(":libs:indexing-api"))
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

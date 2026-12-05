@@ -13,16 +13,20 @@ import com.codeforge.core.resources.Res
 import com.codeforge.libs.code_tools.search.ProjectSearchOptions
 import com.codeforge.libs.code_tools.search.ProjectSearcher
 import com.codeforge.libs.code_tools.search.SearchOptions
+import com.codeforge.libs.indexing_api.ProjectIndex
+import com.codeforge.libs.indexing_api.ProjectVfs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,6 +37,7 @@ import kotlinx.coroutines.withContext
 class SearchViewModel @Inject constructor(
     private val openFileBridge: OpenFileRequestBridge,
     private val fileSyncBridge: FileSyncBridge,
+    private val vfs: ProjectVfs,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchUiState())
@@ -44,13 +49,17 @@ class SearchViewModel @Inject constructor(
     val effects = _effects.receiveAsFlow()
 
     private var searchJob: Job? = null
+    private var watchJob: Job? = null
 
     /** Verarbeitet eine Aktion des Nutzers. */
     fun onEvent(event: SearchUiEvent) {
         when (event) {
             is SearchUiEvent.Initialize -> if (_state.value.rootPath != event.rootPath) {
                 _state.update { SearchUiState(rootPath = event.rootPath) }
+                watchProject(event.rootPath)
             }
+            is SearchUiEvent.ScopeModule -> { _state.update { it.copy(scopeModule = event.gradlePath) }; schedule() }
+            is SearchUiEvent.ScopeKind -> { _state.update { it.copy(scopeKind = event.kind) }; schedule() }
             is SearchUiEvent.QueryChanged -> { _state.update { it.copy(query = event.value) }; schedule() }
             is SearchUiEvent.ReplacementChanged -> _state.update { it.copy(replacement = event.value) }
             is SearchUiEvent.IncludeChanged -> { _state.update { it.copy(includeGlobs = event.value) }; schedule() }
@@ -79,6 +88,24 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    // Module aus dem Index; bei Änderungen am Projekt (Editor, Git, Terminal) läuft die Suche neu.
+    @OptIn(FlowPreview::class)
+    private fun watchProject(rootPath: String) {
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            vfs.index(rootPath).getOrNull()?.let { index -> _state.update { it.copy(modules = moduleNames(index)) } }
+            vfs.changes(rootPath).debounce(RERUN_DEBOUNCE_MS).collect { change ->
+                if (change.structureChanged) {
+                    vfs.index(rootPath).getOrNull()?.let { index -> _state.update { it.copy(modules = moduleNames(index)) } }
+                }
+                val s = _state.value
+                if (s.query.isNotEmpty() && !s.isReplacing && !s.isSearching) schedule(immediate = true)
+            }
+        }
+    }
+
+    private fun moduleNames(index: ProjectIndex): List<String> = index.modules.filter { !it.isRoot }.map { it.gradlePath }
+
     private fun currentOptions(s: SearchUiState): ProjectSearchOptions = ProjectSearchOptions(
         search = SearchOptions(s.query, s.caseSensitive, s.regex, s.wholeWord),
         includeGlobs = s.includeGlobs.splitGlobs(),
@@ -98,8 +125,10 @@ class SearchViewModel @Inject constructor(
             if (!immediate) delay(DEBOUNCE_MS)
             val job = coroutineContext[Job]!!
             _state.update { it.copy(isSearching = true, error = null) }
+            val index = vfs.index(s.rootPath).getOrNull()
             val outcome = withContext(Dispatchers.IO) {
-                ProjectSearcher { !job.isActive }.search(File(s.rootPath), currentOptions(s))
+                ProjectSearcher(isCancelled = { !job.isActive }, source = index?.let { VfsSearchSource(vfs, it, s.scopeModule, s.scopeKind) })
+                    .search(File(s.rootPath), currentOptions(s))
             }
             outcome
                 .onSuccess { r -> _state.update { it.copy(result = r, isSearching = false, error = null) } }
@@ -117,7 +146,10 @@ class SearchViewModel @Inject constructor(
             val affected = onlyFile?.let { setOf(it) } ?: s.result?.files?.map { it.path }?.toSet().orEmpty()
             // Ungespeicherte Editor-Puffer zuerst auf die Platte, damit Offsets/Inhalt stimmen.
             fileSyncBridge.requestFlush(affected)
-            val searcher = ProjectSearcher()
+            // Dateiliste aus dem Index (gleiche Auswahl wie die Suche); „Ersetzen“ liest den Inhalt nach dem
+            // Speichern immer frisch und streng als UTF-8 von der Platte.
+            val index = vfs.index(s.rootPath).getOrNull()
+            val searcher = ProjectSearcher(source = index?.let { VfsSearchSource(vfs, it, s.scopeModule, s.scopeKind) })
             val message = withContext(Dispatchers.IO) {
                 if (onlyFile != null && matchStart != null) {
                     searcher.replaceOne(File(onlyFile), options.search, s.replacement, matchStart).fold(
@@ -145,5 +177,6 @@ class SearchViewModel @Inject constructor(
 
     private companion object {
         const val DEBOUNCE_MS = 350L
+        const val RERUN_DEBOUNCE_MS = 600L
     }
 }

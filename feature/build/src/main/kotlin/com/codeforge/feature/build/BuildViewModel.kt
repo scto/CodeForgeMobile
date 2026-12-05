@@ -4,24 +4,30 @@
  */
 package com.codeforge.feature.build
 
-import com.codeforge.core.domain.extension.HostEvent
-import com.codeforge.core.domain.extension.NoOpPluginEventSink
-import com.codeforge.core.domain.extension.PluginEventSink
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codeforge.core.domain.extension.HostEvent
+import com.codeforge.core.domain.extension.NoOpPluginEventSink
+import com.codeforge.core.domain.extension.PluginEventSink
 import com.codeforge.core.domain.model.ApkInstallStatus
 import com.codeforge.core.domain.model.BuildProblem
 import com.codeforge.core.domain.model.BuildStatus
+import com.codeforge.core.domain.model.LogEntry
+import com.codeforge.core.domain.model.LogcatFilter
+import com.codeforge.core.domain.model.LogcatSource
+import com.codeforge.core.domain.model.StackFrame
+import com.codeforge.core.domain.parser.ProjectStackFrameResolver
 import com.codeforge.core.domain.repository.ApkInstallerRepository
 import com.codeforge.core.domain.repository.BuildEvent
-import com.codeforge.core.domain.parser.ProjectStackFrameResolver
 import com.codeforge.core.domain.repository.GradleBuildRepository
+import com.codeforge.core.domain.repository.LogcatRepository
 import com.codeforge.core.domain.repository.TestRunnerRepository
 import com.codeforge.core.navigation.OpenFileRequestBridge
 import com.codeforge.core.navigation.TestRunRequestBridge
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
+import com.codeforge.libs.indexing_api.ProjectIndexer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -34,11 +40,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import com.codeforge.core.domain.model.LogEntry
-import com.codeforge.core.domain.model.LogcatFilter
-import com.codeforge.core.domain.model.LogcatSource
-import com.codeforge.core.domain.model.StackFrame
-import com.codeforge.core.domain.repository.LogcatRepository
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -62,7 +64,8 @@ class BuildViewModel internal constructor(
     private val testRunnerRepository: TestRunnerRepository? = null,
     private val testRunRequestBridge: TestRunRequestBridge? = null,
     externalScope: CoroutineScope? = null,
-    private val pluginEvents: PluginEventSink = NoOpPluginEventSink
+    private val pluginEvents: PluginEventSink = NoOpPluginEventSink,
+    private val indexer: ProjectIndexer? = null,
 ) : ViewModel() {
 
     @Inject
@@ -74,7 +77,8 @@ class BuildViewModel internal constructor(
         testRunnerRepository: TestRunnerRepository,
         testRunRequestBridge: TestRunRequestBridge,
         @ApplicationContext context: Context,
-        pluginEvents: PluginEventSink
+        pluginEvents: PluginEventSink,
+        indexer: ProjectIndexer,
     ) : this(
         gradleBuildRepository,
         openFileRequestBridge,
@@ -84,7 +88,8 @@ class BuildViewModel internal constructor(
         testRunnerRepository,
         testRunRequestBridge,
         null,
-        pluginEvents
+        pluginEvents,
+        indexer,
     )
 
     private val scope: CoroutineScope = externalScope ?: viewModelScope
@@ -98,6 +103,7 @@ class BuildViewModel internal constructor(
     val effects = _effects.receiveAsFlow()
 
     private var activeBuildJob: Job? = null
+    private var moduleWatchJob: Job? = null
     private var activeInstallJob: Job? = null
     private var activeLogcatJob: Job? = null
     private var logcatFlushJob: Job? = null
@@ -186,24 +192,31 @@ class BuildViewModel internal constructor(
         startBuild(SYNC_TASK, autoRunOnSuccess = false, isSync = true)
     }
 
-    private fun detectModules(root: File) {
-        val modules = mutableListOf<String>()
-        modules.add(":")
-        val subDirs = root.listFiles { f -> f.isDirectory && !f.name.startsWith(".") && f.name != "build" }
-        if (subDirs != null) {
-            for (dir in subDirs) {
-                if (File(dir, "build.gradle.kts").isFile || File(dir, "build.gradle").isFile) {
-                    modules.add(":${dir.name}")
-                }
-                val nested = dir.listFiles { f -> f.isDirectory && !f.name.startsWith(".") && f.name != "build" }
-                if (nested != null) {
-                    for (n in nested) {
-                        if (File(n, "build.gradle.kts").isFile || File(n, "build.gradle").isFile) {
-                            modules.add(":${dir.name}:${n.name}")
-                        }
-                    }
-                }
+    // Module aus settings.gradle über den Projektindex (exakt, auch verschachtelte/umgeleitete Ordner, ohne
+    // Gradle-Lauf); der Index meldet neue/entfernte Module selbst. Ohne Index: einfache Ordnersuche.
+    private suspend fun detectModules(root: File) {
+        if (detectModulesFromIndex(root)) return
+        detectModulesFromFolders(root)
+    }
+
+    private suspend fun detectModulesFromIndex(root: File): Boolean {
+        val source = indexer ?: return false
+        val index = source.index(root.path).getOrNull() ?: return false
+        _uiState.update { it.copy(availableModules = index.modules.map { m -> m.gradlePath }) }
+        moduleWatchJob?.cancel()
+        moduleWatchJob = scope.launch {
+            source.changes(root.path).filter { it.structureChanged }.collect {
+                source.cached(root.path)?.let { fresh -> _uiState.update { s -> s.copy(availableModules = fresh.modules.map { m -> m.gradlePath }) } }
             }
+        }
+        return true
+    }
+
+    private fun detectModulesFromFolders(root: File) {
+        fun isModule(dir: File) = File(dir, "build.gradle.kts").isFile || File(dir, "build.gradle").isFile
+        fun subDirs(dir: File) = dir.listFiles { f -> f.isDirectory && !f.name.startsWith(".") && f.name != "build" }.orEmpty().toList()
+        val modules = listOf(":") + subDirs(root).flatMap { dir ->
+            listOfNotNull(":${dir.name}".takeIf { isModule(dir) }) + subDirs(dir).filter(::isModule).map { ":${dir.name}:${it.name}" }
         }
         _uiState.update { it.copy(availableModules = modules.sorted()) }
     }

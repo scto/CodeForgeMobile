@@ -32,6 +32,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -76,11 +77,19 @@ class DependencyUpdateRepositoryImpl internal constructor(
             val dismissed = withContext(ioDispatcher) { dismissals.dismissed(key) }
             modify(key) { it.copy(dismissedKeys = dismissed) }
             check(key, force = false)
+            // Der Indexer hält das Projekt aktuell; geänderte Build-Dateien → neu prüfen, ohne Projekt-Scan.
+            indexer.changes(key)
+                .filter { change -> change.all.any(::isDependencyFile) }
+                .collect {
+                    runCheck(key, force = false, reindex = false)
+                    modify(key) { it.copy(externalChangeCount = it.externalChangeCount + 1) }
+                }
         }
     }
 
+    // Index aus dem Cache: der Indexer beobachtet das Projekt und baut nur neu, wenn er es nicht (mehr) tut.
     override suspend fun check(rootPath: String, force: Boolean): Result<List<DependencyUpdate>> =
-        runCheck(key(rootPath), force, reindex = true)
+        runCheck(key(rootPath), force, reindex = false)
 
     override suspend fun clearDismissed(): Int {
         val count = withContext(ioDispatcher) { dismissals.clear() }
@@ -225,5 +234,12 @@ class DependencyUpdateRepositoryImpl internal constructor(
         states.update { it + (key to transform(it[key] ?: ProjectUpdateState(key))) }
     }
 
+    private fun isDependencyFile(path: String): Boolean =
+        DEPENDENCY_FILE_SUFFIXES.any { path.endsWith(it) }
+
     private fun key(rootPath: String): String = File(rootPath).absoluteFile.normalize().path
+
+    private companion object {
+        val DEPENDENCY_FILE_SUFFIXES = listOf(".versions.toml", ".gradle", ".gradle.kts", "gradle.properties")
+    }
 }

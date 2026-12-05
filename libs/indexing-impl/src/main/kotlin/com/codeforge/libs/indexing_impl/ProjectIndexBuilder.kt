@@ -25,7 +25,14 @@ object ProjectIndexBuilder {
         val root = File(rootPath).absoluteFile.normalize()
         require(root.isDirectory) { Res.string(R.string.index_projektordner_existiert_nicht, root.path) }
 
-        val files = ProjectScanner.scan(root, onProgress)
+        return derive(root, ProjectScanner.scan(root, onProgress), nowMillis)
+    }
+
+    /**
+     * Leitet Module, Versionskataloge und Repositories aus der Dateiliste ab (liest nur settings- und
+     * Build-Dateien, kein Verzeichnis-Scan) – auch für inkrementelle Updates.
+     */
+    fun derive(root: File, files: List<IndexedFile>, nowMillis: Long = System.currentTimeMillis()): ProjectIndex {
         val byRelative = files.associateBy { it.relativePath }
 
         val settingsIndexed: IndexedFile? = byRelative["settings.gradle.kts"] ?: byRelative["settings.gradle"]

@@ -13,14 +13,18 @@ import com.codeforge.core.resources.Res
 import com.codeforge.libs.code_tools.module.GradleModulePath
 import com.codeforge.libs.code_tools.module.ModuleMaker
 import com.codeforge.libs.code_tools.module.ModuleRequest
+import com.codeforge.libs.indexing_api.ProjectIndex
+import com.codeforge.libs.indexing_api.ProjectIndexer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,7 +35,10 @@ import kotlinx.coroutines.withContext
 class ModuleMakerViewModel @Inject constructor(
     private val fileSyncBridge: FileSyncBridge,
     private val openFileBridge: OpenFileRequestBridge,
+    private val indexer: ProjectIndexer,
 ) : ViewModel() {
+
+    private var watchJob: Job? = null
 
     private val _state = MutableStateFlow(ModuleMakerUiState())
     /** UI-Zustand. */
@@ -71,6 +78,17 @@ class ModuleMakerViewModel @Inject constructor(
             }
             recompute()
         }
+        // Vorhandene Module aus dem Index; neue/entfernte Module (auch per Hand in settings.gradle) erscheinen sofort.
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            indexer.index(rootPath).getOrNull()?.let(::applyModules)
+            indexer.changes(rootPath).filter { it.structureChanged }.collect { indexer.cached(rootPath)?.let(::applyModules) }
+        }
+    }
+
+    private fun applyModules(index: ProjectIndex) {
+        _state.update { it.copy(existingModules = index.modules.filter { m -> !m.isRoot }.map { m -> m.gradlePath }) }
+        recompute()
     }
 
     /** Eingabe validieren und Vorschau berechnen (rein, billig). */
@@ -80,6 +98,7 @@ class ModuleMakerViewModel @Inject constructor(
             GradleModulePath.parse(s.input).fold(
                 onSuccess = { path ->
                     val base = s.basePackageOverride.ifBlank { s.detectedBasePackage ?: "com.example" }
+                    val registered = path.path in s.existingModules
                     val exists = File(s.rootPath, path.relativeDir).let { d -> d.exists() && !d.list().isNullOrEmpty() }
                     s.copy(
                         preview = ModulePreview(
@@ -89,7 +108,11 @@ class ModuleMakerViewModel @Inject constructor(
                             className = ModuleMaker.className(path),
                             buildFileName = if (s.detectedKotlinDsl == false) "build.gradle" else "build.gradle.kts",
                         ),
-                        inputError = if (exists) Res.string(R.string.modulemaker_ordner_existiert_bereits, path.relativeDir) else null,
+                        inputError = when {
+                            registered -> Res.string(R.string.modulemaker_modul_existiert_bereits, path.path)
+                            exists -> Res.string(R.string.modulemaker_ordner_existiert_bereits, path.relativeDir)
+                            else -> null
+                        },
                     )
                 },
                 onFailure = { s.copy(preview = null, inputError = it.message) },
@@ -121,6 +144,8 @@ class ModuleMakerViewModel @Inject constructor(
                         }
                     }
                     fileSyncBridge.notifyExternalChange(changed)
+                    // Neuer Modulordner → Index, Dateibaum, Gradle-Modulliste aktualisieren sich.
+                    fileSyncBridge.notifyDirectoryChange(r.moduleDir)
                     _state.update { it.copy(isCreating = false, result = r, input = "", preview = null) }
                     _effects.send(ModuleMakerUiEffect.ShowSnackbar(Res.string(R.string.modulemaker_modul_angelegt, r.gradlePath)))
                 }

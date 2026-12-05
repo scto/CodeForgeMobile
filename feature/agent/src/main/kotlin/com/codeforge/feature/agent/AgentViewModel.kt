@@ -4,21 +4,22 @@
  */
 package com.codeforge.feature.agent
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codeforge.core.domain.agent.AgentAttachment
 import com.codeforge.core.domain.ai.AiProviderType
+import com.codeforge.core.domain.extension.ContributionRepository
+import com.codeforge.core.domain.extension.PluginToolRunner
 import com.codeforge.core.domain.repository.AiRepository
 import com.codeforge.core.domain.repository.GradleBuildRepository
 import com.codeforge.core.domain.repository.LspClientRepository
 import com.codeforge.core.navigation.FileSyncBridge
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
-import android.util.Log
-import com.codeforge.core.domain.agent.AgentAttachment
 import com.codeforge.libs.agent.AgentEvent
 import com.codeforge.libs.agent.AgentHistoryStore
 import com.codeforge.libs.agent.AgentLoop
-import com.codeforge.libs.agent.ProjectContext
 import com.codeforge.libs.agent.AgentMessage
 import com.codeforge.libs.agent.AgentPermissionPolicy
 import com.codeforge.libs.agent.AgentSystemPrompt
@@ -29,11 +30,12 @@ import com.codeforge.libs.agent.CheckpointWorkspace
 import com.codeforge.libs.agent.FileAgentWorkspace
 import com.codeforge.libs.agent.FinishReason
 import com.codeforge.libs.agent.PermissionMode
+import com.codeforge.libs.agent.ProjectContext
 import com.codeforge.libs.agent.TextDiff
 import com.codeforge.libs.agent.TodoStore
 import com.codeforge.libs.agent.ToolApprover
-import com.codeforge.core.domain.extension.ContributionRepository
-import com.codeforge.core.domain.extension.PluginToolRunner
+import com.codeforge.libs.indexing_api.ProjectOverview
+import com.codeforge.libs.indexing_api.ProjectVfs
 import com.codeforge.libs.mcp.McpManager
 import com.codeforge.libs.mcp.McpServerConfig
 import com.codeforge.libs.mcp.McpSource
@@ -43,6 +45,7 @@ import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,7 +53,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -69,6 +71,7 @@ class AgentViewModel @Inject constructor(
     private val previewRenderer: com.codeforge.core.domain.repository.ComposePreviewRenderer? = null,
     private val codeFormatter: com.codeforge.core.domain.repository.CodeFormatterRepository? = null,
     private val builtInSkills: BuiltInAgentSkills? = null,
+    private val vfs: ProjectVfs? = null,
     private val llmFactory: AgentLlmFactory,
 ) : ViewModel() {
 
@@ -318,7 +321,8 @@ class AgentViewModel @Inject constructor(
     }
 
     private fun newSession(root: File): Session {
-        val files = FileAgentWorkspace(root) { path -> diagnostics.query(root, path) }
+        val view = vfs?.let { VfsAgentFileView(it, root.path) }
+        val files = FileAgentWorkspace(root, view = view) { path -> diagnostics.query(root, path) }
         val checkpoint = CheckpointWorkspace(SyncingAgentWorkspace(files, root, fileSync))
         val todos = TodoStore()
         val memory = com.codeforge.libs.agent.FileAgentMemory(connections.memoryFile(root))
@@ -430,6 +434,8 @@ class AgentViewModel @Inject constructor(
             turnId = current.checkpoint.beginTurn()
 
             val context = loadContext(current.root)
+            // Index sicherstellen (Dateiliste für Suche, Übersicht für den Prompt); danach aus dem Cache.
+            val overview = vfs?.index(current.root.path)?.getOrNull()?.let(ProjectOverview::describe).orEmpty()
             val registry = AgentToolRegistry(current.builtins + mcp.tools.value + pluginTools(current.root) + context.tools())
             val notes = mcp.serverNotes()
             val memoryNotes = runCatching { current.memory.read() }.getOrDefault("").take(MEMORY_PROMPT_MAX)
@@ -440,6 +446,7 @@ class AgentViewModel @Inject constructor(
                 systemPrompt = AgentSystemPrompt.default(current.root.name) +
                     (if (notes.isBlank()) "" else "\n\n<mcp-server-notes>\n$notes\n</mcp-server-notes>") +
                     (if (memoryNotes.isBlank()) "" else "\n\n<project-memory>\n$memoryNotes\n</project-memory>") +
+                    projectStructureSection(overview) +
                     context.promptSection(),
             )
             var streamingId: Long? = null
@@ -561,3 +568,7 @@ class AgentViewModel @Inject constructor(
         private const val TAG = "CodeForgeAgent"
     }
 }
+
+// Projektübersicht aus dem Index für den System-Prompt (leer, wenn nicht indexiert).
+private fun projectStructureSection(overview: String): String =
+    if (overview.isBlank()) "" else "\n\n" + listOf("<project-structure>", overview, "</project-structure>").joinToString("\n")

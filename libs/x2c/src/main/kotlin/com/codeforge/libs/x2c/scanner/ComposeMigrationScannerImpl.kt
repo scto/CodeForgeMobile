@@ -7,18 +7,22 @@ import com.codeforge.core.domain.model.LayoutUsage
 import com.codeforge.core.domain.model.X2cPlan
 import com.codeforge.core.domain.repository.ComposeMigrationScanner
 import com.codeforge.core.domain.repository.LayoutUsageAnalyzer
+import com.codeforge.libs.indexing_api.ProjectFiles
+import com.codeforge.libs.indexing_api.ProjectVfs
 import com.codeforge.libs.x2c.analysis.LayoutUsageAnalyzerImpl
-import org.xml.sax.Attributes
-import org.xml.sax.InputSource
-import org.xml.sax.helpers.DefaultHandler
 import java.io.File
 import java.io.StringReader
 import javax.xml.XMLConstants
 import javax.xml.parsers.SAXParserFactory
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.helpers.DefaultHandler
 
 /** Scannt ein Projekt nach Layouts, Compose-Nutzung und Migrationsmöglichkeiten. */
 class ComposeMigrationScannerImpl(
-    private val usageAnalyzer: LayoutUsageAnalyzer = LayoutUsageAnalyzerImpl()
+    private val usageAnalyzer: LayoutUsageAnalyzer = LayoutUsageAnalyzerImpl(),
+    // Virtuelles Dateisystem: Dateiliste aus dem Projektindex, Inhalte aus dem Cache (ohne: Platte).
+    private val vfs: ProjectVfs? = null,
 ) : ComposeMigrationScanner {
 
     companion object {
@@ -101,16 +105,14 @@ class ComposeMigrationScannerImpl(
         val layoutFiles = mutableListOf<String>()
         val layoutModules = mutableSetOf<String>()
 
-        root.walkTopDown()
-            .onEnter { dir -> !EXCLUDED_DIRS.contains(dir.name) }
-            .filter { it.isFile }
+        ProjectFiles.list(root, vfs, EXCLUDED_DIRS)
             .forEach { file ->
                 val name = file.name
                 val path = file.invariantSeparatorsPath
 
                 // Build file inspection for AGP & Compose
                 if (name == "build.gradle" || name == "build.gradle.kts") {
-                    val content = runCatching { file.readText() }.getOrDefault("")
+                    val content = ProjectFiles.readText(file, vfs).orEmpty()
                     if (!isAndroid && AGP_MARKERS.any { content.contains(it) }) {
                         isAndroid = true
                     }

@@ -11,21 +11,40 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
+ * Schnelle Projektsicht für den Agenten (in der App: das virtuelle Dateisystem). Liefert die Dateiliste ohne
+ * Ordner-Durchlauf und Inhalte aus dem Cache bzw. aus ungespeicherten Editor-Puffern.
+ */
+interface AgentFileView {
+    /** Absolute Pfade aller Projektdateien oder `null` (dann wird der Ordner durchlaufen). */
+    fun files(): List<String>?
+
+    /** Text von [path] oder `null` (binär, zu groß, fehlt). */
+    fun readText(path: String, maxBytes: Long): String?
+}
+
+/**
  * Dateisystem-Arbeitsbereich für den Agenten.
  *
  * @param root Projektstamm.
  * @param ignoredDirs Ordnernamen, die Suche und Listing überspringen (Build-Ausgaben, `.git` …).
  * @param maxFileBytes Größere Dateien werden weder gelesen noch durchsucht.
+ * @param view Optionale schnelle Projektsicht (VFS); ohne sie wird direkt von der Platte gelesen.
  * @param diagnosticsProvider Liefert Diagnosen (LSP/Build); Pfade sind relativ zum Projektstamm.
  */
 class FileAgentWorkspace(
     private val root: File,
     private val ignoredDirs: Set<String> = DEFAULT_IGNORED,
     private val maxFileBytes: Long = 1_000_000,
+    private val view: AgentFileView? = null,
     private val diagnosticsProvider: suspend (path: String?) -> List<AgentDiagnostic> = { emptyList() },
 ) : AgentWorkspace {
 
     private val rootCanonical: File = root.canonicalFile
+
+    // Pfade der Projektsicht beziehen sich auf den nicht aufgelösten Projektpfad (z. B. /sdcard/… statt /storage/…).
+    private val viewRoot: String = root.absoluteFile.normalize().path
+
+    private fun viewPath(file: File): String = File(viewRoot, relative(file)).path
 
     private fun resolve(path: String): File {
         val rel = normalizeProjectPath(path)
@@ -44,7 +63,7 @@ class FileAgentWorkspace(
         when {
             !f.isFile -> null
             f.length() > maxFileBytes -> throw ToolArgumentException("Datei zu groß (${f.length()} Bytes, Limit $maxFileBytes): $path")
-            else -> f.readText()
+            else -> view?.readText(viewPath(f), maxFileBytes) ?: f.readText()
         }
     }
 
@@ -84,25 +103,45 @@ class FileAgentWorkspace(
             val start = resolve(path)
             if (query.isEmpty() || !start.exists()) return@withContext emptyList()
             val hits = ArrayList<SearchHit>()
-            val files = if (start.isFile) sequenceOf(start) else walk(start)
+            val files = if (start.isFile) sequenceOf(start) else indexed(start) ?: walk(start)
             for (file in files) {
                 if (hits.size >= maxResults) break
-                if (file.length() > maxFileBytes || looksBinary(file)) continue
                 val rel = relative(file)
-                file.useLines { lines ->
-                    for ((i, line) in lines.withIndex()) {
-                        if (line.contains(query, ignoreCase = true)) {
-                            hits += SearchHit(rel, i + 1, line.trim().take(MAX_LINE))
-                            if (hits.size >= maxResults) break
-                        }
-                    }
+                val cached = view?.readText(viewPath(file), maxFileBytes)
+                if (cached != null) {
+                    searchLines(cached.lineSequence(), query, rel, hits, maxResults)
+                    continue
                 }
+                if (file.length() > maxFileBytes || looksBinary(file)) continue
+                file.useLines { lines -> searchLines(lines, query, rel, hits, maxResults) }
             }
             hits
         }
 
     override suspend fun diagnostics(path: String?): List<AgentDiagnostic> =
         diagnosticsProvider(path?.let { normalizeProjectPath(it).ifEmpty { null } })
+
+    private fun searchLines(lines: Sequence<String>, query: String, rel: String, hits: MutableList<SearchHit>, maxResults: Int) {
+        for ((i, line) in lines.withIndex()) {
+            if (line.contains(query, ignoreCase = true)) {
+                hits += SearchHit(rel, i + 1, line.trim().take(MAX_LINE))
+                if (hits.size >= maxResults) break
+            }
+        }
+    }
+
+    // Dateiliste aus der Projektsicht (ohne Ordner-Durchlauf), gleiche Ausschlüsse wie walk().
+    private fun indexed(dir: File): Sequence<File>? {
+        val all = view?.files() ?: return null
+        val base = viewRoot + File.separator
+        val prefix = dir.path + File.separator
+        return all.asSequence()
+            .filter { it.startsWith(base) }
+            .map { File(rootCanonical, it.substring(base.length)) }
+            .filter { dir == rootCanonical || it.path.startsWith(prefix) }
+            .filter { f -> f.relativeTo(dir).path.split(File.separatorChar).dropLast(1).none { it in ignoredDirs } }
+            .sortedBy { it.path }
+    }
 
     private fun walk(dir: File): Sequence<File> = sequence {
         val children = dir.listFiles().orEmpty().sortedBy { it.name }

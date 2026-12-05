@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.libs.code_tools.module.ModuleResult
 import com.codeforge.libs.code_tools.module.ModuleType
+import com.codeforge.ui3.CfBadge
 import com.codeforge.ui3.CfCard
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfField
@@ -98,6 +100,7 @@ fun ModuleMakerScreen(
             TypeGroup(state, onEvent)
             InputGroup(state, onEvent)
             state.preview?.let { PreviewGroup(it) }
+            if (state.existingModules.isNotEmpty()) ExistingModulesGroup(state.existingModules)
             state.error?.let { Banner(it, isError = true) }
             state.result?.let { ResultCard(it, state.rootPath, onEvent) }
         }
@@ -114,6 +117,20 @@ fun ModuleMakerScreen(
                 Icon(Icons.Filled.CreateNewFolder, contentDescription = null, modifier = Modifier.size(18.dp))
             }
             Text(stringRes(R.string.modulemaker_modul_erstellen), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+// Vorhandene Module (aus dem Projektindex) – hilft beim Benennen und vermeidet Doppelte.
+@Composable
+private fun ExistingModulesGroup(modules: List<String>) {
+    CfGroup(title = stringRes(R.string.modulemaker_vorhandene_module, modules.size)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap),
+            verticalArrangement = Arrangement.spacedBy(CfSpace.ChipGap),
+            modifier = Modifier.fillMaxWidth().padding(CfSpace.M),
+        ) {
+            modules.forEach { CfBadge(it, CfColors.textSecondary) }
         }
     }
 }

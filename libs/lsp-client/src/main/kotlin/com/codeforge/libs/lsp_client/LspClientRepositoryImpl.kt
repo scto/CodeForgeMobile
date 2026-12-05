@@ -236,6 +236,13 @@ class LspClientRepositoryImpl(
         updateActiveSessionState()
     }
 
+    override suspend fun didChangeWatchedFiles(workspaceRootPath: String, changes: List<Pair<String, Int>>) {
+        val root = java.io.File(workspaceRootPath).absoluteFile.normalize().path
+        sessions.values
+            .filter { java.io.File(it.workspaceRootPath).absoluteFile.normalize().path == root }
+            .forEach { it.didChangeWatchedFiles(changes) }
+    }
+
     override fun setSessionAlongside(sessionId: String, alongside: Boolean) {
         if (alongside) alongsideSessions += sessionId else alongsideSessions -= sessionId
     }

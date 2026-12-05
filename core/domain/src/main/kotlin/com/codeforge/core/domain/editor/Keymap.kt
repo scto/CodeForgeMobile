@@ -118,6 +118,7 @@ enum class KeymapAction(val id: String, val category: KeymapCategory, val defaul
     ORGANIZE_IMPORTS("organize_imports", KeymapCategory.CODE, KeyChord("O", ctrl = true, alt = true)),
 
     COMMAND_PALETTE("command_palette", KeymapCategory.NAVIGATION, KeyChord("P", ctrl = true, shift = true)),
+    QUICK_OPEN("quick_open", KeymapCategory.NAVIGATION, KeyChord("N", ctrl = true, shift = true)),
     FIND("find", KeymapCategory.NAVIGATION, KeyChord("F", ctrl = true)),
     GO_TO_LINE("go_to_line", KeymapCategory.NAVIGATION, KeyChord("G", ctrl = true)),
     OUTLINE("outline", KeymapCategory.NAVIGATION, KeyChord("F12", ctrl = true)),

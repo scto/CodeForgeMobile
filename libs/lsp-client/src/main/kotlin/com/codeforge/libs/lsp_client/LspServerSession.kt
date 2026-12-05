@@ -155,88 +155,11 @@ class LspServerSession(
             val initializeParams = buildJsonObject {
                 put("processId", android.os.Process.myPid())
                 put("rootUri", "file://$workspaceRootPath")
+                put("workspaceFolders", workspaceFoldersJson(workspaceRootPath))
                 // lsp.json / workspace.json → "initializationOptions"
                 initializationOptions?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
                     ?.let { put("initializationOptions", it) }
-                put("capabilities", buildJsonObject {
-                    put("workspace", buildJsonObject {
-                        put("configuration", true)
-                        put("didChangeConfiguration", buildJsonObject { put("dynamicRegistration", false) })
-                    })
-                    put("textDocument", buildJsonObject {
-                        put("synchronization", buildJsonObject {
-                            put("dynamicRegistration", true)
-                            put("willSave", false)
-                            put("willSaveWaitUntil", false)
-                            put("didSave", false)
-                        })
-                        put("completion", buildJsonObject {
-                            put("dynamicRegistration", true)
-                            put("completionItem", buildJsonObject {
-                                put("snippetSupport", true)
-                            })
-                        })
-                        put("hover", buildJsonObject {
-                            put("contentFormat", buildJsonArray {
-                                add(JsonPrimitive("markdown"))
-                                add(JsonPrimitive("plaintext"))
-                            })
-                        })
-                        put("codeAction", buildJsonObject {
-                            put("dynamicRegistration", true)
-                            put("codeActionLiteralSupport", buildJsonObject {
-                                put("codeActionKind", buildJsonObject {
-                                    put("valueSet", buildJsonArray {
-                                        add(JsonPrimitive(""))
-                                        add(JsonPrimitive("quickfix"))
-                                        add(JsonPrimitive("refactor"))
-                                        add(JsonPrimitive("refactor.extract"))
-                                        add(JsonPrimitive("refactor.inline"))
-                                        add(JsonPrimitive("refactor.rewrite"))
-                                        add(JsonPrimitive("source"))
-                                        add(JsonPrimitive("source.organizeImports"))
-                                    })
-                                })
-                            })
-                        })
-                        put("rename", buildJsonObject {
-                            put("dynamicRegistration", true)
-                            put("prepareSupport", true)
-                        })
-                        put("documentSymbol", buildJsonObject {
-                            put("hierarchicalDocumentSymbolSupport", true)
-                        })
-                        put("definition", buildJsonObject {
-                            put("dynamicRegistration", true)
-                        })
-                        put("references", buildJsonObject {
-                            put("dynamicRegistration", true)
-                        })
-                        put("foldingRange", buildJsonObject {
-                            put("lineFoldingOnly", true)
-                        })
-                        put("inlayHint", buildJsonObject {
-                            put("dynamicRegistration", false)
-                        })
-                    })
-                    put("workspace", buildJsonObject {
-                        put("applyEdit", true)
-                        put("executeCommand", buildJsonObject { put("dynamicRegistration", false) })
-                        put("fileOperations", buildJsonObject {
-                            put("dynamicRegistration", false)
-                            put("willRename", true)
-                            put("didRename", true)
-                        })
-                        put("workspaceEdit", buildJsonObject {
-                            put("documentChanges", true)
-                            put("resourceOperations", buildJsonArray {
-                                add(JsonPrimitive("create"))
-                                add(JsonPrimitive("rename"))
-                                add(JsonPrimitive("delete"))
-                            })
-                        })
-                    })
-                })
+                put("capabilities", clientCapabilities())
             }
             val initResponse = rpcConnection.sendRequest("initialize", initializeParams)
             _serverCapabilities.value = parseServerCapabilities(initResponse["result"])
@@ -385,6 +308,16 @@ class LspServerSession(
                 )
             }
         )
+    }
+
+    /**
+     * Meldet Dateiänderungen außerhalb des Editors (`workspace/didChangeWatchedFiles`).
+     * [changes]: absoluter Pfad → Art (1 = angelegt, 2 = geändert, 3 = gelöscht).
+     */
+    fun didChangeWatchedFiles(changes: List<Pair<String, Int>>) {
+        if (changes.isEmpty()) return
+        touch()
+        notifySafely("workspace/didChangeWatchedFiles", watchedFilesParams(changes))
     }
 
     /** Meldet das Schließen eines Dokuments (`textDocument/didClose`). */
@@ -761,6 +694,7 @@ class LspServerSession(
                 com.codeforge.core.domain.config.lspSettingsSection(configSettings, section) ?: JsonNull
             })
         }
+        if (method == "workspace/workspaceFolders") return workspaceFoldersJson(workspaceRootPath)
         if (method == "workspace/applyEdit" && params != null) {
             val edit = parseWorkspaceEdit(params["edit"])
             val applied = if (edit != null) {

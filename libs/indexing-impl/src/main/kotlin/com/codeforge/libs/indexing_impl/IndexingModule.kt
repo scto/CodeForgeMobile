@@ -5,6 +5,7 @@
 package com.codeforge.libs.indexing_impl
 
 import com.codeforge.libs.indexing_api.ProjectIndexer
+import com.codeforge.libs.indexing_api.ProjectVfs
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,4 +20,9 @@ abstract class IndexingModule {
     @Binds
     @Singleton
     abstract fun bindProjectIndexer(impl: ProjectIndexerImpl): ProjectIndexer
+
+    /** Bindet das virtuelle Dateisystem. */
+    @Binds
+    @Singleton
+    abstract fun bindProjectVfs(impl: ProjectVfsImpl): ProjectVfs
 }

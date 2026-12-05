@@ -355,6 +355,7 @@ internal fun keymapActionLabel(action: KeymapAction): String {
             KeymapAction.SIGNATURE_HELP -> R.string.keymap_action_signature_help
             KeymapAction.ORGANIZE_IMPORTS -> R.string.keymap_action_organize_imports
             KeymapAction.COMMAND_PALETTE -> R.string.keymap_action_command_palette
+            KeymapAction.QUICK_OPEN -> R.string.keymap_action_quick_open
             KeymapAction.FIND -> R.string.keymap_action_find
             KeymapAction.GO_TO_LINE -> R.string.keymap_action_go_to_line
             KeymapAction.OUTLINE -> R.string.keymap_action_outline

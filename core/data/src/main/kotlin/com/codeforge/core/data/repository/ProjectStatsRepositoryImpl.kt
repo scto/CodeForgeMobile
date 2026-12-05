@@ -5,6 +5,7 @@ import com.codeforge.core.domain.model.GitStats
 import com.codeforge.core.domain.model.ProjectStats
 import com.codeforge.core.domain.repository.GitRepository
 import com.codeforge.core.domain.repository.ProjectStatsRepository
+import com.codeforge.libs.indexing_api.ProjectVfs
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -13,11 +14,14 @@ import kotlinx.coroutines.withContext
 /** Projektauswertung: Dateien über [ProjectStatsAnalyzer], Historie über Git. */
 class ProjectStatsRepositoryImpl @Inject constructor(
     private val git: GitRepository,
+    private val vfs: ProjectVfs,
 ) : ProjectStatsRepository {
 
     override suspend fun analyze(rootPath: String, onProgress: (Int) -> Unit): Result<ProjectStats> = withContext(Dispatchers.IO) {
         runCatching {
-            val stats = ProjectStatsAnalyzer.analyze(File(rootPath), onProgress = onProgress)
+            // Dateiliste aus dem Projektindex (kein eigener Durchlauf), Zeilen aus VFS-Cache bzw. gemerkten Zählungen.
+            val indexed = vfs.index(rootPath).getOrNull()?.files
+            val stats = ProjectStatsAnalyzer.analyze(File(rootPath), onProgress = onProgress, indexed = indexed, vfs = vfs)
             val gitStats = readGit(rootPath)
             // Der erste Commit ist das verlässlichste Erstellungsdatum – sofern die ganze Historie gelesen wurde.
             val first = gitStats?.firstCommitMillis

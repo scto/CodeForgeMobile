@@ -8,6 +8,9 @@ import androidx.compose.runtime.Immutable
 import com.codeforge.libs.code_tools.search.ProjectSearchResult
 import com.codeforge.libs.code_tools.search.TextMatch
 
+/** Dateiart-Filter der Suche (aus dem Projektindex). */
+enum class SearchKind { ALL, KOTLIN, JAVA, XML, GRADLE }
+
 /** Zustand der Projektsuche. */
 @Immutable
 data class SearchUiState(
@@ -29,6 +32,12 @@ data class SearchUiState(
     /** Relative Pfade eingeklappter Dateigruppen. */
     val collapsed: Set<String> = emptySet(),
     val confirmReplaceAll: Boolean = false,
+    /** Gradle-Module des Projekts (aus dem Index; leer, solange nicht indexiert). */
+    val modules: List<String> = emptyList(),
+    /** Nur in diesem Modul suchen (Gradle-Pfad); `null` = ganzes Projekt. */
+    val scopeModule: String? = null,
+    /** Nur Dateien dieser Art. */
+    val scopeKind: SearchKind = SearchKind.ALL,
 ) {
     /** Ob „Ersetzen“ möglich ist (Treffer vorhanden, nichts läuft). */
     val canReplace: Boolean get() = query.isNotEmpty() && result?.totalMatches?.let { it > 0 } == true && !isReplacing
@@ -72,6 +81,10 @@ sealed interface SearchUiEvent {
     data object ConfirmReplaceAll : SearchUiEvent
     /** Suche wiederholen. */
     data object Rerun : SearchUiEvent
+    /** Suche auf ein Modul beschränken (`null` = ganzes Projekt). */
+    data class ScopeModule(val gradlePath: String?) : SearchUiEvent
+    /** Suche auf eine Dateiart beschränken. */
+    data class ScopeKind(val kind: SearchKind) : SearchUiEvent
 }
 
 /** Einmalige Effekte. */

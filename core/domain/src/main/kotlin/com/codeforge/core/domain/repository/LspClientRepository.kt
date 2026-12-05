@@ -124,6 +124,12 @@ interface LspClientRepository {
     /** Meldet das Schließen eines Dokuments. */
     suspend fun didClose(path: String)
 
+    /**
+     * Meldet Dateiänderungen außerhalb des Editors an alle Sitzungen unter [workspaceRootPath]
+     * (`workspace/didChangeWatchedFiles`); [changes]: Pfad → 1 angelegt, 2 geändert, 3 gelöscht.
+     */
+    suspend fun didChangeWatchedFiles(workspaceRootPath: String, changes: List<Pair<String, Int>>) {}
+
     /** Fordert Vervollständigungen an. */
     suspend fun requestCompletion(path: String, position: LspPosition): Result<List<LspCompletionItem>>
     /** Fordert Hover-Informationen an. */

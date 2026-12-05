@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
+    implementation(project(":libs:indexing-api"))
     implementation(project(":libs:code-tools"))
 
     implementation(platform(libs.androidx.compose.bom))
