@@ -2,22 +2,18 @@
 package com.codeforge.app
 
 import androidx.compose.foundation.layout.Box
+import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import android.net.Uri
@@ -122,9 +118,9 @@ private class Scope(override val pluginId: String, private val onClose: () -> Un
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PluginToolWindowSheet(pluginId: String, window: PluginToolWindow, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
-        Text(window.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
-        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp).padding(12.dp)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, containerColor = CfColors.panel) {
+        CfPanelHeader(title = window.title)
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp).padding(CfSpace.M)) {
             window.Content(Scope(pluginId, onDismiss), Modifier.fillMaxWidth())
         }
     }
@@ -140,17 +136,7 @@ fun PluginFullScreen(
     modifier: Modifier = Modifier,
     content: @Composable (PluginUiScope, Modifier) -> Unit
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringRes(R.string.common_zurueck)) }
-                }
-            )
-        }
-    ) { padding ->
+    SettingsScaffold(title = title, onBack = onBack, modifier = modifier) { padding ->
         content(Scope(pluginId, onBack), Modifier.fillMaxSize().padding(padding))
     }
 }
@@ -159,9 +145,7 @@ fun PluginFullScreen(
 @Composable
 fun PluginUiMissing(onBack: () -> Unit) {
     PluginFullScreen(title = stringRes(R.string.plugin_ui_missing_title), pluginId = "", onBack = onBack) { _, modifier ->
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Text(stringRes(R.string.plugin_ui_missing), style = MaterialTheme.typography.bodyMedium)
-        }
+        CfEmptyState(title = stringRes(R.string.plugin_ui_missing), modifier = modifier)
     }
 }
 

@@ -6,6 +6,13 @@
 package com.codeforge.plugin.gradle
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.Alignment
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,11 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -97,28 +100,34 @@ private class GradlePanel(private val context: PluginContext) : PluginPanel {
         }
 
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(buildState, style = MaterialTheme.typography.labelSmall)
+            Text(buildState, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                modules.forEach { (m, _) -> FilterChip(selected = m == selected, onClick = { selected = m }, label = { Text(m.gradlePath) }) }
+                modules.forEach { (m, _) -> CfChip(label = m.gradlePath, selected = m == selected, onClick = { selected = m }) }
             }
             selected?.let { m ->
                 val android = modules.firstOrNull { it.first == m }?.second == true
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     GradleTasks.forModule(m.gradlePath, android).forEach { t ->
-                        AssistChip(onClick = { run(listOf(t)) }, enabled = !running, label = { Text(t.substringAfterLast(':')) })
+                        CfSecondaryButton(text = t.substringAfterLast(':'), onClick = { run(listOf(t)) }, enabled = !running)
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(custom, { custom = it }, singleLine = true, label = { Text("Aufgaben, z. B. :app:bundleRelease") }, modifier = Modifier.weight(1f))
-                Button(onClick = { run(GradleTasks.parse(custom)) }, enabled = !running && custom.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) { Text("Start") }
+            Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    custom, { custom = it }, singleLine = true,
+                    placeholder = { Text("Aufgaben, z. B. :app:bundleRelease") },
+                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.weight(1f)
+                )
+                CfPrimaryButton(text = "Start", onClick = { run(GradleTasks.parse(custom)) }, enabled = !running && custom.isNotBlank())
             }
-            if (running) OutlinedButton(onClick = { scope.launch { context.hostServices.build.cancel() } }) { Text("Abbrechen") }
+            if (running) CfSecondaryButton(text = "Abbrechen", onClick = { scope.launch { context.hostServices.build.cancel() } })
             if (log.isNotEmpty()) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).padding(8.dp)
+                        .background(CfColors.elevated, RoundedCornerShape(CfRadius.Control)).padding(8.dp)
                 ) {
                     items(log) { Text(it, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)) }
                 }

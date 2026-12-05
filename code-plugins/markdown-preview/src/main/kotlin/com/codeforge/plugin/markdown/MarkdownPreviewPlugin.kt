@@ -7,6 +7,8 @@
 package com.codeforge.plugin.markdown
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -86,12 +88,12 @@ private fun Block(block: MdBlock, host: PanelHost, dir: File?) {
             block.text,
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                .background(CfColors.elevated, RoundedCornerShape(CfRadius.Control))
                 .horizontalScroll(rememberScrollState())
                 .padding(12.dp)
         )
         is MdBlock.Quote -> Row(Modifier.fillMaxWidth()) {
-            Spacer(Modifier.width(3.dp).heightIn(min = 24.dp).background(MaterialTheme.colorScheme.primary))
+            Spacer(Modifier.width(3.dp).heightIn(min = 24.dp).background(CfColors.brand))
             Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 block.blocks.forEach { Block(it, host, dir) }
             }
@@ -112,7 +114,7 @@ private fun Block(block: MdBlock, host: PanelHost, dir: File?) {
         }
         is MdBlock.Table -> Column(
             Modifier.horizontalScroll(rememberScrollState())
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+                .border(1.dp, CfColors.border, RoundedCornerShape(CfRadius.Chip))
         ) {
             (listOf(block.header) + block.rows).forEachIndexed { r, row ->
                 Row {
@@ -124,20 +126,20 @@ private fun Block(block: MdBlock, host: PanelHost, dir: File?) {
                         )
                     }
                 }
-                if (r == 0) HorizontalDivider()
+                if (r == 0) HorizontalDivider(color = CfColors.border)
             }
         }
-        MdBlock.Rule -> HorizontalDivider()
+        MdBlock.Rule -> HorizontalDivider(color = CfColors.border)
     }
 }
 
 @Composable
 private fun Inline(text: String, host: PanelHost, dir: File?, style: androidx.compose.ui.text.TextStyle) {
-    val linkColor = MaterialTheme.colorScheme.primary
-    val codeBg = MaterialTheme.colorScheme.surfaceVariant
+    val linkColor = CfColors.brand
+    val codeBg = CfColors.elevated
     val annotated = remember(text, linkColor) { annotate(InlineMarkdown.parse(text), linkColor, codeBg) }
     val uri = LocalUriHandler.current
-    ClickableText(annotated, style = style.copy(color = MaterialTheme.colorScheme.onSurface)) { offset ->
+    ClickableText(annotated, style = style.copy(color = CfColors.text)) { offset ->
         val link = annotated.getStringAnnotations("link", offset, offset).firstOrNull()?.item ?: return@ClickableText
         when {
             link.startsWith("http://") || link.startsWith("https://") -> runCatching { uri.openUri(link) }

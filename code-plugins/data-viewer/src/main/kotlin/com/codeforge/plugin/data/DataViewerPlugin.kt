@@ -7,6 +7,11 @@
 package com.codeforge.plugin.data
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.Icons
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSearchField
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +24,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -79,8 +83,8 @@ private object TablePreview : PluginPreview {
             }
         }
         Column(modifier) {
-            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text("Filtern") }, modifier = Modifier.fillMaxWidth())
-            Text("${body.size} Zeilen · ${header.size} Spalten", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = 4.dp))
+            CfSearchField(query = query, onQuery = { query = it }, placeholder = "Filtern", leadingIcon = Icons.Default.Search)
+            Text("${body.size} Zeilen · ${header.size} Spalten", style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.padding(vertical = CfSpace.Xs))
             val scroll = rememberScrollState()
             Row(Modifier.horizontalScroll(scroll)) {
                 header.forEachIndexed { c, name ->
@@ -124,7 +128,7 @@ private object JsonPreview : PluginPreview {
         val expanded = remember(text) { mutableStateMapOf("$" to true) }
         val error = parsed.exceptionOrNull()
         if (error != null) {
-            Text("Ungültiges JSON: ${error.message}", color = MaterialTheme.colorScheme.error, modifier = modifier)
+            Text("Ungültiges JSON: ${error.message}", color = CfColors.error, modifier = modifier)
             return
         }
         val lines = remember(parsed, expanded.toMap()) { flatten(parsed.getOrThrow(), expanded) }

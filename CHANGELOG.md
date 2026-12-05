@@ -71,6 +71,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   UI3-Dialog; Umbenennen-Vorschau, KI-Konflikt, Datenschutz- und Tageslimit-Hinweis als UI3-Dialoge; Speichern beim
   Schließen, Update-Chip und KI-Einstellungen auf Panel-Fläche. Fest kodiertes „Zeile“ im Haltepunkt-Dialog
   übersetzt. / UI3 stage 4 complete: editor sheets and dialogs with panel header, UI3 dialogs and colors.
+- **UI3 Stufe 5 – mitgelieferte Plugins und Plugin-Fenster:** Data Viewer (Suchfeld), SQLite Viewer (Chips,
+  Leerzustand, SQL-Feld), Gradle Tasks (Chips, Aufgaben als Knöpfe), REST-Client (Anfragen als Karten, Status als
+  grünes/rotes Badge, Header-Chip), Markdown-Vorschau, IDE-Werkzeugkasten (Tabs, Knöpfe, Chips, Befehlssuche) und
+  String-Editor (Panel-Kopf, Tabs, Suche, Leerzustände) nutzen die UI3-Bausteine statt eigener Farben und Material-
+  Standardkomponenten. Plugin-Werkzeugfenster mit Panel-Kopf, Plugin-Vollbild mit UI3-Kopfzeile. / UI3 stage 5:
+  bundled code plugins and plugin windows use UI3 kit components.
 - **UI3 Stufe 3 (Vollbild):** Startbildschirm (Aktionen als Gruppe mit farbigen Kacheln, Projektkarten mit Pfad in
   Mono und Modul-Badge, ab 600 dp zweispaltig, UI3-Dialoge), Projekt-Assistent (Vorlagenkarten, Formular in
   Gruppen Allgemein/Build/Versionsverwaltung mit Beschriftung über dem Feld), Dialog für Abhängigkeits-Updates und

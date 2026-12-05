@@ -7,6 +7,16 @@
 package com.codeforge.plugin.rest
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfBadge
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,9 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,7 +109,11 @@ private object HttpPreview : PluginPreview {
         val text = file.text ?: remember(file.path) { runCatching { File(file.path).readText() }.getOrDefault("") }
         val requests = remember(text) { HttpFile.parse(text) }
         if (requests.isEmpty()) {
-            Text("Keine Anfrage gefunden. Beispiel:\n\nGET https://httpbin.org/get\nAccept: application/json", modifier = modifier)
+            CfEmptyState(
+                title = "Keine Anfrage gefunden",
+                message = "Beispiel:\nGET https://httpbin.org/get\nAccept: application/json",
+                modifier = modifier,
+            )
             return
         }
         Column(modifier.heightIn(max = 680.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -116,26 +128,27 @@ private fun RequestCard(r: HttpRequest) {
     var running by remember(r) { mutableStateOf(false) }
     var response by remember(r) { mutableStateOf<HttpResponse?>(null) }
     var showHeaders by remember(r) { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    CfCard(Modifier.fillMaxWidth()) {
+      Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.S)) {
             Column(Modifier.weight(1f)) {
                 Text(r.name, style = MaterialTheme.typography.titleSmall)
-                Text("${r.method} ${r.url}", style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), maxLines = 2)
+                Text("${r.method} ${r.url}", style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = CfColors.textSecondary, maxLines = 2)
             }
-            if (running) CircularProgressIndicator(Modifier.padding(8.dp))
-            else FilledTonalButton(onClick = {
+            if (running) CircularProgressIndicator(Modifier.padding(CfSpace.S).size(CfSize.Control), color = CfColors.brand)
+            else CfPrimaryButton(text = "Senden", onClick = {
                 running = true
                 scope.launch { response = withContext(Dispatchers.IO) { send(r) }; running = false }
-            }) { Text("Senden") }
+            })
         }
         response?.let { resp ->
             if (resp.error != null) {
-                Text(resp.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(resp.error, color = CfColors.error, style = MaterialTheme.typography.bodySmall)
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AssistChip(onClick = {}, label = { Text("${resp.status} ${resp.message}") })
-                    AssistChip(onClick = {}, label = { Text("${resp.millis} ms") })
-                    AssistChip(onClick = { showHeaders = !showHeaders }, label = { Text("Header (${resp.headers.size})") })
+                Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), verticalAlignment = Alignment.CenterVertically) {
+                    CfBadge(text = "${resp.status} ${resp.message}", color = if (resp.status in 200..399) CfColors.success else CfColors.error)
+                    CfBadge(text = "${resp.millis} ms", color = CfColors.textSecondary)
+                    CfChip(label = "Header (${resp.headers.size})", selected = showHeaders, onClick = { showHeaders = !showHeaders })
                 }
                 if (showHeaders) Text(resp.headers.joinToString("\n"), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
                 val body = remember(resp) { HttpFile.prettyJson(resp.body) }
@@ -143,7 +156,7 @@ private fun RequestCard(r: HttpRequest) {
                     body.take(50_000),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                        .background(CfColors.elevated, RoundedCornerShape(CfRadius.Control))
                         .heightIn(max = 360.dp)
                         .verticalScroll(rememberScrollState())
                         .horizontalScroll(rememberScrollState())
@@ -152,4 +165,5 @@ private fun RequestCard(r: HttpRequest) {
             }
         }
     }
+      }
 }

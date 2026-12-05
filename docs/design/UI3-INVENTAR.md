@@ -6,13 +6,13 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | Modul | @Composable | Card | TopAppBar | ListItem | Chips | TextField | Dialog | Color-Literale | Aufwand | Stufe | Stand |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `:app` | 25 | 0 | 3 | 1 | 0 | 0 | 3 | 0 | M | 4 (Shell) | teilweise (Stufe 2: Rail + Panel-Rahmen; Stufe 4: 48-dp-Kopfzeile) |
-| `:code-plugins:data-viewer` | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | S | Plugins | offen |
-| `:code-plugins:gradle-tasks` | 1 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | offen |
-| `:code-plugins:ide-showcase` | 13 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | S | Plugins | offen |
-| `:code-plugins:markdown-preview` | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | Plugins | offen |
-| `:code-plugins:rest-client` | 2 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | S | Plugins | offen |
-| `:code-plugins:sqlite-viewer` | 2 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | offen |
-| `:code-plugins:string-editor` | 9 | 0 | 0 | 0 | 1 | 4 | 2 | 0 | S | Plugins | offen |
+| `:code-plugins:data-viewer` | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | S | Plugins | UI3 |
+| `:code-plugins:gradle-tasks` | 1 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | UI3 |
+| `:code-plugins:ide-showcase` | 13 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | S | Plugins | UI3 |
+| `:code-plugins:markdown-preview` | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | Plugins | UI3 |
+| `:code-plugins:rest-client` | 2 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | S | Plugins | UI3 |
+| `:code-plugins:sqlite-viewer` | 2 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | UI3 |
+| `:code-plugins:string-editor` | 9 | 0 | 0 | 0 | 1 | 4 | 2 | 0 | S | Plugins | UI3 |
 | `:core:designsystem` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 | UI3 |
 | `:core:ui` | 45 | 0 | 4 | 0 | 1 | 0 | 1 | 3 | M | 1 | UI3 (Settings-Bausteine) |
 | `:feature:agent` | 17 | 8 | 0 | 0 | 2 | 5 | 1 | 0 | M | 2 | UI3 (Panel; Verbindungsdialog teilweise) |

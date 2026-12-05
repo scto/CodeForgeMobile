@@ -6,6 +6,17 @@
 package com.codeforge.plugin.strings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Search
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +44,6 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,15 +52,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -94,10 +101,9 @@ class StringsSidebar(private val state: StringEditorState) : PluginSidebarView {
         val groups = remember(files.files) { files.files.groupBy { listOf(it.module.ifEmpty { "(Projekt)" }, it.sourceSet).filter(String::isNotEmpty).joinToString(" · ") } }
 
         Column(modifier) {
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("String-Ressourcen", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                if (files.scanning) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                IconButton(onClick = { state.scan() }) { Icon(Icons.Filled.Refresh, contentDescription = "Neu einlesen") }
+            CfPanelHeader(title = "String-Ressourcen") {
+                if (files.scanning) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = CfColors.brand)
+                CfIconButton(Icons.Filled.Refresh, "Neu einlesen", { state.scan() })
             }
             if (!files.scanning && files.files.isEmpty()) {
                 Text(
@@ -109,7 +115,7 @@ class StringsSidebar(private val state: StringEditorState) : PluginSidebarView {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 groups.forEach { (group, list) ->
                     item(key = "h:$group") {
-                        Text(group, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                        Text(group, style = MaterialTheme.typography.labelMedium, color = CfColors.brand,
                             modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
                     }
                     items(list, key = { it.path }) { f ->
@@ -119,7 +125,7 @@ class StringsSidebar(private val state: StringEditorState) : PluginSidebarView {
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Filled.Description, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Filled.Description, contentDescription = null, tint = CfColors.textSecondary)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(f.label() + if (open && ui.dirty) " •" else "", fontWeight = if (open) FontWeight.SemiBold else null)
@@ -148,10 +154,7 @@ class StringEditorScreen(private val state: StringEditorState) : PluginScreen {
         Box(modifier) {
             Column(Modifier.fillMaxSize()) {
                 EditorHeader(state, ui, snackbar)
-                TabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Liste") })
-                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("XML") })
-                }
+                CfTabs(tabs = listOf(CfTab("Liste"), CfTab("XML")), selected = tab, onSelect = { tab = it })
                 when {
                     ui.path == null -> Hint("Datei in der Seitenleiste unter „Strings“ wählen.")
                     ui.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -171,7 +174,7 @@ class StringEditorScreen(private val state: StringEditorState) : PluginScreen {
 
 @Composable
 private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(24.dp))
+    CfEmptyState(title = text)
 }
 
 /** Datei, Sprachwahl, Speichern, Sortieren, im Code-Editor öffnen. */
@@ -183,12 +186,12 @@ private fun EditorHeader(state: StringEditorState, ui: StringEditorUiState, snac
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).clickable(enabled = ui.file != null) { languages = true }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text((ui.file?.label() ?: "–") + if (ui.dirty) " •" else "", style = MaterialTheme.typography.titleMedium)
+                Text((ui.file?.label() ?: "–") + if (ui.dirty) " •" else "", style = MaterialTheme.typography.titleSmall, color = CfColors.text)
                 if (ui.file != null) Icon(Icons.Filled.ArrowDropDown, contentDescription = "Sprache wählen")
             }
             Text(
                 ui.file?.let { listOf(it.module, it.sourceSet, it.fileName).filter(String::isNotEmpty).joinToString(" · ") } ?: ui.path.orEmpty(),
-                style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             DropdownMenu(expanded = languages, onDismissRequest = { languages = false }) {
                 state.siblings().forEach { f ->
@@ -212,6 +215,7 @@ private fun EditorHeader(state: StringEditorState, ui: StringEditorUiState, snac
     pendingSwitch?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingSwitch = null },
+            containerColor = CfColors.panel,
             title = { Text("Änderungen verwerfen?") },
             text = { Text("Die aktuelle Datei hat ungespeicherte Änderungen.") },
             confirmButton = { TextButton(onClick = { pendingSwitch = null; state.open(target) }) { Text("Verwerfen") } },
@@ -256,19 +260,20 @@ private fun StringList(state: StringEditorState, ui: StringEditorUiState, snackb
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
             item(key = "search") {
-                OutlinedTextField(
-                    query, { query = it }, singleLine = true,
-                    label = { Text("${doc.strings.size} Strings durchsuchen") },
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                CfSearchField(
+                    query = query, onQuery = { query = it },
+                    placeholder = "${doc.strings.size} Strings durchsuchen",
+                    leadingIcon = Icons.Filled.Search,
+                    modifier = Modifier.padding(CfSpace.M),
                 )
             }
             if (missing.isNotEmpty()) {
                 item(key = "missing") {
                     Column(Modifier.padding(horizontal = 12.dp)) {
-                        Text("${missing.size} fehlende Übersetzungen – antippen zum Ergänzen", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                        Text("${missing.size} fehlende Übersetzungen – antippen zum Ergänzen", style = MaterialTheme.typography.labelMedium, color = CfColors.error)
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             missing.take(MAX_MISSING_CHIPS).forEach { name ->
-                                AssistChip(onClick = { editing = EditTarget(null, name, ui.defaults[name].orEmpty(), true) }, label = { Text(name) })
+                                CfChip(label = name, selected = false, onClick = { editing = EditTarget(null, name, ui.defaults[name].orEmpty(), true) })
                             }
                         }
                     }
@@ -333,10 +338,10 @@ private fun StringRow(
             Text(entry.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(entry.text.ifEmpty { "(leer)" }, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (defaultText != null && defaultText != entry.text) {
-                Text("Standard: $defaultText", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Standard: $defaultText", style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             val badges = listOfNotNull("nicht übersetzbar".takeIf { !entry.translatable }, "Formatierung".takeIf { entry.hasMarkup })
-            if (badges.isNotEmpty()) Text(badges.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+            if (badges.isNotEmpty()) Text(badges.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = CfColors.blueprint)
         }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Aktionen") }
@@ -364,15 +369,15 @@ private fun RawRow(e: RawEntry) {
     if (e.tag == null) {
         Text(
             e.xml.removePrefix("<!--").removeSuffix("-->").trim(),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelMedium, color = CfColors.brand,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp),
         )
         return
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text("${e.name ?: e.tag}  ·  <${e.tag}>", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("${e.name ?: e.tag}  ·  <${e.tag}>", style = MaterialTheme.typography.bodyMedium, color = CfColors.textSecondary)
         if (e.summary.isNotBlank()) {
-            Text(e.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(e.summary, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -391,6 +396,7 @@ private fun EditDialog(
     val nameError = remember(name, taken) { StringValidator.nameError(name, taken) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(if (target.originalName == null) "Neuer String" else "String bearbeiten") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -435,10 +441,10 @@ private fun XmlTab(state: StringEditorState, ui: StringEditorUiState) {
     var error by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(enabled = draft != current, onClick = { error = state.applyXml(draft) }) { Text("Übernehmen") }
+            CfSecondaryButton(text = "Übernehmen", onClick = { error = state.applyXml(draft) }, enabled = draft != current)
             TextButton(enabled = draft != current, onClick = { draft = current; error = null }) { Text("Zurücksetzen") }
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        error?.let { Text(it, color = CfColors.error, style = MaterialTheme.typography.bodySmall) }
         OutlinedTextField(
             draft, { draft = it },
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),

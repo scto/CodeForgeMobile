@@ -6,6 +6,16 @@
 package com.codeforge.plugin.showcase
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.Icons
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,15 +29,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -91,7 +96,7 @@ class TreeToolWindow(private val state: ShowcaseState) : PluginToolWindow {
                 TextButton(onClick = { expanded = emptySet() }) { Text("Alle zuklappen") }
                 TextButton(onClick = { reload++ }) { Text("Neu laden") }
             }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
+            error?.let { Text(it, color = CfColors.error, modifier = Modifier.padding(12.dp)) }
             LazyColumn(Modifier.fillMaxWidth()) {
                 items(rows, key = { it.path }) { row ->
                     TreeRowItem(row) {
@@ -131,7 +136,7 @@ private fun TreeRowItem(row: TreeRow, onClick: () -> Unit) {
             Text(
                 gitBadge(g),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (g == "STAGED") MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                color = if (g == "STAGED") CfColors.blueprint else CfColors.brand,
             )
         }
     }
@@ -159,11 +164,9 @@ class DashboardScreen(private val state: ShowcaseState) : PluginScreen {
         var tab by remember { mutableIntStateOf(0) }
         var message by remember { mutableStateOf<String?>(null) }
         Column(modifier.fillMaxSize()) {
-            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
-            }
+            CfTabs(tabs = TABS.map { CfTab(it) }, selected = tab, onSelect = { tab = it })
             message?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, modifier = Modifier.padding(horizontal = CfSpace.L, vertical = 6.dp))
             }
             val say: (String?) -> Unit = { message = it }
             Column(Modifier.fillMaxSize().padding(12.dp)) {
@@ -199,16 +202,16 @@ private fun EditorTab(state: ShowcaseState, say: (String?) -> Unit) {
     var snap by remember { mutableStateOf(IdeEditorSnapshot()) }
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload) { snap = runCatching { ide.editor.snapshot() }.getOrDefault(IdeEditorSnapshot()) }
-    Text(snap.path ?: "Keine Datei geöffnet", style = MaterialTheme.typography.titleSmall)
+    Text(snap.path ?: "Keine Datei geöffnet", style = MaterialTheme.typography.titleSmall, color = CfColors.text)
     Text("Cursor ${snap.caret} · Auswahl ${snap.selectionStart}–${snap.selectionEnd} · ${snap.text.length} Zeichen" + if (snap.dirty) " · geändert" else "")
     Text("Offen: ${snap.openFiles.size} Dateien", style = MaterialTheme.typography.bodySmall)
     Spacer(Modifier.padding(4.dp))
     ButtonRow {
-        OutlinedButton(onClick = { reload++ }) { Text("Aktualisieren") }
-        Button(onClick = { run { ide.commands.execute("${state.pluginId}.upper") ?: "Großgeschrieben" } }) { Text("Auswahl GROSS") }
-        Button(onClick = { run { ide.commands.execute("${state.pluginId}.todo"); "TODO eingefügt" } }) { Text("TODO") }
-        OutlinedButton(onClick = { run { if (ide.editor.save()) "Gespeichert" else "Nicht gespeichert" } }) { Text("Speichern") }
-        OutlinedButton(onClick = { run { state.appendNote(null) } }) { Text("Notiz") }
+        CfSecondaryButton(text = "Aktualisieren", onClick = { reload++ })
+        CfPrimaryButton(text = "Auswahl GROSS", onClick = { run { ide.commands.execute("${state.pluginId}.upper") ?: "Großgeschrieben" } })
+        CfPrimaryButton(text = "TODO", onClick = { run { ide.commands.execute("${state.pluginId}.todo"); "TODO eingefügt" } })
+        CfSecondaryButton(text = "Speichern", onClick = { run { if (ide.editor.save()) "Gespeichert" else "Nicht gespeichert" } })
+        CfSecondaryButton(text = "Notiz", onClick = { run { state.appendNote(null) } })
     }
     snap.openFiles.forEach { f ->
         Text(f.substringAfterLast('/'), modifier = Modifier.fillMaxWidth().clickable { run { if (ide.editor.open(f)) "Geöffnet" else "Fehlgeschlagen" } }.padding(vertical = 6.dp))
@@ -232,13 +235,13 @@ private fun GitTab(state: ShowcaseState, say: (String?) -> Unit) {
         Text("Kein Git-Repository oder noch nicht geladen")
         return
     }
-    Text(TextOps.gitSummary(s), style = MaterialTheme.typography.titleSmall)
+    Text(TextOps.gitSummary(s), style = MaterialTheme.typography.titleSmall, color = CfColors.text)
     Text("Branches: " + branches.joinToString(), style = MaterialTheme.typography.bodySmall)
     OutlinedTextField(message, { message = it }, label = { Text("Commit-Nachricht") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     ButtonRow {
-        Button(enabled = message.isNotBlank(), onClick = { run { state.commitAll(message).also { reload++; message = "" } } }) { Text("Alles committen") }
-        OutlinedButton(onClick = { reload++ }) { Text("Aktualisieren") }
-        OutlinedButton(onClick = { ide.navigation.navigate(IdeNavTarget.Git()) }) { Text("Git-Ansicht") }
+        CfPrimaryButton(text = "Alles committen", onClick = { run { state.commitAll(message).also { reload++; message = "" } } }, enabled = message.isNotBlank())
+        CfSecondaryButton(text = "Aktualisieren", onClick = { reload++ })
+        CfSecondaryButton(text = "Git-Ansicht", onClick = { ide.navigation.navigate(IdeNavTarget.Git()) })
     }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 220.dp)) {
         val entries = s.staged.map { it to "S" } + s.changes.map { it.key to gitBadge(it.value) }
@@ -262,16 +265,16 @@ private fun CommandsTab(state: ShowcaseState, say: (String?) -> Unit) {
     var filter by remember { mutableStateOf("") }
     val all = remember { runCatching { ide.commands.list() }.getOrDefault(emptyList()) }
     val shown = remember(filter, all) { all.filter { filter.isBlank() || it.title.contains(filter, true) || it.id.contains(filter, true) } }
-    OutlinedTextField(filter, { filter = it }, label = { Text("${all.size} Befehle durchsuchen") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    CfSearchField(query = filter, onQuery = { filter = it }, placeholder = "${all.size} Befehle durchsuchen", leadingIcon = Icons.Default.Search)
     ButtonRow {
-        AssistChip(onClick = { run { ide.commands.execute("cfm.build.run") ?: "Build gestartet" } }, label = { Text("cfm.build.run") })
-        AssistChip(onClick = { run { ide.commands.execute("cfm.editor.saveAll") ?: "Alles gespeichert" } }, label = { Text("cfm.editor.saveAll") })
+        CfChip(label = "cfm.build.run", selected = false, onClick = { run { ide.commands.execute("cfm.build.run") ?: "Build gestartet" } })
+        CfChip(label = "cfm.editor.saveAll", selected = false, onClick = { run { ide.commands.execute("cfm.editor.saveAll") ?: "Alles gespeichert" } })
     }
     LazyColumn(Modifier.fillMaxWidth()) {
         items(shown, key = IdeCommandInfo::id) { cmd ->
             Column(Modifier.fillMaxWidth().clickable { run { ide.commands.execute(cmd.id) ?: "${cmd.title}: ausgeführt" } }.padding(vertical = 6.dp)) {
                 Text(cmd.title)
-                Text("${cmd.category} · ${cmd.id}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${cmd.category} · ${cmd.id}", style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
             }
         }
     }
@@ -282,8 +285,8 @@ private fun EventsTab(state: ShowcaseState) {
     val version by state.logVersion.collectAsState()
     val lines = remember(version) { state.log.snapshot() }
     ButtonRow {
-        Button(onClick = { state.ide.events.publish("hello", mapOf("from" to "Werkzeugkasten")) }) { Text("Ereignis senden") }
-        OutlinedButton(onClick = { state.log.clear(); state.record("Protokoll geleert") }) { Text("Leeren") }
+        CfPrimaryButton(text = "Ereignis senden", onClick = { state.ide.events.publish("hello", mapOf("from" to "Werkzeugkasten")) })
+        CfSecondaryButton(text = "Leeren", onClick = { state.log.clear(); state.record("Protokoll geleert") })
     }
     LazyColumn(Modifier.fillMaxWidth()) {
         items(lines) { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp)) }
@@ -303,7 +306,7 @@ private fun AppSettingsTab(state: ShowcaseState, say: (String?) -> Unit) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(info.key)
-                    Text(info.description, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(info.description, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
                 }
                 val v = values[info.key]
                 if (info.type == "boolean") {
@@ -330,7 +333,7 @@ private fun NavigationTab(state: ShowcaseState) {
             "Build-Panel" to IdeNavTarget.BuildPanel,
             "Projektbaum (Werkzeugfenster)" to IdeNavTarget.PluginToolWindow(state.pluginId, TreeToolWindow.ID),
         ).forEach { (label, target) ->
-            OutlinedButton(onClick = { runCatching { nav.navigate(target) } }, modifier = Modifier.fillMaxWidth()) { Text(label) }
+            CfSecondaryButton(text = label, onClick = { runCatching { nav.navigate(target) } }, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -367,10 +370,10 @@ class ShowcaseSettingsPage(private val state: ShowcaseState) : PluginSettingsPag
                 Text("Git-Zustand in der Statusleiste", modifier = Modifier.weight(1f))
                 Switch(checked = status, onCheckedChange = { status = it; save("statusBar", it.toString()) })
             }
-            Text("Ereignisprotokoll", style = MaterialTheme.typography.titleSmall)
+            Text("Ereignisprotokoll", style = MaterialTheme.typography.titleSmall, color = CfColors.text)
             ButtonRow {
                 listOf("all" to "Alle", "file" to "Dateien", "git" to "Git").forEach { (v, label) ->
-                    if (filter == v) Button(onClick = {}) { Text(label) } else OutlinedButton(onClick = { filter = v; save("eventFilter", v) }) { Text(label) }
+                    CfChip(label = label, selected = filter == v, onClick = { filter = v; save("eventFilter", v) })
                 }
             }
             OutlinedTextField(limit, { limit = it.filter(Char::isDigit); save("treeLimit", limit) }, label = { Text("Max. Zeilen im Projektbaum (100–5000)") }, singleLine = true, modifier = Modifier.fillMaxWidth())

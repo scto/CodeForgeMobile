@@ -7,6 +7,10 @@
 package com.codeforge.plugin.sqlite
 
 import android.database.sqlite.SQLiteDatabase
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -118,26 +120,28 @@ private object SqlitePanel : PluginPanel {
 
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (val list = databases) {
-                null -> Text("Suche Datenbanken …")
-                emptyList<File>() -> Text("Keine SQLite-Datenbank im Projekt gefunden (.db, .sqlite, .sqlite3).")
+                null -> Text("Suche Datenbanken …", color = CfColors.textSecondary)
+                emptyList<File>() -> CfEmptyState(title = "Keine SQLite-Datenbank", message = "Im Projekt wurde keine .db-, .sqlite- oder .sqlite3-Datei gefunden.")
                 else -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     list.forEach { f ->
-                        FilterChip(selected = f == selected, onClick = { selected = f }, label = { Text(f.name) })
+                        CfChip(label = f.name, selected = f == selected, onClick = { selected = f })
                     }
                 }
             }
             if (tables.isNotEmpty()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tables.forEach { t -> FilterChip(selected = false, onClick = { run("SELECT * FROM \"$t\"") }, label = { Text(t) }) }
+                    tables.forEach { t -> CfChip(label = t, selected = false, onClick = { run("SELECT * FROM \"$t\"") }) }
                 }
             }
             if (selected != null) {
+                Text("SQL (nur lesend)", style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
                 OutlinedTextField(
-                    sql, { sql = it }, label = { Text("SQL (nur lesend)") },
+                    sql, { sql = it },
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth(), minLines = 2
                 )
-                Button(onClick = { run(sql) }, enabled = sql.isNotBlank()) { Text("Ausführen") }
+                CfPrimaryButton(text = "Ausführen", onClick = { run(sql) }, enabled = sql.isNotBlank())
             }
             result?.let { r -> ResultTable(r) }
         }
@@ -147,7 +151,7 @@ private object SqlitePanel : PluginPanel {
 @Composable
 private fun ResultTable(r: QueryResult) {
     if (r.error != null) {
-        Text(r.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        Text(r.error, color = CfColors.error, style = MaterialTheme.typography.bodySmall)
         return
     }
     Text("${r.rows.size} Zeilen" + if (r.rows.size >= ROW_LIMIT) " (begrenzt)" else "", style = MaterialTheme.typography.labelSmall)
