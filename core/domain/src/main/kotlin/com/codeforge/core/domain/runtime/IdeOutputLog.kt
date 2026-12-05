@@ -13,10 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Einstufung einer Ausgabezeile (Farbe im Ausgabefenster). */
+/** Einstufung einer Ausgabezeile (Farbe in der Meldungsleiste). */
 enum class OutputLevel { INFO, WARNING, ERROR, SUCCESS, HEADER }
 
-/** Eine Zeile im Ausgabefenster. */
+/** Eine Zeile des Ausgabeprotokolls. */
 data class OutputLine(
     /** Laufende Nummer (eindeutig, aufsteigend). */
     val seq: Long,
@@ -31,8 +31,8 @@ data class OutputLine(
 )
 
 /**
- * Prozessweites Ausgabeprotokoll für das Ausgabefenster: Installationen, Deinstallationen, Updates von Plugins,
- * Paketen, SDK-Werkzeugen und Gradle-Läufe – Zeile für Zeile. Ringpuffer mit einstellbarer Länge ([capacity],
+ * Prozessweites Ausgabeprotokoll für die Meldungsleiste: Installationen, Deinstallationen, Updates von Plugins,
+ * Paketen, SDK-Werkzeugen sowie Meldungen der Sprachserver – Zeile für Zeile (keine Gradle-Builds). Ringpuffer mit einstellbarer Länge ([capacity],
  * [MIN_LINES]…[MAX_LINES]). Reines Kotlin, damit jedes Modul schreiben kann; die App zeigt es an.
  *
  * Für große Puffer liefert [version] nur einen Zähler (billig zu beobachten); den Inhalt holt [snapshot].

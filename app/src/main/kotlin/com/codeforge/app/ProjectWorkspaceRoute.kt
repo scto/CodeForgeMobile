@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -295,24 +297,33 @@ fun ProjectWorkspaceRoute(
                 )
             }
         ) { padding ->
-            EditorWithPreviewHost(
+            // Fester Bereich zwischen Symbolleiste und Editor: Meldungsleiste (Installationen, Plugins,
+            // Sprachserver) – verdeckt weder die Knöpfe oben noch den Editor.
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
                     .consumeWindowInsets(padding)
                     .imePadding(),
-                hasComposables = activeFile?.composableFunctionNames?.isNotEmpty() == true,
-                editorContent = { EditorRoute(
-                        projectRootPath = rootPath,
-                        onNavigate = safeNavigate,
-                        onAskAgent = { attachment ->
-                            agentAttachment = attachment
-                            if (!permanentDrawer) coroutineScope.launch { drawerState.open() }
-                        },
-                    ) },
-                previewContent = { ComposePreviewRoute() },
-                showPreviewRequests = bridgeViewModel.showRequests
-            )
+            ) {
+                AppMessageBarInline()
+                EditorWithPreviewHost(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    hasComposables = activeFile?.composableFunctionNames?.isNotEmpty() == true,
+                    editorContent = { EditorRoute(
+                            projectRootPath = rootPath,
+                            onNavigate = safeNavigate,
+                            onAskAgent = { attachment ->
+                                agentAttachment = attachment
+                                if (!permanentDrawer) coroutineScope.launch { drawerState.open() }
+                            },
+                        ) },
+                    previewContent = { ComposePreviewRoute() },
+                    showPreviewRequests = bridgeViewModel.showRequests
+                )
+            }
         }
     }
 

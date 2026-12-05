@@ -22,7 +22,7 @@ message AppSettings {
 // Ausgabefenster (Installationen, Plugins, SDK, Pakete, Gradle) – gilt global, auch für das Build-Panel.
 message OutputWindowConfig {
   bool disabled = 1;        // negiert gespeichert: Standard (false) = Fenster an
-  int32 position = 2;       // 0 oben, 1 Mitte, 2 unten
+  int32 position = 2;       // nicht mehr verwendet (früher Position des Ausgabefensters)
   int32 history_lines = 3;  // 200–50000; 0 = Standard (2000)
 }
 

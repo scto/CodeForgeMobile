@@ -170,8 +170,10 @@ class LspServerSession(
             }
 
             _serverState.value = LspServerState.RUNNING
+            LspAppMessages.started(serverId, System.currentTimeMillis() - (startedAtMillis ?: System.currentTimeMillis()))
         }.onFailure {
             logE("LSP-Start fehlgeschlagen: ${it.javaClass.simpleName}: ${it.message}" + stderrTailSuffix())
+            LspAppMessages.startFailed(serverId, it.message ?: it.javaClass.simpleName, stderrTailLines())
             _serverState.value = LspServerState.FAILED
         }
     }
@@ -183,6 +185,8 @@ class LspServerSession(
     private fun logI(msg: String) { runCatching { Log.i(TAG, msg) } }
     private fun logW(msg: String) { runCatching { Log.w(TAG, msg) } }
     private fun logE(msg: String) { runCatching { Log.e(TAG, msg) } }
+
+    private fun stderrTailLines(): List<String> = synchronized(stderrTail) { stderrTail.toList() }
 
     private fun stderrTailSuffix(): String = synchronized(stderrTail) {
         if (stderrTail.isEmpty()) "" else "\nstderr (letzte ${stderrTail.size} Zeilen):\n" + stderrTail.joinToString("\n")
@@ -216,6 +220,7 @@ class LspServerSession(
                 logI("LSP-Server [$name] beendet (Exit $code, gestoppt)")
             } else {
                 logE("LSP-Server [$name] unerwartet beendet: Exit $code nach ${ranMs ?: -1} ms" + stderrTailSuffix())
+                LspAppMessages.crashed(serverId, code, stderrTailLines())
                 _serverState.value = LspServerState.FAILED
                 _serverCapabilities.value = null
             }
@@ -677,6 +682,10 @@ class LspServerSession(
     }
 
     private fun handleNotification(method: String, params: JsonObject?) {
+        if (method == "window/showMessage" || method == "window/logMessage") {
+            LspAppMessages.serverMessage(serverId, method, params)
+            return
+        }
         if (method != "textDocument/publishDiagnostics" || params == null) return
 
         val uri = (params["uri"] as? JsonPrimitive)?.content ?: return

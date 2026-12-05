@@ -9,13 +9,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import java.io.File
 
-/** Position des Ausgabefensters (Einstellungen → Darstellung). */
-enum class OutputWindowPosition { TOP, MIDDLE, BOTTOM }
-
-/** Abhängigkeiten für Sprünge aus dem Ausgabefenster (ohne Feld-Injektion in der Activity). */
+/** Abhängigkeiten für Sprünge aus der Meldungsleiste (ohne Feld-Injektion in der Activity). */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-interface OutputWindowEntryPoint {
+interface AppMessageEntryPoint {
     /** Öffnet Dateien im Editor. */
     fun openFileRequestBridge(): OpenFileRequestBridge
 
@@ -24,10 +21,10 @@ interface OutputWindowEntryPoint {
 }
 
 /**
- * Sprung aus dem Ausgabefenster: absolute Pfade direkt, Dateinamen (Stacktrace) über die gecachten Projektindizes.
+ * Sprung aus der Meldungsleiste: absolute Pfade direkt, Dateinamen (Stacktrace) über die gecachten Projektindizes.
  * Liefert `false`, wenn die Datei nicht gefunden wurde.
  */
-suspend fun OutputWindowEntryPoint.open(link: OutputLink): Boolean {
+suspend fun AppMessageEntryPoint.open(link: OutputLink): Boolean {
     val target = when (link) {
         is OutputLink.FilePosition -> Triple(link.path, link.line, link.column).takeIf { File(link.path).isFile }
         is OutputLink.FileName -> projectIndexer().cachedIndexes()

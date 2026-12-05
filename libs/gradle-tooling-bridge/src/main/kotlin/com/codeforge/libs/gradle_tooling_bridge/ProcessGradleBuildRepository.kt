@@ -184,8 +184,6 @@ class ProcessGradleBuildRepository(
                 // Fortschrittsleiste: laufender Task („> Task :app:compileDebugKotlin“), sonst die letzte Ausgabezeile –
                 // so ist auch in der Konfigurationsphase (Sync) zu sehen, was Gradle gerade tut.
                 progressDetail(line)?.let { IdeProgressRegistry.update(progressId, it) }
-                // Ausgabefenster: jede Gradle-Zeile (Länge/Position global in den Einstellungen).
-                IdeProgressRegistry.log(progressId, line)
                 emit(BuildEvent.Output(line))
 
                 val problems = parserSession.feedLine(line)

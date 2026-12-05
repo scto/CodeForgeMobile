@@ -10,8 +10,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Art eines sichtbaren Vorgangs. */
-enum class IdeProgressKind { INDEXING, GRADLE, INSTALL, PLUGIN }
+/**
+ * Art eines sichtbaren Vorgangs. App-Meldungen ([isAppMessage]: Installationen, Plugins, Sprachserver) erscheinen in
+ * der Meldungsleiste; Indexierung und Gradle-Builds eines Projekts nicht (Build-Ausgabe hat ihr eigenes Panel).
+ */
+enum class IdeProgressKind {
+    INDEXING, GRADLE, INSTALL, PLUGIN, LSP;
+
+    /** Ob Vorgänge dieser Art ins Ausgabeprotokoll ([IdeOutputLog]) und in die Meldungsleiste gehören. */
+    val isAppMessage: Boolean get() = this == INSTALL || this == PLUGIN || this == LSP
+}
 
 /** Ein laufender Vorgang für die Fortschrittsleiste. */
 data class IdeProgress(
@@ -41,6 +49,9 @@ object IdeProgressRegistry {
     private const val TENTHS_PER_SECOND = 10.0
 
     private val ids = AtomicLong()
+    // Feste, negative IDs für dauerhafte Quellen ohne begin/end (z. B. ein Sprachserver) – je Name eine Gruppe.
+    private val sourceIds = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val sourceSeq = AtomicLong()
     private val _items = MutableStateFlow<List<IdeProgress>>(emptyList())
     /** Laufende Vorgänge in Startreihenfolge. */
     val items: StateFlow<List<IdeProgress>> = _items.asStateFlow()
@@ -52,13 +63,26 @@ object IdeProgressRegistry {
     fun begin(kind: IdeProgressKind, title: String): Long {
         val id = ids.incrementAndGet()
         _items.update { it + IdeProgress(id, kind, title, startedAt = System.currentTimeMillis()) }
-        if (kind != IdeProgressKind.INDEXING) IdeOutputLog.append(id, title, kind, "▶ $title", OutputLevel.HEADER)
+        if (kind.isAppMessage) IdeOutputLog.append(id, title, kind, "▶ $title", OutputLevel.HEADER)
         return id
     }
 
-    /** Schreibt eine Ausgabezeile des Vorgangs [id] ins Ausgabefenster (ohne [level]: nach Inhalt eingestuft). */
+    /**
+     * Einzelmeldung einer dauerhaften Quelle (z. B. Sprachserver „kotlin-language-server“): alle Meldungen derselben
+     * [source] landen in einer Gruppe der Meldungsleiste, ohne Fortschrittsanzeige.
+     */
+    fun note(kind: IdeProgressKind, source: String, text: String, level: OutputLevel? = null) {
+        val id = sourceIds.getOrPut("$kind/$source") { -sourceSeq.incrementAndGet() }
+        IdeOutputLog.append(id, source, kind, text, level)
+    }
+
+    /**
+     * Schreibt eine Ausgabezeile des Vorgangs [id] ins Ausgabeprotokoll (ohne [level]: nach Inhalt eingestuft).
+     * Zeilen von Indexierung und Gradle werden verworfen – die Build-Ausgabe zeigt das Build-Panel.
+     */
     fun log(id: Long, line: String, level: OutputLevel? = null) {
         val item = _items.value.firstOrNull { it.id == id }
+        if (item != null && !item.kind.isAppMessage) return
         IdeOutputLog.append(id, item?.title.orEmpty(), item?.kind ?: IdeProgressKind.INSTALL, line, level)
     }
 
@@ -93,7 +117,7 @@ object IdeProgressRegistry {
     fun end(id: Long, failed: Boolean? = null) {
         val item = _items.value.firstOrNull { it.id == id }
         _items.update { list -> list.filterNot { it.id == id } }
-        if (item == null || item.kind == IdeProgressKind.INDEXING) return
+        if (item == null || !item.kind.isAppMessage) return
         val seconds = (System.currentTimeMillis() - item.startedAt) / MILLIS_PER_TENTH / TENTHS_PER_SECOND
         val (mark, level) = when (failed) {
             true -> "✖" to OutputLevel.ERROR

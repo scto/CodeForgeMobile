@@ -34,14 +34,28 @@ Unteres Panel (WorkspaceBottomBar → CfBottomPanelHeader + CfTabs: Ausgabe · P
   Warnung `rating`, Erfolg `success`.
 - Statusmeldungen: Snackbar über dem unteren Panel, nicht darüber hinweg.
 
-## Ausgabefenster (global, über allen Bildschirmen)
+## Meldungsleiste (App-Meldungen)
 
-`app/…/OutputWindow.kt` liest `IdeProgressRegistry` (laufende Vorgänge) und `IdeOutputLog` (Zeilen, Ringpuffer
-200–50 000). Wer etwas installiert, deinstalliert, aktualisiert oder baut, meldet es so:
-`val id = IdeProgressRegistry.begin(kind, titel)` → je Zeile `IdeProgressRegistry.log(id, zeile)` (Fortschritt:
-`update(id, text, prozent)`) → `IdeProgressRegistry.end(id, failed = …)`; kurz: `IdeProgressRegistry.track(kind,
-titel) { id -> … }`. Einstellungen: Darstellung → Ausgabefenster (an/aus, Position, Verlauf). Zeilen mit Datei/Zeile
-erkennt `OutputLinks` (Sprung über `OutputWindowEntryPoint.open`).
+Flashbar für **App-Meldungen** – Installationen, Deinstallationen, Updates (Pakete, SDK, Plugins, Store) und
+Sprachserver. **Keine** Build-Ausgaben eines Projekts (die stehen im Build-Panel) und keine Indexierung.
+
+- Ort: im Projekt **fest zwischen Symbolleiste und Editor** (`AppMessageBarInline()` in `ProjectWorkspaceRoute`);
+  auf allen anderen Bildschirmen schwebend unten (`AppMessageBarHost` in `MainActivity`). Nicht verschiebbar.
+- Zugeklappt: Titelleiste (Zustand, Titel, Prozent, „x von y“, ▾, ✕) mit Fortschrittsbalken und laufendem Text der
+  letzten zwei Zeilen. Tipp auf die Titelleiste klappt auf/zu.
+- Aufgeklappt: Aktionen (Alles anzeigen, Kopieren, Teilen, Leeren) und je Vorgang eine Gruppe (▸, Zustand, Titel,
+  Zeilen/Prozent, Kopieren); laufende und fehlerhafte Gruppen sind offen. Vollansicht `AppMessageViewer` (Dialog).
+- Farben: `OutputLevel` + Präfixe (`AppMessageStyle.kt`): Fehler `error`, Warnung `rating`, Erfolg `success`,
+  Kopf/Befehl `brand`, Schritte (Setting up/Unpacking) `blueprint`, Download/Get `textSecondary`, Prozent fett.
+- Einblenden: Kopfzeile einer Installation/eines Plugins, Sprachserver nur bei Fehler/Warnung; ohne Probleme blendet
+  sie sich 6 s nach Abschluss aus.
+
+Melden: `val id = IdeProgressRegistry.begin(kind, titel)` → je Zeile `log(id, zeile)` (Fortschritt:
+`update(id, text, prozent)`) → `end(id, failed = …)`; kurz `track(kind, titel) { id -> … }`. Dauerhafte Quellen ohne
+Anfang/Ende (Sprachserver): `IdeProgressRegistry.note(IdeProgressKind.LSP, name, text, level)`. Gruppen bildet
+`OutputSections.group` (core:domain). Nur `IdeProgressKind.isAppMessage` (INSTALL, PLUGIN, LSP) wird protokolliert.
+Einstellungen: Darstellung → App-Meldungen (an/aus, Verlauf 200–50 000 Zeilen). Datei/Zeile in Ausgaben erkennt
+`OutputLinks` (Sprung über `AppMessageEntryPoint.open`).
 
 ## Breite ≥ 600 dp
 

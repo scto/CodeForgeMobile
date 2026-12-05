@@ -50,7 +50,6 @@ class AppearanceViewModel @Inject constructor(
             languagePacks = packs,
             languagePackId = theme.languagePackId,
             outputWindowEnabled = !settings.outputWindow.disabled,
-            outputWindowPosition = settings.outputWindow.position,
             outputHistoryLines = settings.outputWindow.historyLines.takeIf { it > 0 } ?: IdeOutputLog.DEFAULT_LINES,
             loading = false,
         )
@@ -68,7 +67,6 @@ class AppearanceViewModel @Inject constructor(
             is AppearanceUiEvent.IconThemeSelected -> persist { it.toBuilder().setIconThemeId(event.key).build() }
             is AppearanceUiEvent.LanguagePackSelected -> persist { it.toBuilder().setLanguagePackId(event.key).build() }
             AppearanceUiEvent.OutputWindowToggled -> output { it.toBuilder().setDisabled(!it.disabled).build() }
-            is AppearanceUiEvent.OutputWindowPositionSelected -> output { it.toBuilder().setPosition(event.position).build() }
             is AppearanceUiEvent.OutputHistorySelected -> output {
                 it.toBuilder().setHistoryLines(event.lines.coerceIn(IdeOutputLog.MIN_LINES, IdeOutputLog.MAX_LINES)).build()
             }

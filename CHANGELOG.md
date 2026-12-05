@@ -12,6 +12,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Meldungsleiste statt Ausgabefenster:** wieder eine kompakte Flashbar – im Projekt als fester Bereich zwischen
+  Symbolleiste und Editor (verdeckt keine Knöpfe), sonst schwebend unten. Tipp auf die Titelleiste klappt auf/zu;
+  zugeklappt Fortschrittsbalken im Titel und laufender Text, aufgeklappt je Werkzeug/Plugin/Sprachserver eine per ▸
+  aufklappbare Gruppe mit farbiger Ausgabe. Alles anzeigen (Vollansicht), Kopieren, Teilen, Leeren – auch bei
+  30 Installationen. Neu: Meldungen der Sprachserver (Start, Startfehler, Absturz, `window/showMessage`).
+  Gradle-Builds erscheinen nur noch im Build-Panel; Verschieben/Position entfällt. / Compact message bar replaces the
+  output window: fixed area below the toolbar in projects, per-task collapsible groups, colored output, full view,
+  language server messages; Gradle output only in the build panel.
 - **Kotlin Language Server 1.3.15** (Build aus dem Android-Code-Studio-Umfeld, `AndroidCSOfficial/acs-language-servers`,
   fwcd-Basis, MIT): ohne SQLite/H2-Symbolcache (glibc-Native-Libs laden unter Android nicht), JetBrains-Decompiler
   statt fernflower, neuere Guava/jcommander. Plugin 1.2.0. / Kotlin LS 1.3.15 build from the ACS project.
@@ -38,6 +46,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kotlin LS 1.3.13, pinned JAVA_HOME, version-exact JDK check, JDK 21 preferred.
 
 ### Behoben / Fixed
+- **Absturz beim Markieren im Ausgabefenster** (`NoSuchElementException` im SelectionManager, wenn beim Ziehen Zeilen
+  aus der Liste fielen): Ausgaben sind jetzt je Gruppe bzw. Block ein einziger markierbarer Text. / Crash when
+  selecting text in the output window fixed.
 - Umgebungsvariablen aus Sprachserver-Plugins wurden an vorhandene Werte angehängt – `JAVA_HOME` wurde so ungültig.
   Jetzt werden nur `…_OPTS`/`…_OPTIONS` angehängt, alles andere ersetzt. / Plugin env vars other than *_OPTS now
   replace instead of append.

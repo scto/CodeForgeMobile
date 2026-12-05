@@ -257,7 +257,7 @@ private fun ChipSection(options: List<Pair<String, String>>, selected: String, o
     }
 }
 
-// Ausgabefenster: an/aus, Position (oben/Mitte/unten), Zeilen 200–50000 – gilt global, auch für Gradle.
+// Meldungsleiste (App-Meldungen: Installationen, Plugins, Sprachserver): an/aus, Zeilen 200–50000 – global.
 @Composable
 private fun OutputWindowGroup(state: AppearanceUiState, onEvent: (AppearanceUiEvent) -> Unit) {
     SettingsSectionLabel(stringRes(R.string.output_window_title))
@@ -267,14 +267,6 @@ private fun OutputWindowGroup(state: AppearanceUiState, onEvent: (AppearanceUiEv
             summary = stringRes(R.string.output_window_enabled_hint),
             checked = state.outputWindowEnabled,
             onCheckedChange = { onEvent(AppearanceUiEvent.OutputWindowToggled) },
-        )
-        SettingsDivider()
-        SettingsChipsRow(
-            title = stringRes(R.string.output_window_position),
-            options = listOf(0, 1, 2),
-            selected = state.outputWindowPosition.coerceIn(0, 2),
-            label = { stringRes(POSITION_LABELS[it]) },
-            onSelect = { onEvent(AppearanceUiEvent.OutputWindowPositionSelected(it)) },
         )
         SettingsDivider()
         var index by remember(state.outputHistoryLines) {
@@ -294,7 +286,6 @@ private fun OutputWindowGroup(state: AppearanceUiState, onEvent: (AppearanceUiEv
 }
 
 private val HISTORY_PRESETS = listOf(200, 500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000)
-private val POSITION_LABELS = listOf(R.string.output_window_top, R.string.output_window_middle, R.string.output_window_bottom)
 
 // Werte von ThemeConfig.ui_density
 private const val DENSITY_COMPACT = ""

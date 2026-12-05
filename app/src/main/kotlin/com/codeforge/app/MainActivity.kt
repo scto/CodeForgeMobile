@@ -81,13 +81,13 @@ class MainActivity : ComponentActivity() {
             CodeForgeTheme(themeState = settings.theme, extensionTheme = extensionTheme, extensionThemes = extensionThemes, iconTheme = iconTheme, grammars = activeContributions.grammars) {
                 // Editor-Vorschau für die Einstellungen (Umsetzung aus :feature:editor, Module bleiben getrennt).
                 androidx.compose.runtime.CompositionLocalProvider(com.codeforge.core.designsystem.LocalEditorPreview provides EditorPreviewImpl) {
-                    androidx.compose.foundation.layout.Box {
+                    // Meldungsleiste: Installationen, Updates, Plugins, Sprachserver – im Projekt fest unter der
+                    // Symbolleiste, auf anderen Bildschirmen unten.
+                    AppMessageHost(settings.outputWindow) {
                         CodeForgeNavHost(
                             startOnboarding = !settings.onboardingCompleted,
                             useCompactTerminal = settings.terminal.useCompactTerminal
                         )
-                        // Ausgabefenster: Installationen, Updates, Deinstallationen, Gradle – auf jedem Bildschirm.
-                        OutputWindowHost(settings.outputWindow, androidx.compose.ui.Modifier.matchParentSize())
                         // Rückfragen von Plugins (Bestätigung/Auswahl).
                         PluginPromptHost()
                         // Neue App-Version (update.json, Intervall in Einstellungen → Updates und Kataloge).
@@ -105,22 +105,22 @@ private val EditorPreviewImpl: @androidx.compose.runtime.Composable (
     androidx.compose.ui.Modifier,
 ) -> Unit = { spec, modifier -> com.codeforge.feature.editor.EditorPreview(spec, modifier) }
 
-// Ausgabefenster mit globalen Einstellungen (an/aus, Position, Verlauf); Länge gilt auch für die Build-Ausgabe.
+// Meldungsleiste mit globalen Einstellungen (an/aus, Verlauf); die Länge gilt auch für die Build-Ausgabe.
 @androidx.compose.runtime.Composable
-private fun OutputWindowHost(config: com.codeforge.core.datastore.proto.OutputWindowConfig, modifier: androidx.compose.ui.Modifier) {
+private fun AppMessageHost(
+    config: com.codeforge.core.datastore.proto.OutputWindowConfig,
+    content: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val entryPoint = androidx.compose.runtime.remember {
-        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, OutputWindowEntryPoint::class.java)
+        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, AppMessageEntryPoint::class.java)
     }
     LaunchedEffect(config.historyLines) {
         com.codeforge.core.domain.runtime.IdeOutputLog.setCapacity(
             config.historyLines.takeIf { it > 0 } ?: com.codeforge.core.domain.runtime.IdeOutputLog.DEFAULT_LINES
         )
     }
-    OutputWindow(
-        enabled = !config.disabled,
-        position = OutputWindowPosition.entries.getOrElse(config.position) { OutputWindowPosition.TOP },
-        onOpenLink = { entryPoint.open(it) },
-        modifier = modifier,
-    )
+    val openLink: suspend (com.codeforge.core.domain.runtime.OutputLink) -> Boolean =
+        androidx.compose.runtime.remember(entryPoint) { { entryPoint.open(it) } }
+    AppMessageBarHost(enabled = !config.disabled, onOpenLink = openLink, content = content)
 }
