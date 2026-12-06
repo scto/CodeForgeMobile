@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.snippets
 
 import androidx.compose.foundation.horizontalScroll
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -169,10 +170,10 @@ fun SnippetSettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
-                    FilterChip(
+                    CfChip(
+                        label = stringRes(R.string.snippets_all_filter),
                         selected = uiState.selectedScope == null,
                         onClick = { onEvent(SnippetSettingsUiEvent.ScopeFilterSelected(null)) },
-                        label = { Text(stringRes(R.string.snippets_all_filter)) }
                     )
                 }
                 items(uiState.availableScopes) { scope ->
@@ -413,7 +414,7 @@ private fun SnippetEditDialog(
                 .fillMaxWidth(0.95f)
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = CfColors.panel,
             tonalElevation = 6.dp
         ) {
             Column(

@@ -9,6 +9,7 @@
 package com.codeforge.feature.settings.store
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -288,7 +289,7 @@ private fun SectionHeader(
         Icon(
             if (open) Icons.Filled.ArrowDropDown else Icons.Filled.ArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = CfColors.textSecondary,
         )
         Text(
             stringRes(R.string.sidebar_section_count, title, count),
@@ -323,7 +324,7 @@ private fun LazyListScope.exploreSection(
                 Text(
                     error,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                 )
                 TextButton(onClick = { onEvent(StoreUiEvent.Reload) }) { Text(stringRes(R.string.store_retry)) }
             }
@@ -365,7 +366,7 @@ private fun ExploreRow(
             Text(
                 meta.ifEmpty { item.summary },
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -395,7 +396,7 @@ private fun ExploreAction(item: StoreItem, store: StoreUiState, onEvent: (StoreU
             Icon(
                 Icons.Filled.Download,
                 contentDescription = stringRes(R.string.store_install),
-                tint = if (installed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                tint = if (installed) CfColors.error else CfColors.text,
             )
         }
         StoreMainAction.REMOVE_SERVER -> InstalledMark()
@@ -433,7 +434,7 @@ private fun InstalledMark() {
     Icon(
         Icons.Filled.CheckCircle,
         contentDescription = stringRes(R.string.store_filter_installed),
-        tint = MaterialTheme.colorScheme.primary,
+        tint = CfColors.brand,
         modifier = Modifier.size(20.dp),
     )
 }

@@ -10,6 +10,7 @@
 package com.codeforge.feature.editor
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FindReplace
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -181,20 +181,20 @@ fun EditorSearchBar(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
+                CfChip(
+                    label = stringRes(R.string.common_aa),
                     selected = uiState.isCaseSensitiveSearch,
                     onClick = { onEvent(EditorUiEvent.ToggleCaseSensitiveSearch) },
-                    label = { Text(stringRes(R.string.common_aa)) }
                 )
-                FilterChip(
+                CfChip(
+                    label = stringRes(R.string.common_wort),
                     selected = uiState.isWholeWordSearch,
                     onClick = { onEvent(EditorUiEvent.ToggleWholeWordSearch) },
-                    label = { Text(stringRes(R.string.common_wort)) }
                 )
-                FilterChip(
+                CfChip(
+                    label = ".*",
                     selected = uiState.isRegexSearch,
                     onClick = { onEvent(EditorUiEvent.ToggleRegexSearch) },
-                    label = { Text(".*") }
                 )
             }
         }

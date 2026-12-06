@@ -8,6 +8,7 @@
 package com.codeforge.feature.agent
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -136,7 +137,7 @@ fun UseWithClaudeRoute(
                 )
                 Text(
                     stringRes(R.string.use_with_claude_warning),
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
@@ -155,7 +156,7 @@ fun UseWithClaudeRoute(
                         Text(
                             stringRes(R.string.use_with_claude_desktop_hint),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                         OutlinedButton(onClick = viewModel::regenerateToken) { Text(stringRes(R.string.use_with_claude_new_token)) }
                     }

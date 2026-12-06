@@ -5,6 +5,8 @@
 package com.codeforge.feature.plugins
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -76,7 +77,7 @@ internal fun PluginSettingsContent(
         Text(
             stringRes(R.string.plugins_settings_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = CfColors.textSecondary
         )
     }
 }
@@ -89,7 +90,7 @@ private fun SettingItemView(item: PluginSettingItem, value: String, onChange: (S
             Column(modifier = Modifier.weight(1f)) {
                 Text(item.title, style = MaterialTheme.typography.titleMedium)
                 if (item.description.isNotBlank()) {
-                    Text(item.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(item.description, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 }
             }
             if (item.type == PluginSettingType.BOOLEAN) {
@@ -100,7 +101,7 @@ private fun SettingItemView(item: PluginSettingItem, value: String, onChange: (S
             PluginSettingType.TEXT, PluginSettingType.NUMBER -> TextSetting(item, value, onChange)
             PluginSettingType.CHOICE -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item.options.forEach { option ->
-                    FilterChip(selected = option.value == value, onClick = { onChange(option.value) }, label = { Text(option.label) })
+                    CfChip(label = option.label, selected = option.value == value, onClick = { onChange(option.value) })
                 }
             }
             PluginSettingType.BOOLEAN -> Unit

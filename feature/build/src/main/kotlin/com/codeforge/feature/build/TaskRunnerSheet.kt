@@ -5,6 +5,8 @@
 package com.codeforge.feature.build
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -37,7 +39,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -128,28 +129,28 @@ fun TaskRunnerSheet(
                 Text(
                     text = stringRes(R.string.build_tasks_module),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
-                        FilterChip(selected = module == null, onClick = { module = null }, label = { Text(stringRes(R.string.build_tasks_all_modules)) })
+                        CfChip(label = stringRes(R.string.build_tasks_all_modules), selected = module == null, onClick = { module = null })
                     }
                     items(modules.filter { it != ":" }) { path ->
-                        FilterChip(selected = module == path, onClick = { module = path }, label = { Text(path) })
+                        CfChip(label = path, selected = module == path, onClick = { module = path })
                     }
                 }
             }
             Text(
                 text = stringRes(R.string.build_variante),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 variants.forEach { variant ->
-                    FilterChip(
+                    CfChip(
+                        label = variant,
                         selected = variant == selectedVariant,
                         onClick = { onVariantSelected(variant) },
-                        label = { Text(variant) }
                     )
                 }
             }
@@ -205,7 +206,7 @@ private fun SelectionInfo(checked: List<String>, isLoading: Boolean, isEmpty: Bo
             Text(
                 text = stringRes(R.string.build_tasks_reihenfolge, checked.joinToString(" → ")),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -285,13 +286,13 @@ private fun TaskGroupHeader(
         Text(
             text = "$title ($count)",
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = CfColors.brand,
             modifier = Modifier.weight(1f)
         )
         Icon(
             imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = CfColors.textSecondary
         )
     }
 }
@@ -316,7 +317,7 @@ private fun TaskRow(
         Icon(
             imageVector = taskIcon(task),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = CfColors.textSecondary,
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(10.dp))
@@ -330,7 +331,7 @@ private fun TaskRow(
             Text(
                 text = task.description.ifBlank { task.group.ifBlank { otherLabel } },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -339,7 +340,7 @@ private fun TaskRow(
             Text(
                 text = "$order",
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = CfColors.brand,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
         }

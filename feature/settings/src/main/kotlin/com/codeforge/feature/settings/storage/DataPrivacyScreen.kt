@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings.storage
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.codeforge.ui3.CfColors
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,14 +76,14 @@ fun DataPrivacyRoute(
             SettingsSectionLabel(stringRes(R.string.data_privacy_section_privacy))
             SettingsGroup {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = CfColors.brand)
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(stringRes(R.string.data_privacy_no_tracking), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             stringRes(R.string.data_privacy_no_tracking_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                 }
@@ -155,7 +156,7 @@ private fun ActionRow(
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(summary, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
         Spacer(Modifier.width(12.dp))
         if (busy) {

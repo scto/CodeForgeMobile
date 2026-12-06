@@ -2,6 +2,7 @@
 package com.codeforge.feature.signing
 
 import android.content.ClipData
+import com.codeforge.ui3.CfChip
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
@@ -57,7 +58,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -812,10 +812,10 @@ private fun CreateKeystoreDialog(
                 Text(stringRes(R.string.signing_algorithm), style = MaterialTheme.typography.bodySmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KeyAlgorithm.entries.forEach { alg ->
-                        FilterChip(
+                        CfChip(
+                            label = alg.name.replace("_", " "),
                             selected = state.algorithm == alg,
                             onClick = { onIntent(SigningUiIntent.UpdateCreateAlgorithm(alg)) },
-                            label = { Text(alg.name.replace("_", " ")) }
                         )
                     }
                 }
@@ -843,8 +843,8 @@ private fun CreateKeystoreDialog(
                     val progress = state.passwordStrength.score / 5f
                     val color = when (state.passwordStrength) {
                         PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> CfColors.error
-                        PasswordStrength.MEDIUM -> Color(0xFFFFA000)
-                        PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> Color(0xFF388E3C)
+                        PasswordStrength.MEDIUM -> CfColors.rating
+                        PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> CfColors.success
                     }
                     Column {
                         LinearProgressIndicator(

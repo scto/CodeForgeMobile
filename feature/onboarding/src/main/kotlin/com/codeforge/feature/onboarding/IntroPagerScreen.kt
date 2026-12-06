@@ -2,6 +2,7 @@
 package com.codeforge.feature.onboarding
 
 import android.content.res.Configuration
+import com.codeforge.ui3.CfColors
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -158,7 +159,7 @@ private fun IntroPageContent(page: IntroPage) {
         Icon(
             imageVector = page.icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = CfColors.brand,
             modifier = Modifier.padding(bottom = 24.dp).size(64.dp)
         )
         Text(stringRes(page.title), style = MaterialTheme.typography.headlineSmall)
@@ -184,8 +185,8 @@ private fun PagerIndicator(pagerState: PagerState, pageCount: Int) {
                     .padding(4.dp)
                     .size(dotSize)
                     .background(
-                        color = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant,
+                        color = if (selected) CfColors.brand
+                        else CfColors.border,
                         shape = androidx.compose.foundation.shape.CircleShape
                     )
             )
@@ -197,7 +198,7 @@ private fun PagerIndicator(pagerState: PagerState, pageCount: Int) {
 @Composable
 private fun IntroPagerScreenLightPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.LIGHT).build()) {
-        Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
             IntroPagerScreen(
                 currentPage = 3, onPageChanged = {}, storageGranted = false, installPackagesGranted = false,
                 deletePackagesInfo = true, notificationGranted = false, onRequestStorage = {},
@@ -211,7 +212,7 @@ private fun IntroPagerScreenLightPreview() {
 @Composable
 private fun IntroPagerScreenDarkPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.DARK).build()) {
-        Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
             IntroPagerScreen(
                 currentPage = 3, onPageChanged = {}, storageGranted = false, installPackagesGranted = false,
                 deletePackagesInfo = true, notificationGranted = false, onRequestStorage = {},

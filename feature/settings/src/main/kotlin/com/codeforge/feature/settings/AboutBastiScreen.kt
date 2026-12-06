@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -118,7 +119,7 @@ fun AboutBastiScreen(
                     Text(
                         stringRes(R.string.basti_subtitle),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -141,7 +142,7 @@ fun AboutBastiScreen(
                     Text(
                         stringRes(R.string.basti_signature),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = CfColors.brand,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.End,
                     )

@@ -7,6 +7,7 @@
 package com.codeforge.feature.settings
 
 import android.content.Context
+import com.codeforge.ui3.CfColors
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import androidx.annotation.StringRes
@@ -181,7 +182,7 @@ private fun AboutHeader(info: AboutInfo, modifier: Modifier = Modifier, onOpenBa
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(12.dp))
-            val accent = if (info.isDebug) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            val accent = if (info.isDebug) CfColors.error else CfColors.brand
             val buildType = stringRes(if (info.isDebug) R.string.about_build_debug else R.string.about_build_release)
             Text(
                 text = buildAnnotatedString {
@@ -191,7 +192,7 @@ private fun AboutHeader(info: AboutInfo, modifier: Modifier = Modifier, onOpenBa
                     append(")")
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 textAlign = TextAlign.Center,
             )
         }
@@ -222,6 +223,6 @@ private fun AboutItem(
         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         leadingContent = { Icon(icon, contentDescription = null) },
         headlineContent = { Text(stringRes(title)) },
-        supportingContent = subtitle?.let { { Text(it, color = MaterialTheme.colorScheme.tertiary) } },
+        supportingContent = subtitle?.let { { Text(it, color = CfColors.blueprint) } },
     )
 }

@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings
 
 import android.widget.Toast
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -348,7 +349,7 @@ private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: (
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         IconButton(onClick = onMinus) { Text("–") }
-        Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(value, style = MaterialTheme.typography.labelLarge, color = CfColors.brand)
         IconButton(onClick = onPlus) { Text("+") }
     }
 }

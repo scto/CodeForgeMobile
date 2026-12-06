@@ -2,6 +2,7 @@
 package com.codeforge.feature.build.testrunner
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +89,7 @@ fun TestsTab(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(CfColors.panel)
     ) {
         // Summary & Counters Header
         TestsHeader(
@@ -124,7 +125,7 @@ fun TestsTab(
                 Text(
                     text = stringRes(R.string.test_runner_laeuft),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = CfColors.brand
                 )
             }
         }
@@ -247,15 +248,15 @@ private fun TestsHeader(
             CounterChip(
                 icon = Icons.Default.CheckCircle,
                 text = stringRes(R.string.test_runner_zaehler_bestanden, state.testPassedCount),
-                color = Color(0xFF2E7D32),
-                containerColor = Color(0xFFE8F5E9)
+                color = CfColors.success,
+                containerColor = CfColors.success.copy(alpha = 0.12f)
             )
 
             // Failed
             CounterChip(
                 icon = Icons.Default.Cancel,
                 text = stringRes(R.string.test_runner_zaehler_fehlgeschlagen, state.testFailedCount),
-                color = MaterialTheme.colorScheme.error,
+                color = CfColors.error,
                 containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
             )
 
@@ -264,14 +265,14 @@ private fun TestsHeader(
                 CounterChip(
                     icon = Icons.Default.Help,
                     text = stringRes(R.string.test_runner_zaehler_uebersprungen, state.testSkippedCount),
-                    color = Color(0xFF757575),
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    color = CfColors.textSecondary,
+                    containerColor = CfColors.elevated
                 )
             }
 
             // Total & Duration
             Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = CfColors.elevated,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 val durationFormatted = String.format(Locale.US, "%.2fs", state.testDurationSeconds)
@@ -465,7 +466,7 @@ private fun PreTestFailureNotice(
             Icon(
                 imageVector = Icons.Default.Warning,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
+                tint = CfColors.error,
                 modifier = Modifier.size(24.dp)
             )
 
@@ -484,7 +485,7 @@ private fun PreTestFailureNotice(
             FilledTonalButton(
                 onClick = onViewProblems,
                 colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
+                    containerColor = CfColors.error,
                     contentColor = MaterialTheme.colorScheme.onError
                 )
             ) {
@@ -503,7 +504,7 @@ private fun ModuleTreeRow(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        color = CfColors.elevated.copy(alpha = 0.35f),
         modifier = modifier
             .fillMaxWidth()
             .clickable { onToggle() }
@@ -527,7 +528,7 @@ private fun ModuleTreeRow(
             Icon(
                 imageVector = Icons.Default.Folder,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = CfColors.brand,
                 modifier = Modifier.size(20.dp)
             )
 
@@ -549,14 +550,14 @@ private fun ModuleTreeRow(
                     Text(
                         text = "${moduleSuite.failedCount} ✕",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = "${moduleSuite.passedCount} ✓",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF2E7D32),
+                    color = CfColors.success,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -567,7 +568,7 @@ private fun ModuleTreeRow(
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = CfColors.brand,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -585,7 +586,7 @@ private fun ClassTreeRow(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
+        color = CfColors.elevated.copy(alpha = 0.15f),
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 24.dp, end = 12.dp, top = 2.dp, bottom = 2.dp)
@@ -625,7 +626,7 @@ private fun ClassTreeRow(
                     Text(
                         text = classSuite.packageName,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -639,14 +640,14 @@ private fun ClassTreeRow(
                     Text(
                         text = "${classSuite.failedCount} ✕",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = "${classSuite.passedCount} ✓",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF2E7D32)
+                    color = CfColors.success
                 )
 
                 IconButton(
@@ -656,7 +657,7 @@ private fun ClassTreeRow(
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = stringRes(R.string.test_runner_klasse_ausfuehren_tooltip),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = CfColors.brand,
                         modifier = Modifier.size(15.dp)
                     )
                 }
@@ -682,10 +683,10 @@ private fun MethodTreeRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val (icon, tint) = when (testCase.status) {
-            TestStatus.PASSED -> Icons.Default.CheckCircle to Color(0xFF2E7D32)
-            TestStatus.FAILED -> Icons.Default.Cancel to MaterialTheme.colorScheme.error
-            TestStatus.ERROR -> Icons.Default.Error to MaterialTheme.colorScheme.error
-            TestStatus.SKIPPED -> Icons.Default.Help to Color(0xFF757575)
+            TestStatus.PASSED -> Icons.Default.CheckCircle to CfColors.success
+            TestStatus.FAILED -> Icons.Default.Cancel to CfColors.error
+            TestStatus.ERROR -> Icons.Default.Error to CfColors.error
+            TestStatus.SKIPPED -> Icons.Default.Help to CfColors.textSecondary
         }
 
         Icon(
@@ -708,7 +709,7 @@ private fun MethodTreeRow(
         Text(
             text = durationFormatted,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = CfColors.textSecondary
         )
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -720,7 +721,7 @@ private fun MethodTreeRow(
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = CfColors.brand,
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -767,7 +768,7 @@ private fun NoTestsExecutedCard(
                 Text(
                     text = stringRes(R.string.test_runner_noch_keine_tests),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
 
                 Button(onClick = onRunAll) {
@@ -802,7 +803,7 @@ private fun NoFilterMatchesCard(
             Text(
                 text = stringRes(R.string.test_runner_keine_tests_gefunden),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
 
             OutlinedButton(onClick = onResetFilter) {

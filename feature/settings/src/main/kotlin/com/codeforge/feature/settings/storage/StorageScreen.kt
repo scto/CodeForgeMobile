@@ -79,7 +79,7 @@ fun StorageRoute(
 @Composable
 private fun categoryColor(category: StorageCategory): Color = when (category) {
     StorageCategory.DEPENDENCIES -> CfColors.brand
-    StorageCategory.BUILD_OUTPUT -> MaterialTheme.colorScheme.tertiary
+    StorageCategory.BUILD_OUTPUT -> CfColors.blueprint
     StorageCategory.PREVIEWS -> MaterialTheme.colorScheme.secondary
     StorageCategory.APP_CACHE -> MaterialTheme.colorScheme.inversePrimary
     StorageCategory.PROJECTS -> CfColors.error

@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings
 
 import android.content.ActivityNotFoundException
+import com.codeforge.ui3.CfColors
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -130,7 +131,7 @@ private fun ReloadStep(uiState: TerminalSettingsUiState, onEvent: (TerminalSetti
             Text(
                 stringRes(R.string.settings_terminal_integration_reloaded),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = CfColors.brand,
             )
         }
     }
@@ -155,12 +156,12 @@ private fun Step(
                 AssistChip(
                     onClick = {},
                     label = {
-                        Text(it, color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                        Text(it, color = if (ok) CfColors.brand else CfColors.error)
                     },
                 )
             }
         }
-        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         actions?.let {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { it() }
         }

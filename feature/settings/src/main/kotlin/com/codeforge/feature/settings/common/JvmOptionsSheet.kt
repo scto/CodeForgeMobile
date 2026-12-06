@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings.common
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,9 +68,9 @@ fun JvmOptionsSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = CfColors.textSecondary)
             HorizontalDivider()
-            Text(stringRes(R.string.jvm_section_memory), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(R.string.jvm_section_memory), style = MaterialTheme.typography.labelLarge, color = CfColors.textSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = xms, onValueChange = { xms = it }, singleLine = true, textStyle = mono, keyboardOptions = keyboard,
@@ -85,7 +86,7 @@ fun JvmOptionsSheet(
                 label = { Text("-XX:MaxMetaspaceSize") }, modifier = Modifier.fillMaxWidth(),
             )
             HorizontalDivider()
-            Text(stringRes(R.string.jvm_section_flags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(R.string.jvm_section_flags), style = MaterialTheme.typography.labelLarge, color = CfColors.textSecondary)
             OutlinedTextField(
                 value = flags, onValueChange = { flags = it }, minLines = 3, textStyle = mono, keyboardOptions = keyboard,
                 label = { Text(stringRes(R.string.jvm_extra_flags)) }, modifier = Modifier.fillMaxWidth(),
@@ -93,7 +94,7 @@ fun JvmOptionsSheet(
             Text(
                 if (invalid != null) stringRes(R.string.jvm_invalid, invalid) else stringRes(R.string.jvm_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (invalid != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (invalid != null) CfColors.error else CfColors.textSecondary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onReset, modifier = Modifier.weight(1f)) { Text(stringRes(R.string.jvm_reset)) }

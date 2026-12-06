@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings
 
 import android.content.Context
+import com.codeforge.ui3.CfColors
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -122,7 +123,7 @@ internal fun DebugSettingsScreen(
                     Text(
                         stringRes(R.string.sysinfo_open_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -138,7 +139,7 @@ internal fun DebugSettingsScreen(
                         Text(
                             stringRes(R.string.debug_log_enabled_beschreibung),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                     Switch(
@@ -154,7 +155,7 @@ internal fun DebugSettingsScreen(
                     Text(
                         uiState.logDirectory.ifBlank { stringRes(R.string.debug_log_verzeichnis_nicht_verfuegbar) },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Text(
                         stringRes(R.string.debug_log_dateien, uiState.logFileCount, formatSize(uiState.logSizeBytes)),
@@ -175,7 +176,7 @@ internal fun DebugSettingsScreen(
                     Text(
                         stringRes(R.string.debug_files_naming),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringRes(R.string.debug_max_files), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -195,7 +196,7 @@ internal fun DebugSettingsScreen(
                             Text(
                                 stringRes(R.string.debug_compress_sum),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         }
                         Switch(
@@ -212,7 +213,7 @@ internal fun DebugSettingsScreen(
                     Text(
                         stringRes(R.string.debug_export_sum),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val canExport = uiState.logFileCount > 0 && !uiState.isExporting
@@ -233,7 +234,7 @@ internal fun DebugSettingsScreen(
                 Text(
                     stringRes(R.string.debug_onboarding_reset_sum),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(top = CfSpace.Xs, bottom = CfSpace.S)
                 )
                 CfSecondaryButton(text = stringRes(R.string.debug_onboarding_reset_button), onClick = { confirmReset = true })
@@ -242,7 +243,7 @@ internal fun DebugSettingsScreen(
             Text(
                 stringRes(R.string.debug_crash_hinweis),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
         }
     }

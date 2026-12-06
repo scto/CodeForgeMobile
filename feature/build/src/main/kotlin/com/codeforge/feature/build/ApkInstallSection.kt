@@ -66,7 +66,7 @@ fun ApkInstallSection(
     ) {
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                containerColor = CfColors.elevated.copy(alpha = 0.7f)
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -107,7 +107,7 @@ fun ApkInstallSection(
                             Icon(
                                 imageVector = Icons.Default.InstallMobile,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = CfColors.brand,
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -122,7 +122,7 @@ fun ApkInstallSection(
                                 Text(
                                     text = versionStr,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = CfColors.textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -204,7 +204,7 @@ fun ApkInstallSection(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = CfColors.brand,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
@@ -228,20 +228,20 @@ fun ApkInstallSection(
                                 Icon(
                                     imageVector = Icons.Default.Warning,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = CfColors.error,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = stringRes(R.string.install_berechtigung_fehlt),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
+                                    color = CfColors.error
                                 )
                             }
                             Button(
                                 onClick = { onIntent(BuildUiIntent.RequestInstallPermission) },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.error
+                                    containerColor = CfColors.error
                                 )
                             ) {
                                 Icon(
@@ -304,14 +304,14 @@ fun ApkInstallSection(
                                 Icon(
                                     imageVector = Icons.Default.Error,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = CfColors.error,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = status.reason,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
+                                    color = CfColors.error
                                 )
                             }
 
@@ -356,7 +356,7 @@ fun ApkInstallSection(
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
+                    tint = CfColors.error
                 )
             },
             title = {
@@ -368,7 +368,7 @@ fun ApkInstallSection(
             confirmButton = {
                 Button(
                     onClick = { onIntent(BuildUiIntent.ConfirmSelfReplace(true)) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.buttonColors(containerColor = CfColors.error)
                 ) {
                     Text(stringRes(R.string.install_schaltflaeche))
                 }
@@ -389,7 +389,7 @@ fun ApkInstallSection(
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
+                    tint = CfColors.error
                 )
             },
             title = {
@@ -401,7 +401,7 @@ fun ApkInstallSection(
             confirmButton = {
                 Button(
                     onClick = { onIntent(BuildUiIntent.UninstallAndReinstall) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.buttonColors(containerColor = CfColors.error)
                 ) {
                     Text(stringRes(R.string.install_deinstallieren_und_neu_installieren))
                 }

@@ -7,6 +7,7 @@
 package com.codeforge.feature.settings.editor
 
 import androidx.compose.foundation.layout.Column
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,7 +95,7 @@ fun CodeStyleSettingsRoute(
                 ) {
                     Text(stringRes(R.string.settings_tab_groesse), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     IconButton(onClick = { onEvent(EditorSettingsUiEvent.TabSizeChanged((uiState.tabSize - 1).coerceAtLeast(1))) }) { Text("–") }
-                    Text("${uiState.tabSize}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text("${uiState.tabSize}", style = MaterialTheme.typography.labelLarge, color = CfColors.brand)
                     IconButton(onClick = { onEvent(EditorSettingsUiEvent.TabSizeChanged((uiState.tabSize + 1).coerceAtMost(8))) }) { Text("+") }
                 }
                 SettingsDivider()

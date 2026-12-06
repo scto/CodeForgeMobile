@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings.projectsroot
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,10 +77,10 @@ fun ProjectsRootScreen(
             Text(
                 if (state.customPath != null) stringRes(R.string.projroot_source_custom) else stringRes(R.string.projroot_source_default),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
             if (!state.externalUsable) {
-                Text(stringRes(R.string.projroot_no_permission), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Text(stringRes(R.string.projroot_no_permission), color = CfColors.error, style = MaterialTheme.typography.bodyMedium)
             }
             OutlinedTextField(
                 value = state.input,
@@ -97,7 +98,7 @@ fun ProjectsRootScreen(
                     Text(stringRes(R.string.projroot_reset))
                 }
             }
-            Text(stringRes(R.string.projroot_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(R.string.projroot_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
     }
 }

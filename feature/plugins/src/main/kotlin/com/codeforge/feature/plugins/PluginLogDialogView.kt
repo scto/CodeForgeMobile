@@ -69,7 +69,7 @@ private fun LogLineText(line: PluginLogLine) {
     val format = remember { SimpleDateFormat("HH:mm:ss", Locale.ROOT) }
     val color = when (line.level) {
         PluginLogLevel.ERROR -> CfColors.error
-        PluginLogLevel.WARN -> MaterialTheme.colorScheme.tertiary
+        PluginLogLevel.WARN -> CfColors.blueprint
         PluginLogLevel.DEBUG -> CfColors.textSecondary
         PluginLogLevel.INFO -> Color.Unspecified
     }

@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.lsp
 
 import androidx.annotation.StringRes
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,7 +110,7 @@ private fun ServerSubtitle(item: LanguageServerItem) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
-        color = if (missing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (missing) CfColors.error else CfColors.textSecondary,
     )
 }
 
@@ -126,7 +127,7 @@ private fun RequirementsLine(item: LanguageServerItem, installing: InstallProgre
             Text(
                 installing.lastLine,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.StartEllipsis,
                 modifier = Modifier.padding(top = 4.dp),
@@ -164,7 +165,7 @@ internal fun LspFeatureSheet(
                 Text(
                     stringRes(R.string.lspfeat_server_off),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
@@ -187,7 +188,7 @@ private fun AlongsideRow(settings: LspServerSettings, onChange: (Boolean) -> Uni
             Text(
                 stringRes(R.string.lspfeat_alongside_sum),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
         Switch(checked = settings.alongside, enabled = settings.enabled, onCheckedChange = onChange)
@@ -231,7 +232,7 @@ private fun SheetHeader(item: LanguageServerItem) {
             Text(
                 stringRes(R.string.lsp_from_plugin, listOf(item.pluginName, item.pluginVersion).filter { it.isNotBlank() }.joinToString(" ")),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
     }
@@ -251,7 +252,7 @@ private fun FeatureRows(settings: LspServerSettings, onFeatureChange: (LspFeatur
                     Icon(row.icon, contentDescription = null, modifier = Modifier.size(22.dp))
                     Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text(stringRes(row.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text(stringRes(row.summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringRes(row.summary), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                     }
                     Switch(checked = checked, enabled = settings.enabled, onCheckedChange = { onFeatureChange(row.feature, it) })
                 }
@@ -274,7 +275,7 @@ private fun JvmRow(onOpenJvm: () -> Unit) {
             Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(22.dp))
             Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(stringRes(R.string.jvm_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(stringRes(R.string.jvm_applied_next_start), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.jvm_applied_next_start), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             }
             Icon(Icons.Filled.ChevronRight, contentDescription = null)
         }

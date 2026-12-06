@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.diagnostics
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -140,7 +141,7 @@ private fun TileGrid(items: List<InfoItem>) {
 private fun Tile(item: InfoItem, modifier: Modifier = Modifier) {
     Surface(modifier = modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(stringRes(item.label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(item.label), style = MaterialTheme.typography.labelLarge, color = CfColors.textSecondary)
             Text(item.value, style = MaterialTheme.typography.titleMedium)
         }
     }

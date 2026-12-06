@@ -5,6 +5,7 @@
 package com.codeforge.feature.build
 
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfChip
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,20 +64,20 @@ fun ProblemsTab(
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.build_filter_alle, state.problems.size),
                 selected = state.problemFilter == ProblemFilter.ALL,
                 onClick = { onIntent(BuildUiIntent.SelectProblemFilter(ProblemFilter.ALL)) },
-                label = { Text(stringRes(R.string.build_filter_alle, state.problems.size)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.build_filter_fehler, state.errorCount),
                 selected = state.problemFilter == ProblemFilter.ERRORS_ONLY,
                 onClick = { onIntent(BuildUiIntent.SelectProblemFilter(ProblemFilter.ERRORS_ONLY)) },
-                label = { Text(stringRes(R.string.build_filter_fehler, state.errorCount)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.build_filter_warnungen, state.warningCount),
                 selected = state.problemFilter == ProblemFilter.WARNINGS_ONLY,
                 onClick = { onIntent(BuildUiIntent.SelectProblemFilter(ProblemFilter.WARNINGS_ONLY)) },
-                label = { Text(stringRes(R.string.build_filter_warnungen, state.warningCount)) }
             )
         }
 

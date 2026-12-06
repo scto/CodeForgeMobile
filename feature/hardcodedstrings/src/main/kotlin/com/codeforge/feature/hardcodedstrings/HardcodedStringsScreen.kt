@@ -51,7 +51,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -277,7 +276,7 @@ fun HardcodedStringsScreen(
             // Scanning / Applying indicator overlay
             if (uiState.isScanning || uiState.isApplying) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    color = CfColors.panel.copy(alpha = 0.85f),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     Box(
@@ -359,7 +358,7 @@ private fun FindingCard(
 
             // Raw literal display
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = CfColors.panel,
                 shape = RoundedCornerShape(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -530,7 +529,7 @@ private fun DiffPreviewDialog(
                             if (filePlan.diff.isNotBlank()) {
                                 Spacer(Modifier.height(4.dp))
                                 Surface(
-                                    color = MaterialTheme.colorScheme.surface,
+                                    color = CfColors.panel,
                                     shape = RoundedCornerShape(4.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {

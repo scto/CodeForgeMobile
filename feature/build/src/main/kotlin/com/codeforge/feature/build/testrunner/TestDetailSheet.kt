@@ -2,6 +2,7 @@
 package com.codeforge.feature.build.testrunner
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,10 +86,10 @@ fun TestDetailSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val (statusIcon, statusColor) = when (testCase.status) {
-                    TestStatus.PASSED -> Icons.Default.CheckCircle to Color(0xFF2E7D32)
-                    TestStatus.FAILED -> Icons.Default.Cancel to MaterialTheme.colorScheme.error
-                    TestStatus.ERROR -> Icons.Default.Error to MaterialTheme.colorScheme.error
-                    TestStatus.SKIPPED -> Icons.Default.Help to Color(0xFF757575)
+                    TestStatus.PASSED -> Icons.Default.CheckCircle to CfColors.success
+                    TestStatus.FAILED -> Icons.Default.Cancel to CfColors.error
+                    TestStatus.ERROR -> Icons.Default.Error to CfColors.error
+                    TestStatus.SKIPPED -> Icons.Default.Help to CfColors.textSecondary
                 }
 
                 Icon(
@@ -110,7 +110,7 @@ fun TestDetailSheet(
                     Text(
                         text = testCase.className,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 
@@ -131,7 +131,7 @@ fun TestDetailSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = CfColors.elevated,
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     val statusText = when (testCase.status) {
@@ -149,7 +149,7 @@ fun TestDetailSheet(
                 }
 
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = CfColors.elevated,
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     val durationText = String.format(Locale.US, "%.3fs", testCase.durationSeconds)
@@ -173,7 +173,7 @@ fun TestDetailSheet(
                         text = stringRes(R.string.test_runner_details_titel),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
 
@@ -202,7 +202,7 @@ fun TestDetailSheet(
                         fontWeight = FontWeight.Bold
                     )
                     Surface(
-                        color = Color(0xFFE8F5E9),
+                        color = CfColors.success.copy(alpha = 0.12f),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -212,7 +212,7 @@ fun TestDetailSheet(
                             text = expectedVal,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
-                            color = Color(0xFF1B5E20),
+                            color = CfColors.success,
                             modifier = Modifier.padding(8.dp)
                         )
                     }
@@ -225,7 +225,7 @@ fun TestDetailSheet(
                         fontWeight = FontWeight.Bold
                     )
                     Surface(
-                        color = Color(0xFFFFEBEE),
+                        color = CfColors.error.copy(alpha = 0.12f),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -235,7 +235,7 @@ fun TestDetailSheet(
                             text = actualVal,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
-                            color = Color(0xFFB71C1C),
+                            color = CfColors.error,
                             modifier = Modifier.padding(8.dp)
                         )
                     }
@@ -251,7 +251,7 @@ fun TestDetailSheet(
                 )
 
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    color = CfColors.elevated.copy(alpha = 0.5f),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -269,7 +269,7 @@ fun TestDetailSheet(
                                     Icon(
                                         imageVector = Icons.Default.OpenInNew,
                                         contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = CfColors.brand,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -277,7 +277,7 @@ fun TestDetailSheet(
                                         text = "${frame.className}.${frame.methodName}(${frame.fileName}:${frame.lineNumber})",
                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                         fontFamily = FontFamily.Monospace,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = CfColors.brand,
                                         fontWeight = FontWeight.Medium
                                     )
                                 }
@@ -300,7 +300,7 @@ fun TestDetailSheet(
             if (!stdoutContent.isNullOrBlank()) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.border),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
@@ -341,7 +341,7 @@ fun TestDetailSheet(
             if (!stderrContent.isNullOrBlank()) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.border),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
@@ -357,7 +357,7 @@ fun TestDetailSheet(
                             Text(
                                 text = stringRes(R.string.test_runner_fehlerausgabe),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.error,
+                                color = CfColors.error,
                                 modifier = Modifier.weight(1f)
                             )
                             Icon(
@@ -371,7 +371,7 @@ fun TestDetailSheet(
                                 text = stderrContent,
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 fontFamily = FontFamily.Monospace,
-                                color = MaterialTheme.colorScheme.error,
+                                color = CfColors.error,
                                 modifier = Modifier.padding(12.dp)
                             )
                         }

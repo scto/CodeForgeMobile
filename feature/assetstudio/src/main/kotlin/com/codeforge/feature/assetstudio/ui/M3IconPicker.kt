@@ -1,6 +1,7 @@
 package com.codeforge.feature.assetstudio.ui
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,7 @@ private fun IconCell(className: String, onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-            vector?.let { Icon(it, contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSurface) }
+            vector?.let { Icon(it, contentDescription = null, modifier = Modifier.size(28.dp), tint = CfColors.text) }
         }
         Text(
             IconNames.displayName(className),

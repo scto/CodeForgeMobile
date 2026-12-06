@@ -2,6 +2,7 @@
 package com.codeforge.feature.onboarding
 
 import android.Manifest
+import com.codeforge.ui3.CfColors
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -171,7 +172,7 @@ fun OnboardingRoute(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = CfColors.canvas,
         contentColor = MaterialTheme.colorScheme.onBackground
     ) {
         // Edge-to-Edge: Schritte ohne eigenes Scaffold halten Abstand zu System-/Navigationsleiste, Cutout und IME.

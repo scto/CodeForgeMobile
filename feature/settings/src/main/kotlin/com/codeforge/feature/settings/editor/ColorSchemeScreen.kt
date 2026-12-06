@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings.editor
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -109,16 +109,16 @@ private fun ThemeChips(selectedId: String, themes: List<TextMateThemeItem>, onSe
     val (bundled, plugins) = themes.partition { it.filePath == null }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.settings_editor_theme_auto),
                 selected = selected == AUTO_THEME,
                 onClick = { onSelect(AUTO_THEME) },
-                label = { Text(stringRes(R.string.settings_editor_theme_auto)) }
             )
             bundled.forEach { theme ->
-                FilterChip(
+                CfChip(
+                    label = theme.displayName,
                     selected = theme.id.equals(selected, ignoreCase = true),
                     onClick = { onSelect(theme.id) },
-                    label = { Text(theme.displayName) }
                 )
             }
         }
@@ -129,10 +129,10 @@ private fun ThemeChips(selectedId: String, themes: List<TextMateThemeItem>, onSe
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 plugins.forEach { theme ->
-                    FilterChip(
+                    CfChip(
+                        label = theme.displayName,
                         selected = theme.id.equals(selected, ignoreCase = true),
                         onClick = { onSelect(theme.id) },
-                        label = { Text(theme.displayName) }
                     )
                 }
             }

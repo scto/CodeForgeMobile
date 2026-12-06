@@ -5,6 +5,7 @@
 package com.codeforge.feature.plugins
 
 import androidx.annotation.StringRes
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,14 +89,14 @@ fun PluginTypeHeader(
         Text(
             text = stringRes(R.string.plugin_typ_bereich, stringRes(type.title), count),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = CfColors.brand,
             modifier = Modifier.weight(1f),
         )
         if (problems > 0) ProblemMarker(problems)
         Icon(
             imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = CfColors.textSecondary,
         )
     }
 }
@@ -104,7 +105,7 @@ fun PluginTypeHeader(
 @Composable
 fun ProblemMarker(count: Int = 0, modifier: Modifier = Modifier) {
     androidx.compose.material3.Badge(
-        containerColor = MaterialTheme.colorScheme.error,
+        containerColor = CfColors.error,
         modifier = modifier.padding(horizontal = 8.dp),
     ) { if (count > 0) Text("$count") }
 }

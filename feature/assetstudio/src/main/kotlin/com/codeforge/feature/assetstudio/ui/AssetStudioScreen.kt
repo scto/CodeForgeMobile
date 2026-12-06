@@ -1,6 +1,8 @@
 package com.codeforge.feature.assetstudio.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,7 +27,6 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -180,7 +181,7 @@ fun AssetStudioScreen(
                         state.source?.let { stringRes(R.string.assetstudio_source_selected, it.label) }
                             ?: stringRes(R.string.assetstudio_source_hint),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 }
             }
@@ -204,10 +205,10 @@ fun AssetStudioScreen(
                         Text(stringRes(R.string.assetstudio_shape), style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             IconShape.entries.forEach { shape ->
-                                FilterChip(
+                                CfChip(
+                                    label = stringRes(shapeLabel(shape)),
                                     selected = state.shape == shape,
                                     onClick = { onIntent(AssetStudioIntent.SetShape(shape)) },
-                                    label = { Text(stringRes(shapeLabel(shape))) },
                                 )
                             }
                         }
@@ -226,10 +227,10 @@ fun AssetStudioScreen(
                             argb = state.tintArgb ?: 0xFF000000.toInt(),
                             onColor = { onIntent(AssetStudioIntent.SetTint(it)) },
                             trailing = {
-                                FilterChip(
+                                CfChip(
+                                    label = stringRes(R.string.assetstudio_original_colors),
                                     selected = state.tintArgb == null,
                                     onClick = { onIntent(AssetStudioIntent.SetTint(null)) },
-                                    label = { Text(stringRes(R.string.assetstudio_original_colors)) },
                                 )
                             },
                         )
@@ -260,7 +261,7 @@ private fun PreviewCard(state: AssetStudioUiState) {
             Text(stringRes(R.string.assetstudio_preview), style = MaterialTheme.typography.titleLarge)
             val isIcon = state.mode == StudioMode.ICON
             val shape = if (isIcon) state.shape.toComposeShape() else RoundedCornerShape(22)
-            val bg = if (isIcon) Color(state.backgroundArgb) else MaterialTheme.colorScheme.surfaceVariant
+            val bg = if (isIcon) Color(state.backgroundArgb) else CfColors.elevated
             Box(
                 modifier = Modifier.size(120.dp).clip(shape).background(bg),
                 contentAlignment = Alignment.Center,

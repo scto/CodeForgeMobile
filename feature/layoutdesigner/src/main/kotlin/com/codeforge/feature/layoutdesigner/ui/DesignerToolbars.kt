@@ -11,6 +11,7 @@
 package com.codeforge.feature.layoutdesigner.ui
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -219,10 +220,10 @@ fun CanvasConfigBar(
             label = { Text(stringRes(R.string.layout_cfg_blueprint)) },
         )
 
-        FilterChip(
+        CfChip(
+            label = stringRes(R.string.layout_cfg_margins),
             selected = state.showMarginsPaddingsOverlay,
             onClick = { onEvent(LayoutDesignerUiEvent.ToggleOverlay(OverlayType.MARGINS_PADDINGS)) },
-            label = { Text(stringRes(R.string.layout_cfg_margins)) },
         )
     }
 }

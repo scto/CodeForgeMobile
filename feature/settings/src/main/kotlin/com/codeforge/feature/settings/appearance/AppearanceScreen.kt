@@ -2,6 +2,8 @@
 package com.codeforge.feature.settings.appearance
 
 import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +28,6 @@ import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -133,7 +134,7 @@ fun AppearanceContent(
                         Text(
                             stringRes(R.string.appearance_scheme_hint),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = CfColors.textSecondary,
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -211,14 +212,14 @@ private fun SchemeCard(option: SchemeOption, selected: Boolean, onClick: () -> U
         onClick = onClick,
         modifier = Modifier.width(132.dp).height(104.dp),
         colors = if (selected) CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else CardDefaults.outlinedCardColors(),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) CfColors.brand else CfColors.border),
     ) {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 option.swatches.forEach { argb ->
                     Box(
                         Modifier.size(22.dp).background(Color(argb), CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                            .border(1.dp, CfColors.border, CircleShape),
                     )
                 }
             }
@@ -244,13 +245,13 @@ private fun ChipSection(options: List<Pair<String, String>>, selected: String, o
     Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "") {
-                FilterChip(selected = selected.isBlank(), onClick = { onSelect("") }, label = { Text(stringRes(R.string.themebuilder_icon_standard)) })
+                CfChip(label = stringRes(R.string.themebuilder_icon_standard), selected = selected.isBlank(), onClick = { onSelect("") })
             }
             items(options, key = { it.first }) { (key, label) ->
-                FilterChip(
+                CfChip(
+                    label = label,
                     selected = key == selected,
                     onClick = { onSelect(key) },
-                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }

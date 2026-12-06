@@ -2,11 +2,11 @@
 package com.codeforge.feature.projectwizard
 
 import android.graphics.BitmapFactory
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -36,6 +36,6 @@ internal fun TemplateImage(template: ProjectTemplateDescriptor, modifier: Modifi
     if (bitmap != null) {
         Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier)
     } else {
-        Icon(Icons.Outlined.Description, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+        Icon(Icons.Outlined.Description, contentDescription = null, tint = CfColors.textSecondary, modifier = modifier)
     }
 }

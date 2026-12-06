@@ -177,7 +177,7 @@ private fun RunStopButton(
     ) {
         if (isBuilding) {
             CircularProgressIndicator(modifier = Modifier.size(30.dp), strokeWidth = 2.dp)
-            Icon(Icons.Filled.Stop, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.Stop, contentDescription = null, tint = CfColors.error, modifier = Modifier.size(18.dp))
         } else {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CfColors.success, modifier = Modifier.size(30.dp))
         }
@@ -196,7 +196,7 @@ private fun VariantMenu(
         Text(
             text = stringRes(R.string.build_variante),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = CfColors.brand,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
         variants.forEach { variant ->
@@ -210,7 +210,7 @@ private fun VariantMenu(
         Text(
             text = stringRes(R.string.build_variante_hinweis),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }
@@ -223,7 +223,7 @@ private fun OutputIcon(state: BuildUiState) {
     val description = stringRes(R.string.build_ausgabe_oeffnen)
     when {
         state.errorCount > 0 || status == BuildStatus.FAILED -> BadgedBox(badge = {
-            Badge(containerColor = MaterialTheme.colorScheme.error) {
+            Badge(containerColor = CfColors.error) {
                 if (state.errorCount > 0) Text("${state.errorCount}")
             }
         }) { Icon(Icons.Filled.Terminal, contentDescription = description) }
@@ -385,20 +385,20 @@ private fun StatusLabel(state: BuildUiState, modifier: Modifier = Modifier, show
     val session = state.currentSession
     val (text, color) = when {
         state.isBuilding -> {
-            stringRes(R.string.build_laeuft, state.selectedTask) to MaterialTheme.colorScheme.onSurface
+            stringRes(R.string.build_laeuft, state.selectedTask) to CfColors.text
         }
         session?.status == BuildStatus.SUCCEEDED -> {
             val seconds = (session.durationMillis / 1000).toInt()
             "${state.selectedTask} · ${stringRes(R.string.build_dauer, seconds)}" to CfColors.success
         }
         session?.status == BuildStatus.FAILED -> {
-            stringRes(R.string.build_fehlgeschlagen) to MaterialTheme.colorScheme.error
+            stringRes(R.string.build_fehlgeschlagen) to CfColors.error
         }
         session?.status == BuildStatus.CANCELLED -> {
-            stringRes(R.string.build_abgebrochen) to MaterialTheme.colorScheme.onSurfaceVariant
+            stringRes(R.string.build_abgebrochen) to CfColors.textSecondary
         }
         else -> {
-            stringRes(R.string.build_variante_aktiv, state.buildVariant) to MaterialTheme.colorScheme.onSurfaceVariant
+            stringRes(R.string.build_variante_aktiv, state.buildVariant) to CfColors.textSecondary
         }
     }
     Row(
@@ -427,8 +427,8 @@ private fun StatusIcon(state: BuildUiState) {
     }
     val tint = when (state.currentSession?.status) {
         BuildStatus.SUCCEEDED -> CfColors.success
-        BuildStatus.FAILED -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        BuildStatus.FAILED -> CfColors.error
+        else -> CfColors.textSecondary
     }
     when {
         state.isBuilding -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = CfColors.brand)

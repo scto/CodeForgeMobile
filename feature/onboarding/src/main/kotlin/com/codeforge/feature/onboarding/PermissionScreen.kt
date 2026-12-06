@@ -114,7 +114,7 @@ fun PermissionScreen(
             Text(
                 stringRes(R.string.onboarding_pflicht_berechtigungen_hinweis),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = CfColors.error,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -159,7 +159,7 @@ private fun PermissionRow(
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = stringRes(R.string.onboarding_erteilt),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = CfColors.brand
                 )
             } else {
                 Icon(
@@ -175,7 +175,7 @@ private fun PermissionRow(
 @Composable
 private fun PermissionScreenLightPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.LIGHT).build()) {
-        Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
             PermissionScreen(
                 storageGranted = true,
                 installPackagesGranted = false,
@@ -194,7 +194,7 @@ private fun PermissionScreenLightPreview() {
 @Composable
 private fun PermissionScreenDarkPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.DARK).build()) {
-        Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
             PermissionScreen(
                 storageGranted = false,
                 installPackagesGranted = false,

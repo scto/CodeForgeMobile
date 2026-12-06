@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings.packages
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfDialog
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -151,7 +151,7 @@ private fun FilterChips(state: PackageManagerState, onSelect: (PackageFilter) ->
                 PackageFilter.UPDATES -> stringRes(R.string.pkgmgr_filter_updates) + if (state.updateCount > 0) " (${state.updateCount})" else ""
                 PackageFilter.LARGE -> stringRes(R.string.pkgmgr_filter_large)
             }
-            FilterChip(selected = state.filter == f, onClick = { onSelect(f) }, label = { Text(label, maxLines = 1) })
+            CfChip(label = label, selected = state.filter == f, onClick = { onSelect(f) })
         }
     }
 }

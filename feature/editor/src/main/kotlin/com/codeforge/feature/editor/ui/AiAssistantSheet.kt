@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfIconButton
 import com.codeforge.ui3.CfPanelHeader
 import com.codeforge.ui3.CfColors
@@ -36,7 +37,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -326,10 +326,10 @@ private fun ContextSourceChip(
     selected: Boolean,
     onToggle: (AiContextSource) -> Unit
 ) {
-    FilterChip(
+    CfChip(
+        label = label,
         selected = selected,
         onClick = { onToggle(source) },
-        label = { Text(label, style = MaterialTheme.typography.labelSmall) }
     )
 }
 

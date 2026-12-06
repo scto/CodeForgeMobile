@@ -2,6 +2,7 @@
 package com.codeforge.feature.onboarding
 
 import android.content.res.Configuration
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,7 +63,7 @@ fun SetupScreen(
             SetupPhase.DONE -> Text(stringRes(R.string.onboarding_umgebung_bereit_das_terminal_oeffnet), style = MaterialTheme.typography.bodyMedium)
 
             SetupPhase.FAILED -> {
-                Text(setupErrorMessage ?: stringRes(R.string.onboarding_einrichtung_fehlgeschlagen), color = MaterialTheme.colorScheme.error)
+                Text(setupErrorMessage ?: stringRes(R.string.onboarding_einrichtung_fehlgeschlagen), color = CfColors.error)
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringRes(R.string.common_erneut_versuchen)) }
             }
@@ -74,7 +75,7 @@ fun SetupScreen(
 @Composable
 private fun SetupScreenLightPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.LIGHT).build()) {
-        Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
             SetupScreen(
                 setupPhase = SetupPhase.IDLE,
                 setupErrorMessage = null,
@@ -89,7 +90,7 @@ private fun SetupScreenLightPreview() {
 @Composable
 private fun SetupScreenDarkPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.DARK).build()) {
-        Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
             SetupScreen(
                 setupPhase = SetupPhase.IDLE,
                 setupErrorMessage = null,

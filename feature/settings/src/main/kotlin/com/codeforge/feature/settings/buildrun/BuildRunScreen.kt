@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings.buildrun
 
 import androidx.annotation.StringRes
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfDialog
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -160,10 +160,10 @@ fun BuildRunScreen(
                 Text(stringRes(R.string.buildrun_common_flags), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     GradleRunSettings.COMMON_FLAGS.forEach { flag ->
-                        FilterChip(
+                        CfChip(
+                            label = flag,
                             selected = settings.isActive(flag),
                             onClick = { onEvent(BuildRunEvent.ToggleFlag(flag)) },
-                            label = { Text(flag, fontFamily = FontFamily.Monospace) },
                         )
                     }
                 }
@@ -220,10 +220,10 @@ fun BuildRunScreen(
                 Text(stringRes(R.string.buildrun_idle_sum), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GradleRunSettings.IDLE_CHOICES.forEach { minutes ->
-                        FilterChip(
+                        CfChip(
+                            label = if (minutes == 0) stringRes(R.string.buildrun_default) else stringRes(R.string.buildrun_idle_minutes, minutes),
                             selected = settings.daemonIdleMinutes == minutes,
                             onClick = { onEvent(BuildRunEvent.SetDaemonIdleMinutes(minutes)) },
-                            label = { Text(if (minutes == 0) stringRes(R.string.buildrun_default) else stringRes(R.string.buildrun_idle_minutes, minutes)) },
                         )
                     }
                 }

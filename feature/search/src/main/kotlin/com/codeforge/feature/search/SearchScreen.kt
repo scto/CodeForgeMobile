@@ -207,7 +207,7 @@ private fun Results(state: SearchUiState, onEvent: (SearchUiEvent) -> Unit, modi
     if (files.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (state.isSearching) CircularProgressIndicator(Modifier.size(28.dp))
-            else if (state.query.isNotEmpty() && state.error == null && state.result != null) Text(stringRes(R.string.common_keine_treffer), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else if (state.query.isNotEmpty() && state.error == null && state.result != null) Text(stringRes(R.string.common_keine_treffer), color = CfColors.textSecondary)
         }
         return
     }
@@ -237,7 +237,7 @@ private fun FileHeader(file: FileMatches, collapsed: Boolean, showReplace: Boole
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
             Text(file.relativePath.substringAfterLast('/'), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val dir = file.relativePath.substringBeforeLast('/', "")
-            if (dir.isNotEmpty()) Text(dir, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (dir.isNotEmpty()) Text(dir, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         CfBadge("${file.matches.size}", CfColors.brand)
         if (showReplace) {
@@ -256,9 +256,9 @@ private fun MatchRow(path: String, match: TextMatch, state: SearchUiState, onEve
             .padding(start = 30.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("${match.line + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
+        Text("${match.line + 1}", style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.padding(end = 8.dp))
         Text(
-            text = highlighted(match, MaterialTheme.colorScheme.primary),
+            text = highlighted(match, CfColors.brand),
             modifier = Modifier.weight(1f),
             fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,

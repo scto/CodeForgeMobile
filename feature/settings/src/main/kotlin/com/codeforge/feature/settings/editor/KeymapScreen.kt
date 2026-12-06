@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings.editor
 
 import androidx.compose.foundation.border
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -270,7 +270,7 @@ private fun KeyCaptureDialog(
                             Modifiers.SHIFT -> chord?.shift == true
                             Modifiers.META -> chord?.meta == true
                         }
-                        FilterChip(selected = on, onClick = { withModifier(mod, !on) }, label = { Text(mod.label()) })
+                        CfChip(label = mod.label(), selected = on, onClick = { withModifier(mod, !on) })
                     }
                 }
                 OutlinedTextField(

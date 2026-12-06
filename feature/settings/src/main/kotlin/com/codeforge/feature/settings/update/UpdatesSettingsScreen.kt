@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.update
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,7 +108,7 @@ private fun IntervalRow(
             Text(
                 stringRes(R.string.updates_last_check, state.lastChecked[target] ?: stringRes(R.string.updates_never)),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
         TextButton(onClick = { open = true }) { Text(stringRes(intervalLabel(current))) }

@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -129,7 +130,7 @@ internal fun AiSettingsScreen(
             Text(
                 stringRes(R.string.aiset_keys_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
             )
         }
@@ -207,7 +208,7 @@ private fun ModelRow(name: String, selected: Boolean, onSelect: () -> Unit) {
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 8.dp, vertical = 10.dp)
     ) {
-        Text("•", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 10.dp))
+        Text("•", color = CfColors.textSecondary, modifier = Modifier.padding(end = 10.dp))
         Text(
             name, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f)
@@ -294,7 +295,7 @@ private fun OpenRouterAccountRow(state: AiProviderState, onEvent: (AiSettingsUiE
             u.spentTodayUsd?.let { stringRes(R.string.aiset_openrouter_today, "%.2f".format(it)) },
             stringRes(R.string.aiset_openrouter_free_tier).takeIf { u.isFreeTier == true },
         )
-        Text(lines.joinToString("\n"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(lines.joinToString("\n"), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
     }
     if (state.usageState is AiCheckState.Failure) CheckResult(state.usageState, success = { it })
 }
@@ -307,7 +308,7 @@ private fun OpenRouterPasteFallback(onEvent: (AiSettingsUiEvent) -> Unit) {
     Text(
         stringRes(R.string.aiset_openrouter_paste_hint),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = CfColors.textSecondary
     )
     OutlinedTextField(
         value = pasted,
@@ -454,7 +455,7 @@ private fun CheckResult(state: AiCheckState, success: @Composable (String) -> St
         is AiCheckState.Failure -> false to stringRes(R.string.ai_connection_failed, state.message)
         else -> return
     }
-    val tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val tint = if (ok) CfColors.brand else CfColors.error
     Row(verticalAlignment = Alignment.Top) {
         Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))

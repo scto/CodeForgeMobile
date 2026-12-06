@@ -7,6 +7,7 @@
 package com.codeforge.feature.settings
 
 import androidx.annotation.StringRes
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -248,7 +249,7 @@ fun HelpScreen(
                         // Grafische Leiste: so sieht sie in der App aus
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = CfColors.elevated,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             FlowRow(
@@ -261,7 +262,7 @@ fun HelpScreen(
                                         imageVector = entry.icon,
                                         contentDescription = stringRes(entry.labelRes),
                                         modifier = Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        tint = CfColors.textSecondary,
                                     )
                                 }
                             }
@@ -276,14 +277,14 @@ fun HelpScreen(
                                     imageVector = entry.icon,
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = CfColors.brand,
                                 )
                                 Column(modifier = Modifier.padding(start = 12.dp)) {
                                     Text(stringRes(entry.labelRes), style = MaterialTheme.typography.titleSmall)
                                     Text(
                                         stringRes(entry.descriptionRes),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = CfColors.textSecondary,
                                     )
                                 }
                             }

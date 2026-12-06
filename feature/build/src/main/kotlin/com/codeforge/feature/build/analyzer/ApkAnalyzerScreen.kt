@@ -2,6 +2,10 @@
 package com.codeforge.feature.build.analyzer
 
 import android.content.ClipData
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -53,7 +57,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,7 +64,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -129,7 +131,7 @@ fun ApkAnalyzerScreen(
                             Text(
                                 text = it.fileName,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -196,14 +198,14 @@ fun ApkAnalyzerScreen(
                         Icon(
                             imageVector = Icons.Default.Warning,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
+                            tint = CfColors.error,
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = uiState.errorMessage,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
+                            color = CfColors.error
                         )
                     }
                 }
@@ -237,41 +239,12 @@ private fun ApkAnalyzerContent(
 ) {
     Column(modifier = modifier) {
         // Tab-Leiste
-        ScrollableTabRow(
-            selectedTabIndex = uiState.activeTab.ordinal,
-            edgePadding = 12.dp
-        ) {
-            Tab(
-                selected = uiState.activeTab == ApkAnalyzerTab.OVERVIEW,
-                onClick = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.OVERVIEW)) },
-                text = { Text(stringRes(R.string.apk_analyzer_tab_uebersicht)) }
-            )
-            Tab(
-                selected = uiState.activeTab == ApkAnalyzerTab.FILES,
-                onClick = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.FILES)) },
-                text = { Text(stringRes(R.string.apk_analyzer_tab_dateien)) }
-            )
-            Tab(
-                selected = uiState.activeTab == ApkAnalyzerTab.PERMISSIONS,
-                onClick = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.PERMISSIONS)) },
-                text = { Text(stringRes(R.string.apk_analyzer_tab_berechtigungen)) }
-            )
-            Tab(
-                selected = uiState.activeTab == ApkAnalyzerTab.COMPONENTS,
-                onClick = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.COMPONENTS)) },
-                text = { Text(stringRes(R.string.apk_analyzer_tab_komponenten)) }
-            )
-            Tab(
-                selected = uiState.activeTab == ApkAnalyzerTab.SIGNATURE,
-                onClick = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.SIGNATURE)) },
-                text = { Text(stringRes(R.string.apk_analyzer_tab_signatur)) }
-            )
-            Tab(
-                selected = uiState.activeTab == ApkAnalyzerTab.COMPARE,
-                onClick = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.COMPARE)) },
-                text = { Text(stringRes(R.string.apk_analyzer_tab_vergleich)) }
-            )
-        }
+        val tabOrder = listOf(ApkAnalyzerTab.OVERVIEW, ApkAnalyzerTab.FILES, ApkAnalyzerTab.PERMISSIONS, ApkAnalyzerTab.COMPONENTS, ApkAnalyzerTab.SIGNATURE, ApkAnalyzerTab.COMPARE)
+        CfTabs(
+            tabs = listOf(CfTab(stringRes(R.string.apk_analyzer_tab_uebersicht)), CfTab(stringRes(R.string.apk_analyzer_tab_dateien)), CfTab(stringRes(R.string.apk_analyzer_tab_berechtigungen)), CfTab(stringRes(R.string.apk_analyzer_tab_komponenten)), CfTab(stringRes(R.string.apk_analyzer_tab_signatur)), CfTab(stringRes(R.string.apk_analyzer_tab_vergleich))),
+            selected = tabOrder.indexOf(uiState.activeTab).coerceAtLeast(0),
+            onSelect = { onEvent(ApkAnalyzerUiEvent.SelectTab(tabOrder[it])) },
+        )
 
         when (uiState.activeTab) {
             ApkAnalyzerTab.OVERVIEW -> OverviewTab(result = result, onNavigateToFiles = { onEvent(ApkAnalyzerUiEvent.SelectTab(ApkAnalyzerTab.FILES)) })
@@ -326,7 +299,7 @@ private fun ApkSummaryCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -338,7 +311,7 @@ private fun ApkSummaryCard(
             Text(
                 text = result.apkFile.absolutePath,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -353,7 +326,7 @@ private fun ApkSummaryCard(
                     Text(
                         text = stringRes(R.string.apk_analyzer_komprimiert),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Text(
                         text = ApkReportFormatter.formatBytes(result.fileSizeBytes),
@@ -365,7 +338,7 @@ private fun ApkSummaryCard(
                     Text(
                         text = stringRes(R.string.apk_analyzer_unkomprimiert),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Text(
                         text = ApkReportFormatter.formatBytes(result.totalUncompressedSize),
@@ -377,7 +350,7 @@ private fun ApkSummaryCard(
                     Text(
                         text = stringRes(R.string.apk_analyzer_alle_dateien),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Text(
                         text = "${result.entries.size}",
@@ -403,7 +376,7 @@ private fun ApkSummaryCard(
                     Text(
                         text = stringRes(R.string.apk_analyzer_version, vName, vCode),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 
@@ -457,14 +430,14 @@ private fun WarningsCard(
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = CfColors.error,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringRes(R.string.apk_analyzer_warnungen),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -486,7 +459,7 @@ private fun ApkSectionBarChart(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.6f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -502,7 +475,7 @@ private fun ApkSectionBarChart(
                     .fillMaxWidth()
                     .height(24.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(CfColors.panel)
             ) {
                 for (sec in sections) {
                     if (sec.compressedPercentage > 0.1) {
@@ -543,7 +516,7 @@ private fun ApkSectionBarChart(
                                 Text(
                                     text = " (${sec.entryCount})",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = CfColors.textSecondary
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -555,7 +528,7 @@ private fun ApkSectionBarChart(
                                 Text(
                                     text = String.format(Locale.US, "%.1f%%", sec.compressedPercentage),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = CfColors.textSecondary,
                                     modifier = Modifier.width(48.dp)
                                 )
                             }
@@ -574,7 +547,7 @@ private fun AbiBreakdownCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.6f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -591,7 +564,7 @@ private fun AbiBreakdownCard(
                     Text(
                         text = "Multi-ABI (${result.abiSummaries.size})",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -615,7 +588,7 @@ private fun AbiBreakdownCard(
                     Text(
                         text = "${abi.fileCount} Dateien • ${ApkReportFormatter.formatBytes(abi.compressedSize)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -631,7 +604,7 @@ private fun TopFilesCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.6f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -670,7 +643,7 @@ private fun TopFilesCard(
                         Text(
                             text = e.path,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = CfColors.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -715,45 +688,45 @@ private fun FilesTab(
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_alle_dateien),
                 selected = uiState.categoryFilter == FileCategoryFilter.ALL,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.ALL)) },
-                label = { Text(stringRes(R.string.apk_analyzer_alle_dateien)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_top_dateien),
                 selected = uiState.categoryFilter == FileCategoryFilter.TOP_10,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.TOP_10)) },
-                label = { Text(stringRes(R.string.apk_analyzer_top_dateien)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_abschnitt_dex),
                 selected = uiState.categoryFilter == FileCategoryFilter.DEX,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.DEX)) },
-                label = { Text(stringRes(R.string.apk_analyzer_abschnitt_dex)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_abschnitt_res),
                 selected = uiState.categoryFilter == FileCategoryFilter.RES,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.RES)) },
-                label = { Text(stringRes(R.string.apk_analyzer_abschnitt_res)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_abschnitt_lib),
                 selected = uiState.categoryFilter == FileCategoryFilter.LIB,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.LIB)) },
-                label = { Text(stringRes(R.string.apk_analyzer_abschnitt_lib)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_abschnitt_assets),
                 selected = uiState.categoryFilter == FileCategoryFilter.ASSETS,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.ASSETS)) },
-                label = { Text(stringRes(R.string.apk_analyzer_abschnitt_assets)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_abschnitt_meta_inf),
                 selected = uiState.categoryFilter == FileCategoryFilter.META_INF,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.META_INF)) },
-                label = { Text(stringRes(R.string.apk_analyzer_abschnitt_meta_inf)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_abschnitt_sonstiges),
                 selected = uiState.categoryFilter == FileCategoryFilter.OTHER,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetCategoryFilter(FileCategoryFilter.OTHER)) },
-                label = { Text(stringRes(R.string.apk_analyzer_abschnitt_sonstiges)) }
             )
         }
 
@@ -769,22 +742,22 @@ private fun FilesTab(
             Text(
                 text = stringRes(R.string.apk_analyzer_sortierung),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_sortierung_groesse_komp),
                 selected = uiState.sortOrder == FileSortOrder.SIZE_COMPRESSED_DESC,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetSortOrder(FileSortOrder.SIZE_COMPRESSED_DESC)) },
-                label = { Text(stringRes(R.string.apk_analyzer_sortierung_groesse_komp)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_sortierung_groesse_unkomp),
                 selected = uiState.sortOrder == FileSortOrder.SIZE_UNCOMPRESSED_DESC,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetSortOrder(FileSortOrder.SIZE_UNCOMPRESSED_DESC)) },
-                label = { Text(stringRes(R.string.apk_analyzer_sortierung_groesse_unkomp)) }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_sortierung_name),
                 selected = uiState.sortOrder == FileSortOrder.NAME_ASC,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetSortOrder(FileSortOrder.NAME_ASC)) },
-                label = { Text(stringRes(R.string.apk_analyzer_sortierung_name)) }
             )
         }
 
@@ -823,7 +796,7 @@ private fun ApkEntryRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onToggle),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.5f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -868,7 +841,7 @@ private fun ApkEntryRow(
                         text = entry.path,
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(
@@ -882,14 +855,14 @@ private fun ApkEntryRow(
                         Text(
                             text = "${stringRes(R.string.apk_analyzer_anteil)}: ${String.format(Locale.US, "%.1f%%", entry.compressionRatio * 100.0)}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                     entry.subCategory?.let { sub ->
                         Text(
                             text = "${stringRes(R.string.apk_analyzer_sortierung_bereich)}: $sub",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = CfColors.brand
                         )
                     }
                 }
@@ -916,15 +889,15 @@ private fun PermissionsTab(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(
+            CfChip(
+                label = "${stringRes(R.string.apk_analyzer_alle_dateien)} (${allPerms.size})",
                 selected = uiState.permissionFilter == PermissionFilter.ALL,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetPermissionFilter(PermissionFilter.ALL)) },
-                label = { Text("${stringRes(R.string.apk_analyzer_alle_dateien)} (${allPerms.size})") }
             )
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.apk_analyzer_gefaehrliche_berechtigungen, dangerousCount),
                 selected = uiState.permissionFilter == PermissionFilter.DANGEROUS_ONLY,
                 onClick = { onEvent(ApkAnalyzerUiEvent.SetPermissionFilter(PermissionFilter.DANGEROUS_ONLY)) },
-                label = { Text(stringRes(R.string.apk_analyzer_gefaehrliche_berechtigungen, dangerousCount)) }
             )
         }
 
@@ -951,7 +924,7 @@ private fun PermissionRow(perm: ApkPermission, modifier: Modifier = Modifier) {
     val containerColor = if (perm.isDangerous) {
         MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
     } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        CfColors.elevated.copy(alpha = 0.5f)
     }
 
     Card(
@@ -965,7 +938,7 @@ private fun PermissionRow(perm: ApkPermission, modifier: Modifier = Modifier) {
             Icon(
                 imageVector = if (perm.isDangerous) Icons.Default.Warning else Icons.Default.Security,
                 contentDescription = null,
-                tint = if (perm.isDangerous) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                tint = if (perm.isDangerous) CfColors.error else CfColors.brand,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -978,13 +951,13 @@ private fun PermissionRow(perm: ApkPermission, modifier: Modifier = Modifier) {
                 Text(
                     text = perm.name,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 perm.maxSdkVersion?.let { max ->
                     Text(
                         text = stringRes(R.string.apk_analyzer_max_sdk, max),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -992,7 +965,7 @@ private fun PermissionRow(perm: ApkPermission, modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.error, RoundedCornerShape(4.dp))
+                        .background(CfColors.error, RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -1062,7 +1035,7 @@ private fun ComponentsTab(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.6f))
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = "${stringRes(R.string.apk_analyzer_min_sdk, meta.minSdk?.toString() ?: "-")}")
@@ -1071,13 +1044,13 @@ private fun ComponentsTab(
                 meta.isDebuggable?.let {
                     Text(
                         text = if (it) stringRes(R.string.apk_analyzer_warnung_debuggable) else "Debuggable: Nein",
-                        color = if (it) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (it) CfColors.error else CfColors.textSecondary
                     )
                 }
                 meta.allowBackup?.let {
                     Text(
                         text = if (it) stringRes(R.string.apk_analyzer_warnung_allow_backup) else "Allow Backup: Nein",
-                        color = if (it) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (it) CfColors.error else CfColors.textSecondary
                     )
                 }
             }
@@ -1089,7 +1062,7 @@ private fun ComponentsTab(
 private fun ComponentCard(title: String, total: Int, exported: Int, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.6f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1100,7 +1073,7 @@ private fun ComponentCard(title: String, total: Int, exported: Int, modifier: Mo
             Text(
                 text = stringRes(R.string.apk_analyzer_exportiert, exported, total),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
         }
     }
@@ -1124,10 +1097,10 @@ private fun SignatureTab(
         if (meta == null || !meta.hasApksigner) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(imageVector = Icons.Default.Info, contentDescription = null, tint = CfColors.brand)
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringRes(R.string.apk_analyzer_signatur_apksigner_fehlt),
@@ -1148,7 +1121,7 @@ private fun SignatureTab(
 @Composable
 private fun SignatureStatusCard(sig: ApkVerificationResult, context: Context, modifier: Modifier = Modifier) {
     val isValid = sig.isVerified
-    val statusColor = if (isValid) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error
+    val statusColor = if (isValid) CfColors.success else CfColors.error
     val statusContainer = if (isValid) Color(0xFFE8F5E9) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
 
     Card(
@@ -1237,7 +1210,7 @@ private fun SchemeRow(name: String, verified: Boolean, modifier: Modifier = Modi
         Icon(
             imageVector = if (verified) Icons.Default.Check else Icons.Default.Close,
             contentDescription = null,
-            tint = if (verified) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            tint = if (verified) CfColors.success else CfColors.textSecondary.copy(alpha = 0.5f),
             modifier = Modifier.size(18.dp)
         )
     }
@@ -1262,7 +1235,7 @@ private fun CompareTab(
             // Keine zweite APK gewählt
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -1309,25 +1282,25 @@ private fun CompareTab(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                CfChip(
+                    label = stringRes(R.string.apk_analyzer_vergleich_alle, comp.entryDiffs.size),
                     selected = uiState.diffFilter == DiffFilter.ALL,
                     onClick = { onEvent(ApkAnalyzerUiEvent.SetDiffFilter(DiffFilter.ALL)) },
-                    label = { Text(stringRes(R.string.apk_analyzer_vergleich_alle, comp.entryDiffs.size)) }
                 )
-                FilterChip(
+                CfChip(
+                    label = stringRes(R.string.apk_analyzer_vergleich_neu, comp.addedCount),
                     selected = uiState.diffFilter == DiffFilter.ADDED,
                     onClick = { onEvent(ApkAnalyzerUiEvent.SetDiffFilter(DiffFilter.ADDED)) },
-                    label = { Text(stringRes(R.string.apk_analyzer_vergleich_neu, comp.addedCount)) }
                 )
-                FilterChip(
+                CfChip(
+                    label = stringRes(R.string.apk_analyzer_vergleich_entfernt, comp.removedCount),
                     selected = uiState.diffFilter == DiffFilter.REMOVED,
                     onClick = { onEvent(ApkAnalyzerUiEvent.SetDiffFilter(DiffFilter.REMOVED)) },
-                    label = { Text(stringRes(R.string.apk_analyzer_vergleich_entfernt, comp.removedCount)) }
                 )
-                FilterChip(
+                CfChip(
+                    label = stringRes(R.string.apk_analyzer_vergleich_groesser, comp.changedCount),
                     selected = uiState.diffFilter == DiffFilter.CHANGED,
                     onClick = { onEvent(ApkAnalyzerUiEvent.SetDiffFilter(DiffFilter.CHANGED)) },
-                    label = { Text(stringRes(R.string.apk_analyzer_vergleich_groesser, comp.changedCount)) }
                 )
             }
 
@@ -1347,7 +1320,7 @@ private fun CompareTab(
 private fun ComparisonHeader(comp: ApkComparisonResult, onClear: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1366,7 +1339,7 @@ private fun ComparisonHeader(comp: ApkComparisonResult, onClear: () -> Unit, mod
             }
 
             val sign = if (comp.totalSizeDeltaBytes >= 0) "+" else ""
-            val deltaColor = if (comp.totalSizeDeltaBytes > 0) MaterialTheme.colorScheme.error else Color(0xFF2E7D32)
+            val deltaColor = if (comp.totalSizeDeltaBytes > 0) CfColors.error else CfColors.success
 
             Text(
                 text = "$sign${ApkReportFormatter.formatBytes(comp.totalSizeDeltaBytes)} ($sign${String.format(Locale.US, "%.2f%%", comp.totalSizeDeltaPercent)})",
@@ -1379,12 +1352,12 @@ private fun ComparisonHeader(comp: ApkComparisonResult, onClear: () -> Unit, mod
             Text(
                 text = "${stringRes(R.string.apk_analyzer_basis_apk)}: ${comp.baseFileName} (${ApkReportFormatter.formatBytes(comp.baseFileSizeBytes)})",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
             Text(
                 text = "${stringRes(R.string.apk_analyzer_vergleich_apk)}: ${comp.comparedFileName} (${ApkReportFormatter.formatBytes(comp.comparedFileSizeBytes)})",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
         }
     }
@@ -1393,16 +1366,16 @@ private fun ComparisonHeader(comp: ApkComparisonResult, onClear: () -> Unit, mod
 @Composable
 private fun DiffRow(diff: ApkEntryDiff, modifier: Modifier = Modifier) {
     val (statusColor, statusIcon) = when (diff.diffType) {
-        ApkEntryDiffType.ADDED -> Color(0xFF2E7D32) to Icons.Default.Add
-        ApkEntryDiffType.REMOVED -> MaterialTheme.colorScheme.error to Icons.Default.Remove
-        ApkEntryDiffType.INCREASED -> MaterialTheme.colorScheme.error to Icons.Default.ArrowUpward
-        ApkEntryDiffType.DECREASED -> Color(0xFF2E7D32) to Icons.Default.ArrowDownward
-        ApkEntryDiffType.UNCHANGED -> MaterialTheme.colorScheme.onSurfaceVariant to Icons.Default.Check
+        ApkEntryDiffType.ADDED -> CfColors.success to Icons.Default.Add
+        ApkEntryDiffType.REMOVED -> CfColors.error to Icons.Default.Remove
+        ApkEntryDiffType.INCREASED -> CfColors.error to Icons.Default.ArrowUpward
+        ApkEntryDiffType.DECREASED -> CfColors.success to Icons.Default.ArrowDownward
+        ApkEntryDiffType.UNCHANGED -> CfColors.textSecondary to Icons.Default.Check
     }
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.5f))
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -1424,7 +1397,7 @@ private fun DiffRow(diff: ApkEntryDiff, modifier: Modifier = Modifier) {
                 Text(
                     text = diff.path,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
             val sign = if (diff.deltaCompressedBytes >= 0) "+" else ""

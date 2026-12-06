@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.tools
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -75,7 +76,7 @@ fun FormattersScreen(
                                 val exts = row.formatter.extensions.joinToString { ".$it" }
                                 val origin = if (row.isUser) stringRes(R.string.user_origin_own) else row.pluginId
                                 Text(listOf(origin, exts).filter { it.isNotBlank() }.joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                             }
                             Switch(checked = row.enabled, onCheckedChange = { onEvent(UserToolsEvent.SetFormatterEnabled(row.pluginId, row.formatter.id, it, row.formatter.label)) })
                         }

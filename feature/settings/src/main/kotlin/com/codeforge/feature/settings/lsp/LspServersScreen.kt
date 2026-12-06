@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.lsp
 
 import android.text.format.Formatter
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -203,7 +204,7 @@ private fun LazyListScope.serverRows(
             Text(
                 stringRes(R.string.lsp_none_installed),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
         }
@@ -242,7 +243,7 @@ private fun LazyListScope.userServers(userTools: UserToolsUiState, onUserToolsEv
                 Text(
                     stringRes(R.string.user_lsp_summary, server.languages.joinToString(), server.command.joinToString(" ")),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 TextButton(onClick = { onUserToolsEvent(UserToolsEvent.RemoveLsp(server.id)) }) {
                     Text(stringRes(R.string.common_entfernen))
@@ -278,7 +279,7 @@ private fun StoreHintCard(onOpenStore: () -> Unit) {
             Text(
                 stringRes(R.string.lsp_manage_open_store),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = CfColors.brand
             )
         }
     }

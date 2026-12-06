@@ -8,6 +8,7 @@
 package com.codeforge.feature.plugins
 
 import android.net.Uri
+import com.codeforge.ui3.CfColors
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -162,7 +163,7 @@ private fun CompactPluginRow(
             Text(
                 text = compactStatus(plugin, uiState, missing.joinToString { it.name }),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (problem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (problem) CfColors.error else CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -127,10 +128,10 @@ fun AiSettingsDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     selectedProvider.suggestedModels.forEach { suggested ->
-                        FilterChip(
+                        CfChip(
+                            label = suggested,
                             selected = modelName == suggested,
                             onClick = { modelName = suggested },
-                            label = { Text(suggested) }
                         )
                     }
                 }

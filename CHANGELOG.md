@@ -62,6 +62,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 – Farben und Filter app-weit:** Feste Material-Rollen und Hex-Farben in Build (Tests, Testdetails, APK-
+  Analyse, Task-Runner), Einstellungen, Plugins, Onboarding, Asset Studio, Agent, Signierung, Projekt-Assistent, Suche
+  und hartkodierte Strings durch UI3-Farbrollen ersetzt; Filter-Chips als UI3-Chips; APK-Analyse mit UI3-Tabs.
+  Datenfarben (APK-Abschnitte, Speicherkategorien, Diff/Konflikt, Dateityp-Symbole) bleiben. / UI3 colors and
+  filter chips app-wide.
 - **UI3 – Dialoge app-weit:** Einfache Bestätigungsdialoge in Signierung, Layout-Designer, Einstellungen (Snippets,
   Werkzeuge, Symbolleiste, Git, Pakete, Build & Ausführen, Speicher, Tastenbelegung, Terminal), Plugins, Assistent,
   Theme-Builder und Agent als UI3-Dialoge (löschende Aktionen rot); übrige Dialoge auf Panel-Fläche mit UI3-Farben.

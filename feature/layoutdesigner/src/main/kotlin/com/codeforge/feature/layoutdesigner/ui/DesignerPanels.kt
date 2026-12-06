@@ -7,6 +7,7 @@
 package com.codeforge.feature.layoutdesigner.ui
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -176,16 +177,16 @@ internal fun PalettePanel(
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.layout_filter_all),
                 selected = selectedCategory == null,
                 onClick = { selectedCategory = null },
-                label = { Text(stringRes(R.string.layout_filter_all)) },
             )
             com.codeforge.feature.layoutdesigner.model.WidgetCategory.entries.forEach { cat ->
-                FilterChip(
+                CfChip(
+                    label = stringRes(categoryLabel(cat)),
                     selected = selectedCategory == cat,
                     onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
-                    label = { Text(stringRes(categoryLabel(cat))) },
                 )
             }
         }
@@ -410,10 +411,10 @@ internal fun PropertiesPanel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
+            CfChip(
+                label = stringRes(R.string.layout_filter_only_set),
                 selected = onlySet,
                 onClick = { onlySet = !onlySet },
-                label = { Text(stringRes(R.string.layout_filter_only_set)) },
             )
             OutlinedButton(onClick = { showAdd = true }) { Text(stringRes(R.string.layout_add_attribute)) }
         }
@@ -519,10 +520,10 @@ private fun AttributeEditor(
                 Text(label, style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("true", "false").forEach { opt ->
-                        FilterChip(
+                        CfChip(
+                            label = opt,
                             selected = value == opt,
                             onClick = { onChange(if (value == opt) null else opt) },
-                            label = { Text(opt) },
                         )
                     }
                 }
@@ -874,28 +875,28 @@ internal fun ProblemsPanel(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            CfChip(
+                label = "${stringRes(R.string.layout_filter_all_issues)} (${state.issues.size})",
                 selected = severityFilter == null,
                 onClick = { severityFilter = null },
-                label = { Text("${stringRes(R.string.layout_filter_all_issues)} (${state.issues.size})") },
             )
             val errorCount = state.issues.count { it.severity == IssueSeverity.ERROR }
-            FilterChip(
+            CfChip(
+                label = "${stringRes(R.string.layout_filter_errors)} ($errorCount)",
                 selected = severityFilter == IssueSeverity.ERROR,
                 onClick = { severityFilter = IssueSeverity.ERROR },
-                label = { Text("${stringRes(R.string.layout_filter_errors)} ($errorCount)") },
             )
             val warnCount = state.issues.count { it.severity == IssueSeverity.WARNING }
-            FilterChip(
+            CfChip(
+                label = "${stringRes(R.string.layout_filter_warnings)} ($warnCount)",
                 selected = severityFilter == IssueSeverity.WARNING,
                 onClick = { severityFilter = IssueSeverity.WARNING },
-                label = { Text("${stringRes(R.string.layout_filter_warnings)} ($warnCount)") },
             )
             val infoCount = state.issues.count { it.severity == IssueSeverity.INFO }
-            FilterChip(
+            CfChip(
+                label = "${stringRes(R.string.layout_filter_info)} ($infoCount)",
                 selected = severityFilter == IssueSeverity.INFO,
                 onClick = { severityFilter = IssueSeverity.INFO },
-                label = { Text("${stringRes(R.string.layout_filter_info)} ($infoCount)") },
             )
         }
 

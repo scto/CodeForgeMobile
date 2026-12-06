@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +30,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -264,15 +264,15 @@ internal fun ConflictEditorDialog(
                                 TextButton(onClick = { onEvent(GitUiEvent.ConflictChooseAll(ConflictResolution.OURS)) }) { Text(stringRes(R.string.git_alle_aktuell)) }
                                 TextButton(onClick = { onEvent(GitUiEvent.ConflictChooseAll(ConflictResolution.THEIRS)) }) { Text(stringRes(R.string.git_alle_eingehend)) }
                                 TextButton(onClick = { onEvent(GitUiEvent.ConflictChooseAll(ConflictResolution.BOTH)) }) { Text(stringRes(R.string.git_alle_beide)) }
-                                FilterChip(
+                                CfChip(
+                                    label = stringRes(R.string.git_drei_wege_ansicht),
                                     selected = state.showThreeWay,
                                     onClick = { onEvent(GitUiEvent.ConflictToggleThreeWay) },
-                                    label = { Text(stringRes(R.string.git_drei_wege_ansicht)) }
                                 )
-                                FilterChip(
+                                CfChip(
+                                    label = stringRes(R.string.git_wortvergleich),
                                     selected = state.wordDiffEnabled,
                                     onClick = { onEvent(GitUiEvent.ConflictToggleWordDiff) },
-                                    label = { Text(stringRes(R.string.git_wortvergleich)) }
                                 )
                             }
                             LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -436,10 +436,10 @@ private fun ConflictBlock(
                     Choice(Res.string(R.string.git_eingehend), ConflictResolution.THEIRS, block, choice.takeIf { customText == null }, onEvent)
                     Choice(Res.string(R.string.git_beide), ConflictResolution.BOTH, block, choice.takeIf { customText == null }, onEvent)
                     Choice(Res.string(R.string.git_beide_umgekehrt), ConflictResolution.BOTH_REVERSED, block, choice.takeIf { customText == null }, onEvent)
-                    FilterChip(
+                    CfChip(
+                        label = stringRes(R.string.git_konflikt_bearbeiten),
                         selected = customText != null,
                         onClick = { onEvent(GitUiEvent.ConflictStartEditing(block.index)) },
-                        label = { Text(stringRes(R.string.git_konflikt_bearbeiten)) }
                     )
                 }
             }
@@ -449,10 +449,10 @@ private fun ConflictBlock(
 
 @Composable
 private fun Choice(label: String, value: ConflictResolution, block: ConflictSegment.Conflict, current: ConflictResolution?, onEvent: (GitUiEvent) -> Unit) {
-    FilterChip(
+    CfChip(
+        label = label,
         selected = current == value,
         onClick = { onEvent(GitUiEvent.ConflictChoice(block.index, if (current == value) null else value)) },
-        label = { Text(label) },
     )
 }
 

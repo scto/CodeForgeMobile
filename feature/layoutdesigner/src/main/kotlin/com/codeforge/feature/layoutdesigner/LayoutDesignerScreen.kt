@@ -11,6 +11,7 @@
 package com.codeforge.feature.layoutdesigner
 
 import android.content.Intent
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
@@ -45,7 +46,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -783,10 +783,10 @@ private fun PreviewPane(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(DevicePreset.entries) { preset ->
-                FilterChip(
+                CfChip(
+                    label = stringRes(deviceLabel(preset)),
                     selected = preset == state.device,
                     onClick = { onEvent(LayoutDesignerUiEvent.DeviceChanged(preset)) },
-                    label = { Text(stringRes(deviceLabel(preset))) },
                 )
             }
         }
