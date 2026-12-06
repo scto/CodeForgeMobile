@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
@@ -112,6 +113,10 @@ fun AgentScreen(
 
     Column(modifier = modifier.fillMaxSize().background(CfColors.panel)) {
         Header(state, onEvent)
+        state.keySetup?.let { setup ->
+            AgentKeySetupView(setup, onEvent, Modifier.weight(1f))
+            return@Column
+        }
         if (state.items.isEmpty()) {
             CfEmptyState(
                 title = stringRes(R.string.agent_title),
@@ -154,6 +159,12 @@ fun AgentScreen(
 @Composable
 private fun Header(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
     CfPanelHeader(stringRes(R.string.agent_title)) {
+        CfIconButton(
+            Icons.Filled.Key,
+            stringRes(R.string.agent_keys_title),
+            { onEvent(AgentKeySetupEvent.Show(state.keySetup == null)) },
+            active = state.keySetup != null,
+        )
         CfIconButton(Icons.Filled.Extension, stringRes(R.string.agent_connections_title), { onEvent(AgentUiEvent.ShowConnections(true)) })
         CfIconButton(Icons.Filled.Add, stringRes(R.string.agent_new_chat), { onEvent(AgentUiEvent.NewChat) }, enabled = !state.running)
     }

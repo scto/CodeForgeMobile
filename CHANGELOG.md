@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Agent: API-Schlüssel einrichten** direkt im Panel (Symbol 🔑 in der Kopfzeile, ohne Schlüssel automatisch): KI-Anbieter
+  wählen, je Anbieter ein Schlüsselfeld mit Anzeigen/Verbergen (Gemini, Anthropic, Grok, OpenRouter, OpenCode,
+  OpenAI-kompatibel), Basis-URL für eigene Anbieter, „Weiter“ speichert und setzt den aktiven Anbieter; Link zur
+  Schlüsselseite des Anbieters. / Agent: API key setup in the panel.
+- **Einstellungen der Code-Faltung** als eigener Abschnitt: an/aus, Größe des Faltsymbols (50–150 % der Zeilenhöhe),
+  Abstand um das Symbol (0–100 %), Faltstil Pfeil-Symbol oder Marke mit Linie. / Code folding settings: icon size,
+  padding and style.
+
 ### Behoben / Fixed
 - **Absturz beim Öffnen des Terminals** (3.7.0): `TermuxActivity.onResume` färbte die Sitzungsliste um, bevor die
   Verbindung zum Terminal-Dienst stand (`NullPointerException` in `termuxSessionListNotifyUpdated`). / Terminal crash

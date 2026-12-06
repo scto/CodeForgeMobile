@@ -128,6 +128,10 @@ data class EditorDisplaySettings(
     val fastScrollLineTip: Boolean = true,
     /** Faltmarken als Linien statt Pfeilen. */
     val foldMarksAsLines: Boolean = false,
+    /** Faltsymbol in % der Zeilenhöhe. */
+    val foldIconSizePercent: Int = 95,
+    /** Abstand um das Faltsymbol in % der Zeilenhöhe. */
+    val foldPaddingPercent: Int = 35,
     /** Zeichenabstand in Hundertstel em (0 = normal). */
     val letterSpacingPercent: Int = 0,
     /** Senkrechtes Lineal nach dieser Spalte (0 = aus). */
@@ -505,9 +509,14 @@ fun applyDisplaySettings(editor: CodeEditor, settings: EditorDisplaySettings) {
     // Symbolpaare automatisch schließen
     editor.props.symbolPairAutoCompletion = settings.symbolPairAutocompleteEnabled
     editor.isCodeFoldingEnabled = settings.codeFoldingEnabled
-    // Größere Faltmarken (Standard 0.77/0.25 der Zeilenhöhe) – auf dem Handy besser zu sehen und zu treffen.
-    editor.props.foldIconSizeFactor = FOLD_ICON_SIZE_FACTOR
-    editor.props.foldIndicatorPadding = FOLD_INDICATOR_PADDING
+    // Faltsymbol und Abstand aus den Einstellungen (Standard 95 %/35 % der Zeilenhöhe – auf dem Handy gut zu treffen).
+    val foldSize = settings.foldIconSizePercent / PERCENT
+    val foldPad = settings.foldPaddingPercent / PERCENT
+    if (editor.props.foldIconSizeFactor != foldSize || editor.props.foldIndicatorPadding != foldPad) {
+        editor.props.foldIconSizeFactor = foldSize
+        editor.props.foldIndicatorPadding = foldPad
+        editor.invalidate()
+    }
 
     // Klammerpaare: sora hebt das zusammengehörige Paar am Cursor hervor (Hintergrund, Unterstreichung, fett).
     // Regenbogenklammern kennt sora nicht – die Einstellung schaltet die Paar-Hervorhebung.
@@ -534,8 +543,6 @@ fun applyDisplaySettings(editor: CodeEditor, settings: EditorDisplaySettings) {
 
 private val appliedThemes = java.util.WeakHashMap<CodeEditor, String>()
 
-private const val FOLD_ICON_SIZE_FACTOR = 0.95f
-private const val FOLD_INDICATOR_PADDING = 0.35f
 
 private fun applyTextMateTheme(editor: CodeEditor, themeName: String) {
     if (themeName.isBlank()) return

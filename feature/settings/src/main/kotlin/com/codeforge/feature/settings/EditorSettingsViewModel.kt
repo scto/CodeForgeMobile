@@ -93,6 +93,8 @@ class EditorSettingsViewModel internal constructor(
                 selectionHandleStyle = settings.editor.selectionHandleStyle,
                 fastScrollLineTip = !settings.editor.fastScrollTipHidden,
                 foldMarksAsLines = settings.editor.foldMarksAsLines,
+                foldIconSizePercent = FoldDefaults.iconSize(settings.editor.foldIconSizePercent),
+                foldPaddingPercent = FoldDefaults.padding(settings.editor.foldPaddingStored),
                 letterSpacingPercent = settings.editor.letterSpacingPercent,
                 rulerColumn = settings.editor.rulerColumn,
                 formatOnPaste = settings.editor.formatOnPaste,
@@ -304,6 +306,12 @@ class EditorSettingsViewModel internal constructor(
                 is EditorSettingsUiEvent.LetterSpacingChanged -> settingsRepository.updateEditor {
                     it.toBuilder().setLetterSpacingPercent(event.percent).build()
                 }
+                is EditorSettingsUiEvent.FoldIconSizeChanged -> settingsRepository.updateEditor {
+                    it.toBuilder().setFoldIconSizePercent(event.percent).build()
+                }
+                is EditorSettingsUiEvent.FoldPaddingChanged -> settingsRepository.updateEditor {
+                    it.toBuilder().setFoldPaddingStored(event.percent + 1).build()
+                }
                 is EditorSettingsUiEvent.RulerColumnChanged -> settingsRepository.updateEditor {
                     it.toBuilder().setRulerColumn(event.column).build()
                 }
@@ -356,6 +364,8 @@ class EditorSettingsViewModel internal constructor(
                                     .setInlayHintsDisabled(false)
                                     .setFastScrollTipHidden(false)
                                     .setFoldMarksAsLines(false)
+                                    .setFoldIconSizePercent(0)
+                                    .setFoldPaddingStored(0)
                                     .setLetterSpacingPercent(0)
                                     .setRulerColumn(0)
                                     .build()

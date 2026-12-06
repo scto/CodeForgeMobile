@@ -113,6 +113,7 @@ private fun EditorSettingsScreen(
         ) {
             FontGroup(uiState, onEvent)
             DisplayGroup(uiState, onEvent)
+            FoldingGroup(uiState, onEvent)
             CursorGroup(uiState, onEvent)
             InputGroup(uiState, onEvent)
             GesturesGroup(uiState, onEvent)
@@ -213,9 +214,6 @@ private fun DisplayGroup(uiState: EditorSettingsUiState, onEvent: (EditorSetting
                 SwitchSpec(stringRes(R.string.settings_font_ligatures), stringRes(R.string.settings_font_ligatures_desc), uiState.fontLigatures) {
                     onEvent(EditorSettingsUiEvent.FontLigaturesToggled)
                 },
-                SwitchSpec(stringRes(R.string.settings_code_folding), stringRes(R.string.settings_code_folding_desc), uiState.codeFoldingEnabled) {
-                    onEvent(EditorSettingsUiEvent.CodeFoldingToggled)
-                },
                 SwitchSpec(stringRes(R.string.settings_zeilenumbruch_word_wrap), stringRes(R.string.settings_word_wrap_desc), uiState.wordWrap) {
                     onEvent(EditorSettingsUiEvent.WordWrapToggled)
                 },
@@ -251,9 +249,6 @@ private fun DisplayGroup(uiState: EditorSettingsUiState, onEvent: (EditorSetting
                 },
                 SwitchSpec(stringRes(R.string.settings_fast_scroll_tip), stringRes(R.string.settings_fast_scroll_tip_desc), uiState.fastScrollLineTip) {
                     onEvent(EditorSettingsUiEvent.FastScrollTipToggled)
-                },
-                SwitchSpec(stringRes(R.string.settings_fold_marks), stringRes(R.string.settings_fold_marks_desc), uiState.foldMarksAsLines) {
-                    onEvent(EditorSettingsUiEvent.FoldMarksToggled)
                 },
                 SwitchSpec(stringRes(R.string.settings_minimap), stringRes(R.string.settings_minimap_desc), uiState.minimapEnabled) {
                     onEvent(EditorSettingsUiEvent.MinimapToggled)
@@ -312,6 +307,60 @@ private val CURSOR_ANIMATIONS = listOf(
     R.string.settings_cursor_anim_fade,
     R.string.settings_cursor_anim_scale
 )
+
+// Code-Faltung: an/aus, Größe und Abstand des Faltsymbols, Stil (Pfeil oder Marke mit Linie).
+@Composable
+private fun FoldingGroup(uiState: EditorSettingsUiState, onEvent: (EditorSettingsUiEvent) -> Unit) {
+    var size by remember(uiState.foldIconSizePercent) { mutableFloatStateOf(uiState.foldIconSizePercent.toFloat()) }
+    var padding by remember(uiState.foldPaddingPercent) { mutableFloatStateOf(uiState.foldPaddingPercent.toFloat()) }
+    SettingsSectionLabel(stringRes(R.string.settings_section_folding))
+    SettingsGroup {
+        SettingsSwitchRow(
+            title = stringRes(R.string.settings_code_folding),
+            summary = stringRes(R.string.settings_code_folding_desc),
+            checked = uiState.codeFoldingEnabled,
+            onCheckedChange = { onEvent(EditorSettingsUiEvent.CodeFoldingToggled) },
+        )
+        if (uiState.codeFoldingEnabled) {
+            SettingsDivider()
+            SettingsSliderRow(
+                title = stringRes(R.string.settings_fold_icon_size),
+                summary = stringRes(R.string.settings_fold_icon_size_desc),
+                value = size,
+                onValueChange = { size = it },
+                onValueChangeFinished = { onEvent(EditorSettingsUiEvent.FoldIconSizeChanged(size.toInt())) },
+                valueRange = FOLD_SIZE_MIN..FOLD_SIZE_MAX,
+                steps = FOLD_SIZE_STEPS,
+                valueLabel = "${size.toInt()} %",
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                title = stringRes(R.string.settings_fold_padding),
+                summary = stringRes(R.string.settings_fold_padding_desc),
+                value = padding,
+                onValueChange = { padding = it },
+                onValueChangeFinished = { onEvent(EditorSettingsUiEvent.FoldPaddingChanged(padding.toInt())) },
+                valueRange = 0f..FOLD_PADDING_MAX,
+                steps = FOLD_PADDING_STEPS,
+                valueLabel = "${padding.toInt()} %",
+            )
+            SettingsDivider()
+            SettingsChipsRow(
+                title = stringRes(R.string.settings_fold_style),
+                options = listOf(false, true),
+                selected = uiState.foldMarksAsLines,
+                label = { stringRes(if (it) R.string.settings_fold_style_marks else R.string.settings_fold_style_chevron) },
+                onSelect = { if (it != uiState.foldMarksAsLines) onEvent(EditorSettingsUiEvent.FoldMarksToggled) },
+            )
+        }
+    }
+}
+
+private const val FOLD_SIZE_MIN = 50f
+private const val FOLD_SIZE_MAX = 150f
+private const val FOLD_SIZE_STEPS = 9
+private const val FOLD_PADDING_MAX = 100f
+private const val FOLD_PADDING_STEPS = 19
 
 @Composable
 private fun CursorGroup(uiState: EditorSettingsUiState, onEvent: (EditorSettingsUiEvent) -> Unit) {

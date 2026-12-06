@@ -112,6 +112,8 @@ data class AgentUiState(
     val mcpHost: McpHostUi = McpHostUi(),
     /** Hinweis, wenn der Agent wegen des Anfragelimits wartet (Sekunden); `null` = wartet nicht. */
     val pacingSeconds: Int? = null,
+    /** Einrichtung der API-Schlüssel; `null` = Chat anzeigen. */
+    val keySetup: AgentKeySetupState? = null,
 )
 
 /** Aktionen des Nutzers. */

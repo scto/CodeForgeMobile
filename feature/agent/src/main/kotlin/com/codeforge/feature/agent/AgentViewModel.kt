@@ -135,6 +135,11 @@ class AgentViewModel @Inject constructor(
     )
 
     init {
+        // Ohne Schlüssel für den aktiven Anbieter zuerst die Einrichtung zeigen.
+        viewModelScope.launch {
+            val active = aiRepository.getAiOptions().first()
+            if (active.apiKey.isBlank()) openKeySetup()
+        }
         contributionRepository?.let { repo ->
             viewModelScope.launch {
                 repo.contributions.collect { active ->
@@ -195,6 +200,7 @@ class AgentViewModel @Inject constructor(
             is AgentUiEvent.Decide -> approval?.complete(event.allow)
             is AgentUiEvent.Revert -> revert(event.turnId)
             is AgentUiEvent.ShowConnections -> _state.update { it.copy(showConnections = event.show) }
+            is AgentKeySetupEvent -> onKeySetup(event)
             is AgentUiEvent.AddMcpServer -> addMcpServer(event)
             is AgentUiEvent.RemoveMcpServer -> changeAppServers { l -> l.filter { it.name != event.name } }
             is AgentUiEvent.ToggleMcpServer -> changeAppServers { l -> l.map { if (it.name == event.name) it.copy(disabled = !it.disabled) else it } }
@@ -552,6 +558,53 @@ class AgentViewModel @Inject constructor(
 
     private fun updateItem(id: Long, transform: (AgentChatItem) -> AgentChatItem) {
         _state.update { st -> st.copy(items = st.items.map { if (it.id == id) transform(it) else it }) }
+    }
+
+    // ---- API-Schlüssel (Einrichtung im Panel) ----
+
+    private suspend fun openKeySetup() {
+        val active = aiRepository.getAiOptions().first().provider
+        val keys = KEY_SETUP_ORDER.associateWith { aiRepository.getProviderOptions(it).apiKey }
+        val base = aiRepository.getProviderOptions(AiProviderType.OPENAI).baseUrl ?: AiProviderType.OPENAI.defaultBaseUrl
+        _state.update { it.copy(keySetup = AgentKeySetupState(active = active, keys = keys, customBaseUrl = base)) }
+    }
+
+    private fun onKeySetup(event: AgentKeySetupEvent) {
+        when (event) {
+            is AgentKeySetupEvent.Show -> if (event.show) {
+                viewModelScope.launch { openKeySetup() }
+            } else {
+                _state.update { it.copy(keySetup = null) }
+            }
+            is AgentKeySetupEvent.ProviderSelected -> editKeySetup { it.copy(active = event.provider) }
+            is AgentKeySetupEvent.KeyChanged -> editKeySetup { it.copy(keys = it.keys + (event.provider to event.value.trim())) }
+            is AgentKeySetupEvent.ToggleVisible -> editKeySetup {
+                it.copy(visible = if (event.provider in it.visible) it.visible - event.provider else it.visible + event.provider)
+            }
+            is AgentKeySetupEvent.BaseUrlChanged -> editKeySetup { it.copy(customBaseUrl = event.value.trim()) }
+            AgentKeySetupEvent.Continue -> saveKeySetup()
+        }
+    }
+
+    private inline fun editKeySetup(crossinline change: (AgentKeySetupState) -> AgentKeySetupState) {
+        _state.update { st -> st.keySetup?.let { st.copy(keySetup = change(it)) } ?: st }
+    }
+
+    // Geänderte Schlüssel und Basis-URL speichern, aktiven Anbieter setzen, zurück zum Chat.
+    private fun saveKeySetup() {
+        val setup = _state.value.keySetup ?: return
+        if (!setup.canContinue) return
+        editKeySetup { it.copy(saving = true) }
+        viewModelScope.launch {
+            KEY_SETUP_ORDER.forEach { provider ->
+                val old = aiRepository.getProviderOptions(provider)
+                val key = setup.keys[provider].orEmpty()
+                val base = if (provider == AiProviderType.OPENAI) setup.customBaseUrl.ifBlank { null } else old.baseUrl
+                if (old.apiKey != key || old.baseUrl != base) aiRepository.saveProviderOptions(old.copy(apiKey = key, baseUrl = base))
+            }
+            aiRepository.saveAiOptions(aiRepository.getProviderOptions(setup.active))
+            _state.update { it.copy(keySetup = null) }
+        }
     }
 
     override fun onCleared() {

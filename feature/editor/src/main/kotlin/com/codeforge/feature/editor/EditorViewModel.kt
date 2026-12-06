@@ -652,6 +652,8 @@ class EditorViewModel @Inject constructor(
                         selectionHandleStyle = settings.editor.selectionHandleStyle,
                         fastScrollLineTip = !settings.editor.fastScrollTipHidden,
                         foldMarksAsLines = settings.editor.foldMarksAsLines,
+                        foldIconSizePercent = settings.editor.foldIconSizePercent.takeIf { it > 0 } ?: 95,
+                        foldPaddingPercent = settings.editor.foldPaddingStored.takeIf { it > 0 }?.minus(1) ?: 35,
                         letterSpacingPercent = settings.editor.letterSpacingPercent,
                         rulerColumn = settings.editor.rulerColumn,
                         formatOnPaste = settings.editor.formatOnPaste,

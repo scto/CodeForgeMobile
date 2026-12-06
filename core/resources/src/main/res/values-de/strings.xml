@@ -3274,4 +3274,20 @@
     <string name="project_settings_group_build">Build-Optionen</string>
     <string name="project_settings_signing_assigned">Zugewiesen: %1$s (%2$s)</string>
     <string name="project_settings_signing_default">Kein projektspezifischer Schlüssel zugewiesen – es gilt der Standardschlüssel bzw. der Standard-Debug-Key.</string>
+    <string name="settings_section_folding">Code-Faltung</string>
+    <string name="settings_fold_icon_size">Größe des Faltsymbols</string>
+    <string name="settings_fold_icon_size_desc">Größe des Faltsymbols in der Randspalte, bezogen auf die Zeilenhöhe</string>
+    <string name="settings_fold_padding">Abstand um das Faltsymbol</string>
+    <string name="settings_fold_padding_desc">Freiraum um das Faltsymbol, bezogen auf die Zeilenhöhe</string>
+    <string name="settings_fold_style">Faltstil</string>
+    <string name="settings_fold_style_chevron">Pfeil-Symbol</string>
+    <string name="settings_fold_style_marks">Marke mit Linie</string>
+    <string name="agent_keys_title">API-Schlüssel</string>
+    <string name="agent_keys_text">Richte die Schlüssel deiner KI-Anbieter ein. Sie werden nur auf diesem Gerät gespeichert.</string>
+    <string name="agent_keys_provider">KI-Anbieter</string>
+    <string name="agent_keys_key">API-Schlüssel %1$s</string>
+    <string name="agent_keys_base_url">Basis-URL eigener Anbieter (OpenAI-kompatibel)</string>
+    <string name="agent_keys_continue">Weiter</string>
+    <string name="agent_keys_hint">Schlüssel erhältst du bei %1$s</string>
+    <string name="agent_keys_toggle">Schlüssel zeigen oder verbergen</string>
 </resources>

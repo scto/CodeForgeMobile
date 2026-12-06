@@ -86,6 +86,10 @@ data class EditorSettingsUiState(
     val selectionHandleStyle: Int = 0,
     val fastScrollLineTip: Boolean = true,
     val foldMarksAsLines: Boolean = false,
+    /** Größe des Faltsymbols in % der Zeilenhöhe (50–150). */
+    val foldIconSizePercent: Int = FoldDefaults.ICON_SIZE_PERCENT,
+    /** Abstand um das Faltsymbol in % der Zeilenhöhe (0–100). */
+    val foldPaddingPercent: Int = FoldDefaults.PADDING_PERCENT,
     val letterSpacingPercent: Int = 0,
     val rulerColumn: Int = 0,
     val formatOnPaste: Boolean = false,
@@ -207,6 +211,12 @@ sealed interface EditorSettingsUiEvent {
     data object FastScrollTipToggled : EditorSettingsUiEvent
     /** Faltmarken als Linien umgeschaltet. */
     data object FoldMarksToggled : EditorSettingsUiEvent
+
+    /** Größe des Faltsymbols in % der Zeilenhöhe. */
+    data class FoldIconSizeChanged(val percent: Int) : EditorSettingsUiEvent
+
+    /** Abstand um das Faltsymbol in % der Zeilenhöhe. */
+    data class FoldPaddingChanged(val percent: Int) : EditorSettingsUiEvent
     /** Formatieren beim Einfügen umgeschaltet. */
     data object FormatOnPasteToggled : EditorSettingsUiEvent
     /** Mausmodus gewählt. */
@@ -219,4 +229,19 @@ sealed interface EditorSettingsUiEvent {
     data class RulerColumnChanged(val column: Int) : EditorSettingsUiEvent
     /** Einen Bereich auf Standardwerte zurücksetzen. */
     data class ResetSection(val section: EditorSettingsSection) : EditorSettingsUiEvent
+}
+
+/** Standardwerte der Code-Faltung (gleich im Editor, siehe `SoraCodeEditor`). */
+object FoldDefaults {
+    /** Faltsymbol 95 % der Zeilenhöhe. */
+    const val ICON_SIZE_PERCENT = 95
+
+    /** Abstand 35 % der Zeilenhöhe. */
+    const val PADDING_PERCENT = 35
+
+    /** Gespeicherte Größe (0 = Standard) in Prozent. */
+    fun iconSize(stored: Int): Int = if (stored <= 0) ICON_SIZE_PERCENT else stored
+
+    /** Gespeicherter Abstand (Wert + 1, 0 = Standard) in Prozent. */
+    fun padding(stored: Int): Int = if (stored <= 0) PADDING_PERCENT else stored - 1
 }

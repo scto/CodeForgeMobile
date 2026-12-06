@@ -3274,4 +3274,20 @@
     <string name="project_settings_group_build">Build options</string>
     <string name="project_settings_signing_assigned">Assigned: %1$s (%2$s)</string>
     <string name="project_settings_signing_default">No project-specific key assigned – the default key (or the default debug key) is used.</string>
+    <string name="settings_section_folding">Code folding</string>
+    <string name="settings_fold_icon_size">Fold icon size</string>
+    <string name="settings_fold_icon_size_desc">Size of the fold icon in the gutter, relative to the line height</string>
+    <string name="settings_fold_padding">Fold icon padding</string>
+    <string name="settings_fold_padding_desc">Space around the fold icon, relative to the line height</string>
+    <string name="settings_fold_style">Folding style</string>
+    <string name="settings_fold_style_chevron">Chevron icon</string>
+    <string name="settings_fold_style_marks">Marks with line</string>
+    <string name="agent_keys_title">API keys</string>
+    <string name="agent_keys_text">Set up the keys of your AI providers. Keys are stored only on this device.</string>
+    <string name="agent_keys_provider">AI provider</string>
+    <string name="agent_keys_key">%1$s API key</string>
+    <string name="agent_keys_base_url">Custom provider base URL (OpenAI-compatible)</string>
+    <string name="agent_keys_continue">Continue</string>
+    <string name="agent_keys_hint">Get a key at %1$s</string>
+    <string name="agent_keys_toggle">Show or hide key</string>
 </resources>
