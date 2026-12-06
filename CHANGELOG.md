@@ -12,6 +12,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **AGENTS.md und Skill `kmp-libraries`:** Agenten wählen Kotlin-Multiplatform-Bibliotheken über den
+  klibs.io-MCP-Server aus und prüfen Ziele, Koordinaten, Versionen, Lizenz und Pflege. / AGENTS.md and
+  `kmp-libraries` skill for choosing KMP libraries via klibs.io.
 - **SDK-Manager: Installationskette.** Einträge in jedem Reiter zum Installieren oder Entfernen vormerken (Badge,
   Zähler im Tab); „Los geht's“ führt alles nacheinander aus (erst Entfernen, dann Installieren, Halt beim ersten
   Fehler, erneut startet bei den offenen Schritten). Rückgängig, Zurücksetzen, einzelne Schritte entfernen.
