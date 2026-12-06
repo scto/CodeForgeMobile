@@ -6,8 +6,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 > **Versionierung:** `versionName` und `versionCode` stehen in `app/build.gradle.kts`.
 > Schema für den Code: `MAJOR*10000 + MINOR*100 + PATCH` (3.0.0 → `30000`).
-> **Alle Einträge seit 3.0.0 sind ungebaut** (kein Gradle-/Android-Lauf); geprüft wurde nur die
-> reine JVM-Logik (Git, Code-Tools, Layout-Modell, XML) und die Kotlin-Syntax. Siehe `STATUS.md`.
+> Gebaut und geprüft wird in CI (Debug-APK, Detekt, Unit-Tests); Gerätetests stehen je Version in den Release Notes.
+> Stand und offene Punkte: `STATUS.md`.
 
 ## [Unreleased]
 
@@ -60,135 +60,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   downloads, ziglang.org allowed, LSP `env.PATH` is prepended.
 - **Editor-Theme „Feslake“** (KiquarSL, Xed-Editor) als Farbschema-Plugin mit TextMate-Theme, Dunkel/Hell; Xed-Themes
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
-
-### Geändert / Changed
-- **Screenshots und README:** Screenshots neu erzeugt (UI3) und um Editor-Tabs, unteres Panel (Probleme), Debug-Panel
-  und Einrichtung (Toolchain) ergänzt, je hell und dunkel; README (EN/DE) und Startseite der Doku zeigen alle. README
-  beschreibt UI3-Design und Plugin-API 5 mit Links auf Plugin-System und Leitfaden. / New UI3 screenshots in README
-  and docs.
-- **Dokumentation neu geordnet:** `docs/` in Anwender (`user`), Plugins (`plugins`), Entwicklung (`dev`),
-  Infrastruktur (`infra`), Design (`design`) und Release Notes gegliedert; 65 überholte Task-, Verifikations- und
-  Vergleichsberichte entfernt (im Git-Verlauf erhalten), Verweise angepasst. Neu: **Plugin-System** (Aufbau,
-  Vertrauensstufen, Beitragsarten, API-Versionen, Lebenszyklus, Store) und **Entwickler-Leitfaden** (vom Projekt bis zur
-  Veröffentlichung). Doku-Website mit neuer Navigation, Release-Notes-Übersicht und UI3-Design (CodeForge-Farben,
-  Haarlinien, Radien 6–12 px); Handbücher um Editor-Tabs, Symbolleiste, Terminal-Sitzungsleiste, unteres Panel und
-  Meldungsleiste ergänzt. / Documentation restructured, new plugin system page and developer guide, docs site in UI3.
-- **agy-Aufträge verschoben:** `agy-tasks/` liegt jetzt unter `.agents/agy/` (neben `AGENTS.md`); Verweise in
-  README, STATUS und Doku angepasst, Abgleich mit dem Archiv dokumentiert. / agy tasks moved to `.agents/agy/`.
-- **UI3 Schritt 2 – Editor-Popups:** Vervollständigungsliste und Textaktionsleiste als leicht abgesetzte Fläche mit
-  Haarlinie und Radius 8, Farben aus dem jeweiligen Editor-Theme abgeleitet. Damit ist die UI3-Umstellung
-  abgeschlossen. / Editor popups in UI3 style; UI3 migration complete.
-- **Terminal folgt dem App-Theme:** Sitzungsleiste, Drawer, Extra-Tasten und Unterstrich des aktiven Tabs übernehmen
-  beim Öffnen die Farben des aktiven Schemas – auch bei Nutzer-, Dynamic- und Extension-Themes. / Terminal shell
-  follows the active app theme.
-- **UI3 Schritt 2 – Terminal und XML-Theme:** Das XML-Theme der App nutzt jetzt das CodeForge-Schema (Indigo/Cyan)
-  statt Material-Lila – Termux-Fenster, System-Dialoge und Startbildschirm passen zur App; Ecken 8/12/16 dp.
-  Terminal: neue Sitzungsleiste oben (40-dp-Tabs, aktiver Tab mit Unterstrich und ✕, „+“ für neue Sitzung, langes
-  Drücken benennt um), Drawer-Zeilen 48 dp mit Auswahlfläche, Drawer-Knöpfe tonal in normaler Schreibweise,
-  Extra-Tasten als abgerundete Kacheln (Monospace 13 sp, gedrückt Marke 14 %), Eingabezeile als gefülltes Feld,
-  Kopfzeile der Terminal-Hülle 48 dp. Terminal-Text und ANSI-Farben bleiben unverändert. / UI3 step 2: XML theme
-  with CodeForge colors, terminal session tabs, key tiles, drawer and input styling.
-- **UI3 Stufe 6 – Web-Store:** Store-Seite mit UI3-Tokens in CodeForge-Farben (Indigo/Cyan), Canvas/Panel-Flächen,
-  Haarlinien statt Schatten, Radien 6/8/12 px für Chips, Knöpfe und Karten. / UI3 tokens for the web store.
-- **UI3 – letzte App-Bereiche:** Alle verbleibenden Kopfzeilen 48 dp auf Panel-Fläche, Bildschirme auf
-  Canvas-Fläche, Karten mit Haarlinie statt Schatten und Container-Farben aus den UI3-Rollen – in APK-Analyse,
-  Compose-Vorschau (Rahmen), Layout-Designer, Asset Studio, Theme-Builder (Rahmen), Onboarding, Plugins,
-  Einstellungen, Abhängigkeiten, Projekteinstellungen und Debug. Damit ist die UI3-Umstellung der App abgeschlossen;
-  offen bleiben Terminal/XML (Schritt 2) und Web (Stufe 6). / UI3 for the remaining app areas; app migration complete
-  except terminal/XML and web.
-- **UI3 – Farben und Filter app-weit:** Feste Material-Rollen und Hex-Farben in Build (Tests, Testdetails, APK-
-  Analyse, Task-Runner), Einstellungen, Plugins, Onboarding, Asset Studio, Agent, Signierung, Projekt-Assistent, Suche
-  und hartkodierte Strings durch UI3-Farbrollen ersetzt; Filter-Chips als UI3-Chips; APK-Analyse mit UI3-Tabs.
-  Datenfarben (APK-Abschnitte, Speicherkategorien, Diff/Konflikt, Dateityp-Symbole) bleiben. / UI3 colors and
-  filter chips app-wide.
-- **UI3 – Dialoge app-weit:** Einfache Bestätigungsdialoge in Signierung, Layout-Designer, Einstellungen (Snippets,
-  Werkzeuge, Symbolleiste, Git, Pakete, Build & Ausführen, Speicher, Tastenbelegung, Terminal), Plugins, Assistent,
-  Theme-Builder und Agent als UI3-Dialoge (löschende Aktionen rot); übrige Dialoge auf Panel-Fläche mit UI3-Farben.
-  / UI3 dialogs app-wide.
-- **UI3 – Dialoge in Dateibaum und Git:** Bestätigungen (Branch löschen, Mergen, Verwerfen, Abbrechen/Zurücksetzen,
-  Stash, Tags, Remotes usw.) als UI3-Dialoge, löschende Aktionen rot; Eingabedialoge auf Panel-Fläche mit UI3-Farben.
-  / UI3 dialogs in file tree and Git.
-- **UI3 – Debug-Panel:** Tabs (Aufrufliste, Variablen, Auswerten, Haltepunkte) als UI3-Tabs, Statusfarben der
-  Sitzung und der Schritt-Knöpfe aus den UI3-Rollen, Auswerten-Ergebnis als UI3-Karte mit Monospace-Eingabe,
-  „Alle Haltepunkte löschen“ als roter UI3-Dialog, Start-/Anhängen-Dialoge mit Chips und Panel-Fläche. / UI3 debug
-  panel: tabs, status colors, evaluate card and dialogs.
-- **UI3 Stufe 4 – Arbeitsbereich und Editor-Chrome:** Kopfzeile 48 dp (Projektname 15 sp, Panel-Fläche);
-  Editor-Tabs neu (40 dp, Unterstrich in der Markenfarbe, ✕ am aktiven Tab, Punkt bei ungespeicherten Dateien,
-  Kontextmenü per langem Druck bleibt); Symbolleiste mit 32-dp-Kacheln; unteres Panel (Build, Probleme, Logcat,
-  Tests) mit UI3-Kopf, Tabs mit Zählern und eingeklapptem Griff mit Fehler-/Warnungs-Badges; Referenzen, Gliederung,
-  Quick-Fix und Test-Aktionen mit Panel-Kopf; feste Farben durch UI3-Rollen ersetzt. / UI3 stage 4: 48 dp workspace
-  header, new editor tabs, 32 dp symbol keys, UI3 bottom panel and editor sheet headers.
-- **UI3 Stufe 4 abgeschlossen – Editor-Sheets und -Dialoge:** KI-Assistent, KI-Schnellaktionen, Befehlspalette,
-  Quick Open, Plugin-Lauf und Plugin-Panel, Hover-Dokumentation und Haltepunkt-Übersicht mit Panel-Kopf und
-  Panel-Fläche; Haltepunkte nach Datei gruppiert mit Abschnittskopf, leerer Zustand, Löschen-Bestätigung als
-  UI3-Dialog; Umbenennen-Vorschau, KI-Konflikt, Datenschutz- und Tageslimit-Hinweis als UI3-Dialoge; Speichern beim
-  Schließen, Update-Chip und KI-Einstellungen auf Panel-Fläche. Fest kodiertes „Zeile“ im Haltepunkt-Dialog
-  übersetzt. / UI3 stage 4 complete: editor sheets and dialogs with panel header, UI3 dialogs and colors.
-- **UI3 Stufe 5 – mitgelieferte Plugins und Plugin-Fenster:** Data Viewer (Suchfeld), SQLite Viewer (Chips,
-  Leerzustand, SQL-Feld), Gradle Tasks (Chips, Aufgaben als Knöpfe), REST-Client (Anfragen als Karten, Status als
-  grünes/rotes Badge, Header-Chip), Markdown-Vorschau, IDE-Werkzeugkasten (Tabs, Knöpfe, Chips, Befehlssuche) und
-  String-Editor (Panel-Kopf, Tabs, Suche, Leerzustände) nutzen die UI3-Bausteine statt eigener Farben und Material-
-  Standardkomponenten. Plugin-Werkzeugfenster mit Panel-Kopf, Plugin-Vollbild mit UI3-Kopfzeile. / UI3 stage 5:
-  bundled code plugins and plugin windows use UI3 kit components.
-- **UI3 Stufe 3 abgeschlossen – J2K und X2C:** Dialoge, Fortschritts- und Ergebnisansichten der Java→Kotlin- und
-  XML→Compose-Umstellung mit UI3-Farben, Chips und Knöpfen; Statusfarben (konvertiert/mit Hinweisen) aus den
-  UI3-Rollen. Plugin-SDK mit UI3-Bausteinen zurückgestellt (Begründung im Migrationsplan). / UI3 stage 3 complete:
-  J2K and X2C screens; plugin SDK UI support deferred.
-- **UI3 Stufe 3 (Vollbild):** Startbildschirm (Aktionen als Gruppe mit farbigen Kacheln, Projektkarten mit Pfad in
-  Mono und Modul-Badge, ab 600 dp zweispaltig, UI3-Dialoge), Projekt-Assistent (Vorlagenkarten, Formular in
-  Gruppen Allgemein/Build/Versionsverwaltung mit Beschriftung über dem Feld), Dialog für Abhängigkeits-Updates und
-  Keystore-Manager (Hinweisleisten, Tabs, Keystore-Karten mit Badges „Aktiv für Builds“/„Debug-Key“, SHA-256 in Mono).
-  Dazu Projekteinstellungen (Tabs Release/Debug, Gruppen Build-Optionen und Signatur), Projekt-Info (Blöcke und
-  Kacheln im UI3-Stil, Diagramme unverändert), Abhängigkeitsgraph (Suche, Filter-Chips), Hardcoded Strings (Suche,
-  Chips, Fundkarten, Aktionsleiste) sowie Rahmen und Dialogflächen von J2K, X2C, Theme-Builder und Onboarding.
-  Store-Vollansicht: Suchfeld mit Sortier-Chip, Kategorie-/Tag-Chips, Karten mit Typ-Kachel, Badge „Installiert“,
-  Server-Status als Badge, zwei Zeilen Beschreibung, ab 600 dp zweispaltig; Detail-Sheet mit Kategorie-Badges.
-  Ordnerwahl im Projekt-Assistenten und Felder der Signier-Dialoge im UI3-Stil. /
-  UI3 stage 3: welcome screen, project wizard, dependency update dialog, keystore manager, project settings/info,
-  dependency graph, hardcoded strings, frames of J2K/X2C/theme builder/onboarding.
-- **Einrückungs-/Faltungslinien deutlicher:** grüne Blocklinien (1,5 dp), der Block um den Cursor kräftig, die
-  übrigen halbtransparent – unabhängig vom Theme gut sichtbar. / Clearer indent/fold guides, current block highlighted.
-- **Sprachserver „Zusätzlich starten“:** Hinweis auf Speicher-/CPU-Bedarf und mögliche doppelte Meldungen, sobald
-  die Option aktiv ist. / Alongside option shows a RAM/CPU and duplicate-results warning.
-- **JVM-Werkzeuge auf JDK 21:** Kotlin Language Server (jetzt 1.3.13), Eclipse JDT LS, java-language-server, LemMinX,
-  ktfmt und google-java-format verlangen `openjdk-21` statt `openjdk-17` (JDT LS braucht mindestens Java 21). Kotlin LS
-  und JDT LS starten mit fest eingestelltem `JAVA_HOME` auf JDK 21 – unabhängig vom JDK, das für Gradle gewählt ist.
-  Ob ein JDK fehlt, wird jetzt über `$PREFIX/lib/jvm/java-<n>-openjdk` geprüft (vorher genügte irgendein `java`).
-  `codeforge-env` bevorzugt ohne Auswahl JDK 21 (bisher gewann alphabetisch JDK 17). / JVM tools moved to JDK 21,
-  Kotlin LS 1.3.13, pinned JAVA_HOME, version-exact JDK check, JDK 21 preferred.
-
-### Behoben / Fixed
-- **Unlesbare Texte im Dunkelmodus:** Texte ohne eigene Farbe außerhalb von Scaffold/Surface erbten Schwarz;
-  `CodeForgeTheme` setzt jetzt die Inhaltsfarbe. Editor-Tabs springen beim Öffnen nicht mehr unnötig zum gewählten Tab.
-  / Dark-mode text colour fallback; editor tabs no longer scroll needlessly.
-- **Absturz beim Markieren im Ausgabefenster** (`NoSuchElementException` im SelectionManager, wenn beim Ziehen Zeilen
-  aus der Liste fielen): Ausgaben sind jetzt je Gruppe bzw. Block ein einziger markierbarer Text. / Crash when
-  selecting text in the output window fixed.
-- Umgebungsvariablen aus Sprachserver-Plugins wurden an vorhandene Werte angehängt – `JAVA_HOME` wurde so ungültig.
-  Jetzt werden nur `…_OPTS`/`…_OPTIONS` angehängt, alles andere ersetzt. / Plugin env vars other than *_OPTS now
-  replace instead of append.
-
-### Neu / Added
-- **Ausgabefenster** (ersetzt die Fortschrittsleiste oben): zeigt laufende Vorgänge und jede Ausgabezeile von
-  Installationen, Updates und Deinstallationen (Plugins inkl. Download und Prüfsumme, Pakete/apt, SDK-Werkzeuge,
-  Plugin-Voraussetzungen) sowie Gradle-Builds. Verschiebbar (am Griff ziehen), minimierbar zu einem Knopf (Tipp
-  stellt es wieder her), schließbar bis zur nächsten Ausgabe; Text markierbar, Kopieren, Teilen, Leeren; Tipp auf
-  Zeilen mit Datei/Zeile (Compiler-Fehler, Stacktrace) springt in den Editor. Einstellungen → Darstellung →
-  Ausgabefenster: an/aus, Position oben/Mitte/unten, Verlauf 200–50 000 Zeilen (gilt auch für die Build-Ausgabe).
-  / Output window for installs, updates, removals and Gradle builds: movable, minimisable, selectable, copy/share/
-  clear, jump to file:line; configurable (on/off, position, 200–50,000 lines).
 - **Build-Panel:** jeder Reiter (Ausgabe, Probleme, Logcat, Tests) lässt sich über ⋮ leeren; Zeilen der Ausgabe mit
   Datei/Zeile sind unterstrichen und springen in den Editor; Länge der Ausgabe folgt der globalen Einstellung.
   / Build panel: clear every tab, jump from output lines, global line limit.
-
-### Behoben / Fixed
-- **Mehrere Sprachserver je Sprache** (kmp-lsp + kotlin-language-server, jdtls + Java-Server): „unresolved“-Fehler
-  eines zusätzlichen Servers ohne Android-Classpath erscheinen nur noch, wenn der Hauptserver sie bestätigt;
-  doppelte Meldungen werden zusammengefasst. Hover, Definition, Signatur fragen den nächsten Server, wenn der erste
-  nichts liefert; Vervollständigung wartet nicht mehr auf einen langsamen Server (Zeitlimit je Server).
-  / Multiple language servers: filtered unresolved diagnostics, hover/definition fallback, per-server timeouts.
-
-### Neu / Added
 - **Virtuelles Dateisystem (VFS) und inkrementeller Projektindex:** Der Index wird einmal aufgebaut und danach
   von einem eigenen Beobachter aktuell gehalten (inotify für Terminal/andere Apps plus Meldungen aus Editor, Git,
   Agent, Plugins); nur geänderte Dateien/Ordner werden neu gelesen. Dazu ein Inhalts-Cache (begrenzt, gültig
@@ -207,51 +81,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Project overview in the agent context; file tools use the VFS.
 - **Sprachserver:** Änderungen außerhalb des Editors werden gemeldet (`workspace/didChangeWatchedFiles`),
   `workspaceFolders` wird gesendet. / LSP receives external file changes and workspace folders.
-
-### Geändert / Changed
-- Java→Kotlin- und XML→Compose-Scanner, Layout-Liste und Projekt-Info lesen aus dem Index statt den Ordner
-  jeweils selbst zu durchlaufen; Projekt-Info merkt sich Zeilenzahlen je Datei. Dateibaum und Layout-Liste
-  aktualisieren sich bei neuen/gelöschten Dateien selbst. / Scanners, layout list and project info use the
-  index; file tree and layout list refresh automatically.
-- Abhängigkeits-Updates reagieren auf Index-Änderungen statt selbst neu zu scannen. / Dependency updates
-  follow index changes.
-
-### Behoben / Fixed
-- Sprachserver: Die Fähigkeiten `workspace.configuration`/`didChangeConfiguration` gingen durch einen doppelten
-  `workspace`-Block im `initialize` verloren. / LSP workspace capabilities were overwritten.
-
-### Behoben / Fixed
-- **Abhängigkeits-Updates nach Revert/Reset:** Ändern sich Versionskatalog, `*.gradle(.kts)` oder
-  `gradle.properties` außerhalb des Dialogs (Git-Revert, Reset, Checkout, Pull, Agent, Speichern im Editor),
-  wird sofort neu geprüft und zurückgenommene Updates werden wieder angeboten. Bisher geschah das erst nach
-  Schließen und erneutem Öffnen des Projekts. / Dependency updates are re-checked after external build-file
-  changes (git revert/reset, editor save).
-- Nach einem Update wird das Projekt nur noch einmal statt zweimal indexiert. / Applying an update no longer
-  indexes the project twice.
-
-### Neu / Added
 - Editor-Einstellungen → Projekt-Indexierung: **„Ignorierte Abhängigkeits-Updates zurücksetzen“**; mit
   „Ignorieren“ abgelehnte Updates werden wieder angeboten. / Reset ignored dependency updates.
-
-### Geändert / Changed
-- Der Schalter „Projekte automatisch indizieren“ heißt jetzt „Beim Öffnen nach Konvertierbarem suchen“ und
-  beschreibt, was er tut (Java→Kotlin- und XML→Compose-Scan); der Index für Abhängigkeits-Updates wird immer
-  erstellt. / Indexing switch renamed to reflect that it only controls the converter scans.
-
-### Geändert / Changed
-- **UI3 Stufe 2 – Seitenleiste:** senkrechte Icon-Leiste (Rail, 56 dp) mit Tooltips, Aktiv-Markierung und
-  festem Einstellungs-Knopf statt der waagerechten Reiterleiste; einheitlicher Panel-Kopf. Umgestellt: Git
-  (Kopf mit Fetch/Pull/Push, Branch-Zeile mit ↑↓, Reiter mit Zählern, Commit-Box unten fixiert, farbige
-  Status-Badges), Dateien (Kopf mit Aktionen, 40-dp-Zeilen, Git-Farben), Suche (Suchfeld, Optionen als Chips,
-  Trefferzahl als Badge, Ersetzen-Dialog), Asset Studio (Karte + Schnellaktionen), Module (Segmented Control,
-  Felder, Vorschau, Knopf unten), Layouts (Liste mit Kacheln, leerer Zustand mit Aktion, Anlege-Dialog mit
-  Chips) und Agent (Modus als Segmented Control, Chat-Blasen, Werkzeug-/Änderungskarten, Freigabe-Karte,
-  Eingabe unten). / UI3 stage 2: vertical sidebar rail and migrated Git, Files, Search, Asset Studio, Modules,
-  Layouts and Agent panels.
-
-## [3.6.3] - 2026-12-02
-
-### Neu / Added
 - **Debug-Einstellungen: „Onboarding zurücksetzen“** mit Bestätigung – startet die App neu und zeigt Einführung,
   Berechtigungen und Auswahl der Entwicklungsumgebung erneut; Werkzeuge, Projekte und Einstellungen bleiben,
   installierte Komponenten werden übersprungen. / Debug settings: reset onboarding (restarts the app).
@@ -262,6 +93,83 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Skills-System und Design-Doku:** `CLAUDE.md`, 13 Skills unter `.claude/skills/`, `docs/design/` (UI3-Designsystem,
   Migrationsplan, Schritt 2, Einschätzung, Inventar, Screen-Spezifikationen) und `docs/plugins/UI3-PLUGIN-LEITFADEN.md`
   mit Beispiel-Plugin. / Skills system and UI3 design docs incl. plugin developer guide.
+
+### Geändert / Changed
+- **CHANGELOG und STATUS überarbeitet:** Einträge seit 3.6.3 zusammengefasst (UI3 als ein Eintrag, überholte
+  Einträge zum entfernten Ausgabefenster gestrichen), versehentlich unter 3.6.3 gelandete Einträge zurück nach
+  *Unreleased*; `STATUS.md` neu auf dem aktuellen Stand. Release-Skript trägt neue Versionen in die
+  Release-Notes-Übersicht ein. / Changelog and status cleaned up.
+- **Neues Design UI3 in der ganzen App** (Figma-UI3-Struktur, CodeForge-Farben Indigo/Cyan, neues Modul
+  `:libs:ui3-kit`): kompaktere Schrift, Radien 6/8/12/16, 48-dp-Kopfzeilen auf Panel-Fläche, Karten mit Haarlinie statt
+  Schatten, Darstellungsdichte Kompakt/Standard. / New UI3 design across the app (ui3-kit, compact bars, hairlines).
+  - Seitenleiste als Icon-Leiste (Rail) mit Panels; Startbildschirm, Projekt-Assistent, Einstellungen, Store,
+    SDK-Manager, Signierung, Projekteinstellungen, Abhängigkeiten, J2K/X2C, Theme-Builder (Rahmen), Layout-Designer,
+    Asset Studio, Onboarding und Plugins im UI3-Stil.
+  - Arbeitsbereich: neue Editor-Tabs (✕ am aktiven Tab, Punkt bei ungespeicherten Dateien), Symbolleiste mit
+    32-dp-Kacheln, unteres Panel (Ausgabe, Probleme, Logcat, Tests, Debug) mit UI3-Kopf, Tabs mit Zählern und
+    eingeklapptem Griff; Editor-Sheets und Dialoge mit Panel-Kopf, Bestätigungen als UI3-Dialoge (löschen rot).
+  - Terminal: Sitzungsleiste oben (Tabs, ✕, „+“), Extra-Tasten als Kacheln, gefülltes Eingabefeld; XML-Theme mit dem
+    CodeForge-Schema, Terminal-Hülle folgt dem aktiven App-Theme. Terminal-Text und ANSI-Farben bleiben.
+  - Editor-Popups (Vervollständigung, Textaktionen) als abgesetzte Fläche mit Haarlinie, Farben aus dem Editor-Theme.
+  - Mitgelieferte Code-Plugins und Plugin-Fenster nutzen die UI3-Bausteine; Web-Store und Doku-Website im UI3-Design.
+- **Screenshots und README:** Screenshots neu erzeugt (UI3) und um Editor-Tabs, unteres Panel (Probleme), Debug-Panel
+  und Einrichtung (Toolchain) ergänzt, je hell und dunkel; README (EN/DE) und Startseite der Doku zeigen alle. README
+  beschreibt UI3-Design und Plugin-API 5 mit Links auf Plugin-System und Leitfaden. / New UI3 screenshots in README
+  and docs.
+- **Dokumentation neu geordnet:** `docs/` in Anwender (`user`), Plugins (`plugins`), Entwicklung (`dev`),
+  Infrastruktur (`infra`), Design (`design`) und Release Notes gegliedert; 65 überholte Task-, Verifikations- und
+  Vergleichsberichte entfernt (im Git-Verlauf erhalten), Verweise angepasst. Neu: **Plugin-System** (Aufbau,
+  Vertrauensstufen, Beitragsarten, API-Versionen, Lebenszyklus, Store) und **Entwickler-Leitfaden** (vom Projekt bis zur
+  Veröffentlichung). Doku-Website mit neuer Navigation, Release-Notes-Übersicht und UI3-Design (CodeForge-Farben,
+  Haarlinien, Radien 6–12 px); Handbücher um Editor-Tabs, Symbolleiste, Terminal-Sitzungsleiste, unteres Panel und
+  Meldungsleiste ergänzt. / Documentation restructured, new plugin system page and developer guide, docs site in UI3.
+- **agy-Aufträge verschoben:** `agy-tasks/` liegt jetzt unter `.agents/agy/` (neben `AGENTS.md`); Verweise in
+  README, STATUS und Doku angepasst, Abgleich mit dem Archiv dokumentiert. / agy tasks moved to `.agents/agy/`.
+- **Einrückungs-/Faltungslinien deutlicher:** grüne Blocklinien (1,5 dp), der Block um den Cursor kräftig, die
+  übrigen halbtransparent – unabhängig vom Theme gut sichtbar. / Clearer indent/fold guides, current block highlighted.
+- **Sprachserver „Zusätzlich starten“:** Hinweis auf Speicher-/CPU-Bedarf und mögliche doppelte Meldungen, sobald
+  die Option aktiv ist. / Alongside option shows a RAM/CPU and duplicate-results warning.
+- **JVM-Werkzeuge auf JDK 21:** Kotlin Language Server, Eclipse JDT LS, java-language-server, LemMinX,
+  ktfmt und google-java-format verlangen `openjdk-21` statt `openjdk-17` (JDT LS braucht mindestens Java 21). Kotlin LS
+  und JDT LS starten mit fest eingestelltem `JAVA_HOME` auf JDK 21 – unabhängig vom JDK, das für Gradle gewählt ist.
+  Ob ein JDK fehlt, wird jetzt über `$PREFIX/lib/jvm/java-<n>-openjdk` geprüft (vorher genügte irgendein `java`).
+  `codeforge-env` bevorzugt ohne Auswahl JDK 21 (bisher gewann alphabetisch JDK 17). / JVM tools moved to JDK 21,
+  Kotlin LS 1.3.13, pinned JAVA_HOME, version-exact JDK check, JDK 21 preferred.
+- Java→Kotlin- und XML→Compose-Scanner, Layout-Liste und Projekt-Info lesen aus dem Index statt den Ordner
+  jeweils selbst zu durchlaufen; Projekt-Info merkt sich Zeilenzahlen je Datei. Dateibaum und Layout-Liste
+  aktualisieren sich bei neuen/gelöschten Dateien selbst. / Scanners, layout list and project info use the
+  index; file tree and layout list refresh automatically.
+- Abhängigkeits-Updates reagieren auf Index-Änderungen statt selbst neu zu scannen. / Dependency updates
+  follow index changes.
+- Der Schalter „Projekte automatisch indizieren“ heißt jetzt „Beim Öffnen nach Konvertierbarem suchen“ und
+  beschreibt, was er tut (Java→Kotlin- und XML→Compose-Scan); der Index für Abhängigkeits-Updates wird immer
+  erstellt. / Indexing switch renamed to reflect that it only controls the converter scans.
+
+### Behoben / Fixed
+- **Unlesbare Texte im Dunkelmodus:** Texte ohne eigene Farbe außerhalb von Scaffold/Surface erbten Schwarz;
+  `CodeForgeTheme` setzt jetzt die Inhaltsfarbe. Editor-Tabs springen beim Öffnen nicht mehr unnötig zum gewählten Tab.
+  / Dark-mode text colour fallback; editor tabs no longer scroll needlessly.
+- Umgebungsvariablen aus Sprachserver-Plugins wurden an vorhandene Werte angehängt – `JAVA_HOME` wurde so ungültig.
+  Jetzt werden nur `…_OPTS`/`…_OPTIONS` angehängt, alles andere ersetzt. / Plugin env vars other than *_OPTS now
+  replace instead of append.
+- **Mehrere Sprachserver je Sprache** (kmp-lsp + kotlin-language-server, jdtls + Java-Server): „unresolved“-Fehler
+  eines zusätzlichen Servers ohne Android-Classpath erscheinen nur noch, wenn der Hauptserver sie bestätigt;
+  doppelte Meldungen werden zusammengefasst. Hover, Definition, Signatur fragen den nächsten Server, wenn der erste
+  nichts liefert; Vervollständigung wartet nicht mehr auf einen langsamen Server (Zeitlimit je Server).
+  / Multiple language servers: filtered unresolved diagnostics, hover/definition fallback, per-server timeouts.
+- Sprachserver: Die Fähigkeiten `workspace.configuration`/`didChangeConfiguration` gingen durch einen doppelten
+  `workspace`-Block im `initialize` verloren. / LSP workspace capabilities were overwritten.
+- **Abhängigkeits-Updates nach Revert/Reset:** Ändern sich Versionskatalog, `*.gradle(.kts)` oder
+  `gradle.properties` außerhalb des Dialogs (Git-Revert, Reset, Checkout, Pull, Agent, Speichern im Editor),
+  wird sofort neu geprüft und zurückgenommene Updates werden wieder angeboten. Bisher geschah das erst nach
+  Schließen und erneutem Öffnen des Projekts. / Dependency updates are re-checked after external build-file
+  changes (git revert/reset, editor save).
+- Nach einem Update wird das Projekt nur noch einmal statt zweimal indexiert. / Applying an update no longer
+  indexes the project twice.
+
+## [3.6.3] - 2026-12-02
+
+### Neu / Added
 - **KI-Anbieter OpenCode (Zen)** in den KI-Einstellungen, für Chat, Editor und Agent: Schlüssel aus der
   OpenCode-Console, Modelle über Chat Completions (`opencode.ai/inference/openai/v1`), „Modelle abrufen“ lädt die
   öffentliche Liste und blendet Claude/Qwen/GPT (andere Schnittstellen) und Gratis-Modelle (nur in OpenCode) aus.
@@ -358,11 +266,6 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Koreanisch (Teilübersetzung wie die bisherigen 10 Pakete). / 8 new language packs (da, sv, nb, fi, cs, hu, uk, ko).
 
 ### Geändert / Changed
-- **Neues Design (Figma UI3, CodeForge-Farben), Stufe 1:** kompaktere Schrift, einheitliche Radien (6/8/12/16),
-  Einstellungsseiten mit 48-dp-Kopfzeile, Gruppen als Karten mit Haarlinie und 56-dp-Zeilen mit Symbolkacheln;
-  neues Modul `:libs:ui3-kit` mit Bausteinen für App und Plugins; Einstellung Darstellung → Darstellungsdichte
-  (Kompakt/Standard). / New UI3-based design (stage 1): denser typography, unified shapes, compact settings, density
-  option, ui3-kit building blocks for app and plugins.
 - **`codeforge-env setup` installiert jetzt die SDK-Plattform 37.0** statt 36 (`--platform 36` wählt die alte).
   / `codeforge-env setup` now installs SDK platform 37.0 instead of 36.
 - **SDK-Manager-Reiter** in neuer Reihenfolge: Build-Tools, SDK Platforms, Platform-Tools (adb), Commandline-Tools,

@@ -292,7 +292,26 @@ def update_references(root: Path, old: str, new: str, code: int, dry: bool) -> l
     return sorted(set(changed))
 
 
+def update_release_index(root: Path, version: str, dry: bool) -> bool:
+    """Trägt die Version oben in die Übersicht docs/release-notes/index.md ein (Navigation zeigt nur die Übersicht)."""
+    p = root / "docs" / "release-notes" / "index.md"
+    if not p.exists():
+        return False
+    text = p.read_text(encoding="utf-8")
+    if f"]({version}.md)" in text:
+        return False
+    m = re.search(r"^\|---\|---\|---\|\n", text, re.M)
+    if not m:
+        return False
+    row = f"| {version} | [Notizen]({version}.md) | [Notes]({version}.en.md) |\n"
+    if not dry:
+        p.write_text(text[: m.end()] + row + text[m.end():], encoding="utf-8")
+    return True
+
+
 def update_mkdocs(root: Path, version: str, dry: bool) -> bool:
+    if update_release_index(root, version, dry):
+        return True
     p = root / MKDOCS
     if not p.exists():
         return False
