@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-12-06
+
 ### Neu / Added
 - **Agent: API-Schlüssel einrichten** direkt im Panel (Symbol 🔑 in der Kopfzeile, ohne Schlüssel automatisch): KI-Anbieter
   wählen, je Anbieter ein Schlüsselfeld mit Anzeigen/Verbergen (Gemini, Anthropic, Grok, OpenRouter, OpenCode,
