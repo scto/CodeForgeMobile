@@ -140,3 +140,48 @@ if (cfSuggested != null) {
         }
     }
 }
+
+// NDK für das Kürzen nativer Bibliotheken (stripDebugSymbols): Flutter-Projekte verlangen `ndkVersion = flutter.ndkVersion`.
+// Ist genau diese Version nicht installiert, packt AGP alle .so-Dateien ungekürzt ein („Unable to strip …“) – die APK
+// wird dann hunderte MB groß. CodeForge nimmt in dem Fall die höchste installierte NDK-Version (vor dem Sperren der DSL).
+fun cfInstalledNdks(sdk: File): List<String> =
+    (File(sdk, "ndk").listFiles() ?: emptyArray())
+        .filter { File(it, "source.properties").isFile }
+        .map { it.name }
+        .sortedWith { a, b -> cfCompare(b, a) }
+
+val cfNdks = cfInstalledNdks(cfSdk)
+val cfNdkLogged = java.util.concurrent.atomic.AtomicBoolean(false)
+
+gradle.beforeProject {
+    val project = this
+    listOf("com.android.application", "com.android.library").forEach { id ->
+        pluginManager.withPlugin(id) {
+            val components = extensions.findByName("androidComponents") ?: return@withPlugin
+            // Überladung mit `Action` (die andere nimmt eine Kotlin-Funktion); Fehler hier dürfen den Build nie stoppen.
+            val finalize = components.javaClass.methods.firstOrNull {
+                it.name == "finalizeDsl" && it.parameterCount == 1 && it.parameterTypes[0] == Action::class.java
+            } ?: return@withPlugin
+            runCatching { finalize.invoke(components, Action<Any> {
+                val android = this
+                val requested = runCatching { android.javaClass.getMethod("getNdkVersion").invoke(android) as String? }.getOrNull()
+                if (requested != null && File(cfSdk, "ndk/$requested/source.properties").isFile) return@Action
+                val pick = cfNdks.firstOrNull()
+                if (pick == null) {
+                    if (!cfNdkLogged.compareAndSet(false, true)) return@Action
+                    project.logger.warn(
+                        "CodeForge NDK: kein NDK installiert – native Bibliotheken werden nicht gekürzt " +
+                            "(Flutter-APKs werden sehr groß). NDK im SDK-Manager installieren.",
+                    )
+                    return@Action
+                }
+                runCatching { android.javaClass.getMethod("setNdkVersion", String::class.java).invoke(android, pick) }
+                    .onSuccess {
+                        val msg = "CodeForge NDK: ${requested ?: "(keine Angabe)"} nicht installiert – nutze $pick"
+                        if (cfNdkLogged.compareAndSet(false, true)) project.logger.lifecycle(msg) else project.logger.info(msg)
+                    }
+            }) }.onFailure { project.logger.info("CodeForge NDK: Anpassung nicht möglich: ${it.message}") }
+        }
+    }
+}
+

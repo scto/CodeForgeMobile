@@ -48,4 +48,12 @@ class FlutterCommandTest {
         assertTrue(script.contains("set -- build apk --debug"))
         assertTrue(script.endsWith("cf_flutter \"\$@\"; exit \$?"))
     }
+
+    @Test
+    fun scriptBuildsOnlyForDeviceAbi() {
+        val script = FlutterCommand.script(tmp.newFolder("r"), listOf("build", "apk", "--debug"))
+        assertTrue(script.contains("--target-platform \"\$(cf_abi)\""))
+        assertTrue(script.contains("aarch64|arm64) echo android-arm64"))
+        assertTrue(script.contains("cf_apk_report"))
+    }
 }

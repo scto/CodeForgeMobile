@@ -46,15 +46,41 @@ object FlutterCommand {
     // `flutter build` ruft Gradle sonst mit `-q` auf und zeigt minutenlang nichts (die Zeile „Running Gradle task …“
     // endet erst nach dem Build). Mit `-v` kommt die Gradle-Ausgabe zeilenweise; der Filter entfernt die
     // Zeitstempel und lässt nur Tasks, Fehler, Warnungen und Downloads durch – nach einem Fehler alles.
+    // `flutter build apk` baut ohne Angabe für arm, arm64 und x64 – auf dem Telefon dreifache Zeit und eine sehr große
+    // APK. Ohne eigenes `--target-platform`/`--split-per-abi` wird nur für die Architektur des Geräts gebaut.
+    // Nach dem Build: Größe der APKs und ihre größten Einträge (zeigt sofort, was den Platz belegt).
     private val FLUTTER_FN = """
+        cf_abi() {
+          case "${'$'}(uname -m)" in
+            aarch64|arm64) echo android-arm64 ;;
+            armv7*|armv8l|arm) echo android-arm ;;
+            x86_64) echo android-x64 ;;
+            *) echo android-arm64 ;;
+          esac
+        }
+        cf_apk_report() {
+          for apk in build/app/outputs/flutter-apk/*.apk; do
+            [ -f "${'$'}apk" ] || continue
+            echo "> ${'$'}apk: ${'$'}(du -h "${'$'}apk" | cut -f1)"
+            unzip -l "${'$'}apk" 2>/dev/null | awk 'NF>=4 && ${'$'}1 ~ /^[0-9]+${'$'}/ {print}' | sort -rn | head -5 |
+              awk '{ printf "    %8.1f MB  %s\n", ${'$'}1/1048576, ${'$'}4 }'
+          done
+        }
         cf_flutter() {
           case "${'$'}1" in build) ;; *) flutter "${'$'}@"; return ${'$'}? ;; esac
+          case " ${'$'}* " in
+            *" --target-platform"*|*" --split-per-abi "*) ;;
+            " build apk "*|" build appbundle "*) set -- "${'$'}@" --target-platform "${'$'}(cf_abi)"
+              echo "> nur für ${'$'}(cf_abi) (Architektur des Geräts; andere mit --target-platform)" ;;
+          esac
           flutter -v "${'$'}@" 2>&1 | awk '
             { line = ${'$'}0; traced = sub(/^\[[ +0-9a-z.]*\] /, "", line) }
             !traced { print line; fflush(); next }
             fail || line ~ /^> Task |^BUILD |FAILURE|What went wrong|^\* |[Ee]rror|[Ee]xception|^e: |^w: |[Ww]arning:|Running Gradle task|Built build|Downloading / { print line; fflush() }
             line ~ /FAILURE|What went wrong/ { fail = 1 }'
-          return ${'$'}{PIPESTATUS[0]}
+          rc=${'$'}{PIPESTATUS[0]}
+          [ "${'$'}rc" = 0 ] && [ "${'$'}2" = apk ] && cf_apk_report
+          return ${'$'}rc
         }
 
     """.trimIndent() + "\n"

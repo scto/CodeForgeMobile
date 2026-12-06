@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **Flutter-Builds schneller und kleiner:** `flutter build apk` baut ohne eigene Angabe nur noch für die Architektur
+  des Geräts (`--target-platform android-arm64` usw. statt arm + arm64 + x64); nach dem Build zeigt das Protokoll die
+  APK-Größe und ihre größten Einträge. Fehlt die vom Projekt verlangte NDK-Version (`flutter.ndkVersion`), nimmt
+  CodeForge die höchste installierte, damit native Bibliotheken gekürzt werden; ohne NDK erscheint ein Hinweis.
+  / Flutter builds only for the device ABI, APK size report, NDK fallback for stripping native libraries.
+
 ## [3.7.1] - 2026-12-06
 
 ### Neu / Added
