@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-06
+
 ### Neu / Added
 - **AGENTS.md und Skill `kmp-libraries`:** Agenten wählen Kotlin-Multiplatform-Bibliotheken über den
   klibs.io-MCP-Server aus und prüfen Ziele, Koordinaten, Versionen, Lizenz und Pflege. / AGENTS.md and

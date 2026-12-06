@@ -165,7 +165,8 @@ def parse_entries(body: str) -> dict[str, list[tuple[str, str]]]:
         h = re.match(r"^###\s+([^\s(]+)\s*(?:\((.+)\))?", line)
         if h:
             flush()
-            cat, area = h[1], (h[2] or "")
+            # „Neu / Added“ (Changelog) = Kategorie „Hinzugefügt“
+            cat, area = {"Neu": "Hinzugefügt", "New": "Hinzugefügt", "Added": "Hinzugefügt"}.get(h[1], h[1]), (h[2] or "")
         elif line.startswith("- "):
             flush()
             cur = [line[2:].strip()]
