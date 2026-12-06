@@ -46,11 +46,11 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:libs:plugin-ui-api` | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 (API)  | UI3 (ui3-kit per api) |
 | `:libs:theme-kit` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | – (Farben bleiben) | – (Farben bleiben) |
 | `:libs:x2c` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | – (keine Oberfläche, nur Code-Generierung) |
-| `:project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | offen |
+| `:project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | – |
 | `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | offen |
 | `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | offen |
 | `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | zurückgestellt (ohne UI, siehe Migrationsplan Stufe 5) |
-| Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | offen |
+| Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | teilweise (Store UI3; Doku-Seite folgt mit dem Doku-Neubau) |
 
 Hinweis: `:feature:settings` hat 180 Composables, aber fast alle Seiten laufen über `SettingsScaffold`/
 `SettingsGroup`/`SettingsLinkRow` aus `:core:ui` – diese sind im Vorschlag bereits umgestellt, damit werden

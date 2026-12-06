@@ -62,6 +62,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 Stufe 6 – Web-Store:** Store-Seite mit UI3-Tokens in CodeForge-Farben (Indigo/Cyan), Canvas/Panel-Flächen,
+  Haarlinien statt Schatten, Radien 6/8/12 px für Chips, Knöpfe und Karten. / UI3 tokens for the web store.
 - **UI3 – letzte App-Bereiche:** Alle verbleibenden Kopfzeilen 48 dp auf Panel-Fläche, Bildschirme auf
   Canvas-Fläche, Karten mit Haarlinie statt Schatten und Container-Farben aus den UI3-Rollen – in APK-Analyse,
   Compose-Vorschau (Rahmen), Layout-Designer, Asset Studio, Theme-Builder (Rahmen), Onboarding, Plugins,

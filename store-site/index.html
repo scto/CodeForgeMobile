@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <title>CodeForge Store</title>
 <meta name="description" content="Plugins, Themes und Icon-Pakete für CodeForge Mobile.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236750a4'/%3E%3Cpath d='M12 10l-6 6 6 6M20 10l6 6-6 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366F1'/%3E%3Cpath d='M12 10l-6 6 6 6M20 10l6 6-6 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
   // Theme vor dem ersten Zeichnen setzen (kein Aufblitzen): gespeicherte Wahl, sonst Systemeinstellung.
   (function () {
@@ -19,15 +19,18 @@
 </script>
 <style>
   :root {
-    --bg: #fdfbff; --surface: #ffffff; --surface-2: #f3eff7; --text: #1c1b1f; --muted: #605d66;
-    --primary: #6750a4; --on-primary: #ffffff; --primary-container: #eaddff; --border: #e3dfe8;
-    --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 4px 16px rgb(0 0 0 / .06);
+    /* UI3-Tokens mit CodeForge-Farben (Indigo/Cyan), siehe docs/design/Skills-Store.md §9 */
+    --bg: #F5F5F5; --surface: #FFFFFF; --surface-2: #F0F0F0; --text: #1E1E1E; --muted: #757575;
+    --primary: #6366F1; --on-primary: #FFFFFF; --primary-container: rgb(99 102 241 / .14); --border: #E5E5E5;
+    --blueprint: #06B6D4; --success: #14AE5C; --rating: #FFCD29; --error: #F24822;
+    --radius-chip: 6px; --radius-btn: 8px; --radius-card: 12px; --radius-modal: 16px;
+    --shadow: none;
     --header-h: 60px;
   }
   :root[data-theme="dark"] {
-    --bg: #141218; --surface: #1d1b20; --surface-2: #2b2930; --text: #e6e0e9; --muted: #aaa5b1;
-    --primary: #d0bcff; --on-primary: #381e72; --primary-container: #4f378b; --border: #3a3740;
-    --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .35);
+    --bg: #1E1E1E; --surface: #2C2C2C; --surface-2: #383838; --text: #FFFFFF; --muted: #B3B3B3;
+    --primary: #818CF8; --on-primary: #FFFFFF; --primary-container: rgb(129 140 248 / .18); --border: #3E3E3E;
+    --shadow: none;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -58,7 +61,7 @@
   body.menu-open .nav { transform: none; box-shadow: var(--shadow); }
   body.menu-open .scrim { opacity: 1; pointer-events: auto; }
   .nav h2 { margin: 8px 12px 12px; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .nav a { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 28px;
+  .nav a { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: var(--radius-btn);
     color: var(--text); text-decoration: none; }
   .nav a:hover { background: var(--surface-2); }
   .nav a[aria-current="page"] { background: var(--primary-container); font-weight: 600; }
@@ -70,19 +73,19 @@
   .hero p { margin: 0; color: var(--muted); }
   .tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 8px; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; flex: 1 1 100%; }
-  .chip { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  .chip { padding: 6px 12px; border-radius: var(--radius-chip); border: 1px solid var(--border); background: var(--surface); color: var(--text);
     text-decoration: none; white-space: nowrap; font-size: .92rem; }
   .chip[aria-current="page"] { background: var(--primary-container); border-color: transparent; font-weight: 600; }
-  input[type="search"] { flex: 1 1 220px; padding: 12px 16px; border-radius: 28px; border: 1px solid var(--border);
+  input[type="search"] { flex: 1 1 220px; padding: 10px 12px; border-radius: var(--radius-btn); border: 1px solid var(--border);
     background: var(--surface); color: var(--text); font: inherit; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; box-shadow: none;
     display: flex; flex-direction: column; gap: 8px; }
   .card h3 { margin: 0; font-size: 1.1rem; }
   .meta { color: var(--muted); font-size: .85rem; }
   .card p { margin: 0; flex: 1; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .btn { display: inline-block; padding: 9px 18px; border-radius: 20px; text-decoration: none; font-size: .92rem; font-weight: 600;
+  .btn { display: inline-block; padding: 8px 14px; border-radius: var(--radius-btn); text-decoration: none; font-size: .92rem; font-weight: 600;
     border: 1px solid var(--primary); color: var(--primary); }
   .btn.primary { background: var(--primary); color: var(--on-primary); }
   .empty, .error { color: var(--muted); padding: 32px 0; text-align: center; }
@@ -93,7 +96,7 @@
   header { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   main, footer { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   @media (pointer: coarse) { .chip { padding: 11px 18px; } .btn { padding: 12px 20px; } .nav a { padding: 14px 16px; } }
-  @media (hover: hover) { .card { transition: transform .15s, box-shadow .15s; } .card:hover { transform: translateY(-2px); } }
+  @media (hover: hover) { .card { transition: border-color .15s; } .card:hover { border-color: var(--primary); } }
 
   /* Tablet (ab 640 px): zwei Spalten, größere Abstände, Menü bleibt eine Seitenleiste zum Aufklappen */
   @media (min-width: 640px) {
@@ -131,7 +134,7 @@
     .hero h1 { font-size: 1.05rem; }
     main { padding: 8px 12px 24px; }
     .grid { grid-template-columns: 1fr; gap: 10px; }
-    .card { border-radius: 16px; padding: 12px; }
+    .card { border-radius: var(--radius-card); padding: 12px; }
     .card h3 { font-size: 1rem; }
     .actions { justify-content: center; }
     .btn { padding: 10px 16px; width: 100%; text-align: center; }
@@ -147,7 +150,7 @@
     <svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
   <a class="brand" href="#" id="home" aria-label="CodeForge Store">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6750a4"/><path d="M12 10l-6 6 6 6M20 10l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6366F1"/><path d="M12 10l-6 6 6 6M20 10l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>CodeForge Store</span>
   </a>
   <span class="spacer"></span>
