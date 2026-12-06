@@ -12,15 +12,64 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 
+    <style name="ShapeAppearance.CodeForge.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerSize">8dp</item>
+    </style>
+    <style name="ShapeAppearance.CodeForge.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.CodeForge.Large" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">16dp</item>
+    </style>
+
     <!--
       Termux-Attribute (deklariert in :libs:termux-shared/res/values/attrs.xml). Bewusst im Theme.CodeForge und nicht
       im Base-Style, weil values-v28/-v29 den Base-Style ersetzen und die Items sonst verloren gingen.
     -->
     <style name="Theme.CodeForge" parent="Base.Theme.CodeForge">
-        <item name="termuxActivityDrawerBackground">?attr/colorSurface</item>
+        <!-- UI3 (Schritt 2, Teil A): CodeForge-Standardschema für XML-Views (Termux, System-Dialoge, Startbildschirm). -->
+        <item name="colorPrimary">@color/cf_md_primary</item>
+        <item name="colorOnPrimary">@color/cf_md_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cf_md_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/cf_md_on_primary_container</item>
+        <item name="colorSecondary">@color/cf_md_secondary</item>
+        <item name="colorOnSecondary">@color/cf_md_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/cf_md_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/cf_md_on_secondary_container</item>
+        <item name="colorTertiary">@color/cf_md_tertiary</item>
+        <item name="colorOnTertiary">@color/cf_md_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/cf_md_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/cf_md_on_tertiary_container</item>
+        <item name="colorError">@color/cf_md_error</item>
+        <item name="colorOnError">@color/cf_md_on_error</item>
+        <item name="colorErrorContainer">@color/cf_md_error_container</item>
+        <item name="colorOnErrorContainer">@color/cf_md_on_error_container</item>
+        <item name="colorSurface">@color/cf_md_surface</item>
+        <item name="colorOnSurface">@color/cf_md_on_surface</item>
+        <item name="colorSurfaceVariant">@color/cf_md_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/cf_md_on_surface_variant</item>
+        <item name="colorOutline">@color/cf_md_outline</item>
+        <item name="colorOutlineVariant">@color/cf_md_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/cf_md_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/cf_md_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/cf_md_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/cf_md_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/cf_md_surface_container_highest</item>
+        <item name="colorSurfaceBright">@color/cf_md_surface_bright</item>
+        <item name="colorSurfaceDim">@color/cf_md_surface_dim</item>
+        <item name="colorSurfaceInverse">@color/cf_md_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/cf_md_inverse_on_surface</item>
+        <item name="colorPrimaryInverse">@color/cf_md_inverse_primary</item>
+        <item name="android:colorBackground">@color/cf_md_background</item>
+        <item name="colorOnBackground">@color/cf_md_on_background</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.CodeForge.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.CodeForge.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.CodeForge.Large</item>
+        <!-- UI3: Drawer = Panel, Extra-Tasten als Kacheln auf erhöhter Fläche, gedrückt/aktiv = Marke 14 %. -->
+        <item name="termuxActivityDrawerBackground">?attr/colorSurfaceContainerLow</item>
         <item name="extraKeysButtonTextColor">?attr/colorOnSurface</item>
         <item name="extraKeysButtonActiveTextColor">?attr/colorPrimary</item>
-        <item name="extraKeysButtonBackgroundColor">@android:color/transparent</item>
-        <item name="extraKeysButtonActiveBackgroundColor">?attr/colorSurfaceVariant</item>
+        <item name="extraKeysButtonBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="extraKeysButtonActiveBackgroundColor">@color/cf_brand_14</item>
     </style>
 </resources>

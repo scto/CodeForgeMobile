@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt aus ThemeEngine.roles(ThemeSpec.CODEFORGE, isDark=false) (Seed #6366F1, Akzent #06B6D4, FIDELITY).
+     XML-Gegenstück zum Compose-Standardschema für Termux, Startbildschirm und System-Dialoge. Neu erzeugen:
+     siehe docs/design/UI3-SCHRITT2.md, Teil A. -->
+<resources>
+    <color name="cf_md_primary">#4648D4</color>
+    <color name="cf_md_on_primary">#FFFFFF</color>
+    <color name="cf_md_primary_container">#6063EE</color>
+    <color name="cf_md_on_primary_container">#FFFBFF</color>
+    <color name="cf_md_inverse_primary">#C0C1FF</color>
+    <color name="cf_md_secondary">#575992</color>
+    <color name="cf_md_on_secondary">#FFFFFF</color>
+    <color name="cf_md_secondary_container">#BDBEFE</color>
+    <color name="cf_md_on_secondary_container">#494B83</color>
+    <color name="cf_md_tertiary">#006577</color>
+    <color name="cf_md_on_tertiary">#FFFFFF</color>
+    <color name="cf_md_tertiary_container">#008096</color>
+    <color name="cf_md_on_tertiary_container">#F9FDFF</color>
+    <color name="cf_md_error">#BA1A1A</color>
+    <color name="cf_md_on_error">#FFFFFF</color>
+    <color name="cf_md_error_container">#FFDAD6</color>
+    <color name="cf_md_on_error_container">#93000A</color>
+    <color name="cf_md_background">#FCF8FF</color>
+    <color name="cf_md_on_background">#1B1B23</color>
+    <color name="cf_md_surface">#FCF8FF</color>
+    <color name="cf_md_on_surface">#1B1B23</color>
+    <color name="cf_md_surface_variant">#E3E0F3</color>
+    <color name="cf_md_on_surface_variant">#464554</color>
+    <color name="cf_md_surface_tint">#494BD6</color>
+    <color name="cf_md_inverse_surface">#303038</color>
+    <color name="cf_md_inverse_on_surface">#F2EFFB</color>
+    <color name="cf_md_outline">#767586</color>
+    <color name="cf_md_outline_variant">#C7C4D7</color>
+    <color name="cf_md_scrim">#000000</color>
+    <color name="cf_md_surface_bright">#FCF8FF</color>
+    <color name="cf_md_surface_dim">#DBD8E4</color>
+    <color name="cf_md_surface_container_lowest">#FFFFFF</color>
+    <color name="cf_md_surface_container_low">#F5F2FE</color>
+    <color name="cf_md_surface_container">#EFECF8</color>
+    <color name="cf_md_surface_container_high">#E9E6F3</color>
+    <color name="cf_md_surface_container_highest">#E4E1ED</color>
+    <!-- Marke 14 % (aktive Extra-Taste, gewählte Sitzung). -->
+    <color name="cf_brand_14">#244648D4</color>
+</resources>

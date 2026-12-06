@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="codeforge_window_background">#141218</color>
+    <color name="codeforge_window_background">@color/cf_md_background</color>
 </resources>

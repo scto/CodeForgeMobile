@@ -66,4 +66,5 @@
     <string name="error_termux_service_unsupported_execution_command_runner">Unsupported command runner \"%1$s\".</string>
     <string name="error_termux_service_execution_command_shell_name_unset">Shell name is not set (create mode \"%1$s\").</string>
     <string name="error_termux_service_unsupported_execution_command_shell_create_mode">Unsupported shell create mode \"%1$s\".</string>
+    <string name="action_close_session">Close session</string>
 </resources>

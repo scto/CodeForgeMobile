@@ -62,6 +62,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 Schritt 2 – Terminal und XML-Theme:** Das XML-Theme der App nutzt jetzt das CodeForge-Schema (Indigo/Cyan)
+  statt Material-Lila – Termux-Fenster, System-Dialoge und Startbildschirm passen zur App; Ecken 8/12/16 dp.
+  Terminal: neue Sitzungsleiste oben (40-dp-Tabs, aktiver Tab mit Unterstrich und ✕, „+“ für neue Sitzung, langes
+  Drücken benennt um), Drawer-Zeilen 48 dp mit Auswahlfläche, Drawer-Knöpfe tonal in normaler Schreibweise,
+  Extra-Tasten als abgerundete Kacheln (Monospace 13 sp, gedrückt Marke 14 %), Eingabezeile als gefülltes Feld,
+  Kopfzeile der Terminal-Hülle 48 dp. Terminal-Text und ANSI-Farben bleiben unverändert. / UI3 step 2: XML theme
+  with CodeForge colors, terminal session tabs, key tiles, drawer and input styling.
 - **UI3 Stufe 6 – Web-Store:** Store-Seite mit UI3-Tokens in CodeForge-Farben (Indigo/Cyan), Canvas/Panel-Flächen,
   Haarlinien statt Schatten, Radien 6/8/12 px für Chips, Knöpfe und Karten. / UI3 tokens for the web store.
 - **UI3 – letzte App-Bereiche:** Alle verbleibenden Kopfzeilen 48 dp auf Panel-Fläche, Bildschirme auf

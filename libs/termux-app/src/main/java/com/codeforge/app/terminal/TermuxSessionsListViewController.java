@@ -1,7 +1,7 @@
 package com.codeforge.app.terminal;
 
 import android.annotation.SuppressLint;
-import android.graphics.Color;
+import com.google.android.material.color.MaterialColors;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.text.SpannableString;
@@ -54,13 +54,8 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
             return sessionRowView;
         }
 
-        boolean shouldEnableDarkTheme = ThemeUtils.shouldEnableDarkTheme(mActivity, NightMode.getAppNightMode().getName());
-
-        if (shouldEnableDarkTheme) {
-            sessionTitleView.setBackground(
-                ContextCompat.getDrawable(mActivity, R.drawable.session_background_black_selected)
-            );
-        }
+        // UI3: Hintergrund/Farben kommen aus Layout und Theme (cf_session_row_bg, colorOnSurface).
+        sessionRowView.setActivated(sessionAtRow == mActivity.getCurrentSession());
 
         String name = sessionAtRow.mSessionName;
         String sessionTitle = sessionAtRow.getTitle();
@@ -83,8 +78,9 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
         } else {
             sessionTitleView.setPaintFlags(sessionTitleView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
-        int defaultColor = shouldEnableDarkTheme ? Color.WHITE : Color.BLACK;
-        int color = sessionRunning || sessionAtRow.getExitStatus() == 0 ? defaultColor : Color.RED;
+        int defaultColor = MaterialColors.getColor(sessionTitleView, com.google.android.material.R.attr.colorOnSurface);
+        int errorColor = MaterialColors.getColor(sessionTitleView, androidx.appcompat.R.attr.colorError);
+        int color = sessionRunning || sessionAtRow.getExitStatus() == 0 ? defaultColor : errorColor;
         sessionTitleView.setTextColor(color);
         return sessionRowView;
     }

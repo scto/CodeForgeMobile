@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI3: ein Sitzungs-Tab (40 dp): Name, ✕ nur am aktiven Tab, 2-dp-Unterstrich wenn aktiv. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/cf_tab"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/cf_space_m"
+    android:paddingEnd="@dimen/cf_space_xs">
+
+    <TextView
+        android:id="@+id/session_tab_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:maxWidth="160dp"
+        android:maxLines="1"
+        android:paddingEnd="@dimen/cf_space_s"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="13sp" />
+
+    <ImageButton
+        android:id="@+id/session_tab_close"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_close_session"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/cf_ic_close"
+        android:visibility="gone"
+        app:tint="?attr/colorOnSurfaceVariant"
+        xmlns:app="http://schemas.android.com/apk/res-auto" />
+</LinearLayout>

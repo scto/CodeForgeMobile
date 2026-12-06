@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI3: Sitzungszeile im Drawer – gewählt = Marke 14 %, gedrückt = erhöhte Fläche. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/cf_brand_14" />
+            <corners android:radius="@dimen/cf_radius_control" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorSurfaceContainerHigh" />
+            <corners android:radius="@dimen/cf_radius_control" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

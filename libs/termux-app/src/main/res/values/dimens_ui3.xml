@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI3-Maße für die XML-Oberflächen des Terminals (siehe docs/design/UI3-SCHRITT2.md). -->
+<resources>
+    <dimen name="cf_hairline">1dp</dimen>
+    <dimen name="cf_radius_control">8dp</dimen>
+    <dimen name="cf_bar">48dp</dimen>
+    <dimen name="cf_tab">40dp</dimen>
+    <dimen name="cf_key">36dp</dimen>
+    <dimen name="cf_space_xs">4dp</dimen>
+    <dimen name="cf_space_s">8dp</dimen>
+    <dimen name="cf_space_m">12dp</dimen>
+</resources>

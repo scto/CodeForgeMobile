@@ -1,4 +1,5 @@
 <com.codeforge.app.terminal.TermuxActivityRootView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
   android:id="@+id/activity_termux_root_view"
   android:layout_width="match_parent"
@@ -15,10 +16,54 @@
     android:layout_marginVertical="0dp"
     android:orientation="vertical">
 
+    <!-- UI3: Sitzungs-Tabs (40 dp) mit „+“ rechts; der Drawer bleibt als Liste für viele Sitzungen. -->
+    <LinearLayout
+      android:id="@+id/terminal_session_tabs_bar"
+      android:layout_width="match_parent"
+      android:layout_height="@dimen/cf_tab"
+      android:layout_alignParentTop="true"
+      android:background="?attr/colorSurfaceContainerLow"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+      <HorizontalScrollView
+        android:id="@+id/terminal_session_tabs_scroll"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+          android:id="@+id/terminal_session_tabs"
+          android:layout_width="wrap_content"
+          android:layout_height="match_parent"
+          android:orientation="horizontal" />
+      </HorizontalScrollView>
+
+      <ImageButton
+        android:id="@+id/terminal_session_tab_add"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_new_session"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/cf_ic_add"
+        app:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <View
+      android:id="@+id/terminal_session_tabs_divider"
+      android:layout_width="match_parent"
+      android:layout_height="@dimen/cf_hairline"
+      android:layout_below="@id/terminal_session_tabs_bar"
+      android:background="?attr/colorOutlineVariant" />
+
     <androidx.drawerlayout.widget.DrawerLayout
       android:id="@+id/drawer_layout"
       android:layout_width="match_parent"
-      android:layout_alignParentTop="true"
+      android:layout_below="@id/terminal_session_tabs_divider"
       android:layout_above="@+id/terminal_toolbar_view_pager"
       android:layout_height="match_parent">
 
@@ -44,6 +89,7 @@
         android:dividerHeight="0dp"
         android:descendantFocusability="blocksDescendants"
         android:orientation="vertical"
+        android:padding="@dimen/cf_space_s"
         android:background="?attr/termuxActivityDrawerBackground">
 
         <ListView
@@ -53,7 +99,9 @@
           android:layout_gravity="top"
           android:layout_weight="1"
           android:choiceMode="singleChoice"
-          android:longClickable="true" />
+          android:longClickable="true"
+          android:divider="@android:color/transparent"
+          android:dividerHeight="2dp" />
 
         <LinearLayout
           android:layout_width="match_parent"
@@ -62,19 +110,29 @@
 
           <com.google.android.material.button.MaterialButton
             android:id="@+id/toggle_keyboard_button"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:textAllCaps="true"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:textAllCaps="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
+            android:minHeight="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            app:cornerRadius="@dimen/cf_radius_control"
             android:layout_weight="1"
             android:text="@string/action_toggle_soft_keyboard" />
 
           <com.google.android.material.button.MaterialButton
             android:id="@+id/new_session_button"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:textAllCaps="true"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:textAllCaps="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
+            android:minHeight="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            app:cornerRadius="@dimen/cf_radius_control"
             android:layout_weight="1"
             android:text="@string/action_new_session" />
         </LinearLayout>
@@ -87,7 +145,7 @@
       android:visibility="gone"
       android:layout_width="match_parent"
       android:layout_height="37.5dp"
-      android:background="@color/black"
+      android:background="?attr/colorSurfaceContainerLow"
       android:layout_alignParentBottom="true" />
 
   </RelativeLayout>

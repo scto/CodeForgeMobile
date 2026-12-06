@@ -1,9 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI3: Sitzungszeile im Drawer – 48 dp, Radius 8, gewählt = Marke 14 %; Titel 13 sp, Prozess kursiv. -->
 <com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/session_title"
-    android:layout_width="fill_parent"
-    android:layout_height="?android:attr/listPreferredItemHeight"
-    android:background="@drawable/session_background_selected"
-    android:ellipsize="marquee"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/cf_bar"
+    android:background="@drawable/cf_session_row_bg"
+    android:ellipsize="end"
     android:gravity="start|center_vertical"
-    android:padding="6dip"
-    android:textSize="14sp" />
+    android:maxLines="2"
+    android:paddingHorizontal="@dimen/cf_space_m"
+    android:paddingVertical="@dimen/cf_space_xs"
+    android:textColor="?attr/colorOnSurface"
+    android:textSize="13sp" />

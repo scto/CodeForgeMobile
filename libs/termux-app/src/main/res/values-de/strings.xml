@@ -57,4 +57,5 @@
     <string name="error_termux_service_unsupported_execution_command_runner">Nicht unterstützter Befehls-Runner \"%1$s\".</string>
     <string name="error_termux_service_execution_command_shell_name_unset">Shell-Name nicht gesetzt (Erstellmodus \"%1$s\").</string>
     <string name="error_termux_service_unsupported_execution_command_shell_create_mode">Nicht unterstützter Shell-Erstellmodus \"%1$s\".</string>
+    <string name="action_close_session">Sitzung schließen</string>
 </resources>

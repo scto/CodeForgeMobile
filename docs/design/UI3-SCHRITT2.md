@@ -1,5 +1,10 @@
 # UI3 – Schritt 2: Editor-Inhalt, Terminal, XML-Theme, App-Fenster
 
+**Stand 2026-12-06:** Teil A, B und D umgesetzt. XML-Farben liegen in `libs/termux-app/src/main/res/values*/colors_ui3.xml`
+(erzeugt aus `ThemeEngine.roles(ThemeSpec.CODEFORGE, isDark)`), Maße in `dimens_ui3.xml`, Sitzungs-Tabs in
+`TerminalSessionTabsController`. Offen: Laufzeit-Angleichung an Nutzer-/Dynamic-Themes (A.4) und Teil C (Popups im
+Sora-Fork); die Popups nutzen bis dahin die Farben des Editor-Themes mit Radius 8.
+
 Schritt 2 betrifft Teile, die **nicht** über `MaterialTheme` laufen. Erst nach Stufe 1–4 und eigener Freigabe.
 Vorschau: `screenshots/ui3_terminal_dark.png`, `screenshots/ui3_workspace_editor_dark.png`.
 

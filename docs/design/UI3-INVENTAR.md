@@ -37,7 +37,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:search` | 7 | 0 | 0 | 0 | 3 | 4 | 1 | 0 | S | 2 | UI3 |
 | `:feature:settings` | 180 | 35 | 1 | 2 | 25 | 44 | 20 | 1 | XL | 1 (automatisch) + 2 (Store, Hub-Feinschliff) | UI3 (Einstellungsseiten, Store, Suche, Hub, Dialoge) |
 | `:feature:signing` | 13 | 10 | 0 | 0 | 1 | 20 | 6 | 4 | L | 3 | UI3 (Kopf, Hinweise, CfTabs, Keystore-Karten, Dialogflächen, Felder mit kleiner Form) |
-| `:feature:terminal` | 2 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | S | Schritt 2 | offen |
+| `:feature:terminal` | 2 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | S | Schritt 2 | UI3 (Kopfzeile 48 dp) |
 | `:feature:themebuilder` | 20 | 3 | 0 | 0 | 3 | 4 | 2 | 0 | M | 3 (Vorschauen ausnehmen) | UI3 (Rahmen, Karten, Dialoge; Vorschauen ausgenommen) |
 | `:feature:welcome` | 9 | 4 | 0 | 0 | 0 | 0 | 4 | 0 | M | 3 | UI3 (Aktionsgruppe, Projektkarten zweispaltig ab 600 dp, CfDialog) |
 | `:feature:x2c` | 13 | 0 | 0 | 0 | 1 | 1 | 2 | 0 | S | 3 | UI3 |
@@ -47,8 +47,8 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:libs:theme-kit` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | – (Farben bleiben) | – (Farben bleiben) |
 | `:libs:x2c` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | – (keine Oberfläche, nur Code-Generierung) |
 | `:project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | – |
-| `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | offen |
-| `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | offen |
+| `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | UI3 (Sitzungs-Tabs, Drawer, Extra-Tasten-Kacheln, Eingabefeld; Terminal-Text unverändert) |
+| `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | UI3 (CodeForge-Schema als XML-Farben, Formen 8/12/16, Termux-Attribute) |
 | `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | zurückgestellt (ohne UI, siehe Migrationsplan Stufe 5) |
 | Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | teilweise (Store UI3; Doku-Seite folgt mit dem Doku-Neubau) |
 

@@ -413,6 +413,7 @@ public final class ExtraKeysView extends GridLayout {
                 button.setTextColor(mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
+                applyUi3KeyStyle(button);
 
                 button.setOnClickListener(view -> {
                     performExtraKeyButtonHapticFeedback(view, buttonInfo, button);
@@ -476,7 +477,8 @@ public final class ExtraKeysView extends GridLayout {
                 } else {
                     param.height = 0;
                 }
-                param.setMargins(0, 0, 0, 0);
+                int keyMargin = dpToPx(UI3_KEY_MARGIN_DP);
+                param.setMargins(keyMargin, keyMargin, keyMargin, keyMargin);
                 param.columnSpec = GridLayout.spec(col, GridLayout.FILL, 1.f);
                 param.rowSpec = GridLayout.spec(row, GridLayout.FILL, 1.f);
                 button.setLayoutParams(param);
@@ -606,6 +608,7 @@ public final class ExtraKeysView extends GridLayout {
         button.setMinimumHeight(0);
         button.setWidth(width);
         button.setHeight(height);
+        applyUi3KeyStyle(button);
         button.setBackgroundColor(mButtonActiveBackgroundColor);
         mPopupWindow = new PopupWindow(this);
         mPopupWindow.setWidth(LayoutParams.WRAP_CONTENT);
@@ -678,4 +681,28 @@ public final class ExtraKeysView extends GridLayout {
         return m;
     }
 
+
+    /** UI3: Abstand um jede Taste (dp). */
+    private static final int UI3_KEY_MARGIN_DP = 2;
+    /** UI3: Eckenradius der Tasten-Kacheln (dp). */
+    private static final int UI3_KEY_RADIUS_DP = 8;
+    /** UI3: Schriftgröße der Tasten (sp). */
+    private static final float UI3_KEY_TEXT_SP = 13f;
+
+    /** UI3-Kachel: Radius 8 dp, keine Insets/Rahmen, Monospace 13 sp, Fläche aus {@link #mButtonBackgroundColor}. */
+    protected void applyUi3KeyStyle(MaterialButton button) {
+        button.setInsetTop(0);
+        button.setInsetBottom(0);
+        button.setMinHeight(0);
+        button.setMinimumHeight(0);
+        button.setStrokeWidth(0);
+        button.setCornerRadius(dpToPx(UI3_KEY_RADIUS_DP));
+        button.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
+        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, UI3_KEY_TEXT_SP);
+        button.setBackgroundColor(mButtonBackgroundColor);
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
 }

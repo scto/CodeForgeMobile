@@ -32,6 +32,7 @@ import com.codeforge.app.activities.HelpActivity;
 import com.codeforge.app.api.file.FileReceiverActivity;
 import com.codeforge.app.terminal.TermuxActivityRootView;
 import com.codeforge.app.terminal.TermuxSessionsListViewController;
+import com.codeforge.app.terminal.TerminalSessionTabsController;
 import com.codeforge.app.terminal.TermuxTerminalSessionActivityClient;
 import com.codeforge.app.terminal.TermuxTerminalViewClient;
 import com.codeforge.app.terminal.io.TerminalToolbarViewPager;
@@ -616,7 +617,12 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
         termuxSessionsListView.setAdapter(mTermuxSessionListViewController);
         termuxSessionsListView.setOnItemClickListener(mTermuxSessionListViewController);
         termuxSessionsListView.setOnItemLongClickListener(mTermuxSessionListViewController);
+        mTerminalSessionTabsController = new TerminalSessionTabsController(this);
+        mTerminalSessionTabsController.update();
     }
+
+    /** UI3-Sitzungsleiste über dem Terminal (Schritt 2). */
+    private TerminalSessionTabsController mTerminalSessionTabsController;
 
 
 
@@ -954,6 +960,7 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
 
     public void termuxSessionListNotifyUpdated() {
         mTermuxSessionListViewController.notifyDataSetChanged();
+        if (mTerminalSessionTabsController != null) mTerminalSessionTabsController.update();
     }
 
     public boolean isVisible() {

@@ -2,6 +2,9 @@
 package com.codeforge.feature.terminal
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,6 +73,8 @@ private fun TerminalScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = { Text(stringRes(R.string.terminal_terminal_termux)) },
                 actions = {
                     if (onOpenFullTermuxUi != null) {
