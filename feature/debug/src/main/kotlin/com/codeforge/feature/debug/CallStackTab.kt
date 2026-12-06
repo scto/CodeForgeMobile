@@ -1,6 +1,7 @@
 package com.codeforge.feature.debug
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,7 +46,7 @@ fun CallStackTab(
             Text(
                 text = stringRes(R.string.debug_empty_call_stack),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
         }
         return
@@ -79,7 +80,7 @@ private fun StackFrameItem(
     val bgColor = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
     } else {
-        MaterialTheme.colorScheme.surface
+        CfColors.panel
     }
 
     Surface(
@@ -98,7 +99,7 @@ private fun StackFrameItem(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = CfColors.brand,
                     modifier = Modifier.size(16.dp)
                 )
             } else {
@@ -127,7 +128,7 @@ private fun StackFrameItem(
                     Text(
                         text = fileLocation,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         maxLines = 1
                     )
                 }

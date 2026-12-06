@@ -59,6 +59,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 – Debug-Panel:** Tabs (Aufrufliste, Variablen, Auswerten, Haltepunkte) als UI3-Tabs, Statusfarben der
+  Sitzung und der Schritt-Knöpfe aus den UI3-Rollen, Auswerten-Ergebnis als UI3-Karte mit Monospace-Eingabe,
+  „Alle Haltepunkte löschen“ als roter UI3-Dialog, Start-/Anhängen-Dialoge mit Chips und Panel-Fläche. / UI3 debug
+  panel: tabs, status colors, evaluate card and dialogs.
 - **UI3 Stufe 4 – Arbeitsbereich und Editor-Chrome:** Kopfzeile 48 dp (Projektname 15 sp, Panel-Fläche);
   Editor-Tabs neu (40 dp, Unterstrich in der Markenfarbe, ✕ am aktiven Tab, Punkt bei ungespeicherten Dateien,
   Kontextmenü per langem Druck bleibt); Symbolleiste mit 32-dp-Kacheln; unteres Panel (Build, Probleme, Logcat,

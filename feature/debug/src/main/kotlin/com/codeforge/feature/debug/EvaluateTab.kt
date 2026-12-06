@@ -1,6 +1,10 @@
 package com.codeforge.feature.debug
 
 import android.content.ClipData
+import com.codeforge.ui3.CfColors
+import androidx.compose.material3.ButtonDefaults
+import com.codeforge.ui3.CfSize
+import androidx.compose.foundation.BorderStroke
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
@@ -63,6 +67,8 @@ fun EvaluateTab(
                 label = { Text(stringRes(R.string.debug_expression)) },
                 placeholder = { Text(stringRes(R.string.debug_eval_placeholder)) },
                 singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                 enabled = state.canStep && !state.isEvaluating
             )
 
@@ -70,13 +76,15 @@ fun EvaluateTab(
 
             Button(
                 onClick = { onIntent(DebugUiIntent.Evaluate) },
+                shape = MaterialTheme.shapes.small,
+                colors = ButtonDefaults.buttonColors(containerColor = CfColors.brand, contentColor = CfColors.canvas),
                 enabled = state.canStep && !state.isEvaluating && state.evaluationExpression.isNotBlank()
             ) {
                 if (state.isEvaluating) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = CfColors.canvas
                     )
                 } else {
                     Icon(
@@ -95,9 +103,9 @@ fun EvaluateTab(
         if (state.evaluationResult != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = CfColors.panel),
+                border = BorderStroke(CfSize.Hairline, CfColors.border)
             ) {
                 Column(
                     modifier = Modifier
@@ -112,7 +120,7 @@ fun EvaluateTab(
                         Text(
                             text = stringRes(R.string.debug_eval_result),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
 
                         IconButton(
@@ -128,7 +136,7 @@ fun EvaluateTab(
                                 imageVector = Icons.Default.ContentCopy,
                                 contentDescription = stringRes(R.string.debug_copy_value),
                                 modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.colorScheme.outline
+                                tint = CfColors.textSecondary
                             )
                         }
                     }
@@ -139,7 +147,7 @@ fun EvaluateTab(
                         text = state.evaluationResult,
                         style = MaterialTheme.typography.bodyMedium,
                         fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }

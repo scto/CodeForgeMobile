@@ -19,7 +19,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:assetstudio` | 12 | 5 | 2 | 0 | 2 | 3 | 2 | 0 | M | 2 | teilweise (Seitenpanel UI3, Vollbild Stufe 3) |
 | `:feature:build` | 66 | 20 | 1 | 0 | 26 | 7 | 3 | 44 | XL | 4 | teilweise (Panel-Kopf, Griff, Tabs, Ausgabe/Probleme/Logcat, APK-Installation) |
 | `:feature:composepreview` | 37 | 0 | 1 | 0 | 3 | 0 | 0 | 2 | M | 3 (Vorschau-Inhalt ausnehmen) | offen |
-| `:feature:debug` | 13 | 1 | 0 | 0 | 2 | 8 | 3 | 7 | M | 4 | offen |
+| `:feature:debug` | 13 | 1 | 0 | 0 | 2 | 8 | 3 | 7 | M | 4 | UI3 |
 | `:feature:dependencies` | 8 | 0 | 1 | 0 | 4 | 3 | 0 | 0 | M | 3 | UI3 (Rahmen, Suche, Filter-Chips; Baum und Detail-Sheet unverändert) |
 | `:feature:dependencyupdates` | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | S | 3 | UI3 (Dialog: Panel, Versionen Mono, kompakte Buttons) |
 | `:feature:editor` | 56 | 2 | 0 | 1 | 6 | 13 | 13 | 21 | L | 4 (Chrome) + Schritt 2 (Editor-Inhalt) | UI3 Chrome (Tabs, Symbolleiste, alle Sheets und Dialoge); Editor-Inhalt folgt in Schritt 2 |

@@ -1,6 +1,10 @@
 package com.codeforge.feature.debug
 
 import androidx.compose.foundation.layout.Column
+import com.codeforge.ui3.CfColors
+import androidx.compose.foundation.background
+import com.codeforge.ui3.CfTab
+import com.codeforge.ui3.CfTabs
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,7 +15,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,7 +97,7 @@ fun DebugScreen(
     onNavigateToSource: (String, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize().background(CfColors.canvas)) {
         // Toolbar oben
         DebugToolbar(
             state = state,
@@ -130,7 +133,7 @@ fun DebugScreen(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = stringRes(R.string.common_schliessen),
-                            tint = MaterialTheme.colorScheme.inversePrimary
+                            tint = CfColors.brand
                         )
                     }
                 }
@@ -149,18 +152,11 @@ fun DebugScreen(
 
         val selectedTabIndex = tabs.indexOfFirst { it.first == state.selectedTab }.coerceAtLeast(0)
 
-        TabRow(
-            selectedTabIndex = selectedTabIndex,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            tabs.forEachIndexed { index, (tab, title) ->
-                Tab(
-                    selected = index == selectedTabIndex,
-                    onClick = { onIntent(DebugUiIntent.SelectTab(tab)) },
-                    text = { Text(title) }
-                )
-            }
-        }
+        CfTabs(
+            tabs = tabs.map { CfTab(it.second) },
+            selected = selectedTabIndex,
+            onSelect = { onIntent(DebugUiIntent.SelectTab(tabs[it].first)) },
+        )
 
         // Tab-Inhalte
         when (state.selectedTab) {

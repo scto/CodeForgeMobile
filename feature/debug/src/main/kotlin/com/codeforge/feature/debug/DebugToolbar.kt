@@ -1,6 +1,7 @@
 package com.codeforge.feature.debug
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.codeforge.core.domain.model.DebugSessionState
 import com.codeforge.core.resources.R
@@ -45,8 +45,7 @@ fun DebugToolbar(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        tonalElevation = 2.dp,
-        color = MaterialTheme.colorScheme.surface
+        color = CfColors.panel
     ) {
         Column(
             modifier = Modifier
@@ -59,12 +58,12 @@ fun DebugToolbar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val statusColor = when (state.sessionState) {
-                    DebugSessionState.Idle -> MaterialTheme.colorScheme.outline
-                    DebugSessionState.Starting -> Color(0xFFFFA000)
-                    DebugSessionState.Running -> Color(0xFF4CAF50)
-                    is DebugSessionState.Paused -> Color(0xFF2196F3)
-                    is DebugSessionState.Terminated -> MaterialTheme.colorScheme.outline
-                    is DebugSessionState.Failed -> MaterialTheme.colorScheme.error
+                    DebugSessionState.Idle -> CfColors.textSecondary
+                    DebugSessionState.Starting -> CfColors.rating
+                    DebugSessionState.Running -> CfColors.success
+                    is DebugSessionState.Paused -> CfColors.brand
+                    is DebugSessionState.Terminated -> CfColors.textSecondary
+                    is DebugSessionState.Failed -> CfColors.error
                 }
 
                 Box(
@@ -94,7 +93,7 @@ fun DebugToolbar(
                 Text(
                     text = statusText,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     maxLines = 1
                 )
 
@@ -142,7 +141,7 @@ fun DebugToolbar(
                             Icon(
                                 imageVector = Icons.Default.PhoneAndroid,
                                 contentDescription = stringRes(R.string.debug_action_attach_android),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = CfColors.brand
                             )
                         }
 
@@ -153,7 +152,7 @@ fun DebugToolbar(
                             Icon(
                                 imageVector = Icons.Default.Tune,
                                 contentDescription = stringRes(R.string.debug_action_configure_target),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = CfColors.textSecondary
                             )
                         }
                     } else {
@@ -164,7 +163,7 @@ fun DebugToolbar(
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = stringRes(R.string.debug_action_start),
-                                tint = Color(0xFF4CAF50)
+                                tint = CfColors.success
                             )
                         }
                     }
@@ -178,7 +177,7 @@ fun DebugToolbar(
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
                             contentDescription = stringRes(R.string.debug_action_resume),
-                            tint = if (state.canResume) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (state.canResume) CfColors.success else CfColors.textSecondary.copy(alpha = 0.5f)
                         )
                     }
 
@@ -191,7 +190,7 @@ fun DebugToolbar(
                         Icon(
                             imageVector = Icons.Default.Pause,
                             contentDescription = stringRes(R.string.debug_action_pause),
-                            tint = if (state.canPause) Color(0xFFFFA000) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (state.canPause) CfColors.rating else CfColors.textSecondary.copy(alpha = 0.5f)
                         )
                     }
 
@@ -204,7 +203,7 @@ fun DebugToolbar(
                         Icon(
                             imageVector = Icons.Default.SkipNext,
                             contentDescription = stringRes(R.string.debug_action_step_over),
-                            tint = if (state.canStep) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (state.canStep) CfColors.brand else CfColors.textSecondary.copy(alpha = 0.5f)
                         )
                     }
 
@@ -217,7 +216,7 @@ fun DebugToolbar(
                         Icon(
                             imageVector = Icons.Default.South,
                             contentDescription = stringRes(R.string.debug_action_step_into),
-                            tint = if (state.canStep) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (state.canStep) CfColors.brand else CfColors.textSecondary.copy(alpha = 0.5f)
                         )
                     }
 
@@ -230,7 +229,7 @@ fun DebugToolbar(
                         Icon(
                             imageVector = Icons.Default.North,
                             contentDescription = stringRes(R.string.debug_action_step_out),
-                            tint = if (state.canStep) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (state.canStep) CfColors.brand else CfColors.textSecondary.copy(alpha = 0.5f)
                         )
                     }
                 }
@@ -246,7 +245,7 @@ fun DebugToolbar(
                     Icon(
                         imageVector = Icons.Default.Stop,
                         contentDescription = stringRes(R.string.debug_action_stop),
-                        tint = if (state.canStop) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        tint = if (state.canStop) CfColors.error else CfColors.textSecondary.copy(alpha = 0.5f)
                     )
                 }
             }

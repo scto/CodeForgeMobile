@@ -5,6 +5,8 @@
 package com.codeforge.feature.debug
 
 import androidx.compose.foundation.layout.Column
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,21 +48,22 @@ fun JvmDebugDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        containerColor = CfColors.panel,
         modifier = modifier,
         title = { Text(text = stringRes(R.string.debug_jvm_dialog_title)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 Row {
-                    FilterChip(
+                    CfChip(
+                        label = stringRes(R.string.debug_jvm_mode_launch),
                         selected = !attach,
                         onClick = { attach = false },
-                        label = { Text(stringRes(R.string.debug_jvm_mode_launch)) }
                     )
                     Spacer(Modifier.padding(horizontal = 4.dp))
-                    FilterChip(
+                    CfChip(
+                        label = stringRes(R.string.debug_jvm_mode_attach),
                         selected = attach,
                         onClick = { attach = true },
-                        label = { Text(stringRes(R.string.debug_jvm_mode_attach)) }
                     )
                 }
                 Spacer(Modifier.height(8.dp))

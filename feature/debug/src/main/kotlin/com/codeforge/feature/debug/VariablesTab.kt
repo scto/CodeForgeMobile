@@ -1,6 +1,7 @@
 package com.codeforge.feature.debug
 
 import android.content.ClipData
+import com.codeforge.ui3.CfColors
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
@@ -61,7 +62,7 @@ fun VariablesTab(
             Text(
                 text = stringRes(R.string.debug_empty_variables),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
         }
         return
@@ -99,7 +100,7 @@ private fun VariableItem(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface
+        color = CfColors.panel
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -114,7 +115,7 @@ private fun VariableItem(
                         imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = CfColors.brand
                     )
                 } else {
                     Spacer(modifier = Modifier.size(18.dp))
@@ -128,7 +129,7 @@ private fun VariableItem(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = CfColors.text
                 )
 
                 // Type
@@ -145,7 +146,7 @@ private fun VariableItem(
                     text = " = ",
                     style = MaterialTheme.typography.bodyMedium,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
 
                 // Value
@@ -159,7 +160,7 @@ private fun VariableItem(
                     text = displayedValue,
                     style = MaterialTheme.typography.bodyMedium,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = CfColors.blueprint,
                     modifier = Modifier.weight(1f, fill = false)
                 )
 
@@ -177,7 +178,7 @@ private fun VariableItem(
                         imageVector = Icons.Default.ContentCopy,
                         contentDescription = stringRes(R.string.debug_copy_value),
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.outline
+                        tint = CfColors.textSecondary
                     )
                 }
             }

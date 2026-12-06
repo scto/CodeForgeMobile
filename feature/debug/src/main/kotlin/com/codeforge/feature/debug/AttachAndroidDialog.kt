@@ -5,6 +5,7 @@
 package com.codeforge.feature.debug
 
 import androidx.compose.foundation.layout.Column
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +48,7 @@ fun AttachAndroidDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        containerColor = CfColors.panel,
         title = {
             Text(text = stringRes(R.string.debug_attach_dialog_title))
         },
