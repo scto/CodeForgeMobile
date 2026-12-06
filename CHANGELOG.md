@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Absturz beim Öffnen des Terminals** (3.7.0): `TermuxActivity.onResume` färbte die Sitzungsliste um, bevor die
+  Verbindung zum Terminal-Dienst stand (`NullPointerException` in `termuxSessionListNotifyUpdated`). / Terminal crash
+  on resume before the service connection.
+
 ## [3.7.0] - 2026-12-06
 
 ### Neu / Added

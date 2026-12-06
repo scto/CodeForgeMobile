@@ -995,7 +995,8 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
 
 
     public void termuxSessionListNotifyUpdated() {
-        mTermuxSessionListViewController.notifyDataSetChanged();
+        // onResume kann vor der Dienst-Verbindung laufen; Liste und Tabs gibt es erst danach.
+        if (mTermuxSessionListViewController != null) mTermuxSessionListViewController.notifyDataSetChanged();
         if (mTerminalSessionTabsController != null) mTerminalSessionTabsController.update();
     }
 
