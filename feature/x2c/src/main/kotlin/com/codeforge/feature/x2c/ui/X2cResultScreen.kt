@@ -1,6 +1,7 @@
 package com.codeforge.feature.x2c.ui
 
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Build
@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +71,7 @@ fun X2cResultScreen(
     val errors = buildErrors(report, state.rerunBuildResult)
     val busy = state.isRerunningBuild || state.isUndoing
 
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = modifier.fillMaxSize(), color = CfColors.canvas) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
@@ -103,14 +102,14 @@ fun X2cResultScreen(
                             Text(
                                 text = stringRes(R.string.x2c_result_todos, report.totalTodos),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         }
                         if (report.addedDependencies.isNotEmpty()) {
                             Text(
                                 text = stringRes(R.string.x2c_result_added_deps, report.addedDependencies.joinToString()),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         }
                     }
@@ -178,10 +177,10 @@ fun X2cResultScreen(
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         X2cResultFilter.entries.forEach { filter ->
-                            FilterChip(
+                            CfChip(
+                                label = stringRes(filterLabel(filter)),
                                 selected = state.resultFilter == filter,
                                 onClick = { onIntent(X2cIntent.SetResultFilter(filter)) },
-                                label = { Text(stringRes(filterLabel(filter))) }
                             )
                         }
                     }
@@ -192,7 +191,7 @@ fun X2cResultScreen(
                         Text(
                             text = stringRes(R.string.x2c_result_files_empty),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                 } else {
@@ -228,11 +227,11 @@ private fun BuildCard(
     modifier: Modifier = Modifier
 ) {
     val (container, content) = when (badge) {
-        X2cBuildBadge.SUCCESS -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        X2cBuildBadge.FAILED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-        else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+        X2cBuildBadge.SUCCESS -> CfColors.brand.copy(alpha = 0.12f) to CfColors.text
+        X2cBuildBadge.FAILED -> CfColors.error.copy(alpha = 0.12f) to CfColors.error
+        else -> CfColors.elevated to CfColors.textSecondary
     }
-    Surface(color = container, contentColor = content, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
+    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = stringRes(
@@ -275,8 +274,8 @@ private fun FileRow(
     val name = target.substringAfterLast('/')
     val openLabel = stringRes(R.string.x2c_result_open_file, name)
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = MaterialTheme.shapes.small,
+        color = CfColors.elevated,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
@@ -295,13 +294,13 @@ private fun FileRow(
                 Text(
                     text = stringRes(statusLabel(file.status)),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (file.status == X2cFileStatus.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (file.status == X2cFileStatus.FAILED) CfColors.error else CfColors.textSecondary
                 )
             }
             Text(
                 text = file.sourceXmlPath,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -312,7 +311,7 @@ private fun FileRow(
                 Text(note, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             file.errorMessage?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = CfColors.error, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }
     }

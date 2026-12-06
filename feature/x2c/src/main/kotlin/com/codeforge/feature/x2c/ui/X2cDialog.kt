@@ -1,6 +1,8 @@
 package com.codeforge.feature.x2c.ui
 
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSecondaryButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,13 +31,11 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Transform
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -45,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import com.codeforge.core.resources.stringRes
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,7 +86,7 @@ fun X2cDialog(
             Icon(
                 imageVector = Icons.Default.Transform,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = CfColors.brand,
                 modifier = Modifier.size(32.dp)
             )
         },
@@ -121,13 +120,13 @@ fun X2cDialog(
 
                 // Backup-Hinweis
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(8.dp)
+                    color = CfColors.elevated,
+                    shape = MaterialTheme.shapes.small
                 ) {
                     Text(
                         text = stringRes(R.string.x2c_backup_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         modifier = Modifier.padding(10.dp)
                     )
                 }
@@ -164,7 +163,7 @@ fun X2cDialog(
                             totalLayouts
                         ),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = CfColors.brand
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(onClick = { onIntent(X2cIntent.SelectAllLayouts) }) {
@@ -182,7 +181,7 @@ fun X2cDialog(
                     Text(
                         text = stringRes(R.string.x2c_no_layouts_found),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 } else {
@@ -190,8 +189,8 @@ fun X2cDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 240.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surface
+                        shape = MaterialTheme.shapes.small,
+                        color = CfColors.panel
                     ) {
                         LazyColumn(modifier = Modifier.fillMaxWidth()) {
                             items(displayLayouts, key = { it.relativePath }) { entry ->
@@ -290,21 +289,21 @@ fun X2cDialog(
 
                 // Compose Build-Hinweis
                 Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-                    shape = RoundedCornerShape(8.dp)
+                    color = CfColors.brand.copy(alpha = 0.12f),
+                    shape = MaterialTheme.shapes.small
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(
                             text = stringRes(R.string.x2c_compose_build_notice),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = CfColors.text,
                             fontWeight = FontWeight.Medium
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = stringRes(R.string.x2c_disclaimer),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                            color = CfColors.textSecondary
                         )
                     }
                 }
@@ -321,15 +320,8 @@ fun X2cDialog(
                 TextButton(onClick = { onIntent(X2cIntent.DismissDialog(dontAskAgain = true)) }) {
                     Text(text = stringRes(R.string.x2c_action_dont_ask))
                 }
-                OutlinedButton(onClick = { onIntent(X2cIntent.DismissDialog(dontAskAgain = false)) }) {
-                    Text(text = stringRes(R.string.x2c_action_later))
-                }
-                Button(
-                    onClick = { onIntent(X2cIntent.StartMigration) },
-                    enabled = state.selectedLayouts.isNotEmpty()
-                ) {
-                    Text(text = stringRes(R.string.x2c_action_convert))
-                }
+                CfSecondaryButton(text = stringRes(R.string.x2c_action_later), onClick = { onIntent(X2cIntent.DismissDialog(dontAskAgain = false)) })
+                CfPrimaryButton(text = stringRes(R.string.x2c_action_convert), onClick = { onIntent(X2cIntent.StartMigration) }, enabled = state.selectedLayouts.isNotEmpty())
             }
         }
     )
@@ -377,7 +369,7 @@ private fun LayoutItemRow(
             Text(
                 text = entry.relativePath,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -385,7 +377,7 @@ private fun LayoutItemRow(
             Text(
                 text = entry.reason,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isNotConvertible) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
+                color = if (isNotConvertible) CfColors.error else CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -395,7 +387,7 @@ private fun LayoutItemRow(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = CfColors.brand,
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -406,18 +398,18 @@ private fun LayoutItemRow(
 private fun ClassificationBadge(classification: LayoutClassification) {
     val (bgColor, textColor, textRes) = when (classification) {
         LayoutClassification.AUTOMATIC -> Triple(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
+            CfColors.brand.copy(alpha = 0.12f),
+            CfColors.text,
             R.string.x2c_status_automatic
         )
         LayoutClassification.WITH_NOTES -> Triple(
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
+            CfColors.blueprint.copy(alpha = 0.14f),
+            CfColors.blueprint,
             R.string.x2c_status_with_notes
         )
         LayoutClassification.NOT_CONVERTIBLE -> Triple(
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
+            CfColors.error.copy(alpha = 0.12f),
+            CfColors.error,
             R.string.x2c_status_not_convertible
         )
     }
@@ -456,13 +448,13 @@ private fun X2cSwitchRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                color = if (enabled) CfColors.text else CfColors.text.copy(alpha = 0.5f)
             )
             if (description != null) {
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f)
+                    color = CfColors.textSecondary.copy(alpha = if (enabled) 1f else 0.5f)
                 )
             }
         }

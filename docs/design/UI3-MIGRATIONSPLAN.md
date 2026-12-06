@@ -66,6 +66,11 @@ Plugin-SDK um `plugin-ui-api` + `ui3-kit` erweitern (`build_plugin_sdk.py`, API 
 (`PluginFullScreen`, `PluginToolWindowSheet`) mit `CfPanelHeader`. Leitfaden veröffentlichen
 (`docs/plugins/UI3-PLUGIN-LEITFADEN.md` → Doku-Seite), Store-Review-Prüfliste aktivieren.
 
+Stand 2026-12: `code-plugins/*` und Plugin-Fenster sind UI3. **Zurückgestellt:** SDK-Erweiterung um
+`plugin-ui-api` + `ui3-kit` (API 6). Grund: Die SDK-Vorlagen sind schlanke Kotlin/JVM-Projekte; Oberflächen brauchen
+Android-Bibliothek + Compose (schwerer, langsamer Build im Terminal). Umsetzung als zusätzliche Vorlage „Plugin · Code
+mit Oberfläche“, sobald externe UI-Plugins anstehen; die bestehenden Vorlagen bleiben.
+
 ## Schritt 2 – Editor-Inhalt, Terminal, XML (eigene Freigabe)
 
 Siehe `UI3-SCHRITT2.md`.

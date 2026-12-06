@@ -1,6 +1,8 @@
 package com.codeforge.feature.j2k.ui
 
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfPrimaryButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,10 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -52,7 +52,7 @@ fun J2kDialog(
             Icon(
                 imageVector = Icons.Default.Code,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = CfColors.brand
             )
         },
         title = {
@@ -74,7 +74,7 @@ fun J2kDialog(
                 Text(
                     text = stringRes(R.string.j2k_disclaimer),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
+                    color = CfColors.textSecondary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -130,18 +130,14 @@ fun J2kDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onIntent(J2kIntent.StartMigration) }) {
-                Text(text = stringRes(R.string.j2k_action_convert))
-            }
+            CfPrimaryButton(text = stringRes(R.string.j2k_action_convert), onClick = { onIntent(J2kIntent.StartMigration) })
         },
         dismissButton = {
             Row {
                 TextButton(onClick = { onIntent(J2kIntent.DismissDialog(dontAskAgain = true)) }) {
                     Text(text = stringRes(R.string.j2k_action_dont_ask))
                 }
-                OutlinedButton(onClick = { onIntent(J2kIntent.DismissDialog(dontAskAgain = false)) }) {
-                    Text(text = stringRes(R.string.j2k_action_later))
-                }
+                CfSecondaryButton(text = stringRes(R.string.j2k_action_later), onClick = { onIntent(J2kIntent.DismissDialog(dontAskAgain = false)) })
             }
         }
     )
@@ -170,7 +166,7 @@ private fun OptionSwitchRow(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         }

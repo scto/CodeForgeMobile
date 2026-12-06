@@ -1,6 +1,8 @@
 package com.codeforge.feature.x2c.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +22,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,7 +64,7 @@ fun X2cProgressScreen(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = CfColors.canvas
     ) {
         // Mittig mit begrenzter Breite: im Querformat und auf Tablets nicht über den ganzen Bildschirm gezogen.
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -105,17 +106,11 @@ fun X2cProgressScreen(
                             }
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 
-                OutlinedButton(
-                    onClick = { onIntent(X2cIntent.CancelMigration) },
-                    enabled = !tracker.rolledBack,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringRes(R.string.x2c_progress_cancel))
-                }
+                CfSecondaryButton(text = stringRes(R.string.x2c_progress_cancel), onClick = { onIntent(X2cIntent.CancelMigration) }, modifier = Modifier.fillMaxWidth(), enabled = !tracker.rolledBack)
             }
         }
     }
@@ -157,7 +152,7 @@ private fun PhaseRow(
                 X2cStepState.DONE -> Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = CfColors.brand
                 )
                 X2cStepState.ACTIVE -> CircularProgressIndicator(
                     modifier = Modifier.size(20.dp).clearAndSetSemantics { },
@@ -166,7 +161,7 @@ private fun PhaseRow(
                 X2cStepState.PENDING -> Icon(
                     imageVector = Icons.Outlined.RadioButtonUnchecked,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline
+                    tint = CfColors.textSecondary
                 )
             }
         }
@@ -175,13 +170,13 @@ private fun PhaseRow(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (step.state == X2cStepState.ACTIVE) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (step.state == X2cStepState.PENDING) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                color = if (step.state == X2cStepState.PENDING) CfColors.textSecondary else CfColors.text
             )
             if (detail != null) {
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         }

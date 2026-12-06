@@ -26,7 +26,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:filetree` | 18 | 0 | 0 | 7 | 0 | 4 | 9 | 9 | M | 2 | teilweise (Kopf, Zeilen, Git-Farben; Dialoge offen) |
 | `:feature:git` | 50 | 6 | 1 | 0 | 5 | 11 | 23 | 38 | L | 2 | teilweise (Panel, Tabs, Commit-Box; Dialoge offen) |
 | `:feature:hardcodedstrings` | 5 | 1 | 1 | 0 | 5 | 2 | 1 | 0 | M | 3 | UI3 (Rahmen, Suche, Chips, Fundkarten, Aktionsleiste) |
-| `:feature:j2k` | 8 | 2 | 0 | 0 | 1 | 0 | 1 | 3 | S | 3 | teilweise (Ergebnis-Rahmen, Karten, Buttons, Dialogfläche) |
+| `:feature:j2k` | 8 | 2 | 0 | 0 | 1 | 0 | 1 | 3 | S | 3 | UI3 |
 | `:feature:layoutdesigner` | 35 | 4 | 1 | 0 | 21 | 11 | 9 | 1 | L | 2 | teilweise (Dateipanel UI3, Designer offen) |
 | `:feature:modulemaker` | 4 | 2 | 0 | 0 | 2 | 2 | 0 | 0 | S | 2 | UI3 |
 | `:feature:onboarding` | 13 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | teilweise (ToolchainScreen UI3, Berechtigungskarten) |
@@ -40,7 +40,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:terminal` | 2 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | S | Schritt 2 | offen |
 | `:feature:themebuilder` | 20 | 3 | 0 | 0 | 3 | 4 | 2 | 0 | M | 3 (Vorschauen ausnehmen) | teilweise (Rahmen, Dialogflächen) |
 | `:feature:welcome` | 9 | 4 | 0 | 0 | 0 | 0 | 4 | 0 | M | 3 | UI3 (Aktionsgruppe, Projektkarten zweispaltig ab 600 dp, CfDialog) |
-| `:feature:x2c` | 13 | 0 | 0 | 0 | 1 | 1 | 2 | 0 | S | 3 | teilweise (Dialogflächen) |
+| `:feature:x2c` | 13 | 0 | 0 | 0 | 1 | 1 | 2 | 0 | S | 3 | UI3 |
 | `:libs:agent` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 2 | offen |
 | `:libs:hardcoded-strings` | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | offen |
 | `:libs:plugin-ui-api` | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 (API)  | UI3 (ui3-kit per api) |
@@ -49,7 +49,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | offen |
 | `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | offen |
 | `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | offen |
-| `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | offen |
+| `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | zurückgestellt (ohne UI, siehe Migrationsplan Stufe 5) |
 | Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | offen |
 
 Hinweis: `:feature:settings` hat 180 Composables, aber fast alle Seiten laufen über `SettingsScaffold`/

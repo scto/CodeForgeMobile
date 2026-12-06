@@ -1,6 +1,8 @@
 package com.codeforge.feature.j2k.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +61,7 @@ fun J2kProgressScreen(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = CfColors.canvas
     ) {
         Column(
             modifier = Modifier
@@ -90,7 +91,7 @@ fun J2kProgressScreen(
             Text(
                 text = phaseName,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = CfColors.text
             )
 
             detailFile?.let { filePath ->
@@ -98,15 +99,13 @@ fun J2kProgressScreen(
                 Text(
                     text = filePath,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            OutlinedButton(onClick = { onIntent(J2kIntent.CancelMigration) }) {
-                Text(text = stringRes(R.string.common_abbrechen))
-            }
+            CfSecondaryButton(text = stringRes(R.string.common_abbrechen), onClick = { onIntent(J2kIntent.CancelMigration) })
         }
     }
 }

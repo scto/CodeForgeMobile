@@ -77,6 +77,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   String-Editor (Panel-Kopf, Tabs, Suche, Leerzustände) nutzen die UI3-Bausteine statt eigener Farben und Material-
   Standardkomponenten. Plugin-Werkzeugfenster mit Panel-Kopf, Plugin-Vollbild mit UI3-Kopfzeile. / UI3 stage 5:
   bundled code plugins and plugin windows use UI3 kit components.
+- **UI3 Stufe 3 abgeschlossen – J2K und X2C:** Dialoge, Fortschritts- und Ergebnisansichten der Java→Kotlin- und
+  XML→Compose-Umstellung mit UI3-Farben, Chips und Knöpfen; Statusfarben (konvertiert/mit Hinweisen) aus den
+  UI3-Rollen. Plugin-SDK mit UI3-Bausteinen zurückgestellt (Begründung im Migrationsplan). / UI3 stage 3 complete:
+  J2K and X2C screens; plugin SDK UI support deferred.
 - **UI3 Stufe 3 (Vollbild):** Startbildschirm (Aktionen als Gruppe mit farbigen Kacheln, Projektkarten mit Pfad in
   Mono und Modul-Badge, ab 600 dp zweispaltig, UI3-Dialoge), Projekt-Assistent (Vorlagenkarten, Formular in
   Gruppen Allgemein/Build/Versionsverwaltung mit Beschriftung über dem Feld), Dialog für Abhängigkeits-Updates und

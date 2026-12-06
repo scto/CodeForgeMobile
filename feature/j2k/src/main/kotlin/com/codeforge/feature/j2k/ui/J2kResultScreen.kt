@@ -1,6 +1,7 @@
 package com.codeforge.feature.j2k.ui
 
 import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfPrimaryButton
 import com.codeforge.ui3.CfSecondaryButton
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,7 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.codeforge.core.resources.stringRes
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -84,7 +83,7 @@ fun J2kResultScreen(
 
             Text(
                 text = stringRes(R.string.j2k_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleMedium
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -119,7 +118,7 @@ fun J2kResultScreen(
                     Text(
                         text = "Backup: ${report.backupPath}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -137,10 +136,10 @@ fun J2kResultScreen(
                         J2kFilter.WITH_NOTES -> stringRes(R.string.j2k_filter_notes)
                         J2kFilter.FAILED -> stringRes(R.string.j2k_filter_failed)
                     }
-                    FilterChip(
+                    CfChip(
+                        label = label,
                         selected = state.selectedFilter == filter,
                         onClick = { onIntent(J2kIntent.SetFilter(filter)) },
-                        label = { Text(label) }
                     )
                 }
             }
@@ -183,10 +182,10 @@ private fun FileResultRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val (icon, tint) = when (file.status) {
-                J2kFileStatus.CONVERTED -> Icons.Default.CheckCircle to Color(0xFF2E7D32)
-                J2kFileStatus.CONVERTED_WITH_NOTES -> Icons.Default.Warning to Color(0xFFED6C02)
-                J2kFileStatus.FAILED -> Icons.Default.Error to MaterialTheme.colorScheme.error
-                J2kFileStatus.SKIPPED -> Icons.Default.Info to MaterialTheme.colorScheme.outline
+                J2kFileStatus.CONVERTED -> Icons.Default.CheckCircle to CfColors.success
+                J2kFileStatus.CONVERTED_WITH_NOTES -> Icons.Default.Warning to CfColors.rating
+                J2kFileStatus.FAILED -> Icons.Default.Error to CfColors.error
+                J2kFileStatus.SKIPPED -> Icons.Default.Info to CfColors.textSecondary
             }
 
             Icon(
@@ -208,14 +207,14 @@ private fun FileResultRow(
                     Text(
                         text = "${file.notes.size} Hinweise",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFED6C02)
+                        color = CfColors.rating
                     )
                 }
                 file.errorMessage?.let { err ->
                     Text(
                         text = err,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = CfColors.error
                     )
                 }
             }

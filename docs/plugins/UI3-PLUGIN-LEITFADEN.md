@@ -1,7 +1,8 @@
 # Plugin-Oberflächen im CodeForge-UI3-Design – Leitfaden für Entwicklerinnen und Entwickler
 
 Gilt für Code-Plugins mit eigener Oberfläche (`PluginPanel`, Werkzeugfenster) und für deklarative Plugins mit
-Einstellungsseiten. Ab Plugin-API 6 stellt das SDK die UI3-Bausteine bereit (`com.codeforge.ui3`).
+Einstellungsseiten. Die UI3-Bausteine (`com.codeforge.ui3`) stehen Plugins zur Verfügung, die im CodeForge-Repo
+gebaut werden (siehe 2.).
 
 ## 1. Was du automatisch bekommst
 
@@ -25,7 +26,9 @@ dependencies {
 
 Das eigenständige `codeforge-plugin-sdk.jar` (Vorlage „Code-Plugin“) enthält bisher nur `plugin-api` (+ benötigte
 Klassen aus `core:domain`/`terminal-engine`), **noch keine UI-Klassen**. Die Aufnahme von `plugin-ui-api` und
-`ui3-kit` ins SDK ist Stufe 5 des Migrationsplans; dann gilt zusätzlich `"minApi": 6` im Manifest.
+`ui3-kit` ins SDK ist zurückgestellt (Entscheidung 2026-12): Die SDK-Vorlagen sind reine Kotlin/JVM-Projekte und
+bauen im Terminal schnell; für Oberflächen bräuchten sie Android-Bibliothek + Compose. Kommt mit einer eigenen Vorlage
+„Plugin · Code mit Oberfläche“ und `"minApi": 6`, sobald externe UI-Plugins für den Store anstehen.
 Zur Laufzeit liefert die App Compose und die Bausteine – **nicht** ins Plugin packen.
 
 ## 3. Aufbau eines Panels
@@ -77,7 +80,7 @@ Vollständig: `docs/design/UI3-DESIGNSYSTEM.md`.
 
 ## 6. Ältere Plugins (API ≤ 5)
 
-Laufen unverändert und übernehmen Schrift/Formen. Empfohlen: auf API 6 heben und Kopf/Zeilen/Karten durch Bausteine
+Laufen unverändert und übernehmen Schrift/Formen. Empfohlen (Repo-Plugins): Kopf/Zeilen/Karten durch Bausteine
 ersetzen (Tabelle in `.claude/skills/codeforge-ui3-migration/SKILL.md`).
 
 ## 7. Prüfliste vor dem Einreichen
