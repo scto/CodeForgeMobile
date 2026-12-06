@@ -23,8 +23,8 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:feature:dependencies` | 8 | 0 | 1 | 0 | 4 | 3 | 0 | 0 | M | 3 | UI3 (Rahmen, Suche, Filter-Chips; Baum und Detail-Sheet unverändert) |
 | `:feature:dependencyupdates` | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | S | 3 | UI3 (Dialog: Panel, Versionen Mono, kompakte Buttons) |
 | `:feature:editor` | 56 | 2 | 0 | 1 | 6 | 13 | 13 | 21 | L | 4 (Chrome) + Schritt 2 (Editor-Inhalt) | UI3 Chrome (Tabs, Symbolleiste, alle Sheets und Dialoge); Editor-Inhalt folgt in Schritt 2 |
-| `:feature:filetree` | 18 | 0 | 0 | 7 | 0 | 4 | 9 | 9 | M | 2 | teilweise (Kopf, Zeilen, Git-Farben; Dialoge offen) |
-| `:feature:git` | 50 | 6 | 1 | 0 | 5 | 11 | 23 | 38 | L | 2 | teilweise (Panel, Tabs, Commit-Box; Dialoge offen) |
+| `:feature:filetree` | 18 | 0 | 0 | 7 | 0 | 4 | 9 | 9 | M | 2 | UI3 (Dateityp-Farben der Symbole bleiben) |
+| `:feature:git` | 50 | 6 | 1 | 0 | 5 | 11 | 23 | 38 | L | 2 | UI3 (Diff-Farben im Inhalt bleiben) |
 | `:feature:hardcodedstrings` | 5 | 1 | 1 | 0 | 5 | 2 | 1 | 0 | M | 3 | UI3 (Rahmen, Suche, Chips, Fundkarten, Aktionsleiste) |
 | `:feature:j2k` | 8 | 2 | 0 | 0 | 1 | 0 | 1 | 3 | S | 3 | UI3 |
 | `:feature:layoutdesigner` | 35 | 4 | 1 | 0 | 21 | 11 | 9 | 1 | L | 2 | teilweise (Dateipanel UI3, Designer offen) |

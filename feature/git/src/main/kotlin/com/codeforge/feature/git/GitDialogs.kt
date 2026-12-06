@@ -2,6 +2,8 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +40,7 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             var checkout by remember { mutableStateOf(true) }
             AlertDialog(
                 onDismissRequest = dismiss,
+                containerColor = CfColors.panel,
                 title = { Text(stringRes(R.string.git_neuer_branch)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -56,51 +59,61 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
 
         is GitDialog.DeleteBranch -> {
             var force by remember { mutableStateOf(false) }
-            AlertDialog(
-                onDismissRequest = dismiss,
-                title = { Text(stringRes(R.string.git_branch_loeschen)) },
-                text = {
-                    Column {
-                        Text(stringRes(R.string.git_wirklich_loeschen, dialog.name))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(force, { force = it })
-                            Text(stringRes(R.string.git_auch_wenn_nicht_gemergt_erzwingen))
-                        }
+            CfDialog(
+                title = stringRes(R.string.git_branch_loeschen),
+                confirmLabel = stringRes(R.string.common_loeschen),
+                onConfirm = { onEvent(GitUiEvent.DeleteBranchConfirmed(dialog.name, force)) },
+                onDismiss = dismiss,
+                dismissLabel = stringRes(R.string.common_abbrechen),
+                destructive = true,
+            ) {
+                Column {
+                    Text(stringRes(R.string.git_wirklich_loeschen, dialog.name))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(force, { force = it })
+                        Text(stringRes(R.string.git_auch_wenn_nicht_gemergt_erzwingen))
                     }
-                },
-                confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.DeleteBranchConfirmed(dialog.name, force)) }) { Text(stringRes(R.string.common_loeschen)) } },
-                dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-            )
+                }
+            }
         }
 
-        is GitDialog.MergeBranch -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_merge)) },
-            text = { Text(stringRes(R.string.git_in_mergen, dialog.name, state.status?.branch ?: "HEAD")) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.MergeConfirmed(dialog.name)) }) { Text(stringRes(R.string.git_mergen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.MergeBranch -> CfDialog(
+            title = stringRes(R.string.git_merge),
+            confirmLabel = stringRes(R.string.git_mergen),
+            onConfirm = { onEvent(GitUiEvent.MergeConfirmed(dialog.name)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(stringRes(R.string.git_in_mergen, dialog.name, state.status?.branch ?: "HEAD"), color = CfColors.textSecondary)
+        }
 
-        is GitDialog.Discard -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_aenderungen_verwerfen)) },
-            text = { Text(stringRes(R.string.git_aenderungen_an_datei_en_gehen, dialog.paths.size)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.DiscardConfirmed(dialog.paths)) }) { Text(stringRes(R.string.git_verwerfen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.Discard -> CfDialog(
+            title = stringRes(R.string.git_aenderungen_verwerfen),
+            confirmLabel = stringRes(R.string.git_verwerfen),
+            onConfirm = { onEvent(GitUiEvent.DiscardConfirmed(dialog.paths)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_aenderungen_an_datei_en_gehen, dialog.paths.size), color = CfColors.textSecondary)
+        }
 
-        GitDialog.ConfirmAbortMerge -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_vorgang_abbrechen)) },
-            text = { Text(stringRes(R.string.git_setzt_arbeitsverzeichnis_und_index_auf)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.AbortMergeConfirmed) }) { Text(stringRes(R.string.git_abbrechen_zuruecksetzen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.git_zurueck)) } },
-        )
+        GitDialog.ConfirmAbortMerge -> CfDialog(
+            title = stringRes(R.string.git_vorgang_abbrechen),
+            confirmLabel = stringRes(R.string.git_abbrechen_zuruecksetzen),
+            onConfirm = { onEvent(GitUiEvent.AbortMergeConfirmed) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.git_zurueck),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_setzt_arbeitsverzeichnis_und_index_auf), color = CfColors.textSecondary)
+        }
 
         is GitDialog.RenameBranch -> {
             var name by remember { mutableStateOf(dialog.name) }
             AlertDialog(
                 onDismissRequest = dismiss,
+                containerColor = CfColors.panel,
                 title = { Text(stringRes(R.string.git_branch_umbenennen)) },
                 text = { OutlinedTextField(name, { name = it }, label = { Text(stringRes(R.string.git_neuer_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
                 confirmButton = {
@@ -110,47 +123,56 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             )
         }
 
-        is GitDialog.RebaseOnto -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_rebase)) },
-            text = {
-                Text(
-                    stringRes(R.string.git_auf_rebasen_die_eigenen_commits, state.status?.branch ?: "HEAD", dialog.name)
-                )
-            },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.RebaseConfirmed(dialog.name)) }) { Text(stringRes(R.string.git_rebase)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.RebaseOnto -> CfDialog(
+            title = stringRes(R.string.git_rebase),
+            confirmLabel = stringRes(R.string.git_rebase),
+            onConfirm = { onEvent(GitUiEvent.RebaseConfirmed(dialog.name)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(
+                stringRes(R.string.git_auf_rebasen_die_eigenen_commits, state.status?.branch ?: "HEAD", dialog.name)
+            )
+        }
 
-        is GitDialog.DeleteRemoteBranch -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_remote_branch_loeschen)) },
-            text = { Text(stringRes(R.string.git_wird_auf_dem_server_geloescht, dialog.name)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.DeleteRemoteBranchConfirmed(dialog.name)) }) { Text(stringRes(R.string.common_loeschen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.DeleteRemoteBranch -> CfDialog(
+            title = stringRes(R.string.git_remote_branch_loeschen),
+            confirmLabel = stringRes(R.string.common_loeschen),
+            onConfirm = { onEvent(GitUiEvent.DeleteRemoteBranchConfirmed(dialog.name)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_wird_auf_dem_server_geloescht, dialog.name), color = CfColors.textSecondary)
+        }
 
-        is GitDialog.RemoveRemote -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_remote_entfernen)) },
-            text = { Text(stringRes(R.string.git_und_seine_remote_branches_aus, dialog.name)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.RemoveRemoteConfirmed(dialog.name)) }) { Text(stringRes(R.string.common_entfernen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.RemoveRemote -> CfDialog(
+            title = stringRes(R.string.git_remote_entfernen),
+            confirmLabel = stringRes(R.string.common_entfernen),
+            onConfirm = { onEvent(GitUiEvent.RemoveRemoteConfirmed(dialog.name)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_und_seine_remote_branches_aus, dialog.name), color = CfColors.textSecondary)
+        }
 
-        GitDialog.ConfirmAbortRebase -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_rebase_abbrechen)) },
-            text = { Text(stringRes(R.string.git_der_branch_wird_auf_den)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.RebaseAbortConfirmed) }) { Text(stringRes(R.string.git_rebase_abbrechen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.git_zurueck)) } },
-        )
+        GitDialog.ConfirmAbortRebase -> CfDialog(
+            title = stringRes(R.string.git_rebase_abbrechen),
+            confirmLabel = stringRes(R.string.git_rebase_abbrechen),
+            onConfirm = { onEvent(GitUiEvent.RebaseAbortConfirmed) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.git_zurueck),
+        ) {
+            Text(stringRes(R.string.git_der_branch_wird_auf_den), color = CfColors.textSecondary)
+        }
 
         GitDialog.StashSave -> {
             var message by remember { mutableStateOf("") }
             var untracked by remember { mutableStateOf(true) }
             AlertDialog(
                 onDismissRequest = dismiss,
+                containerColor = CfColors.panel,
                 title = { Text(stringRes(R.string.git_aenderungen_stashen)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -166,19 +188,23 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             )
         }
 
-        is GitDialog.StashDrop -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_stash_loeschen)) },
-            text = { Text(stringRes(R.string.git_unwiderruflich_loeschen, dialog.stash.message.ifBlank { dialog.stash.ref })) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.StashDropConfirmed(dialog.stash.index)) }) { Text(stringRes(R.string.common_loeschen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.StashDrop -> CfDialog(
+            title = stringRes(R.string.git_stash_loeschen),
+            confirmLabel = stringRes(R.string.common_loeschen),
+            onConfirm = { onEvent(GitUiEvent.StashDropConfirmed(dialog.stash.index)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_unwiderruflich_loeschen, dialog.stash.message.ifBlank { dialog.stash.ref }), color = CfColors.textSecondary)
+        }
 
         is GitDialog.NewTag -> {
             var name by remember { mutableStateOf("") }
             var message by remember { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = dismiss,
+                containerColor = CfColors.panel,
                 title = { Text(stringRes(R.string.git_neuer_tag)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -200,38 +226,44 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             )
         }
 
-        is GitDialog.DeleteTag -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_tag_loeschen)) },
-            text = { Text(stringRes(R.string.git_tag_lokal_loeschen_ein_bereits, dialog.name)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.DeleteTagConfirmed(dialog.name)) }) { Text(stringRes(R.string.common_loeschen)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.DeleteTag -> CfDialog(
+            title = stringRes(R.string.git_tag_loeschen),
+            confirmLabel = stringRes(R.string.common_loeschen),
+            onConfirm = { onEvent(GitUiEvent.DeleteTagConfirmed(dialog.name)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_tag_lokal_loeschen_ein_bereits, dialog.name), color = CfColors.textSecondary)
+        }
 
-        is GitDialog.RevertCommit -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.git_commit_zuruecknehmen)) },
-            text = { Text(stringRes(R.string.git_erzeugt_einen_neuen_commit_der, dialog.label)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.RevertConfirmed(dialog.hash)) }) { Text(stringRes(R.string.git_revert)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        is GitDialog.RevertCommit -> CfDialog(
+            title = stringRes(R.string.git_commit_zuruecknehmen),
+            confirmLabel = stringRes(R.string.git_revert),
+            onConfirm = { onEvent(GitUiEvent.RevertConfirmed(dialog.hash)) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(stringRes(R.string.git_erzeugt_einen_neuen_commit_der, dialog.label), color = CfColors.textSecondary)
+        }
 
         is GitDialog.ResetTo -> {
             var mode by remember { mutableStateOf(GitResetMode.MIXED) }
-            AlertDialog(
-                onDismissRequest = dismiss,
-                title = { Text(stringRes(R.string.git_reset_auf_commit)) },
-                text = {
-                    Column {
-                        Text(stringRes(R.string.git_auf_setzen, state.status?.branch ?: "HEAD", dialog.label), style = MaterialTheme.typography.bodyMedium)
-                        ResetOption(mode == GitResetMode.SOFT, { mode = GitResetMode.SOFT }, Res.string(R.string.git_soft), Res.string(R.string.git_nur_der_branch_bewegt_sich))
-                        ResetOption(mode == GitResetMode.MIXED, { mode = GitResetMode.MIXED }, Res.string(R.string.git_mixed), Res.string(R.string.git_aenderungen_bleiben_im_arbeitsverzeich))
-                        ResetOption(mode == GitResetMode.HARD, { mode = GitResetMode.HARD }, Res.string(R.string.git_hard), Res.string(R.string.git_alles_verwerfen_lokale_aenderungen_geh))
-                    }
-                },
-                confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.ResetConfirmed(dialog.hash, mode)) }) { Text(stringRes(R.string.git_reset)) } },
-                dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } },
-            )
+            CfDialog(
+                title = stringRes(R.string.git_reset_auf_commit),
+                confirmLabel = stringRes(R.string.git_reset),
+                onConfirm = { onEvent(GitUiEvent.ResetConfirmed(dialog.hash, mode)) },
+                onDismiss = dismiss,
+                dismissLabel = stringRes(R.string.common_abbrechen),
+                destructive = true,
+            ) {
+                Column {
+                    Text(stringRes(R.string.git_auf_setzen, state.status?.branch ?: "HEAD", dialog.label), style = MaterialTheme.typography.bodyMedium)
+                    ResetOption(mode == GitResetMode.SOFT, { mode = GitResetMode.SOFT }, Res.string(R.string.git_soft), Res.string(R.string.git_nur_der_branch_bewegt_sich))
+                    ResetOption(mode == GitResetMode.MIXED, { mode = GitResetMode.MIXED }, Res.string(R.string.git_mixed), Res.string(R.string.git_aenderungen_bleiben_im_arbeitsverzeich))
+                    ResetOption(mode == GitResetMode.HARD, { mode = GitResetMode.HARD }, Res.string(R.string.git_hard), Res.string(R.string.git_alles_verwerfen_lokale_aenderungen_geh))
+                }
+            }
         }
 
         GitDialog.SetRemote -> {
@@ -240,6 +272,7 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             var url by remember { mutableStateOf(existing?.url.orEmpty()) }
             AlertDialog(
                 onDismissRequest = dismiss,
+                containerColor = CfColors.panel,
                 title = { Text(stringRes(R.string.git_remote)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -261,7 +294,7 @@ private fun ResetOption(selected: Boolean, onSelect: () -> Unit, title: String, 
         RadioButton(selected, onSelect)
         Column {
             Text(title, style = MaterialTheme.typography.bodyMedium)
-            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
     }
 }

@@ -5,6 +5,7 @@
 package com.codeforge.feature.filetree
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.codeforge.ui3.CfDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -321,7 +322,7 @@ private fun FileTreeNodeRow(
                     },
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = CfColors.textSecondary
                 )
             }
         } else {
@@ -335,9 +336,9 @@ private fun FileTreeNodeRow(
             else -> getFileIcon(file.name)
         }
         val iconTint = if (isDirectory) {
-            MaterialTheme.colorScheme.primary
+            CfColors.brand
         } else {
-            getFileIconTint(file.name, MaterialTheme.colorScheme.onSurfaceVariant)
+            getFileIconTint(file.name, CfColors.textSecondary)
         }
 
         if (entry.kind == FileTreeEntryKind.MODULE || entry.kind == FileTreeEntryKind.GROUP) {
@@ -345,7 +346,7 @@ private fun FileTreeNodeRow(
                 imageVector = if (entry.kind == FileTreeEntryKind.MODULE) Icons.Default.Inventory2 else Icons.Default.FolderSpecial,
                 contentDescription = null,
                 modifier = Modifier.padding(start = 2.dp, end = 8.dp).size(20.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = CfColors.brand
             )
         } else {
             ThemedFileIcon(
@@ -406,7 +407,7 @@ private fun FileTreeToolsMenu(tools: List<FileTreeTool>, onEvent: (FileTreeUiEve
     var open by remember { mutableStateOf(false) }
     Box {
         TooltipIconButton(onClick = { open = true }, label = stringRes(R.string.filetree_tools)) {
-            Text("PT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text("PT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = CfColors.brand)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (tools.isEmpty()) {
@@ -421,7 +422,7 @@ private fun FileTreeToolsMenu(tools: List<FileTreeTool>, onEvent: (FileTreeUiEve
                                 Text(
                                     item.tool.description,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = CfColors.textSecondary
                                 )
                             }
                         }
@@ -495,6 +496,7 @@ private fun FileTreeToolDialog(dialog: ToolDialogState, onEvent: (FileTreeUiEven
     when (dialog) {
         is ToolDialogState.Form -> AlertDialog(
             onDismissRequest = dismiss,
+            containerColor = CfColors.panel,
             title = { Text(dialog.item.tool.label) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -513,26 +515,27 @@ private fun FileTreeToolDialog(dialog: ToolDialogState, onEvent: (FileTreeUiEven
             dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } }
         )
 
-        is ToolDialogState.Install -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.filetree_tool_installieren_titel)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringRes(R.string.filetree_tool_installieren_text, dialog.item.tool.label))
-                    dialog.missing.forEach { r ->
-                        Text("• ${r.manager.id}: ${r.name}", style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
-                    }
+        is ToolDialogState.Install -> CfDialog(
+            title = stringRes(R.string.filetree_tool_installieren_titel),
+            confirmLabel = stringRes(R.string.filetree_tool_installieren),
+            onConfirm = { onEvent(FileTreeUiEvent.ToolInstallConfirmed) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringRes(R.string.filetree_tool_installieren_text, dialog.item.tool.label))
+                dialog.missing.forEach { r ->
+                    Text("• ${r.manager.id}: ${r.name}", style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
                 }
-            },
-            confirmButton = { TextButton(onClick = { onEvent(FileTreeUiEvent.ToolInstallConfirmed) }) { Text(stringRes(R.string.filetree_tool_installieren)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } }
-        )
+            }
+        }
 
         is ToolDialogState.Running -> {
             val scroll = rememberScrollState()
             LaunchedEffect(dialog.lines.size) { scroll.animateScrollTo(scroll.maxValue) }
             AlertDialog(
                 onDismissRequest = {},
+                containerColor = CfColors.panel,
                 title = { Text(dialog.item.tool.label) },
                 text = {
                     Column {
@@ -544,8 +547,8 @@ private fun FileTreeToolDialog(dialog: ToolDialogState, onEvent: (FileTreeUiEven
                                 else -> stringRes(R.string.filetree_tool_fertig, dialog.exitCode ?: -1)
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (dialog.phase == ToolPhase.DONE && dialog.exitCode != 0) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.primary,
+                            color = if (dialog.phase == ToolPhase.DONE && dialog.exitCode != 0) CfColors.error
+                            else CfColors.brand,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                         Text(
@@ -605,7 +608,7 @@ private fun MenuSection(titleRes: Int) {
     Text(
         text = stringRes(titleRes),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = CfColors.brand,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
     )
 }
@@ -662,13 +665,14 @@ private fun FileTreeContextMenuDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(File(target.path).name) },
         text = {
             Column {
                 Text(
                     text = if (target.isDirectory) stringRes(R.string.common_ordner) else stringRes(R.string.common_datei),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
                 if (!target.isDirectory && target.path.endsWith(".apk", ignoreCase = true)) {
@@ -712,14 +716,14 @@ private fun FileTreeContextMenuDialog(
                     headlineContent = {
                         Text(
                             stringRes(R.string.common_loeschen),
-                            color = MaterialTheme.colorScheme.error
+                            color = CfColors.error
                         )
                     },
                     leadingContent = {
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
+                            tint = CfColors.error
                         )
                     },
                     modifier = Modifier.clickable(onClick = onDelete)
@@ -740,12 +744,13 @@ private fun FileTreePropertiesDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.Info,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = CfColors.brand,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Text(stringRes(R.string.filetree_eigenschaften))
@@ -777,13 +782,13 @@ private fun PropertyRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = CfColors.brand,
             fontWeight = FontWeight.SemiBold
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface
+            color = CfColors.text
         )
     }
 }
@@ -797,12 +802,13 @@ private fun FileTreeDeleteConfirmDialog(
     val name = File(target.path).name
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.filetree_loeschen_titel)) },
         text = { Text(stringRes(R.string.filetree_loeschen_nachricht, name)) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.textButtonColors(contentColor = CfColors.error)
             ) {
                 Text(stringRes(R.string.common_loeschen))
             }
@@ -827,6 +833,7 @@ private fun FileTreeNameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(dialogTitle(action.type)) },
         text = {
             OutlinedTextField(

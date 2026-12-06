@@ -5,6 +5,7 @@
 package com.codeforge.feature.filetree
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +43,7 @@ internal fun RenamePlanDialog(
     val root = remember(plan) { commonParent(plan.changes.map { it.path }) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         modifier = modifier,
         title = { Text(stringRes(R.string.filetree_rename_adjust_title)) },
         text = {
@@ -65,7 +67,7 @@ internal fun RenamePlanDialog(
                         }
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp)) {
                     items(plan.changes, key = { it.path }) { change ->
@@ -98,6 +100,7 @@ internal fun RenamePlanDialog(
 internal fun RenamePlanningDialog(modifier: Modifier = Modifier) {
     AlertDialog(
         onDismissRequest = {},
+        containerColor = CfColors.panel,
         modifier = modifier,
         confirmButton = {},
         text = {
