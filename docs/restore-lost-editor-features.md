@@ -2,7 +2,7 @@
 
 **Stand:** 2026-10-15  
 **Modul:** `:feature:editor`  
-**Referenz:** `agy-tasks/19-restore-lost-editor-features.md`, Altrepo-Stand `de2caf0`
+**Referenz:** `.agents/agy/19-restore-lost-editor-features.md`, Altrepo-Stand `de2caf0`
 
 ---
 

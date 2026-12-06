@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 15 (`agy-tasks/15-verify-layout-designer.md`) war die vollständige Verifikation des visuellen Editors für Android-View-Layout-XML im Modul `:feature:layoutdesigner`:
+Ziel von Task 15 (`.agents/agy/15-verify-layout-designer.md`) war die vollständige Verifikation des visuellen Editors für Android-View-Layout-XML im Modul `:feature:layoutdesigner`:
 1. **JVM-Unit-Tests**: Verifikation aller 14 Tests (`LayoutModelTest`: 11, `LayoutScannerTest`: 3).
 2. **Compose- & Hilt-UI-Kompilierung**: Überprüfung der Material-3-Komponenten (`ModalBottomSheet`, `VerticalDivider`, `HorizontalDivider`, `CircularProgressIndicator`) und Icons (`SpaceBar`, `TouchApp`, `HourglassEmpty`, `AutoMirrored.*`).
 3. **Geräte-Workflow & Navigation**:

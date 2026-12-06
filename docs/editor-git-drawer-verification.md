@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 10 (`agy-tasks/10-verify-editor-git-drawer.md`) war die vollständige Überprüfung und Verifikation der Editor-Werkzeuge, der Git-Erweiterungen (JGit), der Drawer-Leiste und des Submodule Makers:
+Ziel von Task 10 (`.agents/agy/10-verify-editor-git-drawer.md`) war die vollständige Überprüfung und Verifikation der Editor-Werkzeuge, der Git-Erweiterungen (JGit), der Drawer-Leiste und des Submodule Makers:
 
 * **Module**:
   * `:libs:code-tools` (Such-, Format-, Zeilen- und Submodule-Maker-Logik)

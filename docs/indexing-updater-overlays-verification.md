@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 08 (`agy-tasks/08-verify-indexing-updater-overlays.md`) war die Verifikation und Validierung der Komponenten für Projekt-Indexierung, Dependency-Updates und Editor-Overlays:
+Ziel von Task 08 (`.agents/agy/08-verify-indexing-updater-overlays.md`) war die Verifikation und Validierung der Komponenten für Projekt-Indexierung, Dependency-Updates und Editor-Overlays:
 
 * **Module**:
   * `:libs:indexing-api` (JVM) & `:libs:indexing-impl` (Android-Bibliothek, Hilt)

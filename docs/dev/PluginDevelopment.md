@@ -3,7 +3,7 @@
 Dieser Leitfaden führt dich durch die komplette Plugin-Entwicklung für CodeForge Mobile: von der Wahl der Plugin-Art über Manifest, Bauen und Testen bis zum Veröffentlichen. Alle Beispiele liegen als lauffähige Quellen im Repository (`examples/guide/`, `templates/`, `examples/`, `tool-plugins/`) und werden von Unit-Tests mit den echten Parsern geprüft (`GuidePluginsValidTest`, `TemplatesValidTest`, `ExamplePluginsValidTest`).
 
 !!! warning "Stand der Prüfung"
-    Manifeste, Dateien und Skripte sind im Build und per Unit-Test geprüft, das Code-Plugin ist kompiliert und zu `classes.dex` gepackt. **Auf einem Gerät installiert und ausgeführt** wurde noch nichts davon (offene Punkte: `agy-tasks/61-erweiterungssystem-geraetepruefung.md`). Plane beim ersten echten Test Nacharbeit ein.
+    Manifeste, Dateien und Skripte sind im Build und per Unit-Test geprüft, das Code-Plugin ist kompiliert und zu `classes.dex` gepackt. **Auf einem Gerät installiert und ausgeführt** wurde noch nichts davon (offene Punkte: `.agents/agy/61-erweiterungssystem-geraetepruefung.md`). Plane beim ersten echten Test Nacharbeit ein.
 
 Die Feldreferenz zu jedem Beitragstyp steht in [Erweiterungssystem](../extensions.md), der Modellvergleich in [Plugin-Modelle im Vergleich](../plugin-modelle-vergleich.md). Hier geht es um den Weg.
 

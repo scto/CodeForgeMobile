@@ -2,7 +2,7 @@
 
 Stand: neu hinzugefügt. **Nichts davon wurde mit Gradle/Android gebaut** (kein SDK in der Entwicklungsumgebung);
 die reine JVM-Logik (Parser, Versionsvergleich, Scanner, Repository-Fluss) ist mit `kotlinc` kompiliert und
-per Unit-Tests geprüft (29 Tests Gradle-Module + 5 Farb-Scanner-Tests). Offene Verifikation: `agy-tasks/08-verify-indexing-updater-overlays.md`.
+per Unit-Tests geprüft (29 Tests Gradle-Module + 5 Farb-Scanner-Tests). Offene Verifikation: `.agents/agy/08-verify-indexing-updater-overlays.md`.
 
 ## Module
 

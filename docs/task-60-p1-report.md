@@ -8,7 +8,7 @@
 
 ## 1. Zielsetzung
 
-Gemäß **Task 60 (P1)** aus `agy-tasks/60-agy-prompts-offene-punkte.md` und den Vorgaben aus `agy-tasks/58` und `agy-tasks/59`:
+Gemäß **Task 60 (P1)** aus `.agents/agy/60-agy-prompts-offene-punkte.md` und den Vorgaben aus `.agents/agy/58` und `.agents/agy/59`:
 1. `./gradlew :app:assembleDebug` ausführen. Fehler minimal und ohne Refactorings beheben, jeden Fix einzeln committen.
 2. `./gradlew testDebugUnitTest` für alle Module ausführen. Umgebungsbedingtes Verhalten von `ExtensionsManagerTest` bei Vorhandensein von `rust-analyzer` im `$PATH` dokumentieren.
 3. `./gradlew lintDebug` ausführen; neue Warnungen/Fehler aus den Commits `dbe72af` und `f804221` beheben.
@@ -72,4 +72,4 @@ Beim initialen Ausführen von `./gradlew lintDebug` brachen mehrere Module mit A
 
 * **Interaktive Gerätetests (P2, P3, P6):**
   - Die interaktiven UI- und Hardware-Prüfungen auf einem laufenden Gerät oder Emulator (z. B. Terminal-Schriftgrößenänderung auf dem Bildschirm, Pinch-Zoom-Konsistenz, Softkeyboard bei Hardware-Tastatur, Zwischenablage-Shortcuts mit Hardware-Tastatur, Kill-on-Exit im Task-Manager nach Prozessprüfung) wurden in dieser Build-/Lint-Phase nicht ausgeführt.
-  - Dies entspricht der Vorgabe in `agy-tasks/60-agy-prompts-offene-punkte.md`, wonach P1 eine reine Code-/Build-Aufgabe darstellt und die interaktiven Gerätetests (P2, P3, P6) zurückgestellt sind, bis ein physisches Gerät / ADB angebunden ist.
+  - Dies entspricht der Vorgabe in `.agents/agy/60-agy-prompts-offene-punkte.md`, wonach P1 eine reine Code-/Build-Aufgabe darstellt und die interaktiven Gerätetests (P2, P3, P6) zurückgestellt sind, bis ein physisches Gerät / ADB angebunden ist.

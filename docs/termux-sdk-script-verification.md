@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 11 (`agy-tasks/11-verify-termux-sdk-script.md`) war die ganzheitliche Überprüfung und Verifikation der Termux-Terminal-Umgebung, des SDK-Bootstrap-Skripts `codeforge-env`, des SDK-Managers und der Onboarding-Integration nach der Bereinigung von PRoot/Multi-Distro (ADR-3):
+Ziel von Task 11 (`.agents/agy/11-verify-termux-sdk-script.md`) war die ganzheitliche Überprüfung und Verifikation der Termux-Terminal-Umgebung, des SDK-Bootstrap-Skripts `codeforge-env`, des SDK-Managers und der Onboarding-Integration nach der Bereinigung von PRoot/Multi-Distro (ADR-3):
 
 1. **Gradle Build- & Namespace-Verifikation (`assembleDebug`)**:
    - Kompilierung von `:libs:terminal-engine`, `:libs:plugin-api`, `:feature:onboarding`, `:feature:sdkmanager`, `:feature:terminal`, `:feature:settings` und `:app`.

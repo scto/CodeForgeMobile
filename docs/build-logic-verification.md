@@ -1,7 +1,7 @@
 # Verifikation: Build-Logic, Convention-Plugins und Modul-Builds
 
 Stand: **2026-10-13**  
-Ausgeführt und verifiziert auf der Zielplattform **Linux aarch64 (Android/Termux)** gemäß Auftrag [`agy-tasks/12-verify-build-logic.md`](../agy-tasks/12-verify-build-logic.md).
+Ausgeführt und verifiziert auf der Zielplattform **Linux aarch64 (Android/Termux)** gemäß Auftrag [`.agents/agy/12-verify-build-logic.md`](../.agents/agy/12-verify-build-logic.md).
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Datum:** 2026-10-21  
 **Status:** Implementiert & verifiziert  
-**Referenz-Task:** `agy-tasks/45-bootstrap-consistency.md`
+**Referenz-Task:** `.agents/agy/45-bootstrap-consistency.md`
 
 ---
 

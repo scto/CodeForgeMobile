@@ -2,7 +2,7 @@
 
 **Datum:** 2026-10-21  
 **Status:** Implementiert & verifiziert  
-**Referenz-Task:** `agy-tasks/46-viewmodel-init-order-crash.md`
+**Referenz-Task:** `.agents/agy/46-viewmodel-init-order-crash.md`
 
 ---
 

@@ -1,7 +1,7 @@
 # Task 25 – Bericht: Große Pakete (> 100 MB) per Release-Asset installieren
 
 **Datum:** 2026-10-18  
-**Auftrag:** `agy-tasks/25-large-packages-release-assets.md`
+**Auftrag:** `.agents/agy/25-large-packages-release-assets.md`
 
 ---
 
@@ -62,7 +62,7 @@ Per `grep -rn --exclude-dir=build --exclude-dir=.gradle "pkg install\|apt instal
 ### 2.4 Dokumentation & Statusdateien (Auftrag 6)
 * `docs/BOOTSTRAP-WORKFLOW.md`: Abschnitt **„Große Pakete (> 100 MB)“** ergänzt.
 * `README.md` & `README_DE.md`: Abschnitt unter **„Termux Bootstrap & Large Packages (`> 100 MB`)“** ergänzt.
-* `agy-tasks/TASKS-STATUS.md`, `agy-tasks/README.md`, `STATUS.md` und `CHANGELOG.md` um Task 25 aktualisiert.
+* `.agents/agy/TASKS-STATUS.md`, `.agents/agy/README.md`, `STATUS.md` und `CHANGELOG.md` um Task 25 aktualisiert.
 
 ---
 

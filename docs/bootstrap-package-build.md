@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, NDK 29.0.14206
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 04 (`agy-tasks/04-termux-bootstrap-package-build.md`) war die Einbindung des korrigierten, verifizierten Releases `bootstrap-2026.10.11` aus dem Repository `scto/terminal-packages-codeforge`:
+Ziel von Task 04 (`.agents/agy/04-termux-bootstrap-package-build.md`) war die Einbindung des korrigierten, verifizierten Releases `bootstrap-2026.10.11` aus dem Repository `scto/terminal-packages-codeforge`:
 - Ablösung des defekten Alt-Releases `2026.10.08`.
 - Verifikation des Präfix `/data/data/com.codeforge.app/files/usr` (ADR-5).
 - Anpassung der Build-Logik (`TerminalBootstrapPackagesPlugin`) und Konfiguration (`gradle.properties`) auf `aarch64` und `arm` (Fokus auf Pixel 9 Pro XL / ARM-Zielgeräte).

@@ -550,7 +550,7 @@ Messwerte auf dem Entwicklungsrechner (JVM / Android Runtime):
 ### Aktualisierte Dokumentation
 1. `docs/layout-designer.md`: Vollständig überarbeitet mit Gesten-Übersicht, Tastenkürzeln, Architektur der neuen Pakete (`dnd`, `res`, `lint`, `files`), technischen Entscheidungen und ehrlichen Grenzen.
 2. `docs/device-test-checklist.md`: Ergänzt um Abschnitt `G. Layout-Designer (Visueller XML-Editor)` mit 10 detaillierten manuellen Testfällen (`DSG-01` bis `DSG-10`).
-3. `STATUS.md`, `agy-tasks/TASKS-STATUS.md`, `agy-tasks/README.md`: Aktualisiert auf den Stand von Task 41 (abgeschlossen).
+3. `STATUS.md`, `.agents/agy/TASKS-STATUS.md`, `.agents/agy/README.md`: Aktualisiert auf den Stand von Task 41 (abgeschlossen).
 
 ---
 

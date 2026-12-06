@@ -97,7 +97,7 @@ Bonsai-Dateibaum kommen über `OpenFileRequestBridge` (`:core:navigation`) an,
 nicht direkt vom Feature-Modul.
 
 **Bekannte offene Punkte** (Details siehe `TREESITTER.md`, `ASSETS.md`,
-`agy-tasks/01-...md`, `agy-tasks/02-...md`):
+`.agents/agy/01-...md`, `.agents/agy/02-...md`):
 - TreeSitter-Core-Library (`com.itsaky.androidide.treesitter:android-tree-sitter`)
   noch nicht als Dependency ergänzt — ohne sie schlägt jeder
   `System.loadLibrary`-Aufruf für eine Pro-Sprache-`.so` fehl.
@@ -107,7 +107,7 @@ nicht direkt vom Feature-Modul.
   TODO-Kommentar/Sonderbehandlung; das ist nicht der Fall, jetzt als echtes
   `TODO(Thomas)-OFFEN` markiert.
 - TextMate-Grammars/Themes/Query-Dateien für die meisten Sprachen fehlen noch
-  (siehe `agy-tasks/01-textmate-grammars-themes.md`).
+  (siehe `.agents/agy/01-textmate-grammars-themes.md`).
 
 ---
 
@@ -175,4 +175,4 @@ werden transitiv eingebunden:
 gefunden — der Workspace-Orchestrierungscode selbst ist vollständig, offene
 Punkte liegen ausschließlich in den Subsystemen, die er komponiert (Bonsai: s.
 Abschnitt 1; Sora/TreeSitter/TextMate: s. Abschnitt 2 und
-`agy-tasks/01`–`02`; Termux/PRoot: s. `docs/sub/TERMUX-PORTING.md`).
+`.agents/agy/01`–`02`; Termux/PRoot: s. `docs/sub/TERMUX-PORTING.md`).

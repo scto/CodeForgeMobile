@@ -73,4 +73,4 @@ Bundle-Mitglieder müssen ebenfalls im Katalog stehen, damit sie automatisch mit
 
 * `python3 templates/build.py` validiert JSON und referenzierte Dateien.
 * `./gradlew :core:domain:testDebugUnitTest` (`TemplatesValidTest`) prüft die Vorlagen mit den echten Parsern.
-* Nicht auf einem Gerät geprüft: siehe `agy-tasks/61-erweiterungssystem-geraetepruefung.md`.
+* Nicht auf einem Gerät geprüft: siehe `.agents/agy/61-erweiterungssystem-geraetepruefung.md`.

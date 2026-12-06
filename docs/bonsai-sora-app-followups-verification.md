@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 07 (`agy-tasks/07-bonsai-sora-app-followups.md`) war die Behebung der Erkennungslücke für `CMakeLists.txt` in der TreeSitter-Sprachzuordnung:
+Ziel von Task 07 (`.agents/agy/07-bonsai-sora-app-followups.md`) war die Behebung der Erkennungslücke für `CMakeLists.txt` in der TreeSitter-Sprachzuordnung:
 
 * **Problem**: `TreeSitterGrammar.fromPath(path: String)` leitete die Grammatik bisher ausschließlich aus der Dateiendung (`path.substringAfterLast('.', "")`) ab. Da `CMakeLists.txt` keine klassische Dateiendung besitzt, wurde die Datei nicht als `CMAKE` erkannt, obwohl `TreeSitterGrammar.CMAKE` bereits vorhanden war.
 * **Betroffene Komponenten**:

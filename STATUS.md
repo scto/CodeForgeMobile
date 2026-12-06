@@ -3,7 +3,7 @@
 **Version:** 3.6.3 (`versionCode 30603`) · **Stand:** 2026-10-18 · **Module:** 43 · **Kotlin-Dateien:** ~330 · **Strings:** 848 (Englisch Standard, Deutsch `values-de`)
 
 > ✅ **Build:** `./gradlew assembleDebug` läuft laut Inhaber (Stand 2026-10-16, on-device in Termux aarch64) ohne Fehler; die Verifikationsberichte zu Task 08–15 liegen in `docs/*-verification.md`.
-> ⚠️ **Noch nicht geprüft:** Verhalten auf dem Gerät (Bootstrap-Installation, W^X unter `targetSdk 28`, Layouts, Tastatur, LSP). Checkliste: `docs/device-test-checklist.md` (28 Testfälle, alle „ungeprüft“). Aufträge: `agy-tasks/README.md`.
+> ⚠️ **Noch nicht geprüft:** Verhalten auf dem Gerät (Bootstrap-Installation, W^X unter `targetSdk 28`, Layouts, Tastatur, LSP). Checkliste: `docs/device-test-checklist.md` (28 Testfälle, alle „ungeprüft“). Aufträge: `.agents/agy/README.md`.
 
 Legende: ✅ umgesetzt (gebaut) · 🧪 zusätzlich JVM-getestet · 🟡 teilweise · ⬜ offen
 
@@ -25,7 +25,7 @@ Legende: ✅ umgesetzt (gebaut) · 🧪 zusätzlich JVM-getestet · 🟡 teilwei
 |---|---|---|
 | Termux-Vendoring (`termux-emulator/-view/-shared/-app`), GPLv3 + volle `TermuxActivity`-Multi-Session-UI (Standard) & kompakter Compose-Fallback | ✅ | `docs/sub/TERMUX-PORTING.md`, `docs/task-24-report.md` |
 | Terminal-Feature auf Termux-Shell (`TerminalSessionRepositoryImpl`) | ✅ | `libs/terminal-engine/BOOTSTRAP.md` |
-| `codeforge-env` (JDK, SDK, CMake, NDK; `--machine`-Protokoll, sichtbare APT-/Setup-Fehlerausgabe, Logdatei & Installation großer Pakete > 30 MiB über `large-packages.txt`) | ✅ 🧪 | `agy-tasks/11-…`, `docs/task-24-report.md`, `docs/task-25-report.md`, `docs/apt-pool-size-report.md` |
+| `codeforge-env` (JDK, SDK, CMake, NDK; `--machine`-Protokoll, sichtbare APT-/Setup-Fehlerausgabe, Logdatei & Installation großer Pakete > 30 MiB über `large-packages.txt`) | ✅ 🧪 | `.agents/agy/11-…`, `docs/task-24-report.md`, `docs/task-25-report.md`, `docs/apt-pool-size-report.md` |
 | Onboarding: Intro (mit `icon.xml`-Logo & Previews) → Berechtigungen (`MANAGE_EXTERNAL_STORAGE`, Pakete installieren/löschen, `ON_RESUME`-Refresh) → Setup (inkl. Second-Stage-Fix) → `TermuxActivity` mit Autostart | ✅ | `feature/onboarding`, `docs/task-24-report.md` |
 | SDK-Manager (GUI über `codeforge-env`) | ✅ | `feature/sdkmanager` |
 
@@ -59,7 +59,7 @@ Legende: ✅ umgesetzt (gebaut) · 🧪 zusätzlich JVM-getestet · 🟡 teilwei
 6. Material-3-Expressive-Komponenten erst, wenn eine stabile material3 ≥ 1.4 in der BOM liegt (Entscheidung Task 22).
 7. Play-Store: nicht möglich mit `targetSdk = 28` (nötig für Termux-Binaries ab Android 10); Verteilung über F-Droid/GitHub/Sideload.
 8. Code-Style: ktlint-Befunde (Paketname `template_engine`, Generator-Funktionsnamen) – Entscheidung über Umbenennung offen (`docs/verification-followups-report.md`).
-9. **Portierung aus lokalem Experimentzweig (`agy-tasks/16-port-local-experiment-features.md`)**:
+9. **Portierung aus lokalem Experimentzweig (`.agents/agy/16-port-local-experiment-features.md`)**:
    - ✅ Item 1: Editor & Image Preview (Minimap, Rainbow Brackets, Pinch-Zoom, Desktop-Shortcuts, Diagnose-UI, `ImageFilePreview`)
    - ✅ Item 2: Dateibaum (theme-adaptive Einrückungslinien, 2-zeilige Dateiinfo, Vollzeilen-Tap, Kontextmenü „Eigenschaften“, Löschdialog)
    - ✅ Item 3: Theme Studio (15 Presets, horizontale Live-Vorschau, RGB-Colorpicker mit 10 Swatches)
@@ -82,7 +82,7 @@ Legende: ✅ umgesetzt (gebaut) · 🧪 zusätzlich JVM-getestet · 🟡 teilwei
 
 > Die folgenden Abschnitte stammen aus dem ursprünglichen `STATUS.md` (Termix/Nyamux-Linie mit Rootfs). Sie beschreiben
 > Reparaturen an Code, der in diesem Repository-Stand **nicht** vorliegt (z. B. `nyamux-terminal.jar`, `DistroBootstrapRepository`, `RootfsDownloader`),
-> und sind nur als Referenz für das Portieren (`agy-tasks/16`) aufgehoben. Der Modulname `:core:resourcess` war ein Tippfehler – gebaut wird `:core:resources`.
+> und sind nur als Referenz für das Portieren (`.agents/agy/16`) aufgehoben. Der Modulname `:core:resourcess` war ein Tippfehler – gebaut wird `:core:resources`.
 
 # 📊 Aktueller Status
 

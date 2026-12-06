@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 14 (`agy-tasks/14-verify-adaptive-expressive.md`) war die vollständige Überprüfung und Verifikation von:
+Ziel von Task 14 (`.agents/agy/14-verify-adaptive-expressive.md`) war die vollständige Überprüfung und Verifikation von:
 1. **Toolchain- und Bibliotheksversionen** in `gradle/libs.versions.toml`:
    - Kotlin 2.1.21, KSP 2.1.21-2.0.1, Hilt 2.56.2
    - Compose BOM 2025.09.00 (löst Compose Material3 1.3.2 auf)

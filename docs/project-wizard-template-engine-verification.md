@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 09 (`agy-tasks/09-verify-project-wizard-template-engine.md`) war die Verifikation und Bereinigung der neu aufgebauten Template-Engine und des Projekt-Wizards:
+Ziel von Task 09 (`.agents/agy/09-verify-project-wizard-template-engine.md`) war die Verifikation und Bereinigung der neu aufgebauten Template-Engine und des Projekt-Wizards:
 
 * **Module**:
   * `:libs:template-engine` (Code-Generierung, AssetSource, `ProjectGenerator`)

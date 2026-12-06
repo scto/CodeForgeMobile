@@ -1,4 +1,4 @@
-# Task 60 P2 – Gerätetest & Funktionsprüfung Editor, LSP, Git, Dateibaum (agy-tasks/59)
+# Task 60 P2 – Gerätetest & Funktionsprüfung Editor, LSP, Git, Dateibaum (.agents/agy/59)
 
 **Datum:** 2026-10-27  
 **Branch:** `main`  
@@ -9,14 +9,14 @@
 ## 1. Ausgangslage & Umgebung
 
 * **Prüfungsauftrag:**
-  - `agy-tasks/59-xed-git-terminal-settings-and-lsp-verify.md` komplett prüfen.
+  - `.agents/agy/59-xed-git-terminal-settings-and-lsp-verify.md` komplett prüfen.
   - APK auf Emulator/Gerät via ADB installieren.
   - Pro Punkt "ok / Fehler / nicht prüfbar" protokollieren.
   - Nicht Prüfbares ehrlich unter "nicht getestet" festhalten.
 * **ADB- und Geräte-Status:**
   - `adb devices` ergab: `List of devices attached` (kein Gerät/Emulator verbunden).
   - Verbindung zu `127.0.0.1:5555` lieferte: `Connection refused`.
-  - In der vorliegenden Termux-CLI-Umgebung steht kein aktiver Display-Server / ADB-Gerätekanal für interaktive APK-Installationen und Screen-Captures zur Verfügung. Gemäß `agy-tasks/60-agy-prompts-offene-punkte.md` (Abschnitt *Reihenfolge ohne Gerät/PC/WLAN*) sind physische Display- und Tastaturprüfungen zurückgestellt.
+  - In der vorliegenden Termux-CLI-Umgebung steht kein aktiver Display-Server / ADB-Gerätekanal für interaktive APK-Installationen und Screen-Captures zur Verfügung. Gemäß `.agents/agy/60-agy-prompts-offene-punkte.md` (Abschnitt *Reihenfolge ohne Gerät/PC/WLAN*) sind physische Display- und Tastaturprüfungen zurückgestellt.
   - Alle Funktionen wurden daher auf Code-, Wiring-, Asset- und Unit-Test-Ebene tiefgehend validiert und bewertet.
 
 ---

@@ -8,7 +8,7 @@
 
 ## 1. Übersicht & Ziel
 
-Ziel dieses Auftrags (`agy-tasks/02-treesitter-native-libs.md`) war die Vervollständigung der Tree-sitter-Unterstützung in `:feature:editor` für die zehn Ziel-Sprachen:
+Ziel dieses Auftrags (`.agents/agy/02-treesitter-native-libs.md`) war die Vervollständigung der Tree-sitter-Unterstützung in `:feature:editor` für die zehn Ziel-Sprachen:
 **Kotlin, Java, JSON, XML, C++, C, Bash, CMake, TOML und YAML**.
 
 Hierbei waren folgende Kernkomponenten einzubinden und zu verifizieren:
@@ -109,7 +109,7 @@ Die Disassemblierung von `TSLanguage.loadLanguage` im Bytecode ergab, dass `load
 
 ## 4. Phase 2 / Task 20: Native Bibliotheken für Bash, CMake, TOML, YAML
 
-In Task 20 (`agy-tasks/20-treesitter-remaining-native-langs.md`) wurden die verbleibenden 4 Sprachen nativ kompiliert und vollständig integriert.
+In Task 20 (`.agents/agy/20-treesitter-remaining-native-langs.md`) wurden die verbleibenden 4 Sprachen nativ kompiliert und vollständig integriert.
 
 ### 4.1 Reverse Engineering & ABI-Kompatibilität
 
@@ -195,5 +195,5 @@ Mit `llvm-readelf --dyn-symbols` wurde nachgewiesen, dass jede Bibliothek das f�
 - 6 Sprachen via Maven-Central AARs (`com.itsaky.androidide.treesitter:*:4.3.1`).
 - 4 Sprachen via reproduzierbar und automatisiert mit NDK 29 gebauter Shared Libraries (`libtree-sitter-*.so`).
 - Alle 10 Sprachen verfügen über vollständige `highlights.scm`-Query-Dateien.
-- Alle Akzeptanzkriterien aus `agy-tasks/02-treesitter-native-libs.md` und `agy-tasks/20-treesitter-remaining-native-langs.md` sind zu 100% erfüllt.
+- Alle Akzeptanzkriterien aus `.agents/agy/02-treesitter-native-libs.md` und `.agents/agy/20-treesitter-remaining-native-langs.md` sind zu 100% erfüllt.
 

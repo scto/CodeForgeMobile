@@ -1,7 +1,7 @@
 # Task 24 Report – Onboarding-Farben, Rechte, Launcher-Icon, volle Termux-UI, sichtbare Setup-Fehler & Bootstrap Second-Stage
 
 **Datum:** 2026-10-18  
-**Auftrag:** [`agy-tasks/24-onboarding-permissions-icon-termux-ui.md`](file:///data/data/com.termux/files/home/CodeForgeMobile/agy-tasks/24-onboarding-permissions-icon-termux-ui.md)
+**Auftrag:** [`.agents/agy/24-onboarding-permissions-icon-termux-ui.md`](file:///data/data/com.termux/files/home/CodeForgeMobile/.agents/agy/24-onboarding-permissions-icon-termux-ui.md)
 
 ---
 

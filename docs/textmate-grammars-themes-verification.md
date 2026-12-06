@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 01 (`agy-tasks/01-textmate-grammars-themes.md`) war die Vervollständigung aller TextMate-Highlighting-Assets in `:feature:editor`, sodass der bisherige Fallback auf Plain-Text nicht mehr notwendig ist:
+Ziel von Task 01 (`.agents/agy/01-textmate-grammars-themes.md`) war die Vervollständigung aller TextMate-Highlighting-Assets in `:feature:editor`, sodass der bisherige Fallback auf Plain-Text nicht mehr notwendig ist:
 
 * **Grammatiken** (`grammars/`): Kotlin, Java, XML, JSON
 * **Sprachkonfigurationen** (`languages/`): Bracket-Pairs, Kommentar-Syntax und Auto-Closing-Pairs für Kotlin, Java, XML, JSON

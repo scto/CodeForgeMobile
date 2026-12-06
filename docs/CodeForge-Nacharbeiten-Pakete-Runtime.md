@@ -46,7 +46,7 @@ Alle Befehle und Eingabewerte unten stammen aus dem Repo oder aus deinen Ausgabe
 
 ---
 
-# Teil A – Nacharbeiten nach den agy-tasks 36 bis 47
+# Teil A – Nacharbeiten nach den .agents/agy 36 bis 47
 
 ## A1. Ausgangslage (was jetzt wirklich offen ist)
 
@@ -232,7 +232,7 @@ Stages `00-codeforge`, `09-nodejs`, `13-pure-tools`, `14-ide-tools`, `16-native-
 1. Job-Zusammenfassung lesen: Welche Pakete „gebaut“, „übersprungen“, „FEHLER“? (Bei `keep_going` wird der Job auch bei Einzelfehlern grün.)
 2. Prüfen, ob `https://scto.github.io/terminal-packages-codeforge/dists/stable/Release` (und `InRelease`) erreichbar ist und die neue Zeit zeigt. **[offen]**: GitHub Pages braucht oft einige Minuten.
 3. Auf dem Gerät: `apt update`, dann die Schleife aus Schritt 4. Bei großen Paketen zusätzlich `curl -fsSL https://scto.github.io/terminal-packages-codeforge/large-packages.txt`.
-4. Neue Gruppen in `agy-tasks/TASKS-STATUS.md` und `docs/BOOTSTRAP-WORKFLOW.md` eintragen (die Tabelle „Stand der ersten Läufe“ ist veraltet).
+4. Neue Gruppen in `.agents/agy/TASKS-STATUS.md` und `docs/BOOTSTRAP-WORKFLOW.md` eintragen (die Tabelle „Stand der ersten Läufe“ ist veraltet).
 
 ---
 

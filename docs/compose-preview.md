@@ -1,7 +1,7 @@
 # Compose-Preview (`:feature:composepreview`)
 
 **Stand:** Repo `ae1824f` · **Verifiziert:** nichts davon wurde auf einem Gerät ausgeführt. Der Code kompiliert (Build grün), die Pipeline lief aber nie.
-Dieses Dokument beschreibt, was das Modul tut, was ihm fehlt (vor allem die Jar-Dateien) und in welcher Reihenfolge es sich verifizieren lässt. Zugehöriger Auftrag: `agy-tasks/26-compose-preview-compiler-runtime.md`.
+Dieses Dokument beschreibt, was das Modul tut, was ihm fehlt (vor allem die Jar-Dateien) und in welcher Reihenfolge es sich verifizieren lässt. Zugehöriger Auftrag: `.agents/agy/26-compose-preview-compiler-runtime.md`.
 
 ## 1. Ziel
 Im Editor öffnet der Nutzer eine Kotlin-Datei mit `@Composable`-Funktionen. Das Preview-Panel kompiliert die Datei **auf dem Gerät**, lädt das Ergebnis und zeigt die gewählte Funktion als Bild. Kein Gradle-Build nötig.

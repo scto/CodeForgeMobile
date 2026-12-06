@@ -16,7 +16,7 @@ Dieses Grundgerüst wurde nach der Spezifikation im Attachment (`android-ide-arc
 - Alle übrigen Module (`:feature:*`, `:libs:*`, restliche `:core:*`) besitzen bereits ein korrektes, kompilierendes `build.gradle.kts` inkl. Dependency-Regel (`:feature:*` → nur `:core:*`, keine Feature-Feature-Abhängigkeiten) und leeres `AndroidManifest.xml` — bereit, um gemäß Abschnitt 5, 6, 8, 9 des Skills befüllt zu werden.
 
 ## Nächste sinnvolle Schritte (Stand 2026-10-07)
-1. **Erster echter Build:** `./gradlew :app:assembleDebug` – bisher wurde nichts mit Gradle/Android gebaut. Reihenfolge der Prüfaufträge: `agy-tasks/12`, `13`, `14`, `11`, `08`–`10`.
+1. **Erster echter Build:** `./gradlew :app:assembleDebug` – bisher wurde nichts mit Gradle/Android gebaut. Reihenfolge der Prüfaufträge: `.agents/agy/12`, `13`, `14`, `11`, `08`–`10`.
 2. Versionen in `gradle/libs.versions.toml` (Kotlin 2.1.21, KSP, Hilt 2.56.2, Compose BOM 2025.09.00) gegen Maven/Google verifizieren (`docs/adaptive-edge-to-edge-expressive.md`).
 3. Bootstrap-Pakete für `com.codeforge.app` bauen/hosten (`libs/terminal-engine/BOOTSTRAP.md`); W^X-Ausführbarkeit auf targetSdk 35 auf dem Gerät testen.
 4. `:libs:lsp-client` → `LspClientRepository`-Implementierung (JSON-RPC); `:libs:gradle-tooling-bridge` (Socket/AIDL); `:feature:layoutdesigner` ist umgesetzt (`docs/layout-designer.md`), aber ungebaut.

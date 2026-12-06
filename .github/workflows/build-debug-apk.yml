@@ -23,7 +23,7 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
-      - "agy-tasks/**"
+      - ".agents/agy/**"
       - "apt-*.conf"
       - "apt-groups.json"
       - ".github/workflows/build-bootstrap-repo.yml"
@@ -33,7 +33,7 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
-      - "agy-tasks/**"
+      - ".agents/agy/**"
 
 permissions:
   contents: read

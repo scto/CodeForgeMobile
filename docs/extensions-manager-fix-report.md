@@ -3,7 +3,7 @@
 > **Datum:** 16. Oktober 2026  
 > **Status:** Erfolgreich umgesetzt & verifiziert  
 > **Arbeitsbereich:** `:feature:settings`, `:core:domain`, `:core:resources`, `:feature:editor`, `:libs:lsp-client`, `:app`  
-> **Referenz:** `agy-tasks/23-fix-extensions-manager.md`, Task 16 Punkt 4
+> **Referenz:** `.agents/agy/23-fix-extensions-manager.md`, Task 16 Punkt 4
 
 ---
 
@@ -146,12 +146,12 @@ Folgende automatisierte Tests sichern die Funktionalität ab:
 
 - **`plan-apt-build.sh`:** Duplikat im Projekt-Root entfernt (`git rm plan-apt-build.sh`), alle Referenzen auf `.github/scripts/plan-apt-build.sh` umgebogen.
 - **`mirror-integration.patch`:** Aus dem Git-Tracking entfernt (`git rm --cached`).
-- **Dokumentations-Referenzen:** `values-en`-Reste in `docs/project-wizard-and-template-engine.md`, `agy-tasks/13-verify-resources.md` und `STATUS.md` bereinigt.
+- **Dokumentations-Referenzen:** `values-en`-Reste in `docs/project-wizard-and-template-engine.md`, `.agents/agy/13-verify-resources.md` und `STATUS.md` bereinigt.
 - **String-Synchronisation:**
   - Neue Strings für Termux-Hinweise, Voraussetzungen und LSP-Status hinzugefügt.
   - `python3 scripts/check_string_locales.py` bestätigt **834 Strings** synchron in Englisch (`values/`) und Deutsch (`values-de/`).
   - `python3 scripts/find_hardcoded_strings.py --check` meldet 0 hartcodierte Strings.
-  - Dokumente (`docs/resources-and-strings.md`, `docs/restore-lost-editor-features.md`, `agy-tasks/17-externalize-hardcoded-strings.md`, `agy-tasks/TASKS-STATUS.md`, `STATUS.md`) auf 834 aktualisiert.
+  - Dokumente (`docs/resources-and-strings.md`, `docs/restore-lost-editor-features.md`, `.agents/agy/17-externalize-hardcoded-strings.md`, `.agents/agy/TASKS-STATUS.md`, `STATUS.md`) auf 834 aktualisiert.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Datum:** 2026-10-25  
 **Status:** Implementiert & verifiziert  
-**Referenz-Task:** `agy-tasks/54-editor-tabrow-empty-crash.md`
+**Referenz-Task:** `.agents/agy/54-editor-tabrow-empty-crash.md`
 
 ---
 

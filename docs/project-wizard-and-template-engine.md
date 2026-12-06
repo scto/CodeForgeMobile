@@ -2,7 +2,7 @@
 
 Stand: Oktober 2026. Der alte Wizard und die alte Template-Engine (Freemarker, `manifest.json`, `BuiltInTemplates`, die vier Altvorlagen `compose_empty_activity`, `java_console_app`, `kotlin_cli_app`, `multi_module_android`) sind **vollständig entfernt**. Beide Module wurden ausschließlich auf Basis des mitgelieferten NeonIDE-Wizards (ZIP: `projectwizard/`, `assets/`, `res/`) neu aufgebaut. Es gibt kein Freemarker mehr (Abhängigkeit und Katalogeintrag gelöscht).
 
-> **Verifikation:** Gebaut wurde nichts mit Gradle/Android-SDK. Mit `kotlinc` kompiliert und getestet sind die reinen JVM-Teile (Domain-Modelle, Validator, alle Template-Funktionen, `ProjectGenerator`): 12 Tests grün. Compose-UI, Hilt/KSP, Proto-Codegen und der Gradle-Build der erzeugten Projekte sind **nicht** geprüft → `agy-tasks/09-verify-project-wizard-template-engine.md`.
+> **Verifikation:** Gebaut wurde nichts mit Gradle/Android-SDK. Mit `kotlinc` kompiliert und getestet sind die reinen JVM-Teile (Domain-Modelle, Validator, alle Template-Funktionen, `ProjectGenerator`): 12 Tests grün. Compose-UI, Hilt/KSP, Proto-Codegen und der Gradle-Build der erzeugten Projekte sind **nicht** geprüft → `.agents/agy/09-verify-project-wizard-template-engine.md`.
 
 ## Architektur
 

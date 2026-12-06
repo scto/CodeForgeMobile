@@ -7,7 +7,7 @@ Umgebung: Termux Linux aarch64, Java 17, Android SDK Platform 36, Build-Tools 37
 
 ## 1. Übersicht & Zielsetzung
 
-Ziel von Task 13 (`agy-tasks/13-verify-resources.md`) war die vollständige Verifikation des Moduls `:core:resources` sowie der Ausschluss jeglicher verbliebener, fest kodierter UI-Strings in `feature/` und `app/`:
+Ziel von Task 13 (`.agents/agy/13-verify-resources.md`) war die vollständige Verifikation des Moduls `:core:resources` sowie der Ausschluss jeglicher verbliebener, fest kodierter UI-Strings in `feature/` und `app/`:
 1. Build- und AAPT2-Validierung von `:core:resources:assembleDebug`.
 2. Gesamtergebnis-Kompilierung von `assembleDebug`.
 3. JVM-Unit-Tests (`testDebugUnitTest`) inklusive `TestRes`-Reflection in `:core:data` und `:core:domain`.

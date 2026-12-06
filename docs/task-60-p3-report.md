@@ -1,4 +1,4 @@
-# Task 60 P3 – Verifikation der Terminal-Einstellungen (agy-tasks/59 Teil C)
+# Task 60 P3 – Verifikation der Terminal-Einstellungen (.agents/agy/59 Teil C)
 
 **Datum:** 2026-10-27  
 **Branch:** `main`  
@@ -8,7 +8,7 @@
 
 ## 1. Ausgangslage & Zielsetzung
 
-Gemäß **Task 60 (P3)** aus `agy-tasks/60-agy-prompts-offene-punkte.md` und den Vorgaben aus `agy-tasks/59` (Teil C):
+Gemäß **Task 60 (P3)** aus `.agents/agy/60-agy-prompts-offene-punkte.md` und den Vorgaben aus `.agents/agy/59` (Teil C):
 * Überprüfung der Terminal-Einstellungen in:
   - `feature/settings/.../TerminalSettings*.kt`
   - `feature/settings/.../TermuxProperties.kt`

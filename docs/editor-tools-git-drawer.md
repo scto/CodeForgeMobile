@@ -7,7 +7,7 @@ Stand: 2026-10-06 · Autor: Thomas Schmid
 > Git: 35 gegen echte JGit-Repos [JGit 5.13 lokal, Projekt nutzt 6.10] und 6 für die Credential-Ablage mit Fakes).
 > `GitViewModel` wurde zusätzlich mit Stubs für Hilt/Lifecycle gegen ein echtes Repo durchgespielt (Hunk-Staging, Amend,
 > Stash, Tags, Commit-Details, Merge-Konflikt + Konflikt-Editor). Alle Compose-/Hilt-/KSP-/sora-Teile sind ungebaut →
-> siehe `agy-tasks/10-verify-editor-git-drawer.md`.
+> siehe `.agents/agy/10-verify-editor-git-drawer.md`.
 
 ## Überblick
 

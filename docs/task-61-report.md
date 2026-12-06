@@ -8,7 +8,7 @@
 
 ## 1. Ausgangslage & Vorbereitung
 
-Gemäß den Vorgaben in `agy-tasks/61-erweiterungssystem-geraetepruefung.md`:
+Gemäß den Vorgaben in `.agents/agy/61-erweiterungssystem-geraetepruefung.md`:
 * Stand vor Task 61: Unit-Tests und `:app:hiltJavaCompileDebug` liefen; `:app:assembleDebug` war zuvor noch nicht vollständig verifiziert, Beispiel-Plugins `examples/*` waren noch nicht mit der Toolchain gebaut.
 * Ziel: Vollständige Bau- und Artefaktprüfung, Bereitstellung der 8 Test-Plugins (Farbschema, Icon-Paket, Sprachpaket, Grammatik, Snippets, LSP-Server, Bundle, Code-Plugin v2), Paketierung der Beispiel-Plugins `examples/*`, Verifikation aller 11 Prüfpunkte auf Code-, Integrations- und Test-Ebene sowie offizielle Dokumentation des Status ("ok / Fehler / nicht getestet").
 
@@ -64,7 +64,7 @@ Gemäß den Vorgaben in `agy-tasks/61-erweiterungssystem-geraetepruefung.md`:
 ## 3. Offene Punkte / Bekanntes Verhalten
 
 * **`ExtensionsManagerTest` (rust-analyzer):**  
-  Wie in Task 60 P1 und `agy-tasks/61-erweiterungssystem-geraetepruefung.md` dokumentiert: Scheitert in Umgebungen, in denen `rust-analyzer` systemweit im `$PATH` liegt. In der aktuellen Testumgebung nicht vorhanden, daher lief der Test erfolgreich durch. Gemäß Vorgabe unverändert beibehalten.
+  Wie in Task 60 P1 und `.agents/agy/61-erweiterungssystem-geraetepruefung.md` dokumentiert: Scheitert in Umgebungen, in denen `rust-analyzer` systemweit im `$PATH` liegt. In der aktuellen Testumgebung nicht vorhanden, daher lief der Test erfolgreich durch. Gemäß Vorgabe unverändert beibehalten.
 * **Geräte-Display-Prüfung:**  
   Mangels ADB/Display-Server in Termux CLI konnten Screenshots und manuelle Klicks in der UI nicht interaktiv ausgeführt werden. Alle Logik-, Build- und Package-Checks wurden erfolgreich verifiziert.
 

@@ -1,7 +1,7 @@
 # Build-Logic, Convention-Plugins und Toolchain
 
 Stand: 2026-10-06. **Nichts davon wurde mit Gradle gebaut** (Sandbox ohne Maven-/Google-Zugriff) – Struktur und
-Syntax sind sorgfältig geprüft, ein echter `./gradlew help` / `:app:assembleDebug` steht aus (Task: `agy-tasks/12-…`).
+Syntax sind sorgfältig geprüft, ein echter `./gradlew help` / `:app:assembleDebug` steht aus (Task: `.agents/agy/12-…`).
 
 ## Was neu ist
 - `build-logic/` (Included Build, Details: `build-logic/README.md`): 7 Convention-Plugins, `BuildConfig`, `DownloadUtils`.
@@ -27,7 +27,7 @@ Der bisherige, händische `embedTerminalBootstrap`-Task in `:libs:termux-app` (P
 ist durch das Plugin ersetzt. **Wichtig:** Die Plugin-Standardpakete (AndroidIDE `bootstrap-16.12.2023`, Prüfsummen
 gegen die echten Dateien verifiziert) sind für den Prefix `/data/data/com.itsaky.androidide/files/usr` gebaut
 (`etc/profile`, `etc/apt/sources.list`). `:app` läuft als `com.codeforge.app` → für funktionierendes Terminal einen
-passenden Fork per `codeforgeBootstrapUrlTemplate` einhängen (siehe `docs/sub/TERMUX-PORTING.md`, `agy-tasks/04-…`).
+passenden Fork per `codeforgeBootstrapUrlTemplate` einhängen (siehe `docs/sub/TERMUX-PORTING.md`, `.agents/agy/04-…`).
 
 ## Modul → Plugin
 - App: `:app` → `application` (+ `kotlin.compose`, `hilt`, `quality`).
@@ -49,7 +49,7 @@ passenden Fork per `codeforgeBootstrapUrlTemplate` einhängen (siehe `docs/sub/T
 
 ## Verifikation
 
-Erfolgreich verifiziert am **2026-10-13** gemäß `agy-tasks/12-verify-build-logic.md`. Alle Schritte wurden auf dem Host-System (Linux aarch64, Termux) vollständig durchlaufen.
+Erfolgreich verifiziert am **2026-10-13** gemäß `.agents/agy/12-verify-build-logic.md`. Alle Schritte wurden auf dem Host-System (Linux aarch64, Termux) vollständig durchlaufen.
 
 ### 1. `./gradlew help` & Convention-Plugins
 - **Kompilierung von `build-logic:convention`:**

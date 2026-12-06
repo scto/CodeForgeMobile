@@ -60,7 +60,7 @@ Legende: ✅ umgesetzt (ungebaut) · 🧪 Logik JVM-getestet · 🟡 teilweise
 
 ### ⚡ 1. Sora Code Editor (`:feature:editor`) 🟡
 * 🔍 Sora-Editor-Wrapper für Compose mit Magnifier, Sticky Scroll, Zeilenumbruch und LSP-Anbindung (Decorator `LspAwareLanguage`).
-* 🌈 TextMate- und Tree-Sitter-Gerüst; **Grammars und Native-Libs müssen noch beschafft werden** (`agy-tasks/01`, `02`).
+* 🌈 TextMate- und Tree-Sitter-Gerüst; **Grammars und Native-Libs müssen noch beschafft werden** (`.agents/agy/01`, `02`).
 * 🧩 Overlays: Versions-Hinweis (`4.0.1 → 4.0.3`) in TOML-Katalogen mit Update/Update-All, Farb-Kästchen neben Farbwerten.
 * 🔎 Suchen & Ersetzen (Datei und Projekt, Regex/Case/Wort) 🧪, Formatter/Highlighter-Logik 🧪 (`:libs:code-tools`).
 * 🧹 **Einheitlicher Code-Formatter** 🧪: Zentraler Befehl für Dokument- und Auswahlformatierung für Kotlin, Java, XML und JSON mit 3-Stufen-Strategie (LSP → CLI-Prozesse `ktlint`/`google-java-format` mit 10s Timeout & Syntax-Prüfung → integrierter `CodeFormatter`-Fallback), `.editorconfig`-Auflösung, Format-on-Save je Sprache und Erhalt der Cursor-/Scrollposition (siehe [docs/unified-formatter-report.md](docs/unified-formatter-report.md)).
@@ -133,7 +133,7 @@ CodeForgeMobile/
 │   ├── lsp-client/ plugin-api/ gradle-tooling-bridge/ template-engine/
 │   ├── terminal-engine/          # Termux-Anbindung, `codeforge-env`
 │   └── termux-emulator|view|shared|app/   # Vendort, GPLv3
-├── agy-tasks/                    # Aufträge für den KI-Coding-Agenten agy
+├── .agents/agy/                    # Aufträge für den KI-Coding-Agenten agy
 ├── docs/                         # Architektur, Features, `sub/` mit Termux-/Lizenzdokumenten
 ├── code-plugins/                 # Code-Plugins (API 4, Sideload)
 └── examples/                     # Beispiel-Plugins des Leitfadens
@@ -187,7 +187,7 @@ Pakete über der Grenze aus `apt-limits.conf` (`> 30 MiB`, z. B. `gradle`, `open
 
 * 📊 [STATUS.md](STATUS.md) – implementierte und offene Features
 * 📜 [CHANGELOG.md](CHANGELOG.md) – Änderungsprotokoll
-* 🤖 [agy-tasks/README.md](agy-tasks/README.md) – Prüf- und Umsetzungsaufträge (01–16)
+* 🤖 [.agents/agy/README.md](.agents/agy/README.md) – Prüf- und Umsetzungsaufträge (01–16)
 * 🏛️ [docs/architecture-decisions.md](docs/architecture-decisions.md), [docs/overview.md](docs/overview.md)
 * 🧱 [docs/build-logic.md](docs/build-logic.md), [docs/resources-and-strings.md](docs/resources-and-strings.md), [docs/module-files-and-app-resources.md](docs/module-files-and-app-resources.md)
 * 📱 [docs/adaptive-edge-to-edge-expressive.md](docs/adaptive-edge-to-edge-expressive.md), [docs/layout-designer.md](docs/layout-designer.md)

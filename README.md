@@ -60,7 +60,7 @@ Legend: ✅ implemented (unbuilt) · 🧪 logic JVM-tested · 🟡 partial
 
 ### ⚡ 1. Sora Code Editor (`:feature:editor`) 🟡
 * 🔍 Sora editor wrapper for Compose with magnifier, sticky scroll, word wrap, and LSP integration (decorator `LspAwareLanguage`).
-* 🌈 TextMate and Tree-Sitter scaffolding; **grammars and native libs still need to be sourced** (`agy-tasks/01`, `02`).
+* 🌈 TextMate and Tree-Sitter scaffolding; **grammars and native libs still need to be sourced** (`.agents/agy/01`, `02`).
 * 🧩 Overlays: version hints (`4.0.1 → 4.0.3`) in TOML catalogs with Update/Update All, color swatches next to color values.
 * 🔎 Find & replace (file and project, regex/case/word) 🧪, formatter/highlighter logic 🧪 (`:libs:code-tools`).
 * 🧹 **Unified Code Formatter** 🧪: Single action for document & range formatting across Kotlin, Java, XML, and JSON with 3-tier strategy (LSP → CLI `ktlint`/`google-java-format` with 10s timeout & syntax guard → built-in `CodeFormatter` fallback), `.editorconfig` resolution, format-on-save per language, and cursor/scroll position preservation (see [docs/unified-formatter-report.md](docs/unified-formatter-report.md)).
@@ -134,7 +134,7 @@ CodeForgeMobile/
 │   ├── lsp-client/ plugin-api/ gradle-tooling-bridge/ template-engine/
 │   ├── terminal-engine/          # Termux integration, `codeforge-env`
 │   └── termux-emulator|view|shared|app/   # Vendored, GPLv3
-├── agy-tasks/                    # Tasks for the AI coding agent agy
+├── .agents/agy/                    # Tasks for the AI coding agent agy
 ├── docs/                         # Architecture, features, `sub/` with Termux/license documents
 ├── code-plugins/                 # Code plugins (API 4, sideload)
 └── examples/                     # Example plugins of the guide
@@ -189,7 +189,7 @@ Packages exceeding the threshold defined in `apt-limits.conf` (`> 30 MiB`, such 
 
 * 📊 [STATUS.md](STATUS.md) – implemented and open features
 * 📜 [CHANGELOG.md](CHANGELOG.md) – release history
-* 🤖 [agy-tasks/README.md](agy-tasks/README.md) – verification and implementation tasks (01–16)
+* 🤖 [.agents/agy/README.md](.agents/agy/README.md) – verification and implementation tasks (01–16)
 * 🏛️ [docs/architecture-decisions.md](docs/architecture-decisions.md), [docs/overview.md](docs/overview.md)
 * 🧱 [docs/build-logic.md](docs/build-logic.md), [docs/resources-and-strings.md](docs/resources-and-strings.md), [docs/module-files-and-app-resources.md](docs/module-files-and-app-resources.md)
 * 📱 [docs/adaptive-edge-to-edge-expressive.md](docs/adaptive-edge-to-edge-expressive.md), [docs/layout-designer.md](docs/layout-designer.md)

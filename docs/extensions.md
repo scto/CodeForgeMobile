@@ -341,4 +341,4 @@ Die öffentliche Binär-API des SDK ist in `libs/plugin-api/api/plugin-api.api` 
 | Code-Plugin-Hooks | umgesetzt (Phase 6): Befehle, Menüs, Datei-/Git-Ereignisse, Berechtigungen |
 | `lspServers` | umgesetzt (Resolver) |
 | `projectTemplates` | umgesetzt: Projekt-Assistent, Store-Kategorie „Projektvorlagen“; nicht auf Gerät getestet |
-| Geräteprüfung | alles bisher nur per Unit-Test/Kompilierung geprüft, siehe `agy-tasks/61-erweiterungssystem-geraetepruefung.md` |
+| Geräteprüfung | alles bisher nur per Unit-Test/Kompilierung geprüft, siehe `.agents/agy/61-erweiterungssystem-geraetepruefung.md` |
