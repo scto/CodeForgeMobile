@@ -1,6 +1,8 @@
 // Modul: :app
 package com.codeforge.app
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -79,6 +81,8 @@ class MainActivity : ComponentActivity() {
             }
 
             CodeForgeTheme(themeState = settings.theme, extensionTheme = extensionTheme, extensionThemes = extensionThemes, iconTheme = iconTheme, grammars = activeContributions.grammars) {
+                // Aktives Schema an das Terminal (XML-Views) weitergeben – auch Nutzer-, Dynamic- und Extension-Themes.
+                PublishTerminalColors()
                 // Editor-Vorschau für die Einstellungen (Umsetzung aus :feature:editor, Module bleiben getrennt).
                 androidx.compose.runtime.CompositionLocalProvider(com.codeforge.core.designsystem.LocalEditorPreview provides EditorPreviewImpl) {
                     // Meldungsleiste: Installationen, Updates, Plugins, Sprachserver – im Projekt fest unter der
@@ -123,4 +127,25 @@ private fun AppMessageHost(
     val openLink: suspend (com.codeforge.core.domain.runtime.OutputLink) -> Boolean =
         androidx.compose.runtime.remember(entryPoint) { { entryPoint.open(it) } }
     AppMessageBarHost(enabled = !config.disabled, onOpenLink = openLink, content = content)
+}
+
+// Veröffentlicht die Farben des aktiven Compose-Schemas für die XML-Views des Terminals (UiColorsBridge).
+@androidx.compose.runtime.Composable
+private fun PublishTerminalColors() {
+    val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+    val isDark = scheme.surface.luminance() < 0.5f
+    androidx.compose.runtime.SideEffect {
+        com.codeforge.shared.theme.UiColorsBridge.publish(
+            com.codeforge.shared.theme.UiColorsBridge.Colors(
+                scheme.surfaceContainerLow.toArgb(),
+                scheme.surfaceContainerHigh.toArgb(),
+                scheme.onSurface.toArgb(),
+                scheme.onSurfaceVariant.toArgb(),
+                scheme.primary.toArgb(),
+                scheme.outlineVariant.toArgb(),
+                scheme.error.toArgb(),
+                isDark,
+            )
+        )
+    }
 }

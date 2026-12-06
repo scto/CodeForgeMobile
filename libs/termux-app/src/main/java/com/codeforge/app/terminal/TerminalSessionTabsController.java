@@ -1,9 +1,12 @@
 package com.codeforge.app.terminal;
 
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -13,6 +16,7 @@ import androidx.core.content.ContextCompat;
 import com.codeforge.app.TermuxActivity;
 import com.codeforge.app.TermuxService;
 import com.codeforge.shared.termux.shell.command.runner.terminal.TermuxSession;
+import com.codeforge.shared.theme.UiColorsBridge;
 import com.codeforge.terminal.TerminalSession;
 import com.codeforge.termux.R;
 import com.google.android.material.color.MaterialColors;
@@ -67,13 +71,21 @@ public final class TerminalSessionTabsController {
         TextView title = tab.findViewById(R.id.session_tab_title);
         View close = tab.findViewById(R.id.session_tab_close);
         title.setText(label(session, index));
+        UiColorsBridge.Colors app = UiColorsBridge.current();
         int textRole = active ? com.google.android.material.R.attr.colorOnSurface : com.google.android.material.R.attr.colorOnSurfaceVariant;
-        int color = session.isRunning() || session.getExitStatus() == 0
-            ? MaterialColors.getColor(title, textRole)
-            : MaterialColors.getColor(title, androidx.appcompat.R.attr.colorError);
-        title.setTextColor(color);
+        int normal = app != null ? (active ? app.onSurface : app.onSurfaceVariant) : MaterialColors.getColor(title, textRole);
+        int error = app != null ? app.error : MaterialColors.getColor(title, androidx.appcompat.R.attr.colorError);
+        title.setTextColor(session.isRunning() || session.getExitStatus() == 0 ? normal : error);
         tab.setActivated(active);
-        tab.setForeground(active ? ContextCompat.getDrawable(mActivity, R.drawable.cf_tab_active_indicator) : null);
+        Drawable indicator = active ? ContextCompat.getDrawable(mActivity, R.drawable.cf_tab_active_indicator) : null;
+        if (indicator != null && app != null) {
+            indicator = indicator.mutate();
+            indicator.setTint(app.primary);
+        }
+        tab.setForeground(indicator);
+        if (close instanceof ImageView && app != null) {
+            ((ImageView) close).setImageTintList(ColorStateList.valueOf(app.onSurfaceVariant));
+        }
         close.setVisibility(active ? View.VISIBLE : View.GONE);
         close.setOnClickListener(v -> closeSession(session));
         tab.setOnClickListener(v -> mActivity.getTermuxTerminalSessionClient().setCurrentSession(session));

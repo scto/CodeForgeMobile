@@ -62,6 +62,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **Terminal folgt dem App-Theme:** Sitzungsleiste, Drawer, Extra-Tasten und Unterstrich des aktiven Tabs übernehmen
+  beim Öffnen die Farben des aktiven Schemas – auch bei Nutzer-, Dynamic- und Extension-Themes. / Terminal shell
+  follows the active app theme.
 - **UI3 Schritt 2 – Terminal und XML-Theme:** Das XML-Theme der App nutzt jetzt das CodeForge-Schema (Indigo/Cyan)
   statt Material-Lila – Termux-Fenster, System-Dialoge und Startbildschirm passen zur App; Ecken 8/12/16 dp.
   Terminal: neue Sitzungsleiste oben (40-dp-Tabs, aktiver Tab mit Unterstrich und ✕, „+“ für neue Sitzung, langes

@@ -705,4 +705,20 @@ public final class ExtraKeysView extends GridLayout {
     private int dpToPx(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
+
+    /** UI3: aktuelle Farben auf alle vorhandenen Tasten anwenden (z. B. nach einem Theme-Wechsel der App). */
+    public void applyColorsToButtons() {
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof MaterialButton) {
+                ((MaterialButton) child).setTextColor(mButtonTextColor);
+                child.setBackgroundColor(mButtonBackgroundColor);
+            }
+        }
+        if (mSpecialButtons == null) return;
+        for (SpecialButtonState state : mSpecialButtons.values()) {
+            if (!state.isActive) continue;
+            for (MaterialButton button : state.buttons) button.setTextColor(mButtonActiveTextColor);
+        }
+    }
 }

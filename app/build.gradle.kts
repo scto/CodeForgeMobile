@@ -103,6 +103,8 @@ dependencies {
     implementation(project(":libs:x2c"))
 
     implementation(project(":libs:termux-app"))
+    // UiColorsBridge: Compose-Theme → XML-Views des Terminals (UI3 Schritt 2).
+    implementation(project(":libs:termux-shared"))
     implementation(project(":libs:terminal-engine"))
     implementation(project(":libs:template-engine"))
     implementation(project(":libs:gradle-tooling-bridge"))

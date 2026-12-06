@@ -33,6 +33,7 @@ import com.codeforge.app.api.file.FileReceiverActivity;
 import com.codeforge.app.terminal.TermuxActivityRootView;
 import com.codeforge.app.terminal.TermuxSessionsListViewController;
 import com.codeforge.app.terminal.TerminalSessionTabsController;
+import com.codeforge.shared.theme.UiColorsBridge;
 import com.codeforge.app.terminal.TermuxTerminalSessionActivityClient;
 import com.codeforge.app.terminal.TermuxTerminalViewClient;
 import com.codeforge.app.terminal.io.TerminalToolbarViewPager;
@@ -320,6 +321,8 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
 
         if (mTermuxTerminalViewClient != null)
             mTermuxTerminalViewClient.onResume();
+
+        applyCodeForgeColors();
 
         // Check if a crash happened on last run of the app or if a plugin crashed and show a
         // notification with the crash details if it did
@@ -619,6 +622,39 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
         termuxSessionsListView.setOnItemLongClickListener(mTermuxSessionListViewController);
         mTerminalSessionTabsController = new TerminalSessionTabsController(this);
         mTerminalSessionTabsController.update();
+    }
+
+    private int mAppliedColorsVersion = -1;
+
+    /**
+     * UI3 Schritt 2, Teil A.4: färbt die XML-Hülle (Sitzungsleiste, Drawer, Extra-Tasten, Eingabefeld) nach dem
+     * aktiven App-Schema um. Ohne veröffentlichte Farben bleiben die XML-Farben des CodeForge-Standardschemas.
+     * Terminal-Text und ANSI-Farben werden nicht berührt.
+     */
+    public void applyCodeForgeColors() {
+        UiColorsBridge.Colors c = UiColorsBridge.current();
+        if (c == null || UiColorsBridge.version() == mAppliedColorsVersion) return;
+        mAppliedColorsVersion = UiColorsBridge.version();
+        View bar = findViewById(R.id.terminal_session_tabs_bar);
+        if (bar != null) bar.setBackgroundColor(c.surfaceLow);
+        View divider = findViewById(R.id.terminal_session_tabs_divider);
+        if (divider != null) divider.setBackgroundColor(c.outlineVariant);
+        View add = findViewById(R.id.terminal_session_tab_add);
+        if (add instanceof android.widget.ImageView)
+            ((android.widget.ImageView) add).setImageTintList(android.content.res.ColorStateList.valueOf(c.onSurfaceVariant));
+        View drawer = findViewById(R.id.left_drawer);
+        if (drawer != null) drawer.setBackgroundColor(c.surfaceLow);
+        View pager = findViewById(R.id.terminal_toolbar_view_pager);
+        if (pager != null) pager.setBackgroundColor(c.surfaceLow);
+        ExtraKeysView keys = getExtraKeysView();
+        if (keys != null) {
+            keys.setButtonTextColor(c.onSurface);
+            keys.setButtonActiveTextColor(c.primary);
+            keys.setButtonBackgroundColor(c.surfaceHigh);
+            keys.setButtonActiveBackgroundColor(c.brand14());
+            keys.applyColorsToButtons();
+        }
+        termuxSessionListNotifyUpdated();
     }
 
     /** UI3-Sitzungsleiste über dem Terminal (Schritt 2). */
