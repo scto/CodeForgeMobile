@@ -2,8 +2,9 @@
 
 **Stand 2026-12-06:** Teil A, B und D umgesetzt. XML-Farben liegen in `libs/termux-app/src/main/res/values*/colors_ui3.xml`
 (erzeugt aus `ThemeEngine.roles(ThemeSpec.CODEFORGE, isDark)`), Maße in `dimens_ui3.xml`, Sitzungs-Tabs in
-`TerminalSessionTabsController`. A.4 über `UiColorsBridge` (App veröffentlicht das Schema, `TermuxActivity.applyCodeForgeColors()`). Offen: Teil C (Popups im
-Sora-Fork); die Popups nutzen bis dahin die Farben des Editor-Themes mit Radius 8.
+`TerminalSessionTabsController`. A.4 über `UiColorsBridge` (App veröffentlicht das Schema, `TermuxActivity.applyCodeForgeColors()`). Teil C app-seitig: Vervollständigung und Textaktionen als erhöhte Fläche mit Haarlinie und Radius 8, Farben aus
+dem Editor-Theme abgeleitet (`applyUi3PopupColors`, `CfTextActionWindow`); Hover/Signatur sind Compose-Sheets (UI3).
+Der Sora-Fork bleibt unverändert.
 
 Schritt 2 betrifft Teile, die **nicht** über `MaterialTheme` laufen. Erst nach Stufe 1–4 und eigener Freigabe.
 Vorschau: `screenshots/ui3_terminal_dark.png`, `screenshots/ui3_workspace_editor_dark.png`.

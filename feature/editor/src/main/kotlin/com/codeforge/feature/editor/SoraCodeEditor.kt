@@ -562,7 +562,24 @@ private fun emphasizeBracketPair(scheme: EditorColorScheme) {
     scheme.setColor(EditorColorScheme.HIGHLIGHTED_DELIMITERS_BACKGROUND, androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x44))
     scheme.setColor(EditorColorScheme.HIGHLIGHTED_DELIMITERS_UNDERLINE, accent)
     emphasizeBlockLines(scheme)
+    applyUi3PopupColors(scheme)
 }
+
+// UI3 Schritt 2, Teil C: Popups (Vervollständigung, Textaktionen) als erhöhte Fläche mit Haarlinie, abgeleitet aus dem
+// Editor-Theme – so bleibt der Kontrast zum Theme-Text erhalten, egal ob App und Editor hell oder dunkel sind.
+private fun applyUi3PopupColors(scheme: EditorColorScheme) {
+    val bg = scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND)
+    val fg = scheme.getColor(EditorColorScheme.TEXT_NORMAL)
+    val elevated = androidx.core.graphics.ColorUtils.blendARGB(bg, fg, POPUP_LIFT)
+    val hairline = androidx.core.graphics.ColorUtils.setAlphaComponent(fg, POPUP_BORDER_ALPHA)
+    scheme.setColor(EditorColorScheme.COMPLETION_WND_BACKGROUND, elevated)
+    scheme.setColor(EditorColorScheme.COMPLETION_WND_CORNER, hairline)
+    scheme.setColor(EditorColorScheme.TEXT_ACTION_WINDOW_BACKGROUND, elevated)
+    scheme.setColor(EditorColorScheme.TEXT_ACTION_WINDOW_ICON_COLOR, fg)
+}
+
+private const val POPUP_LIFT = 0.07f
+private const val POPUP_BORDER_ALPHA = 0x33
 
 // Einrückungs-/Faltungslinien deutlich sichtbar (wie Android Code Studio): grüne Blocklinien, der Block um den Cursor
 // kräftig, alle übrigen halbtransparent. Viele Themes setzen `editorIndentGuide.background` kaum heller als den

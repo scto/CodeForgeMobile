@@ -46,7 +46,26 @@ internal class CfTextActionWindow(
     private val builtinCount = row?.childCount ?: 0
     private var shownIds: List<String> = emptyList()
 
+    // UI3: Radius 8 dp und Haarlinie statt Radius 5 ohne Rahmen.
+    // Wird schon im Konstruktor der Basisklasse aufgerufen (eigene Felder noch nicht gesetzt, Inhalt noch leer).
+    override fun applyColorScheme() {
+        super.applyColorScheme()
+        styleBackground()
+    }
+
+    private fun styleBackground() {
+        val target = popup.contentView ?: return
+        val ed = editor
+        val scheme = ed.colorScheme
+        target.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = RADIUS_DP * ed.dpUnit
+            setColor(scheme.getColor(EditorColorScheme.TEXT_ACTION_WINDOW_BACKGROUND))
+            setStroke(ed.dpUnit.toInt().coerceAtLeast(1), scheme.getColor(EditorColorScheme.COMPLETION_WND_CORNER))
+        }
+    }
+
     override fun displayWindow() {
+        styleBackground()
         syncButtons()
         super.displayWindow()
     }
@@ -85,5 +104,8 @@ internal class CfTextActionWindow(
     private companion object {
         /** Wie die eingebauten Schaltflächen (45 dp). */
         const val BUTTON_DP = 45f
+
+        /** UI3-Radius der Leiste. */
+        const val RADIUS_DP = 8f
     }
 }

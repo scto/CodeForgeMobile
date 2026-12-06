@@ -62,6 +62,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 Schritt 2 – Editor-Popups:** Vervollständigungsliste und Textaktionsleiste als leicht abgesetzte Fläche mit
+  Haarlinie und Radius 8, Farben aus dem jeweiligen Editor-Theme abgeleitet. Damit ist die UI3-Umstellung
+  abgeschlossen. / Editor popups in UI3 style; UI3 migration complete.
 - **Terminal folgt dem App-Theme:** Sitzungsleiste, Drawer, Extra-Tasten und Unterstrich des aktiven Tabs übernehmen
   beim Öffnen die Farben des aktiven Schemas – auch bei Nutzer-, Dynamic- und Extension-Themes. / Terminal shell
   follows the active app theme.
