@@ -5,6 +5,8 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -133,13 +135,16 @@ private fun GitSettingsScreen(
 
     state.credentialDialog?.let { CredentialDialog(it, onEvent) }
     state.credentialToDelete?.let { target ->
-        AlertDialog(
-            onDismissRequest = { onEvent(GitSettingsUiEvent.DeleteCredentialDismissed) },
-            title = { Text(stringRes(R.string.settings_zugang_entfernen)) },
-            text = { Text(stringRes(R.string.settings_gespeicherten_token_fuer_loeschen, target.host, target.username)) },
-            confirmButton = { TextButton(onClick = { onEvent(GitSettingsUiEvent.DeleteCredentialConfirmed) }) { Text(stringRes(R.string.common_entfernen)) } },
-            dismissButton = { TextButton(onClick = { onEvent(GitSettingsUiEvent.DeleteCredentialDismissed) }) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        CfDialog(
+            title = stringRes(R.string.settings_zugang_entfernen),
+            confirmLabel = stringRes(R.string.common_entfernen),
+            onConfirm = { onEvent(GitSettingsUiEvent.DeleteCredentialConfirmed) },
+            onDismiss = { onEvent(GitSettingsUiEvent.DeleteCredentialDismissed) },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.settings_gespeicherten_token_fuer_loeschen, target.host, target.username), color = CfColors.textSecondary)
+        }
     }
 }
 
@@ -147,7 +152,7 @@ private fun GitSettingsScreen(
 private fun IdentityCard(state: GitSettingsUiState, onEvent: (GitSettingsUiEvent) -> Unit) {
     SettingsGroup {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringRes(R.string.settings_wird_als_autor_in_jedem), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(R.string.settings_wird_als_autor_in_jedem), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             OutlinedTextField(
                 value = state.name,
                 onValueChange = { onEvent(GitSettingsUiEvent.NameChanged(it)) },
@@ -181,7 +186,7 @@ private fun CredentialsCard(state: GitSettingsUiState, onEvent: (GitSettingsUiEv
             Text(
                 stringRes(R.string.settings_personal_access_token_pro_host),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             if (state.credentials.isEmpty()) {
@@ -212,6 +217,7 @@ private fun CredentialsCard(state: GitSettingsUiState, onEvent: (GitSettingsUiEv
 private fun CredentialDialog(dialog: CredentialDialogState, onEvent: (GitSettingsUiEvent) -> Unit) {
     AlertDialog(
         onDismissRequest = { onEvent(GitSettingsUiEvent.DialogDismiss) },
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.settings_zugang_hinzufuegen)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,7 +257,7 @@ private fun CredentialDialog(dialog: CredentialDialogState, onEvent: (GitSetting
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                dialog.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                dialog.error?.let { Text(it, color = CfColors.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = { TextButton(onClick = { onEvent(GitSettingsUiEvent.DialogConfirm) }) { Text(stringRes(R.string.common_speichern)) } },

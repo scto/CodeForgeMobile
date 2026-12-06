@@ -44,7 +44,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -225,7 +224,7 @@ fun HardcodedStringsScreen(
                         Text(
                             text = stringRes(R.string.hardcoded_strings_strings_gefunden, filtered.size),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                 }
@@ -245,7 +244,7 @@ fun HardcodedStringsScreen(
                                 Icons.Default.CheckCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(56.dp),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = CfColors.brand
                             )
                             Spacer(Modifier.height(16.dp))
                             Text(
@@ -347,7 +346,7 @@ private fun FindingCard(
                     Text(
                         text = finding.relativePath,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -385,7 +384,7 @@ private fun FindingCard(
                             else -> "R.string."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = CfColors.brand
                     )
                 },
                 singleLine = true,
@@ -446,8 +445,8 @@ private fun ConfidenceBadge(confidence: StringConfidence) {
         )
         StringConfidence.LOW -> Triple(
             R.string.hardcoded_strings_unsicher,
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant
+            CfColors.elevated,
+            CfColors.textSecondary
         )
     }
 
@@ -496,7 +495,7 @@ private fun DiffPreviewDialog(
                 // Strings.xml updates
                 items(plan.stringsXmlUpdates.keys.toList()) { xmlFile ->
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        color = CfColors.elevated,
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -509,7 +508,7 @@ private fun DiffPreviewDialog(
                             Text(
                                 text = xmlFile.parentFile?.name ?: "",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         }
                     }
@@ -518,7 +517,7 @@ private fun DiffPreviewDialog(
                 // File code diffs
                 items(plan.filePlans) { filePlan ->
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        color = CfColors.elevated,
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {

@@ -5,6 +5,7 @@
 package com.codeforge.feature.plugins
 
 import androidx.compose.foundation.horizontalScroll
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,6 +44,7 @@ internal fun PluginLogDialogView(
     }
     AlertDialog(
         onDismissRequest = { onEvent(PluginsUiEvent.LogDismissed) },
+        containerColor = CfColors.panel,
         modifier = modifier,
         title = { Text(stringRes(R.string.plugins_log_title, dialog.title)) },
         text = {
@@ -66,9 +68,9 @@ internal fun PluginLogDialogView(
 private fun LogLineText(line: PluginLogLine) {
     val format = remember { SimpleDateFormat("HH:mm:ss", Locale.ROOT) }
     val color = when (line.level) {
-        PluginLogLevel.ERROR -> MaterialTheme.colorScheme.error
+        PluginLogLevel.ERROR -> CfColors.error
         PluginLogLevel.WARN -> MaterialTheme.colorScheme.tertiary
-        PluginLogLevel.DEBUG -> MaterialTheme.colorScheme.onSurfaceVariant
+        PluginLogLevel.DEBUG -> CfColors.textSecondary
         PluginLogLevel.INFO -> Color.Unspecified
     }
     val text = buildString {

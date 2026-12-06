@@ -972,7 +972,7 @@ private fun EditorToolbar(
             Icon(
                 Icons.Filled.AutoAwesome,
                 contentDescription = stringRes(R.string.ai_assistant_title),
-                tint = MaterialTheme.colorScheme.primary
+                tint = CfColors.brand
             )
         }
         TooltipIconButton(onClick = onOpenAiQuickActions, label = stringRes(R.string.ai_quick_actions)) {
@@ -994,7 +994,7 @@ private fun EditorToolbar(
                 Icon(
                     imageVector = Icons.Default.Adjust,
                     contentDescription = stringRes(R.string.debug_tab_breakpoints),
-                    tint = if (hasBreakpoints) androidx.compose.ui.graphics.Color(0xFFE53935) else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (hasBreakpoints) androidx.compose.ui.graphics.Color(0xFFE53935) else CfColors.textSecondary
                 )
             }
         }
@@ -1013,7 +1013,7 @@ private fun EditorToolbar(
                 Icon(
                     Icons.Default.Lightbulb,
                     contentDescription = stringRes(R.string.lsp_quick_fix),
-                    tint = if (hasDiagnostics) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (hasDiagnostics) MaterialTheme.colorScheme.tertiary else CfColors.textSecondary
                 )
             }
         }
@@ -1223,6 +1223,7 @@ private fun GoToLineDialog(lineCount: Int, onDismiss: () -> Unit, onGo: (line: I
     val line = input.toIntOrNull()?.takeIf { it in 1..lineCount }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.editor_gehe_zu_zeile)) },
         text = {
             OutlinedTextField(
@@ -1263,8 +1264,8 @@ private fun LspStatusBadge(
             R.string.editor_lsp_status_failed
         )
         LspServerState.STOPPED -> Triple(
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant,
+            CfColors.elevated,
+            CfColors.textSecondary,
             R.string.editor_lsp_status_stopped
         )
     }
@@ -1337,7 +1338,7 @@ private fun LspSessionsDialog(
                                 Text(
                                     text = stringRes(R.string.editor_lsp_open_docs_count, session.openDocumentCount),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = CfColors.textSecondary
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -1378,19 +1379,19 @@ private fun EditorEmptyState(modifier: Modifier = Modifier) {
             imageVector = Icons.Default.Description,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+            tint = CfColors.textSecondary.copy(alpha = 0.5f)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringRes(R.string.editor_keine_datei_geoeffnet),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = CfColors.text
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringRes(R.string.editor_hinweis_datei_oeffnen),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }

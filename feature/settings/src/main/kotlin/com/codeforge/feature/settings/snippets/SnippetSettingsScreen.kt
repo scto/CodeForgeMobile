@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.snippets
 
 import androidx.compose.foundation.horizontalScroll
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,7 +198,7 @@ fun SnippetSettingsScreen(
                     Text(
                         text = stringRes(R.string.snippets_empty),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             } else {
@@ -242,6 +243,7 @@ fun SnippetSettingsScreen(
     if (uiState.isResetConfirmDialogOpen) {
         AlertDialog(
             onDismissRequest = { onEvent(SnippetSettingsUiEvent.DismissResetDialog) },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.snippets_reset_defaults)) },
             text = { Text(stringRes(R.string.snippets_reset_confirm)) },
             confirmButton = {
@@ -263,6 +265,7 @@ fun SnippetSettingsScreen(
     uiState.deletingSnippet?.let { snippetToDelete ->
         AlertDialog(
             onDismissRequest = { onEvent(SnippetSettingsUiEvent.DismissDeleteDialog) },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.snippets_delete)) },
             text = { Text(Res.string(R.string.snippets_delete_confirm, snippetToDelete.prefix)) },
             confirmButton = {
@@ -342,13 +345,13 @@ private fun SnippetCard(
                     if (snippet.isBuiltin) {
                         Spacer(modifier = Modifier.width(4.dp))
                         Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = CfColors.elevated,
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = stringRes(R.string.snippets_builtin_badge),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                             )
                         }
@@ -359,7 +362,7 @@ private fun SnippetCard(
                     Text(
                         text = snippet.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 2.dp)
@@ -383,7 +386,7 @@ private fun SnippetCard(
                     Icon(
                         Icons.Filled.Delete,
                         contentDescription = stringRes(R.string.snippets_delete),
-                        tint = MaterialTheme.colorScheme.error
+                        tint = CfColors.error
                     )
                 }
             }
@@ -473,7 +476,7 @@ private fun SnippetEditDialog(
                 Text(
                     text = stringRes(R.string.snippets_insert_variable),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 FlowRow(
@@ -522,14 +525,14 @@ private fun SnippetEditDialog(
                             Icon(
                                 imageVector = Icons.Filled.CheckCircle,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = CfColors.brand,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringRes(R.string.snippets_syntax_valid),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = CfColors.brand
                             )
                         }
                     }
@@ -538,7 +541,7 @@ private fun SnippetEditDialog(
                             Icon(
                                 imageVector = Icons.Filled.Error,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = CfColors.error,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -550,7 +553,7 @@ private fun SnippetEditDialog(
                                     validation.error
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
+                                color = CfColors.error
                             )
                         }
                     }
@@ -589,6 +592,7 @@ private fun SnippetImportExportDialog(
 
     AlertDialog(
         onDismissRequest = { onEvent(SnippetSettingsUiEvent.DismissImportExportDialog) },
+        containerColor = CfColors.panel,
         title = {
             Text(stringRes(if (isExport) R.string.snippets_export_title else R.string.snippets_import_title))
         },
@@ -598,13 +602,13 @@ private fun SnippetImportExportDialog(
                     Text(
                         text = stringRes(R.string.snippets_export_copied),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 } else {
                     Text(
                         text = stringRes(R.string.snippets_import_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 

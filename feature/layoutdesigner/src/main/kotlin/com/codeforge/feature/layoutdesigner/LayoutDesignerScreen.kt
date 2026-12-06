@@ -11,6 +11,7 @@
 package com.codeforge.feature.layoutdesigner
 
 import android.content.Intent
+import com.codeforge.ui3.CfColors
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -287,7 +288,7 @@ private fun LayoutDesignerScreen(
                             Text(
                                 stringRes(R.string.layout_unsaved_marker),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = CfColors.brand,
                             )
                         }
                     }
@@ -314,7 +315,7 @@ private fun LayoutDesignerScreen(
                                 badge = {
                                     val hasError = state.issues.any { it.severity == IssueSeverity.ERROR }
                                     Badge(
-                                        containerColor = if (hasError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary
+                                        containerColor = if (hasError) CfColors.error else MaterialTheme.colorScheme.tertiary
                                     ) {
                                         Text(state.issues.size.toString())
                                     }
@@ -392,7 +393,7 @@ private fun LayoutDesignerScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(state.loadError, color = MaterialTheme.colorScheme.error)
+                    Text(state.loadError, color = CfColors.error)
                     TextButton(onClick = { onEvent(LayoutDesignerUiEvent.OpenInEditor) }) {
                         Text(stringRes(R.string.layout_open_in_editor))
                     }
@@ -419,6 +420,7 @@ private fun LayoutDesignerScreen(
     if (state.showDiscardConfirm) {
         AlertDialog(
             onDismissRequest = { onEvent(LayoutDesignerUiEvent.DismissDiscard) },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.layout_discard_title)) },
             text = { Text(stringRes(R.string.layout_discard_text)) },
             confirmButton = {
@@ -522,6 +524,7 @@ private fun LayoutDesignerScreen(
         val containers = listOf("LinearLayout", "FrameLayout", "ScrollView", "androidx.constraintlayout.widget.ConstraintLayout")
         AlertDialog(
             onDismissRequest = { wrapInDialogOpen = false },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.layout_context_wrap)) },
             text = {
                 Column {
@@ -552,6 +555,7 @@ private fun LayoutDesignerScreen(
         val uid = state.selectedUid
         AlertDialog(
             onDismissRequest = { renameIdDialogOpen = false },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.layout_context_rename_id)) },
             text = {
                 OutlinedTextField(
@@ -590,6 +594,7 @@ private fun LayoutDesignerScreen(
         )
         AlertDialog(
             onDismissRequest = { changeTagDialogOpen = false },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.layout_context_change_tag)) },
             text = {
                 Column {
@@ -619,6 +624,7 @@ private fun LayoutDesignerScreen(
     if (state.showExternalChangeDialog) {
         AlertDialog(
             onDismissRequest = {},
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.layout_external_changed_title)) },
             text = { Text(stringRes(R.string.layout_external_changed_message)) },
             confirmButton = {
@@ -645,6 +651,7 @@ private fun LayoutDesignerScreen(
         val commonQualifiers = listOf("land", "sw600dp", "sw840dp", "night", "ldrtl", "v31", "v33", "v35")
         AlertDialog(
             onDismissRequest = { createVariantDialogOpen = false },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.layout_create_variant)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -787,7 +794,7 @@ private fun PreviewPane(
             Text(
                 stringRes(R.string.layout_approx_note),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
         }

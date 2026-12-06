@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.update
 
 import android.content.Intent
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -53,7 +54,7 @@ fun AppUpdatePrompt(modifier: Modifier = Modifier, viewModel: AppUpdateViewModel
                     LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
                 }
                 state.error?.let { e ->
-                    Text(e, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                    Text(e, color = CfColors.error, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         },

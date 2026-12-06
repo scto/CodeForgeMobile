@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings.editor
 
 import androidx.compose.foundation.border
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -183,7 +184,7 @@ private fun ChordBadge(chord: KeyChord?, highlighted: Boolean) {
             text = chord?.display() ?: stringRes(R.string.settings_keymap_unbound),
             fontFamily = FontFamily.Monospace,
             style = MaterialTheme.typography.labelLarge,
-            color = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else CfColors.textSecondary,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
         )
     }
@@ -220,6 +221,7 @@ private fun KeyCaptureDialog(
     val conflict = chord?.let { keymap.conflictWith(action, it) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(label) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -230,7 +232,7 @@ private fun KeyCaptureDialog(
                         .height(64.dp)
                         .border(
                             width = if (captureFocused) 2.dp else 1.dp,
-                            color = if (captureFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                            color = if (captureFocused) CfColors.brand else CfColors.textSecondary,
                             shape = RoundedCornerShape(12.dp)
                         )
                         .focusRequester(focusRequester)
@@ -285,13 +287,13 @@ private fun KeyCaptureDialog(
                 if (chord?.producesText == true) {
                     Text(
                         stringRes(R.string.settings_keymap_types_text),
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else if (conflict != null) {
                     Text(
                         stringRes(R.string.settings_keymap_conflict, keymapActionLabel(conflict)),
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

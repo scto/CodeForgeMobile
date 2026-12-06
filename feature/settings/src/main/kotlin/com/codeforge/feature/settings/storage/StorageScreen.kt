@@ -7,6 +7,7 @@
 package com.codeforge.feature.settings.storage
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,13 +78,13 @@ fun StorageRoute(
 
 @Composable
 private fun categoryColor(category: StorageCategory): Color = when (category) {
-    StorageCategory.DEPENDENCIES -> MaterialTheme.colorScheme.primary
+    StorageCategory.DEPENDENCIES -> CfColors.brand
     StorageCategory.BUILD_OUTPUT -> MaterialTheme.colorScheme.tertiary
     StorageCategory.PREVIEWS -> MaterialTheme.colorScheme.secondary
     StorageCategory.APP_CACHE -> MaterialTheme.colorScheme.inversePrimary
-    StorageCategory.PROJECTS -> MaterialTheme.colorScheme.error
-    StorageCategory.ENVIRONMENT -> MaterialTheme.colorScheme.outline
-    StorageCategory.OTHER -> MaterialTheme.colorScheme.outlineVariant
+    StorageCategory.PROJECTS -> CfColors.error
+    StorageCategory.ENVIRONMENT -> CfColors.textSecondary
+    StorageCategory.OTHER -> CfColors.border
 }
 
 @Composable
@@ -174,11 +175,12 @@ private fun StorageScreen(
     state.confirmDelete?.let { project ->
         AlertDialog(
             onDismissRequest = { onEvent(StorageEvent.DismissDelete) },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.storage_delete_title, project.name)) },
             text = { Text(stringRes(R.string.storage_delete_text, formatBytes(project.bytes))) },
             confirmButton = {
                 TextButton(onClick = { onEvent(StorageEvent.ConfirmDelete) }) {
-                    Text(stringRes(R.string.common_loeschen), color = MaterialTheme.colorScheme.error)
+                    Text(stringRes(R.string.common_loeschen), color = CfColors.error)
                 }
             },
             dismissButton = { TextButton(onClick = { onEvent(StorageEvent.DismissDelete) }) { Text(stringRes(R.string.common_abbrechen)) } }
@@ -189,13 +191,13 @@ private fun StorageScreen(
 @Composable
 private fun TotalHeader(report: StorageReport, root: String) {
     Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-        Text(stringRes(R.string.storage_total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringRes(R.string.storage_total), style = MaterialTheme.typography.labelLarge, color = CfColors.textSecondary)
         Text(formatBytes(report.total), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
             root,
             fontFamily = FontFamily.Monospace,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -242,7 +244,7 @@ private fun CategoryRow(category: StorageCategory, bytes: Long, busy: Boolean, e
             Text(
                 categorySummary(category),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -267,16 +269,16 @@ private fun ProjectRow(project: ProjectUsage, busy: Boolean, enabled: Boolean, o
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(Icons.Filled.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Filled.Folder, contentDescription = null, tint = CfColors.brand)
         Column(Modifier.weight(1f)) {
             Text(project.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(formatBytes(project.bytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(formatBytes(project.bytes), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
         if (busy) {
             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         } else {
             TextButton(onClick = onDelete, enabled = enabled) {
-                Text(stringRes(R.string.common_loeschen), color = MaterialTheme.colorScheme.error)
+                Text(stringRes(R.string.common_loeschen), color = CfColors.error)
             }
         }
     }

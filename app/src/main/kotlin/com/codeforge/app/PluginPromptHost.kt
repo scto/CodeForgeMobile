@@ -2,6 +2,7 @@
 package com.codeforge.app
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -41,6 +42,7 @@ fun PluginPromptHost(modifier: Modifier = Modifier) {
 private fun PluginPromptDialog(prompt: PluginPrompt, onAnswer: (Int?) -> Unit, modifier: Modifier = Modifier) {
     AlertDialog(
         onDismissRequest = { onAnswer(null) },
+        containerColor = CfColors.panel,
         modifier = modifier,
         title = { Text(prompt.title) },
         text = {

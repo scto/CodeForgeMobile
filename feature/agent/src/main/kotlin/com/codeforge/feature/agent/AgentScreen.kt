@@ -396,6 +396,7 @@ private fun ConnectionsDialog(state: AgentUiState, onEvent: (AgentUiEvent) -> Un
     var token by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = { onEvent(AgentUiEvent.ShowConnections(false)) },
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.agent_connections_title)) },
         confirmButton = { TextButton(onClick = { onEvent(AgentUiEvent.ShowConnections(false)) }) { Text(stringRes(R.string.agent_close)) } },
         text = {

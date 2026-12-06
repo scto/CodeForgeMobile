@@ -7,6 +7,7 @@
 package com.codeforge.feature.layoutdesigner.ui
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -279,7 +280,7 @@ internal fun TreePanel(
                             Text(
                                 detail,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -291,7 +292,7 @@ internal fun TreePanel(
                         Icon(
                             imageVector = if (hasError) Icons.Filled.Error else Icons.Filled.Warning,
                             contentDescription = "Issues",
-                            tint = if (hasError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
+                            tint = if (hasError) CfColors.error else MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -426,7 +427,7 @@ internal fun PropertiesPanel(
                         collapsedGroups = if (isCollapsed) collapsedGroups - group else collapsedGroups + group
                     },
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                    color = CfColors.elevated.copy(alpha = 0.4f),
                     shape = RoundedCornerShape(4.dp),
                 ) {
                     Row(
@@ -587,7 +588,7 @@ private fun AttributeEditor(
                                     Modifier
                                         .size(20.dp)
                                         .background(
-                                            if (argb != null) Color(argb.toInt()) else MaterialTheme.colorScheme.surfaceVariant,
+                                            if (argb != null) Color(argb.toInt()) else CfColors.elevated,
                                             RoundedCornerShape(4.dp),
                                         ),
                                 )
@@ -635,7 +636,7 @@ private fun AttributeEditor(
                             Icon(
                                 Icons.Filled.BookmarkAdd,
                                 contentDescription = stringRes(R.string.layout_extract_resource),
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = CfColors.brand,
                             )
                         }
                     }
@@ -644,7 +645,7 @@ private fun AttributeEditor(
                     Text(
                         text = "= $resolved",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = CfColors.textSecondary,
                         modifier = Modifier.padding(start = 12.dp, top = 2.dp),
                     )
                 }
@@ -682,6 +683,7 @@ private fun AddAttributeDialog(onDismiss: () -> Unit, onConfirm: (String, String
     var value by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.layout_add_attribute)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -724,13 +726,14 @@ private fun ExtractResourceDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.layout_extract_resource)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "${request.resType.name.lowercase()} / ${request.attrName}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = CfColors.brand,
                 )
                 OutlinedTextField(
                     value = resName,
@@ -806,10 +809,10 @@ internal fun XmlPanel(
     modifier: Modifier = Modifier,
 ) {
     val selectedNode = state.selectedUid?.let { state.document.find(it) }
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = CfColors.brand
     val attrColor = MaterialTheme.colorScheme.tertiary
     val valueColor = MaterialTheme.colorScheme.secondary
-    val commentColor = MaterialTheme.colorScheme.outline
+    val commentColor = CfColors.textSecondary
     val highlightBg = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
 
     val visualTransformation = remember(
@@ -839,7 +842,7 @@ internal fun XmlPanel(
             isError = state.xmlError != null,
             visualTransformation = visualTransformation,
         )
-        state.xmlError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        state.xmlError?.let { Text(it, color = CfColors.error, style = MaterialTheme.typography.bodySmall) }
         if (state.xmlDraft != null && state.xmlError == null) {
             Text(stringRes(R.string.layout_xml_pending), style = MaterialTheme.typography.bodySmall)
         }
@@ -904,14 +907,14 @@ internal fun ProblemsPanel(
                     Icon(
                         Icons.Filled.CheckCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = CfColors.brand,
                         modifier = Modifier.size(48.dp),
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         stringRes(R.string.layout_no_issues),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 }
             }
@@ -925,15 +928,15 @@ internal fun ProblemsPanel(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            containerColor = CfColors.elevated.copy(alpha = 0.5f)
                         ),
                     ) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val (icon, tint) = when (issue.severity) {
-                                    IssueSeverity.ERROR -> Icons.Filled.Error to MaterialTheme.colorScheme.error
+                                    IssueSeverity.ERROR -> Icons.Filled.Error to CfColors.error
                                     IssueSeverity.WARNING -> Icons.Filled.Warning to MaterialTheme.colorScheme.tertiary
-                                    IssueSeverity.INFO -> Icons.Filled.Info to MaterialTheme.colorScheme.primary
+                                    IssueSeverity.INFO -> Icons.Filled.Info to CfColors.brand
                                 }
                                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
@@ -947,7 +950,7 @@ internal fun ProblemsPanel(
                                     Text(
                                         text = "<${node.tag.substringAfterLast('.')}>",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = CfColors.textSecondary,
                                     )
                                 }
                             }

@@ -1,6 +1,7 @@
 package com.codeforge.feature.assetstudio.ui
 
 import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,7 +79,7 @@ private fun Swatch(argb: Int, selected: Boolean, size: Int, onClick: (() -> Unit
             .size(size.dp)
             .clip(CircleShape)
             .background(Color(argb))
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), CircleShape)
+            .border(BorderStroke(1.dp, CfColors.textSecondary), CircleShape)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -97,6 +98,7 @@ private fun Color.luminanceApprox(): Float = 0.299f * red + 0.587f * green + 0.1
 private fun PaletteDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.assetstudio_pick_color)) },
         text = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -113,6 +115,7 @@ private fun HexDialog(current: Int, onApply: (Int) -> Unit, onDismiss: () -> Uni
     val parsed = AssetFilePlanner.parseColor(text)
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.assetstudio_hex_title)) },
         text = {
             OutlinedTextField(

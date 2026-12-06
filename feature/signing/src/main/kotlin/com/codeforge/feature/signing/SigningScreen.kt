@@ -272,7 +272,7 @@ private fun KeystoresTabContent(
                 Text(
                     stringRes(R.string.signing_keystores_intro),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(
@@ -304,7 +304,7 @@ private fun KeystoresTabContent(
                 Text(
                     stringRes(R.string.signing_debug_key_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         }
@@ -325,19 +325,19 @@ private fun KeystoresTabContent(
                         Icons.Default.Key,
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.outline
+                        tint = CfColors.textSecondary
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = stringRes(R.string.signing_keystores_empty),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = CfColors.text
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = stringRes(R.string.signing_keystores_empty_desc),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.outline
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -588,7 +588,7 @@ private fun SignApkTabContent(
         }
 
         form.errorMessage?.let { err ->
-            Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            Text(err, color = CfColors.error, style = MaterialTheme.typography.bodyMedium)
         }
 
         Button(
@@ -612,7 +612,7 @@ private fun SignApkTabContent(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = CfColors.brand)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringRes(R.string.signing_verified_success),
@@ -691,7 +691,7 @@ private fun GradleConfigTabContent(
                 Text(
                     text = stringRes(R.string.signing_gradle_snippet_desc),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
         }
@@ -842,7 +842,7 @@ private fun CreateKeystoreDialog(
                     }
                     val progress = state.passwordStrength.score / 5f
                     val color = when (state.passwordStrength) {
-                        PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> MaterialTheme.colorScheme.error
+                        PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> CfColors.error
                         PasswordStrength.MEDIUM -> Color(0xFFFFA000)
                         PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> Color(0xFF388E3C)
                     }
@@ -881,7 +881,7 @@ private fun CreateKeystoreDialog(
                 }
 
                 state.errorMessage?.let { err ->
-                    Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(err, color = CfColors.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -956,7 +956,7 @@ private fun ImportKeystoreDialog(
                 Text(
                     text = stringRes(R.string.signing_supported_formats),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
 
                 OutlinedTextField(
@@ -992,7 +992,7 @@ private fun ImportKeystoreDialog(
                 )
 
                 state.errorMessage?.let { err ->
-                    Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(err, color = CfColors.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -1038,7 +1038,7 @@ private fun KeystoreDetailsDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("Format: ${keystore.type}", style = MaterialTheme.typography.bodySmall)
-                Text("Pfad: ${keystore.filePath}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                Text("Pfad: ${keystore.filePath}", style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
 
                 // 47.5: Verwendet in Projekten
                 Card(
@@ -1070,7 +1070,7 @@ private fun KeystoreDetailsDialog(
                             Text(
                                 text = stringRes(R.string.signing_no_projects_assigned),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         } else {
                             assignments.forEach { a ->
@@ -1090,7 +1090,7 @@ private fun KeystoreDetailsDialog(
                                         Text(
                                             text = "${a.projectPath} (Alias: ${a.alias})",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.outline,
+                                            color = CfColors.textSecondary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -1102,7 +1102,7 @@ private fun KeystoreDetailsDialog(
                                         Icon(
                                             Icons.Default.Close,
                                             contentDescription = stringRes(R.string.signing_remove_assignment),
-                                            tint = MaterialTheme.colorScheme.error,
+                                            tint = CfColors.error,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -1171,7 +1171,7 @@ private fun FingerprintRow(
                 text = fingerprint,
                 fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
+                color = CfColors.textSecondary
             )
         }
         IconButton(onClick = {
@@ -1234,7 +1234,7 @@ private fun AssignProjectDialog(
                                     text = {
                                         Column {
                                             Text(project.name, fontWeight = FontWeight.Bold)
-                                            Text(project.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                                            Text(project.path, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                                         }
                                     },
                                     onClick = {
@@ -1330,7 +1330,7 @@ private fun ExportConfirmDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Default.Warning, contentDescription = null, tint = CfColors.error)
                 Spacer(Modifier.width(8.dp))
                 Text(stringRes(R.string.signing_export_warning_title))
             }
@@ -1340,12 +1340,12 @@ private fun ExportConfirmDialog(
                 Text(
                     text = stringRes(R.string.signing_export_warning_text),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
+                    color = CfColors.error
                 )
                 Text(
                     text = stringRes(R.string.signing_export_contains_private_key),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
                 OutlinedTextField(
                     shape = MaterialTheme.shapes.small,
@@ -1360,7 +1360,7 @@ private fun ExportConfirmDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.buttonColors(containerColor = CfColors.error)
             ) {
                 Text(stringRes(R.string.signing_export_keystore))
             }
@@ -1409,7 +1409,7 @@ private fun DeleteConfirmDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.buttonColors(containerColor = CfColors.error)
             ) {
                 Text(stringRes(R.string.signing_delete_keystore))
             }

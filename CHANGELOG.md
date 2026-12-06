@@ -59,6 +59,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 – Dialoge app-weit:** Einfache Bestätigungsdialoge in Signierung, Layout-Designer, Einstellungen (Snippets,
+  Werkzeuge, Symbolleiste, Git, Pakete, Build & Ausführen, Speicher, Tastenbelegung, Terminal), Plugins, Assistent,
+  Theme-Builder und Agent als UI3-Dialoge (löschende Aktionen rot); übrige Dialoge auf Panel-Fläche mit UI3-Farben.
+  / UI3 dialogs app-wide.
 - **UI3 – Dialoge in Dateibaum und Git:** Bestätigungen (Branch löschen, Mergen, Verwerfen, Abbrechen/Zurücksetzen,
   Stash, Tags, Remotes usw.) als UI3-Dialoge, löschende Aktionen rot; Eingabedialoge auf Panel-Fläche mit UI3-Farben.
   / UI3 dialogs in file tree and Git.

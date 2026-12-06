@@ -5,6 +5,8 @@
 package com.codeforge.feature.settings.packages
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,7 +34,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -80,13 +80,15 @@ fun PackageManagerScreen(
     val busy = state.running.isNotEmpty()
 
     state.pendingRemove?.let { name ->
-        AlertDialog(
-            onDismissRequest = { onEvent(PackageManagerEvent.RemoveDismissed) },
-            title = { Text(stringRes(R.string.pkgmgr_remove_title)) },
-            text = { Text(stringRes(R.string.pkgmgr_remove_confirm, name)) },
-            confirmButton = { TextButton(onClick = { onEvent(PackageManagerEvent.RemoveConfirmed) }) { Text(stringRes(R.string.pkgmgr_remove)) } },
-            dismissButton = { TextButton(onClick = { onEvent(PackageManagerEvent.RemoveDismissed) }) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        CfDialog(
+            title = stringRes(R.string.pkgmgr_remove_title),
+            confirmLabel = stringRes(R.string.pkgmgr_remove),
+            onConfirm = { onEvent(PackageManagerEvent.RemoveConfirmed) },
+            onDismiss = { onEvent(PackageManagerEvent.RemoveDismissed) },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Text(stringRes(R.string.pkgmgr_remove_confirm, name), color = CfColors.textSecondary)
+        }
     }
 
     SettingsScaffold(
@@ -174,7 +176,7 @@ private fun PackageCard(pkg: AptPackage, progress: Int?, busy: Boolean, onEvent:
                 }
                 if (size.isNotEmpty()) append(" · ").append(size)
             }
-            Text(versions, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(versions, style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
             if (progress != null) {
                 LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             } else {

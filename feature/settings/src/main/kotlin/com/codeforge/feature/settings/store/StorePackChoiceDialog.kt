@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.store
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,7 +90,7 @@ private fun PackChoiceGroup(
 
 @Composable
 private fun PackChoiceRadios(choice: StorePackChoice, names: Map<String, String>, picked: String, onPick: (String) -> Unit) {
-    Text(choice.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Text(choice.label, style = MaterialTheme.typography.titleSmall, color = CfColors.brand)
     val options = if (choice.optional) choice.options + "" else choice.options
     options.forEach { id ->
         val label = if (id.isEmpty()) stringRes(R.string.store_bundle_keiner) else names[id] ?: id

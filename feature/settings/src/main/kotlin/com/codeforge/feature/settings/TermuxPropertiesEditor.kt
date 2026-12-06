@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,12 +51,12 @@ internal fun TermuxPropertiesCard(
             Text(
                 stringRes(R.string.settings_terminal_properties_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
             Text(
                 uiState.propertiesPath,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(top = 4.dp),
             )
             Button(
@@ -109,7 +110,7 @@ private fun TermuxPropertiesEditorDialog(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(12.dp).imePadding(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { Text(it, color = CfColors.error, style = MaterialTheme.typography.bodySmall) }
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
@@ -122,6 +123,7 @@ private fun TermuxPropertiesEditorDialog(
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
+            containerColor = CfColors.panel,
             text = { Text(stringRes(R.string.settings_terminal_properties_discard)) },
             confirmButton = {
                 TextButton(onClick = {

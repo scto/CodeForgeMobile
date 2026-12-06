@@ -5,6 +5,8 @@
 package com.codeforge.feature.plugins
 
 import android.net.Uri
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfColors
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.heightIn
@@ -130,7 +132,7 @@ private fun PluginRow(
                 Text(
                     listOf(signer, plugin.buildInfo).filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -138,7 +140,7 @@ private fun PluginRow(
                 Text(
                     stringRes(R.string.plugins_activation, plugin.activationEvents.joinToString()),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -167,7 +169,7 @@ private fun PluginRow(
                             stringRes(R.string.plugins_api1_unsupported, com.codeforge.core.domain.extension.PluginApiVersion.API1_REMOVED_IN)
                     },
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -176,7 +178,7 @@ private fun PluginRow(
                 Text(
                     stringRes(R.string.plugins_einstellungen_fehlen),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -184,7 +186,7 @@ private fun PluginRow(
                 Text(
                     stringRes(R.string.plugins_fehlt, missing.joinToString { it.name }),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -233,31 +235,32 @@ private fun PluginRow(
 internal fun RequirementDialogView(dialog: RequirementDialog, onEvent: (PluginsUiEvent) -> Unit) {
     val dismiss = { onEvent(PluginsUiEvent.RequirementsDismissed) }
     when (dialog) {
-        is RequirementDialog.Confirm -> androidx.compose.material3.AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringRes(R.string.plugins_voraussetzungen_titel)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringRes(R.string.plugins_voraussetzungen_text))
-                    dialog.missing.forEach {
-                        Text("• ${it.manager.id}: ${it.name}", style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
-                    }
+        is RequirementDialog.Confirm -> CfDialog(
+            title = stringRes(R.string.plugins_voraussetzungen_titel),
+            confirmLabel = stringRes(R.string.plugins_installieren),
+            onConfirm = { onEvent(PluginsUiEvent.RequirementsConfirmed) },
+            onDismiss = dismiss,
+            dismissLabel = stringRes(R.string.common_abbrechen),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringRes(R.string.plugins_voraussetzungen_text))
+                dialog.missing.forEach {
+                    Text("• ${it.manager.id}: ${it.name}", style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                 }
-            },
-            confirmButton = { TextButton(onClick = { onEvent(PluginsUiEvent.RequirementsConfirmed) }) { Text(stringRes(R.string.plugins_installieren)) } },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringRes(R.string.common_abbrechen)) } }
-        )
+            }
+        }
 
         is RequirementDialog.Running -> androidx.compose.material3.AlertDialog(
             onDismissRequest = {},
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.plugins_voraussetzungen_titel)) },
             text = {
                 Column {
                     Text(
                         if (!dialog.done) stringRes(R.string.plugins_installiere) else stringRes(R.string.plugins_beendet, dialog.exitCode ?: -1),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (dialog.done && dialog.exitCode != 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        color = if (dialog.done && dialog.exitCode != 0) CfColors.error else CfColors.brand,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     val scroll = androidx.compose.foundation.rememberScrollState()

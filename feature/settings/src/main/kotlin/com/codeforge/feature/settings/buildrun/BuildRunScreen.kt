@@ -5,6 +5,8 @@
 package com.codeforge.feature.settings.buildrun
 
 import androidx.annotation.StringRes
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import com.codeforge.core.domain.model.JvmOptions
 import androidx.compose.ui.text.input.ImeAction
@@ -29,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +40,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -94,21 +94,22 @@ fun BuildRunScreen(
     val busy = state.running != null
 
     state.pendingConfirm?.let { action ->
-        AlertDialog(
-            onDismissRequest = { onEvent(BuildRunEvent.DismissConfirm) },
-            title = { Text(stringRes(action.titleRes)) },
-            text = {
-                Text(
-                    when (action) {
-                        BuildRunAction.DELETE_PROJECT_GRADLE -> stringRes(R.string.buildrun_confirm_project, state.projectPath)
-                        BuildRunAction.DELETE_USER_CACHES -> stringRes(R.string.buildrun_confirm_user_caches, state.gradleUserHome)
-                        else -> stringRes(R.string.buildrun_confirm_build_cache, state.gradleUserHome)
-                    }
-                )
-            },
-            confirmButton = { TextButton(onClick = { onEvent(BuildRunEvent.Confirm) }) { Text(stringRes(R.string.buildrun_delete)) } },
-            dismissButton = { TextButton(onClick = { onEvent(BuildRunEvent.DismissConfirm) }) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        CfDialog(
+            title = stringRes(action.titleRes),
+            confirmLabel = stringRes(R.string.buildrun_delete),
+            onConfirm = { onEvent(BuildRunEvent.Confirm) },
+            onDismiss = { onEvent(BuildRunEvent.DismissConfirm) },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(
+                when (action) {
+                    BuildRunAction.DELETE_PROJECT_GRADLE -> stringRes(R.string.buildrun_confirm_project, state.projectPath)
+                    BuildRunAction.DELETE_USER_CACHES -> stringRes(R.string.buildrun_confirm_user_caches, state.gradleUserHome)
+                    else -> stringRes(R.string.buildrun_confirm_build_cache, state.gradleUserHome)
+                }
+            )
+        }
     }
     if (jvmSheet) {
         JvmOptionsSheet(
@@ -139,7 +140,7 @@ fun BuildRunScreen(
                     Text(
                         stringRes(R.string.buildrun_no_flags),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 } else {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -166,7 +167,7 @@ fun BuildRunScreen(
                         )
                     }
                 }
-                Text(stringRes(R.string.buildrun_flags_exclusive), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.buildrun_flags_exclusive), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 Text(stringRes(R.string.buildrun_custom_flag), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val input = state.customFlagInput.trim()
@@ -192,7 +193,7 @@ fun BuildRunScreen(
             SectionTitle(R.string.buildrun_section_service)
             Block {
                 Text(stringRes(R.string.buildrun_gradle_home), style = MaterialTheme.typography.titleSmall)
-                Text(stringRes(R.string.buildrun_gradle_home_sum), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.buildrun_gradle_home_sum), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 OutlinedTextField(
                     value = state.gradleHomeInput,
                     onValueChange = { onEvent(BuildRunEvent.GradleHomeInputChanged(it)) },
@@ -216,7 +217,7 @@ fun BuildRunScreen(
             }
             Block {
                 Text(stringRes(R.string.buildrun_idle), style = MaterialTheme.typography.titleSmall)
-                Text(stringRes(R.string.buildrun_idle_sum), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.buildrun_idle_sum), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GradleRunSettings.IDLE_CHOICES.forEach { minutes ->
                         FilterChip(
@@ -230,7 +231,7 @@ fun BuildRunScreen(
 
             SectionTitle(R.string.memory_section)
             Block {
-                Text(stringRes(R.string.memory_sum), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.memory_sum), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 ActionButton(BuildRunAction.RELEASE_MEMORY, state, enabled = !busy, onEvent = onEvent)
             }
 
@@ -240,7 +241,7 @@ fun BuildRunScreen(
                     if (state.projectPath.isBlank()) stringRes(R.string.buildrun_no_project)
                     else stringRes(R.string.buildrun_project, state.projectName, state.projectPath),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                 )
                 ActionButton(BuildRunAction.CLEAR_BUILD_CACHE, state, enabled = !busy, onEvent = onEvent)
                 ActionButton(BuildRunAction.DELETE_PROJECT_GRADLE, state, enabled = !busy && state.projectPath.isNotBlank(), onEvent = onEvent)
@@ -248,7 +249,7 @@ fun BuildRunScreen(
             }
             Block {
                 Text(stringRes(R.string.buildrun_wrapper), style = MaterialTheme.typography.titleSmall)
-                Text(stringRes(R.string.buildrun_wrapper_sum), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringRes(R.string.buildrun_wrapper_sum), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 OutlinedTextField(
                     value = state.wrapperVersion,
                     onValueChange = { onEvent(BuildRunEvent.WrapperVersionChanged(it)) },

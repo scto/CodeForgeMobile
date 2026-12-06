@@ -8,6 +8,7 @@
 package com.codeforge.feature.settings.editor
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -184,7 +185,7 @@ private fun SymbolRow(
                 Icon(
                     if (entry.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                     contentDescription = stringRes(R.string.settings_symbols_pin),
-                    tint = if (entry.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (entry.pinned) CfColors.brand else CfColors.textSecondary
                 )
             }
             if (entry.kind != SymbolEntryKind.ACTION) {
@@ -209,7 +210,7 @@ private fun EntryLabel(entry: SymbolBarEntry, modifier: Modifier = Modifier) {
             SymbolEntryKind.ACTION -> {
                 val id = entry.id.removePrefix(SymbolBarEntry.ACTION_PREFIX)
                 symbolActionIcon(id)?.let {
-                    Icon(it, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(it, contentDescription = null, modifier = Modifier.size(20.dp), tint = CfColors.brand)
                     Spacer(Modifier.width(12.dp))
                 }
                 Text(stringRes(symbolActionLabelRes(id)), style = MaterialTheme.typography.bodyLarge)
@@ -224,7 +225,7 @@ private fun EntryLabel(entry: SymbolBarEntry, modifier: Modifier = Modifier) {
                         entry.text.replace("\n", "⏎"),
                         fontFamily = FontFamily.Monospace,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -239,6 +240,7 @@ private fun AddSymbolDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(R.string.settings_symbols_add_symbol)) },
         text = {
             OutlinedTextField(
@@ -259,6 +261,7 @@ private fun MacroDialog(entry: SymbolBarEntry?, onDismiss: () -> Unit, onSave: (
     var text by remember { mutableStateOf(entry?.text.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CfColors.panel,
         title = { Text(stringRes(if (entry == null) R.string.settings_symbols_add_macro else R.string.settings_symbols_edit_macro)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

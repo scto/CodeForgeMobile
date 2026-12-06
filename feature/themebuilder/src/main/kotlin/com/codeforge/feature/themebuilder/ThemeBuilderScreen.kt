@@ -306,7 +306,7 @@ private fun Swatch(argb: Int, size: Int = 40, selected: Boolean = false, onClick
             .background(Color(argb))
             .border(
                 if (selected) 3.dp else 1.dp,
-                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                if (selected) CfColors.brand else CfColors.border,
                 CircleShape,
             )
             .let { m -> onClick?.let { m.clickable(onClick = it) } ?: m },
@@ -404,7 +404,7 @@ private fun ContrastSection(selected: ThemeContrast, onSelect: (ThemeContrast) -
 private fun OverrideSection(spec: ThemeSpec, shown: ColorRoles, onEvent: (ThemeBuilderUiEvent) -> Unit, onPick: (OverrideSlot) -> Unit) {
     Column {
         SectionTitle(stringRes(R.string.themebuilder_overrides))
-        Text(stringRes(R.string.themebuilder_override_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringRes(R.string.themebuilder_override_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         val labels = mapOf(
             OverrideSlot.SECONDARY to R.string.themebuilder_sekundaer,
             OverrideSlot.TERTIARY to R.string.themebuilder_tertiaer,
@@ -421,7 +421,7 @@ private fun OverrideSection(spec: ThemeSpec, shown: ColorRoles, onEvent: (ThemeB
                     Text(
                         value ?: stringRes(R.string.themebuilder_override_auto),
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = value?.let { FontFamily.Monospace }),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 }
                 Switch(
@@ -477,7 +477,7 @@ private fun RolesSection(roles: ColorRoles) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(Color(roles[role]))
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp)),
+                                .border(1.dp, CfColors.border, RoundedCornerShape(6.dp)),
                         )
                         Spacer(Modifier.width(8.dp))
                         Column {
@@ -485,7 +485,7 @@ private fun RolesSection(roles: ColorRoles) {
                             Text(
                                 ColorHex.format(roles[role]),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                             )
                         }
                     }
@@ -572,7 +572,7 @@ private fun TargetRow(t: TargetItem, onToggle: () -> Unit) {
                 stringRes(if (t.isCompose) R.string.themebuilder_target_compose else R.string.themebuilder_target_views, t.module),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Text(t.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t.detail, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
     }
 }
@@ -602,7 +602,7 @@ private fun ChangeRow(change: ChangeItem) {
             Text(
                 if (change.isNew) stringRes(R.string.themebuilder_file_new) else stringRes(R.string.themebuilder_file_changed, change.added, change.removed),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = CfColors.brand,
             )
         }
         if (expanded && change.preview.isNotBlank()) {
@@ -610,7 +610,7 @@ private fun ChangeRow(change: ChangeItem) {
             Text(
                 change.preview,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
     }

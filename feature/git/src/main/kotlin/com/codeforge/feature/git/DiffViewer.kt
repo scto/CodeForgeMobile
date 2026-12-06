@@ -2,6 +2,8 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,8 +20,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,7 +77,7 @@ internal fun DiffViewerDialog(
                                 else -> Res.string(R.string.git_arbeitsverzeichnis)
                             }) + " · " + diff.path,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = CfColors.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -86,8 +86,8 @@ internal fun DiffViewerDialog(
                 }
                 when {
                     diff.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                    diff.error != null -> Text(diff.error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                    diff.files.isEmpty() -> Text(stringRes(R.string.git_keine_unterschiede), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    diff.error != null -> Text(diff.error, color = CfColors.error, modifier = Modifier.padding(16.dp))
+                    diff.files.isEmpty() -> Text(stringRes(R.string.git_keine_unterschiede), modifier = Modifier.padding(16.dp), color = CfColors.textSecondary)
                     else -> DiffBody(
                         files = diff.files,
                         staged = diff.staged,
@@ -102,13 +102,16 @@ internal fun DiffViewerDialog(
         }
     }
     confirmDiscard?.let { index ->
-        AlertDialog(
-            onDismissRequest = { confirmDiscard = null },
-            title = { Text(stringRes(R.string.git_hunk_verwerfen)) },
-            text = { Text(stringRes(R.string.git_diese_aenderung_wird_in_der)) },
-            confirmButton = { TextButton(onClick = { confirmDiscard = null; onHunkAction?.invoke(index, GitHunkAction.DISCARD) }) { Text(stringRes(R.string.git_verwerfen)) } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = null }) { Text(stringRes(R.string.common_abbrechen)) } },
-        )
+        CfDialog(
+            title = stringRes(R.string.git_hunk_verwerfen),
+            confirmLabel = stringRes(R.string.git_verwerfen),
+            onConfirm = { confirmDiscard = null; onHunkAction?.invoke(index, GitHunkAction.DISCARD) },
+            onDismiss = { confirmDiscard = null },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) {
+            Text(stringRes(R.string.git_diese_aenderung_wird_in_der), color = CfColors.textSecondary)
+        }
     }
 }
 
@@ -121,7 +124,7 @@ private fun DiffBody(
     LazyColumn(Modifier.fillMaxSize()) {
         files.forEach { file ->
             item(key = "f-" + file.displayPath) {
-                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Row(Modifier.fillMaxWidth().background(CfColors.elevated).padding(horizontal = 12.dp, vertical = 6.dp)) {
                     Text(file.displayPath, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (file.isBinary) Text(stringRes(R.string.git_binaerdatei), style = MaterialTheme.typography.labelSmall)
                     else {
@@ -137,7 +140,7 @@ private fun DiffBody(
                             hunk.header,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = CfColors.brand,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).padding(vertical = 2.dp),
@@ -194,7 +197,7 @@ private fun LineNo(n: Int?) {
         text = n?.toString().orEmpty(),
         fontFamily = FontFamily.Monospace,
         fontSize = 10.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = CfColors.textSecondary,
         modifier = Modifier.width(34.dp).padding(end = 4.dp),
         textAlign = androidx.compose.ui.text.style.TextAlign.End,
     )

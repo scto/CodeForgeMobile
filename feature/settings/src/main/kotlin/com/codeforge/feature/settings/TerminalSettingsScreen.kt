@@ -5,6 +5,7 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -99,7 +100,7 @@ private fun TerminalSettingsScreen(
                             Text(
                                 stringRes(R.string.settings_termux_ui_beschreibung),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         }
                     }
@@ -125,7 +126,7 @@ private fun TerminalSettingsScreen(
                             Text(
                                 stringRes(R.string.settings_terminal_kompakt_beschreibung),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = CfColors.textSecondary
                             )
                         }
                     }
@@ -170,7 +171,7 @@ private fun TerminalSettingsScreen(
                     Text(
                         stringRes(R.string.settings_terminal_scrollback_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     androidx.compose.material3.Slider(
                         value = stepIndex.toFloat(),
@@ -206,7 +207,7 @@ private fun TerminalSettingsScreen(
                     Text(
                         stringRes(R.string.settings_terminal_font_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         androidx.compose.material3.TextButton(onClick = {
@@ -266,7 +267,7 @@ private fun TerminalSettingsScreen(
                         Text(
                             stringRes(R.string.settings_terminal_kill_on_exit_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                     androidx.compose.material3.Switch(
@@ -288,7 +289,7 @@ private fun TerminalSettingsScreen(
                         Text(
                             stringRes(R.string.settings_terminal_clipboard_shortcuts_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                     androidx.compose.material3.Switch(
@@ -339,7 +340,7 @@ private fun ExtraKeysCard(
             Text(
                 stringRes(R.string.settings_terminal_extra_keys_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -375,7 +376,7 @@ private fun ExtraKeysCard(
             Text(
                 stringRes(R.string.settings_terminal_extra_keys_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -402,7 +403,7 @@ private fun BackupCard(
             Text(
                 stringRes(R.string.settings_terminal_backup_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = CfColors.textSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
             if (uiState.backupBusy) {
@@ -430,6 +431,7 @@ private fun BackupCard(
     pendingRestore?.let { uri ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingRestore = null },
+            containerColor = CfColors.panel,
             title = { Text(stringRes(R.string.settings_terminal_backup_restore)) },
             text = { Text(stringRes(R.string.settings_terminal_restore_confirm)) },
             confirmButton = {
