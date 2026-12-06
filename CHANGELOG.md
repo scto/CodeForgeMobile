@@ -18,6 +18,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   CodeForge die höchste installierte, damit native Bibliotheken gekürzt werden; ohne NDK erscheint ein Hinweis.
   / Flutter builds only for the device ABI, APK size report, NDK fallback for stripping native libraries.
 
+### Behoben / Fixed
+- **Riesige Flutter-/NDK-APKs (über 1 GB):** Die Geräte-NDKs liefern ihre Werkzeuge unter `prebuilt/linux-arm64`, AGP
+  sucht `llvm-strip` aber immer unter `prebuilt/linux-x86_64` und packte deshalb `libapp.so` und Plugin-Bibliotheken
+  samt Debug-Daten ein. CodeForge legt die Verknüpfung `linux-x86_64 → linux-arm64` jetzt bei der NDK-Installation
+  und für bereits installierte NDKs beim nächsten Gradle-Build an. / Device NDKs now get a `linux-x86_64` host link
+  so AGP finds `llvm-strip` and strips native libraries.
+
 ## [3.7.1] - 2026-12-06
 
 ### Neu / Added

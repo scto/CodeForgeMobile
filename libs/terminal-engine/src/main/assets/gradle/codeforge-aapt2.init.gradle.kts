@@ -150,7 +150,26 @@ fun cfInstalledNdks(sdk: File): List<String> =
         .map { it.name }
         .sortedWith { a, b -> cfCompare(b, a) }
 
+// AGP sucht llvm-strip/clang unter toolchains/llvm/prebuilt/linux-x86_64 – auch auf ARM-Hosts. Die Geräte-NDKs
+// (codeforge-tools, aarch64-linux-android) liefern nur prebuilt/linux-arm64; ohne Verknüpfung findet AGP kein
+// llvm-strip und packt libapp.so samt DWARF-Daten ungekürzt ein.
+fun cfLinkNdkHost(ndk: File): Boolean {
+    val prebuilt = File(ndk, "toolchains/llvm/prebuilt")
+    val wanted = File(prebuilt, "linux-x86_64")
+    if (File(wanted, "bin/llvm-strip").exists()) return false
+    val host = listOf("linux-arm64", "linux-aarch64").map { File(prebuilt, it) }
+        .firstOrNull { File(it, "bin/llvm-strip").isFile } ?: return false
+    return runCatching {
+        if (java.nio.file.Files.isSymbolicLink(wanted.toPath()) || wanted.exists()) wanted.delete()
+        java.nio.file.Files.createSymbolicLink(wanted.toPath(), java.nio.file.Paths.get(host.name))
+        true
+    }.getOrDefault(false)
+}
+
 val cfNdks = cfInstalledNdks(cfSdk)
+cfNdks.filter { cfLinkNdkHost(File(cfSdk, "ndk/$it")) }
+    .takeIf { it.isNotEmpty() }
+    ?.let { logger.lifecycle("CodeForge NDK: Host-Verknüpfung linux-x86_64 → linux-arm64 angelegt für ${it.joinToString()}") }
 val cfNdkLogged = java.util.concurrent.atomic.AtomicBoolean(false)
 
 gradle.beforeProject {

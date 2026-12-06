@@ -946,6 +946,13 @@ _do_install() { # id
       printf '%s' "$rev" > "$SDK_ROOT/ndk/.cf-$ver"
       # Kein `ndk-bundle`: AGP verlangt das NDK unter $ANDROID_HOME/ndk/<Version> und meldet den alten Ordner als Fehler.
       find "$nd/toolchains" -path '*/bin/*' -type f -exec chmod +x {} + 2>/dev/null
+      # AGP erwartet prebuilt/linux-x86_64 (auch auf ARM); ohne Verknüpfung kein llvm-strip → riesige APKs.
+      local pb="$nd/toolchains/llvm/prebuilt" h
+      if [ ! -e "$pb/linux-x86_64" ]; then
+        for h in linux-arm64 linux-aarch64; do
+          [ -x "$pb/$h/bin/llvm-strip" ] && { ln -s "$h" "$pb/linux-x86_64"; say "NDK: linux-x86_64 → $h verknüpft (für AGP)"; break; }
+        done
+      fi
       local clang; clang=$(find "$nd/toolchains/llvm/prebuilt" -path '*/bin/clang' 2>/dev/null | head -n1)
       if [ -n "$clang" ] && "$clang" --version >/dev/null 2>&1; then say "NDK-clang: $("$clang" --version | head -n1)"
       else say "Warnung: NDK-clang startet nicht – Asset-Variante prüfen (ASSET_VARIANT=$GH_VARIANT)"; fi
