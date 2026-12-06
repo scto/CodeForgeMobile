@@ -5,13 +5,13 @@
 # 🚀 CodeForge Mobile IDE
 ### *Native development environment for Android – with an on-device Termux shell*
 
-A native Android IDE featuring **Sora Editor**, a **Termux-based shell** (JDK, Android SDK, NDK via `codeforge-env`), **Git (JGit)**, **Language Server Protocol**, **Compose live preview**, a **visual layout designer**, and **Material 3 Expressive**.
+A native Android IDE featuring **Sora Editor**, a **Termux-based shell** (JDK, Android SDK, NDK via `codeforge-env`), **Git (JGit)**, **Language Server Protocol**, **Compose live preview**, a **visual layout designer**, a **plugin store**, and the **UI3 design** (Figma UI3 structure in CodeForge colours).
 
 [![Version](https://img.shields.io/badge/Version-3.6.3-blueviolet.svg?style=for-the-badge)](CHANGELOG.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1.21-7F52FF.svg?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-AGP_8.13.2-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
 [![Compose](https://img.shields.io/badge/Jetpack_Compose-BOM_2025.09.00-4285F4.svg?style=for-the-badge&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![Design](https://img.shields.io/badge/Design-Material_3_Expressive-0078D4.svg?style=for-the-badge)](docs/dev/adaptive-layouts.md)
+[![Design](https://img.shields.io/badge/Design-UI3_(Material_3)-6366F1.svg?style=for-the-badge)](docs/design/UI3-DESIGNSYSTEM.md)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
 [![Build](https://img.shields.io/badge/Build-unverified-orange.svg?style=for-the-badge)](STATUS.md)
 
@@ -29,7 +29,7 @@ A native Android IDE featuring **Sora Editor**, a **Termux-based shell** (JDK, A
 
 ## 📌 About the Project
 
-**CodeForge Mobile** is a highly modular integrated development environment (IDE) for Android phones, tablets, and foldables. It follows **Clean Architecture** (UI → Domain → Data), MVI/MVVM, Kotlin coroutines/Flow, and Jetpack Compose with **Material 3 Expressive**. The UI is adaptive (compact/medium/expanded) and edge-to-edge.
+**CodeForge Mobile** is a highly modular integrated development environment (IDE) for Android phones, tablets, and foldables. It follows **Clean Architecture** (UI → Domain → Data), MVI/MVVM, Kotlin coroutines/Flow, and Jetpack Compose with Material 3 in the **UI3 design** (`:libs:ui3-kit`). The UI is adaptive (compact/medium/expanded) and edge-to-edge.
 
 The development environment (shell, JDK, Android SDK, NDK) runs inside a **Termux prefix** at `/data/data/com.codeforge.app/files/usr`; PRoot, rootfs, and multi-distro support have been removed. Because of the bundled Termux modules the project is **GPLv3**.
 
@@ -51,6 +51,14 @@ The development environment (shell, JDK, Android SDK, NDK) runs inside a **Termu
 | *Settings → Appearance* | *Settings → Appearance* |
 | <img src="docs/screenshots/editor-folding-dark.png" width="260" alt="Editor with fold markers"> | |
 | *Editor: code folding (fold markers in the gutter)* | |
+| <img src="docs/screenshots/editor-tabs-light.png" width="260" alt="Editor tabs (UI3): ✕ on the active tab, dot for unsaved files (Light)"> | <img src="docs/screenshots/editor-tabs-dark.png" width="260" alt="Editor tabs (UI3): ✕ on the active tab, dot for unsaved files (Dark)"> |
+| *Editor tabs (UI3): ✕ on the active tab, dot for unsaved files* | *Editor tabs (UI3): ✕ on the active tab, dot for unsaved files* |
+| <img src="docs/screenshots/build-problems-light.png" width="260" alt="Bottom panel: Problems with counters and filter chips (Light)"> | <img src="docs/screenshots/build-problems-dark.png" width="260" alt="Bottom panel: Problems with counters and filter chips (Dark)"> |
+| *Bottom panel: Problems with counters and filter chips* | *Bottom panel: Problems with counters and filter chips* |
+| <img src="docs/screenshots/debug-light.png" width="260" alt="Debug panel: call stack, variables, evaluate, breakpoints (Light)"> | <img src="docs/screenshots/debug-dark.png" width="260" alt="Debug panel: call stack, variables, evaluate, breakpoints (Dark)"> |
+| *Debug panel: call stack, variables, evaluate, breakpoints* | *Debug panel: call stack, variables, evaluate, breakpoints* |
+| <img src="docs/screenshots/toolchain-light.png" width="260" alt="Setup: choose SDK, JDK and NDK (Light)"> | <img src="docs/screenshots/toolchain-dark.png" width="260" alt="Setup: choose SDK, JDK and NDK (Dark)"> |
+| *Setup: choose SDK, JDK and NDK* | *Setup: choose SDK, JDK and NDK* |
 
 > Generated with Compose screenshot tests (Roborazzi + Robolectric, sample data): `./gradlew :app:recordRoborazziDebug`. Fonts and system bars may differ from a real device.
 
@@ -84,13 +92,13 @@ Legend: ✅ implemented (unbuilt) · 🧪 logic JVM-tested · 🟡 partial
 
 ### 🔌 6. Language Server & Plugins (`:libs:lsp-client`, `:libs:plugin-api`) ✅🧪
 * 🔌 LSP client (JSON-RPC) with code completion, hover, formatting, diagnostics, Quick-Fixes/Code Actions, atomic multi-file rename with preview & undo, document outline with fallback, definition & references, and `workspace/applyEdit` response support. See [docs/dev/sprachserver.md](docs/dev/sprachserver.md).
-* 🧩 Plugin API 4 (project/build services, previews, services between plugins, activation events, signatures) with eight VS Code-style code plugins in `code-plugins/` (Markdown, CSV/JSON, SQLite, REST client, project scripts, Gradle tasks, pytest, text tools). Code plugins with `"sandbox": true` run in an isolated process without permissions and can be installed from the store. Declarative plugins (themes, LSP, formatters, grammars, snippets, language packs) in the store with a category tree, tags, ratings and downloads; VS Code extensions via converter (`tool-plugins/scripts/vscode_import.py`). List: [plugin list](docs/plugins/katalog.md).
+* 🧩 Plugin API 5 (IDE access via `context.ide()`: commands, event bus, settings, editor, files, Git, navigation, status bar; Compose UIs in UI3; plus API 4 project/build services, previews, activation events, signatures) with eleven VS Code-style code plugins in `code-plugins/` (Markdown, CSV/JSON, SQLite, REST client, project scripts, Gradle tasks, pytest, text tools, session stats, string editor, IDE showcase). Docs: [plugin system](docs/plugins/plugin-system.md), [developer guide](docs/plugins/entwickler-leitfaden.md). Code plugins with `"sandbox": true` run in an isolated process without permissions and can be installed from the store. Declarative plugins (themes, LSP, formatters, grammars, snippets, language packs) in the store with a category tree, tags, ratings and downloads; VS Code extensions via converter (`tool-plugins/scripts/vscode_import.py`). List: [plugin list](docs/plugins/katalog.md).
 
 ### 📐 7. Indexing & Dependency Updater (`:libs:indexing-*`, `:libs:dependency-updater-*`) ✅
 * 🔄 Project indexing and version check (TOML catalog or `build.gradle(.kts)` of all modules) with a Dismiss / Ask later / Update dialog.
 
 ### 🎭 8. Theme & Design (`:core:designsystem`, `:feature:themebuilder`) ✅
-* 🎨 Material 3 Expressive, CodeForge's own color scheme (indigo/cyan from the icon), dynamic color, more color schemes from the store (follow light/dark); **theme builder** for your projects like materialkolor.com (seed color or image, 9 palette styles, contrast, live preview, applies to Compose `ui/theme` and XML `themes.xml`, can also be installed as app color scheme); adaptive layouts and edge-to-edge. The Fluent 2 guide ([FLUENT2_JETPACK_COMPOSE_GUIDE.md](FLUENT2_JETPACK_COMPOSE_GUIDE.md)) is a design direction only and not yet implemented.
+* 🎨 **UI3 design** across app, terminal and web (compact 48 dp bars, hairlines instead of shadows, `:libs:ui3-kit`; terminal session tabs and key tiles follow the app theme), CodeForge's own color scheme (indigo/cyan from the icon), dynamic color, more color schemes from the store (follow light/dark); **theme builder** for your projects like materialkolor.com (seed color or image, 9 palette styles, contrast, live preview, applies to Compose `ui/theme` and XML `themes.xml`, can also be installed as app color scheme); adaptive layouts and edge-to-edge. The Fluent 2 guide ([FLUENT2_JETPACK_COMPOSE_GUIDE.md](FLUENT2_JETPACK_COMPOSE_GUIDE.md)) is a design direction only and not yet implemented.
 
 ### 🌍 9. Centralized Strings (`:core:resources`) ✅🧪
 * 📝 All visible texts in one `strings.xml` (~880 entries), accessed via `Res`/`stringRes`; `TestRes` for JVM tests.
@@ -121,7 +129,7 @@ CodeForgeMobile/
 ├── build-logic/                  # Convention plugins
 ├── core/
 │   ├── common/ data/ datastore/  # Utilities · repositories · Proto DataStore
-│   ├── designsystem/ ui/         # Theme (M3 Expressive) · WidthClass/Compose helpers
+│   ├── designsystem/ ui/         # Theme (Material 3 + UI3) · WidthClass/Compose helpers
 │   ├── domain/ navigation/       # UseCases/models · bridges
 │   ├── resources/ testing/       # Central strings · test helpers
 ├── feature/

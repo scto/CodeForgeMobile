@@ -32,6 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -59,7 +61,14 @@ fun EditorTabStrip(
 ) {
     val listState = rememberLazyListState()
     // Neu geöffnete oder gewählte Tabs sichtbar halten.
-    LaunchedEffect(selected, names.size) { if (selected in names.indices) listState.animateScrollToItem(selected) }
+    LaunchedEffect(selected, names.size) {
+        // Erst nach dem ersten Layout entscheiden, ob der gewählte Tab schon ganz sichtbar ist.
+        val visible = snapshotFlow { listState.layoutInfo.visibleItemsInfo }.first { it.isNotEmpty() || names.isEmpty() }
+        val fullyVisible = visible.any {
+            it.index == selected && it.offset >= 0 && it.offset + it.size <= listState.layoutInfo.viewportEndOffset
+        }
+        if (selected in names.indices && !fullyVisible) listState.animateScrollToItem(selected)
+    }
     Column(modifier.fillMaxWidth().background(CfColors.panel)) {
         LazyRow(state = listState, modifier = Modifier.fillMaxWidth().height(TAB_HEIGHT.dp)) {
             itemsIndexed(names) { index, name ->

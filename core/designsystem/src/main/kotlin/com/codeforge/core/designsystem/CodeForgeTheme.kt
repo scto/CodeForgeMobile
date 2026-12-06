@@ -109,6 +109,8 @@ fun CodeForgeTheme(
         shapes = CodeForgeShapes
     ) {
         CompositionLocalProvider(
+            // Texte ohne eigene Farbe außerhalb von Scaffold/Surface erben sonst Schwarz (unlesbar im Dunkelmodus).
+            androidx.compose.material3.LocalContentColor provides colorScheme.onBackground,
             LocalCfDensity provides density,
             LocalCfStatusColors provides CfStatusColors(),
             LocalEditorThemeOverride provides editorOverride,

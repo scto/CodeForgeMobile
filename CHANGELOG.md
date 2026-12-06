@@ -62,6 +62,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **Screenshots und README:** Screenshots neu erzeugt (UI3) und um Editor-Tabs, unteres Panel (Probleme), Debug-Panel
+  und Einrichtung (Toolchain) ergänzt, je hell und dunkel; README (EN/DE) und Startseite der Doku zeigen alle. README
+  beschreibt UI3-Design und Plugin-API 5 mit Links auf Plugin-System und Leitfaden. / New UI3 screenshots in README
+  and docs.
 - **Dokumentation neu geordnet:** `docs/` in Anwender (`user`), Plugins (`plugins`), Entwicklung (`dev`),
   Infrastruktur (`infra`), Design (`design`) und Release Notes gegliedert; 65 überholte Task-, Verifikations- und
   Vergleichsberichte entfernt (im Git-Verlauf erhalten), Verweise angepasst. Neu: **Plugin-System** (Aufbau,
@@ -154,6 +158,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kotlin LS 1.3.13, pinned JAVA_HOME, version-exact JDK check, JDK 21 preferred.
 
 ### Behoben / Fixed
+- **Unlesbare Texte im Dunkelmodus:** Texte ohne eigene Farbe außerhalb von Scaffold/Surface erbten Schwarz;
+  `CodeForgeTheme` setzt jetzt die Inhaltsfarbe. Editor-Tabs springen beim Öffnen nicht mehr unnötig zum gewählten Tab.
+  / Dark-mode text colour fallback; editor tabs no longer scroll needlessly.
 - **Absturz beim Markieren im Ausgabefenster** (`NoSuchElementException` im SelectionManager, wenn beim Ziehen Zeilen
   aus der Liste fielen): Ausgaben sind jetzt je Gruppe bzw. Block ein einziger markierbarer Text. / Crash when
   selecting text in the output window fixed.

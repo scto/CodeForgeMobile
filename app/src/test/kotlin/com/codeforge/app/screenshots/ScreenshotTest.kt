@@ -67,7 +67,12 @@ class ScreenshotTest {
         Res.init(ApplicationProvider.getApplicationContext())
         // Endlos-Animationen (Basti) ließen Compose nie zur Ruhe kommen: Uhr anhalten, ein Bild weiter, dann aufnehmen.
         composeRule.mainClock.autoAdvance = false
-        composeRule.setContent { CodeForgeTheme(themeState = theme(dark)) { content() } }
+        composeRule.setContent {
+            CodeForgeTheme(themeState = theme(dark)) {
+                // Wie in der App: Fläche mit Inhaltsfarbe, sonst erben Texte ohne eigene Farbe Schwarz.
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { content() }
+            }
+        }
         composeRule.mainClock.advanceTimeBy(FRAME_MS)
         composeRule.onRoot().captureRoboImage("../docs/screenshots/$name-${if (dark) "dark" else "light"}.png")
     }
@@ -134,4 +139,71 @@ class ScreenshotTest {
 
     @Composable
     private fun about() = AboutSettingsScreen(info = AboutInfo(versionName = "3.0.0", versionCode = 30000L))
+
+    // ---- UI3: Arbeitsbereich, unteres Panel, Debug, Einrichtung ----
+
+    @Test fun buildProblemsLight() = shot("build-problems", false) { buildProblems() }
+
+    @Test fun buildProblemsDark() = shot("build-problems", true) { buildProblems() }
+
+    @Test fun editorTabsLight() = shot("editor-tabs", false) { editorTabs() }
+
+    @Test fun editorTabsDark() = shot("editor-tabs", true) { editorTabs() }
+
+    @Test fun debugLight() = shot("debug", false) { debug() }
+
+    @Test fun debugDark() = shot("debug", true) { debug() }
+
+    @Test fun toolchainLight() = shot("toolchain", false) { toolchain() }
+
+    @Test fun toolchainDark() = shot("toolchain", true) { toolchain() }
+
+    @Composable
+    private fun buildProblems() {
+        fun problem(sev: com.codeforge.core.domain.model.ProblemSeverity, path: String, line: Int, msg: String) =
+            com.codeforge.core.domain.model.BuildProblem(sev, com.codeforge.core.domain.model.ProblemSource.KOTLIN, path, line, 5, msg)
+        com.codeforge.feature.build.BuildPanel(
+            state = com.codeforge.feature.build.BuildUiState(
+                activeTab = com.codeforge.feature.build.BuildTab.PROBLEMS,
+                lastFinishedStatus = com.codeforge.core.domain.model.BuildStatus.FAILED,
+                problems = listOf(
+                    problem(com.codeforge.core.domain.model.ProblemSeverity.ERROR, "app/src/main/kotlin/MainActivity.kt", 42, "Unresolved reference: viewModel"),
+                    problem(com.codeforge.core.domain.model.ProblemSeverity.ERROR, "app/src/main/kotlin/ui/HomeScreen.kt", 17, "Type mismatch: inferred type is String? but String was expected"),
+                    problem(com.codeforge.core.domain.model.ProblemSeverity.WARNING, "core/data/src/main/kotlin/Repo.kt", 88, "Parameter 'scope' is never used"),
+                ),
+            ),
+            onIntent = {},
+        )
+    }
+
+    @Composable
+    private fun editorTabs() {
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
+            com.codeforge.feature.editor.ui.EditorTabStrip(
+                names = listOf("MainActivity.kt", "HomeScreen.kt", "build.gradle.kts", "strings.xml"),
+                dirty = listOf(false, true, false, false),
+                selected = 1,
+                onSelect = {},
+                onAction = { _, _ -> },
+            )
+            com.codeforge.feature.editor.EditorPreview(
+                com.codeforge.core.designsystem.EditorPreviewSpec(theme = "dark_plus"),
+                androidx.compose.ui.Modifier.fillMaxSize(),
+            )
+        }
+    }
+
+    @Composable
+    private fun debug() = com.codeforge.feature.debug.DebugScreen(
+        state = com.codeforge.feature.debug.DebugUiState(),
+        onIntent = {},
+        onNavigateToSource = { _, _ -> },
+    )
+
+    @Composable
+    private fun toolchain() = com.codeforge.feature.onboarding.ToolchainScreen(
+        choice = com.codeforge.feature.onboarding.ToolchainChoice(),
+        onChange = {},
+        onInstall = {},
+    )
 }

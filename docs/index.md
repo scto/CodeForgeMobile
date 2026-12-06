@@ -69,11 +69,13 @@ Anwenderhandbuch (DE), User Guide (EN), Entwicklerhandbuch mit Modulgraph, UI3-D
 
 ## Screenshots
 
-| Startseite | Über CodeForge Mobile |
-|:---:|:---:|
-| ![Startseite (Hell)](screenshots/welcome-light.png#only-light){ width=240 }![Startseite (Dunkel)](screenshots/welcome-dark.png#only-dark){ width=240 } | ![Über (Hell)](screenshots/about-light.png#only-light){ width=240 }![Über (Dunkel)](screenshots/about-dark.png#only-dark){ width=240 } |
+| Startseite | Editor-Tabs | Unteres Panel |
+|:---:|:---:|:---:|
+| ![Startseite (Hell)](screenshots/welcome-light.png#only-light){ width=200 }![Startseite (Dunkel)](screenshots/welcome-dark.png#only-dark){ width=200 } | ![Editor-Tabs (Hell)](screenshots/editor-tabs-light.png#only-light){ width=200 }![Editor-Tabs (Dunkel)](screenshots/editor-tabs-dark.png#only-dark){ width=200 } | ![Probleme (Hell)](screenshots/build-problems-light.png#only-light){ width=200 }![Probleme (Dunkel)](screenshots/build-problems-dark.png#only-dark){ width=200 } |
+| **Einrichtung** | **Theme-Builder** | **Erscheinungsbild** |
+| ![Einrichtung (Hell)](screenshots/toolchain-light.png#only-light){ width=200 }![Einrichtung (Dunkel)](screenshots/toolchain-dark.png#only-dark){ width=200 } | ![Theme-Builder (Hell)](screenshots/theme-builder-light.png#only-light){ width=200 }![Theme-Builder (Dunkel)](screenshots/theme-builder-dark.png#only-dark){ width=200 } | ![Erscheinungsbild (Hell)](screenshots/appearance-light.png#only-light){ width=200 }![Erscheinungsbild (Dunkel)](screenshots/appearance-dark.png#only-dark){ width=200 } |
 
 Die Bilder entstehen aus Compose-Screenshot-Tests mit Beispieldaten; Schriften und Systemleisten können auf einem Gerät abweichen.
 
 !!! warning "Entwicklungsstand"
-    Die Release-Pipeline läuft, die Release-APK ist aber noch nicht auf Geräten geprüft. Stand und offene Punkte: [Release Notes 3.6.3](release-notes/3.6.3.md).
+    Die Release-Pipeline läuft, die Release-APK ist aber noch nicht auf Geräten geprüft. Stand und offene Punkte: [Release Notes](release-notes/index.md).
