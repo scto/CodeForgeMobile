@@ -6,7 +6,7 @@
 Stand 2026-10-14 (`916ea8b`): `values/strings.xml` ist deutsch (786 Einträge), `values-en/strings.xml` enthält 85 englische Einträge (Projekt-Assistent `pw_*` sowie die neuen Texte aus Task 16: Editor-Optionen, Dateibaum-Dialoge, Bildvorschau, Theme Studio/Colorpicker).
 Arbeitsverzeichnis = Projekt-Root `CodeForgeMobile/`. Einmaliger Task (danach gilt Task 17 mit der Anpassung unten).
 
-Pflichtlektüre: `core/resources/README.md`, `docs/resources-and-strings.md`, `.agents/agy/17-externalize-hardcoded-strings.md`.
+Pflichtlektüre: `core/resources/README.md`, `docs/dev/strings-und-ressourcen.md`, `.agents/agy/17-externalize-hardcoded-strings.md`.
 
 ## Vorbedingungen
 
@@ -51,7 +51,7 @@ Pflichtlektüre: `core/resources/README.md`, `docs/resources-and-strings.md`, `.
    * Bei vorhandenem deutschem Literal: Der Wortlaut wandert nach `values-de`, die englische Fassung entsteht neu (Regel „nicht umformulieren" gilt für die Ausgangssprache).
 10. **Doku:**
     * `core/resources/README.md` Zeile „Sprachen: …" → „Standard ist Englisch (`values/`), Deutsch in `values-de/`; neue Texte immer in beiden Dateien".
-    * `docs/resources-and-strings.md`: Zeile 8 (Dateien/Anzahl) und den „Offen/ungeprüft"-Hinweis zu `values-en` aktualisieren.
+    * `docs/dev/strings-und-ressourcen.md`: Zeile 8 (Dateien/Anzahl) und den „Offen/ungeprüft"-Hinweis zu `values-en` aktualisieren.
     * `CHANGELOG.md` unter `[Unreleased]`: „Strings: Standardsprache Englisch, Deutsch in `values-de`".
     * `.agents/agy/README.md`: Tabellenzeile 18 ergänzen (liegt dieser Lieferung bei).
 

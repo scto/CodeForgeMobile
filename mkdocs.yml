@@ -25,6 +25,8 @@ theme:
       toggle: { icon: material/weather-sunny, name: Helles Design }
   features:
     - navigation.instant
+    - navigation.indexes
+    - search.suggest
     - navigation.tabs
     - navigation.top
     - navigation.sections
@@ -50,71 +52,58 @@ nav:
   - Start: index.md
   - Store: store.md
   - APT-Repo: apt.md
-  - Dokumentation:
+  - Anwender:
       - Anwenderhandbuch: user/Anwenderhandbuch.md
-      - User Guide: user/UserGuide.md
+      - User Guide (EN): user/UserGuide.md
       - KI-Agent: user/Agent.md
+      - APK: apk/APK-Dokumentation.md
+  - Plugins:
+      - Plugin-System: plugins/plugin-system.md
+      - Entwickler-Leitfaden: plugins/entwickler-leitfaden.md
+      - Manifest-Referenz: plugins/manifest-referenz.md
+      - API-Referenz (API 5): plugins/api-referenz.md
+      - Beispiele: plugins/beispiele.md
+      - Oberflächen (UI3): plugins/oberflaechen-ui3.md
+      - Signaturen: plugins/signaturen.md
+      - Plugin-Liste: plugins/katalog.md
+  - Entwicklung:
       - Entwicklerhandbuch: dev/DeveloperGuide.md
+      - Modulgraph: dev/module-graph.md
+      - Architektur-Entscheidungen: dev/architektur-entscheidungen.md
+      - Build-Logic: dev/build-logic.md
+      - Modul-Pflichtdateien: dev/modul-pflichtdateien.md
+      - Konfigurationsdateien: dev/konfigurationsdateien.md
+      - Strings und Ressourcen: dev/strings-und-ressourcen.md
+      - Adaptive Layouts: dev/adaptive-layouts.md
+      - Editor (Sora, Bonsai): dev/editor-sora-bonsai.md
+      - Editor-Werkzeuge und Git: dev/editor-werkzeuge-git.md
+      - Sprachserver: dev/sprachserver.md
       - Befehlspalette: dev/CommandPalette.md
-      - Plugins entwickeln: dev/PluginDevelopment.md
-      - Plugin-Liste: dev/PluginCatalog.md
-      - Plugin-Signaturen: dev/PluginSigning.md
+      - VFS und Projektindex: dev/vfs-und-projektindex.md
+      - Indexierung und Updater: dev/indexierung-und-updater.md
+      - Projekt-Assistent: dev/projekt-assistent.md
+      - Compose-Vorschau: dev/compose-vorschau.md
+      - Layout-Designer: dev/layout-designer.md
+      - Termux-Integration: dev/termux-integration.md
+      - Termux-Portierung: sub/TERMUX-PORTING.md
+      - KDoc-Stand: dev/kdoc-status.md
+      - Gerätetest-Checkliste: dev/geraetetest-checkliste.md
       - Release-Ablauf: dev/ReleaseProcess.md
       - Release-Signatur: dev/Signing.md
-      - Modulgraph: dev/module-graph.md
-      - APK: apk/APK-Dokumentation.md
-      - Release Notes 3.6.3: release-notes/3.6.3.md
-      - Release Notes 3.6.3 (EN): release-notes/3.6.3.en.md
-      - Release Notes 3.6.2: release-notes/3.6.2.md
-      - Release Notes 3.6.2 (EN): release-notes/3.6.2.en.md
-      - Release Notes 3.6.1: release-notes/3.6.1.md
-      - Release Notes 3.6.1 (EN): release-notes/3.6.1.en.md
-      - Release Notes 3.6.0: release-notes/3.6.0.md
-      - Release Notes 3.6.0 (EN): release-notes/3.6.0.en.md
-      - Release Notes 3.5.2: release-notes/3.5.2.md
-      - Release Notes 3.5.2 (EN): release-notes/3.5.2.en.md
-      - Release Notes 3.5.1: release-notes/3.5.1.md
-      - Release Notes 3.5.1 (EN): release-notes/3.5.1.en.md
-      - Release Notes 3.5.0: release-notes/3.5.0.md
-      - Release Notes 3.5.0 (EN): release-notes/3.5.0.en.md
-      - Release Notes 3.4.0: release-notes/3.4.0.md
-      - Release Notes 3.4.0 (EN): release-notes/3.4.0.en.md
-      - Release Notes 3.3.0: release-notes/3.3.0.md
-      - Release Notes 3.3.0 (EN): release-notes/3.3.0.en.md
-      - Release Notes 3.2.0: release-notes/3.2.0.md
-      - Release Notes 3.2.0 (EN): release-notes/3.2.0.en.md
-      - Release Notes 3.1.5: release-notes/3.1.5.md
-      - Release Notes 3.1.5 (EN): release-notes/3.1.5.en.md
-      - Release Notes 3.1.4: release-notes/3.1.4.md
-      - Release Notes 3.1.4 (EN): release-notes/3.1.4.en.md
-      - Release Notes 3.1.3: release-notes/3.1.3.md
-      - Release Notes 3.1.3 (EN): release-notes/3.1.3.en.md
-      - Release Notes 3.1.2: release-notes/3.1.2.md
-      - Release Notes 3.1.2 (EN): release-notes/3.1.2.en.md
-      - Release Notes 3.1.1: release-notes/3.1.1.md
-      - Release Notes 3.1.1 (EN): release-notes/3.1.1.en.md
-      - Release Notes 3.1.0: release-notes/3.1.0.md
-      - Release Notes 3.1.0 (EN): release-notes/3.1.0.en.md
-      - Release Notes 3.0.9: release-notes/3.0.9.md
-      - Release Notes 3.0.9 (EN): release-notes/3.0.9.en.md
-      - Release Notes 3.0.8: release-notes/3.0.8.md
-      - Release Notes 3.0.8 (EN): release-notes/3.0.8.en.md
-      - Release Notes 3.0.7: release-notes/3.0.7.md
-      - Release Notes 3.0.7 (EN): release-notes/3.0.7.en.md
-      - Release Notes 3.0.6: release-notes/3.0.6.md
-      - Release Notes 3.0.6 (EN): release-notes/3.0.6.en.md
-      - Release Notes 3.0.5: release-notes/3.0.5.md
-      - Release Notes 3.0.5 (EN): release-notes/3.0.5.en.md
-      - Release Notes 3.0.4: release-notes/3.0.4.md
-      - Release Notes 3.0.4 (EN): release-notes/3.0.4.en.md
-      - Release Notes 3.0.3: release-notes/3.0.3.md
-      - Release Notes 3.0.3 (EN): release-notes/3.0.3.en.md
-      - Release Notes 3.0.2: release-notes/3.0.2.md
-      - Release Notes 3.0.2 (EN): release-notes/3.0.2.en.md
-      - Release Notes 3.0.1: release-notes/3.0.1.md
-      - Release Notes 3.0.1 (EN): release-notes/3.0.1.en.md
-      - Release Notes 3.0.0: release-notes/3.0.0.md
-      - Release Notes 3.0.0 (EN): release-notes/3.0.0.en.md
+  - Design (UI3):
+      - Designsystem: design/UI3-DESIGNSYSTEM.md
+      - Migrationsplan: design/UI3-MIGRATIONSPLAN.md
+      - Inventar: design/UI3-INVENTAR.md
+      - Schritt 2 (Terminal, XML): design/UI3-SCHRITT2.md
+      - Store-Design: design/Skills-Store.md
+  - Infrastruktur:
+      - Bootstrap und APT erklärt: infra/bootstrap-apt-erklaerung.md
+      - Pipeline-Anleitung: infra/pipeline-anleitung.md
+      - Bootstrap-Workflow: infra/bootstrap-workflow.md
+      - Build-Skript: infra/build-skript.md
+      - Upstream aktuell halten: infra/upstream-update.md
+      - codeforge-tools: infra/codeforge-tools.md
+  - Release Notes: release-notes/index.md
   - API-Referenz: api/index.html
   - Basti: basti.md
 # Dateien in docs/, die nicht zur Seite gehören (Skripte, Rohberichte ohne Navigation) erzeugen nur Hinweise

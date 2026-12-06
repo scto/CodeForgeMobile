@@ -1,6 +1,6 @@
 # Task 21 – APT-Repo-Etappen-Pipeline prüfen und Paketliste abgleichen
 
-**Ausgangslage:** Commit `9315c7a` brachte `apt-stages.conf`, `.github/workflows/build-bootstrap-repo.yml` (Jobs plan / build_full / build_add / assemble), `.github/scripts/plan-apt-build.sh`, die Composite-Actions `prepare-runner`/`publish-pages` und `docs/BOOTSTRAP-WORKFLOW.md` (Abschnitt „Repo in Etappen aufbauen (Modus add)"). Gebaut wird im Fork `scto/terminal-packages-codeforge` (Prefix `com.codeforge.app`); das APT-Repo liegt auf `gh-pages`. Lies zuerst `docs/BOOTSTRAP-WORKFLOW.md` und `build_codeforge_repo.md`.
+**Ausgangslage:** Commit `9315c7a` brachte `apt-stages.conf`, `.github/workflows/build-bootstrap-repo.yml` (Jobs plan / build_full / build_add / assemble), `.github/scripts/plan-apt-build.sh`, die Composite-Actions `prepare-runner`/`publish-pages` und `docs/infra/bootstrap-workflow.md` (Abschnitt „Repo in Etappen aufbauen (Modus add)"). Gebaut wird im Fork `scto/terminal-packages-codeforge` (Prefix `com.codeforge.app`); das APT-Repo liegt auf `gh-pages`. Lies zuerst `docs/infra/bootstrap-workflow.md` und `build_codeforge_repo.md`.
 
 **Was geprüft ist:** Skriptlogik lokal mit Mocks (Docker-/apt-ftparchive-Stubs). **Nicht geprüft:** echter GitHub-Actions-Lauf, echte Build-Zeiten, Pages-Größe.
 

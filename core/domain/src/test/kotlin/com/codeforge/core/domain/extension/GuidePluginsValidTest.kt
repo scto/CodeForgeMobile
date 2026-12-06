@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die Beispiel-Plugins des Plugin-Leitfadens (`examples/guide/`, docs/dev/PluginDevelopment.md) müssen mit den echten Parsern gültig bleiben. */
+/** Die Beispiel-Plugins des Plugin-Leitfadens (`examples/guide/`, docs/plugins/beispiele.md) müssen mit den echten Parsern gültig bleiben. */
 class GuidePluginsValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
         .map { File(it, "examples/guide") }.first { it.isDirectory }

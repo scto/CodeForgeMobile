@@ -7,7 +7,7 @@ Plugin: Sprachserver – Anbindung eines Language Servers (LSP) inklusive Instal
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * Befehl, Dateiendungen und `requires` (Pakete, die bei Bedarf installiert werden) in `plugin/plugin.json`.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

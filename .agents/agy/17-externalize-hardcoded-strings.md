@@ -6,7 +6,7 @@
 `core/resources/src/main/res/values/strings.xml` (Englisch) sowie `core/resources/src/main/res/values-de/strings.xml` (Deutsch) an und ersetzt die Literale im Code. Er ist **idempotent** und für den regelmäßigen Lauf gedacht
 (z. B. vor jedem Commit/PR oder wöchentlich). Arbeitsverzeichnis = Projekt-Root `CodeForgeMobile/`.
 
-Pflichtlektüre: `core/resources/README.md` (Konventionen), `docs/resources-and-strings.md` (Entscheidungen, Ausnahmen).
+Pflichtlektüre: `core/resources/README.md` (Konventionen), `docs/dev/strings-und-ressourcen.md` (Entscheidungen, Ausnahmen).
 
 ## Ablauf
 
@@ -41,7 +41,7 @@ Pflichtlektüre: `core/resources/README.md` (Konventionen), `docs/resources-and-
      `for k in $(grep -o 'name="[^"]*"' core/resources/src/main/res/values/strings.xml | cut -d'"' -f2); do grep -rqs "R.string.$k\b" --include=*.kt app feature core || echo "ungenutzt: $k"; done`
 7. **Allowlist:** bewusst belassene Literale nur nach Prüfung in `scripts/hardcoded-strings.allowlist` aufnehmen
    (`python3 scripts/find_hardcoded_strings.py --update-allowlist`, danach jede neue Zeile prüfen und unpassende wieder entfernen).
-8. **Doku:** `core/resources/README.md`/`docs/resources-and-strings.md` nur ändern, wenn sich eine Regel ändert. Eintrag in `CHANGELOG.md` unter `[Unreleased]` („N harte Texte nach :core:resources migriert"), Zahl der Schlüssel in `docs/resources-and-strings.md` aktualisieren.
+8. **Doku:** `core/resources/README.md`/`docs/dev/strings-und-ressourcen.md` nur ändern, wenn sich eine Regel ändert. Eintrag in `CHANGELOG.md` unter `[Unreleased]` („N harte Texte nach :core:resources migriert"), Zahl der Schlüssel in `docs/dev/strings-und-ressourcen.md` aktualisieren.
 
 ## Grenzen / nicht tun
 

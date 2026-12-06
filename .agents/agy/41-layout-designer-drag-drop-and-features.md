@@ -19,7 +19,7 @@
 | `files/*` | `LayoutScanner`, Drawer-Bereich „Layouts“ |
 | Tests | `LayoutModelTest` (11), `LayoutScannerTest` (3); **keine ViewModel-Tests** |
 
-Offene Punkte laut `docs/layout-designer.md` („Grenzen“) und `STATUS.md` Punkt 5: kein Drag & Drop, Constraint-/Relative-Näherung, keine Ressourcen-Auflösung, kein `include`/`merge`, Speichern verliert Kommentare, Material-Komponenten nur als Platzhalter, ViewModel ungetestet.
+Offene Punkte laut `docs/dev/layout-designer.md` („Grenzen“) und `STATUS.md` Punkt 5: kein Drag & Drop, Constraint-/Relative-Näherung, keine Ressourcen-Auflösung, kein `include`/`merge`, Speichern verliert Kommentare, Material-Komponenten nur als Platzhalter, ViewModel ungetestet.
 
 **Gemeinsame Regeln (gelten für jeden Task):**
 * Clean Architecture wie im Rest des Repos: Schnittstellen und Modelle in `:core:domain` nur, wenn andere Module sie brauchen; sonst bleibt alles in `:feature:layoutdesigner`. **Reine Logik (Modell, Drop-Berechnung, Ressourcen, Lint, XML) in Paketen ohne Android-/Compose-Abhängigkeit**, damit sie auf der JVM testbar ist. UI in MVI mit Hilt, `@Immutable`-UI-States, `StateFlow`; Material 3; `modifier: Modifier = Modifier` als erster optionaler Parameter; keine Logik in Composables. Gradle Kotlin DSL, neue Versionen nur im Version Catalog (`gradle/libs.versions.toml`); die harte Abhängigkeit `material-icons-extended:1.7.3` in `feature/layoutdesigner/build.gradle.kts` dabei in den Katalog ziehen.
@@ -27,7 +27,7 @@ Offene Punkte laut `docs/layout-designer.md` („Grenzen“) und `STATUS.md` Pun
 * Alle UI-Texte über `:core:resources` (Englisch in `values/`, Deutsch in `values-de/`, Präfix `layout_`); der String-Check (Task 17) muss grün bleiben.
 * Nichts erfinden: Was du nicht selbst ausgeführt hast, steht im Bericht unter **nicht getestet** (insbesondere Gerätetests; Zielgerät des Inhabers: Pixel 9 Pro XL, Android 17). Kein „funktioniert“ ohne Beleg. API-Signaturen (Compose Foundation, constraintlayout-compose) gegen die **tatsächlich aufgelöste** Version prüfen (`./gradlew :feature:layoutdesigner:dependencies --configuration debugCompileClasspath`), nicht aus dem Gedächtnis.
 * Geheimnisse nie ins Log, in Dateien oder Berichte.
-* Bericht in `docs/layout-designer-extended-report.md` mit Abschnitten **getestet / nicht getestet / offene Punkte**; `docs/layout-designer.md` auf den neuen Stand bringen (Abschnitt „Grenzen“ ehrlich aktualisieren); `STATUS.md` Punkt 5, `.agents/agy/TASKS-STATUS.md` und `.agents/agy/README.md` um Task 41 ergänzen (Commit-Hash eintragen).
+* Bericht in `docs/layout-designer-extended-report.md` mit Abschnitten **getestet / nicht getestet / offene Punkte**; `docs/dev/layout-designer.md` auf den neuen Stand bringen (Abschnitt „Grenzen“ ehrlich aktualisieren); `STATUS.md` Punkt 5, `.agents/agy/TASKS-STATUS.md` und `.agents/agy/README.md` um Task 41 ergänzen (Commit-Hash eintragen).
 * Build muss grün sein: `./gradlew :app:assembleDebug` und `./gradlew :feature:layoutdesigner:testDebugUnitTest`.
 
 **Arbeitsweise (wichtig, der Task ist groß):**
@@ -165,7 +165,7 @@ Aktion „Als Compose kopieren/exportieren“: Generator (reines Kotlin, JVM-get
 
 **Instrumentierte Tests (kompilieren müssen sie, `./gradlew :feature:layoutdesigner:assembleDebugAndroidTest`; Ausführung nur, wenn ein Gerät/ADB verfügbar ist, sonst „nicht ausgeführt“):** Palette-Drag in die Leinwand mit `performTouchInput { longClick(); moveTo(); up() }`, Baum-Drag, Constraint-Anker ziehen, Zoom-Geste.
 
-**Doku:** `docs/layout-designer.md` vollständig aktualisieren (Bedienung inkl. Gesten-Übersicht, Aufbau mit neuen Paketen, Entscheidungen Drag-Implementierung/Parser, ehrliche Grenzen); `docs/device-test-checklist.md` um Layout-Designer-Fälle ergänzen (Drag aus Palette, Drag im Baum, Größengriffe, Constraint-Anker, Ressourcen-Auflösung, Auslagern, externe Änderung, Querformat/Tablet, Hardware-Tastatur, TalkBack).
+**Doku:** `docs/dev/layout-designer.md` vollständig aktualisieren (Bedienung inkl. Gesten-Übersicht, Aufbau mit neuen Paketen, Entscheidungen Drag-Implementierung/Parser, ehrliche Grenzen); `docs/dev/geraetetest-checkliste.md` um Layout-Designer-Fälle ergänzen (Drag aus Palette, Drag im Baum, Größengriffe, Constraint-Anker, Ressourcen-Auflösung, Auslagern, externe Änderung, Querformat/Tablet, Hardware-Tastatur, TalkBack).
 
 **Abnahme:**
 * `./gradlew :feature:layoutdesigner:testDebugUnitTest :feature:layoutdesigner:assembleDebugAndroidTest :app:assembleDebug` grün; String-Check grün; keine neuen ktlint/detekt-Fehler im Modul (Konvention aus `build-logic`).

@@ -1,6 +1,6 @@
 # 61 – Erweiterungssystem: Geräteprüfung (Phasen 1–7)
 
-Stand: Abgeschlossen. Vorbereitung, Paketierung aller 8 Test-Plugins und Beispiel-Plugins durchgeführt. Verifikation und Dokumentation siehe `docs/task-61-report.md` und `docs/extensions.md`.
+Stand: Abgeschlossen. Vorbereitung, Paketierung aller 8 Test-Plugins und Beispiel-Plugins durchgeführt. Verifikation und Dokumentation siehe `docs/task-61-report.md` und `docs/plugins/manifest-referenz.md`.
 
 ## Vorbereitung
 1. [x] `./gradlew :app:assembleDebug` ausgeführt (`app-debug.apk` gebaut) und Beispiel-Plugins `examples/*` gebaut (`:examples:kotlin-lsp-plugin:packagePlugin`, `:examples:java-lsp-plugin:packagePlugin`).

@@ -246,7 +246,7 @@ data class ProjectTemplateContribution(
     }
 }
 
-/** Farbschema: [path] zeigt auf eine JSON-Datei (siehe docs/extensions.md) relativ zum Plugin-Verzeichnis. */
+/** Farbschema: [path] zeigt auf eine JSON-Datei (siehe docs/plugins/manifest-referenz.md) relativ zum Plugin-Verzeichnis. */
 data class ColorThemeContribution(
     val id: String,
     val label: String,

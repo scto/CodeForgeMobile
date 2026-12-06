@@ -434,7 +434,7 @@ def convert(inp, project, tmp):
     skipped = [k for k in CODE_ONLY if contrib.get(k)]
     if pkg.get("main") or pkg.get("browser"):
         report.append("- Die Extension enthält JavaScript-Code (`main`/`browser`). Er läuft in CodeForge nicht; "
-                      "Funktionen daraus brauchen ein Code-Plugin (siehe docs/dev/PluginDevelopment.md).")
+                      "Funktionen daraus brauchen ein Code-Plugin (siehe docs/plugins/beispiele.md).")
     if skipped:
         report.append("- Nicht übertragbar (brauchen Code der Extension): " + ", ".join(f"`{k}`" for k in skipped) + ".")
     if not contributes:

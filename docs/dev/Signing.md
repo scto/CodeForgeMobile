@@ -133,7 +133,7 @@ Technisch sind es zwei Schalter, inhaltlich eine Checkliste.
 2. **Signaturwechsel:** Debug-Builds (Debug-Schlüssel) lassen sich nicht über die Release-APK aktualisieren –
    Android verlangt dieselbe Signatur. Testgeräte und frühe Nutzer müssen einmalig deinstallieren (Daten sichern;
    Projekte liegen in `CodeForgeMobileProjects`). Ab dem ersten Release-Schlüssel darf er nie mehr wechseln.
-3. **Gerätetests** abarbeiten (`docs/device-test-checklist.md`: Bootstrap, W^X, Layouts, LSP, Debugger) und die
+3. **Gerätetests** abarbeiten (`docs/dev/geraetetest-checkliste.md`: Bootstrap, W^X, Layouts, LSP, Debugger) und die
    Release-APK (R8!) auf einem echten Gerät starten – R8 kann Reflection-Pfade (Sora-Editor, Tree-sitter, Plugins)
    entfernen, die der Debug-Build noch hat.
 4. **Version/Notes:** gewünschte Versionsnummer festlegen (z. B. `3.1.0`), `bump_version.py … --public`, englische

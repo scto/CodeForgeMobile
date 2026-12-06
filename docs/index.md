@@ -17,7 +17,7 @@ hide:
 </div>
 </div>
 
-Native Android-IDE mit Sora Editor, Termux-Shell, Git, Language Server, Compose-Live-Preview und visuellem Layout-Designer – gebaut mit Kotlin, Jetpack Compose und Material 3 Expressive.
+Native Android-IDE fürs Smartphone mit Sora Editor, Termux-Shell, Git, Language Server, Debugger, Compose-Live-Preview, visuellem Layout-Designer und Plugin-Store – gebaut mit Kotlin und Jetpack Compose im UI3-Design.
 
 [APK herunterladen](https://github.com/scto/CodeForgeMobile/releases){ .md-button .md-button--primary }
 [Anwenderhandbuch](user/Anwenderhandbuch.md){ .md-button }
@@ -46,10 +46,20 @@ Eigenes, signiertes APT-Repository für das Präfix `com.codeforge.app`: JDK, Bu
 </div>
 
 <div class="cf-card" markdown>
+### Plugins entwickeln
+<span class="cf-meta">Plugin-System · Leitfaden · API 5</span>
+
+Vom Farbschema bis zum Code-Plugin mit eigener Oberfläche: Aufbau des Systems, Schritt-für-Schritt-Leitfaden, Manifest- und API-Referenz.
+
+[Zum Leitfaden](plugins/entwickler-leitfaden.md){ .md-button .md-button--primary }
+[Plugin-System](plugins/plugin-system.md){ .md-button }
+</div>
+
+<div class="cf-card" markdown>
 ### Dokumentation
 <span class="cf-meta">Handbücher · Entwickler · API</span>
 
-Anwenderhandbuch (DE), User Guide (EN), Entwicklerhandbuch mit Modulgraph, APK-Dokumentation und die KDoc-API-Referenz.
+Anwenderhandbuch (DE), User Guide (EN), Entwicklerhandbuch mit Modulgraph, UI3-Designsystem und die KDoc-API-Referenz.
 
 [Zur Dokumentation](user/Anwenderhandbuch.md){ .md-button .md-button--primary }
 [API-Referenz](api/index.html){ .md-button }

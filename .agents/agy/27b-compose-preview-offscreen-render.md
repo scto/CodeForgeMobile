@@ -1,6 +1,6 @@
 # Task 27b – Compose-Preview: Rendern so umbauen, dass das Bild nicht leer bleibt
 
-**Lies zuerst:** `docs/compose-preview.md` (Abschnitt 4, Punkt 2). Dieser Task ist unabhängig von Task 26 und 27a und kann zuerst laufen.
+**Lies zuerst:** `docs/dev/compose-vorschau.md` (Abschnitt 4, Punkt 2). Dieser Task ist unabhängig von Task 26 und 27a und kann zuerst laufen.
 **Problem (aus dem Code, nicht auf dem Gerät bestätigt):** `ComposeViewBitmapRenderer.renderToBitmap` erzeugt eine `ComposeView` ohne Fenster, ruft `setContent`, misst/zeichnet sofort und liest das Bitmap. Compose komponiert aber über den Recomposer mit dem Frame-Takt (Choreographer); nach einem synchronen `measure/layout/draw` ist der Inhalt vermutlich noch nicht komponiert, das Bild also leer. Außerdem fehlt ein Fenster für Eingabe- und Anzeige-Infrastruktur.
 **Regeln:** Ergebnis in `docs/compose-preview-render-report.md` mit **getestet / nicht getestet**; Texte über `:core:resources` (en/de).
 

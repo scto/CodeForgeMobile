@@ -62,6 +62,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **Dokumentation neu geordnet:** `docs/` in Anwender (`user`), Plugins (`plugins`), Entwicklung (`dev`),
+  Infrastruktur (`infra`), Design (`design`) und Release Notes gegliedert; 65 überholte Task-, Verifikations- und
+  Vergleichsberichte entfernt (im Git-Verlauf erhalten), Verweise angepasst. Neu: **Plugin-System** (Aufbau,
+  Vertrauensstufen, Beitragsarten, API-Versionen, Lebenszyklus, Store) und **Entwickler-Leitfaden** (vom Projekt bis zur
+  Veröffentlichung). Doku-Website mit neuer Navigation, Release-Notes-Übersicht und UI3-Design (CodeForge-Farben,
+  Haarlinien, Radien 6–12 px); Handbücher um Editor-Tabs, Symbolleiste, Terminal-Sitzungsleiste, unteres Panel und
+  Meldungsleiste ergänzt. / Documentation restructured, new plugin system page and developer guide, docs site in UI3.
 - **agy-Aufträge verschoben:** `agy-tasks/` liegt jetzt unter `.agents/agy/` (neben `AGENTS.md`); Verweise in
   README, STATUS und Doku angepasst, Abgleich mit dem Archiv dokumentiert. / agy tasks moved to `.agents/agy/`.
 - **UI3 Schritt 2 – Editor-Popups:** Vervollständigungsliste und Textaktionsleiste als leicht abgesetzte Fläche mit

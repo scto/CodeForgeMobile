@@ -2,9 +2,9 @@
 
 Ein Plugin ist ein ZIP mit `plugin.json` im Wurzelverzeichnis. Es kann **deklarative Beiträge** (`contributes`)
 und/oder **Code** (`entryPointClass`, `classes.dex`) enthalten. Der Store listet deklarative Plugins und
-Sandbox-Code-Plugins (`"sandbox": true`, isolierter Prozess, siehe `docs/dev/PluginDevelopment.md` Kapitel 10a.1);
+Sandbox-Code-Plugins (`"sandbox": true`, isolierter Prozess, siehe `docs/plugins/beispiele.md` Kapitel 10a.1);
 übrige Code-Plugins gibt es nur per Sideload (Store → Installiert → „+“).
-Vorlagen: `templates/`, Anleitung zum Selbermachen: `docs/extension-authoring.md`.
+Vorlagen: `templates/`, Anleitung zum Selbermachen: `docs/plugins/entwickler-leitfaden.md`.
 
 ## Module
 
@@ -46,7 +46,7 @@ Vorlagen: `templates/`, Anleitung zum Selbermachen: `docs/extension-authoring.md
 * v1-Manifeste (nur `id`, `name`, `version`, `description`, `entryPointClass`) bleiben gültig (`apiVersion` = 1).
 * `id`: `[A-Za-z0-9][A-Za-z0-9._-]*`, kein `..`. Alle `path`-Werte sind relativ zum Plugin-Verzeichnis, ohne `..` und ohne führenden `/`.
 * `permissions` (Code-Plugins und `tools`; `tools` verlangt `shell`): `commands`, `menus`, `file-events`, `git-events`, `shell`, `lsp`, `agent`, `editor`, `build-events`, `project-events`, `ui`, `run`, `notifications`, ab API 4 `project`, `build`, `network`. Unbekannte Werte lehnen die Installation ab.
-* Ab API 4 (`apiVersion: 4`): `activationEvents` (`onStartup`, `onLanguage:<id>`, `onFileOpen:<muster>`, `onProject:<datei>`), `categories` (Store-Pfade wie `languages/jvm/kotlin`) und `tags`. Optional signiert (`signature.json`, siehe `docs/dev/PluginSigning.md`) und mit Herkunft (`build-info.json`).
+* Ab API 4 (`apiVersion: 4`): `activationEvents` (`onStartup`, `onLanguage:<id>`, `onFileOpen:<muster>`, `onProject:<datei>`), `categories` (Store-Pfade wie `languages/jvm/kotlin`) und `tags`. Optional signiert (`signature.json`, siehe `docs/plugins/signaturen.md`) und mit Herkunft (`build-info.json`).
 * Eine neuere `apiVersion` als die App kennt wird abgelehnt.
 * Rein deklarative Plugins (ohne `entryPointClass`) laden keinen Code; ihre Beiträge werden direkt aus dem Manifest gelesen.
 * Aktivieren/Deaktivieren schaltet die Beiträge sofort (`ContributionRepository.contributions`).

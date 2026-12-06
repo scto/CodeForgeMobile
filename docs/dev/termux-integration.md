@@ -1,7 +1,7 @@
 # CodeForgeMobile — Termux-Integration: Überblick
 
 Kurzer Einstiegspunkt. Details siehe `docs/sub/TERMUX-PORTING.md` (
-technischer Status + TODOs) und `docs/architecture-decisions.md`
+technischer Status + TODOs) und `docs/dev/architektur-entscheidungen.md`
 (Begründungen).
 
 ## Was ist neu
@@ -35,10 +35,10 @@ Entscheidung. Siehe `docs/sub/NOTICE.md`, `docs/sub/LICENSE.termux`.
 
 ## Wichtigste offene Punkte (siehe docs/sub/TERMUX-PORTING.md für Details)
 
-0. **Zentrale Strings:** `:core:resources` (Texte in `strings.xml`, Zugriff `Res`/`stringRes`) – migriert, nicht gebaut; siehe `docs/resources-and-strings.md`.
-0b. **Modul-Pflichtdateien, `:app`-Ressourcen** (Theme, Icon, Backup-Regeln): ergänzt, nicht gebaut; siehe `docs/module-files-and-app-resources.md`.
+0. **Zentrale Strings:** `:core:resources` (Texte in `strings.xml`, Zugriff `Res`/`stringRes`) – migriert, nicht gebaut; siehe `docs/dev/strings-und-ressourcen.md`.
+0b. **Modul-Pflichtdateien, `:app`-Ressourcen** (Theme, Icon, Backup-Regeln): ergänzt, nicht gebaut; siehe `docs/dev/modul-pflichtdateien.md`.
 0c. **Dokumentationsstand:** aktuelle Übersicht in `/STATUS.md`, `/CHANGELOG.md`, `/README.md`, `/README_DE.md`; Version 3.6.3.
-0d. **Layout-Designer** (`:feature:layoutdesigner`): visueller XML-Layout-Editor, JVM-Logik getestet, UI ungebaut; siehe `docs/layout-designer.md`.
+0d. **Layout-Designer** (`:feature:layoutdesigner`): visueller XML-Layout-Editor, JVM-Logik getestet, UI ungebaut; siehe `docs/dev/layout-designer.md`.
 1. ~~Bootstrap-Installation verdrahten~~ — erledigt (Onboarding → Termux → `codeforge-env setup`); Gerätetest offen.
 2. Echten `terminal-packages-codeforge`-Bootstrap-Release bauen und
    Checksummen in `libs/termux-app/build.gradle.kts` eintragen.

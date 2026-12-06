@@ -7,7 +7,7 @@ Plugin: Code (Sandbox) – Kotlin-Plugin (API 5) mit Editor-Aktion, Befehl, Men�
 * `plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * Läuft mit `"sandbox": true` im isolierten Prozess: sieht nur den Text, den die App schickt, und liefert Änderungen zurück. Kein Datei-, Netz- oder Prozesszugriff. Befehle hängen über `contributes.menus` (Editor, Dateibaum, Palette) und `contributes.keybindings` mit `when`-Bedingungen in der IDE; `context.ide()` bietet Befehle, Ereignisse und Statusleiste.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

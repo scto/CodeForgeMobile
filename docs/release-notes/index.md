@@ -1,0 +1,34 @@
+# Release Notes
+
+Alle Versionen von CodeForge Mobile. Laufende Änderungen stehen im `CHANGELOG.md` unter *Unreleased*.
+
+Bekannte Einschränkungen: [Deutsch](limitations.md) · [English](limitations.en.md)
+
+| Version | Deutsch | English |
+|---|---|---|
+| 3.6.3 | [Notizen](3.6.3.md) | [Notes](3.6.3.en.md) |
+| 3.6.2 | [Notizen](3.6.2.md) | [Notes](3.6.2.en.md) |
+| 3.6.1 | [Notizen](3.6.1.md) | [Notes](3.6.1.en.md) |
+| 3.6.0 | [Notizen](3.6.0.md) | [Notes](3.6.0.en.md) |
+| 3.5.2 | [Notizen](3.5.2.md) | [Notes](3.5.2.en.md) |
+| 3.5.1 | [Notizen](3.5.1.md) | [Notes](3.5.1.en.md) |
+| 3.5.0 | [Notizen](3.5.0.md) | [Notes](3.5.0.en.md) |
+| 3.4.0 | [Notizen](3.4.0.md) | [Notes](3.4.0.en.md) |
+| 3.3.0 | [Notizen](3.3.0.md) | [Notes](3.3.0.en.md) |
+| 3.2.0 | [Notizen](3.2.0.md) | [Notes](3.2.0.en.md) |
+| 3.1.5 | [Notizen](3.1.5.md) | [Notes](3.1.5.en.md) |
+| 3.1.4 | [Notizen](3.1.4.md) | [Notes](3.1.4.en.md) |
+| 3.1.3 | [Notizen](3.1.3.md) | [Notes](3.1.3.en.md) |
+| 3.1.2 | [Notizen](3.1.2.md) | [Notes](3.1.2.en.md) |
+| 3.1.1 | [Notizen](3.1.1.md) | [Notes](3.1.1.en.md) |
+| 3.1.0 | [Notizen](3.1.0.md) | [Notes](3.1.0.en.md) |
+| 3.0.9 | [Notizen](3.0.9.md) | [Notes](3.0.9.en.md) |
+| 3.0.8 | [Notizen](3.0.8.md) | [Notes](3.0.8.en.md) |
+| 3.0.7 | [Notizen](3.0.7.md) | [Notes](3.0.7.en.md) |
+| 3.0.6 | [Notizen](3.0.6.md) | [Notes](3.0.6.en.md) |
+| 3.0.5 | [Notizen](3.0.5.md) | [Notes](3.0.5.en.md) |
+| 3.0.4 | [Notizen](3.0.4.md) | [Notes](3.0.4.en.md) |
+| 3.0.3 | [Notizen](3.0.3.md) | [Notes](3.0.3.en.md) |
+| 3.0.2 | [Notizen](3.0.2.md) | [Notes](3.0.2.en.md) |
+| 3.0.1 | [Notizen](3.0.1.md) | [Notes](3.0.1.en.md) |
+| 3.0.0 | [Notizen](3.0.0.md) | [Notes](3.0.0.en.md) |

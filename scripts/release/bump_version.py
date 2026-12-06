@@ -207,8 +207,8 @@ def carry_over(prev: str | None, lang: str, root: Path | None = None) -> tuple[s
     """Übernimmt Intro, Warnhinweis und den Block ab 'Installation' aus den vorherigen Notes."""
     de_intro = "Android-Entwicklungsumgebung auf dem Handy: Editor, Terminal, Git, Gradle-Build, Language Server, Layout-Designer und Asset Studio – alles in einer App."
     en_intro = "Android development environment on your phone: editor, terminal, Git, Gradle build, language servers, layout designer and Asset Studio – all in one app."
-    de_warn = "> ⚠️ **Vorabversion / Debug-APK.** Das Release ist mit dem Android-Debug-Schlüssel signiert und noch nicht systematisch auf Geräten getestet (Checkliste: `docs/device-test-checklist.md`). Bitte Fehler als Issue melden."
-    en_warn = "> ⚠️ **Pre-release / debug APK.** Signed with the Android debug key and not yet systematically tested on devices (checklist: `docs/device-test-checklist.md`). Please report bugs as issues."
+    de_warn = "> ⚠️ **Vorabversion / Debug-APK.** Das Release ist mit dem Android-Debug-Schlüssel signiert und noch nicht systematisch auf Geräten getestet (Checkliste: `docs/dev/geraetetest-checkliste.md`). Bitte Fehler als Issue melden."
+    en_warn = "> ⚠️ **Pre-release / debug APK.** Signed with the Android debug key and not yet systematically tested on devices (checklist: `docs/dev/geraetetest-checkliste.md`). Please report bugs as issues."
     de_tail = "## Installation\n\n1. APK `app-debug.apk` herunterladen und Prüfsumme mit `SHA256SUMS.txt` vergleichen.\n2. Installieren (Installation aus unbekannten Quellen erlauben).\n3. Beim ersten Start dem Onboarding folgen.\n\n## Lizenz\n\nGPLv3 (wegen der enthaltenen Termux-Module). Details: `LICENSE`, `docs/sub/NOTICE.md`.\n"
     en_tail = "## Installation\n\n1. Download `app-debug.apk` and compare the checksum with `SHA256SUMS.txt`.\n2. Install it (allow installation from unknown sources).\n3. Follow the onboarding on first start.\n\n## License\n\nGPLv3 (because of the bundled Termux modules). Details: `LICENSE`, `docs/sub/NOTICE.md`.\n"
     intro, warn, tail = (en_intro, en_warn, en_tail) if lang == "en" else (de_intro, de_warn, de_tail)
@@ -283,7 +283,7 @@ def update_references(root: Path, old: str, new: str, code: int, dry: bool) -> l
         ("STATUS.md", rf"(\*\*Version:\*\* ){o}( \(`versionCode )\d+(`\))", rf"\g<1>{new}\g<2>{code}\g<3>"),
         ("docs/apk/APK-Dokumentation.md", rf"(\| Version \| `){o}(` \(`versionCode` )\d+", rf"\g<1>{new}\g<2>{code}"),
         ("docs/apk/APK-Dokumentation.md", rf"debug-{o}-1", f"debug-{new}-1"),
-        ("docs/overview.md", rf"(; Version ){o}", rf"\g<1>{new}"),
+        ("docs/dev/termux-integration.md", rf"(; Version ){o}", rf"\g<1>{new}"),
         ("docs/index.md", rf"\[Release Notes {o}\]\(release-notes/{o}\.md\)", f"[Release Notes {new}](release-notes/{new}.md)"),
     ]
     for rel, pat, rep in jobs:

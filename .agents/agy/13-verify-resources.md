@@ -2,7 +2,7 @@
 
 # Task 13 – Verifikation: `:core:resources` (zentrale Strings)
 
-Kontext: `docs/resources-and-strings.md`, `core/resources/README.md`. Arbeitsverzeichnis = Projekt-Root `CodeForgeMobile/`.
+Kontext: `docs/dev/strings-und-ressourcen.md`, `core/resources/README.md`. Arbeitsverzeichnis = Projekt-Root `CodeForgeMobile/`.
 Nichts davon wurde mit Gradle gebaut.
 
 1. `./gradlew :core:resources:assembleDebug` – `strings.xml`/`values-de` müssen durch aapt2 gehen (Escapes, `%`, Anführungszeichen). Fehler dort beheben, nicht Texte entfernen.

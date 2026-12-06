@@ -7,7 +7,7 @@ Plugin: Formatierer – Externer Code-Formatierer (stdin → stdout).
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * Der Befehl bekommt den Text auf stdin und liefert den formatierten Text auf stdout; `${file}` ist der Dateipfad.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

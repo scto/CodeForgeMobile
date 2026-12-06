@@ -28,7 +28,8 @@ flowchart LR
 
 ## 3. Editor
 
-- Der Editor (Sora) bietet Syntaxfärbung, Zeilenumbruch, Lupe und Sticky-Scroll. Mehrere Dateien öffnen sich in Tabs; beim Schließen mit ungespeicherten Änderungen erscheint ein Speichern/Verwerfen-Dialog.
+- Der Editor (Sora) bietet Syntaxfärbung, Zeilenumbruch, Lupe und Sticky-Scroll. Mehrere Dateien öffnen sich in Tabs: der aktive Tab hat ein ✕ zum Schließen, ungespeicherte Dateien einen Punkt vor dem Namen, langes Drücken öffnet „Schließen / Andere schließen / Alle schließen“. Beim Schließen mit ungespeicherten Änderungen erscheint ein Speichern/Verwerfen-Dialog.
+- Die **Symbolleiste** über der Tastatur zeigt Zeichen und Aktionen als Kacheln; Inhalt und Reihenfolge stellst du unter Einstellungen → Symbolleiste ein.
 - **Suchen & Ersetzen** in Datei und Projekt (Regex, Groß-/Kleinschreibung, ganzes Wort).
 - **Formatieren:** ein Befehl für Kotlin, Java, XML und JSON (LSP → `ktlint`/`google-java-format` → eingebauter Formatierer); optional beim Speichern.
 - **Snippets/Live-Templates:** Kürzel wie `fun`, `fori` in der Autovervollständigung, Tab-Stopps mit `Tab`/`Shift+Tab`; eigene Snippets in den Einstellungen.
@@ -44,9 +45,14 @@ Läuft ein Server nicht, hilft das Logcat mit dem Tag `CF-LSP` (Start, stderr, E
 
 Ein echtes Termux-Terminal: `pkg install …`, `git`, `gradle`, `codeforge-env`. `codeforge-env pkg <name>` installiert große Pakete (z. B. `clang`) samt Abhängigkeiten.
 
+- **Sitzungen:** Die Leiste oben zeigt jede Sitzung als Tab. Tippen wechselt, langes Drücken benennt um, ✕ am aktiven Tab beendet die Sitzung, „+“ öffnet eine neue. Die Liste im seitlichen Menü bleibt für viele Sitzungen.
+- **Extra-Tasten:** ESC, TAB, CTRL, ALT, Pfeile usw. als Kacheln über der Tastatur; nach oben wischen zeigt die Zweitbelegung. Aktives CTRL/ALT erscheint in der Akzentfarbe.
+- Das Terminal übernimmt das Farbschema der App (auch eigene Themes); die Farben des Terminal-Textes stellst du unter Einstellungen → Terminal ein.
+
 ## 5. Build, Probleme und Logcat
 
-- **Build-Symbol (Schraubenschlüssel)** in der Werkzeugleiste öffnet das Build-Fenster mit den Reitern *Ausgabe*, *Probleme*, *Logcat* und *Tests*.
+- **Build-Symbol (Schraubenschlüssel)** in der Werkzeugleiste öffnet das untere Panel mit den Reitern *Ausgabe*, *Probleme*, *Logcat* und *Tests*; die Reiter zeigen Zähler (Probleme, Abstürze, fehlgeschlagene Tests). Eingeklappt bleibt ein Griff mit Status und Fehler-/Warnungs-Zählern.
+- **Meldungsleiste:** Installationen, Updates, Plugins und Sprachserver melden sich in einer festen Leiste unter der Werkzeugleiste – je Werkzeug eine aufklappbare Gruppe mit Fortschritt, Teilen, Kopieren und Leeren.
 - **Task-Liste:** Beim Öffnen eines Gradle-Projekts wird einmal `tasks --all` ausgeführt. Der Pfeil neben dem Task-Namen in der Build-Leiste öffnet die durchsuchbare Liste mit Symbolen, Beschreibung und Gruppe; „Ausführen“ startet den gewählten Task. Das Sync-Symbol lädt die Liste neu.
 - **Probleme:** Fehler von Kotlin, javac, AAPT2 und Gradle sind anklickbar und springen an `Zeile:Spalte` im Editor.
 - **APK installieren/starten:** nach erfolgreichem Build per Tipp installieren (PackageInstaller) und starten; „Build & Run“ erledigt beides.

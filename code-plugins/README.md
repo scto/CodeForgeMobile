@@ -3,7 +3,7 @@
 Elf Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
-(`docs/plugin-api-v5.md`).
+(`docs/plugins/api-referenz.md`).
 
 | Modul | Plugin-ID | Inhalt | Berechtigungen | Aktivierung |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ export ANDROID_HOME=/pfad/zum/sdk
 ./gradlew :code-plugins:packageAll                      # alle → code-plugins/out/<modul>/<id>.zip
 ./gradlew :code-plugins:markdown-preview:packagePlugin  # eines
 ./gradlew :code-plugins:markdown-preview:testDebugUnitTest
-CF_PLUGIN_SIGNING_KEY=~/key.pem ./gradlew :code-plugins:packageAll   # signiert (docs/dev/PluginSigning.md)
+CF_PLUGIN_SIGNING_KEY=~/key.pem ./gradlew :code-plugins:packageAll   # signiert (docs/plugins/signaturen.md)
 ```
 
 ## Eigenes Plugin anlegen
@@ -38,11 +38,11 @@ CF_PLUGIN_SIGNING_KEY=~/key.pem ./gradlew :code-plugins:packageAll   # signiert 
 4. Logik in reine Kotlin-Dateien legen und testen; Compose-Code klein halten (Ausnahmen in der Komposition beenden die App).
 
 Sandbox-Plugin: Vorlage `text-tools` (API 4) bzw. `session-stats` (API 5), `"sandbox": true`, keine UI; erlaubt sind
-`editor`, `commands`, `events`, `ui` (nur Statusleiste). Regeln in Kapitel 10a.1 und `docs/plugin-api-v5.md` 6.1.
+`editor`, `commands`, `events`, `ui` (nur Statusleiste). Regeln in Kapitel 10a.1 und `docs/plugins/api-referenz.md` 6.1.
 
 Volle API 5 (App-Prozess): Vorlage `ide-showcase` – jede Fähigkeit kommt dort mindestens einmal vor.
 
-Leitfaden: `docs/dev/PluginDevelopment.md` (Kapitel 9.13, 10a, 10a.1, 10b).
+Leitfaden: `docs/plugins/beispiele.md` (Kapitel 9.13, 10a, 10a.1, 10b).
 
 ## Geprüft / offen
 

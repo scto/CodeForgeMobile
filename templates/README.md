@@ -1,7 +1,7 @@
 # Plugin-Vorlagen
 
 Je Ordner eine lauffähige Minimalvorlage. Dieselben Vorlagen gibt es als eigenständige Projekte im Projekt-Assistenten
-(„Plugin · …“, `project-templates/src/com.codeforge.plugin.plugin-*.template`, erzeugt mit `project-templates/make_plugin_templates.py`). Ausführliche Anleitung: `docs/extension-authoring.md`, Referenz: `docs/extensions.md`.
+(„Plugin · …“, `project-templates/src/com.codeforge.plugin.plugin-*.template`, erzeugt mit `project-templates/make_plugin_templates.py`). Ausführliche Anleitung: `docs/plugins/entwickler-leitfaden.md`, Referenz: `docs/plugins/manifest-referenz.md`.
 
 | Ordner | Art | Kurzbeschreibung |
 |---|---|---|

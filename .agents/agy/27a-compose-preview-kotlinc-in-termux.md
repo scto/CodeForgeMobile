@@ -1,6 +1,6 @@
 # Task 27a – Compose-Preview: Kotlin-Compiler als Prozess in Termux statt im App-Prozess
 
-**Lies zuerst:** `docs/compose-preview.md` (Abschnitt 4) und Task 26. **Voraussetzung:** Task 26 (Jar-Bundle); für den Gerätetest ein fertig gebautes `openjdk-21` und `kotlin` im APT-Repo (Gruppen H2 bzw. A).
+**Lies zuerst:** `docs/dev/compose-vorschau.md` (Abschnitt 4) und Task 26. **Voraussetzung:** Task 26 (Jar-Bundle); für den Gerätetest ein fertig gebautes `openjdk-21` und `kotlin` im APT-Repo (Gruppen H2 bzw. A).
 **Begründung:** `PreviewCompiler` startet `K2JVMCompiler` aus `kotlin-compiler-embeddable` im App-Prozess. Ob das in ART läuft, ist ungeprüft; es kostet ~80 MB APK (Kommentar im `build.gradle.kts`) und läuft mit der Speichergrenze der App. Das Termux-Paket `kotlin` bringt `kotlinc` samt `lib/compose-compiler-plugin.jar` mit und läuft auf einer echten JVM. In der Sandbox geprüft (JVM, nicht Gerät): `kotlinc` 2.1.21 mit diesem Plugin kompiliert in ca. 4 s; ohne Compose-Runtime im Klassenpfad bricht es mit „requires the Compose Runtime“ ab.
 **Regeln:** nichts behaupten, was nicht auf dem Gerät lief; Ergebnis in `docs/compose-preview-kotlinc-report.md` mit **getestet / nicht getestet**; Texte nur über `:core:resources` (en/de).
 

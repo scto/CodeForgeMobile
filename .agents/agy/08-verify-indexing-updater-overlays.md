@@ -3,7 +3,7 @@
 # Auftrag: Indexierung, Dependency-Updater und Editor-Overlays verifizieren
 
 ## Kontext
-Repo CodeForgeMobile (Projekt-Root als Arbeitsverzeichnis). Lies zuerst `docs/indexing-and-dependency-updater.md`.
+Repo CodeForgeMobile (Projekt-Root als Arbeitsverzeichnis). Lies zuerst `docs/dev/indexierung-und-updater.md`.
 Neue Module: `:libs:indexing-api/-impl`, `:libs:dependency-updater-api/-impl`, `:feature:dependencyupdates`;
 geändert: `:core:navigation` (FileSyncBridge), `:feature:editor` (Overlay, Save, Update-Chips), `:app` (Wiring), `settings.gradle.kts`, `gradle/libs.versions.toml` (`junit`).
 Die Logik wurde ohne Gradle/Android-SDK geschrieben; die reine JVM-Logik ist mit kotlinc getestet, der Rest NICHT gebaut.

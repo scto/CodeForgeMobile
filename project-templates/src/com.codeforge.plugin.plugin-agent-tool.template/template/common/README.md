@@ -7,7 +7,7 @@ Plugin: Agent-Werkzeug – Werkzeuge für den KI-Agenten (nur Sideload).
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * Skripte unter `plugin/`; `kind` `read` oder `write`. Der Store nimmt Agent-Werkzeuge nicht an – nur Sideload.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

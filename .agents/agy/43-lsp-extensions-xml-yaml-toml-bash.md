@@ -45,7 +45,7 @@
 2. **Resolver:** `LspServerResolverImpl` um die vier ids ergänzen (Startbefehl wie in 43.2, Node- und Java-Pfade wie bei den bestehenden Einträgen aus `TermuxEnvironment.prefix` ermitteln, nicht fest verdrahten) und die `languageId`-Zuordnung erweitern: `xml → lemminx`, `yaml → yaml-language-server`, `toml → taplo`, `shellscript` bzw. `bash → bash-language-server`. Nutze dieselben Sprach-IDs wie die LSP-Spezifikation (`xml`, `yaml`, `toml`, `shellscript`), sofern der Rest des Codes das zulässt; sonst konsequent die interne ID verwenden und im Bericht begründen.
 3. **Editor:** `languageIdFor` um `yaml/yml`, `toml`, `sh/bash/zsh` (und die XML-Endungen aus 43.2) ergänzen; das `when` über `EditorLanguageType` muss weiter vollständig bleiben.
 4. **Extensions-Manager-UI:** Neue Einträge erscheinen automatisch über `ALL`. Prüfe Abhängigkeitsanzeige (`requires`), Statusanzeige und Fehlertexte; neue Voraussetzungen (z. B. `taplo`, optional `shellcheck`) müssen sinnvoll angezeigt werden.
-5. **Dokumentation:** Kurzer Abschnitt in `docs/` (z. B. `docs/lsp-extensions.md`, falls vorhanden ergänzen): welche Sprache welchen Server nutzt, Voraussetzungen, bekannte Grenzen (kein Groovy-Server; einer aktiv gleichzeitig).
+5. **Dokumentation:** Kurzer Abschnitt in `docs/` (z. B. `docs/dev/sprachserver.md`, falls vorhanden ergänzen): welche Sprache welchen Server nutzt, Voraussetzungen, bekannte Grenzen (kein Groovy-Server; einer aktiv gleichzeitig).
 
 ## 43.4 Tests (Pflicht, JVM)
 

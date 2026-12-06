@@ -8,7 +8,7 @@ description: Oberflächen von Plugins und Werkzeugen (PluginPanel, Plugin-Fenste
 - Plugins zeichnen über `PluginPanel.Content(host, modifier)` (Compose) und erben `MaterialTheme` der App
   (Farben, Typo, Formen, Dichte). Seit UI3 stellt `:libs:plugin-ui-api` per `api` das Modul `:libs:ui3-kit` bereit:
   Plugins nutzen `CfPanelHeader`, `CfListRow`, `CfCard`, `CfGroup`, `CfField`, `CfTabs`, `CfEmptyState` usw.
-- Externer Leitfaden: `docs/plugins/UI3-PLUGIN-LEITFADEN.md` (Pflicht für Store-Einreichungen),
+- Externer Leitfaden: `docs/plugins/oberflaechen-ui3.md` (Pflicht für Store-Einreichungen),
   Beispiel `docs/plugins/beispiel-ui3-panel/`.
 - Plugin-SDK: `scripts/build_plugin_sdk.py` packt heute nur `plugin-api` (+ erreichbare Klassen aus `core:domain`,
   `terminal-engine`). UI-Plugins entstehen im Repo (`compileOnly(project(":libs:plugin-ui-api"))`, das `ui3-kit` per

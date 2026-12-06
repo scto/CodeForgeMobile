@@ -7,7 +7,7 @@ Plugin: Farbschema – App-Farbschema (Material-3-Rollen) mit TextMate-Editor-Th
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * `plugin/themes/midnight.json` enthält die Farbrollen und verweist auf `themes/syntax/midnight-tm.json` (Editor). Für Hell und Dunkel zwei Einträge in `colorThemes` anlegen (`uiTheme`: `light`/`dark`); die App wählt passend zum Modus.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

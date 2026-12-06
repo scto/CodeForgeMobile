@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schreibt die Liste aller mitgelieferten Plugins nach docs/dev/PluginCatalog.md (gleiche Quelle wie der Store).
+"""Schreibt die Liste aller mitgelieferten Plugins nach docs/plugins/katalog.md (gleiche Quelle wie der Store).
 
 Aufruf: python3 store-site/catalog_doc.py   (vorher optional ./gradlew :code-plugins:packageAll für die Code-Plugins)
 """

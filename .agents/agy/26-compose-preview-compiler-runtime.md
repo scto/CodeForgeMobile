@@ -1,6 +1,6 @@
 # Task 26 – Compose-Preview: Jar-Bundle für den On-Device-Compiler bereitstellen
 
-**Lies zuerst:** `docs/compose-preview.md` (Pipeline, Jar-Liste, Risiken).
+**Lies zuerst:** `docs/dev/compose-vorschau.md` (Pipeline, Jar-Liste, Risiken).
 **Ausgangslage (belegt):** `ComposePreviewRendererImpl` liest `filesDir/compiler-runtime/*.jar` und `…/kotlin-compose-compiler-plugin-embeddable.jar`; **nichts** legt diese Dateien dort ab. Das Rendern scheitert immer an der fehlenden Jar-Datei. Die Fehlermeldung nennt fälschlich `assets/compiler-runtime/`.
 **Regeln:** keine Versionen raten, alles aus `gradle/libs.versions.toml` (Compose-BOM, Kotlin) ableiten; nach jedem Schritt `./gradlew :feature:composepreview:assembleDebug`; Ergebnis in `docs/compose-preview-runtime-report.md` mit **getestet / nicht getestet**. Neue Texte nur in `:core:resources` (Englisch Standard, Deutsch in `values-de`).
 
@@ -31,11 +31,11 @@
 ## 26.6 Tests
 1. JVM-Unit-Tests: Manifest-Parser, SHA-256-Prüfung (falsche Summe → Fehler, alte Installation bleibt), Zip-Slip, Versionsabgleich.
 2. Gradle: Test, der prüft, dass das erzeugte Manifest zu jedem Jar im Ordner passt.
-3. **Nicht Teil dieses Tasks und deshalb ausdrücklich nicht behaupten:** dass das Kompilieren auf dem Gerät funktioniert (siehe `docs/compose-preview.md`, Abschnitt 4: Compiler in ART, leeres Bitmap). Im Bericht auflisten.
+3. **Nicht Teil dieses Tasks und deshalb ausdrücklich nicht behaupten:** dass das Kompilieren auf dem Gerät funktioniert (siehe `docs/dev/compose-vorschau.md`, Abschnitt 4: Compiler in ART, leeres Bitmap). Im Bericht auflisten.
 
 ## 26.7 Folge-Tasks (nur vorschlagen, nicht umsetzen)
 * **27a** Compiler als Prozess in der Termux-JVM statt in ART (`java -cp … K2JVMCompiler`), sobald `openjdk-17` im APT-Repo liegt.
 * **27b** Offscreen-Rendering reparieren (View an Fenster hängen, auf ersten Frame warten).
 
 ## Abnahme
-Build grün, `./gradlew :feature:composepreview:packCompilerRuntime` liefert ZIP und Manifest, Unit-Tests grün, `actionlint` sauber, String-Check grün. `.agents/agy/TASKS-STATUS.md` und `README.md`: Task 26 eintragen, Verweis auf `docs/compose-preview.md`. Bericht mit Größen der Jars und Liste „nicht getestet“.
+Build grün, `./gradlew :feature:composepreview:packCompilerRuntime` liefert ZIP und Manifest, Unit-Tests grün, `actionlint` sauber, String-Check grün. `.agents/agy/TASKS-STATUS.md` und `README.md`: Task 26 eintragen, Verweis auf `docs/dev/compose-vorschau.md`. Bericht mit Größen der Jars und Liste „nicht getestet“.

@@ -11,7 +11,7 @@ A native Android IDE featuring **Sora Editor**, a **Termux-based shell** (JDK, A
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1.21-7F52FF.svg?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-AGP_8.13.2-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
 [![Compose](https://img.shields.io/badge/Jetpack_Compose-BOM_2025.09.00-4285F4.svg?style=for-the-badge&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![Design](https://img.shields.io/badge/Design-Material_3_Expressive-0078D4.svg?style=for-the-badge)](docs/adaptive-edge-to-edge-expressive.md)
+[![Design](https://img.shields.io/badge/Design-Material_3_Expressive-0078D4.svg?style=for-the-badge)](docs/dev/adaptive-layouts.md)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
 [![Build](https://img.shields.io/badge/Build-unverified-orange.svg?style=for-the-badge)](STATUS.md)
 
@@ -63,8 +63,8 @@ Legend: ✅ implemented (unbuilt) · 🧪 logic JVM-tested · 🟡 partial
 * 🌈 TextMate and Tree-Sitter scaffolding; **grammars and native libs still need to be sourced** (`.agents/agy/01`, `02`).
 * 🧩 Overlays: version hints (`4.0.1 → 4.0.3`) in TOML catalogs with Update/Update All, color swatches next to color values.
 * 🔎 Find & replace (file and project, regex/case/word) 🧪, formatter/highlighter logic 🧪 (`:libs:code-tools`).
-* 🧹 **Unified Code Formatter** 🧪: Single action for document & range formatting across Kotlin, Java, XML, and JSON with 3-tier strategy (LSP → CLI `ktlint`/`google-java-format` with 10s timeout & syntax guard → built-in `CodeFormatter` fallback), `.editorconfig` resolution, format-on-save per language, and cursor/scroll position preservation (see [docs/unified-formatter-report.md](docs/unified-formatter-report.md)).
-* ⚡ **Code Snippets & Live-Templates** 🧪: Keyboard shortcuts (`fun`, `composable`, `fori`, `linearlayout` etc.) in autocompletion, tabstop navigation (`Tab`/`Shift+Tab`/`Esc`), dynamic variable resolution (`$TM_FILENAME`, `$PACKAGE`, `$CLASSNAME`, etc.), pure Kotlin validator with line/column tracking, VS Code JSON import/export, and snippet management UI in Settings (see [docs/snippets-live-templates-report.md](docs/snippets-live-templates-report.md)).
+* 🧹 **Unified Code Formatter** 🧪: Single action for document & range formatting across Kotlin, Java, XML, and JSON with 3-tier strategy (LSP → CLI `ktlint`/`google-java-format` with 10s timeout & syntax guard → built-in `CodeFormatter` fallback), `.editorconfig` resolution, format-on-save per language, and cursor/scroll position preservation (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
+* ⚡ **Code Snippets & Live-Templates** 🧪: Keyboard shortcuts (`fun`, `composable`, `fori`, `linearlayout` etc.) in autocompletion, tabstop navigation (`Tab`/`Shift+Tab`/`Esc`), dynamic variable resolution (`$TM_FILENAME`, `$PACKAGE`, `$CLASSNAME`, etc.), pure Kotlin validator with line/column tracking, VS Code JSON import/export, and snippet management UI in Settings (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
 
 ### 💻 2. Terminal & Environment (`:feature:terminal`, `:libs:terminal-engine`, `:libs:termux-*`) ✅
 * 🐚 A real Termux shell (vendored from `scto/AndroidIDE`, package `com.codeforge`).
@@ -72,19 +72,19 @@ Legend: ✅ implemented (unbuilt) · 🧪 logic JVM-tested · 🟡 partial
 * 🚀 Onboarding: intro → permissions → bootstrap → setup script in the terminal.
 
 ### 🎨 3. Compose Preview & Layout Designer (`:feature:composepreview`, `:feature:layoutdesigner`)
-* 👁️ Compose live preview for `@Composable` functions 🟡 (Compilation via Termux `kotlinc` process, runtime package via `packCompilerRuntime` as GitHub Release asset, offscreen frame recording via `GraphicsLayer`, see [docs/compose-preview-runtime-report.md](docs/compose-preview-runtime-report.md), [docs/compose-preview-kotlinc-report.md](docs/compose-preview-kotlinc-report.md), and [docs/compose-preview-render-report.md](docs/compose-preview-render-report.md)).
-* ✏️ **Layout designer** ✅🧪: visual editor for Android layout XML with palette, preview (4 device sizes), structure tree, properties, XML tab, undo/redo, and a “Layouts” drawer section. Approximate preview, no drag-and-drop – see [docs/layout-designer.md](docs/layout-designer.md).
+* 👁️ Compose live preview for `@Composable` functions 🟡 (Compilation via Termux `kotlinc` process, runtime package via `packCompilerRuntime` as GitHub Release asset, offscreen frame recording via `GraphicsLayer`, see [docs/dev/compose-vorschau.md](docs/dev/compose-vorschau.md), [docs/dev/compose-vorschau.md](docs/dev/compose-vorschau.md), and [docs/dev/compose-vorschau.md](docs/dev/compose-vorschau.md)).
+* ✏️ **Layout designer** ✅🧪: visual editor for Android layout XML with palette, preview (4 device sizes), structure tree, properties, XML tab, undo/redo, and a “Layouts” drawer section. Approximate preview, no drag-and-drop – see [docs/dev/layout-designer.md](docs/dev/layout-designer.md).
 
 ### 🚀 4. Project Wizard, Workspace & Template Engine (`:feature:projectwizard`, `:libs:template-engine`, `:core:domain`, `:core:data`) ✅
 * 🧙 2-step wizard with 9 templates (Compose app, empty activity, multi-module, …), typed validation, SAF import; `git init` on project creation.
-* 📁 Standard projects directory on external storage (`/storage/emulated/0/CodeForgeMobileProjects/`), `.cfm/` IDE directory for rotating logs (`cfm-YYYY-MM-DD.log`) & synchronous crash logs (`crash/`), and `<project>/.cfm/cfm.json` workspace persistence with Save-on-Close dialog (see [docs/projects-root-cfm-report.md](docs/projects-root-cfm-report.md)).
+* 📁 Standard projects directory on external storage (`/storage/emulated/0/CodeForgeMobileProjects/`), `.cfm/` IDE directory for rotating logs (`cfm-YYYY-MM-DD.log`) & synchronous crash logs (`crash/`), and `<project>/.cfm/cfm.json` workspace persistence with Save-on-Close dialog (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
 
 ### 🌿 5. Git (`:feature:git`, `:feature:settings`) ✅🧪
 * 🐙 JGit panel: diff, merge, commit, push/pull, graph, stash, tags, rebase, cherry-pick, revert, reset, amend, blame, hunk-wise staging, conflict editor; settings for name/email/token.
 
 ### 🔌 6. Language Server & Plugins (`:libs:lsp-client`, `:libs:plugin-api`) ✅🧪
-* 🔌 LSP client (JSON-RPC) with code completion, hover, formatting, diagnostics, Quick-Fixes/Code Actions, atomic multi-file rename with preview & undo, document outline with fallback, definition & references, and `workspace/applyEdit` response support. See [docs/lsp-code-actions-rename-report.md](docs/lsp-code-actions-rename-report.md).
-* 🧩 Plugin API 4 (project/build services, previews, services between plugins, activation events, signatures) with eight VS Code-style code plugins in `code-plugins/` (Markdown, CSV/JSON, SQLite, REST client, project scripts, Gradle tasks, pytest, text tools). Code plugins with `"sandbox": true` run in an isolated process without permissions and can be installed from the store. Declarative plugins (themes, LSP, formatters, grammars, snippets, language packs) in the store with a category tree, tags, ratings and downloads; VS Code extensions via converter (`tool-plugins/scripts/vscode_import.py`). List: [plugin list](docs/dev/PluginCatalog.md).
+* 🔌 LSP client (JSON-RPC) with code completion, hover, formatting, diagnostics, Quick-Fixes/Code Actions, atomic multi-file rename with preview & undo, document outline with fallback, definition & references, and `workspace/applyEdit` response support. See [docs/dev/sprachserver.md](docs/dev/sprachserver.md).
+* 🧩 Plugin API 4 (project/build services, previews, services between plugins, activation events, signatures) with eight VS Code-style code plugins in `code-plugins/` (Markdown, CSV/JSON, SQLite, REST client, project scripts, Gradle tasks, pytest, text tools). Code plugins with `"sandbox": true` run in an isolated process without permissions and can be installed from the store. Declarative plugins (themes, LSP, formatters, grammars, snippets, language packs) in the store with a category tree, tags, ratings and downloads; VS Code extensions via converter (`tool-plugins/scripts/vscode_import.py`). List: [plugin list](docs/plugins/katalog.md).
 
 ### 📐 7. Indexing & Dependency Updater (`:libs:indexing-*`, `:libs:dependency-updater-*`) ✅
 * 🔄 Project indexing and version check (TOML catalog or `build.gradle(.kts)` of all modules) with a Dismiss / Ask later / Update dialog.
@@ -99,15 +99,15 @@ Legend: ✅ implemented (unbuilt) · 🧪 logic JVM-tested · 🟡 partial
 * 📦 On-device Gradle build execution via Termux process (`./gradlew <task> --console=plain`) and Android Foreground Service.
 * 📜 Live streaming console output with 20,000-line ring buffer (`CircularLineBuffer`), auto-scroll, search, copy, clear, and colored syntax.
 * 🚨 Clickable "Problems" tab (`BuildProblem`) parsing Kotlin, Java javac multi-line, AAPT2, and Gradle execution errors; direct jump to `line:column` in the editor via `OpenFileRequestBridge`.
-* 📲 One-tap APK installation via Android `PackageInstaller` session and direct app launching; "Build & Run" (`StartBuildAndRun`), auto-launch option, ABI-split matching, self-update protection, and signing conflict resolution (see [docs/install-and-run-apk-report.md](docs/install-and-run-apk-report.md)).
-* 📋 Integrated Logcat viewer with filtering by log level, package, tag, and query; crash grouping and clickable stack traces navigating straight into Sora Editor; support for 3 log sources (`OWN_PROCESS`, `READ_LOGS_PERMISSION`, and `ADB_LOOPBACK`) with clear permission instructions (see [docs/logcat-viewer-report.md](docs/logcat-viewer-report.md)).
+* 📲 One-tap APK installation via Android `PackageInstaller` session and direct app launching; "Build & Run" (`StartBuildAndRun`), auto-launch option, ABI-split matching, self-update protection, and signing conflict resolution (see [docs/apk/APK-Dokumentation.md](docs/apk/APK-Dokumentation.md)).
+* 📋 Integrated Logcat viewer with filtering by log level, package, tag, and query; crash grouping and clickable stack traces navigating straight into Sora Editor; support for 3 log sources (`OWN_PROCESS`, `READ_LOGS_PERMISSION`, and `ADB_LOOPBACK`) with clear permission instructions (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
 
 ### 🔐 11. Keystore Management & Release Signing (`:feature:signing`, `:core:domain`, `:core:data`) ✅🧪
 * 🔑 Manage keystores stored securely in private app storage (`filesDir/keystores/`), encrypted passwords in `SecretStorage` via AES-256-GCM.
 * 🛡️ Zero argument leakage: passwords passed exclusively via child process environment variables (`-storepass:env`, `--ks-pass env:`).
 * 🛠️ Creation via `keytool -genkeypair` (PKCS12, RSA 4096 / EC) with live password strength meter, import with pre-validation via `keytool -list`, and export with loss warning.
 * ✍️ APK signing via `apksigner sign` (v1–v4 schemes) and automatic verification (`apksigner verify --print-certs`), SHA-1/SHA-256 fingerprint copying, debug key detection.
-* 📦 Gradle build signing integration setting temporary `CODEFORGE_KEYSTORE_*` variables and copy-ready `signingConfigs` block. See [docs/signing-keystore-manager-report.md](docs/signing-keystore-manager-report.md).
+* 📦 Gradle build signing integration setting temporary `CODEFORGE_KEYSTORE_*` variables and copy-ready `signingConfigs` block. See [docs/dev/Signing.md](docs/dev/Signing.md).
 
 ---
 
@@ -181,7 +181,7 @@ cd CodeForgeMobile
 ### Termux Bootstrap & Large Packages (`> 30 MiB`)
 The app needs a bootstrap built for `com.codeforge.app`. Build and publish it with `build_codeforge_repo.sh` ([guide](build_codeforge_repo.md)); the GPG passphrase is read from the `CODEFORGE_GPG_PASSPHRASE` environment variable.
 
-Packages exceeding the threshold defined in `apt-limits.conf` (`> 30 MiB`, such as `gradle`, `openjdk-*`, `*-source`, `libllvm`) are automatically split out by `.github/workflows/build-bootstrap-repo.yml` into the `large-packages` GitHub Release to stay well within GitHub Pages' 1 GB repository size limit and listed in `<apt-url>/large-packages.txt` (with detached signature `large-packages.txt.asc`). On the device, `codeforge-env` (`install_repo_pkg` / `pkg_install`, e.g. `codeforge-env pkg openjdk-17` or `codeforge-env setup --gradle`) transparently downloads these `.deb` assets from `https://github.com/`, verifies their SHA-256 checksum, and installs them via `apt install -y`. See [docs/BOOTSTRAP-WORKFLOW.md](docs/BOOTSTRAP-WORKFLOW.md#große-pakete--30-mib--release-assets--seitenlimit) for details.
+Packages exceeding the threshold defined in `apt-limits.conf` (`> 30 MiB`, such as `gradle`, `openjdk-*`, `*-source`, `libllvm`) are automatically split out by `.github/workflows/build-bootstrap-repo.yml` into the `large-packages` GitHub Release to stay well within GitHub Pages' 1 GB repository size limit and listed in `<apt-url>/large-packages.txt` (with detached signature `large-packages.txt.asc`). On the device, `codeforge-env` (`install_repo_pkg` / `pkg_install`, e.g. `codeforge-env pkg openjdk-17` or `codeforge-env setup --gradle`) transparently downloads these `.deb` assets from `https://github.com/`, verifies their SHA-256 checksum, and installs them via `apt install -y`. See [docs/infra/bootstrap-workflow.md](docs/infra/bootstrap-workflow.md#große-pakete--30-mib--release-assets--seitenlimit) for details.
 
 ---
 
@@ -190,10 +190,10 @@ Packages exceeding the threshold defined in `apt-limits.conf` (`> 30 MiB`, such 
 * 📊 [STATUS.md](STATUS.md) – implemented and open features
 * 📜 [CHANGELOG.md](CHANGELOG.md) – release history
 * 🤖 [.agents/agy/README.md](.agents/agy/README.md) – verification and implementation tasks (01–16)
-* 🏛️ [docs/architecture-decisions.md](docs/architecture-decisions.md), [docs/overview.md](docs/overview.md)
-* 🧱 [docs/build-logic.md](docs/build-logic.md), [docs/resources-and-strings.md](docs/resources-and-strings.md), [docs/module-files-and-app-resources.md](docs/module-files-and-app-resources.md)
-* 📱 [docs/adaptive-edge-to-edge-expressive.md](docs/adaptive-edge-to-edge-expressive.md), [docs/layout-designer.md](docs/layout-designer.md)
-* ✍️ [docs/editor-tools-git-drawer.md](docs/editor-tools-git-drawer.md), [docs/bonsai-sora-app-integration.md](docs/bonsai-sora-app-integration.md), [docs/indexing-and-dependency-updater.md](docs/indexing-and-dependency-updater.md), [docs/project-wizard-and-template-engine.md](docs/project-wizard-and-template-engine.md)
+* 🏛️ [docs/dev/architektur-entscheidungen.md](docs/dev/architektur-entscheidungen.md), [docs/dev/termux-integration.md](docs/dev/termux-integration.md)
+* 🧱 [docs/dev/build-logic.md](docs/dev/build-logic.md), [docs/dev/strings-und-ressourcen.md](docs/dev/strings-und-ressourcen.md), [docs/dev/modul-pflichtdateien.md](docs/dev/modul-pflichtdateien.md)
+* 📱 [docs/dev/adaptive-layouts.md](docs/dev/adaptive-layouts.md), [docs/dev/layout-designer.md](docs/dev/layout-designer.md)
+* ✍️ [docs/dev/editor-werkzeuge-git.md](docs/dev/editor-werkzeuge-git.md), [docs/dev/editor-sora-bonsai.md](docs/dev/editor-sora-bonsai.md), [docs/dev/indexierung-und-updater.md](docs/dev/indexierung-und-updater.md), [docs/dev/projekt-assistent.md](docs/dev/projekt-assistent.md)
 * 🐧 [docs/sub/TERMUX-PORTING.md](docs/sub/TERMUX-PORTING.md), [libs/terminal-engine/BOOTSTRAP.md](libs/terminal-engine/BOOTSTRAP.md), [docs/sub/NOTICE.md](docs/sub/NOTICE.md)
 * 🎨 [FLUENT2_JETPACK_COMPOSE_GUIDE.md](FLUENT2_JETPACK_COMPOSE_GUIDE.md), [Flutter.md](Flutter.md) (Flutter setup under Termux, notes)
 

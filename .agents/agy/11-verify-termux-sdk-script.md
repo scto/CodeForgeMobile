@@ -2,7 +2,7 @@
 
 # Task 11 – Verifikation: Termux-Umgebung, `codeforge-env`, SDK-Manager, Onboarding
 
-Kontext: `libs/terminal-engine/BOOTSTRAP.md`, `docs/architecture-decisions.md` (ADR-3). PRoot/Multi-Distro wurden
+Kontext: `libs/terminal-engine/BOOTSTRAP.md`, `docs/dev/architektur-entscheidungen.md` (ADR-3). PRoot/Multi-Distro wurden
 entfernt; nichts davon wurde bisher mit Gradle/Android gebaut.
 
 1. `./gradlew assembleDebug` — Compile-Fehler in `:libs:terminal-engine`, `:libs:plugin-api`, `:feature:onboarding`

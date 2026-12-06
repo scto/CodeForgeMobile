@@ -2,7 +2,7 @@
 
 # Task 15 – Layout-Designer verifizieren
 
-Kontext: `docs/layout-designer.md`, Modul `feature/layoutdesigner`.
+Kontext: `docs/dev/layout-designer.md`, Modul `feature/layoutdesigner`.
 
 1. `./gradlew :feature:layoutdesigner:testDebugUnitTest` – `LayoutModelTest` (11) und `LayoutScannerTest` (3) müssen grün sein (auf der JVM bereits geprüft).
 2. `./gradlew :app:assembleDebug` – Compose-/Hilt-Kompilierung der UI prüfen (bisher nur Syntax geprüft). Typische Kandidaten: Icons (`SpaceBar`, `TouchApp`, `HourglassEmpty`, `AutoMirrored.*`), `ModalBottomSheet`/`VerticalDivider` (material3-Version), `CircularProgressIndicator(progress = { })`.

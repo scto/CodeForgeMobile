@@ -11,7 +11,7 @@
 | `com.codeforge.plugin.plugin-*.template` (13) | Für Plugin-Autoren, je Plugin-Art ein eigenständiges Projekt: Farbschema, Icon-Theme, Sprachpaket, Grammatik, Snippets, Sprachserver, Formatierer, Werkzeug, Bundle, Projektvorlage, Agent-Werkzeug, Code (Sandbox), Code (voll). Plugin-ID = Package, Name = Projektname; `./gradlew packagePlugin` prüft und packt nach `build/plugin/`, eingereicht wird über das Issue-Formular „Plugin einreichen“ im Store-Repo. Erzeugt aus `templates/<art>/` mit `python3 project-templates/make_plugin_templates.py`; Code-Vorlagen bringen `libs/codeforge-plugin-sdk.jar` mit (`scripts/build_plugin_sdk.py`, bei Änderungen an `:libs:plugin-api` neu erzeugen) | Kotlin / KTS, ohne Mindest-SDK |
 | `com.codeforge.plugin.jvm-cli.template` | Konsolenprogramm für die JVM (`./gradlew run`), JUnit-Test; `build-logic` mit Convention-Plugin, bei Kotlin detekt und ktlint | Kotlin, Java / KTS, Groovy |
 
-* Format und Platzhalter: `docs/extensions.md` → „Projektvorlagen“. Autoren-Vorlage: `templates/project-template`.
+* Format und Platzhalter: `docs/plugins/manifest-referenz.md` → „Projektvorlagen“. Autoren-Vorlage: `templates/project-template`.
 * Bauen: `python3 project-templates/generate.py [ausgabe]`; Store: über `store-site/publish.py` (Kategorie `template`).
 * Vorschaubilder: `python3 project-templates/make_icons.py` (Pillow).
 * Geprüft: `ProjectTemplatePluginsTest` (`:core:domain`) und `PluginTemplateGeneratorTest` (`:libs:template-engine`,

@@ -31,7 +31,7 @@ entfernt. Es gibt genau eine Umgebung: den Termux-Bootstrap unter
     `CODEFORGE_CMDLINE_REV`, `CODEFORGE_CMDLINE_TOOLS_URL/_SHA256` (oder `sdk.conf`). `platforms;android-N` kommen weiterhin per `sdkmanager` von Google.
   * Die Android-Binaries (build-tools, platform-tools, NDK, CMake) kommen aus dem eigenen Mirror
     **`scto/codeforge-tools`** (Standard, überschreibbar über `CODEFORGE_TOOLS_REPO` bzw. `TOOLS_REPO` in `sdk.conf`;
-    leer = Mirror aus). Der Mirror kopiert Releases von HomuHomu833, AndroidIDEOfficial und msmt2018, siehe `docs/CODEFORGE-TOOLS.md`:
+    leer = Mirror aus). Der Mirror kopiert Releases von HomuHomu833, AndroidIDEOfficial und msmt2018, siehe `docs/infra/codeforge-tools.md`:
 
     | Tag im Mirror | liefert | Upstream |
     |---|---|---|
@@ -85,8 +85,8 @@ per `sed`), `TERMUX_PKG_DEPENDS="bash, coreutils, curl, tar, unzip, xz-utils, ga
 
 Ausführen von Dateien aus `files/usr` ist für Apps mit `targetSdk >= 29` per W^X-Regel (SELinux `untrusted_app`) eingeschränkt.
 Termux selbst löst das mit `targetSdkVersion 28`; CodeForge macht es genauso: `targetSdk = 28` in
-`build-logic/.../BuildConfig.kt` (`compileSdk` 36, `minSdk` 26), verifiziert in `docs/termux-sdk-script-verification.md` (Task 11).
+`build-logic/.../BuildConfig.kt` (`compileSdk` 36, `minSdk` 26), verifiziert in `docs/dev/termux-integration.md` (Task 11).
 Betrifft Terminal, SDK-Manager (ProcessBuilder) und Plugins gleichermaßen.
 
 **Folge:** Eine Veröffentlichung im Google Play Store ist mit `targetSdk 28` nicht möglich (Mindestwert für neue Apps API 34+).
-Verteilung über F-Droid, GitHub Releases oder Sideloading. Test auf dem Gerät: `docs/device-test-checklist.md` (ENV-01 bis ENV-07).
+Verteilung über F-Droid, GitHub Releases oder Sideloading. Test auf dem Gerät: `docs/dev/geraetetest-checkliste.md` (ENV-01 bis ENV-07).

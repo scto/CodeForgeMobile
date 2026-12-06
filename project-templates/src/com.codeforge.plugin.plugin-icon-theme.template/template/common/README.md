@@ -7,7 +7,7 @@ Plugin: Icon-Theme – Datei- und Ordner-Icons nach Endung, Name und Ordner.
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * `plugin/icons/icon-theme.json` bildet Endungen, Dateinamen und Ordner auf PNG-Dateien ab (empfohlen 48×48 px). Fehlende Bilder fallen auf das Standard-Icon zurück.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

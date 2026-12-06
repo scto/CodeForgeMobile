@@ -9,7 +9,7 @@
 3. `apt-get`/`pkg` anderswo im Code (Kotlin, z. B. `:feature:settings` Extensions-Manager, `:feature:sdkmanager`) per `grep -rn "pkg install\|apt install"` prüfen und ebenso auf das Manifest umstellen oder im Bericht begründen, warum nicht.
 4. Sicherheit: nur `https://github.com/`-URLs akzeptieren, SHA-256 aus dem Manifest prüfen (im Snippet enthalten). Das Manifest selbst ist **nicht** GPG-signiert (es liegt auf demselben Pages-Host wie die signierte Paketliste). Im Bericht als Restrisiko festhalten; optional eine detachte Signatur `large-packages.txt.asc` im Workflow ergänzen und mit `codeforge.gpg` prüfen.
 5. Test: Auf dem Gerät `codeforge-env setup` mit einer Komponente, die `gradle` installiert, sobald das Release existiert. Bis dahin nur die Mock-Tests ausführen; „nicht auf Gerät getestet“ ausweisen.
-6. `docs/BOOTSTRAP-WORKFLOW.md` und `README` um den Abschnitt „Große Pakete“ ergänzen; `TASKS-STATUS.md` Task 25 eintragen.
+6. `docs/infra/bootstrap-workflow.md` und `README` um den Abschnitt „Große Pakete“ ergänzen; `TASKS-STATUS.md` Task 25 eintragen.
 
 ## Nicht Teil dieses Tasks
 Der erste Lauf, der `gradle` wirklich als Asset hochlädt (Gruppe A, `publish = true`). Ablauf: Workflow-Datei übernehmen, Gruppe A starten, danach prüfen: Release `large-packages` existiert und `large-packages.txt` liegt auf `https://scto.github.io/terminal-packages-codeforge/`.

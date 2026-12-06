@@ -43,7 +43,7 @@ passenden Fork per `codeforgeBootstrapUrlTemplate` einhängen (siehe `docs/sub/T
 - Toolchain jetzt angehoben (für Material 3 Expressive): Kotlin 2.1.21, KSP 2.1.21-2.0.1, Hilt 2.56.2, Compose BOM 2025.09.00,
   material3-adaptive 1.1.0, activity-compose 1.10.1, composepreview-Embeddables 2.1.21. **Nicht gegen Maven/Google verifiziert**
   (Repos im Sandbox gesperrt): Versionen vor dem ersten Build prüfen; ggf. braucht eine neuere Compose-Version höheres compileSdk.
-  Details: `docs/adaptive-edge-to-edge-expressive.md`.
+  Details: `docs/dev/adaptive-layouts.md`.
 - Gradle 9 / AGP 9 ist ein eigener Migrationsschritt (Built-in Kotlin, neue DSL).
 - SDK-Platform 36 + Build-Tools müssen installiert sein.
 

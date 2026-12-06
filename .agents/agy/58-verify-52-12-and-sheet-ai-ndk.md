@@ -9,7 +9,7 @@ Kontext: In der Cloud-Umgebung scheitert `:app` an Maven-Central-Rate-Limits (HT
 2. `./gradlew :feature:x2c:testDebugUnitTest :feature:build:testDebugUnitTest :libs:ai-client:testDebugUnitTest :core:data:testDebugUnitTest`
 3. NDK: `codeforge-env` erneut ausführen, danach `ls $ANDROID_HOME/ndk` (Version vorhanden) und
    prüfen, dass **kein** `$ANDROID_HOME/ndk-bundle` existiert; `:app:assembleDebug` meldet keinen NDK-Pfadfehler.
-4. Gerätetest (siehe `docs/device-test-checklist.md`):
+4. Gerätetest (siehe `docs/dev/geraetetest-checkliste.md`):
    - Build-Sheet: Tabs Ausgabe/Probleme/Logcat/Tests — Kopieren, Teilen, Speichern (Datei wählbar), Text markierbar;
      Scrollen der Logs bewegt das Sheet nicht; Schließen-Taste und Zurück schließen es.
    - KI-Assistent: Key speichern, App komplett beenden, neu starten → Chat funktioniert ohne erneute Key-Eingabe;

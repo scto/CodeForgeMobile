@@ -62,20 +62,26 @@ CI: `.github/workflows/build-debug-apk.yml` (Artefakt) und `release-debug-apk.ym
 
 ## 4. Strings und UI-Regeln
 
-- Alle sichtbaren Texte in `core/resources/src/main/res/values{,-de}/strings.xml`; Zugriff `stringRes(R.string.x)` (Compose) bzw. `Res.string(…)` (Nicht-UI). Kein Hartcodieren.
-- Composables: `modifier: Modifier = Modifier` als erster optionaler Parameter, keine Geschäftslogik, Material 3.
-- Neue Strings immer in beiden Sprachen; `&` als `&amp;`.
+- Alle sichtbaren Texte in `core/resources/src/main/res/values{,-de}/strings.xml`; Zugriff `stringRes(R.string.x)` (Compose) bzw. `Res.string(…)` (Nicht-UI). Kein Hartcodieren; neue Strings immer in beiden Sprachen, `&` als `&amp;`.
+- **Design: UI3** (Figma-UI3-Struktur mit CodeForge-Farben Indigo/Cyan). Neue Oberflächen nur mit `:libs:ui3-kit`
+  (`CfPanelHeader`, `CfListRow`, `CfCard`, `CfTabs`, `CfChip`, `CfSearchField`, `CfDialog`, `CfEmptyState` …), Farben über
+  `CfColors`, Abstände `CfSpace`, Radien `CfRadius`, Größen `CfSize`. Vollbilder über `SettingsScaffold` (`:core:ui`).
+  Referenz: [UI3-Designsystem](../design/UI3-DESIGNSYSTEM.md), Stand je Modul: [UI3-Inventar](../design/UI3-INVENTAR.md).
+- Composables: `modifier: Modifier = Modifier` als erster optionaler Parameter, keine Geschäftslogik, UI-States als
+  `@Immutable`-Data-Classes, MVI (`UiState`/`UiEvent`/`UiEffect`).
+- XML-Views (Terminal) folgen dem App-Theme über `colors_ui3.xml` und `UiColorsBridge` ([UI3 Schritt 2](../design/UI3-SCHRITT2.md)).
+- Arbeitsanweisungen für KI-Agenten: `CLAUDE.md`, `AGENTS.md`, Skills unter `.claude/skills/`, agy-Aufträge unter `.agents/agy/`.
 
 ## 5. Plugin-System
 
-Zwei Arten (Vergleich: [../plugin-modelle-vergleich.md](../plugin-modelle-vergleich.md)):
+Aufbau, Vertrauensstufen, Beitragsarten, API-Versionen und Store: [Plugin-System](../plugins/plugin-system.md).
+Eigene Plugins schreiben: [Entwickler-Leitfaden](../plugins/entwickler-leitfaden.md), Beispiele: [Beispiele](../plugins/beispiele.md).
 
-- **Deklarativ** (`plugin.json` mit `contributes`: Themes, Grammatiken, Snippets, LSP-Server, `requires`) – auch über den Store.
-- **Code-Plugin** (`apiVersion 2`, `entryPointClass`, `classes.dex` via `d8`, Berechtigung `shell`) – nur Sideload, geladen per `DexClassLoader`. Schnittstelle: `CodeForgePlugin` (`:libs:plugin-api`).
-
-LSP-Server werden deklarativ über `contributes.lspServers` gestartet; der Resolver (`LspServerResolverImpl.resolveContributed`) ersetzt `${home}` und `${pluginDir}`. Bei mehreren Servern für eine Sprache gewinnt der zuerst gefundene. Beispiele und Packaging: `examples/README.md`, `./gradlew :examples:<modul>:packagePlugin` → `examples/out/<modul>/`.
-
-**Eigene Plugins schreiben (von A bis Z, mit Beispielen):** [Plugins entwickeln](PluginDevelopment.md).
+- Module: `:libs:plugin-api` (öffentliche API, binär eingefroren), `:libs:plugin-impl`, `:libs:plugin-sandbox`,
+  `:libs:plugin-ui-api`, `:feature:plugins`, Store in `:feature:settings/store`.
+- Mitgelieferte Code-Plugins: `code-plugins/*` (`./gradlew :code-plugins:packageAll`); Vorlagen: `templates/*`.
+- Sprachserver kommen deklarativ über `contributes.lspServers`; der Resolver (`LspServerResolverImpl.resolveContributed`)
+  ersetzt `${home}` und `${pluginDir}`.
 
 ## 6. LSP-Client (`:libs:lsp-client`)
 
@@ -95,7 +101,10 @@ python3 scripts/gen-module-graph.py     # Modulgraph neu erzeugen
 
 - **KDoc:** öffentliche Klassen, Interfaces, Funktionen und Properties dokumentieren (Zweck, Parameter mit `@param`, Rückgabe, Fehler). Diagramme als ```` ```mermaid ````-Block im KDoc – der Dokka-Mermaid-Plugin rendert sie.
 - Dokka und Mermaid stehen im Versionskatalog (`dokka`, `dokkaMermaid`).
-- Die Seite (Handbücher + API) veröffentlicht `.github/workflows/docs-pages.yml` auf GitHub Pages.
+- Die Seite (Handbücher + API) veröffentlicht `.github/workflows/docs-pages.yml` auf GitHub Pages; lokal:
+  `pip install mkdocs-material "mkdocs<2" && mkdocs serve`.
+- Aufbau der Doku: `docs/user` (Anwender), `docs/dev` (Entwicklung), `docs/plugins` (Plugin-System), `docs/infra`
+  (Bootstrap, APT, Toolchains), `docs/design` (UI3), `docs/release-notes`.
 
 ## 9. Beitragen
 

@@ -55,7 +55,7 @@ Zwei Schritte: Vorlagenraster (Vorschaubilder, de/en-Texte) → Formular (Projek
 
 ## Offene Punkte / Risiken
 1. **Gradle 9.0.0 + Kotlin 2.1.0 + AGP 8.13.0** in erzeugten Projekten: Kompatibilität nicht geprüft; KGP 2.1.x ist für Gradle 9 möglicherweise nicht freigegeben. Zuerst auf einem Gerät testen (Task 09).
-2. **Aufgeblähter Katalog:** `assets/gradle/libs.versions.toml` (227 Zeilen, IDE-intern) wird in jedes erzeugte Projekt kopiert und erzeugt im Dependency-Updater (siehe `docs/indexing-and-dependency-updater.md`) viele irrelevante Einträge. Empfehlung: schlanken Katalog je Vorlage.
+2. **Aufgeblähter Katalog:** `assets/gradle/libs.versions.toml` (227 Zeilen, IDE-intern) wird in jedes erzeugte Projekt kopiert und erzeugt im Dependency-Updater (siehe `docs/dev/indexierung-und-updater.md`) viele irrelevante Einträge. Empfehlung: schlanken Katalog je Vorlage.
 3. Der **Flutter-Wizard** aus dem ZIP und die **SAF-Ordnerauswahl** sind nicht portiert (Speicherort = Textfeld).
 4. Nicht verwendete Icons aus `res/` (Datei-/Aktionsicons) wurden nicht importiert, nur Vorlagenbilder.
 5. `ProjectHandle.moduleCount` ist immer 1 (Einmodul-Projekte); der frühere Multi-Modul-Template entfällt bewusst.

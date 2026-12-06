@@ -7,7 +7,7 @@ Plugin: Code (voll) – Kotlin-Plugin mit Befehl, Menü und Ereignissen (nur Sid
 * `plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * Läuft im App-Prozess und darf nach Berechtigung Dateien lesen, Befehle und Menüs anlegen. Der Store nimmt nur Sandbox-Plugins an – dieses nur per Sideload.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

@@ -2,7 +2,7 @@
 
 # Task 10 – Build & Verifikation: Editor-Werkzeuge, Git-Panel, Drawer, Submodule Maker
 
-Kontext: `docs/editor-tools-git-drawer.md`. Nichts davon wurde bisher mit Gradle gebaut.
+Kontext: `docs/dev/editor-werkzeuge-git.md`. Nichts davon wurde bisher mit Gradle gebaut.
 
 1. `./gradlew assembleDebug` — alle Compile-Fehler in `:libs:code-tools`, `:feature:search`, `:feature:modulemaker`,
    `:feature:git`, `:feature:settings`, `:feature:editor`, `:app`, `:core:data` beheben (ohne Architektur zu ändern).
@@ -14,7 +14,7 @@ Kontext: `docs/editor-tools-git-drawer.md`. Nichts davon wurde bisher mit Gradle
 4. Gerät/Emulator: Drawer-Leiste (wischen bei schmalem Display), Git: init/commit/push mit Token (Keystore),
    Projektsuche inkl. Sprung zur Zeile, „Alle ersetzen“ mit offenem, ungespeichertem Tab, Submodule Maker mit
    `:lib:core:libcoredu` in einem Wizard-Projekt (danach Gradle-Sync).
-5. Abweichungen und Fixes kurz in `docs/editor-tools-git-drawer.md` unter „Bekannte Risiken“ nachtragen.
+5. Abweichungen und Fixes kurz in `docs/dev/editor-werkzeuge-git.md` unter „Bekannte Risiken“ nachtragen.
 6. Git-Erweiterungen (Stash, Tags, Rebase, Cherry-Pick, Revert, Reset, Amend, Hunks, Blame, Verlauf, Konflikt-Editor):
    - JGit-6.10-Kompilierung von `GitRepositoryImpl` prüfen (siehe „Bekannte Risiken“ Punkt 3); die Tests in
      `core/data/.../GitAdvancedTest.kt` (23) müssen grün sein – bei Abweichungen zuerst die Nachrichten-Formatierung von

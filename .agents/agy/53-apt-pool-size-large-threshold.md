@@ -37,7 +37,7 @@ Ein Modus oder Workflow `rehome-large` (manuell startbar, Standard `dry_run=true
 
 * `codeforge-env`: Kommentar und Fehlermeldungen auf die neue Grenze; prüfe, dass `pkg_install openjdk-17` und `pkg_install openjdk-21-source` nach dem Umzug den Manifestpfad nehmen (Test in `large-pkg-snippet.test.sh` mit Manifest-Zeile für ein kleineres Paket; vorhandene Tests grün).
 * `generate-apt-index.py`: ausgelagerte Pakete erscheinen weiter in der Liste (Test).
-* Doku: `docs/BOOTSTRAP-WORKFLOW.md` (neue Grenze, Wächter, `rehome-large`), Betriebshandbuch Task 99.8 (`08-fehlersuche.md`: Zeile „Pool zu groß / Veröffentlichung verweigert“), `README.md`/`STATUS.md`, soweit sie „95 MiB“ nennen.
+* Doku: `docs/infra/bootstrap-workflow.md` (neue Grenze, Wächter, `rehome-large`), Betriebshandbuch Task 99.8 (`08-fehlersuche.md`: Zeile „Pool zu groß / Veröffentlichung verweigert“), `README.md`/`STATUS.md`, soweit sie „95 MiB“ nennen.
 * Hinweis für Benutzer ohne `codeforge-env`: ausgelagerte Pakete sind per `apt` nicht auffindbar; steht in der Hilfe der App bzw. im Bericht.
 
 ## 53.6 Verifikation (Inhaber führt aus, Agent bereitet vor)

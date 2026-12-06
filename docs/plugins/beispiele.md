@@ -5,7 +5,7 @@ Dieser Leitfaden führt dich durch die komplette Plugin-Entwicklung für CodeFor
 !!! warning "Stand der Prüfung"
     Manifeste, Dateien und Skripte sind im Build und per Unit-Test geprüft, das Code-Plugin ist kompiliert und zu `classes.dex` gepackt. **Auf einem Gerät installiert und ausgeführt** wurde noch nichts davon (offene Punkte: `.agents/agy/61-erweiterungssystem-geraetepruefung.md`). Plane beim ersten echten Test Nacharbeit ein.
 
-Die Feldreferenz zu jedem Beitragstyp steht in [Erweiterungssystem](../extensions.md), der Modellvergleich in [Plugin-Modelle im Vergleich](../plugin-modelle-vergleich.md). Hier geht es um den Weg.
+Die Feldreferenz zu jedem Beitragstyp steht in [Erweiterungssystem](manifest-referenz.md), der Modellvergleich in [Plugin-Modelle im Vergleich](plugin-system.md). Hier geht es um den Weg.
 
 ## 1. Überblick
 
@@ -1022,13 +1022,13 @@ Beobachte:
 
 **Eigener Download mit Prüfsumme:** Das kmp-lsp-Plugin zeigt, wie ein `installScript` ein Binary lädt und die **SHA-256 vor dem Entpacken prüft** (bei Abweichung wird nichts installiert). Das solltest du für jeden Download übernehmen; siehe `examples/kmp-lsp-plugin/src/main/kotlin/…/KmpLspPlugin.kt`.
 
-**Wann Hybrid, wann deklarativ?** Liegt der Server als Termux-/npm-/pip-Paket vor (clangd, Pyright, Taplo …), reicht `requires` ohne Code. Hybrid brauchst du nur für Download, Entpacken, Patchen oder Aufräumen. Mehr dazu: [Plugin-Modelle im Vergleich](../plugin-modelle-vergleich.md).
+**Wann Hybrid, wann deklarativ?** Liegt der Server als Termux-/npm-/pip-Paket vor (clangd, Pyright, Taplo …), reicht `requires` ohne Code. Hybrid brauchst du nur für Download, Entpacken, Patchen oder Aufräumen. Mehr dazu: [Plugin-Modelle im Vergleich](plugin-system.md).
 
 ## 10a. Code-Plugins wie in VS Code
 
 `code-plugins/` enthält acht fertige Code-Plugins (API 4) als Vorlage für eigene. Bauen:
 `./gradlew :code-plugins:packageAll` → `code-plugins/out/<modul>/<id>.zip` (mit `build-info.json`; signiert, wenn
-`CF_PLUGIN_SIGNING_KEY` gesetzt ist, siehe [Plugin-Signaturen](PluginSigning.md)).
+`CF_PLUGIN_SIGNING_KEY` gesetzt ist, siehe [Plugin-Signaturen](signaturen.md)).
 
 | Plugin | Entspricht in VS Code | Nutzt |
 |---|---|---|
@@ -1212,7 +1212,7 @@ Mit `python3 store-site/publish.py <checkout-von-codeforge-store>` baut das Repo
 * **Store:** deklarativ oder Sandbox-Code, mit SHA-256 und Freigabeliste. Übrige Code-Plugins nur per Sideload.
 * **Signaturen:** Plugins können signiert sein (EC P-256, `signature.json`). Die App merkt sich den Schlüssel beim
   ersten Installieren; Updates müssen denselben Schlüssel tragen (Vertrauen beim ersten Mal). Herkunft steht in
-  `build-info.json` und im Plugins-Bildschirm. Siehe [Plugin-Signaturen](PluginSigning.md).
+  `build-info.json` und im Plugins-Bildschirm. Siehe [Plugin-Signaturen](signaturen.md).
 * **Sandbox:** Normale Code-Plugins laufen im App-Prozess mit allen Rechten der App (wie bei VS Code und Code on the
   Go); Berechtigungen sperren die Schnittstellen der App, nicht Java selbst. Plugins mit `"sandbox": true` laufen im
   isolierten Prozess ohne Rechte (10a.1) – nur sie kommen als Code in den Store.
@@ -1222,9 +1222,9 @@ Mit `python3 store-site/publish.py <checkout-von-codeforge-store>` baut das Repo
 
 | Thema | Wo |
 |---|---|
-| Feldreferenz aller Beiträge | [Erweiterungssystem](../extensions.md) |
-| Kurzanleitung | [extension-authoring.md](../extension-authoring.md) |
-| Modellvergleich Code ↔ Manifest | [Plugin-Modelle im Vergleich](../plugin-modelle-vergleich.md) |
+| Feldreferenz aller Beiträge | [Erweiterungssystem](manifest-referenz.md) |
+| Kurzanleitung | [extension-authoring.md](entwickler-leitfaden.md) |
+| Modellvergleich Code ↔ Manifest | [Plugin-Modelle im Vergleich](plugin-system.md) |
 | Vorlagen | `templates/` (`templates/README.md`) |
 | Fertige Werkzeug-, Formatierer- und LSP-Plugins | `tool-plugins/` (`tool-plugins/README.md`, Generator `generate.py`) |
 | LSP-Hybrid-Beispiele | `examples/` (`examples/README.md`) |
@@ -1232,7 +1232,7 @@ Mit `python3 store-site/publish.py <checkout-von-codeforge-store>` baut das Repo
 | Plugin-API | `libs/plugin-api/…/CodeForgePlugin.kt` ([API-Referenz](../api/index.html)) |
 | Manifest-Parser und Regeln | `core/domain/…/extension/` (`PluginManifestParser`, `DeclarativeOnly`, `Requirements`) |
 | Store | [Store](../store.md), `store-site/README.md` |
-| Liste aller Plugins | [Plugin-Liste](PluginCatalog.md) |
+| Liste aller Plugins | [Plugin-Liste](katalog.md) |
 | Code-Plugins à la VS Code | `code-plugins/` (`code-plugins/README.md`) |
-| Signieren | [Plugin-Signaturen](PluginSigning.md), `scripts/plugin-sign.py` |
+| Signieren | [Plugin-Signaturen](signaturen.md), `scripts/plugin-sign.py` |
 | VS-Code-Konverter | `tool-plugins/scripts/vscode_import.py` |

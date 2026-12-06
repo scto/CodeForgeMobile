@@ -50,8 +50,8 @@ Neue Strings in `core/resources/src/main/res/values/strings.xml` (Englisch) **un
 ### F. Repo aufräumen
 1. `plan-apt-build.sh` im Repo-Root ist byte-identisch mit `.github/scripts/plan-apt-build.sh`: Verweise suchen (`grep -rn plan-apt-build`), den Root-Duplikat entfernen und Verweise auf `.github/scripts/` umstellen.
 2. `mirror-integration.patch` ist eingecheckt, obwohl `*.patch` in `.gitignore` steht: `git rm --cached mirror-integration.patch` (Datei nur löschen, wenn nichts darauf verweist).
-3. Stringanzahl in Doku vereinheitlichen auf den tatsächlichen Wert (aktuell **825** je Sprache): `docs/resources-and-strings.md` (816), `docs/restore-lost-editor-features.md` (818), `.agents/agy/17-externalize-hardcoded-strings.md`-Banner (816), `.agents/agy/TASKS-STATUS.md` (818). Nach dieser Task den Wert neu mit `check_string_locales.py` ermitteln.
-4. `docs/…`-Verweise auf `values-en` entfernen (`docs/project-wizard-and-template-engine.md`, `.agents/agy/13-verify-resources.md`, `STATUS.md` Punkt 8).
+3. Stringanzahl in Doku vereinheitlichen auf den tatsächlichen Wert (aktuell **825** je Sprache): `docs/dev/strings-und-ressourcen.md` (816), `docs/restore-lost-editor-features.md` (818), `.agents/agy/17-externalize-hardcoded-strings.md`-Banner (816), `.agents/agy/TASKS-STATUS.md` (818). Nach dieser Task den Wert neu mit `check_string_locales.py` ermitteln.
+4. `docs/…`-Verweise auf `values-en` entfernen (`docs/dev/projekt-assistent.md`, `.agents/agy/13-verify-resources.md`, `STATUS.md` Punkt 8).
 5. `STATUS.md`, `.agents/agy/README.md`, `.agents/agy/TASKS-STATUS.md` und `libs/terminal-engine/BOOTSTRAP.md` wurden vom Inhaber bereits aktualisiert bereitgestellt – **nicht überschreiben**, nur den Eintrag zu Task 23 auf ✅ setzen und Zahlen angleichen.
 6. Hinweis (nicht in diesem Repo erledigbar): Die Paketrezepte `flutter`, `typescript`, `jdtls`, `lemminx`, `kotlin-lsp` unter `agy-output/packages/` gehören in den Fork `scto/terminal-packages-codeforge` (`packages/`) und müssen dort committet werden – im Bericht als offenen Punkt für den Inhaber nennen.
 

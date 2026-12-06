@@ -11,7 +11,7 @@ für `aarch64` und `arm` (je mit `.sha256`). Das Bauen des Bootstraps ist NICHT 
 
 Lies zuerst `docs/sub/TERMUX-PORTING.md` (Abschnitte „Native Bootstrap-Einbettung“ und „2. Bootstrap-Zip selbst
 bauen“), `build-logic/convention/src/main/kotlin/TerminalBootstrapPackagesPlugin.kt` (KDoc listet alle
-Properties) und `docs/build-logic.md`.
+Properties) und `docs/dev/build-logic.md`.
 
 **Kritische Randbedingung (siehe ADR-5):** Die Pakete MÜSSEN mit Präfix
 `/data/data/com.codeforge.app/files/usr` gebaut sein (`.app` am Ende = `applicationId` von `:app`).

@@ -19,7 +19,7 @@ Repo: CodeForgeMobile. Arbeitsverzeichnis: Projekt-Root (`CodeForgeMobile/`).
 Lies `docs/sub/TERMUX-PORTING.md`, Abschnitt "🔧 4. Optional: volle `TermuxActivity`-UI
 statt `:feature:terminal`" und "🔧 5. `TermuxApplication.onCreate()`-Logik" —
 das ist der vollständige Hintergrund. Lies außerdem
-`docs/architecture-decisions.md`, ADR-4.
+`docs/dev/architektur-entscheidungen.md`, ADR-4.
 
 `:libs:termux-app` (enthält `TermuxActivity`, `TermuxService`,
 `FileReceiverActivity`, `ReportActivity`-Referenz) und `:libs:termux-view`
@@ -62,7 +62,7 @@ gefixt — siehe `docs/sub/TERMUX-PORTING.md`, Abschnitt "AndroidManifest.xml vo
    nicht mehr als `<application android:name=...>` instanziiert wird.
 
 5. Aktualisiere `docs/sub/TERMUX-PORTING.md`, Punkte 4 und 5, sowie
-   `docs/architecture-decisions.md`, ADR-4, auf den neuen Stand (voll
+   `docs/dev/architektur-entscheidungen.md`, ADR-4, auf den neuen Stand (voll
    aktiviert statt "mitgebaut, nicht verdrahtet").
 
 ## Akzeptanzkriterien

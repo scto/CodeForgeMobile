@@ -10,7 +10,7 @@ description: Editor (Sora-Fork), Sprachserver-Anbindung, Befehlspalette und Konf
   `didChangeConfiguration`), `LspClientRepositoryImpl`. Auflösung `LspServerResolverImpl` (Manifest < App-Einstellung
   < `lsp.json` < `workspace.json → lsp`; `command`, `args`, `env`, `enabled`).
 - Konfiguration: `~/.codeforge/settings.json` (plugins, tools.paths/env/path, editor), `~/.codeforge/lsp.json`,
-  `<projekt>/.codeforge/workspace.json`; JSONC; Neuladen nach ~2 s; Doku `docs/config-files.md`.
+  `<projekt>/.codeforge/workspace.json`; JSONC; Neuladen nach ~2 s; Doku `docs/dev/konfigurationsdateien.md`.
 - Befehlspalette Kategorie „Konfiguration“: `cfm.config.openSettings|openLsp|openWorkspace|reload|show|importVsCode`.
 - VS-Code-Import (`VsCodeMigration`): Sprachserver → lsp.json, Pfade → tools, Editor → editor, Rest → `vscode`,
   `.bak`-Sicherung.

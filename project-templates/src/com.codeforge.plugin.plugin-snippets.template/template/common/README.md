@@ -7,7 +7,7 @@ Plugin: Snippets – Code-Bausteine mit Kürzel und Platzhaltern.
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * `plugin/snippets/kotlin.json` im VS-Code-Format (`prefix`, `body`, `$1`/`${1:wert}`).
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

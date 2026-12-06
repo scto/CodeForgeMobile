@@ -9,7 +9,7 @@ Repo: CodeForgeMobile (Android, Kotlin). Arbeitsverzeichnis: Projekt-Root
 
 Lies zuerst `docs/sub/TERMUX-PORTING.md`, Abschnitt "🔧 3. Architektur-Entscheidung:
 SDK-Sichtbarkeit in der Termux-Shell", und
-`docs/architecture-decisions.md`, ADR-3 — dort ist das offene Problem
+`docs/dev/architektur-entscheidungen.md`, ADR-3 — dort ist das offene Problem
 beschrieben: `TermuxShellEnvironment.java` setzte ursprünglich einen `PATH` mit
 `ANDROID_HOME`, der auf den vom SDK Manager installierten Commandline-Tools
 zeigte. Dieser Teil wurde entfernt, weil unklar war, ob der SDK-Pfad aus der
@@ -78,7 +78,7 @@ Quelle der Wahrheit für "welches SDK meinen wir".
    korrekt aufgelösten absoluten Pfad statt der früheren
    `dev.mutwakil.androidide.utils.Environment.ANDROID_HOME`-Abhängigkeit.
 
-3. Aktualisiere `docs/sub/TERMUX-PORTING.md`, Punkt 3, und `docs/architecture-decisions.md`,
+3. Aktualisiere `docs/sub/TERMUX-PORTING.md`, Punkt 3, und `docs/dev/architektur-entscheidungen.md`,
    ADR-3: markiere die Architekturfrage als gelöst (Option c gewählt und
    begründet, s. o.), nicht mehr als offen.
 
@@ -90,5 +90,5 @@ Quelle der Wahrheit für "welches SDK meinen wir".
   funktioniert unverändert (ohne Absturz), wenn keine existiert.
 - Kein Zugriff auf `ANDROID_HOME`/SDK-Pfad blockiert den Start einer normalen
   Termux-Shell-Session, falls der SDK (noch) nicht installiert ist.
-- `docs/sub/TERMUX-PORTING.md` und `docs/architecture-decisions.md` spiegeln den neuen,
+- `docs/sub/TERMUX-PORTING.md` und `docs/dev/architektur-entscheidungen.md` spiegeln den neuen,
   gelösten Stand wider (kein offener 🔧-Punkt mehr für dieses Thema).

@@ -74,7 +74,7 @@ include(
     ":libs:plugin-impl",
     ":libs:plugin-sandbox",
 
-    // Projekt-Indexierung + Dependency-Updater (siehe docs/indexing-and-dependency-updater.md)
+    // Projekt-Indexierung + Dependency-Updater (siehe docs/dev/indexierung-und-updater.md)
     ":libs:indexing-api",
     ":libs:indexing-impl",
     ":libs:command-palette-api",
@@ -119,5 +119,5 @@ include(
     ":code-plugins:string-editor",
 )
 
-// Beispiel-Plugin aus dem Plugin-Leitfaden (docs/dev/PluginDevelopment.md) liegt unter examples/guide/
+// Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/
 project(":examples:guide-commit-notes").projectDir = file("examples/guide/commit-notes")

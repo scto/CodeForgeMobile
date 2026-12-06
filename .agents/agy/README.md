@@ -30,7 +30,7 @@ die Verifikationsberichte des Archivs liegen bereits (teils aktueller) unter `do
 
 ## Übersicht (Stand 2026-10-25)
 
-Repo-Stand: `952f324`. Alle im Verzeichnis vorhandenen Prompts (**Tasks 01–50**) sind **vollständig umgesetzt und verifiziert** (Commits im Repo bzw. Fork). ✅ umgesetzt, 🟡 teilweise, ⬜ offen. Berichte zu den Verifikations-Tasks: `docs/*-verification.md`, `docs/apt-stages-verification.md`, `docs/restore-lost-editor-features.md`, `docs/verification-followups-report.md`, `docs/settings-overhaul-report.md`, `docs/openssh-prefix-report.md`, `docs/group-chain-report.md`, `docs/j2k-report.md`. Der Build läuft ohne Fehler; Gerätetests stehen aus (`docs/device-test-checklist.md`).
+Repo-Stand: `952f324`. Alle im Verzeichnis vorhandenen Prompts (**Tasks 01–50**) sind **vollständig umgesetzt und verifiziert** (Commits im Repo bzw. Fork). ✅ umgesetzt, 🟡 teilweise, ⬜ offen. Berichte zu den Verifikations-Tasks: `docs/*-verification.md`, `docs/apt-stages-verification.md`, `docs/restore-lost-editor-features.md`, `docs/verification-followups-report.md`, `docs/settings-overhaul-report.md`, `docs/openssh-prefix-report.md`, `docs/group-chain-report.md`, `docs/j2k-report.md`. Der Build läuft ohne Fehler; Gerätetests stehen aus (`docs/dev/geraetetest-checkliste.md`).
 
 | # | Datei | Status | Hinweis |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Repo-Stand: `952f324`. Alle im Verzeichnis vorhandenen Prompts (**Tasks 01–50*
 |---|---|---|
 | 1 | Fork `scto/terminal-packages-codeforge` | Alle Gruppen und `openjdk-17`/`-21`/`-25` sind laut Inhaber/Paketliste (2026-10-21) im APT-Repo (`-21`/`-25` als große Pakete). Offen: Vollständigkeit gegen `apt-groups.json` prüfen, Installation und LSP-Start auf dem Gerät testen |
 | 2 | Compiler-Runtime und `gradle` | Release `compiler-runtime-2025.09.00-k2.1.21` und Paket `gradle` existieren laut Inhaber. Offen: Prüfsumme/Manifest gegen die App und Gerätetest |
-| 3 | Gerätetests | `docs/device-test-checklist.md` + Punkte aus `docs/task-24-report.md` & `docs/task-25-report.md` (`codeforge-env setup --gradle`) + Folge-Task 27b |
+| 3 | Gerätetests | `docs/dev/geraetetest-checkliste.md` + Punkte aus `docs/task-24-report.md` & `docs/task-25-report.md` (`codeforge-env setup --gradle`) + Folge-Task 27b |
 | 4 | Offener Backlog-Task 99 | Tasks 01–51 sind umgesetzt. Im Backlog offen: **Task 99** (Dokka/Mermaid Dokumentation & Betriebshandbuch). |
 | laufend | **17** | vor jedem Commit/PR; neue Texte in `values/` **und** `values-de/`. Task 42 ist die App-Variante für Nutzerprojekte, nicht ein Ersatz |
 
@@ -112,7 +112,7 @@ Wichtig: `targetSdk = 28` (Voraussetzung für Termux-Binaries) schließt den Pla
 
 Quellen für den jeweiligen Kontext stehen in den referenzierten `.md`-Dateien im
 Projekt selbst (`ASSETS.md`, `TREESITTER.md`, `docs/sub/TERMUX-PORTING.md`,
-`libs/terminal-engine/BOOTSTRAP.md`, `docs/BOOTSTRAP-WORKFLOW.md`).
+`libs/terminal-engine/BOOTSTRAP.md`, `docs/infra/bootstrap-workflow.md`).
 
 ## Sicherheitshinweis
 

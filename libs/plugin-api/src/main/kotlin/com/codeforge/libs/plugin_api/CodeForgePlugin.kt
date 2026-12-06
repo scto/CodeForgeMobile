@@ -80,7 +80,7 @@ interface PluginContext {
     /**
      * Seit API 5: voller Zugriff auf CodeForge Mobile (Befehle, Ereignisse, Einstellungen, Editor, Dateien, Git,
      * Navigation, Statusleiste), je Bereich mit eigener Berechtigung (siehe [IdeApi], [IdePermissions]).
-     * In der Sandbox nur Befehle, Ereignisse und Statusleiste (siehe `docs/plugin-api-v5.md`, Abschnitt 6.1).
+     * In der Sandbox nur Befehle, Ereignisse und Statusleiste (siehe `docs/plugins/api-referenz.md`, Abschnitt 6.1).
      */
     fun ide(): IdeApi = throw PluginPermissionException(pluginId, "ide (erst ab API 5)")
 }

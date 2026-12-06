@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 SRC = ROOT / "src"
 TEMPLATES = REPO / "templates"
-DOCS = "https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md"
+DOCS = "https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md"
 SUBMIT = "https://github.com/scto/codeforge-store/issues/new?template=submit.yml"
 # Dateien, die die Store-Prüfung als Code ablehnt, liegen mit `.tpl` in der Vorlage; der Assistent entfernt die Endung.
 CODE_SUFFIXES = (".dex", ".jar", ".so", ".apk", ".class", ".aar", ".sh")

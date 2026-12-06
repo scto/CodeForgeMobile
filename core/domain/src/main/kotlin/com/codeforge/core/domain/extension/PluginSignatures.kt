@@ -8,7 +8,7 @@
  * mit demselben Schlüssel signiert sein. Unsignierte Plugins bleiben installierbar, ein signiertes Plugin lässt sich
  * aber nicht durch ein unsigniertes oder fremd signiertes ersetzen.
  *
- * Signieren: `python3 scripts/plugin-sign.py <ordner> <schlüssel.pem>` (siehe docs/dev/PluginSigning.md).
+ * Signieren: `python3 scripts/plugin-sign.py <ordner> <schlüssel.pem>` (siehe docs/plugins/signaturen.md).
  */
 package com.codeforge.core.domain.extension
 

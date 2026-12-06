@@ -64,7 +64,7 @@ Zeilen `CfListRow`, Suche `CfSearchField`.
 Plugin-SDK um `plugin-ui-api` + `ui3-kit` erweitern (`build_plugin_sdk.py`, API 6, `make_plugin_templates.py`);
 `templates/code-plugin` und alle `code-plugins/*` auf Kit-Bausteine (eigene Farben raus), Plugin-Fenster in der App
 (`PluginFullScreen`, `PluginToolWindowSheet`) mit `CfPanelHeader`. Leitfaden veröffentlichen
-(`docs/plugins/UI3-PLUGIN-LEITFADEN.md` → Doku-Seite), Store-Review-Prüfliste aktivieren.
+(`docs/plugins/oberflaechen-ui3.md` → Doku-Seite), Store-Review-Prüfliste aktivieren.
 
 Stand 2026-12: `code-plugins/*` und Plugin-Fenster sind UI3. **Zurückgestellt:** SDK-Erweiterung um
 `plugin-ui-api` + `ui3-kit` (API 6). Grund: Die SDK-Vorlagen sind schlanke Kotlin/JVM-Projekte; Oberflächen brauchen

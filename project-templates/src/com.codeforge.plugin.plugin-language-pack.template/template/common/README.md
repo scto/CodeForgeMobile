@@ -7,7 +7,7 @@ Plugin: Sprachpaket – Übersetzung der App-Oberfläche.
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * `plugin/l10n/fr.json` überschreibt Texte nach Schlüssel (Namen aus `core/resources/.../strings.xml`). Nicht übersetzte Schlüssel bleiben in der App-Sprache.
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

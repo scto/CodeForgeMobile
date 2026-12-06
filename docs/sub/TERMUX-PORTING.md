@@ -4,7 +4,7 @@ Vendorter, auf `com.codeforge` umgeschriebener Termux-Code (Quelle:
 `scto/AndroidIDE`, dev-Branch, `termux/`), eingebaut in dein tatsächliches
 CodeForgeMobile-Projekt. **GPLv3**, siehe `LICENSE.termux` und `NOTICE.md`.
 CodeForgeMobile ist ab Einbindung dieser Module GPLv3-pflichtig — bewusste
-Entscheidung von dir, siehe `docs/architecture-decisions.md`.
+Entscheidung von dir, siehe `docs/dev/architektur-entscheidungen.md`.
 
 Stand dieser Datei: alle unten mit ✅ markierten Punkte sind **erledigt und
 verifiziert** (Grep-Sweep über das komplette Projekt, keine offenen
@@ -51,7 +51,7 @@ Geändert wurde nur `TerminalSessionRepositoryImpl.kt`:
   — Termux kennt kein PRoot-artiges Mehrfach-Rootfs-Konzept
 
 ### PRoot (ÜBERHOLT, 2026-10-07)
-PRoot, Rootfs-Download und `DistroBootstrapRepository` wurden inzwischen vollständig entfernt (siehe `docs/architecture-decisions.md` ADR-3 und `libs/terminal-engine/BOOTSTRAP.md`). SDK Manager, Plugin-Runtime und Onboarding laufen im Termux-Prefix.
+PRoot, Rootfs-Download und `DistroBootstrapRepository` wurden inzwischen vollständig entfernt (siehe `docs/dev/architektur-entscheidungen.md` ADR-3 und `libs/terminal-engine/BOOTSTRAP.md`). SDK Manager, Plugin-Runtime und Onboarding laufen im Termux-Prefix.
 
 ### AndroidIDE-interne Abhängigkeiten im vendorten Code (`dev.mutwakil.*`) ✅
 Keine davon ist `com.termux`-präfixt, daher hat sie der automatische

@@ -41,5 +41,5 @@ Das Manifest verwies auf `@style/Theme.CodeForge` und `@mipmap/ic_launcher`, die
 ## Weitere Prüfungen
 
 * `file_provider_paths`: vorhanden (`:feature:editor/res/xml/editor_file_provider_paths.xml`, im Modul-Manifest referenziert). Der Veraltet-Kommentar („Rootfs“) ist korrigiert. Hinweis: `files-path path="."` gibt das gesamte `filesDir` frei (inkl. Termux-Prefix) – nur für Dateien nutzen, die der Editor bewusst teilt.
-* Offene Punkte: `compileSdk 36` braucht die SDK-Plattform 36 auf dem Build-Rechner; `:feature:layoutdesigner` ist inzwischen umgesetzt (siehe `docs/layout-designer.md`).
+* Offene Punkte: `compileSdk 36` braucht die SDK-Plattform 36 auf dem Build-Rechner; `:feature:layoutdesigner` ist inzwischen umgesetzt (siehe `docs/dev/layout-designer.md`).
 * Edge-to-Edge im Code (`enableEdgeToEdge()`, Insets) und Adaptive Layouts sind der nächste Schritt (Task 19) und noch **nicht** umgesetzt.

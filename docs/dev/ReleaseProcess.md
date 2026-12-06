@@ -49,7 +49,7 @@ python3 scripts/check_plugin_linkage.py   # meldet fehlende Klassen/Mitglieder j
 | `CHANGELOG.md` | `[Unreleased]` → `[X.Y.Z] - Datum`, neuer leerer `[Unreleased]` |
 | `docs/release-notes/X.Y.Z[.en].md` | neu (Installation und Lizenz aus den vorherigen Notes, „Bekannte Einschränkungen“ aus `docs/release-notes/limitations[.en].md`) |
 | `mkdocs.yml` | Navigation |
-| `README.md`, `README_DE.md`, `STATUS.md`, `docs/apk/…`, `docs/index.md`, `docs/overview.md` | Versionsangaben |
+| `README.md`, `README_DE.md`, `STATUS.md`, `docs/apk/…`, `docs/index.md`, `docs/dev/termux-integration.md` | Versionsangaben |
 
 Ist `[Unreleased]` leer, erzeugt das Skript die Einträge aus den Conventional Commits seit dem letzten
 `v*`-Tag (`feat` → Hinzugefügt, `fix` → Behoben, sonst Geändert); `--from-git` ergänzt sie auch bei gefülltem

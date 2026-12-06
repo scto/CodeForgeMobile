@@ -4,7 +4,7 @@
  *
  * Datenmodelle der Projekt-Indexierung. Alle Pfade sind absolute Dateisystempfade
  * (java.io.File-Welt) — das Projekt wird nach dem SAF-Import/Clone/Wizard immer als lokaler
- * Ordner geöffnet (siehe docs/bonsai-sora-app-integration.md).
+ * Ordner geöffnet (siehe docs/dev/editor-sora-bonsai.md).
  */
 package com.codeforge.libs.indexing_api
 

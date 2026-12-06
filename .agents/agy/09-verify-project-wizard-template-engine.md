@@ -3,7 +3,7 @@
 # Auftrag: Project Wizard + Template Engine verifizieren
 
 ## Kontext
-Repo CodeForgeMobile. Lies zuerst `docs/project-wizard-and-template-engine.md`.
+Repo CodeForgeMobile. Lies zuerst `docs/dev/projekt-assistent.md`.
 Neu aufgebaut (ohne Freemarker): `:libs:template-engine`, `:feature:projectwizard`, `:core:domain` (ProjectTemplate/ProjectRequest/ProjectInputValidator/TemplateEngineRepository), `:core:datastore` (`WizardConfig`).
 Die reine JVM-Logik (Generator, Validator) ist mit kotlinc getestet (12 Tests grün); Compose-UI, Hilt/KSP, Proto-Codegen und Gradle-Build wurden NICHT gebaut.
 

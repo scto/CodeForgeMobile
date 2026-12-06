@@ -22,7 +22,7 @@ Prüfe diese Aussagen vor dem Start (Logs und Fork) und korrigiere sie im Berich
 
 ## 49.2 Reihenfolge und Abbruch
 
-1. **Reihenfolge:** Die Abhängigkeiten von Gruppe A (JDK, m4, jq, nodejs) müssen vor A im Repo liegen. Lege eine **belegte Reihenfolge** fest und dokumentiere sie in `docs/BOOTSTRAP-WORKFLOW.md` (Gruppentabelle) und `apt-groups.json`:
+1. **Reihenfolge:** Die Abhängigkeiten von Gruppe A (JDK, m4, jq, nodejs) müssen vor A im Repo liegen. Lege eine **belegte Reihenfolge** fest und dokumentiere sie in `docs/infra/bootstrap-workflow.md` (Gruppentabelle) und `apt-groups.json`:
    * Entscheidungsvorschlag (der Inhaber entscheidet): Heavy-Gruppen H1-jdk17 und H2-jdk21 zuerst, danach die leichten Gruppen; Gruppe A rückt hinter B und E (jq, nodejs). Alternative: A bleibt vorn, `consistency_check=warn` nur für diesen Lauf. Beschreibe beide mit Folgen (A ohne JDK ist bis zu H1/H2 nicht installierbar) und setze die gewählte um.
    * Ein kleines Skript (z. B. `scripts/check-group-order.py`, nur Standardbibliothek, mit `python3 -I`) liest die `Depends` aller Pakete der Gruppen (aus `apt-stages.conf`/`apt-groups.json` und den Fork-Rezepten, soweit lesbar) und meldet, wenn eine Abhängigkeit in einer **späteren** Gruppe liegt oder in keiner. Es ändert nichts.
 2. **Abbruch:** Schlägt der Zusammenbau (Konsistenzprüfung) einer Gruppe fehl, laufen die folgenden Gruppen **nicht** weiter, und es wird **nichts** veröffentlicht, solange nicht `stop_on_error: false` ausdrücklich gesetzt ist. Mit `stop_on_error: false` weiterlaufen ist erlaubt, aber der Job „Zusammenfassung“ nennt dann die betroffenen Gruppen und die Pakete, die im veröffentlichten Repo **fehlen**.

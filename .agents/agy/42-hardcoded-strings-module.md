@@ -1,7 +1,7 @@
 # Task 42 – Modul „hardcodedstrings“: harte Texte in Nutzerprojekten finden und nach strings.xml auslagern
 
 **Ziel:** Ein neues Modul, das in einem **beliebigen Android-Projekt des Nutzers** (dem in CodeForge geöffneten Projekt, nicht in CodeForge selbst) hart kodierte, sichtbare Texte in Quelldateien findet, sie in `res/values/strings.xml` des zuständigen Moduls schreibt und im Code durch Ressourcenzugriffe ersetzt. Der Nutzer prüft jeden Fund und bestätigt; ohne Bestätigung wird nichts geschrieben.
-**Abgrenzung:** Task 17 macht dasselbe für das **CodeForge-Repo** über das Skript `scripts/find_hardcoded_strings.py` (Allowlist, Konventionen in `docs/resources-and-strings.md`). Das neue Modul ist die generische, in der App laufende Variante. **Lies das Skript und `docs/resources-and-strings.md` zuerst** und übernimm die dort bewährten Regeln (Kontexte, Ausnahmen), kopiere sie nicht blind. Die beiden Wege dürfen sich nicht widersprechen.
+**Abgrenzung:** Task 17 macht dasselbe für das **CodeForge-Repo** über das Skript `scripts/find_hardcoded_strings.py` (Allowlist, Konventionen in `docs/dev/strings-und-ressourcen.md`). Das neue Modul ist die generische, in der App laufende Variante. **Lies das Skript und `docs/dev/strings-und-ressourcen.md` zuerst** und übernimm die dort bewährten Regeln (Kontexte, Ausnahmen), kopiere sie nicht blind. Die beiden Wege dürfen sich nicht widersprechen.
 **Umfang der Auslegung:** „Submodule“ ist hier ein Gradle-Modul: Engine als `:libs:hardcoded-strings` (reine JVM-Library, Convention-Plugin `codeforge.kotlin.library` wie `:libs:code-tools`), Oberfläche als `:feature:hardcodedstrings` (Compose, Hilt). In `settings.gradle.kts` eintragen.
 
 **Gemeinsame Regeln (gelten für jeden Task):**

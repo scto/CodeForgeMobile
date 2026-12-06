@@ -62,7 +62,7 @@ class XViewModel @Inject constructor(private val repo: XRepository) : ViewModel(
 Dateilisten und Inhalte des geöffneten Projekts kommen aus `ProjectVfs`/`ProjectIndexer` (`:libs:indexing-api`),
 nicht aus eigenem `walkTopDown`/`listFiles`. Änderungen: `ProjectVfs.changes(root)`. Reine Kotlin-Libs nutzen
 `ProjectFiles.list/readText` mit optionalem VFS. Schreiben direkt auf die Platte + `FileSyncBridge`-Meldung.
-Details: `docs/vfs-und-projektindex.md`.
+Details: `docs/dev/vfs-und-projektindex.md`.
 
 ## Neues Feature – Reihenfolge
 

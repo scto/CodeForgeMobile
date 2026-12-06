@@ -28,7 +28,8 @@ flowchart LR
 
 ## 3. Editor
 
-- The Sora-based editor provides syntax highlighting, word wrap, magnifier and sticky scroll. Files open in tabs; closing with unsaved changes asks to save or discard.
+- The Sora-based editor provides syntax highlighting, word wrap, magnifier and sticky scroll. Files open in tabs: the active tab has a ✕, unsaved files a dot before the name, long-press offers "Close / Close others / Close all". Closing with unsaved changes asks to save or discard.
+- The **symbol bar** above the keyboard shows characters and actions as tiles; configure it under Settings → Symbol bar.
 - **Find & replace** in file and project (regex, case, whole word).
 - **Format:** one command for Kotlin, Java, XML and JSON (LSP → `ktlint`/`google-java-format` → built-in formatter), optionally on save.
 - **Snippets / live templates:** abbreviations such as `fun`, `fori` in completion, tab stops with `Tab`/`Shift+Tab`; custom snippets in settings.
@@ -44,9 +45,14 @@ If a server does not run, check Logcat with the tag `CF-LSP` (start, stderr, exi
 
 A real Termux terminal: `pkg install …`, `git`, `gradle`, `codeforge-env`. `codeforge-env pkg <name>` installs large packages (e.g. `clang`) including their dependencies.
 
+- **Sessions:** the bar at the top shows each session as a tab. Tap to switch, long-press to rename, ✕ on the active tab ends the session, "+" opens a new one. The side drawer list remains for many sessions.
+- **Extra keys:** ESC, TAB, CTRL, ALT, arrows etc. as tiles above the keyboard; swipe up for the secondary key. Active CTRL/ALT is shown in the accent colour.
+- The terminal follows the app's colour scheme (including custom themes); terminal text colours are set under Settings → Terminal.
+
 ## 5. Build, problems and Logcat
 
-- The **build icon (wrench)** opens the build sheet with the tabs *Output*, *Problems*, *Logcat* and *Tests*.
+- The **build icon (wrench)** opens the bottom panel with the tabs *Output*, *Problems*, *Logcat* and *Tests*; tabs show counters (problems, crashes, failed tests). Collapsed, a handle with status and error/warning counts remains.
+- **Message bar:** installs, updates, plugins and language servers report in a fixed bar below the toolbar – one expandable group per tool with progress, share, copy and clear.
 - **Task list:** when a Gradle project is opened, `tasks --all` runs once. The arrow next to the task name in the build bar opens a searchable list with icons, description and group; "Run" starts the selected task. The sync icon reloads the list.
 - **Problems:** errors from Kotlin, javac, AAPT2 and Gradle are clickable and jump to `line:column` in the editor.
 - **Install/launch APK:** after a successful build, install via PackageInstaller and launch; "Build & Run" does both.

@@ -7,7 +7,7 @@ Plugin: Terminal-Farbschema – Farben des Terminals (Termux colors.properties).
 * `plugin/plugin.json`: `id` ist das Package des Projekts (`{{packageName}}`, weltweit eindeutig halten), `name` der
   Anzeigename, `publisher` dein Name, `description` die Store-Beschreibung. Optional `categories` und `tags` (API 4).
 * `plugin/colors.properties`: `foreground`, `background`, `cursor`, `color0`…`color15` als `#RRGGBB`. `uiTheme` (`dark`/`light`) ordnet das Schema in der Auswahl ein (Einstellungen → Terminal → Farbschema).
-* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/extensions.md
+* Referenz aller Felder: https://github.com/scto/CodeForgeMobile/blob/main/docs/plugins/manifest-referenz.md
 
 ## Bauen und testen
 

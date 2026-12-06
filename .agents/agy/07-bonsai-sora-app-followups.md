@@ -7,7 +7,7 @@
 Repo: CodeForgeMobile (Android, Kotlin). Arbeitsverzeichnis: Projekt-Root
 (`CodeForgeMobile/`).
 
-Lies zuerst `docs/bonsai-sora-app-integration.md` — ein vollständiger
+Lies zuerst `docs/dev/editor-sora-bonsai.md` — ein vollständiger
 Architektur-Überblick über die Bonsai-Dateibaum-, Sora-Editor- und
 `:app`-Workspace-Integration, der bei einer Review entstanden ist. Zwei
 veraltete/falsche Code-Kommentare wurden dabei bereits direkt korrigiert
