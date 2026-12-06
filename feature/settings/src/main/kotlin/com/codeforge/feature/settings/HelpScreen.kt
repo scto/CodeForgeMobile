@@ -7,6 +7,9 @@
 package com.codeforge.feature.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -242,7 +245,7 @@ fun HelpScreen(
                 Text(stringRes(R.string.help_intro), style = MaterialTheme.typography.bodyMedium)
             }
             items(sections) { section ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                         Text(stringRes(section.titleRes), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))

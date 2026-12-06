@@ -217,7 +217,7 @@ fun DependenciesScreen(
                         Text(
                             text = state.errorMessage ?: stringRes(R.string.dep_graph_empty),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                 } else {
@@ -356,7 +356,7 @@ private fun StatsBanner(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = CfColors.elevated.copy(alpha = 0.5f),
         shape = RoundedCornerShape(10.dp),
         modifier = modifier
     ) {
@@ -375,7 +375,7 @@ private fun StatsBanner(
                     text = stringRes(R.string.dep_graph_stats_conflicts, conflicts),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (conflicts > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (conflicts > 0) CfColors.error else CfColors.textSecondary
                 )
                 Text(
                     text = stringRes(R.string.dep_graph_stats_depth, maxDepth),
@@ -491,7 +491,7 @@ private fun DependencyTreeRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
-        color = if (node.hasConflict) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surface
+        color = if (node.hasConflict) CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.25f) else CfColors.panel
     ) {
         Row(
             modifier = Modifier
@@ -517,7 +517,7 @@ private fun DependencyTreeRow(
                 Icon(
                     imageVector = Icons.Default.FolderOpen,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = CfColors.blueprint,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -525,7 +525,7 @@ private fun DependencyTreeRow(
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = CfColors.error,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -538,7 +538,7 @@ private fun DependencyTreeRow(
                     style = MaterialTheme.typography.bodyMedium,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = if (item.depth == 0) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (node.hasConflict) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    color = if (node.hasConflict) CfColors.error else CfColors.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -549,7 +549,7 @@ private fun DependencyTreeRow(
                     Text(
                         text = stringRes(R.string.dep_graph_update_available, update),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = CfColors.blueprint
                     )
                 }
             }
@@ -559,7 +559,7 @@ private fun DependencyTreeRow(
                 Text(
                     text = stringRes(R.string.dep_graph_badge_repeated),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -567,7 +567,7 @@ private fun DependencyTreeRow(
                 Text(
                     text = stringRes(R.string.dep_graph_badge_constraint),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -576,7 +576,7 @@ private fun DependencyTreeRow(
                     text = stringRes(R.string.dep_graph_badge_failed),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }

@@ -62,6 +62,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich über `textmate-plugins/xed/` umwandeln. / Feslake theme converted from Xed-Editor.
 
 ### Geändert / Changed
+- **UI3 – letzte App-Bereiche:** Alle verbleibenden Kopfzeilen 48 dp auf Panel-Fläche, Bildschirme auf
+  Canvas-Fläche, Karten mit Haarlinie statt Schatten und Container-Farben aus den UI3-Rollen – in APK-Analyse,
+  Compose-Vorschau (Rahmen), Layout-Designer, Asset Studio, Theme-Builder (Rahmen), Onboarding, Plugins,
+  Einstellungen, Abhängigkeiten, Projekteinstellungen und Debug. Damit ist die UI3-Umstellung der App abgeschlossen;
+  offen bleiben Terminal/XML (Schritt 2) und Web (Stufe 6). / UI3 for the remaining app areas; app migration complete
+  except terminal/XML and web.
 - **UI3 – Farben und Filter app-weit:** Feste Material-Rollen und Hex-Farben in Build (Tests, Testdetails, APK-
   Analyse, Task-Runner), Einstellungen, Plugins, Onboarding, Asset Studio, Agent, Signierung, Projekt-Assistent, Suche
   und hartkodierte Strings durch UI3-Farbrollen ersetzt; Filter-Chips als UI3-Chips; APK-Analyse mit UI3-Tabs.

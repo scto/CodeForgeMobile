@@ -5,6 +5,10 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,7 +59,7 @@ fun ComposePreviewSettingsScreen(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Card(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,7 +73,7 @@ fun ComposePreviewSettingsScreen(
                                 else R.string.settings_compose_preview_compiled_off
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = CfColors.textSecondary,
                         )
                     }
                     Switch(
@@ -79,13 +83,13 @@ fun ComposePreviewSettingsScreen(
                     )
                 }
             }
-            Card(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringRes(R.string.settings_compose_preview_compare_title), style = MaterialTheme.typography.titleSmall)
                     Text(
                         stringRes(R.string.settings_compose_preview_compare_text),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 }
             }

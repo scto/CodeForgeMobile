@@ -11,6 +11,8 @@
 package com.codeforge.feature.layoutdesigner.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.Card
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +27,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +65,7 @@ fun ConstraintCard(
     val hBias = node.attr("app:layout_constraintHorizontal_bias")?.toFloatOrNull() ?: 0.5f
     val vBias = node.attr("app:layout_constraintVertical_bias")?.toFloatOrNull() ?: 0.5f
 
-    ElevatedCard(
+    Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
@@ -74,7 +75,7 @@ fun ConstraintCard(
             Text(
                 text = stringRes(R.string.layout_constraint_card_title),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = CfColors.brand,
             )
 
             // Mini-Diagramm
@@ -88,8 +89,8 @@ fun ConstraintCard(
                 Box(
                     modifier = Modifier
                         .size(100.dp, 60.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
+                        .background(CfColors.elevated, RoundedCornerShape(8.dp))
+                        .border(1.dp, CfColors.textSecondary, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -160,7 +161,7 @@ fun ConstraintCard(
                 Text(
                     text = "Horizontaler Bias: ${(hBias * 100).toInt()}%",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                 )
                 Slider(
                     value = hBias,
@@ -173,7 +174,7 @@ fun ConstraintCard(
                 Text(
                     text = "Vertikaler Bias: ${(vBias * 100).toInt()}%",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                 )
                 Slider(
                     value = vBias,
@@ -235,8 +236,8 @@ private fun AnchorWidget(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveColor = MaterialTheme.colorScheme.outline
+    val activeColor = CfColors.brand
+    val inactiveColor = CfColors.textSecondary
 
     IconButton(
         onClick = onToggle,

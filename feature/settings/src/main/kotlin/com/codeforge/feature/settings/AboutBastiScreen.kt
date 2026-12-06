@@ -8,6 +8,9 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -85,6 +88,7 @@ fun AboutBastiScreen(
     )
 
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier,
         topBar = { SettingsTopBar(title = stringRes(R.string.basti_title), onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -93,7 +97,7 @@ fun AboutBastiScreen(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -135,7 +139,7 @@ fun AboutBastiScreen(
                 }
             }
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringRes(R.string.basti_dedication_title), style = MaterialTheme.typography.titleLarge)
                     Text(stringRes(R.string.basti_dedication_text), style = MaterialTheme.typography.bodyLarge)

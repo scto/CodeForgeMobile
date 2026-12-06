@@ -175,7 +175,7 @@ private fun PermissionRow(
 @Composable
 private fun PermissionScreenLightPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.LIGHT).build()) {
-        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = CfColors.text) {
             PermissionScreen(
                 storageGranted = true,
                 installPackagesGranted = false,
@@ -194,7 +194,7 @@ private fun PermissionScreenLightPreview() {
 @Composable
 private fun PermissionScreenDarkPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.DARK).build()) {
-        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = CfColors.text) {
             PermissionScreen(
                 storageGranted = false,
                 installPackagesGranted = false,

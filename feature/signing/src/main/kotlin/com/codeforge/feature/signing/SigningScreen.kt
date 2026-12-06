@@ -618,7 +618,7 @@ private fun SignApkTabContent(
                                 text = stringRes(R.string.signing_verified_success),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = CfColors.text
                             )
                         }
                         Spacer(Modifier.height(8.dp))
@@ -629,7 +629,7 @@ private fun SignApkTabContent(
                                 "${(res.outputApkSizeBytes ?: 0L) / 1024} KB"
                             ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = CfColors.text
                         )
 
                         res.verificationResult?.let { vRes ->
@@ -1399,7 +1399,7 @@ private fun DeleteConfirmDialog(
                                 warningProjects.joinToString(", ") { it.substringAfterLast('/') }
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = CfColors.error,
                             modifier = Modifier.padding(12.dp)
                         )
                     }

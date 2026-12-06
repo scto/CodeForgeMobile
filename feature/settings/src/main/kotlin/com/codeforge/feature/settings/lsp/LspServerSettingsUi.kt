@@ -78,7 +78,7 @@ internal fun LanguageServerRow(
     onInstall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = CfColors.panel) {
         Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenSettings)) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
@@ -201,20 +201,20 @@ private fun AlongsideRow(settings: LspServerSettings, onChange: (Boolean) -> Uni
 private fun AlongsideWarning() {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        color = CfColors.blueprint.copy(alpha = 0.12f),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp),
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
             Icon(
                 Icons.Filled.WarningAmber,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                tint = CfColors.blueprint,
                 modifier = Modifier.size(18.dp),
             )
             Text(
                 stringRes(R.string.lspfeat_alongside_warning),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                color = CfColors.blueprint,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
@@ -224,7 +224,7 @@ private fun AlongsideWarning() {
 @Composable
 private fun SheetHeader(item: LanguageServerItem) {
     Row(modifier = Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+        Surface(shape = RoundedCornerShape(10.dp), color = CfColors.elevated) {
             Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.padding(8.dp).size(20.dp))
         }
         Column(modifier = Modifier.padding(start = 12.dp)) {
@@ -243,7 +243,7 @@ private fun FeatureRows(settings: LspServerSettings, onFeatureChange: (LspFeatur
     Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FEATURE_ROWS.forEachIndexed { index, row ->
             val checked = row.feature !in settings.disabledFeatures
-            Surface(shape = groupShape(index, FEATURE_ROWS.size), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Surface(shape = groupShape(index, FEATURE_ROWS.size), color = CfColors.panel) {
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable(enabled = settings.enabled) { onFeatureChange(row.feature, !checked) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -265,7 +265,7 @@ private fun FeatureRows(settings: LspServerSettings, onFeatureChange: (LspFeatur
 private fun JvmRow(onOpenJvm: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = CfColors.panel,
         modifier = Modifier.padding(horizontal = 16.dp).padding(top = 12.dp),
     ) {
         Row(

@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,7 @@ private fun DialogHeader(title: String, subtitle: String?, onClose: () -> Unit) 
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringRes(R.string.common_schliessen)) }
@@ -78,7 +79,7 @@ internal fun CommitDetailDialog(
 ) {
     val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
     Dialog(onDismissRequest = { onEvent(GitUiEvent.CloseCommit) }, properties = fullScreen()) {
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(modifier = modifier.fillMaxSize(), color = CfColors.panel) {
             Column(Modifier.fillMaxSize()) {
                 val detail = state.detail
                 DialogHeader(
@@ -89,7 +90,7 @@ internal fun CommitDetailDialog(
                 when {
                     state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     state.error != null || detail == null ->
-                        Text(state.error ?: stringRes(R.string.git_commit_nicht_gefunden), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+                        Text(state.error ?: stringRes(R.string.git_commit_nicht_gefunden), color = CfColors.error, modifier = Modifier.padding(16.dp))
                     else -> {
                         val label = "${detail.info.shortHash} ${detail.info.message}"
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -98,15 +99,15 @@ internal fun CommitDetailDialog(
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             if (detail.committerName != detail.info.authorName) {
-                                Text(stringRes(R.string.git_committer, detail.committerName), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringRes(R.string.git_committer, detail.committerName), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
                             }
                             if (detail.info.refs.isNotEmpty()) {
-                                Text(detail.info.refs.joinToString("  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(detail.info.refs.joinToString("  "), style = MaterialTheme.typography.labelSmall, color = CfColors.brand)
                             }
                             Text(
                                 (if (detail.isMerge) stringRes(R.string.git_merge_praefix) else "") + stringRes(R.string.git_eltern, detail.info.parents.joinToString { it.take(7) }.ifEmpty { "–" }),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = CfColors.textSecondary,
                             )
                         }
                         Text(
@@ -132,7 +133,7 @@ internal fun CommitDetailDialog(
                         Text(
                             stringRes(R.string.git_geaenderte_dateien, detail.files.size) + if (detail.isMerge) stringRes(R.string.git_gegen_ersten_elternteil) else "",
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = CfColors.brand,
                             modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
                         )
                         LazyColumn(Modifier.fillMaxSize()) {
@@ -176,7 +177,7 @@ private fun ChangedFileRow(file: GitChangedFile, onClick: () -> Unit) {
                 if (dir.isNotEmpty()) append(dir)
                 if (file.oldPath != null) { if (isNotEmpty()) append("  ·  "); append("von ${file.oldPath}") }
             }
-            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -186,13 +187,13 @@ private fun ChangedFileRow(file: GitChangedFile, onClick: () -> Unit) {
 internal fun FileHistoryDialog(state: HistoryState, onEvent: (GitUiEvent) -> Unit, modifier: Modifier = Modifier) {
     val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM)
     Dialog(onDismissRequest = { onEvent(GitUiEvent.CloseHistory) }, properties = fullScreen()) {
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(modifier = modifier.fillMaxSize(), color = CfColors.panel) {
             Column(Modifier.fillMaxSize()) {
                 DialogHeader(Res.string(R.string.git_verlauf_2, state.path.substringAfterLast('/')), state.path, onClose = { onEvent(GitUiEvent.CloseHistory) })
                 when {
                     state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                    state.error != null -> Text(state.error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                    state.commits.isEmpty() -> Text(stringRes(R.string.git_diese_datei_hat_noch_keine), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    state.error != null -> Text(state.error, color = CfColors.error, modifier = Modifier.padding(16.dp))
+                    state.commits.isEmpty() -> Text(stringRes(R.string.git_diese_datei_hat_noch_keine), modifier = Modifier.padding(16.dp), color = CfColors.textSecondary)
                     else -> LazyColumn(Modifier.fillMaxSize()) {
                         items(state.commits, key = { it.hash }) { c ->
                             Column(Modifier.fillMaxWidth().clickable { onEvent(GitUiEvent.OpenCommit(c.hash)) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -200,7 +201,7 @@ internal fun FileHistoryDialog(state: HistoryState, onEvent: (GitUiEvent) -> Uni
                                 Text(
                                     "${c.shortHash} · ${c.authorName} · ${dateFormat.format(Date(c.timestampEpochMillis))}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = CfColors.textSecondary,
                                 )
                             }
                         }
@@ -221,12 +222,12 @@ private val BLAME_COLORS = listOf(
 internal fun BlameDialog(state: BlameState, onEvent: (GitUiEvent) -> Unit, modifier: Modifier = Modifier) {
     val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
     Dialog(onDismissRequest = { onEvent(GitUiEvent.CloseBlame) }, properties = fullScreen()) {
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(modifier = modifier.fillMaxSize(), color = CfColors.panel) {
             Column(Modifier.fillMaxSize()) {
                 DialogHeader(Res.string(R.string.git_blame_2, state.path.substringAfterLast('/')), Res.string(R.string.git_stand_des_letzten_commits, state.path), onClose = { onEvent(GitUiEvent.CloseBlame) })
                 when {
                     state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                    state.error != null -> Text(state.error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+                    state.error != null -> Text(state.error, color = CfColors.error, modifier = Modifier.padding(16.dp))
                     state.lines.isEmpty() -> Text(stringRes(R.string.git_leere_datei), modifier = Modifier.padding(16.dp))
                     else -> {
                         val colorFor = remember(state.lines) {
@@ -254,7 +255,7 @@ private fun BlameRow(line: GitBlameLine, showInfo: Boolean, color: Color, dateFo
             text = if (showInfo) "${line.shortHash} ${line.author.take(10).padEnd(10)} ${dateFormat.format(Date(line.timestampEpochMillis))}" else "",
             fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             maxLines = 1,
             modifier = Modifier.width(190.dp).padding(start = 4.dp, top = 3.dp),
         )
@@ -262,7 +263,7 @@ private fun BlameRow(line: GitBlameLine, showInfo: Boolean, color: Color, dateFo
             text = line.lineNumber.toString(),
             fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             modifier = Modifier.width(30.dp).padding(end = 4.dp, top = 3.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.End,
         )

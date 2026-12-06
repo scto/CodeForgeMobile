@@ -8,6 +8,7 @@
 package com.codeforge.feature.layoutdesigner.preview
 
 import androidx.compose.foundation.layout.Box
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -134,7 +135,7 @@ internal fun RelativeView(
             Text(
                 text = "Zyklus in RelativeLayout (${solveResult.cycleNodes.joinToString()})",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error,
+                color = CfColors.error,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(4.dp),

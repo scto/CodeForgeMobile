@@ -434,13 +434,13 @@ private fun ConfidenceBadge(confidence: StringConfidence) {
     val (labelRes, containerColor, contentColor) = when (confidence) {
         StringConfidence.HIGH -> Triple(
             R.string.hardcoded_strings_sicher,
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
+            CfColors.brand.copy(alpha = 0.12f),
+            CfColors.text
         )
         StringConfidence.MEDIUM -> Triple(
             R.string.hardcoded_strings_wahrscheinlich,
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer
+            CfColors.elevated,
+            CfColors.text
         )
         StringConfidence.LOW -> Triple(
             R.string.hardcoded_strings_unsicher,

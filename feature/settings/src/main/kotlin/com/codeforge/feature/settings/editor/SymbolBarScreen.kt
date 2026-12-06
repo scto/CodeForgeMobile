@@ -174,7 +174,7 @@ private fun SymbolRow(
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = CfColors.panel
     ) {
         Row(
             modifier = Modifier.clickable(enabled = entry.kind == SymbolEntryKind.MACRO, onClick = onEdit).padding(start = 12.dp),

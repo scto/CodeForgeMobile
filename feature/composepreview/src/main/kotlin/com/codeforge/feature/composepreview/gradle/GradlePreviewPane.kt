@@ -2,6 +2,7 @@
 package com.codeforge.feature.composepreview.gradle
 
 import android.graphics.BitmapFactory
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +86,7 @@ fun GradlePreviewPane(
         Text(
             text = status,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = CfColors.textSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
         when {
@@ -129,7 +130,7 @@ private fun PreviewCard(preview: GradlePreviewImage, stamp: Long, onOpenImage: (
                     Text(
                         text = stringRes(R.string.composepreview_gradle_not_rendered),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }

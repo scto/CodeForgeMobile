@@ -423,7 +423,7 @@ private fun LogcatActionBar(
             Surface(
                 onClick = { onIntent(BuildUiIntent.ShowLogcatSourceDialog(true)) },
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color = CfColors.elevated,
                 modifier = Modifier.height(26.dp)
             ) {
                 Row(
@@ -435,14 +435,14 @@ private fun LogcatActionBar(
                         imageVector = Icons.Default.Tune,
                         contentDescription = null,
                         modifier = Modifier.size(12.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        tint = CfColors.text
                     )
                     Text(
                         text = sourceText,
                         fontSize = 10.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = CfColors.text,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -503,7 +503,7 @@ private fun LogcatEntryItem(
     }
 
     val cardColor = if (entry.isCrash) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
+        CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.35f)
     } else {
         CfColors.panel
     }
@@ -605,7 +605,7 @@ private fun LogcatEntryItem(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.5.sp,
                 lineHeight = 14.sp,
-                color = if (entry.isCrash) MaterialTheme.colorScheme.onErrorContainer else CfColors.text,
+                color = if (entry.isCrash) CfColors.error else CfColors.text,
                 modifier = Modifier.padding(top = 2.dp)
             )
 
@@ -703,7 +703,7 @@ private fun LogcatSourceDialog(
                             .clickable(enabled = item.isAvailable) { onSelectSource(item.source) },
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                CfColors.brand.copy(alpha = 0.12f).copy(alpha = 0.5f)
                             } else {
                                 CfColors.panel
                             }
@@ -778,7 +778,7 @@ private fun LogcatSourceDialog(
                                     color = CfColors.error,
                                     modifier = Modifier
                                         .padding(top = 4.dp)
-                                        .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
+                                        .background(CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.3f), RoundedCornerShape(4.dp))
                                         .padding(4.dp)
                                 )
                             }

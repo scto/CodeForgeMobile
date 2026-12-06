@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,7 +63,7 @@ fun AiDiffDialog(
     ) {
         Surface(
             modifier = modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.surface
+            color = CfColors.panel
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Header
@@ -80,7 +81,7 @@ fun AiDiffDialog(
                         Text(
                             text = proposedChange.filePath,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                     IconButton(onClick = onDiscard) {
@@ -93,7 +94,7 @@ fun AiDiffDialog(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                        .background(CfColors.elevated.copy(alpha = 0.3f))
                 ) {
                     if (diffFiles.isNotEmpty()) {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -106,7 +107,7 @@ fun AiDiffDialog(
                                                 fontFamily = FontFamily.Monospace,
                                                 fontSize = 12.sp
                                             ),
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = CfColors.brand,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .background(HUNK_BG)
@@ -136,7 +137,7 @@ fun AiDiffDialog(
                                                     fontFamily = FontFamily.Monospace,
                                                     fontSize = 11.sp
                                                 ),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                color = CfColors.textSecondary.copy(alpha = 0.6f),
                                                 modifier = Modifier.width(36.dp)
                                             )
                                             Text(
@@ -145,7 +146,7 @@ fun AiDiffDialog(
                                                     fontFamily = FontFamily.Monospace,
                                                     fontSize = 11.sp
                                                 ),
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                color = CfColors.text
                                             )
                                         }
                                     }

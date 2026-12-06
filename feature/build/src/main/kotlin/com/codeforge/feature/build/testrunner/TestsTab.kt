@@ -40,7 +40,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -257,7 +256,7 @@ private fun TestsHeader(
                 icon = Icons.Default.Cancel,
                 text = stringRes(R.string.test_runner_zaehler_fehlgeschlagen, state.testFailedCount),
                 color = CfColors.error,
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+                containerColor = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.5f)
             )
 
             // Skipped
@@ -453,7 +452,7 @@ private fun PreTestFailureNotice(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+            containerColor = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.5f)
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -610,7 +609,7 @@ private fun ClassTreeRow(
             Icon(
                 imageVector = Icons.Default.Code,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
+                tint = CfColors.blueprint,
                 modifier = Modifier.size(18.dp)
             )
 
@@ -739,7 +738,7 @@ private fun NoTestsExecutedCard(
             .padding(32.dp),
         contentAlignment = Alignment.Center
     ) {
-        ElevatedCard(
+        Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp)
         ) {
@@ -752,14 +751,14 @@ private fun NoTestsExecutedCard(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = CfColors.brand.copy(alpha = 0.12f),
                     modifier = Modifier.size(56.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = CfColors.text,
                             modifier = Modifier.size(32.dp)
                         )
                     }

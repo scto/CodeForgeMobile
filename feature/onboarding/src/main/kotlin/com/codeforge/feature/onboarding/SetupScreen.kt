@@ -75,7 +75,7 @@ fun SetupScreen(
 @Composable
 private fun SetupScreenLightPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.LIGHT).build()) {
-        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = CfColors.text) {
             SetupScreen(
                 setupPhase = SetupPhase.IDLE,
                 setupErrorMessage = null,
@@ -90,7 +90,7 @@ private fun SetupScreenLightPreview() {
 @Composable
 private fun SetupScreenDarkPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.DARK).build()) {
-        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = CfColors.text) {
             SetupScreen(
                 setupPhase = SetupPhase.IDLE,
                 setupErrorMessage = null,

@@ -2,6 +2,9 @@
 package com.codeforge.feature.plugins
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -43,6 +46,8 @@ fun DeclaredPluginSettingsRoute(
         modifier = modifier,
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = { Text(sheet?.title ?: uiState.plugins.firstOrNull { it.id == pluginId }?.name ?: pluginId) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

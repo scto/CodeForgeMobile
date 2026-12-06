@@ -8,6 +8,7 @@
 package com.codeforge.feature.layoutdesigner.preview
 
 import androidx.compose.foundation.Canvas
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -185,7 +186,7 @@ internal fun ConstraintView(
             Text(
                 text = "${model.warnings.size} Constraint-Warnung(en)",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error,
+                color = CfColors.error,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(4.dp),

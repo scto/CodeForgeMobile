@@ -5,6 +5,9 @@
 package com.codeforge.feature.settings.packages
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfDialog
 import com.codeforge.ui3.CfColors
@@ -158,7 +161,7 @@ private fun FilterChips(state: PackageManagerState, onSelect: (PackageFilter) ->
 
 @Composable
 private fun PackageCard(pkg: AptPackage, progress: Int?, busy: Boolean, onEvent: (PackageManagerEvent) -> Unit, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(pkg.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)

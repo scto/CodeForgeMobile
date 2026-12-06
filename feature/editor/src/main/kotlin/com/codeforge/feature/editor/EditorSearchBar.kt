@@ -10,6 +10,10 @@
 package com.codeforge.feature.editor
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,7 +116,7 @@ fun EditorSearchBar(
         lastOptions = options
     }
 
-    Card(modifier = modifier.fillMaxWidth().padding(8.dp)) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth().padding(8.dp)) {
         Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(

@@ -176,7 +176,7 @@ private fun StepTitle(text: String) {
 private fun CodeBlock(code: String) {
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+    Surface(shape = RoundedCornerShape(12.dp), color = CfColors.elevated) {
         Box {
             Text(
                 code,

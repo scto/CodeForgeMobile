@@ -7,6 +7,8 @@
 package com.codeforge.feature.layoutdesigner.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
@@ -73,7 +75,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -203,7 +204,7 @@ internal fun PalettePanel(
                     Text(stringRes(categoryLabel(category)), style = MaterialTheme.typography.titleSmall)
                 }
                 items(entries, key = { it.key }) { entry ->
-                    ElevatedCard(onClick = { onPick(entry) }) {
+                    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), onClick = { onPick(entry) }) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -269,7 +270,7 @@ internal fun TreePanel(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                        .background(if (selected) CfColors.elevated else Color.Transparent)
                         .clickable { onEvent(LayoutDesignerUiEvent.Select(node.uid)) }
                         .padding(start = (12 + depth * 16).dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -293,7 +294,7 @@ internal fun TreePanel(
                         Icon(
                             imageVector = if (hasError) Icons.Filled.Error else Icons.Filled.Warning,
                             contentDescription = "Issues",
-                            tint = if (hasError) CfColors.error else MaterialTheme.colorScheme.tertiary,
+                            tint = if (hasError) CfColors.error else CfColors.blueprint,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -811,10 +812,10 @@ internal fun XmlPanel(
 ) {
     val selectedNode = state.selectedUid?.let { state.document.find(it) }
     val primaryColor = CfColors.brand
-    val attrColor = MaterialTheme.colorScheme.tertiary
-    val valueColor = MaterialTheme.colorScheme.secondary
+    val attrColor = CfColors.blueprint
+    val valueColor = CfColors.blueprint
     val commentColor = CfColors.textSecondary
-    val highlightBg = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+    val highlightBg = CfColors.brand.copy(alpha = 0.12f).copy(alpha = 0.35f)
 
     val visualTransformation = remember(
         selectedNode?.sourceRange,
@@ -936,7 +937,7 @@ internal fun ProblemsPanel(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val (icon, tint) = when (issue.severity) {
                                     IssueSeverity.ERROR -> Icons.Filled.Error to CfColors.error
-                                    IssueSeverity.WARNING -> Icons.Filled.Warning to MaterialTheme.colorScheme.tertiary
+                                    IssueSeverity.WARNING -> Icons.Filled.Warning to CfColors.blueprint
                                     IssueSeverity.INFO -> Icons.Filled.Info to CfColors.brand
                                 }
                                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))

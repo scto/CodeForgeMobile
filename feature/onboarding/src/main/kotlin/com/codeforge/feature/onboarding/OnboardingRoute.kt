@@ -173,7 +173,7 @@ fun OnboardingRoute(
     Surface(
         modifier = modifier.fillMaxSize(),
         color = CfColors.canvas,
-        contentColor = MaterialTheme.colorScheme.onBackground
+        contentColor = CfColors.text
     ) {
         // Edge-to-Edge: Schritte ohne eigenes Scaffold halten Abstand zu System-/Navigationsleiste, Cutout und IME.
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {

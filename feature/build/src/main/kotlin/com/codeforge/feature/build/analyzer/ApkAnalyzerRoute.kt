@@ -2,6 +2,7 @@
 package com.codeforge.feature.build.analyzer
 
 import android.content.Intent
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -58,6 +59,7 @@ fun ApkAnalyzerRoute(
     }
 
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { padding ->

@@ -5,6 +5,9 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,7 +74,7 @@ private fun TerminalSettingsScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(
                         stringRes(R.string.settings_terminal_ansicht),
@@ -135,7 +138,7 @@ private fun TerminalSettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -156,7 +159,7 @@ private fun TerminalSettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     val stepIndex = TerminalScrollback.STEPS.indexOfFirst { it >= uiState.scrollbackRows }
                         .let { if (it < 0) TerminalScrollback.STEPS.lastIndex else it }
@@ -196,7 +199,7 @@ private fun TerminalSettingsScreen(
                     onEvent(TerminalSettingsUiEvent.FontMessageShown)
                 }
             }
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(stringRes(R.string.settings_terminal_font), style = MaterialTheme.typography.titleSmall)
                     Text(
@@ -227,7 +230,7 @@ private fun TerminalSettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(stringRes(R.string.settings_terminal_cursor_style), style = MaterialTheme.typography.titleSmall)
                     listOf(
@@ -257,7 +260,7 @@ private fun TerminalSettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -279,7 +282,7 @@ private fun TerminalSettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -334,7 +337,7 @@ private fun ExtraKeysCard(
     }
     val valid by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { ExtraKeysConfig.isValid(text) } }
     val changed = ExtraKeysConfig.normalize(text) != uiState.extraKeys
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringRes(R.string.settings_terminal_extra_keys), style = MaterialTheme.typography.titleSmall)
             Text(
@@ -397,7 +400,7 @@ private fun BackupCard(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri -> pendingRestore = uri }
 
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringRes(R.string.settings_terminal_backup), style = MaterialTheme.typography.titleSmall)
             Text(

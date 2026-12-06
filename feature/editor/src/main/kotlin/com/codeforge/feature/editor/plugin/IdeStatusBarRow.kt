@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.plugin
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -32,7 +33,7 @@ fun IdeStatusBarRow(items: List<IdeStatusItem>, onClick: (commandId: String) -> 
                 Text(
                     text = item.text,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (command != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (command != null) CfColors.brand else CfColors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier

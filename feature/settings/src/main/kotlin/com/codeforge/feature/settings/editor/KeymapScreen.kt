@@ -178,13 +178,13 @@ private fun KeymapRow(label: String, chord: KeyChord?, modified: Boolean, onClic
 private fun ChordBadge(chord: KeyChord?, highlighted: Boolean) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
+        color = if (highlighted) CfColors.brand.copy(alpha = 0.12f) else CfColors.elevated
     ) {
         Text(
             text = chord?.display() ?: stringRes(R.string.settings_keymap_unbound),
             fontFamily = FontFamily.Monospace,
             style = MaterialTheme.typography.labelLarge,
-            color = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else CfColors.textSecondary,
+            color = if (highlighted) CfColors.text else CfColors.textSecondary,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
         )
     }

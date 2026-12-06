@@ -5,6 +5,7 @@
 package com.codeforge.feature.projectsettings.projectinfo
 
 import androidx.compose.foundation.Canvas
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,7 +58,7 @@ internal fun DonutChart(
     formatValue: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = CfColors.elevated
     val description = slices.joinToString { "${it.label} ${formatValue(it.value)} (${percent(it.fraction)})" }
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(modifier = Modifier.size(132.dp).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
@@ -80,7 +81,7 @@ internal fun DonutChart(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(centerValue, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
-                Text(centerLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(centerLabel, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1)
             }
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -93,7 +94,7 @@ internal fun DonutChart(
                     )
                     Text(
                         percent(s.fraction), style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 }
             }
@@ -115,11 +116,11 @@ internal fun HorizontalBars(
             Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
                 Row {
                     Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.StartEllipsis, modifier = Modifier.weight(1f))
-                    Text(formatValue(value), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(formatValue(value), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
                 }
                 Box(
                     Modifier.fillMaxWidth().height(8.dp).padding(top = 2.dp).clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(CfColors.elevated)
                 ) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(value.toFloat() / max).clip(RoundedCornerShape(4.dp)).background(color))
                 }

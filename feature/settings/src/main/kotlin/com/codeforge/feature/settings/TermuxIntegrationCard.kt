@@ -5,6 +5,9 @@
 package com.codeforge.feature.settings
 
 import android.content.ActivityNotFoundException
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import android.content.Context
 import android.content.Intent
@@ -50,7 +53,7 @@ internal fun TermuxIntegrationCard(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringRes(R.string.settings_terminal_integration), style = MaterialTheme.typography.titleSmall)
 

@@ -320,7 +320,7 @@ fun ApkInstallSection(
                                 FilledTonalButton(
                                     onClick = { onIntent(BuildUiIntent.UninstallAndReinstall) },
                                     colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer
+                                        containerColor = CfColors.error.copy(alpha = 0.12f)
                                     ),
                                     modifier = Modifier.align(Alignment.End)
                                 ) {

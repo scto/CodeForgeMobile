@@ -11,6 +11,7 @@
 package com.codeforge.feature.layoutdesigner.ui
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -99,7 +100,7 @@ fun BreadcrumbBar(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isCurrent) CfColors.brand else CfColors.textSecondary,
                 modifier = Modifier
                     .clickable { onSelect(node.uid) }
                     .padding(horizontal = 4.dp, vertical = 2.dp),
@@ -109,7 +110,7 @@ fun BreadcrumbBar(
                     Icons.Filled.ChevronRight,
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = CfColors.textSecondary,
                 )
             }
         }
@@ -129,7 +130,7 @@ fun ZoomControls(
         shape = RoundedCornerShape(20.dp),
         tonalElevation = 4.dp,
         shadowElevation = 4.dp,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = CfColors.elevated,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -237,7 +238,7 @@ fun ResizeHandles(
     onToggleHeight: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val handleColor = MaterialTheme.colorScheme.primary
+    val handleColor = CfColors.brand
     val handleSize = 12.dp
 
     // Rechter Griff (Breite)

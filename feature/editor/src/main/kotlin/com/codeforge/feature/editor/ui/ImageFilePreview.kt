@@ -10,6 +10,7 @@
 package com.codeforge.feature.editor.ui
 
 import android.content.Context
+import com.codeforge.ui3.CfColors
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -107,7 +108,7 @@ fun ImageFilePreview(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(CfColors.canvas)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,7 +119,7 @@ fun ImageFilePreview(
             color = Color(0xFF1E1E1E),
             modifier = Modifier
                 .padding(16.dp)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                .border(1.dp, CfColors.border, RoundedCornerShape(12.dp))
         ) {
             Box(
                 modifier = Modifier
@@ -178,7 +179,7 @@ fun ImageFilePreview(
         // Image Details Info Bar
         Surface(
             shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
+            color = CfColors.elevated,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -197,7 +198,7 @@ fun ImageFilePreview(
                     Text(
                         text = file.absolutePath,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 
@@ -212,12 +213,12 @@ fun ImageFilePreview(
                         text = dimText,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = CfColors.brand
                     )
                     Text(
                         text = fileSizeText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
             }
@@ -234,7 +235,7 @@ fun ImageFilePreview(
                     Text(
                         text = Res.string(R.string.editor_image_preview_structure),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = CfColors.brand,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(6.dp))

@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.clickable
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -55,7 +56,7 @@ internal fun StashTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier
                     if (hasChanges) stringRes(R.string.git_legt_alle_lokalen_aenderungen_inkl)
                     else stringRes(R.string.git_keine_lokalen_aenderungen_zum_stashen),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -75,13 +76,13 @@ private fun StashRow(stash: GitStash, enabled: Boolean, dateFormat: DateFormat, 
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onEvent(GitUiEvent.OpenCommit(stash.hash, readOnly = true)) }.padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Inventory2, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Filled.Inventory2, null, Modifier.size(20.dp), tint = CfColors.brand)
         Column(Modifier.weight(1f).padding(start = 10.dp, top = 6.dp, bottom = 6.dp)) {
             Text(stash.message.ifBlank { stash.ref }, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 "${stash.ref} · ${dateFormat.format(Date(stash.timestampEpochMillis))}",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
         }
         IconButton(onClick = { onEvent(GitUiEvent.StashApply(stash.index, drop = false)) }, enabled = enabled, modifier = Modifier.size(40.dp)) {

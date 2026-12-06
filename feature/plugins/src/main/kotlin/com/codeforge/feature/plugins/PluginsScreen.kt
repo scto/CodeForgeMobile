@@ -5,6 +5,9 @@
 package com.codeforge.feature.plugins
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfDialog
 import com.codeforge.ui3.CfColors
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -75,7 +78,7 @@ private fun PluginRow(
     problem: Boolean = false,
     needsSettings: Boolean = false,
 ) {
-    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

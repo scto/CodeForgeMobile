@@ -1,6 +1,8 @@
 package com.codeforge.feature.assetstudio.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +59,8 @@ fun M3IconPicker(onPick: (String) -> Unit, onBack: () -> Unit, modifier: Modifie
         modifier = modifier,
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = { Text(stringRes(R.string.assetstudio_m3_icons)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

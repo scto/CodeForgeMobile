@@ -5,6 +5,10 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +49,7 @@ internal fun TermuxPropertiesCard(
     onEvent: (TerminalSettingsUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringRes(R.string.settings_terminal_properties), style = MaterialTheme.typography.titleSmall)
             Text(
@@ -93,6 +97,8 @@ private fun TermuxPropertiesEditorDialog(
         Scaffold(
             topBar = {
                 TopAppBar(
+                    expandedHeight = CfSize.Bar,
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                     title = { Text(stringRes(R.string.settings_terminal_properties)) },
                     navigationIcon = {
                         IconButton(onClick = close) { Icon(Icons.Filled.Close, contentDescription = stringRes(android.R.string.cancel)) }

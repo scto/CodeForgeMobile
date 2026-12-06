@@ -2,6 +2,7 @@
 package com.codeforge.feature.editor.ui
 
 import androidx.compose.foundation.horizontalScroll
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,12 +33,12 @@ fun ConflictBar(
     onNext: () -> Unit
 ) {
     val block = conflicts.getOrNull(index) ?: return
-    Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = modifier.fillMaxWidth()) {
+    Surface(color = CfColors.error.copy(alpha = 0.12f), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
             Text(
                 text = stringRes(R.string.editor_conflict_title, index + 1, conflicts.size, block.oursLabel, block.theirsLabel),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = CfColors.error,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

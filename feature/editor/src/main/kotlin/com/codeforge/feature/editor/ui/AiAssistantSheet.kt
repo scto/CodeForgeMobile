@@ -310,7 +310,7 @@ fun AiAssistantSheet(
                         Icon(
                             imageVector = Icons.Default.Send,
                             contentDescription = stringRes(R.string.ai_send),
-                            tint = if (input.isNotBlank()) CfColors.brand else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            tint = if (input.isNotBlank()) CfColors.brand else CfColors.text.copy(alpha = 0.38f)
                         )
                     }
                 }
@@ -342,8 +342,8 @@ private fun ChatMessageItem(
     modifier: Modifier = Modifier
 ) {
     val isUser = message.role == AiRole.USER
-    val bgColor = if (isUser) MaterialTheme.colorScheme.primaryContainer else CfColors.elevated
-    val textColor = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else CfColors.textSecondary
+    val bgColor = if (isUser) CfColors.brand.copy(alpha = 0.12f) else CfColors.elevated
+    val textColor = if (isUser) CfColors.text else CfColors.textSecondary
 
     Column(
         modifier = modifier.fillMaxWidth(),

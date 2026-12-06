@@ -5,6 +5,9 @@
 package com.codeforge.app
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +81,8 @@ fun ProjectImportRoute(
         modifier = modifier,
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = { Text(stringRes(R.string.app_projekt_importieren)) },
                 navigationIcon = {
                     IconButton(onClick = onCancel) {

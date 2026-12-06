@@ -2,6 +2,7 @@
 package com.codeforge.feature.build.testrunner
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -178,7 +179,7 @@ fun TestDetailSheet(
                     )
 
                     Surface(
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+                        color = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.4f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {

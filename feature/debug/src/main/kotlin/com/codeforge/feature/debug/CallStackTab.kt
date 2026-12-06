@@ -78,7 +78,7 @@ private fun StackFrameItem(
     modifier: Modifier = Modifier
 ) {
     val bgColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+        CfColors.brand.copy(alpha = 0.12f).copy(alpha = 0.5f)
     } else {
         CfColors.panel
     }

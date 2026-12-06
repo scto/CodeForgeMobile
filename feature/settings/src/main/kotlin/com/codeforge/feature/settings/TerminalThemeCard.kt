@@ -5,6 +5,9 @@
 package com.codeforge.feature.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,13 +55,13 @@ internal fun TerminalThemeCard(
             onEvent(TerminalSettingsUiEvent.TerminalThemeMessageShown)
         }
     }
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringRes(R.string.settings_terminal_theme), style = MaterialTheme.typography.titleSmall)
             Text(
                 stringRes(R.string.settings_terminal_theme_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
             )
             palette?.let { TerminalPreview(it, Modifier.fillMaxWidth()) }
             if (uiState.terminalThemeId == TerminalThemes.CUSTOM_ID) {
@@ -83,11 +85,11 @@ internal fun TerminalThemeCard(
 @Composable
 private fun ThemeTile(option: TerminalThemeOption, selected: Boolean, onClick: () -> Unit) {
     val border = if (selected) {
-        BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        BorderStroke(2.dp, CfColors.brand)
     } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        BorderStroke(1.dp, CfColors.border)
     }
-    OutlinedCard(onClick = onClick, border = border, modifier = Modifier.width(TILE_WIDTH.dp)) {
+    Card(onClick = onClick, border = border, modifier = Modifier.width(TILE_WIDTH.dp)) {
         Column(modifier = Modifier.background(option.palette.background.rgb()).padding(8.dp)) {
             Text(
                 buildAnnotatedString {

@@ -1,6 +1,11 @@
 package com.codeforge.feature.assetstudio.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.Card
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,7 +36,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -123,6 +127,8 @@ fun AssetStudioScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = { Text(stringRes(R.string.assetstudio_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -159,7 +165,7 @@ fun AssetStudioScreen(
 
             PreviewCard(state)
 
-            OutlinedCard(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringRes(R.string.assetstudio_source), style = MaterialTheme.typography.titleLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -186,7 +192,7 @@ fun AssetStudioScreen(
                 }
             }
 
-            OutlinedCard(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         stringRes(if (isIcon) R.string.assetstudio_icon_settings else R.string.assetstudio_drawable_settings),
@@ -256,7 +262,7 @@ private fun IconShape.toComposeShape(): Shape = when (this) {
 
 @Composable
 private fun PreviewCard(state: AssetStudioUiState) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringRes(R.string.assetstudio_preview), style = MaterialTheme.typography.titleLarge)
             val isIcon = state.mode == StudioMode.ICON

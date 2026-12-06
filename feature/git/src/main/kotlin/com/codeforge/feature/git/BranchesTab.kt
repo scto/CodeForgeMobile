@@ -82,7 +82,7 @@ internal fun BranchesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modif
         }
         if (state.tags.isEmpty()) {
             item(key = "tags-empty") {
-                Text(stringRes(R.string.git_keine_tags), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                Text(stringRes(R.string.git_keine_tags), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
             }
         }
         items(state.tags, key = { "t-" + it.name }) { t -> TagRow(t, enabled, state.remotes.isNotEmpty(), onEvent) }
@@ -102,7 +102,7 @@ private fun RemoteCard(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(stringRes(R.string.git_remote), style = MaterialTheme.typography.labelLarge)
                     if (state.remotes.isEmpty()) {
-                        Text(stringRes(R.string.git_keiner_konfiguriert_zum_pushen_eine), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringRes(R.string.git_keiner_konfiguriert_zum_pushen_eine), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                     } else {
                         state.remotes.forEach {
                             Text("${it.name}: ${it.url}", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -146,7 +146,7 @@ private fun BranchRow(branch: GitBranch, enabled: Boolean, onEvent: (GitUiEvent)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (branch.isCurrent) Icon(Icons.Filled.Check, "aktuell", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        if (branch.isCurrent) Icon(Icons.Filled.Check, "aktuell", Modifier.size(18.dp), tint = CfColors.brand)
         else Spacer(Modifier.size(18.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -156,7 +156,7 @@ private fun BranchRow(branch: GitBranch, enabled: Boolean, onEvent: (GitUiEvent)
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(branch.shortHash, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(branch.shortHash, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
         }
         Box {
             IconButton(onClick = { menu = true }, enabled = enabled, modifier = Modifier.size(40.dp)) {
@@ -195,7 +195,7 @@ private fun TagRow(tag: GitTag, enabled: Boolean, hasRemote: Boolean, onEvent: (
             Text(
                 tag.shortHash + if (tag.annotated) stringRes(R.string.git_annotiert) + if (tag.message.isNotBlank()) ": ${tag.message.lineSequence().first()}" else "" else "",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

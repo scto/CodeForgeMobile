@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +86,7 @@ internal fun ConflictEditorDialog(
     modifier: Modifier = Modifier,
 ) {
     Dialog(onDismissRequest = { onEvent(GitUiEvent.CloseConflict) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(modifier = modifier.fillMaxSize(), color = CfColors.panel) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -93,7 +94,7 @@ internal fun ConflictEditorDialog(
                         Text(
                             if (state.isLoading) stringRes(R.string.common_lade) else stringRes(R.string.git_konfliktblock_bloecke_gewaehlt, state.conflictCount, state.conflictCount - state.unresolved),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = CfColors.textSecondary,
                         )
                     }
                     if (state.conflictCount > 0 && !state.isLoading) {
@@ -117,10 +118,10 @@ internal fun ConflictEditorDialog(
                     state.isBinary -> {
                         Card(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
                         ) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text(stringRes(R.string.git_binaerdatei_konflikt), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                                Text(stringRes(R.string.git_binaerdatei_konflikt), style = MaterialTheme.typography.titleMedium, color = CfColors.error)
                                 Text(stringRes(R.string.git_binaerdatei_konflikt_hinweis), style = MaterialTheme.typography.bodyMedium)
                                 Button(
                                     onClick = { onEvent(GitUiEvent.ResolveConflictFile(state.path, com.codeforge.core.domain.model.GitConflictSide.OURS)) },
@@ -140,10 +141,10 @@ internal fun ConflictEditorDialog(
                     state.isDeletedVsModified -> {
                         Card(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
                         ) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text(stringRes(R.string.git_konflikt_geloescht_vs_geaendert), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                                Text(stringRes(R.string.git_konflikt_geloescht_vs_geaendert), style = MaterialTheme.typography.titleMedium, color = CfColors.error)
                                 Text(stringRes(R.string.git_konflikt_geloescht_vs_geaendert_hinweis), style = MaterialTheme.typography.bodyMedium)
                                 Button(
                                     onClick = { onEvent(GitUiEvent.ResolveConflictFile(state.path, com.codeforge.core.domain.model.GitConflictSide.OURS)) },
@@ -163,7 +164,7 @@ internal fun ConflictEditorDialog(
                     state.conflictCount == 0 -> Text(
                         state.error ?: stringRes(R.string.git_keine_konfliktmarker_gefunden),
                         modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                     else -> {
                         val listState = rememberLazyListState()
@@ -245,7 +246,7 @@ internal fun ConflictEditorDialog(
                                 Text(
                                     stringRes(R.string.git_konflikt_vorschau),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = CfColors.brand
                                 )
                                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
                                 SelectionContainer(
@@ -319,7 +320,7 @@ private fun PlainBlock(lines: List<String>) {
                 text = line ?: stringRes(R.string.git_unveraenderte_zeilen, lines.size - PLAIN_CONTEXT * 2),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = CfColors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -339,16 +340,16 @@ private fun ConflictBlock(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated.copy(alpha = 0.5f)),
     ) {
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringRes(R.string.git_conflict_n, block.index + 1), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
+                Text(stringRes(R.string.git_conflict_n, block.index + 1), style = MaterialTheme.typography.labelLarge, color = CfColors.error)
                 if (customText != null) {
                     Text(
                         stringRes(R.string.git_konflikt_benutzerdefiniert),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = CfColors.blueprint
                     )
                 }
             }
@@ -413,7 +414,7 @@ private fun ConflictBlock(
                         Text(
                             stringRes(R.string.git_keine_diff3_basis),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = CfColors.textSecondary,
                             modifier = Modifier.padding(horizontal = 6.dp)
                         )
                     }
@@ -428,7 +429,7 @@ private fun ConflictBlock(
                 )
 
                 if (customText != null) {
-                    Side(Res.string(R.string.git_konflikt_benutzerdefiniert), customText.split('\n'), MaterialTheme.colorScheme.tertiaryContainer, selected = true)
+                    Side(Res.string(R.string.git_konflikt_benutzerdefiniert), customText.split('\n'), CfColors.blueprint.copy(alpha = 0.12f), selected = true)
                 }
 
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -467,7 +468,7 @@ private fun Side(
     Column(Modifier.fillMaxWidth().background(background.copy(alpha = if (selected) 0.6f else 0.25f)).padding(6.dp)) {
         Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (lines.isEmpty()) {
-            Text(stringRes(R.string.git_leer), fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(R.string.git_leer), fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = CfColors.textSecondary)
         } else if (wordSpans != null && wordSpans.isNotEmpty()) {
             val annotated = buildAnnotatedString {
                 for (span in wordSpans) {

@@ -2,6 +2,7 @@
 package com.codeforge.feature.dependencies
 
 import androidx.compose.foundation.background
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,7 @@ fun DependencyDetailBottomSheet(
                 text = node.coordinate,
                 style = MaterialTheme.typography.bodyLarge,
                 fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.primary
+                color = CfColors.brand
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -93,7 +94,7 @@ fun DependencyDetailBottomSheet(
             // Version & Konflikt-Banner
             if (node.hasConflict) {
                 Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
+                    color = CfColors.error.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -104,7 +105,7 @@ fun DependencyDetailBottomSheet(
                         Icon(
                             imageVector = Icons.Default.Warning,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
+                            tint = CfColors.error,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -113,12 +114,12 @@ fun DependencyDetailBottomSheet(
                                 text = stringRes(R.string.dep_graph_filter_conflicts),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                color = CfColors.error
                             )
                             Text(
                                 text = "${stringRes(R.string.dep_graph_detail_requested, node.requestedVersion.orEmpty())} -> ${stringRes(R.string.dep_graph_detail_resolved, node.resolvedVersion.orEmpty())}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                color = CfColors.error
                             )
                         }
                     }
@@ -208,7 +209,7 @@ fun DependencyDetailBottomSheet(
                         Text(
                             text = "• $reason",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CfColors.textSecondary
                         )
                     }
                 }
@@ -216,7 +217,7 @@ fun DependencyDetailBottomSheet(
                 Text(
                     text = stringRes(R.string.dep_graph_detail_default_reason),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = CfColors.textSecondary
                 )
             }
 
@@ -234,7 +235,7 @@ fun DependencyDetailBottomSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (path in insight.pathsToRoot) {
                         Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            color = CfColors.elevated.copy(alpha = 0.5f),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -261,7 +262,7 @@ fun DependencyDetailBottomSheet(
 @Composable
 private fun MiniGraphView(node: DependencyNode) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        color = CfColors.elevated.copy(alpha = 0.4f),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -273,15 +274,15 @@ private fun MiniGraphView(node: DependencyNode) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                    .background(CfColors.brand.copy(alpha = 0.12f))
+                    .border(1.dp, CfColors.brand, RoundedCornerShape(8.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = node.displayLabel,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = CfColors.text,
                     fontFamily = FontFamily.Monospace
                 )
             }
@@ -290,7 +291,7 @@ private fun MiniGraphView(node: DependencyNode) {
                 Icon(
                     imageVector = Icons.Default.ArrowDownward,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = CfColors.textSecondary,
                     modifier = Modifier.padding(vertical = 4.dp).size(16.dp)
                 )
 
@@ -304,15 +305,15 @@ private fun MiniGraphView(node: DependencyNode) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(MaterialTheme.colorScheme.surface)
-                                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+                                .background(CfColors.panel)
+                                .border(0.5.dp, CfColors.border, RoundedCornerShape(6.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = "↳ ${child.displayLabel}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontFamily = FontFamily.Monospace,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = CfColors.text
                             )
                         }
                     }
@@ -320,7 +321,7 @@ private fun MiniGraphView(node: DependencyNode) {
                         Text(
                             text = stringRes(R.string.dep_graph_more_dependencies, node.children.size - 5),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline
+                            color = CfColors.textSecondary
                         )
                     }
                 }

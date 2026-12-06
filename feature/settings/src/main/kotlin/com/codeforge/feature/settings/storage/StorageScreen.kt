@@ -80,7 +80,7 @@ fun StorageRoute(
 private fun categoryColor(category: StorageCategory): Color = when (category) {
     StorageCategory.DEPENDENCIES -> CfColors.brand
     StorageCategory.BUILD_OUTPUT -> CfColors.blueprint
-    StorageCategory.PREVIEWS -> MaterialTheme.colorScheme.secondary
+    StorageCategory.PREVIEWS -> CfColors.blueprint
     StorageCategory.APP_CACHE -> MaterialTheme.colorScheme.inversePrimary
     StorageCategory.PROJECTS -> CfColors.error
     StorageCategory.ENVIRONMENT -> CfColors.textSecondary
@@ -215,7 +215,7 @@ private fun UsageBar(report: StorageReport) {
             .fillMaxWidth()
             .height(12.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(CfColors.elevated)
     ) {
         StorageCategory.entries.forEach { category ->
             val bytes = report.sizes[category] ?: 0L

@@ -2,6 +2,8 @@
 package com.codeforge.feature.settings.lsp
 
 import android.text.format.Formatter
+import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -122,6 +124,7 @@ fun LspServersScreen(
     }
 
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier,
         contentWindowInsets = embeddedAwareInsets(embedded),
         topBar = { if (!embedded) SettingsTopBar(title = stringRes(R.string.lsp_manage_title), onBack = onBack) },
@@ -237,7 +240,7 @@ private fun LazyListScope.serverRows(
 
 private fun LazyListScope.userServers(userTools: UserToolsUiState, onUserToolsEvent: (UserToolsEvent) -> Unit) {
     items(userTools.lspServers, key = { "user-" + it.id }) { server ->
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(server.label, style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -258,7 +261,7 @@ private fun LegacyCard(bytes: Long, onEvent: (LspServersUiEvent) -> Unit) {
     val size = Formatter.formatShortFileSize(LocalContext.current, bytes)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        colors = CardDefaults.cardColors(containerColor = CfColors.elevated)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringRes(R.string.lsp_legacy_title), style = MaterialTheme.typography.titleMedium)
@@ -272,7 +275,7 @@ private fun LegacyCard(bytes: Long, onEvent: (LspServersUiEvent) -> Unit) {
 
 @Composable
 private fun StoreHintCard(onOpenStore: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), onClick = onOpenStore) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth(), onClick = onOpenStore) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringRes(R.string.lsp_manage_store_hint), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))

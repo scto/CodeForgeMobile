@@ -5,6 +5,9 @@
 package com.codeforge.feature.editor
 
 import android.os.SystemClock
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfDialog
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -413,6 +416,7 @@ fun EditorRoute(
     }
 
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier
             .fillMaxSize()
             .onPreviewKeyEvent { event ->
@@ -1013,7 +1017,7 @@ private fun EditorToolbar(
                 Icon(
                     Icons.Default.Lightbulb,
                     contentDescription = stringRes(R.string.lsp_quick_fix),
-                    tint = if (hasDiagnostics) MaterialTheme.colorScheme.tertiary else CfColors.textSecondary
+                    tint = if (hasDiagnostics) CfColors.blueprint else CfColors.textSecondary
                 )
             }
         }
@@ -1249,18 +1253,18 @@ private fun LspStatusBadge(
 
     val (bgColor, textColor, textRes) = when (state) {
         LspServerState.RUNNING -> Triple(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
+            CfColors.brand.copy(alpha = 0.12f),
+            CfColors.text,
             R.string.editor_lsp_status_running
         )
         LspServerState.STARTING -> Triple(
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
+            CfColors.blueprint.copy(alpha = 0.12f),
+            CfColors.blueprint,
             R.string.editor_lsp_status_starting
         )
         LspServerState.FAILED, LspServerState.ERROR -> Triple(
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
+            CfColors.error.copy(alpha = 0.12f),
+            CfColors.error,
             R.string.editor_lsp_status_failed
         )
         LspServerState.STOPPED -> Triple(
@@ -1307,6 +1311,9 @@ private fun LspSessionsDialog(
                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                     items(sessions, key = { it.sessionId }) { session ->
                         Card(
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(containerColor = CfColors.panel),
+                            border = BorderStroke(CfSize.Hairline, CfColors.border),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
@@ -1324,12 +1331,12 @@ private fun LspSessionsDialog(
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Surface(
                                         shape = RoundedCornerShape(4.dp),
-                                        color = MaterialTheme.colorScheme.tertiaryContainer
+                                        color = CfColors.blueprint.copy(alpha = 0.12f)
                                     ) {
                                         Text(
                                             text = stringRes(R.string.editor_lsp_heavyweight_tag),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            color = CfColors.blueprint,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }

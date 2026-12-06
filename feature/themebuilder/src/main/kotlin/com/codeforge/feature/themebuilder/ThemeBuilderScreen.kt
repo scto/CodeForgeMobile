@@ -270,7 +270,7 @@ private fun ActionBar(hasProject: Boolean, busy: Boolean, onInstall: () -> Unit,
 
 @Composable
 private fun InfoRow(text: String) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
+    Surface(color = CfColors.elevated, shape = RoundedCornerShape(12.dp)) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Info, contentDescription = null)
             Spacer(Modifier.width(10.dp))
@@ -592,7 +592,7 @@ private fun ChangeRow(change: ChangeItem) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(CfColors.elevated)
             .clickable { expanded = !expanded }
             .padding(12.dp),
     ) {

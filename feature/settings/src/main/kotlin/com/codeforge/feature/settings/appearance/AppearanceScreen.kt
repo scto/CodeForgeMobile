@@ -2,6 +2,7 @@
 package com.codeforge.feature.settings.appearance
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Card
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
@@ -31,7 +32,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -208,10 +208,10 @@ private fun ModeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
 
 @Composable
 private fun SchemeCard(option: SchemeOption, selected: Boolean, onClick: () -> Unit) {
-    OutlinedCard(
+    Card(
         onClick = onClick,
         modifier = Modifier.width(132.dp).height(104.dp),
-        colors = if (selected) CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else CardDefaults.outlinedCardColors(),
+        colors = if (selected) CardDefaults.cardColors(containerColor = CfColors.elevated) else CardDefaults.cardColors(),
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) CfColors.brand else CfColors.border),
     ) {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.SpaceBetween) {

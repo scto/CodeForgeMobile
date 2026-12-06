@@ -5,6 +5,9 @@
 package com.codeforge.feature.composepreview
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -69,6 +72,8 @@ private fun ComposePreviewScreen(modifier: Modifier = Modifier, uiState: Compose
         modifier = modifier,
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = { Text(stringRes(R.string.common_preview)) },
                 actions = {
                     IconButton(onClick = { onEvent(ComposePreviewUiEvent.Rerender) }) {
@@ -302,7 +307,7 @@ private fun RenderStateContent(state: PreviewRenderState, onRetry: () -> Unit) {
                                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                         )
                     } else {
-                        Text(stringRes(R.string.composepreview_bild_konnte_nicht_dekodiert_werden), color = MaterialTheme.colorScheme.error)
+                        Text(stringRes(R.string.composepreview_bild_konnte_nicht_dekodiert_werden), color = CfColors.error)
                     }
                 } else {
                     Text(
@@ -323,27 +328,27 @@ private fun RenderStateContent(state: PreviewRenderState, onRetry: () -> Unit) {
                         state.durationMs.toInt()
                     ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = CfColors.brand
                 )
                 if (state.usesBuildOutputs) {
                     Text(
                         text = stringRes(R.string.composepreview_build_outputs),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
                 state.engineNote?.let { note ->
                     Text(
                         text = stringRes(R.string.composepreview_engine_fallback, note),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = CfColors.blueprint
                     )
                 }
                 if (state.compiledFiles.size > 1) {
                     Text(
                         text = stringRes(R.string.composepreview_mitkompilierte_quellen, state.compiledFiles.joinToString(", ")),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = CfColors.textSecondary
                     )
                 }
 
@@ -351,7 +356,7 @@ private fun RenderStateContent(state: PreviewRenderState, onRetry: () -> Unit) {
                     Text(
                         text = stringRes(R.string.composepreview_rueckfall_standard_theme, state.fallbackReason ?: ""),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = CfColors.error
                     )
                 }
             }
@@ -362,7 +367,7 @@ private fun RenderStateContent(state: PreviewRenderState, onRetry: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(state.message, color = MaterialTheme.colorScheme.error)
+                Text(state.message, color = CfColors.error)
                 Button(onClick = onRetry) {
                     Text(stringRes(R.string.common_erneut_versuchen))
                 }

@@ -207,7 +207,7 @@ fun BuildRunScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringRes(R.string.sdkmanager_uebernehmen)) }
             }
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = CfColors.panel, modifier = Modifier.fillMaxWidth()) {
                 SettingsLinkRow(
                     title = stringRes(R.string.buildrun_daemon_jvm),
                     summary = settings.daemonJvm?.toArgs()?.joinToString(" ")?.ifEmpty { null } ?: stringRes(R.string.buildrun_daemon_jvm_project),
@@ -296,7 +296,7 @@ private fun SectionTitle(@StringRes title: Int) {
 
 @Composable
 private fun Block(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = CfColors.panel, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }

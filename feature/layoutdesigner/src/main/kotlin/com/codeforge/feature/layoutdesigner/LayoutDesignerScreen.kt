@@ -11,6 +11,8 @@
 package com.codeforge.feature.layoutdesigner
 
 import android.content.Intent
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import android.graphics.Bitmap
@@ -256,6 +258,8 @@ private fun LayoutDesignerScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -315,7 +319,7 @@ private fun LayoutDesignerScreen(
                                 badge = {
                                     val hasError = state.issues.any { it.severity == IssueSeverity.ERROR }
                                     Badge(
-                                        containerColor = if (hasError) CfColors.error else MaterialTheme.colorScheme.tertiary
+                                        containerColor = if (hasError) CfColors.error else CfColors.blueprint
                                     ) {
                                         Text(state.issues.size.toString())
                                     }

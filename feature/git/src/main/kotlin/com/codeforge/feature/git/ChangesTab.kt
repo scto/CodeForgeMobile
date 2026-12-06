@@ -144,7 +144,7 @@ private fun CommitBox(state: GitUiState, stagedCount: Int, onEvent: (GitUiEvent)
                         Text(
                             stringRes(R.string.git_achtung_dieser_commit_ist_vermutlich),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
+                            color = CfColors.error,
                         )
                     }
                 }

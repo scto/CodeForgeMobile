@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.Canvas
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +47,7 @@ private const val MAX_VISIBLE_LANES = 6
 internal fun GraphTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier: Modifier = Modifier) {
     if (state.graph.isEmpty()) {
         Box(modifier, contentAlignment = Alignment.Center) {
-            Text(stringRes(R.string.git_noch_keine_commits), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringRes(R.string.git_noch_keine_commits), color = CfColors.textSecondary)
         }
         return
     }
@@ -73,7 +74,7 @@ internal fun GraphTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier
                     Text(
                         "${row.commit.shortHash} · ${row.commit.authorName} · ${dateFormat.format(Date(row.commit.timestampEpochMillis))}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -87,10 +88,10 @@ internal fun GraphTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifier
 private fun RefChip(label: String) {
     val isHead = label.startsWith("HEAD")
     val color = when {
-        isHead -> MaterialTheme.colorScheme.primary
+        isHead -> CfColors.brand
         label.startsWith("tag:") -> Color(0xFFD9A400)
-        label.contains('/') -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.secondary
+        label.contains('/') -> CfColors.blueprint
+        else -> CfColors.blueprint
     }
     Surface(
         shape = RoundedCornerShape(4.dp),

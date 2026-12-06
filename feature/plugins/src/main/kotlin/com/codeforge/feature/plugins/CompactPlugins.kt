@@ -78,10 +78,10 @@ fun PluginTypeBadge(type: PluginType, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(32.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp)),
+            .background(CfColors.elevated, RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(type.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+        Icon(type.icon, contentDescription = null, tint = CfColors.text, modifier = Modifier.size(18.dp))
     }
 }
 

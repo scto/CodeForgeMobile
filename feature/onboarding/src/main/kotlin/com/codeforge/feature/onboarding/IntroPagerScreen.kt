@@ -198,7 +198,7 @@ private fun PagerIndicator(pagerState: PagerState, pageCount: Int) {
 @Composable
 private fun IntroPagerScreenLightPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.LIGHT).build()) {
-        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = CfColors.text) {
             IntroPagerScreen(
                 currentPage = 3, onPageChanged = {}, storageGranted = false, installPackagesGranted = false,
                 deletePackagesInfo = true, notificationGranted = false, onRequestStorage = {},
@@ -212,7 +212,7 @@ private fun IntroPagerScreenLightPreview() {
 @Composable
 private fun IntroPagerScreenDarkPreview() {
     CodeForgeTheme(themeState = ThemeConfig.newBuilder().setMode(ThemeMode.DARK).build()) {
-        Surface(color = CfColors.canvas, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(color = CfColors.canvas, contentColor = CfColors.text) {
             IntroPagerScreen(
                 currentPage = 3, onPageChanged = {}, storageGranted = false, installPackagesGranted = false,
                 deletePackagesInfo = true, notificationGranted = false, onRequestStorage = {},

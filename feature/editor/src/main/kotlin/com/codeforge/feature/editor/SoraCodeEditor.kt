@@ -23,6 +23,7 @@
 package com.codeforge.feature.editor
 
 import com.codeforge.core.domain.extension.grammarForPath
+import com.codeforge.ui3.CfColors
 import android.graphics.Typeface
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -171,7 +172,7 @@ fun SoraCodeEditor(
 ) {
     val context = LocalContext.current
     // "auto"/leer folgt dem effektiven App-Theme (Hell/Dunkel/System aus den Einstellungen).
-    val isDarkUi = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val isDarkUi = CfColors.canvas.luminance() < 0.5f
     // Ein aktives Plugin-Farbschema kann ein eigenes Editor-Syntaxtheme mitbringen (gilt bei "auto").
     val themeOverride = com.codeforge.core.designsystem.LocalEditorThemeOverride.current
     val overrideId = remember(themeOverride, context) {

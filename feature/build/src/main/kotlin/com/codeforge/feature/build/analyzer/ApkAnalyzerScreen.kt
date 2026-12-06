@@ -2,6 +2,8 @@
 package com.codeforge.feature.build.analyzer
 
 import android.content.ClipData
+import androidx.compose.material3.TopAppBarDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfTab
 import com.codeforge.ui3.CfTabs
 import com.codeforge.ui3.CfChip
@@ -120,6 +122,8 @@ fun ApkAnalyzerScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
+                expandedHeight = CfSize.Bar,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
                 title = {
                     Column {
                         Text(
@@ -405,13 +409,13 @@ private fun ApkSummaryCard(
 private fun ChipBadge(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
+            .background(CfColors.brand.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
+            color = CfColors.text
         )
     }
 }
@@ -423,7 +427,7 @@ private fun WarningsCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
+        colors = CardDefaults.cardColors(containerColor = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.5f))
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -445,7 +449,7 @@ private fun WarningsCard(
                 Text(
                     text = w,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = CfColors.error
                 )
             }
         }
@@ -922,7 +926,7 @@ private fun PermissionsTab(
 @Composable
 private fun PermissionRow(perm: ApkPermission, modifier: Modifier = Modifier) {
     val containerColor = if (perm.isDangerous) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+        CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.4f)
     } else {
         CfColors.elevated.copy(alpha = 0.5f)
     }
@@ -1122,7 +1126,7 @@ private fun SignatureTab(
 private fun SignatureStatusCard(sig: ApkVerificationResult, context: Context, modifier: Modifier = Modifier) {
     val isValid = sig.isVerified
     val statusColor = if (isValid) CfColors.success else CfColors.error
-    val statusContainer = if (isValid) Color(0xFFE8F5E9) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+    val statusContainer = if (isValid) Color(0xFFE8F5E9) else CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.4f)
 
     Card(
         modifier = modifier.fillMaxWidth(),

@@ -13,6 +13,7 @@
 package com.codeforge.feature.editor.overlay
 
 import androidx.compose.foundation.Canvas
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -172,11 +173,11 @@ private fun UpdateChipView(update: DependencyUpdate, onClick: (DependencyUpdate)
     Text(
         text = update.label,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
+        color = CfColors.blueprint,
         maxLines = 1,
         modifier = Modifier
             .padding(end = 6.dp)
-            .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(8.dp))
+            .background(CfColors.blueprint.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
             .clickable { onClick(update) }
             .padding(horizontal = 8.dp, vertical = 2.dp)
     )
@@ -191,7 +192,7 @@ private fun ColorSwatch(argb: Int, size: androidx.compose.ui.unit.Dp) {
         modifier = Modifier
             .padding(end = 4.dp)
             .size(size)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .border(1.dp, CfColors.textSecondary, shape)
             .padding(1.dp)
             .clipToBounds()
     ) {

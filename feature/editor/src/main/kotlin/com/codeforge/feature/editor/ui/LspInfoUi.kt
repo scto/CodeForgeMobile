@@ -266,11 +266,11 @@ fun SignatureHelpBar(
     val parameter = signature.parameters.getOrNull(activeIndex)
     val highlight = SpanStyle(
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        background = MaterialTheme.colorScheme.primaryContainer
+        color = CfColors.brand,
+        background = CfColors.brand.copy(alpha = 0.12f)
     )
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = CfColors.elevated,
         modifier = modifier.fillMaxWidth()
     ) {
         Text(
@@ -280,7 +280,7 @@ fun SignatureHelpBar(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(CfColors.elevated)
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }

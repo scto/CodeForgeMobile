@@ -11,6 +11,9 @@
 package com.codeforge.feature.layoutdesigner.preview
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.Card
+import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,7 +51,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -199,7 +201,7 @@ fun LayoutPreview(
             Surface(
                 modifier = Modifier
                     .size(effectiveWidthDp.dp, effectiveHeightDp.dp)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                    .border(1.dp, CfColors.textSecondary, RoundedCornerShape(4.dp))
                     .then(
                         if (graphicsLayer != null) {
                             Modifier.drawWithContent {
@@ -210,7 +212,7 @@ fun LayoutPreview(
                             }
                         } else Modifier
                     ),
-                color = MaterialTheme.colorScheme.surface,
+                color = CfColors.panel,
                 shape = RoundedCornerShape(4.dp),
             ) {
                 Box(Modifier.fillMaxSize()) {
@@ -218,14 +220,14 @@ fun LayoutPreview(
                         val parentTag = (if (context.showTools) document.root.attr("tools:parentTag") else null) ?: "FrameLayout"
                         Column(Modifier.fillMaxSize()) {
                             Surface(
-                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                color = CfColors.blueprint.copy(alpha = 0.12f),
                                 shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
                                     text = stringRes(R.string.layout_merge_hint, parentTag),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    color = CfColors.blueprint,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 )
                             }
@@ -245,8 +247,8 @@ fun LayoutPreview(
                     // Drag & Drop Overlays
                     if (dragController != null && dragController.isDragging) {
                         val target = dragController.currentTarget
-                        val primaryColor = MaterialTheme.colorScheme.primary
-                        val errorColor = MaterialTheme.colorScheme.error
+                        val primaryColor = CfColors.brand
+                        val errorColor = CfColors.error
 
                         if (target != null) {
                             val indicatorColor = if (target.verdict is DropVerdict.Rejected) errorColor else primaryColor
@@ -304,20 +306,20 @@ fun LayoutPreview(
                                     firstNode?.tag?.substringAfterLast('.') ?: "View"
                                 }
                             }
-                            ElevatedCard(
+                            Card(
                                 modifier = Modifier
                                     .offset { IntOffset(dragController.dragPosition.x.roundToInt() - 32, dragController.dragPosition.y.roundToInt() - 48) }
                                     .alpha(0.85f),
                                 shape = RoundedCornerShape(8.dp),
-                                colors = CardDefaults.elevatedCardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = CfColors.brand.copy(alpha = 0.12f),
                                 ),
                             ) {
                                 Text(
                                     text = label,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = CfColors.text,
                                 )
                             }
                         }
@@ -404,8 +406,8 @@ internal fun NodeView(node: LayoutNode, ctx: PreviewContext, scopeModifier: Modi
             SizeMode.WRAP_CONTENT -> m
         }
     }
-    val outline = MaterialTheme.colorScheme.outlineVariant
-    val primary = MaterialTheme.colorScheme.primary
+    val outline = CfColors.border
+    val primary = CfColors.brand
     m = m
         .then(if (visibility == "invisible") Modifier.alpha(0f) else Modifier)
         .then(
@@ -579,7 +581,7 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
             val size = (parseDimension(node.attr("android:textSize")) ?: 14f).sp
             val rawColor = node.attr("android:textColor")
             val color = (ctx.resourceRepo?.resolveColor(rawColor, ctx.resourceConfig) ?: parseColorArgb(rawColor))?.let { Color(it.toInt()) }
-                ?: MaterialTheme.colorScheme.onSurface
+                ?: CfColors.text
             val style = if (node.attr("android:text") == null && node.attr("android:hint") != null) FontStyle.Italic else FontStyle.Normal
             Text(
                 text = text,
@@ -596,7 +598,7 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
             Surface(
                 modifier = modifier.defaultMinSize(minWidth = 64.dp, minHeight = 36.dp),
                 shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = CfColors.brand,
             ) {
                 Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                     Text(text, color = MaterialTheme.colorScheme.onPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -609,25 +611,25 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
             Surface(
                 modifier = modifier.defaultMinSize(minHeight = 44.dp),
                 shape = RoundedCornerShape(4.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.textSecondary),
+                color = CfColors.elevated.copy(alpha = 0.3f),
             ) {
                 Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = CfColors.textSecondary)
                 }
             }
         }
         "ImageView", "ImageButton" -> {
             Surface(
                 modifier = modifier.defaultMinSize(48.dp, 48.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = CfColors.elevated,
                 shape = RoundedCornerShape(4.dp),
             ) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Filled.Image,
                         contentDescription = node.attr("android:contentDescription") ?: "Image",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = CfColors.textSecondary,
                     )
                 }
             }
@@ -670,8 +672,8 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
             }
             Surface(
                 modifier = modifier.defaultMinSize(100.dp, 80.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                color = CfColors.elevated.copy(alpha = 0.2f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.border),
             ) {
                 if (itemRes is IncludedLayoutResult.Success) {
                     Column(Modifier.fillMaxSize()) {
@@ -685,7 +687,7 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
                         Text(
                             text = "<${node.tag.substringAfterLast('.')}>",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline,
+                            color = CfColors.textSecondary,
                         )
                     }
                 }
@@ -694,15 +696,15 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
         "ComposeView" -> {
             Surface(
                 modifier = modifier.defaultMinSize(80.dp, 40.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                color = CfColors.brand.copy(alpha = 0.12f).copy(alpha = 0.3f),
                 shape = RoundedCornerShape(4.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.brand.copy(alpha = 0.5f)),
             ) {
                 Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
                     Text(
                         text = "ComposeView",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = CfColors.brand,
                     )
                 }
             }
@@ -711,21 +713,21 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
             if (node.tag.contains('.')) {
                 Surface(
                     modifier = modifier.defaultMinSize(48.dp, 36.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f),
+                    color = CfColors.blueprint.copy(alpha = 0.12f).copy(alpha = 0.25f),
                     shape = RoundedCornerShape(4.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.blueprint.copy(alpha = 0.6f)),
                 ) {
                     Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = node.tag.substringAfterLast('.'),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = CfColors.brand,
                             )
                             Text(
                                 text = node.tag.substringBeforeLast('.'),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline,
+                                color = CfColors.textSecondary,
                             )
                         }
                     }
@@ -738,7 +740,7 @@ private fun LeafView(node: LayoutNode, tag: String, ctx: PreviewContext, modifie
                     Text(
                         text = "<$tag>",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = CfColors.textSecondary,
                     )
                 }
             }
@@ -759,10 +761,10 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
         modifier = modifier
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                color = CfColors.brand.copy(alpha = 0.7f),
                 shape = RoundedCornerShape(4.dp),
             )
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.08f), RoundedCornerShape(4.dp))
+            .background(CfColors.brand.copy(alpha = 0.12f).copy(alpha = 0.08f), RoundedCornerShape(4.dp))
             .padding(2.dp),
     ) {
         Row(
@@ -775,7 +777,7 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
             Text(
                 text = "<include ${layoutRef ?: ""}>",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = CfColors.brand,
             )
             if (res is IncludedLayoutResult.Success && ctx.onOpenIncluded != null) {
                 IconButton(
@@ -786,7 +788,7 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
                         Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = stringRes(R.string.layout_include_open),
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = CfColors.brand,
                     )
                 }
             }
@@ -804,11 +806,11 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Warning, contentDescription = null, tint = CfColors.error, modifier = Modifier.size(16.dp))
                     Text(
                         text = stringRes(R.string.layout_include_cycle),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = CfColors.error,
                     )
                 }
             }
@@ -816,7 +818,7 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
                 Text(
                     text = "Include depth limit exceeded (> 8)",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     modifier = Modifier.padding(4.dp),
                 )
             }
@@ -824,7 +826,7 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
                 Text(
                     text = "${layoutRef ?: "layout"} (not found)",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(4.dp),
                 )
             }
@@ -832,7 +834,7 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
                 Text(
                     text = "Parse error: ${res.message}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = CfColors.error,
                     modifier = Modifier.padding(4.dp),
                 )
             }
@@ -840,7 +842,7 @@ private fun IncludeView(node: LayoutNode, ctx: PreviewContext, modifier: Modifie
                 Text(
                     text = "<include> (no layout)",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = CfColors.textSecondary,
                     modifier = Modifier.padding(4.dp),
                 )
             }
@@ -860,9 +862,9 @@ private fun ViewStubView(node: LayoutNode, ctx: PreviewContext, modifier: Modifi
 
     Surface(
         modifier = modifier.defaultMinSize(48.dp, 36.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        color = CfColors.elevated.copy(alpha = 0.35f),
         shape = RoundedCornerShape(4.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.border),
     ) {
         Column(modifier = Modifier.padding(4.dp)) {
             Row(
@@ -873,7 +875,7 @@ private fun ViewStubView(node: LayoutNode, ctx: PreviewContext, modifier: Modifi
                 Text(
                     text = "ViewStub: ${layoutRef ?: ""}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CfColors.textSecondary,
                 )
                 if (layoutRef != null && ctx.onToggleInflateViewStub != null) {
                     TextButton(
@@ -909,13 +911,13 @@ private fun FragmentView(node: LayoutNode, ctx: PreviewContext, modifier: Modifi
     if (res is IncludedLayoutResult.Success) {
         Column(
             modifier = modifier
-                .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                .border(1.dp, CfColors.blueprint.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
                 .padding(2.dp),
         ) {
             Text(
                 text = "Fragment: $toolsLayout",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = CfColors.blueprint,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
             )
             NodeView(res.mergedRoot, ctx, Modifier)
@@ -926,21 +928,21 @@ private fun FragmentView(node: LayoutNode, ctx: PreviewContext, modifier: Modifi
             ?: node.tag.substringAfterLast('.')
         Surface(
             modifier = modifier.defaultMinSize(64.dp, 48.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+            color = CfColors.elevated.copy(alpha = 0.3f),
             shape = RoundedCornerShape(4.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, CfColors.blueprint.copy(alpha = 0.5f)),
         ) {
             Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringRes(R.string.layout_fragment_placeholder),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = CfColors.text,
                     )
                     Text(
                         text = name,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = CfColors.blueprint,
                     )
                 }
             }

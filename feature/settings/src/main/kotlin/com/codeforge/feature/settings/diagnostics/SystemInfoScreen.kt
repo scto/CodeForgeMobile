@@ -2,6 +2,8 @@
 package com.codeforge.feature.settings.diagnostics
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,6 +76,7 @@ internal fun SystemInfoScreen(
     val scope = rememberCoroutineScope()
     val copied = stringRes(R.string.sysinfo_copied)
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier,
         topBar = {
             SettingsTopBar(
@@ -106,14 +109,14 @@ internal fun SystemInfoScreen(
 
 @Composable
 private fun SectionCard(section: InfoSection) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                Surface(shape = MaterialTheme.shapes.medium, color = CfColors.brand.copy(alpha = 0.12f)) {
                     Icon(
                         section.kind.icon(),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = CfColors.text,
                         modifier = Modifier.padding(8.dp).size(20.dp),
                     )
                 }
@@ -139,7 +142,7 @@ private fun TileGrid(items: List<InfoItem>) {
 
 @Composable
 private fun Tile(item: InfoItem, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+    Surface(modifier = modifier, shape = MaterialTheme.shapes.medium, color = CfColors.elevated) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(stringRes(item.label), style = MaterialTheme.typography.labelLarge, color = CfColors.textSecondary)
             Text(item.value, style = MaterialTheme.typography.titleMedium)
@@ -152,7 +155,7 @@ private fun Line(item: InfoItem) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = CfColors.elevated,
     ) {
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringRes(item.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

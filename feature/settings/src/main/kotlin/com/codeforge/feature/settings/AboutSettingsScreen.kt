@@ -7,6 +7,9 @@
 package com.codeforge.feature.settings
 
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import android.content.pm.ApplicationInfo
 import android.os.Build
@@ -156,7 +159,7 @@ fun AboutSettingsScreen(
 
 @Composable
 private fun AboutHeader(info: AboutInfo, modifier: Modifier = Modifier, onOpenBasti: () -> Unit = {}) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -201,7 +204,7 @@ private fun AboutHeader(info: AboutInfo, modifier: Modifier = Modifier, onOpenBa
 
 @Composable
 private fun AboutSection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
             Spacer(modifier = Modifier.height(4.dp))

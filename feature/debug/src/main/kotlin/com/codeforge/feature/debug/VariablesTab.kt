@@ -138,7 +138,7 @@ private fun VariableItem(
                         text = " : ${variable.type}",
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = CfColors.blueprint
                     )
                 }
 

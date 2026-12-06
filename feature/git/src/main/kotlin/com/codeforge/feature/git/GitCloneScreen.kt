@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.layout.Column
+import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,8 +61,8 @@ private fun GitCloneScreen(
 ) {
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground
+        color = CfColors.canvas,
+        contentColor = CfColors.text
     ) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
             Text(stringRes(R.string.git_repository_klonen), style = MaterialTheme.typography.headlineSmall)
@@ -112,7 +113,7 @@ private fun GitCloneScreen(
                 GitClonePhase.FAILED -> {
                     Text(
                         uiState.errorMessage ?: stringRes(R.string.common_klonen_fehlgeschlagen),
-                        color = MaterialTheme.colorScheme.error
+                        color = CfColors.error
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(onClick = { onEvent(GitCloneUiEvent.RetryClicked) }, modifier = Modifier.fillMaxWidth()) {

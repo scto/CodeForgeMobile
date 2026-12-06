@@ -115,6 +115,7 @@ fun SnippetSettingsScreen(
     }
 
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -305,7 +306,7 @@ private fun SnippetCard(
         ) {
             // Kürzel-Badge (Monospace)
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = CfColors.brand.copy(alpha = 0.12f),
                 shape = RoundedCornerShape(6.dp),
                 modifier = Modifier.padding(end = 12.dp)
             ) {
@@ -314,7 +315,7 @@ private fun SnippetCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = CfColors.text,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
@@ -333,13 +334,13 @@ private fun SnippetCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = CfColors.elevated,
                         shape = RoundedCornerShape(4.dp)
                     ) {
                         Text(
                             text = snippet.scope.joinToString(", ").ifEmpty { "all" },
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = CfColors.text,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
                     }

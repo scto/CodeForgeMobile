@@ -2,6 +2,9 @@
 package com.codeforge.feature.settings.tools
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +56,7 @@ fun FormattersScreen(
     var adding by remember { mutableStateOf(false) }
     if (adding) FormatterDialog(onDismiss = { adding = false }, onSave = { adding = false; onEvent(UserToolsEvent.SaveFormatter(it)) })
     Scaffold(
+        containerColor = CfColors.canvas,
         modifier = modifier,
         topBar = { SettingsTopBar(title = stringRes(R.string.user_formatters_title), onBack = onBack) },
         floatingActionButton = {
@@ -68,7 +72,7 @@ fun FormattersScreen(
             item(key = "intro") { Text(stringRes(R.string.user_formatters_intro), style = MaterialTheme.typography.bodyMedium) }
             if (state.formatters.isEmpty()) item(key = "empty") { Text(stringRes(R.string.user_formatters_empty)) }
             items(state.formatters, key = { it.pluginId + ":" + it.formatter.id }) { row ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
