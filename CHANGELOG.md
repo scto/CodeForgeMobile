@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.7.2] - 2026-12-07
+
 ### Geändert / Changed
 - **Flutter-Builds schneller und kleiner:** `flutter build apk` baut ohne eigene Angabe nur noch für die Architektur
   des Geräts (`--target-platform android-arm64` usw. statt arm + arm64 + x64); nach dem Build zeigt das Protokoll die
