@@ -26,6 +26,11 @@ object PluginManifestParser {
     private val CHOICE_ID = Regex("[a-z0-9][a-z0-9-]{0,31}")
     private const val OPTIONS = "options"
     private const val DEFAULT = "default"
+    private const val LANGUAGE_ID = "languageId"
+    private const val EXTENSIONS = "extensions"
+    private const val TOOLCHAINS = "toolchains"
+    private const val ENV = "env"
+    private const val CHECK = "check"
     private val SHA256 = Regex("[0-9a-f]{64}")
     private val TEMPLATE_LANGUAGES = setOf(
         ProjectTemplateContribution.LANGUAGE_KOTLIN, ProjectTemplateContribution.LANGUAGE_JAVA, ProjectTemplateContribution.LANGUAGE_DART
@@ -84,6 +89,13 @@ object PluginManifestParser {
         }
 
         val parsedContributes = parseContributes(root["contributes"] as? JsonObject)
+        require(parsedContributes.treeSitterGrammars.isEmpty() ||
+            (apiVersion >= TreeSitterRules.MIN_API && PluginPermissions.NATIVE in permissions)) {
+            "contributes.treeSitterGrammars braucht apiVersion ${TreeSitterRules.MIN_API} und die Berechtigung '${PluginPermissions.NATIVE}'"
+        }
+        require(apiVersion >= ToolchainRules.MIN_API || (parsedContributes.toolchains.isEmpty() && parsedContributes.usedToolchains.isEmpty())) {
+            "contributes.toolchains und \"toolchains\"-Verweise brauchen apiVersion ${ToolchainRules.MIN_API}"
+        }
         require(parsedContributes.tools.isEmpty() || PluginPermissions.SHELL in permissions) {
             "contributes.tools benötigt die Berechtigung '${PluginPermissions.SHELL}'"
         }
@@ -142,10 +154,10 @@ object PluginManifestParser {
                 LanguagePackContribution(it.req("locale"), it.req("label"), it.relPath("path"))
             },
             grammars = obj.objects("grammars").map {
-                GrammarContribution(it.req("languageId"), it.req("scopeName"), it.relPath("path"), it.stringList("extensions"))
+                GrammarContribution(it.req(LANGUAGE_ID), it.req("scopeName"), it.relPath("path"), it.stringList(EXTENSIONS))
             },
             snippets = obj.objects("snippets").map {
-                SnippetContribution(it.req("languageId"), it.relPath("path"))
+                SnippetContribution(it.req(LANGUAGE_ID), it.relPath("path"))
             },
             lspServers = obj.objects("lspServers").map {
                 val command = it.stringList("command")
@@ -158,21 +170,24 @@ object PluginManifestParser {
                     languages = languages,
                     command = command,
                     installScript = it.string("installScript"),
-                    env = it.stringMap("env").also { env ->
+                    env = it.stringMap(ENV).also { env ->
                         require(env.keys.all { k -> ENV_KEY.matches(k) }) { "lspServers: ungültiger Name in 'env'" }
                     },
                     rootMarkers = it.stringList("rootMarkers").also { markers ->
                         require(markers.all { m -> m.isNotBlank() && '/' !in m && ".." !in m }) {
                             "lspServers: 'rootMarkers' sind Dateinamen ohne Pfad"
                         }
-                    }
+                    },
+                    toolchains = it.toolchainRefs("lspServers")
                 )
             },
             extensionPack = obj.stringList("extensionPack"),
             extensionPackChoices = obj.objects("extensionPackChoices").map(::parsePackChoice),
             features = obj.stringList("features").filter { it in AppFeature.ALL }.distinct(),
-            commands = obj.objects("commands").map {
-                com.codeforge.core.domain.extension.ide.CommandContribution(it.req("id"), it.req(TITLE), it.string("category"))
+            commands = obj.objects("commands").map { parseCommand(it) },
+            treeSitterGrammars = obj.objects("treeSitterGrammars").map { parseTreeSitterGrammar(it) },
+            toolchains = obj.objects(TOOLCHAINS).map { parseToolchain(it) }.also { list ->
+                require(list.map { t -> t.id }.toSet().size == list.size) { "toolchains: doppelte ID" }
             },
             menus = parseMenus(obj["menus"] as? JsonObject),
             keybindings = obj.objects("keybindings").map {
@@ -185,7 +200,7 @@ object PluginManifestParser {
             formatters = obj.objects("formatters").map {
                 val command = it.stringList("command")
                 require(command.isNotEmpty()) { "formatters: 'command' darf nicht leer sein" }
-                val extensions = it.stringList("extensions").map { e -> e.removePrefix(".") }.filter { e -> e.isNotBlank() }
+                val extensions = it.stringList(EXTENSIONS).map { e -> e.removePrefix(".") }.filter { e -> e.isNotBlank() }
                 val fileNames = it.stringList("fileNames").filter { n -> n.isNotBlank() }
                 require(extensions.isNotEmpty() || fileNames.isNotEmpty()) { "formatters: 'extensions' oder 'fileNames' fehlt" }
                 val timeout = (it["timeoutSeconds"] as? JsonPrimitive)?.intOrNull ?: 15
@@ -196,7 +211,8 @@ object PluginManifestParser {
                     extensions = extensions,
                     fileNames = fileNames,
                     command = command,
-                    timeoutSeconds = timeout
+                    timeoutSeconds = timeout,
+                    toolchains = it.toolchainRefs("formatters")
                 )
             },
             tools = obj.objects("tools").map {
@@ -228,7 +244,8 @@ object PluginManifestParser {
                     command = command,
                     prompt = prompt,
                     confirm = it.string("confirm")?.takeIf { c -> c.isNotBlank() },
-                    timeoutSeconds = timeout
+                    timeoutSeconds = timeout,
+                    toolchains = it.toolchainRefs("tools")
                 )
             },
             agentTools = obj.objects("agentTools").map {
@@ -267,13 +284,86 @@ object PluginManifestParser {
         )
     }
 
+    private fun parseTreeSitterGrammar(obj: JsonObject): TreeSitterGrammarContribution {
+        val languageId = obj.req(LANGUAGE_ID)
+        val name = obj.req("name")
+        require(TreeSitterRules.NAME.matches(name)) { "treeSitterGrammars: ungültiger Name '$name' (a-z, 0-9, _)" }
+        val extensions = obj.stringList(EXTENSIONS).map { it.removePrefix(".") }.filter { it.isNotBlank() }
+        require(extensions.isNotEmpty()) { "treeSitterGrammars: '$languageId' braucht 'extensions'" }
+        val libraries = obj.stringMap("libraries")
+        require(libraries.isNotEmpty() && libraries.keys.all { it in TreeSitterRules.ABIS }) {
+            "treeSitterGrammars: 'libraries' braucht ABIs aus ${TreeSitterRules.ABIS.joinToString()}"
+        }
+        require(libraries.values.all { p -> p.endsWith(".so") && !p.startsWith("/") && p.split('/', '\\').none { it == ".." } }) {
+            "treeSitterGrammars: Bibliotheken sind relative .so-Pfade im Plugin"
+        }
+        return TreeSitterGrammarContribution(
+            languageId = languageId,
+            name = name,
+            extensions = extensions,
+            libraries = libraries,
+            highlights = obj.relPath("highlights"),
+            blocks = obj.string("blocks")?.let { obj.relPath("blocks") },
+            locals = obj.string("locals")?.let { obj.relPath("locals") }
+        )
+    }
+
+    private fun parseToolchain(obj: JsonObject): ToolchainContribution {
+        val id = obj.req("id")
+        require(ToolchainRules.ID.matches(id)) { "toolchains: ungültige ID '$id' (a-z, 0-9, . _ -)" }
+        val path = obj.req("path")
+        require(ToolchainRules.PATH_ROOTS.any { path.startsWith(it) } && ".." !in path) {
+            "toolchains: 'path' von '$id' muss mit \${deps}/ oder \${pluginDir}/ beginnen und darf kein '..' enthalten"
+        }
+        val check = obj.string(CHECK)?.takeIf { it.isNotBlank() }
+        require(check == null || (!check.startsWith("/") && ".." !in check)) { "toolchains: 'check' von '$id' muss relativ sein" }
+        val env = obj.stringMap(ENV)
+        require(env.keys.all { k -> ENV_KEY.matches(k) }) { "toolchains: ungültiger Name in 'env' von '$id'" }
+        return ToolchainContribution(id = id, label = obj.string("label") ?: id, path = path, check = check, env = env)
+    }
+
+    // `"toolchains": ["jdk-21"]` in Sprachservern, Werkzeugen und Formatierern.
+    private fun JsonObject.toolchainRefs(kind: String): List<String> = stringList(TOOLCHAINS).distinct().also { ids ->
+        require(ids.all { ToolchainRules.ID.matches(it) }) { "$kind: ungültige ID in 'toolchains'" }
+    }
+
+    private fun parseCommand(obj: JsonObject): com.codeforge.core.domain.extension.ide.CommandContribution {
+        val limits = com.codeforge.core.domain.extension.ide.CommandContribution
+        val keywords = obj.stringList("keywords").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
+        require(keywords.size <= limits.MAX_KEYWORDS && keywords.all { it.length <= limits.MAX_KEYWORD_LENGTH }) {
+            "commands: höchstens ${limits.MAX_KEYWORDS} 'keywords' mit je bis zu ${limits.MAX_KEYWORD_LENGTH} Zeichen"
+        }
+        return com.codeforge.core.domain.extension.ide.CommandContribution(
+            id = obj.req("id"),
+            title = obj.req(TITLE),
+            category = obj.string("category"),
+            keywords = keywords,
+            requiresActiveFile = (obj["requiresActiveFile"] as? JsonPrimitive)?.booleanOrNull == true,
+            requiresSelection = (obj["requiresSelection"] as? JsonPrimitive)?.booleanOrNull == true
+        )
+    }
+
     private fun parseSettings(obj: JsonObject): PluginSettingsContribution {
         val items = obj.objects("items").map { parseSettingItem(it) }
         require(items.isNotEmpty() && items.size <= PluginSettingsRules.MAX_ITEMS) {
             "settings: 1 bis ${PluginSettingsRules.MAX_ITEMS} Einträge in 'items'"
         }
         require(items.map { it.key }.toSet().size == items.size) { "settings: doppelte Schlüssel" }
-        return PluginSettingsContribution(title = obj.string(TITLE), items = items)
+        val group = obj.string("group")?.let { g ->
+            PluginSettingsGroup.fromId(g) ?: throw IllegalArgumentException(
+                "settings: unbekannte Gruppe '$g' (${PluginSettingsGroup.entries.joinToString { it.id }})"
+            )
+        }
+        val icon = obj.string("icon")?.also { i ->
+            require(i in PluginSettingsIcons.ALL) { "settings: unbekanntes Symbol '$i' (${PluginSettingsIcons.ALL.joinToString()})" }
+        }
+        return PluginSettingsContribution(
+            title = obj.string(TITLE),
+            items = items,
+            group = group,
+            icon = icon,
+            order = obj.int("order") ?: 0
+        )
     }
 
     private fun parseSettingItem(obj: JsonObject): PluginSettingItem {
@@ -304,8 +394,21 @@ object PluginManifestParser {
             options = options,
             min = obj.int("min"),
             max = obj.int("max"),
-            required = type == PluginSettingType.TEXT && (obj["required"] as? JsonPrimitive)?.booleanOrNull == true
+            required = type == PluginSettingType.TEXT && (obj["required"] as? JsonPrimitive)?.booleanOrNull == true,
+            pattern = obj.string("pattern")?.takeIf { type == PluginSettingType.TEXT && it.isNotEmpty() },
+            step = obj.int("step")?.takeIf { type == PluginSettingType.NUMBER }
         )
+        item.pattern?.let { p ->
+            require(p.length <= PluginSettingsRules.MAX_PATTERN) { "settings: 'pattern' von '$key' ist zu lang" }
+            require(runCatching { Regex(p) }.isSuccess) { "settings: 'pattern' von '$key' ist kein gültiger regulärer Ausdruck" }
+            require(item.matchesPattern(default)) { "settings: Vorgabe von '$key' passt nicht zu 'pattern'" }
+        }
+        item.step?.let { st ->
+            require(st > 0) { "settings: 'step' von '$key' muss größer als 0 sein" }
+            require(item.min != null && item.max != null && st <= item.max - item.min) {
+                "settings: 'step' von '$key' braucht 'min' und 'max' und darf nicht größer als der Bereich sein"
+            }
+        }
         require(item.normalize(default) == default) { "settings: Vorgabe von '$key' ist ungültig" }
         return item
     }
@@ -350,7 +453,7 @@ object PluginManifestParser {
         val name = obj.req("name")
         require(RequirementPolicy.isValidName(name)) { "requires: ungültiger Paketname '$name'" }
         if (manager != RequirementManager.DOWNLOAD) {
-            val check = obj.string("check")?.takeIf { c -> c.isNotBlank() } ?: name.substringAfterLast('/')
+            val check = obj.string(CHECK)?.takeIf { c -> c.isNotBlank() } ?: name.substringAfterLast('/')
             require(RequirementPolicy.isValidName(check)) { "requires: ungültiger 'check'-Name '$check'" }
             return RequirementContribution(manager, name, check)
         }
@@ -365,7 +468,7 @@ object PluginManifestParser {
         require(arch == null || arch in RequirementPolicy.ARCHES) { "requires: 'arch' muss aarch64, x86_64, arm oder i686 sein" }
         val strip = (obj["stripTopDir"] as? JsonPrimitive)?.booleanOrNull ?: false
         require(!strip || archive != DownloadArchive.FILE) { "requires: 'stripTopDir' nur bei zip, tar.gz oder tar.xz" }
-        return RequirementContribution(manager, name, obj.relPath("check"), url, sha, archive, arch, strip)
+        return RequirementContribution(manager, name, obj.relPath(CHECK), url, sha, archive, arch, strip)
     }
 
     private fun JsonObject.stringMap(key: String): Map<String, String> =

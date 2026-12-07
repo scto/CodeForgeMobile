@@ -31,7 +31,8 @@ class CommandPaletteImpl @Inject constructor(providers: Set<@JvmSuppressWildcard
 }
 
 /**
- * Filtert Palette-Einträge unscharf: alle Suchwörter müssen (als Teilfolge) im Titel oder Detail vorkommen.
+ * Filtert Palette-Einträge unscharf: alle Suchwörter müssen (als Teilfolge) im Titel, Detail oder in den Suchbegriffen
+ * vorkommen.
  * Sortierung: Treffer am Wortanfang vor Teilfolgen-Treffern, sonst nach Bereich.
  */
 object CommandPaletteFilter {
@@ -46,7 +47,7 @@ object CommandPaletteFilter {
         val terms = query.trim().lowercase().split(' ').filter { it.isNotBlank() }
         if (terms.isEmpty()) return items.sortedBy { it.category.ordinal }
         return items.mapNotNull { item ->
-            val haystack = (item.title + " " + item.detail.orEmpty()).lowercase()
+            val haystack = (item.title + " " + item.detail.orEmpty() + " " + item.keywords.joinToString(" ")).lowercase()
             val scores = terms.map { score(haystack, it) ?: return@mapNotNull null }
             item to scores.max()
         }

@@ -70,7 +70,9 @@ data class PaletteItem(
     /** Zweite Zeile, z. B. die Befehls-ID. */
     val detail: String? = null,
     /** Tastenkürzel zur Anzeige. */
-    val shortcut: String? = null
+    val shortcut: String? = null,
+    /** Zusätzliche Suchbegriffe (nicht angezeigt), z. B. aus `contributes.commands.keywords`. */
+    val keywords: List<String> = emptyList()
 )
 
 /** Plugin-Befehl (API 2) als Eingabe. */
@@ -87,8 +89,10 @@ data class PaletteContext(
     val pluginCommands: List<PalettePluginCommand> = emptyList(),
     /** Befehlsverzeichnis der API 5. */
     val ideCommands: List<IdeCommandInfo> = emptyList(),
-    /** Befehle, deren `contributes.menus.commandPalette`-Bedingung gerade nicht gilt. */
+    /** Befehle, deren `contributes.menus.commandPalette`-Bedingung oder `requires…`-Angabe gerade nicht gilt. */
     val hiddenCommandIds: Set<String> = emptySet(),
+    /** Suchbegriffe je Befehls-ID (`contributes.commands.keywords`). */
+    val commandKeywords: Map<String, List<String>> = emptyMap(),
     /** Fertige Einträge anderer Quellen (Plugin-Editor-Aktionen, Ausführen/Testen, Plugin-Bereiche). */
     val contributed: List<PaletteItem> = emptyList(),
 ) {

@@ -26,29 +26,82 @@ data class PluginSettingItem(
     val min: Int? = null,
     val max: Int? = null,
     /** Pflichtfeld (`"required": true`, nur Text): leer = Plugin braucht noch Einstellungen. */
-    val required: Boolean = false
-)
+    val required: Boolean = false,
+    /** Regulärer Ausdruck, dem ein nicht leerer Text ganz entsprechen muss (`"pattern"`, nur Text, API 6). */
+    val pattern: String? = null,
+    /** Schrittweite einer Zahl (`"step"`, API 6); mit [min] und [max] erscheint ein Schieberegler. */
+    val step: Int? = null
+) {
+    /** Ob die Zahl als Schieberegler angezeigt wird (Bereich und Schrittweite bekannt). */
+    val isSlider: Boolean get() = type == PluginSettingType.NUMBER && min != null && max != null && step != null
+}
+
+/** Ob [text] zum `pattern` passt (leerer Text passt immer; Pflichtfelder prüft [missingRequiredSettings]). */
+fun PluginSettingItem.matchesPattern(text: String): Boolean {
+    val regex = pattern ?: return true
+    return text.isEmpty() || runCatching { Regex(regex).matches(text) }.getOrDefault(false)
+}
+
+/**
+ * Gruppe einer Plugin-Einstellungsseite in der Einstellungsübersicht (`contributes.settings.group`, API 6). Ohne Gruppe
+ * steht die Seite unter „Plugin-Einstellungen“.
+ */
+enum class PluginSettingsGroup(val id: String) {
+    APPEARANCE("appearance"),
+    LANGUAGES("languages"),
+    BUILD("build"),
+    TOOLS("tools"),
+    SYSTEM("system");
+
+    /** Suche nach der ID aus dem Manifest. */
+    companion object {
+        /** Gruppe zur [id] oder `null`, wenn diese App sie nicht kennt. */
+        fun fromId(id: String): PluginSettingsGroup? = entries.firstOrNull { it.id == id }
+    }
+}
+
+/** Symbole, die eine Plugin-Einstellungsseite in der Übersicht zeigen darf (`contributes.settings.icon`). */
+object PluginSettingsIcons {
+    val ALL: Set<String> = setOf(
+        "extension", "palette", "code", "translate", "build", "terminal", "key", "cloud", "bug", "settings", "text", "language"
+    )
+}
 
 /** Pflichtfelder von [items], die mit [values] (wirksame Werte) noch leer sind. */
 fun missingRequiredSettings(items: List<PluginSettingItem>, values: Map<String, String>): List<PluginSettingItem> =
     items.filter { it.required && (values[it.key] ?: it.default).isBlank() }
 
-/** Einstellungsseite eines Plugins (`contributes.settings`). */
-data class PluginSettingsContribution(val title: String?, val items: List<PluginSettingItem>)
+/**
+ * Einstellungsseite eines Plugins (`contributes.settings`). [group], [icon] und [order] (API 6) ordnen sie in der
+ * Einstellungsübersicht ein; kleinere [order] stehen weiter oben.
+ */
+data class PluginSettingsContribution(
+    val title: String?,
+    val items: List<PluginSettingItem>,
+    val group: PluginSettingsGroup? = null,
+    val icon: String? = null,
+    val order: Int = 0
+)
 
 /** Gültiger Wert für [raw]: Ja/Nein, Zahl im Bereich, bekannte Auswahl; sonst [PluginSettingItem.default]. */
 fun PluginSettingItem.normalize(raw: String?): String {
     val value = raw ?: return default
     return when (type) {
-        PluginSettingType.TEXT -> value.take(PluginSettingsRules.MAX_TEXT)
+        PluginSettingType.TEXT -> value.take(PluginSettingsRules.MAX_TEXT).takeIf { matchesPattern(it) } ?: default
         PluginSettingType.BOOLEAN -> value.toBooleanStrictOrNull()?.toString() ?: default
         PluginSettingType.CHOICE -> value.takeIf { v -> options.any { it.value == v } } ?: default
         PluginSettingType.NUMBER -> clampNumber(value) ?: default
     }
 }
 
-private fun PluginSettingItem.clampNumber(value: String): String? =
-    value.trim().toIntOrNull()?.coerceIn(min ?: Int.MIN_VALUE, max ?: Int.MAX_VALUE)?.toString()
+private fun PluginSettingItem.clampNumber(value: String): String? {
+    val clamped = value.trim().toIntOrNull()?.coerceIn(min ?: Int.MIN_VALUE, max ?: Int.MAX_VALUE) ?: return null
+    val s = step ?: return clamped.toString()
+    val base = min ?: 0
+    // Auf das nächste Vielfache der Schrittweite ab [min] runden, ohne den Bereich zu verlassen.
+    val snapped = base + Math.round((clamped - base).toDouble() / s).toInt() * s
+    return snapped.coerceIn(min ?: Int.MIN_VALUE, max ?: Int.MAX_VALUE).toString()
+}
 
 /** Wirksame Werte aller [items]: gespeicherte, sonst Vorgaben. */
 fun List<PluginSettingItem>.effectiveValues(stored: Map<String, String>): Map<String, String> =
@@ -81,6 +134,9 @@ object PluginSettingsRules {
 
     /** Höchstlänge eines Textwerts. */
     const val MAX_TEXT = 2_000
+
+    /** Höchstlänge eines `pattern`. */
+    const val MAX_PATTERN = 200
 
     /** Gültige Schlüssel. */
     val KEY: Regex = Regex("[A-Za-z][A-Za-z0-9_.-]{0,63}")

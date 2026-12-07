@@ -5,6 +5,8 @@
 package com.codeforge.feature.editor
 
 import android.content.Context
+import com.codeforge.core.domain.extension.Resolved
+import com.codeforge.core.domain.extension.TreeSitterGrammarContribution
 import android.util.Log
 import com.codeforge.feature.editor.lsp.LspAwareLanguage
 import com.codeforge.feature.editor.lsp.LspCompletionProvider
@@ -61,8 +63,12 @@ object EditorLanguageFactory {
         useTreeSitter: Boolean,
         completionProvider: LspCompletionProvider?,
         /** Scope einer Plugin-Grammatik (nur relevant für Dateien ohne eingebaute Grammatik, d. h. [EditorLanguageType.PLAIN]). */
-        extensionScope: String? = null
-    ): Language = TabPolicyLanguage(createInner(context, path, languageType, useTreeSitter, completionProvider, extensionScope))
+        extensionScope: String? = null,
+        /** API 6: Tree-sitter-Grammatik eines Plugins (nur für Dateien ohne eingebauten Tree-sitter-Parser). */
+        pluginTreeSitter: Resolved<TreeSitterGrammarContribution>? = null
+    ): Language = TabPolicyLanguage(
+        createInner(context, path, languageType, useTreeSitter, completionProvider, extensionScope, pluginTreeSitter)
+    )
 
     private fun createInner(
         context: Context,
@@ -70,7 +76,8 @@ object EditorLanguageFactory {
         languageType: EditorLanguageType,
         useTreeSitter: Boolean,
         completionProvider: LspCompletionProvider?,
-        extensionScope: String?
+        extensionScope: String?,
+        pluginTreeSitter: Resolved<TreeSitterGrammarContribution>?
     ): Language {
         // TextMateLanguage.create(scope, autoCompleteSymbols) — zweiter Parameter aktiviert
         // sora-editors eingebaute Symbol-Vervollständigung (Klammern/Bezeichner aus dem
@@ -88,11 +95,12 @@ object EditorLanguageFactory {
         // Tree-sitter (Einstellung „Tree-sitter verwenden“) für Sprachen mit eingebautem Parser (Kotlin, Java, JSON, XML,
         // C, C++) ersetzt nur die Basissprache; Wortliste und LSP liegen wie bei TextMate darüber. Farben überträgt
         // TreeSitterColors aus dem aktiven TextMate-Theme. Fehlt der Parser oder scheitert das Laden, gilt TextMate.
+        // Plugin-Grammatiken (API 6) gelten unabhängig von der Einstellung: das installierte Plugin ist die Zustimmung.
         val treeSitter = if (useTreeSitter) {
             TreeSitterGrammar.fromPath(path)?.let { TreeSitterLanguageSupport.createLanguage(context, it) }
         } else {
             null
-        }
+        } ?: pluginTreeSitter?.let { TreeSitterLanguageSupport.createPluginLanguage(it) }
         val base = treeSitter ?: baseLanguage(languageType, scopeOverride)
         val languageId = when (languageType) {
             EditorLanguageType.KOTLIN, EditorLanguageType.GRADLE_KTS -> "kotlin"

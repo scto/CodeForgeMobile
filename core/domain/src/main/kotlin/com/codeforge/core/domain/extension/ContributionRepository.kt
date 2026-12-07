@@ -34,7 +34,11 @@ data class ActiveContributions(
     /** Seit API 5: Befehls-Titel, Menüeinträge und Tastenkürzel aktiver Plugins. */
     val commands: List<Resolved<com.codeforge.core.domain.extension.ide.CommandContribution>> = emptyList(),
     val menus: List<Resolved<com.codeforge.core.domain.extension.ide.MenuContribution>> = emptyList(),
-    val keybindings: List<Resolved<com.codeforge.core.domain.extension.ide.KeybindingContribution>> = emptyList()
+    val keybindings: List<Resolved<com.codeforge.core.domain.extension.ide.KeybindingContribution>> = emptyList(),
+    /** Seit API 6: Toolchains aktiver Plugins (gleiche ID: der erste Anbieter gewinnt). */
+    val toolchains: List<Resolved<ToolchainContribution>> = emptyList(),
+    /** Seit API 6: Tree-sitter-Grammatiken (gleiche Sprache: die erste gewinnt). */
+    val treeSitterGrammars: List<Resolved<TreeSitterGrammarContribution>> = emptyList()
 ) {
 
     companion object {
@@ -67,7 +71,9 @@ data class ActiveContributions(
                 features = collect({ it.features }, { it }),
                 commands = entries.flatMap { (m, dir) -> m.contributes.commands.map { Resolved(m.id, dir, it) } },
                 menus = entries.flatMap { (m, dir) -> m.contributes.menus.map { Resolved(m.id, dir, it) } },
-                keybindings = entries.flatMap { (m, dir) -> m.contributes.keybindings.map { Resolved(m.id, dir, it) } }
+                keybindings = entries.flatMap { (m, dir) -> m.contributes.keybindings.map { Resolved(m.id, dir, it) } },
+                toolchains = collect({ it.toolchains }, { it.id }),
+                treeSitterGrammars = collect({ it.treeSitterGrammars }, { it.languageId })
             )
         }
     }

@@ -82,6 +82,7 @@ fun CodeForgeTheme(
     extensionThemes: List<ExtensionColorTheme> = emptyList(),
     iconTheme: ExtensionIconTheme? = null,
     grammars: List<Resolved<GrammarContribution>> = emptyList(),
+    treeSitterGrammars: List<Resolved<com.codeforge.core.domain.extension.TreeSitterGrammarContribution>> = emptyList(),
     content: @Composable () -> Unit
 ) {
     val isDark = themeState.resolveIsDark(isSystemInDarkTheme(), extensionTheme)
@@ -117,6 +118,7 @@ fun CodeForgeTheme(
             LocalEditorThemes provides editorThemes,
             LocalIconTheme provides iconTheme,
             LocalActiveGrammars provides grammars,
+            LocalActiveTreeSitterGrammars provides treeSitterGrammars,
             content = content
         )
     }

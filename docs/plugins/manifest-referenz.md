@@ -162,6 +162,30 @@ Datei (`path`): `{ "strings": { "<Name der String-Ressource>": "Übersetzter Tex
 * **Code-Plugins** lesen sie mit `context.settings().getString/getBoolean/getInt(key)` und hören mit
   `addChangeListener { key -> … }` auf Änderungen.
 
+### Einordnen, Formatprüfung, Schieberegler (API 6)
+
+```json
+"settings": {
+  "title": "Kotlin", "group": "languages", "icon": "code", "order": 10,
+  "items": [
+    { "key": "pkg",  "type": "text",   "title": "Paket-Präfix", "default": "com.app",
+      "pattern": "[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*" },
+    { "key": "heap", "type": "number", "title": "Max. Heap (MB)", "min": 256, "max": 2048, "step": 128, "default": 768 }
+  ]
+}
+```
+
+* `group` ordnet die Seite in der Einstellungsübersicht ein: `appearance` (Darstellung & Editor), `languages`
+  (eigener Abschnitt „Sprachen“), `build` (Build & Ausführen), `tools` (Erweiterungen), `system`. Ohne Gruppe – oder
+  mit einer Gruppe, die eine ältere App nicht kennt – steht sie unter „Plugin-Einstellungen“.
+* `icon`: `extension`, `palette`, `code`, `translate`, `language`, `build`, `terminal`, `key`, `cloud`, `bug`,
+  `settings`, `text`. `order`: kleinere Werte stehen weiter oben (danach alphabetisch).
+* `pattern` (nur `text`): regulärer Ausdruck, dem ein nicht leerer Wert ganz entsprechen muss (höchstens 200 Zeichen).
+  Ungültige Eingaben werden markiert und nicht gespeichert; `default` muss passen.
+* `step` (nur `number`, braucht `min` und `max`): Werte werden auf Vielfache von `step` ab `min` gerundet; die Seite
+  zeigt einen Schieberegler.
+* Diese Felder brauchen keine `apiVersion` 6: Ältere Apps ignorieren sie und zeigen ein normales Eingabefeld.
+
 ## Language Server (`lspServers`)
 
 Alle Sprachserver kommen aus Plugins (die App hat keinen eingebauten Katalog mehr). Für eine Sprache gewinnt der erste aktivierte Plugin-Server, den der Nutzer nicht abgeschaltet hat (Einstellungen → Sprachserver).
@@ -186,6 +210,56 @@ Alle Sprachserver kommen aus Plugins (die App hat keinen eingebauten Katalog meh
 * Robustheit: Jede Anfrage hat ein Zeitlimit (z. B. 10 s Vervollständigung, 60 s Umbenennen, 180 s `initialize`),
   danach `$/cancelRequest`. Ein abgestürzter Server wird automatisch neu gestartet; nach mehr als 3 Abstürzen in
   3 Minuten nicht mehr (Hinweis im Editor, Neustart über die Sitzungsliste).
+
+## Toolchains (`toolchains`, API 6)
+
+Eine Toolchain ist ein benannter Ordner mit Umgebungsvariablen, meist ein Download aus `requires`. Andere Beiträge –
+auch aus anderen Plugins – binden sie über ihre ID ein. So wird z. B. ein JDK einmal installiert und von mehreren
+Sprach-Plugins geteilt.
+
+```json
+{ "id": "dev.jdk21", "apiVersion": 6, "contributes": {
+    "requires": [{ "manager": "download", "name": "jdk-21", "check": "bin/java", "arch": "aarch64",
+                   "url": "https://…/jdk-21-aarch64.tar.xz", "sha256": "…", "archive": "tar.xz", "stripTopDir": true }],
+    "toolchains": [{ "id": "jdk-21", "label": "JDK 21", "path": "${deps}/jdk-21", "check": "bin/java",
+                     "env": { "JAVA_HOME": "${toolchain}", "PATH": "${toolchain}/bin" } }] } }
+```
+
+```json
+{ "id": "dev.kotlin", "apiVersion": 6, "dependsOn": ["dev.jdk21"], "contributes": {
+    "lspServers": [{ "id": "kls", "languages": ["kotlin"], "toolchains": ["jdk-21"],
+                     "command": ["${toolchain:jdk-21}/bin/java", "-jar", "${pluginDir}/kls.jar"] }] } }
+```
+
+* `path` beginnt mit `${deps}/` oder `${pluginDir}/` (kein `..`); `check` ist eine Datei relativ dazu, die vorhanden
+  sein muss. In `env` steht `${toolchain}` für den Ordner; `PATH` wird vor den bisherigen Suchpfad gestellt.
+* Nutzen: `"toolchains": ["<id>"]` in `lspServers`, `tools` und `formatters` übernimmt die Umgebung; `${toolchain:<id>}`
+  in `command` und `env` setzt den Ordner ein. Eigene `env`-Werte des Beitrags gewinnen (außer `PATH`, das verkettet wird).
+* Fehlt eine Toolchain (kein aktives Plugin bietet sie an oder `check` fehlt), startet der Sprachserver nicht, das
+  Werkzeug meldet „Toolchain fehlt“ und der Formatierer wird übersprungen. Nutzer installieren sie über die
+  Voraussetzungen des anbietenden Plugins; Verbraucher sollten es in `dependsOn` nennen.
+* Gleiche ID in mehreren Plugins: der erste aktive Anbieter gewinnt.
+* Braucht `apiVersion: 6` – ältere Apps lehnen solche Plugins ab, statt sie halb zu laden.
+
+## Tree-sitter-Grammatiken (`treeSitterGrammars`, API 6)
+
+```json
+{ "id": "dev.zig.treesitter", "apiVersion": 6, "permissions": ["native"], "contributes": {
+    "treeSitterGrammars": [{ "languageId": "zig", "name": "zig", "extensions": ["zig"],
+      "libraries": { "arm64-v8a": "native/arm64-v8a/libtree-sitter-zig.so",
+                     "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-zig.so" },
+      "highlights": "queries/highlights.scm", "blocks": "queries/blocks.scm", "locals": "queries/locals.scm" }] } }
+```
+
+* Die Bibliothek muss das Symbol `tree_sitter_<name>` exportieren und für Android gebaut sein (NDK, je ABI).
+  ABI-Version der Grammatik 13 oder 14 (Tree-sitter-Laufzeit des Editors, android-tree-sitter 4.3); andere Versionen
+  werden nicht geladen, die Datei fällt auf TextMate bzw. Klartext zurück.
+* Gilt nur für Dateien ohne eingebauten Tree-sitter-Parser (Kotlin, Java, JSON, XML, C, C++, Bash, CMake, TOML, YAML)
+  und unabhängig von der Einstellung „Tree-sitter verwenden“. Farben kommen aus dem aktiven Theme (Capture-Namen wie
+  `@keyword`, `@string`, `@function`).
+* **Sicherheit:** Die `.so` ist nativer Code im App-Prozess. Deshalb Berechtigung `native` und `apiVersion` 6 Pflicht;
+  der Store nimmt keine `.so` an – solche Plugins gibt es nur per Sideload aus vertrauenswürdiger Quelle.
+* Pfade relativ zum Plugin, ohne `..`; Bibliotheken enden auf `.so`.
 
 ## Projektvorlagen (`projectTemplates`)
 
@@ -277,6 +351,19 @@ class MyPlugin : CodeForgePlugin {
   `FILE_CONTEXT_MENU` → Kontextmenü im Dateibaum (Befehl bekommt den gewählten Pfad).
 * **Ereignisse:** `FileOpened/FileSaved/FileClosed` (Editor), `GitCommitted/GitBranchChanged` (Git-Panel). Zustellung asynchron; ein werfender Listener stört weder andere Plugins noch die App.
 * **Grenzen:** max. 100 Befehle/Menüeinträge je Plugin, Titel ≤ 120 Zeichen, Nachrichten ≤ 500 Zeichen, Befehl wird nach 60 s abgebrochen.
+
+### Suchbegriffe und Bedingungen in der Befehlspalette (API 6)
+
+```json
+"commands": [
+  { "id": "dev.b64.encode", "title": "Base64: Text kodieren", "category": "Werkzeuge",
+    "keywords": ["base64", "encode", "verschlüsseln"], "requiresSelection": true }
+]
+```
+
+* `keywords`: bis zu 10 Begriffe (je ≤ 30 Zeichen); die Palette findet den Befehl auch darüber, angezeigt werden sie nicht.
+* `requiresActiveFile` / `requiresSelection`: der Befehl erscheint in der Palette nur mit offener Datei bzw. mit
+  markiertem Text. Für feinere Regeln (Dateityp, Projekt, Git) weiterhin `menus.commandPalette` mit `when`.
 * Beim Deaktivieren/Deinstallieren/Fehlschlagen von `onLoad` werden alle Registrierungen des Plugins entfernt.
 
 ## Kompatibilität (`minHostVersion`, `dependsOn`)
@@ -341,4 +428,8 @@ Die öffentliche Binär-API des SDK ist in `libs/plugin-api/api/plugin-api.api` 
 | Code-Plugin-Hooks | umgesetzt (Phase 6): Befehle, Menüs, Datei-/Git-Ereignisse, Berechtigungen |
 | `lspServers` | umgesetzt (Resolver) |
 | `projectTemplates` | umgesetzt: Projekt-Assistent, Store-Kategorie „Projektvorlagen“; nicht auf Gerät getestet |
+| `settings` (API 6: `group`, `icon`, `order`, `pattern`, `step`) | umgesetzt; nicht auf Gerät getestet |
+| `commands` (API 6: `keywords`, `requiresActiveFile`, `requiresSelection`) | umgesetzt: Befehlspalette des Editors; nicht auf Gerät getestet |
+| `toolchains` | umgesetzt (API 6): Sprachserver, Werkzeuge, Formatierer; nicht auf Gerät getestet |
+| `treeSitterGrammars` | umgesetzt (API 6, Berechtigung `native`, nur Sideload); nicht auf Gerät getestet |
 | Geräteprüfung | alles bisher nur per Unit-Test/Kompilierung geprüft, siehe `.agents/agy/61-erweiterungssystem-geraetepruefung.md` |

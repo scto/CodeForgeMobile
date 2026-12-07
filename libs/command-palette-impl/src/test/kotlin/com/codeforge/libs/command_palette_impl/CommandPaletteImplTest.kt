@@ -145,4 +145,22 @@ class CommandPaletteImplTest {
         override val order = order
         override fun items(context: PaletteContext) = f(context)
     }
+
+    @Test
+    fun findsPluginCommandsByKeywordAndHidesUnavailable() {
+        val context = PaletteContext(
+            filePath = "/p/A.kt", isLspConnected = false, capabilities = null,
+            ideCommands = listOf(
+                IdeCommandInfo("b64.encode", "Base64: Text kodieren", "Werkzeuge", "b64"),
+                IdeCommandInfo("b64.decode", "Base64: Text dekodieren", "Werkzeuge", "b64")
+            ),
+            hiddenCommandIds = setOf("b64.decode"),
+            commandKeywords = mapOf("b64.encode" to listOf("verschlüsseln", "encode"))
+        )
+        val palette = CommandPaletteImpl.withBuiltins()
+        val items = palette.items(context)
+        assertFalse(items.any { (it.action as? PaletteAction.IdeCommand)?.id == "b64.decode" })
+        val hits = palette.filter(items, "verschl")
+        assertEquals(PaletteAction.IdeCommand("b64.encode"), hits.first().action)
+    }
 }

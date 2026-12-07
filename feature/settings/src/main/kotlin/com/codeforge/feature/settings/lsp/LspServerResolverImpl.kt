@@ -1,6 +1,7 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.lsp
 
+import com.codeforge.core.domain.extension.mergeInto
 import com.codeforge.core.domain.config.IdeConfig
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.lspFor
@@ -14,6 +15,8 @@ import com.codeforge.core.domain.model.LspServerLaunch
 import com.codeforge.core.domain.repository.LspServerResolver
 import com.codeforge.core.domain.repository.LspSettingsRepository
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
+import com.codeforge.core.domain.extension.ToolchainRules
+import com.codeforge.core.domain.extension.resolveToolchains
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -89,7 +92,14 @@ class LspServerResolverImpl internal constructor(
             command = (override?.command ?: server.command) + override?.args.orEmpty(),
             env = server.env + override?.env.orEmpty(),
         )
-        val (rawCommand, rawEnv) = effective.expand(pluginDir, home, depsDir.absolutePath, jvmArgs)
+        val (expandedCommand, expandedEnv) = effective.expand(pluginDir, home, depsDir.absolutePath, jvmArgs)
+        // API 6: Toolchains (Feld `toolchains` und `${'$'}{toolchain:<id>}`); fehlt eine, ist der Server nicht startbar.
+        val toolchains = contributionRepository.contributions.value.resolveToolchains(
+            effective.toolchains + ToolchainRules.referencedIn(expandedCommand + expandedEnv.values),
+            depsDir.absolutePath
+        ) { File(it).exists() }
+        val rawCommand = expandedCommand.map(toolchains::expand)
+        val rawEnv = toolchains.mergeInto(expandedEnv.mapValues { (_, v) -> toolchains.expand(v) })
         // `${'$'}{setting:key}` aus der Einstellungsseite des Plugins bzw. settings.json → plugins.
         val command = contributionRepository.withSettings(pluginId, rawCommand)
             .let { c -> c.mapIndexed { i, arg -> if (i == 0) cfg.toolPaths[arg] ?: arg else arg } }
@@ -98,7 +108,7 @@ class LspServerResolverImpl internal constructor(
         val missing = command.withIndex().any { (i, arg) ->
             arg.startsWith("/") && (i == 0 || arg.startsWith(depsDir.absolutePath)) && !File(arg).exists()
         }
-        if (command.isEmpty() || missing) return null
+        if (command.isEmpty() || missing || !toolchains.isComplete) return null
         val base = baseEnvironment()
         // Optionen (…_OPTS/…_OPTIONS) werden an eigene Werte des Nutzers angehängt, PATH wird vorangestellt (z. B. zig
         // für zls); alles andere (z. B. JAVA_HOME des Plugins: JDT LS braucht JDK 21) ersetzt den Wert.

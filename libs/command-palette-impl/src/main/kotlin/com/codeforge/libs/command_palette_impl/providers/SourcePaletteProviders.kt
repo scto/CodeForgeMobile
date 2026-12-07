@@ -84,7 +84,13 @@ class IdeCommandPaletteProvider(private val category: PaletteCategory, override 
         return context.ideCommands
             .filter { it.id !in legacy && it.id !in context.hiddenCommandIds }
             .filter { IdeCommandAreas.categoryOf(it.id, it.pluginId) == category }
-            .map { PaletteItem(PaletteAction.IdeCommand(it.id), it.title, category, detail = "${it.category} · ${it.id}") }
+            .map {
+                PaletteItem(
+                    PaletteAction.IdeCommand(it.id), it.title, category,
+                    detail = "${it.category} · ${it.id}",
+                    keywords = context.commandKeywords[it.id].orEmpty()
+                )
+            }
     }
 }
 

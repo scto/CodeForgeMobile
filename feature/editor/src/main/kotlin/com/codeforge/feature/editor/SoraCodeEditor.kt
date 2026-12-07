@@ -22,6 +22,7 @@
  */
 package com.codeforge.feature.editor
 
+import com.codeforge.core.domain.extension.treeSitterGrammarForPath
 import com.codeforge.core.domain.extension.grammarForPath
 import com.codeforge.ui3.CfColors
 import android.graphics.Typeface
@@ -185,6 +186,16 @@ fun SoraCodeEditor(
             TextMateAssetLoader.registerExternalTheme(it.id, it.filePath, it.isDark)
         }?.id
     }
+    // API 6: Tree-sitter-Grammatik aus einem Plugin für Dateien ohne eingebauten Tree-sitter-Parser.
+    val pluginTreeSitterGrammars = com.codeforge.core.designsystem.LocalActiveTreeSitterGrammars.current
+    val pluginTreeSitter = remember(path, pluginTreeSitterGrammars) {
+        if (pluginTreeSitterGrammars.isEmpty() || com.codeforge.feature.editor.treesitter.TreeSitterGrammar.fromPath(path) != null) {
+            null
+        } else {
+            com.codeforge.core.domain.extension.ActiveContributions(treeSitterGrammars = pluginTreeSitterGrammars)
+                .treeSitterGrammarForPath(path)
+        }
+    }
     // Grammatik aus einem Plugin für Dateien ohne eingebaute Grammatik (Zuordnung über Dateiendung).
     val pluginGrammars = com.codeforge.core.designsystem.LocalActiveGrammars.current
     val extensionScope = remember(path, language, pluginGrammars) {
@@ -281,7 +292,8 @@ fun SoraCodeEditor(
                         languageType = language,
                         useTreeSitter = settings.useTreeSitter,
                         completionProvider = completionProvider,
-                        extensionScope = extensionScope
+                        extensionScope = extensionScope,
+                        pluginTreeSitter = pluginTreeSitter
                     )
                 )
 

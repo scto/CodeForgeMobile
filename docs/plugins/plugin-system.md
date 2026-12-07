@@ -70,7 +70,9 @@ Die Plugin-Ansicht zeigt bei Code-Plugins Signatur (`signer`), Herkunft (`build-
 | `settings` | Deklarative Einstellungsseite (Pflichtfelder lösen roten Marker aus) | – |
 | `features` | Schaltet App-Funktionen frei (z. B. `debugger`) | – |
 | `agentTools`, `mcpServers` | Werkzeuge und MCP-Server für den KI-Agenten (Sideload) | – |
-| `commands`, `menus`, `keybindings` | Befehle, Menüeinträge, Tastenkürzel (Code-Plugins) | `plugin` |
+| `commands`, `menus`, `keybindings` | Befehle, Menüeinträge, Tastenkürzel (Code-Plugins); ab API 6 mit Suchbegriffen und Bedingungen | `plugin` |
+| `toolchains` | Benannte Toolchain (Ordner + Umgebung, z. B. JDK), nutzbar von Sprachservern, Werkzeugen, Formatierern aller Plugins (API 6) | – |
+| `treeSitterGrammars` | Tree-sitter-Parser (`.so` je ABI) + Queries; Berechtigung `native`, nur Sideload (API 6) | – |
 
 Feldreferenz: [Manifest-Referenz](manifest-referenz.md).
 
@@ -83,6 +85,7 @@ Feldreferenz: [Manifest-Referenz](manifest-referenz.md).
 | 3 | Editor-Aktionen, Schnellkorrekturen, Vervollständigung, Hover, Ausführen/Tests, Oberflächen, Benachrichtigungen |
 | 4 | Projekt-/Build-Dienst, Plugin-Dienste, Vorschauen, `activationEvents`, Katalogangaben (`categories`, `tags`), Signaturen |
 | 5 | `PluginContext.ide()`: Befehle, Ereignisbus, App-Einstellungen, Editor, Dateien, Git, Navigation, Statusleiste; Compose-Oberflächen über `:libs:plugin-ui-api` |
+| 6 | `toolchains`, `treeSitterGrammars` (Berechtigung `native`); Einstellungen mit `group`/`icon`/`order`, `pattern`, `step`; Befehle mit `keywords`, `requiresActiveFile`, `requiresSelection`. Die Code-API (`:libs:plugin-api`) ist unverändert. |
 
 Ein Manifest mit einer höheren `apiVersion`, als die App kennt, wird abgelehnt. Details: [API-Referenz](api-referenz.md).
 
@@ -91,7 +94,8 @@ Ein Manifest mit einer höheren `apiVersion`, als die App kennt, wird abgelehnt.
 Code-Plugins müssen jede Schnittstelle im Manifest anfordern; unbekannte Werte lehnen die Installation ab.
 `commands`, `menus`, `file-events`, `git-events`, `shell`, `lsp`, `agent`, `editor`, `build-events`,
 `project-events`, `ui`, `run`, `notifications`, ab API 4 `project`, `build`, `network`, ab API 5
-`commands.execute`, `events`, `settings.read`/`settings.write`, `files.read`/`files.write`, `git.read`/`git.write`.
+`commands.execute`, `events`, `settings.read`/`settings.write`, `files.read`/`files.write`, `git.read`/`git.write`,
+ab API 6 `native` (Tree-sitter-Bibliotheken).
 Sandbox-Plugins erhalten `editor` sowie aus API 5 `commands`, `events` und `ui` (Statusleiste, Befehle mit Menüs) –
 siehe [API-Referenz, Abschnitt 6.1](api-referenz.md).
 
@@ -108,7 +112,8 @@ siehe [API-Referenz, Abschnitt 6.1](api-referenz.md).
 
 ## Einstellungen
 
-Reihenfolge (spätere gewinnt): Standard des Plugins < Plugin-Seite in der App < `~/.codeforge/settings.json`
+Seiten erscheinen in der Einstellungsübersicht, ab API 6 eingeordnet nach `group` (Darstellung, Sprachen, Build,
+Werkzeuge, System), sonst unter „Plugin-Einstellungen“. Reihenfolge der Werte (spätere gewinnt): Standard des Plugins < Plugin-Seite in der App < `~/.codeforge/settings.json`
 (`plugins.<id>`) < `<projekt>/.codeforge/workspace.json`. Siehe [Konfigurationsdateien](../dev/konfigurationsdateien.md).
 
 ## Oberflächen (UI3)

@@ -1,5 +1,8 @@
 # Plugin-API 5 – CodeForge Mobile vollständig ansteuern
 
+> API 6 ändert die Code-API nicht; sie ergänzt nur das Manifest (Toolchains, Tree-sitter-Grammatiken, Einstellungen,
+> Befehle). Siehe [Plugin-System](plugin-system.md#api-versionen) und [Manifest-Referenz](manifest-referenz.md).
+
 Stand: 2026-11-27 · Status: Etappen 1–5 umgesetzt (siehe Abschnitt 9)
 
 API 5 erweitert die bestehende Plugin-API (1–4) um Zugriff auf die ganze IDE:

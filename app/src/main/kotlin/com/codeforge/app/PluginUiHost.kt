@@ -45,8 +45,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Eintrag „Plugin-Einstellungen“ in der Einstellungsübersicht. */
-data class PluginSettingsEntry(val pluginId: String, val title: String, val summary: String?, val hasPage: Boolean)
+/** Eintrag „Plugin-Einstellungen“ in der Einstellungsübersicht; [group]/[icon]/[order] aus `contributes.settings` (API 6). */
+data class PluginSettingsEntry(
+    val pluginId: String,
+    val title: String,
+    val summary: String?,
+    val hasPage: Boolean,
+    val group: String? = null,
+    val icon: String? = null,
+    val order: Int = 0
+)
 
 /**
  * Host der Plugin-Oberflächen der API 5: Werkzeugfenster, Bildschirme, Einstellungsseiten. Meldet für jedes
@@ -68,10 +76,15 @@ class PluginUiHostViewModel @Inject constructor(
         registry.observe(PluginUiPoints.SETTINGS_PAGE),
         contributions.contributions.map { it.settings }
     ) { pages, declared ->
-        val withPage = pages.map { PluginSettingsEntry(it.pluginId, it.value.title, it.value.summary, hasPage = true) }
+        val byPlugin = declared.associateBy { it.pluginId }
+        val withPage = pages.map { p ->
+            val d = byPlugin[p.pluginId]?.item
+            PluginSettingsEntry(p.pluginId, p.value.title, p.value.summary, hasPage = true, d?.group?.id, d?.icon, d?.order ?: 0)
+        }
         val ids = withPage.mapTo(HashSet()) { it.pluginId }
-        withPage + declared.filter { it.pluginId !in ids }
-            .map { PluginSettingsEntry(it.pluginId, it.item.title ?: it.pluginId, null, hasPage = false) }
+        withPage + declared.filter { it.pluginId !in ids }.map {
+            PluginSettingsEntry(it.pluginId, it.item.title ?: it.pluginId, null, hasPage = false, it.item.group?.id, it.item.icon, it.item.order)
+        }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var commandHandles: List<Disposable> = emptyList()

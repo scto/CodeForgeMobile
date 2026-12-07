@@ -71,6 +71,10 @@ data class EditorThemeOverride(
 /** Grammatiken aus aktivierten Plugins (für den Editor); leer = keine. */
 val LocalActiveGrammars = staticCompositionLocalOf<List<Resolved<GrammarContribution>>> { emptyList() }
 
+/** Tree-sitter-Grammatiken aus aktivierten Plugins (API 6, für den Editor); leer = keine. */
+val LocalActiveTreeSitterGrammars =
+    staticCompositionLocalOf<List<Resolved<com.codeforge.core.domain.extension.TreeSitterGrammarContribution>>> { emptyList() }
+
 /** `null`, wenn kein Plugin-Farbschema mit eigenem Editor-Theme aktiv ist. */
 val LocalEditorThemeOverride = staticCompositionLocalOf<EditorThemeOverride?> { null }
 

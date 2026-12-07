@@ -102,6 +102,8 @@ Wichtige Regeln, die der Parser durchsetzt:
 | `${file}`, `${fileName}` | `formatters` | absoluter Pfad bzw. Name der Datei |
 | `${projectDir}` | `tools` | Projektordner |
 | `${input}` | `tools` | Eingabe aus dem Dialog (`prompt`) |
+| `${deps}` | alle drei | Ordner der Downloads aus `requires` |
+| `${toolchain:<id>}` | alle drei | Ordner einer Toolchain aus `contributes.toolchains` (API 6) |
 
 Kommandos laufen **ohne Shell**: jedes Listenelement ist genau ein Argument. Eine Eingabe kann also keine Befehle einschleusen. Brauchst du Shell-Syntax, rufe sie ausdrücklich auf (`["bash", "-c", "…", "name", "${home}"]`, wie beim XML-Plugin in [Beispiel 6](#10-beispiel-6-hybrid-lsp-plugin-mit-download)).
 
@@ -1217,6 +1219,34 @@ Mit `python3 store-site/publish.py <checkout-von-codeforge-store>` baut das Repo
   Go); Berechtigungen sperren die Schnittstellen der App, nicht Java selbst. Plugins mit `"sandbox": true` laufen im
   isolierten Prozess ohne Rechte (10a.1) – nur sie kommen als Code in den Store.
 * **Gerätetests:** ausstehend, siehe oben.
+
+## 15a. API 6 kurz: Bundle mit Toolchain, Befehlen und eingeordneten Einstellungen
+
+Ein Sprach-Bundle teilt sich ein JDK mit anderen Plugins, ordnet seine Einstellungen unter „Sprachen“ ein und macht
+seine Befehle in der Palette auffindbar. Das JDK-Plugin bietet `jdk-21` an (siehe
+[Manifest-Referenz → Toolchains](manifest-referenz.md#toolchains-toolchains-api-6)):
+
+```json
+{
+  "id": "dev.kotlin.suite", "name": "Kotlin Suite", "version": "1.0.0", "apiVersion": 6,
+  "dependsOn": ["dev.jdk21"],
+  "contributes": {
+    "lspServers": [{ "id": "kotlin-lsp", "languages": ["kotlin"], "toolchains": ["jdk-21"],
+      "command": ["${toolchain:jdk-21}/bin/java", "-Xmx${setting:heap}m", "-jar", "${pluginDir}/server.jar"] }],
+    "settings": { "title": "Kotlin", "group": "languages", "icon": "code",
+      "items": [
+        { "key": "heap", "type": "number", "title": "Max. Heap (MB)", "min": 256, "max": 2048, "step": 128, "default": 768 },
+        { "key": "pkg", "type": "text", "title": "Paket-Präfix", "default": "com.app",
+          "pattern": "[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*" }
+      ] },
+    "commands": [{ "id": "kotlin.organizeImports", "title": "Kotlin: Imports sortieren",
+      "keywords": ["imports", "sortieren"], "requiresActiveFile": true }]
+  }
+}
+```
+
+Die Befehle selbst registriert ein Code- oder Sandbox-Plugin (`ide().commands`); `contributes.commands` liefert Titel,
+Suchbegriffe und Bedingungen. Ein Farbschema wie „Tokyo Night“ braucht keinen Code (`colorThemes`, Beispiel 1).
 
 ## 16. Referenz
 

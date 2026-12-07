@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.editor
 
+import com.codeforge.core.domain.extension.ide.availableIn
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -1717,6 +1718,9 @@ class EditorViewModel @Inject constructor(
             pluginCommands = pluginCommands,
             ideCommands = ideCommands?.commands?.value.orEmpty(),
             hiddenCommandIds = paletteHidden(state),
+            commandKeywords = contributionRepository?.contributions?.value?.commands.orEmpty()
+                .filter { it.item.keywords.isNotEmpty() }
+                .associate { it.item.id to it.item.keywords },
             contributed = contributed
         )
         _uiState.update { it.copy(commandPalette = commandPalette.open(context)) }
@@ -1733,7 +1737,10 @@ class EditorViewModel @Inject constructor(
             state.activeFile?.path, projectOpen = root != null, gitRepo = root != null && File(root, ".git").exists()
         )
         val visible = com.codeforge.core.domain.extension.ide.IdeMenus.visible(items, ctx).mapTo(HashSet()) { it.commandId }
-        return items.map { it.commandId }.filterTo(HashSet()) { it !in visible }
+        val hasSelection = lastCaret?.let { it.selectionStart != it.selectionEnd } == true
+        // API 6: `requiresActiveFile`/`requiresSelection` aus `contributes.commands`.
+        val unavailable = c.commands.filterNot { it.item.availableIn(state.activeFile != null, hasSelection) }.map { it.item.id }
+        return items.map { it.commandId }.filterTo(HashSet()) { it !in visible } + unavailable
     }
 
     private fun runIdeCommand(id: String) = viewModelScope.launch {

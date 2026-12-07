@@ -1,8 +1,12 @@
 package com.codeforge.core.data.repository
 
+import com.codeforge.core.domain.extension.expand
+import com.codeforge.core.domain.extension.mergeInto
 import com.codeforge.core.domain.extension.ContributionRepository
 import com.codeforge.core.domain.extension.RequirementPolicy
+import com.codeforge.core.domain.extension.ToolchainRules
 import com.codeforge.core.domain.extension.expandCommand
+import com.codeforge.core.domain.extension.resolveToolchains
 import com.codeforge.core.domain.extension.withSettings
 import com.codeforge.core.domain.extension.formatterForPath
 import com.codeforge.core.domain.model.EditorConfigResolver
@@ -159,7 +163,13 @@ class CodeFormatterRepositoryImpl @Inject constructor(
     private suspend fun tryPluginFormat(path: String, content: String): Result<FormattedCode>? {
         val hit = contributionRepository.contributions.value.formatterForPath(path) ?: return null
         val deps = "$TERMUX_PREFIX/${RequirementPolicy.DEPS_SUBDIR}"
-        val expanded = contributionRepository.withSettings(hit.pluginId, hit.item.expandCommand(path, hit.pluginDir, TERMUX_HOME, deps))
+        val raw = hit.item.expandCommand(path, hit.pluginDir, TERMUX_HOME, deps)
+        // API 6: Toolchains; fehlt eine, geht es mit den nächsten Strategien weiter.
+        val toolchains = contributionRepository.contributions.value.resolveToolchains(
+            hit.item.toolchains + ToolchainRules.referencedIn(raw), deps
+        ) { File(it).exists() }
+        if (!toolchains.isComplete) return null
+        val expanded = contributionRepository.withSettings(hit.pluginId, raw.map(toolchains::expand))
         val program = expanded.first()
         val executable = if (program.startsWith("/")) {
             program.takeIf { File(it).canExecute() }
@@ -172,7 +182,10 @@ class CodeFormatterRepositoryImpl @Inject constructor(
                 command = listOf(executable) + expanded.drop(1),
                 stdin = content,
                 timeoutSeconds = hit.item.timeoutSeconds.toLong(),
-                environment = termuxEnvironment()
+                environment = toolchains.mergeInto(emptyMap()).let { tc ->
+                    val base = termuxEnvironment()
+                    base + tc + ("PATH" to listOfNotNull(tc["PATH"], base["PATH"]).filter { it.isNotEmpty() }.joinToString(":"))
+                }
             )
         }.getOrElse { return Result.failure(it) }
 

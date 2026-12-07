@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.plugins
 
+import com.codeforge.core.domain.extension.matchesPattern
 import androidx.compose.foundation.layout.Arrangement
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
@@ -21,11 +22,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,7 +101,8 @@ private fun SettingItemView(item: PluginSettingItem, value: String, onChange: (S
             }
         }
         when (item.type) {
-            PluginSettingType.TEXT, PluginSettingType.NUMBER -> TextSetting(item, value, onChange)
+            PluginSettingType.NUMBER -> if (item.isSlider) SliderSetting(item, value, onChange) else TextSetting(item, value, onChange)
+            PluginSettingType.TEXT -> TextSetting(item, value, onChange)
             PluginSettingType.CHOICE -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item.options.forEach { option ->
                     CfChip(label = option.label, selected = option.value == value, onClick = { onChange(option.value) })
@@ -113,21 +117,52 @@ private fun SettingItemView(item: PluginSettingItem, value: String, onChange: (S
 }
 
 @Composable
+private fun SliderSetting(item: PluginSettingItem, value: String, onChange: (String?) -> Unit) {
+    val min = item.min ?: return
+    val max = item.max ?: return
+    val step = item.step ?: return
+    // Lokaler Wert beim Ziehen; gespeichert wird beim Loslassen (sonst ein Schreibvorgang je Pixel).
+    var draft by remember(item.key, value) { mutableIntStateOf(value.toIntOrNull() ?: min) }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Slider(
+            value = draft.toFloat(),
+            onValueChange = { draft = snapToStep(it, min, max, step) },
+            onValueChangeFinished = { onChange(draft.toString()) },
+            valueRange = min.toFloat()..max.toFloat(),
+            steps = ((max - min) / step - 1).coerceAtLeast(0),
+            modifier = Modifier.weight(1f)
+        )
+        Text(draft.toString(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+/** Rundet [raw] auf das nächste Vielfache von [step] ab [min] und bleibt im Bereich. */
+internal fun snapToStep(raw: Float, min: Int, max: Int, step: Int): Int =
+    (min + Math.round((raw - min) / step) * step).coerceIn(min, max)
+
+@Composable
 private fun TextSetting(item: PluginSettingItem, value: String, onChange: (String?) -> Unit) {
-    // Lokaler Entwurf: Zahlen erst übernehmen, wenn sie gültig sind; Text bei jeder Eingabe.
+    // Lokaler Entwurf: Zahlen und Text mit `pattern` erst übernehmen, wenn sie gültig sind; sonst bei jeder Eingabe.
     var draft by remember(item.key, value) { mutableStateOf(value) }
     val isNumber = item.type == PluginSettingType.NUMBER
+    val invalid = !isNumber && !item.matchesPattern(draft)
     OutlinedTextField(
         value = draft,
         onValueChange = { text ->
             draft = text
-            if (!isNumber || text.trim().toIntOrNull() != null) onChange(text)
+            val ok = if (isNumber) text.trim().toIntOrNull() != null else item.matchesPattern(text)
+            if (ok) onChange(text)
         },
         singleLine = true,
-        supportingText = if (isNumber && (item.min != null || item.max != null)) {
-            { Text(stringRes(R.string.plugins_settings_range, item.min?.toString() ?: "…", item.max?.toString() ?: "…")) }
-        } else {
-            null
+        isError = invalid,
+        supportingText = when {
+            invalid -> {
+                { Text(stringRes(R.string.plugins_settings_invalid_format)) }
+            }
+            isNumber && (item.min != null || item.max != null) -> {
+                { Text(stringRes(R.string.plugins_settings_range, item.min?.toString() ?: "…", item.max?.toString() ?: "…")) }
+            }
+            else -> null
         },
         keyboardOptions = if (isNumber) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp)

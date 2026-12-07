@@ -36,6 +36,11 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,11 +60,20 @@ private data class SettingsEntry(
     @StringRes val summaryRes: Int? = null
 )
 
-private data class SettingsSection(@StringRes val titleRes: Int, val entries: List<SettingsEntry>)
+/** Abschnitt der Übersicht; Plugin-Seiten mit `settings.group` == [pluginGroup] erscheinen am Ende des Abschnitts. */
+private data class SettingsSection(@StringRes val titleRes: Int, val entries: List<SettingsEntry>, val pluginGroup: String? = null)
 
 /** Plugin mit eigenen Einstellungen (Plugin-API 5) für den Abschnitt „Plugin-Einstellungen“. */
 @androidx.compose.runtime.Immutable
-data class PluginSettingsLink(val pluginId: String, val title: String, val summary: String?)
+data class PluginSettingsLink(
+    val pluginId: String,
+    val title: String,
+    val summary: String?,
+    /** Gruppe aus `contributes.settings.group` (API 6): appearance, languages, build, tools, system; `null` = eigener Abschnitt. */
+    val group: String? = null,
+    val icon: String? = null,
+    val order: Int = 0
+)
 
 /** Route der Einstellungsübersicht, gegliedert in Abschnitte wie in CodeAssist. */
 @Suppress("LongParameterList")
@@ -106,8 +120,10 @@ fun SettingsHubRoute(
                 SettingsEntry(R.string.settings_keymap_title, Icons.Filled.Keyboard, onNavigateToKeymap, R.string.settings_hub_keymap_summary),
                 SettingsEntry(R.string.settings_symbols_title, Icons.Filled.DataObject, onNavigateToSymbols, R.string.settings_hub_symbols_summary),
                 SettingsEntry(R.string.snippets_title, Icons.AutoMirrored.Filled.ShortText, onNavigateToSnippets)
-            )
+            ),
+            pluginGroup = "appearance"
         ),
+        SettingsSection(R.string.settings_section_languages, emptyList(), pluginGroup = "languages"),
         SettingsSection(
             R.string.settings_section_build_run,
             listOf(
@@ -115,7 +131,8 @@ fun SettingsHubRoute(
                 SettingsEntry(R.string.sdkmanager_title, Icons.Filled.SdCard, onNavigateToSdkManager, R.string.settings_hub_sdk_summary),
                 SettingsEntry(R.string.settings_keystore_manager_title, Icons.Filled.Key, onNavigateToSigning, R.string.settings_hub_keystore_summary),
                 SettingsEntry(R.string.settings_compose_preview_title, Icons.Filled.Preview, onNavigateToComposePreview, R.string.settings_hub_compose_preview_summary)
-            )
+            ),
+            pluginGroup = "build"
         ),
         SettingsSection(
             R.string.settings_section_extensions,
@@ -125,7 +142,8 @@ fun SettingsHubRoute(
                 SettingsEntry(R.string.settings_hub_version_control, Icons.Filled.Source, onNavigateToGit, R.string.settings_hub_version_control_summary),
                 SettingsEntry(R.string.settings_hub_ai, Icons.Filled.AutoAwesome, onNavigateToAi, R.string.settings_hub_ai_summary),
                 SettingsEntry(R.string.use_with_claude_title, Icons.Filled.IosShare, onNavigateToUseWithClaude, R.string.settings_hub_use_with_claude_summary)
-            )
+            ),
+            pluginGroup = "tools"
         ),
         SettingsSection(
             R.string.settings_section_system,
@@ -136,7 +154,8 @@ fun SettingsHubRoute(
                 SettingsEntry(R.string.settings_hub_projects_root, Icons.Filled.Folder, onNavigateToProjectsRoot, R.string.settings_hub_projects_root_summary),
                 SettingsEntry(R.string.settings_hub_terminal, Icons.Filled.Terminal, onNavigateToTerminal, R.string.settings_hub_terminal_summary),
                 SettingsEntry(R.string.settings_hub_debug, Icons.Filled.BugReport, onNavigateToDebug, R.string.settings_hub_debug_summary)
-            )
+            ),
+            pluginGroup = "system"
         ),
         SettingsSection(
             R.string.settings_section_info,
@@ -154,24 +173,36 @@ fun SettingsHubRoute(
         modifier = modifier
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+            val grouped = groupPluginLinks(pluginSettings, sections.mapNotNull { it.pluginGroup }.toSet())
             sections.forEach { section ->
-                item(key = section.titleRes) {
-                    SettingsSectionLabel(stringRes(section.titleRes))
-                    SettingsGroup {
-                        section.entries.forEachIndexed { index, entry ->
-                            if (index > 0) SettingsDivider()
-                            SettingsLinkRow(
-                                title = stringRes(entry.labelRes),
-                                summary = entry.summaryRes?.let { stringRes(it) },
-                                icon = entry.icon,
-                                onClick = entry.onClick
-                            )
-                        }
-                    }
+                val plugins = section.pluginGroup?.let { grouped.byGroup[it] }.orEmpty()
+                if (section.entries.isNotEmpty() || plugins.isNotEmpty()) {
+                    item(key = section.titleRes) { SettingsSectionView(section, plugins, onOpenPluginSettings) }
                 }
             }
-            pluginSettingsSection(pluginSettings, onOpenPluginSettings)
+            pluginSettingsSection(grouped.ungrouped, onOpenPluginSettings)
             item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+// Eingebaute Einträge eines Abschnitts, darunter die Plugin-Seiten seiner Gruppe (API 6).
+@Composable
+private fun SettingsSectionView(section: SettingsSection, plugins: List<PluginSettingsLink>, onOpen: (String) -> Unit) {
+    SettingsSectionLabel(stringRes(section.titleRes))
+    SettingsGroup {
+        section.entries.forEachIndexed { index, entry ->
+            if (index > 0) SettingsDivider()
+            SettingsLinkRow(
+                title = stringRes(entry.labelRes),
+                summary = entry.summaryRes?.let { stringRes(it) },
+                icon = entry.icon,
+                onClick = entry.onClick
+            )
+        }
+        plugins.forEachIndexed { index, link ->
+            if (index > 0 || section.entries.isNotEmpty()) SettingsDivider()
+            PluginLinkRow(link, onOpen)
         }
     }
 }
@@ -187,8 +218,39 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pluginSettingsSection
         SettingsGroup {
             links.forEachIndexed { index, link ->
                 if (index > 0) SettingsDivider()
-                SettingsLinkRow(title = link.title, summary = link.summary, icon = Icons.Filled.Extension, onClick = { onOpen(link.pluginId) })
+                PluginLinkRow(link, onOpen)
             }
         }
     }
+}
+
+@Composable
+private fun PluginLinkRow(link: PluginSettingsLink, onOpen: (String) -> Unit) {
+    SettingsLinkRow(title = link.title, summary = link.summary, icon = pluginSettingsIcon(link.icon), onClick = { onOpen(link.pluginId) })
+}
+
+/** Plugin-Seiten je Gruppe (nach `order`, dann Titel) und die ohne bekannte Gruppe. */
+internal data class GroupedPluginLinks(val byGroup: Map<String, List<PluginSettingsLink>>, val ungrouped: List<PluginSettingsLink>)
+
+/** Verteilt [links] auf die Abschnitte mit den Gruppen [known]; unbekannte oder fehlende Gruppe → „Plugin-Einstellungen“. */
+internal fun groupPluginLinks(links: List<PluginSettingsLink>, known: Set<String>): GroupedPluginLinks {
+    val sorted = links.sortedWith(compareBy({ it.order }, { it.title.lowercase() }))
+    val (grouped, rest) = sorted.partition { it.group != null && it.group in known }
+    return GroupedPluginLinks(grouped.groupBy { it.group!! }, rest)
+}
+
+/** Symbol aus `contributes.settings.icon` (siehe PluginSettingsIcons); unbekannt → Puzzleteil. */
+internal fun pluginSettingsIcon(name: String?): ImageVector = when (name) {
+    "palette" -> Icons.Filled.Palette
+    "code" -> Icons.Filled.Code
+    "translate" -> Icons.Filled.Translate
+    "language" -> Icons.Filled.Language
+    "build" -> Icons.Filled.Build
+    "terminal" -> Icons.Filled.Terminal
+    "key" -> Icons.Filled.Key
+    "cloud" -> Icons.Filled.Cloud
+    "bug" -> Icons.Filled.BugReport
+    "settings" -> Icons.Filled.Settings
+    "text" -> Icons.AutoMirrored.Filled.ShortText
+    else -> Icons.Filled.Extension
 }

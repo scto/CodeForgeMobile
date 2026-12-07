@@ -228,7 +228,9 @@ fun CodeForgeNavHost(
         composable(Routes.SETTINGS) {
             val pluginSettings by pluginUi.settingsEntries.collectAsState()
             SettingsHubRoute(
-                pluginSettings = pluginSettings.map { com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary) },
+                pluginSettings = pluginSettings.map {
+                    com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary, it.group, it.icon, it.order)
+                },
                 onOpenPluginSettings = { pluginId ->
                     val hasPage = pluginSettings.firstOrNull { it.pluginId == pluginId }?.hasPage == true
                     navController.navigate(if (hasPage) PluginRoutes.settings(pluginId) else declaredPluginSettingsRoute(pluginId))

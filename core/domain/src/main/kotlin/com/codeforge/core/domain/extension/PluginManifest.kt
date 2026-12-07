@@ -12,7 +12,7 @@ package com.codeforge.core.domain.extension
  */
 object PluginApiVersion {
     /** Aktuelle Version des Plugin-API-Vertrags. */
-    const val CURRENT: Int = 5
+    const val CURRENT: Int = 6
 
     /**
      * Kleinste API-Version für Code-Plugins. API 1 (`shell` und `lsp` ohne Berechtigung im Manifest) wurde in 3.3
@@ -66,6 +66,8 @@ object PluginPermissions {
      * technisch ohnehin ins Netz); der Store und die Plugin-Ansicht zeigen sie an.
      */
     const val NETWORK = "network"
+    /** Seit API 6: native Bibliotheken im App-Prozess laden (Tree-sitter-Grammatiken); nur Sideload. */
+    const val NATIVE = "native"
     /** Seit API 5: Befehle der IDE und anderer Plugins auflisten und ausführen. */
     const val COMMANDS_EXECUTE = "commands.execute"
     /** Seit API 5: Ereignisbus abonnieren und eigene Ereignisse veröffentlichen. */
@@ -87,7 +89,7 @@ object PluginPermissions {
     val ALL: Set<String> = setOf(
         COMMANDS, MENUS, FILE_EVENTS, GIT_EVENTS, SHELL, LSP, AGENT, EDITOR, BUILD_EVENTS, PROJECT_EVENTS, UI, RUN,
         NOTIFICATIONS, PROJECT, BUILD, NETWORK, COMMANDS_EXECUTE, EVENTS, SETTINGS_READ, SETTINGS_WRITE, FILES_READ,
-        FILES_WRITE, GIT_READ, GIT_WRITE
+        FILES_WRITE, GIT_READ, GIT_WRITE, NATIVE
     )
 }
 
@@ -176,7 +178,11 @@ data class Contributes(
     /** Seit API 5: Menüeinträge je Ort (siehe `MenuPlaces`) mit `when`. */
     val menus: List<com.codeforge.core.domain.extension.ide.MenuContribution> = emptyList(),
     /** Seit API 5: Tastenkürzel mit `when`. */
-    val keybindings: List<com.codeforge.core.domain.extension.ide.KeybindingContribution> = emptyList()
+    val keybindings: List<com.codeforge.core.domain.extension.ide.KeybindingContribution> = emptyList(),
+    /** Seit API 6: benannte Toolchains (siehe [ToolchainContribution]). */
+    val toolchains: List<ToolchainContribution> = emptyList(),
+    /** Seit API 6: Tree-sitter-Grammatiken mit nativer Bibliothek (Berechtigung `native`, nur Sideload). */
+    val treeSitterGrammars: List<TreeSitterGrammarContribution> = emptyList()
 ) {
     /** Ob das Plugin keinerlei Contributions enthält. */
     val isEmpty: Boolean
@@ -184,7 +190,15 @@ data class Contributes(
             grammars.isEmpty() && snippets.isEmpty() && lspServers.isEmpty() && extensionPack.isEmpty() && extensionPackChoices.isEmpty() &&
             formatters.isEmpty() && tools.isEmpty() && requires.isEmpty() &&
             agentTools.isEmpty() && mcpServers.isEmpty() && projectTemplates.isEmpty() && features.isEmpty() &&
-            commands.isEmpty() && menus.isEmpty() && keybindings.isEmpty()
+            commands.isEmpty() && menus.isEmpty() && keybindings.isEmpty() && toolchains.isEmpty() &&
+            treeSitterGrammars.isEmpty()
+
+    /** IDs aller Toolchains, die Sprachserver, Werkzeuge und Formatierer dieses Plugins nutzen (Feld oder Platzhalter). */
+    val usedToolchains: Set<String>
+        get() = (lspServers.flatMap { it.toolchains } + tools.flatMap { it.toolchains } + formatters.flatMap { it.toolchains })
+            .toSet() + ToolchainRules.referencedIn(
+                lspServers.flatMap { it.command + it.env.values } + tools.flatMap { it.command } + formatters.flatMap { it.command }
+            )
 }
 
 /**
@@ -308,7 +322,9 @@ data class LspServerContribution(
     val installScript: String? = null,
     val env: Map<String, String> = emptyMap(),
     /** Dateinamen, die den Arbeitsordner markieren (z. B. `settings.gradle.kts`, `pyproject.toml`); leer = Projektordner. */
-    val rootMarkers: List<String> = emptyList()
+    val rootMarkers: List<String> = emptyList(),
+    /** Seit API 6: Toolchains, deren Umgebung der Server erhält (siehe [ToolchainContribution]). */
+    val toolchains: List<String> = emptyList()
 ) {
     /** Ob der Server JVM-Optionen annimmt (Platzhalter `${jvmArg}`/`${jvmArgs}` in Kommando oder Umgebung). */
     val acceptsJvmOptions: Boolean
@@ -358,7 +374,9 @@ data class FormatterContribution(
     val extensions: List<String>,
     val fileNames: List<String> = emptyList(),
     val command: List<String>,
-    val timeoutSeconds: Int = 15
+    val timeoutSeconds: Int = 15,
+    /** Seit API 6: Toolchains, deren Umgebung der Formatierer erhält. */
+    val toolchains: List<String> = emptyList()
 )
 
 /** Eingabefeld, das ein Werkzeug vor dem Start anzeigt; der Wert steht im Kommando als `${input}`. */
@@ -412,7 +430,9 @@ data class ToolContribution(
     val command: List<String>,
     val prompt: ToolPrompt? = null,
     val confirm: String? = null,
-    val timeoutSeconds: Int = 120
+    val timeoutSeconds: Int = 120,
+    /** Seit API 6: Toolchains, deren Umgebung das Werkzeug erhält. */
+    val toolchains: List<String> = emptyList()
 )
 
 /** Wirkungsart eines Agent-Werkzeugs aus einem Plugin; EXECUTE verlangt die Freigabe im Agenten. */
@@ -509,6 +529,8 @@ fun Contributes.kinds(): List<String> = listOf(
     "mcpServers" to mcpServers.isNotEmpty(),
     "projectTemplates" to projectTemplates.isNotEmpty(),
     "settings" to (settings != null),
-    "features" to features.isNotEmpty()
+    "features" to features.isNotEmpty(),
+    "toolchains" to toolchains.isNotEmpty(),
+    "treeSitterGrammars" to treeSitterGrammars.isNotEmpty()
 ).filter { it.second }.map { it.first }
 

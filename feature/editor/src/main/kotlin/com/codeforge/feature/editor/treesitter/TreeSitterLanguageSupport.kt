@@ -20,7 +20,11 @@ package com.codeforge.feature.editor.treesitter
 import android.content.Context
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
+import com.codeforge.core.domain.extension.Resolved
+import com.codeforge.core.domain.extension.TreeSitterGrammarContribution
+import com.codeforge.core.domain.extension.TreeSitterRules
 import com.itsaky.androidide.treesitter.TSLanguage
+import java.io.File
 import io.github.rosemoe.sora.editor.ts.TsLanguage
 import io.github.rosemoe.sora.editor.ts.TsLanguageSpec
 import io.github.rosemoe.sora.editor.ts.predicate.builtin.MatchPredicate
@@ -87,12 +91,17 @@ object TreeSitterLanguageSupport {
 
     private var coreLibraryLoaded: Boolean? = null
 
+    // Geladene Plugin-Grammatiken je Bibliothek (dlopen nur einmal je Prozess; misslungene merken wir als leer).
+    private val pluginLanguages = java.util.concurrent.ConcurrentHashMap<String, java.util.Optional<TSLanguage>>()
+
+    private const val TAG = "TreeSitterLanguageSupport"
+
     private fun ensureCoreLibraryLoaded(): Boolean = coreLibraryLoaded ?: run {
         val loaded = runCatching { System.loadLibrary(CORE_LIBRARY_NAME) }.isSuccess
         if (!loaded) {
             runCatching {
                 android.util.Log.w(
-                    "TreeSitterLanguageSupport",
+                    TAG,
                     Res.string(R.string.editor_core_bibliothek_nicht_gefunden_treesit, CORE_LIBRARY_NAME)
                 )
             }
@@ -140,6 +149,57 @@ object TreeSitterLanguageSupport {
     }
 
     /**
+     * Sprache aus einer Plugin-Grammatik (API 6): passende Bibliothek für die ABI des Geräts, Query-Dateien aus dem
+     * Plugin-Ordner. `null` (Rückfall auf TextMate), wenn Bibliothek oder `highlights` fehlen, das Laden scheitert oder
+     * die ABI-Version der Grammatik nicht zur Laufzeit passt ([TreeSitterRules.LANGUAGE_VERSIONS]).
+     */
+    fun createPluginLanguage(grammar: Resolved<TreeSitterGrammarContribution>): Language? {
+        val item = grammar.item
+        val dir = File(grammar.pluginDir)
+        val lib = TreeSitterRules.libraryFor(item, android.os.Build.SUPPORTED_ABIS.toList())?.let { File(dir, it) }
+        val highlights = readQuery(dir, item.highlights)
+        val usable = lib?.takeIf { it.isFile && highlights.isNotEmpty() && ensureCoreLibraryLoaded() }
+        val tsLang = usable?.let { file ->
+            pluginLanguages.computeIfAbsent(file.absolutePath) {
+                java.util.Optional.ofNullable(loadCheckedPluginLanguage(file, item.name))
+            }.orElse(null)
+        }
+        return tsLang?.let { lang ->
+            runCatching {
+                val spec = TsLanguageSpec(
+                    language = lang,
+                    highlightScmSource = highlights,
+                    codeBlocksScmSource = readQuery(dir, item.blocks),
+                    bracketsScmSource = "",
+                    localsScmSource = readQuery(dir, item.locals),
+                    predicates = listOf(MatchPredicate, SetCapturePredicate, ExtraPredicate),
+                )
+                TsLanguage(spec) {
+                    for ((capture, group) in TsCaptureMapping.rules) {
+                        group.style applyTo capture
+                    }
+                }
+            }.onFailure {
+                android.util.Log.w(TAG, "Plugin-Grammatik ${item.name} (${grammar.pluginId}) nicht nutzbar", it)
+            }.getOrNull()
+        }
+    }
+
+    private fun readQuery(dir: File, rel: String?): String =
+        rel?.let { File(dir, it) }?.takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }.orEmpty()
+
+    // Lädt `tree_sitter_<name>` aus [lib] und verwirft Grammatiken mit unpassender ABI-Version.
+    private fun loadCheckedPluginLanguage(lib: File, name: String): TSLanguage? {
+        val lang = runCatching { TSLanguage.loadLanguage(lib.absolutePath, name) }.getOrNull()
+        val version = lang?.let { runCatching { it.languageVersion }.getOrDefault(-1) }
+        if (lang != null && version !in TreeSitterRules.LANGUAGE_VERSIONS) {
+            android.util.Log.w(TAG, "Grammatik $name hat ABI-Version $version, unterstützt: ${TreeSitterRules.LANGUAGE_VERSIONS}")
+            runCatching { lang.close() }
+        }
+        return lang?.takeIf { version in TreeSitterRules.LANGUAGE_VERSIONS }
+    }
+
+    /**
      * Erzeugt eine TreeSitter-[Language]-Instanz für [grammar], oder `null` falls die
      * native Bibliothek fehlt bzw. die Query-Dateien (highlights.scm etc.) unter
      * `assets/[TreeSitterGrammar.queryAssetDir]` nicht vorhanden sind (siehe TREESITTER.md).
@@ -172,7 +232,7 @@ object TreeSitterLanguageSupport {
             }
         }.onFailure {
             android.util.Log.w(
-                "TreeSitterLanguageSupport",
+                TAG,
                 Res.string(R.string.editor_treesitter_query_assets_fuer_fehlen, grammar),
                 it
             )

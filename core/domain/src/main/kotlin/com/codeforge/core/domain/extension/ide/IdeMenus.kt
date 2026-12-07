@@ -10,8 +10,29 @@ import com.codeforge.core.domain.editor.KeyChord
 import com.codeforge.core.domain.editor.serialize
 import com.codeforge.core.domain.extension.Resolved
 
-/** Befehl aus `contributes.commands` (Titel/Kategorie für Menüs und Palette; ausgeführt wird der angemeldete Befehl). */
-data class CommandContribution(val id: String, val title: String, val category: String? = null)
+/**
+ * Befehl aus `contributes.commands` (Titel/Kategorie für Menüs und Palette; ausgeführt wird der angemeldete Befehl).
+ * API 6: [keywords] findet die Palette zusätzlich zum Titel; [requiresActiveFile]/[requiresSelection] blenden den Befehl
+ * in der Palette aus, solange keine Datei offen bzw. nichts markiert ist.
+ */
+data class CommandContribution(
+    val id: String,
+    val title: String,
+    val category: String? = null,
+    val keywords: List<String> = emptyList(),
+    val requiresActiveFile: Boolean = false,
+    val requiresSelection: Boolean = false
+) {
+    /** Grenzen der Suchbegriffe. */
+    companion object {
+        const val MAX_KEYWORDS = 10
+        const val MAX_KEYWORD_LENGTH = 30
+    }
+}
+
+/** Ob der Befehl in der Lage ([hasActiveFile], [hasSelection]) in der Palette erscheint. */
+fun CommandContribution.availableIn(hasActiveFile: Boolean, hasSelection: Boolean): Boolean =
+    (!requiresActiveFile || hasActiveFile) && (!requiresSelection || hasSelection)
 
 /** Menüeintrag aus `contributes.menus.<place>`. */
 data class MenuContribution(val place: String, val command: String, val title: String? = null, val whenClause: String? = null)

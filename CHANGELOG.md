@@ -11,6 +11,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Plugin-API 6** (aus dem Vergleich mit einem vorgeschlagenen Plugin-System übernommen, bestehende Plugins laufen
+  unverändert):
+  - **Toolchains** (`contributes.toolchains`): benannter Ordner mit Umgebungsvariablen (z. B. JDK mit `JAVA_HOME`),
+    den Sprachserver, Werkzeuge und Formatierer aller Plugins über `"toolchains"` bzw. `${toolchain:<id>}` nutzen;
+    fehlt sie, startet der Beitrag nicht.
+  - **Tree-sitter-Grammatiken aus Plugins** (`contributes.treeSitterGrammars`): Parser-Bibliothek je ABI plus Queries,
+    Prüfung der Grammatik-Version vor dem Laden; Berechtigung `native`, nur Sideload (der Store nimmt keine `.so` an).
+  - **Einstellungsseiten einordnen:** `group` (Darstellung, Sprachen, Build, Werkzeuge, System), `icon`, `order` –
+    Plugin-Seiten erscheinen im passenden Abschnitt der Einstellungen, neuer Abschnitt „Sprachen“.
+  - **Einstellungsfelder:** `pattern` (Formatprüfung für Text, ungültige Eingaben werden markiert) und `step`
+    (Schieberegler für Zahlen).
+  - **Befehle:** `keywords` (Suche in der Befehlspalette) sowie `requiresActiveFile`/`requiresSelection`.
+  / Plugin API 6: shared toolchains, plugin tree-sitter grammars (`native` permission, sideload only), grouped settings
+  pages, `pattern`/`step` setting fields, command keywords and palette conditions.
+
 ## [3.7.2] - 2026-12-07
 
 ### Geändert / Changed

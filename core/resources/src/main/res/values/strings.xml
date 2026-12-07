@@ -2623,6 +2623,7 @@
     <string name="plugins_settings">Settings</string>
     <string name="plugins_settings_hint">Changes are saved immediately. Language servers pick them up on their next start.</string>
     <string name="plugins_settings_reset">Restore default</string>
+    <string name="plugins_settings_invalid_format">Invalid format – the previous value stays saved</string>
     <string name="plugins_settings_range">Range: %1$s to %2$s</string>
     <string name="plugin_run_prefix">Run:</string>
     <string name="plugin_test_prefix">Tests:</string>
@@ -3068,6 +3069,7 @@
     <string name="palette_cat_ide">Commands</string>
     <string name="plugin_ui_missing_title">Plugin</string>
     <string name="plugin_ui_missing">This plugin view is no longer available (plugin disabled or removed).</string>
+    <string name="settings_section_languages">Languages</string>
     <string name="settings_section_plugin_settings">Plugin settings</string>
     <string name="palette_cat_git">Git</string>
     <string name="palette_cat_file_tree">File tree</string>

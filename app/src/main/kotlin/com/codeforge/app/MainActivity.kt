@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            CodeForgeTheme(themeState = settings.theme, extensionTheme = extensionTheme, extensionThemes = extensionThemes, iconTheme = iconTheme, grammars = activeContributions.grammars) {
+            CodeForgeTheme(themeState = settings.theme, extensionTheme = extensionTheme, extensionThemes = extensionThemes, iconTheme = iconTheme, grammars = activeContributions.grammars, treeSitterGrammars = activeContributions.treeSitterGrammars) {
                 // Aktives Schema an das Terminal (XML-Views) weitergeben – auch Nutzer-, Dynamic- und Extension-Themes.
                 PublishTerminalColors()
                 // Editor-Vorschau für die Einstellungen (Umsetzung aus :feature:editor, Module bleiben getrennt).

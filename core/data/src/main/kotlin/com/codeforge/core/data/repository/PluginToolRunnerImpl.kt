@@ -1,5 +1,6 @@
 package com.codeforge.core.data.repository
 
+import com.codeforge.core.domain.extension.expand
 import com.codeforge.core.common.io.ArchiveUtils
 import com.codeforge.core.common.io.FileDownloader
 import com.codeforge.core.common.io.HttpFileDownloader
@@ -12,7 +13,9 @@ import com.codeforge.core.domain.extension.RequirementManager
 import com.codeforge.core.domain.extension.RequirementPolicy
 import com.codeforge.core.domain.extension.ToolRunEvent
 import com.codeforge.core.domain.extension.appliesTo
+import com.codeforge.core.domain.extension.ToolchainRules
 import com.codeforge.core.domain.extension.expandCommand
+import com.codeforge.core.domain.extension.resolveToolchains
 import com.codeforge.core.domain.extension.withSettings
 import com.codeforge.core.domain.runtime.IdeProgressKind
 import com.codeforge.core.domain.runtime.IdeProgressRegistry
@@ -151,9 +154,19 @@ class PluginToolRunnerImpl internal constructor(
             send(ToolRunEvent.Finished(-1))
             return@channelFlow
         }
-        val command = contributionRepository.withSettings(hit.pluginId, hit.item.expandCommand(projectDir, hit.pluginDir, TERMUX_HOME, input))
+        val expanded = hit.item.expandCommand(projectDir, hit.pluginDir, TERMUX_HOME, input)
+        // API 6: Toolchains (Feld `toolchains` und `${'$'}{toolchain:<id>}`).
+        val toolchains = contributionRepository.contributions.value.resolveToolchains(
+            hit.item.toolchains + ToolchainRules.referencedIn(expanded), depsDir.absolutePath
+        ) { File(it).exists() }
+        if (!toolchains.isComplete) {
+            send(ToolRunEvent.Line("Toolchain fehlt: ${toolchains.missing.joinToString()} – Plugin-Voraussetzungen installieren"))
+            send(ToolRunEvent.Finished(127))
+            return@channelFlow
+        }
+        val command = contributionRepository.withSettings(hit.pluginId, expanded.map(toolchains::expand))
         send(ToolRunEvent.Line("$ " + command.joinToString(" ")))
-        val res = stream(command, dir, hit.item.timeoutSeconds.toLong())
+        val res = stream(command, dir, hit.item.timeoutSeconds.toLong(), toolchains.env)
         send(ToolRunEvent.Finished(res.exitCode, res.timedOut))
     }.flowOn(ioDispatcher)
 
@@ -169,7 +182,7 @@ class PluginToolRunnerImpl internal constructor(
         var timedOut = false
         val program = command.first()
         // settings.json → tools.paths ersetzt das Programm (z. B. eigenes java)
-        val executable = resolve(ideConfig().toolPaths[program] ?: program)
+        val executable = resolve(ideConfig().toolPaths[program] ?: program, extraEnv["PATH"])
         if (executable == null) {
             send(ToolRunEvent.Line("Programm nicht gefunden: $program"))
             return StreamResult(127)
@@ -181,7 +194,7 @@ class PluginToolRunnerImpl internal constructor(
                 // stdin bleibt ein gültiger Deskriptor (/dev/null): ein geschlossener fd 0 verschiebt
                 // die Nummern der von apt geöffneten Deskriptoren (fdsan-Abbruch, Exit 134).
                 .redirectInput(File("/dev/null"))
-                .also { it.environment().putAll(termuxEnvironment() + extraEnv) }
+                .also { it.environment().putAll(withExtraEnv(termuxEnvironment(), extraEnv)) }
                 .start()
         } catch (e: Exception) {
             send(ToolRunEvent.Line("Start fehlgeschlagen: ${e.message}"))
@@ -279,9 +292,10 @@ class PluginToolRunnerImpl internal constructor(
         RequirementManager.DOWNLOAD -> error("Downloads laufen nicht über einen Paketmanager")
     }
 
-    private fun resolve(program: String): String? =
+    // [extraPath]: Suchpfad der Toolchains (API 6), wird zuerst durchsucht.
+    private fun resolve(program: String, extraPath: String? = null): String? =
         if (program.startsWith("/")) program.takeIf { File(it).canExecute() }
-        else listOf("$TERMUX_PREFIX/bin", *System.getenv("PATH").orEmpty().split(':').toTypedArray())
+        else (extraPath.orEmpty().split(':') + listOf("$TERMUX_PREFIX/bin") + System.getenv("PATH").orEmpty().split(':'))
             .filter { it.isNotEmpty() }
             .map { File(it, program) }
             .firstOrNull { it.isFile && it.canExecute() }?.absolutePath
@@ -300,6 +314,12 @@ class PluginToolRunnerImpl internal constructor(
         "TMPDIR" to "$TERMUX_PREFIX/tmp",
         "LANG" to "en_US.UTF-8"
     ) + ideConfig().toolEnv
+
+    // Zusätzliche Umgebung (z. B. Toolchains): PATH wird vorangestellt, alles andere ersetzt.
+    private fun withExtraEnv(base: Map<String, String>, extra: Map<String, String>): Map<String, String> {
+        val path = listOfNotNull(extra["PATH"], base["PATH"]).filter { it.isNotEmpty() }.joinToString(":")
+        return base + extra + ("PATH" to path)
+    }
 
     private fun termuxExecPreload(): Map<String, String> =
         listOf("libtermux-exec-ld-preload.so", "libtermux-exec.so").map { File("$TERMUX_PREFIX/lib", it) }
