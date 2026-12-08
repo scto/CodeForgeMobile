@@ -169,6 +169,13 @@ abstract class DataModule {
         impl: com.codeforge.core.data.security.SecretStorageImpl
     ): com.codeforge.core.domain.security.SecretStorage
 
+    /** Bindet: VirusTotal-Prüfung von Plugin-Downloads. */
+    @Binds
+    @Singleton
+    abstract fun bindVirusTotalRepository(
+        impl: com.codeforge.core.data.security.VirusTotalRepositoryImpl
+    ): com.codeforge.core.domain.security.VirusTotalRepository
+
     /** Bindet: KI-Anbindung. */
     @Binds
     @Singleton

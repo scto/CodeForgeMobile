@@ -4,9 +4,9 @@
  */
 package com.codeforge.feature.settings
 
-import androidx.compose.foundation.clickable
-import com.codeforge.ui3.CfColors
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,31 +19,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,19 +58,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.codeforge.core.designsystem.aiProviderIcon
+import com.codeforge.core.designsystem.aiProviderKeyPage
+import com.codeforge.core.designsystem.aiProviderKeyPlaceholder
 import com.codeforge.core.domain.ai.AiPrivacyPolicy
 import com.codeforge.core.domain.ai.AiProviderType
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconTile
+import com.codeforge.ui3.CfRadioOption
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSize
+import com.codeforge.ui3.CfSpace
 
 /** Route der KI-Einstellungen. */
 @Composable
@@ -78,7 +88,7 @@ fun AiSettingsRoute(
     viewModel: AiSettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val uriHandler = LocalUriHandler.current
     LaunchedEffect(viewModel) {
         viewModel.openUrl.collect { url -> runCatching { uriHandler.openUri(url) } }
     }
@@ -86,8 +96,9 @@ fun AiSettingsRoute(
 }
 
 /**
- * Bildschirm der KI-Einstellungen in Abschnitten: Anbieter, Modell (des aktiven Anbieters), API-Schlüssel und
- * Endpunkte aller Anbieter, Datenschutz und Tageslimit. Änderungen speichert das ViewModel automatisch.
+ * KI-Einstellungen im Aufbau der Schlüssel-Einrichtung des Agenten: Kopf mit Symbol, Anbieter-Auswahl als Dropdown,
+ * Modell als Dropdown mit freier Eingabe, Schlüsselfelder aller Anbieter mit Anbietersymbol, Basis-URL des aktiven
+ * Anbieters, einklappbare Agent-Limits und Datenschutz. Änderungen speichert das ViewModel automatisch.
  */
 @Composable
 internal fun AiSettingsScreen(
@@ -118,102 +129,120 @@ internal fun AiSettingsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = CfSpace.L)
+                .padding(bottom = CfSpace.Xl),
+            verticalArrangement = Arrangement.spacedBy(CfSpace.M)
         ) {
-            ProviderSection(uiState, onEvent)
-            ModelSection(active, onEvent)
-            KeysSection(uiState.providers, onEvent)
-            AgentLimitsSection(active, onEvent)
-            EndpointsSection(uiState.providers, onEvent)
-            PrivacySection(uiState, onEvent)
-            Text(
-                stringRes(R.string.aiset_keys_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = CfColors.textSecondary,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    com.codeforge.core.ui.SettingsSectionLabel(text, modifier = Modifier.padding(horizontal = 0.dp))
-}
-
-@Composable
-private fun Block(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = CfColors.panel, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(vertical = 12.dp, horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ProviderSection(uiState: AiSettingsUiState, onEvent: (AiSettingsUiEvent) -> Unit) {
-    SectionTitle(stringRes(R.string.aiset_section_provider))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        uiState.providers.forEach { p ->
-            FilterChip(
-                selected = p.provider == uiState.activeProvider,
-                onClick = { if (p.provider != uiState.activeProvider) onEvent(AiSettingsUiEvent.SetActive(p.provider)) },
-                label = { Text(p.provider.displayName) },
-                leadingIcon = if (p.hasKey) {
-                    { Icon(Icons.Filled.Key, contentDescription = stringRes(R.string.aiset_key_set), modifier = Modifier.size(16.dp)) }
-                } else {
-                    null
+            Header()
+            ProviderPicker(uiState.activeProvider, uiState.providers) { onEvent(AiSettingsUiEvent.SetActive(it)) }
+            ModelPicker(active, onEvent)
+            ModelActions(active, onEvent)
+            Divider()
+            uiState.providers.forEach { state ->
+                KeyField(state, isActive = state.provider == uiState.activeProvider, onEvent = onEvent)
+                if (state.provider == AiProviderType.OPENROUTER && state.provider == uiState.activeProvider) {
+                    OpenRouterAccount(state, onEvent)
                 }
-            )
+            }
+            EndpointField(active, onEvent)
+            Divider()
+            AgentLimits(active, onEvent)
+            Divider()
+            PrivacySection(uiState, onEvent)
+            KeyHint(active.provider)
+            Text(stringRes(R.string.aiset_keys_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
     }
 }
 
 @Composable
-private fun ModelSection(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
-    SectionTitle(stringRes(R.string.aiset_section_model, state.provider.displayName))
-    Block {
-        ModelList(state, onEvent)
+private fun Header() {
+    Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S), modifier = Modifier.padding(top = CfSpace.S)) {
+        CfIconTile(Icons.Filled.SmartToy, size = HEADER_TILE.dp, tint = CfColors.brand)
+        Text(stringRes(R.string.aiset_header_title), style = MaterialTheme.typography.titleLarge, color = CfColors.text)
+        Text(stringRes(R.string.aiset_header_text), style = MaterialTheme.typography.bodyMedium, color = CfColors.textSecondary)
+    }
+}
+
+@Composable
+private fun Divider() = HorizontalDivider(thickness = CfSize.Hairline, color = CfColors.border)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProviderPicker(active: AiProviderType, providers: List<AiProviderState>, onSelect: (AiProviderType) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
         OutlinedTextField(
-            value = state.model.takeIf { it !in state.models }.orEmpty(),
-            onValueChange = { onEvent(AiSettingsUiEvent.ModelChanged(state.provider, it.trim())) },
-            label = { Text(stringRes(R.string.aiset_custom_model)) },
-            placeholder = { Text(state.provider.defaultModel, fontFamily = FontFamily.Monospace) },
-            leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+            value = active.displayName,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringRes(R.string.agent_keys_provider)) },
+            leadingIcon = { Icon(aiProviderIcon(active), contentDescription = null, tint = CfColors.brand) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            shape = MaterialTheme.shapes.small,
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
         )
-        ModelActions(state, onEvent)
-    }
-}
-
-@Composable
-private fun ModelList(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
-    var showAll by rememberSaveable(state.provider) { mutableStateOf(false) }
-    val shown = if (showAll) state.models else state.models.take(MAX_MODELS)
-    shown.forEach { name -> ModelRow(name, selected = state.model == name) { onEvent(AiSettingsUiEvent.ModelChanged(state.provider, name)) } }
-    if (state.models.size > MAX_MODELS) {
-        TextButton(onClick = { showAll = !showAll }) {
-            Text(stringRes(if (showAll) R.string.aiset_models_less else R.string.aiset_models_all, state.models.size))
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = CfColors.panel) {
+            providers.forEach { p ->
+                ProviderItem(p) {
+                    expanded = false
+                    if (p.provider != active) onSelect(p.provider)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun ModelRow(name: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .padding(horizontal = 8.dp, vertical = 10.dp)
-    ) {
-        Text("•", color = CfColors.textSecondary, modifier = Modifier.padding(end = 10.dp))
-        Text(
-            name, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f)
+private fun ProviderItem(p: AiProviderState, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(p.provider.displayName) },
+        leadingIcon = { Icon(aiProviderIcon(p.provider), contentDescription = null) },
+        trailingIcon = {
+            Text(
+                stringRes(if (p.hasKey) R.string.aiset_key_set else R.string.aiset_key_missing),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (p.hasKey) CfColors.brand else CfColors.textSecondary,
+            )
+        },
+        onClick = onClick,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModelPicker(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
+    var expanded by remember(state.provider) { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = state.model,
+            onValueChange = { onEvent(AiSettingsUiEvent.ModelChanged(state.provider, it.trim())) },
+            label = { Text(stringRes(R.string.aiset_section_model, state.provider.displayName)) },
+            placeholder = { Text(state.provider.defaultModel, fontFamily = FontFamily.Monospace) },
+            leadingIcon = { Icon(Icons.Filled.Memory, contentDescription = null) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            supportingText = { Text(stringRes(R.string.aiset_model_hint, state.models.size)) },
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            shape = MaterialTheme.shapes.small,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryEditable),
         )
-        if (selected) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = CfColors.panel) {
+            state.models.forEach { name ->
+                DropdownMenuItem(
+                    text = { Text(name, fontFamily = FontFamily.Monospace, color = if (name == state.model) CfColors.brand else CfColors.text) },
+                    onClick = {
+                        expanded = false
+                        onEvent(AiSettingsUiEvent.ModelChanged(state.provider, name))
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -221,21 +250,20 @@ private fun ModelRow(name: String, selected: Boolean, onSelect: () -> Unit) {
 @Composable
 private fun ModelActions(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
     val provider = state.provider
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        OutlinedButton(
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), verticalArrangement = Arrangement.spacedBy(CfSpace.Xs)) {
+        CfSecondaryButton(
+            text = stringRes(R.string.aiset_fetch_models),
             onClick = { onEvent(AiSettingsUiEvent.FetchModels(provider)) },
-            enabled = state.hasKey && state.modelsFetch !is AiCheckState.Running
-        ) {
-            Busy(state.modelsFetch is AiCheckState.Running)
-            Text(stringRes(R.string.aiset_fetch_models))
-        }
-        OutlinedButton(
+            enabled = state.hasKey && state.modelsFetch !is AiCheckState.Running,
+        )
+        CfSecondaryButton(
+            text = stringRes(R.string.ai_test_connection),
             // Ein eigener OpenAI-kompatibler Server (z. B. Ollama) braucht keinen Schlüssel.
             onClick = { onEvent(AiSettingsUiEvent.TestConnection(provider)) },
-            enabled = (state.hasKey || provider == AiProviderType.OPENAI) && state.test !is AiCheckState.Running
-        ) {
-            Busy(state.test is AiCheckState.Running)
-            Text(stringRes(R.string.ai_test_connection))
+            enabled = (state.hasKey || provider == AiProviderType.OPENAI) && state.test !is AiCheckState.Running,
+        )
+        if (state.test is AiCheckState.Running || state.modelsFetch is AiCheckState.Running) {
+            CircularProgressIndicator(modifier = Modifier.size(BUSY.dp).align(Alignment.CenterVertically), strokeWidth = 2.dp)
         }
     }
     CheckResult(state.test, success = { stringRes(R.string.ai_connection_success, it) })
@@ -243,46 +271,70 @@ private fun ModelActions(state: AiProviderState, onEvent: (AiSettingsUiEvent) ->
 }
 
 @Composable
-private fun KeysSection(providers: List<AiProviderState>, onEvent: (AiSettingsUiEvent) -> Unit) {
-    SectionTitle(stringRes(R.string.aiset_section_keys))
-    Block {
-        providers.forEach { state ->
-            val provider = state.provider
-            Text(provider.displayName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
-            OutlinedTextField(
-                value = state.apiKey,
-                onValueChange = { onEvent(AiSettingsUiEvent.ApiKeyChanged(provider, it)) },
-                placeholder = { Text(keyPlaceholder(provider), fontFamily = FontFamily.Monospace) },
-                leadingIcon = { Icon(Icons.Filled.Key, contentDescription = null) },
-                trailingIcon = {
-                    IconButton(onClick = { onEvent(AiSettingsUiEvent.ToggleKeyVisible(provider)) }) {
-                        Icon(
-                            if (state.keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                            contentDescription = stringRes(R.string.aiset_toggle_key)
-                        )
-                    }
-                },
-                visualTransformation = if (state.keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (provider == AiProviderType.OPENROUTER) OpenRouterAccountRow(state, onEvent)
-        }
-    }
+private fun KeyField(state: AiProviderState, isActive: Boolean, onEvent: (AiSettingsUiEvent) -> Unit) {
+    val provider = state.provider
+    OutlinedTextField(
+        value = state.apiKey,
+        onValueChange = { onEvent(AiSettingsUiEvent.ApiKeyChanged(provider, it)) },
+        label = { Text(stringRes(R.string.agent_keys_key, provider.displayName)) },
+        placeholder = { Text(aiProviderKeyPlaceholder(provider), fontFamily = FontFamily.Monospace) },
+        leadingIcon = {
+            Icon(aiProviderIcon(provider), contentDescription = null, tint = if (isActive) CfColors.brand else CfColors.textSecondary)
+        },
+        trailingIcon = {
+            IconButton(onClick = { onEvent(AiSettingsUiEvent.ToggleKeyVisible(provider)) }) {
+                Icon(
+                    if (state.keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = stringRes(R.string.aiset_toggle_key)
+                )
+            }
+        },
+        visualTransformation = if (state.keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+        shape = MaterialTheme.shapes.small,
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
-private fun OpenRouterAccountRow(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
+private fun EndpointField(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
+    val provider = state.provider
+    OutlinedTextField(
+        value = state.baseUrl,
+        onValueChange = { onEvent(AiSettingsUiEvent.BaseUrlChanged(provider, it)) },
+        label = { Text(stringRes(R.string.aiset_endpoint, provider.displayName)) },
+        leadingIcon = { Icon(Icons.Filled.Link, contentDescription = null) },
+        trailingIcon = if (state.baseUrlChanged) {
+            {
+                IconButton(onClick = { onEvent(AiSettingsUiEvent.ResetBaseUrl(provider)) }) {
+                    Icon(Icons.Filled.Restore, contentDescription = stringRes(R.string.aiset_endpoint_reset))
+                }
+            }
+        } else {
+            null
+        },
+        supportingText = endpointHint(provider)?.let { hint -> { Text(hint) } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+        shape = MaterialTheme.shapes.small,
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun OpenRouterAccount(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        androidx.compose.material3.OutlinedButton(onClick = { onEvent(AiSettingsUiEvent.SignInOpenRouter) }, enabled = !state.signingIn) {
-            Busy(state.signingIn)
-            Text(stringRes(R.string.aiset_openrouter_sign_in))
-        }
-        Spacer(modifier = Modifier.width(8.dp))
+        CfSecondaryButton(
+            text = stringRes(R.string.aiset_openrouter_sign_in),
+            onClick = { onEvent(AiSettingsUiEvent.SignInOpenRouter) },
+            enabled = !state.signingIn,
+        )
+        Spacer(modifier = Modifier.width(CfSpace.S))
         if (state.hasKey) {
-            androidx.compose.material3.TextButton(onClick = { onEvent(AiSettingsUiEvent.RefreshOpenRouterUsage) }) {
+            TextButton(onClick = { onEvent(AiSettingsUiEvent.RefreshOpenRouterUsage) }) {
                 Text(stringRes(R.string.aiset_openrouter_usage_refresh))
             }
         }
@@ -304,83 +356,62 @@ private fun OpenRouterAccountRow(state: AiProviderState, onEvent: (AiSettingsUiE
 // Adresszeile des Browsers kopieren und hier einfügen.
 @Composable
 private fun OpenRouterPasteFallback(onEvent: (AiSettingsUiEvent) -> Unit) {
-    var pasted by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
-    Text(
-        stringRes(R.string.aiset_openrouter_paste_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = CfColors.textSecondary
-    )
+    var pasted by rememberSaveable { mutableStateOf("") }
+    Text(stringRes(R.string.aiset_openrouter_paste_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
     OutlinedTextField(
         value = pasted,
         onValueChange = { pasted = it },
         placeholder = { Text("http://localhost:…/callback?code=…", fontFamily = FontFamily.Monospace) },
         singleLine = true,
+        shape = MaterialTheme.shapes.small,
         textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
         modifier = Modifier.fillMaxWidth()
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.FilledTonalButton(
+        CfSecondaryButton(
+            text = stringRes(R.string.aiset_openrouter_paste_apply),
             onClick = { onEvent(AiSettingsUiEvent.PasteOpenRouterCallback(pasted)) },
-            enabled = pasted.contains("code=")
-        ) { Text(stringRes(R.string.aiset_openrouter_paste_apply)) }
-        Spacer(modifier = Modifier.width(8.dp))
-        androidx.compose.material3.TextButton(onClick = { onEvent(AiSettingsUiEvent.CancelOpenRouterSignIn) }) {
+            enabled = pasted.contains("code="),
+        )
+        Spacer(modifier = Modifier.width(CfSpace.S))
+        TextButton(onClick = { onEvent(AiSettingsUiEvent.CancelOpenRouterSignIn) }) {
             Text(stringRes(R.string.common_abbrechen))
         }
     }
 }
 
+// Ersatzschlüssel und Minutenlimit des aktiven Anbieters – selten gebraucht, daher eingeklappt.
 @Composable
-private fun AgentLimitsSection(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
-    SectionTitle(stringRes(R.string.aiset_section_agent_limits, state.provider.displayName))
-    Block {
-        OutlinedTextField(
-            value = state.backupKeys,
-            onValueChange = { onEvent(AiSettingsUiEvent.BackupKeysChanged(state.provider, it)) },
-            label = { Text(stringRes(R.string.aiset_backup_keys)) },
-            supportingText = { Text(stringRes(R.string.aiset_backup_keys_desc, state.backupKeyCount)) },
-            visualTransformation = if (state.keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            minLines = 2,
-            maxLines = 5,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = state.requestsPerMinute,
-            onValueChange = { onEvent(AiSettingsUiEvent.RequestsPerMinuteChanged(state.provider, it)) },
-            label = { Text(stringRes(R.string.aiset_rpm)) },
-            supportingText = { Text(stringRes(R.string.aiset_rpm_desc)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Composable
-private fun EndpointsSection(providers: List<AiProviderState>, onEvent: (AiSettingsUiEvent) -> Unit) {
-    SectionTitle(stringRes(R.string.aiset_section_endpoints))
-    Block {
-        providers.forEach { state ->
-            val provider = state.provider
+private fun AgentLimits(state: AiProviderState, onEvent: (AiSettingsUiEvent) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(state.backupKeyCount > 0 || state.requestsPerMinute.isNotBlank()) }
+    ExpandableTitle(
+        icon = Icons.Filled.Speed,
+        title = stringRes(R.string.aiset_section_agent_limits, state.provider.displayName),
+        open = open,
+        onToggle = { open = !open },
+    )
+    AnimatedVisibility(open) {
+        Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
             OutlinedTextField(
-                value = state.baseUrl,
-                onValueChange = { onEvent(AiSettingsUiEvent.BaseUrlChanged(provider, it)) },
-                label = { Text(stringRes(R.string.aiset_endpoint, provider.displayName)) },
-                leadingIcon = { Icon(Icons.Filled.Link, contentDescription = null) },
-                trailingIcon = if (state.baseUrlChanged) {
-                    {
-                        IconButton(onClick = { onEvent(AiSettingsUiEvent.ResetBaseUrl(provider)) }) {
-                            Icon(Icons.Filled.Restore, contentDescription = stringRes(R.string.aiset_endpoint_reset))
-                        }
-                    }
-                } else {
-                    null
-                },
-                supportingText = endpointHint(provider)?.let { hint -> { Text(hint) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+                value = state.backupKeys,
+                onValueChange = { onEvent(AiSettingsUiEvent.BackupKeysChanged(state.provider, it)) },
+                label = { Text(stringRes(R.string.aiset_backup_keys)) },
+                supportingText = { Text(stringRes(R.string.aiset_backup_keys_desc, state.backupKeyCount)) },
+                visualTransformation = if (state.keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                shape = MaterialTheme.shapes.small,
+                minLines = 2,
+                maxLines = 5,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = state.requestsPerMinute,
+                onValueChange = { onEvent(AiSettingsUiEvent.RequestsPerMinuteChanged(state.provider, it)) },
+                label = { Text(stringRes(R.string.aiset_rpm)) },
+                supportingText = { Text(stringRes(R.string.aiset_rpm_desc)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = MaterialTheme.shapes.small,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -389,34 +420,57 @@ private fun EndpointsSection(providers: List<AiProviderState>, onEvent: (AiSetti
 }
 
 @Composable
-private fun PrivacySection(uiState: AiSettingsUiState, onEvent: (AiSettingsUiEvent) -> Unit) {
-    SectionTitle(stringRes(R.string.aiset_section_privacy))
-    Block {
-        AiPrivacyPolicy.entries.forEach { policy ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { onEvent(AiSettingsUiEvent.PolicyChanged(policy)) }
-            ) {
-                RadioButton(selected = uiState.privacyPolicy == policy, onClick = null, modifier = Modifier.padding(8.dp))
-                Text(
-                    text = when (policy) {
-                        AiPrivacyPolicy.ALWAYS_ASK -> stringRes(R.string.ai_privacy_policy_always_ask)
-                        AiPrivacyPolicy.ONLY_SELECTED -> stringRes(R.string.ai_privacy_policy_only_selected)
-                        AiPrivacyPolicy.FULL_FILE -> stringRes(R.string.ai_privacy_policy_full_file)
-                    },
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+private fun ExpandableTitle(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, open: Boolean, onToggle: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Icon(icon, contentDescription = null, tint = CfColors.textSecondary, modifier = Modifier.size(ICON.dp))
+        Spacer(Modifier.width(CfSpace.S))
+        Text(title, style = MaterialTheme.typography.titleSmall, color = CfColors.text, modifier = Modifier.weight(1f))
+        IconButton(onClick = onToggle) {
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = title)
         }
-        OutlinedTextField(
-            value = uiState.dailyLimit.toString(),
-            onValueChange = { onEvent(AiSettingsUiEvent.DailyLimitChanged(it.toIntOrNull() ?: 0)) },
-            label = { Text(stringRes(R.string.ai_daily_limit)) },
-            supportingText = { Text(stringRes(R.string.aiset_today_count, uiState.todayCount)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+    }
+}
+
+@Composable
+private fun ColumnScope.PrivacySection(uiState: AiSettingsUiState, onEvent: (AiSettingsUiEvent) -> Unit) {
+    Text(stringRes(R.string.aiset_section_privacy), style = MaterialTheme.typography.titleSmall, color = CfColors.text)
+    AiPrivacyPolicy.entries.forEach { policy ->
+        CfRadioOption(
+            title = when (policy) {
+                AiPrivacyPolicy.ALWAYS_ASK -> stringRes(R.string.ai_privacy_policy_always_ask)
+                AiPrivacyPolicy.ONLY_SELECTED -> stringRes(R.string.ai_privacy_policy_only_selected)
+                AiPrivacyPolicy.FULL_FILE -> stringRes(R.string.ai_privacy_policy_full_file)
+            },
+            description = when (policy) {
+                AiPrivacyPolicy.ALWAYS_ASK -> stringRes(R.string.aiset_privacy_always_ask_desc)
+                AiPrivacyPolicy.ONLY_SELECTED -> stringRes(R.string.aiset_privacy_only_selected_desc)
+                AiPrivacyPolicy.FULL_FILE -> stringRes(R.string.aiset_privacy_full_file_desc)
+            },
+            selected = uiState.privacyPolicy == policy,
+            onClick = { onEvent(AiSettingsUiEvent.PolicyChanged(policy)) },
         )
+    }
+    OutlinedTextField(
+        value = uiState.dailyLimit.toString(),
+        onValueChange = { onEvent(AiSettingsUiEvent.DailyLimitChanged(it.toIntOrNull() ?: 0)) },
+        label = { Text(stringRes(R.string.ai_daily_limit)) },
+        supportingText = { Text(stringRes(R.string.aiset_today_count, uiState.todayCount)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = MaterialTheme.shapes.small,
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+// Hinweis, wo es einen Schlüssel gibt (öffnet die Seite des Anbieters).
+@Composable
+private fun KeyHint(provider: AiProviderType) {
+    val page = aiProviderKeyPage(provider)
+    val uri = LocalUriHandler.current
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        TextButton(onClick = { runCatching { uri.openUri("https://$page") } }) {
+            Text(stringRes(R.string.agent_keys_hint, page), style = MaterialTheme.typography.labelLarge, color = CfColors.brand)
+        }
     }
 }
 
@@ -429,25 +483,6 @@ private fun endpointHint(provider: AiProviderType): String? = when (provider) {
     AiProviderType.GROK, AiProviderType.OPENROUTER -> null
 }
 
-private fun keyPlaceholder(provider: AiProviderType): String = when (provider) {
-    AiProviderType.GEMINI -> "AIza…"
-    AiProviderType.ANTHROPIC -> "sk-ant-…"
-    AiProviderType.OPENAI -> "sk-…"
-    AiProviderType.GROK -> "xai-…"
-    AiProviderType.OPENROUTER -> "sk-or-…"
-    AiProviderType.OPENCODE -> "sk-…"
-}
-
-private const val MAX_MODELS = 12
-
-@Composable
-private fun Busy(running: Boolean) {
-    if (running) {
-        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-        Spacer(modifier = Modifier.width(8.dp))
-    }
-}
-
 @Composable
 private fun CheckResult(state: AiCheckState, success: @Composable (String) -> String) {
     val (ok, text) = when (state) {
@@ -457,8 +492,12 @@ private fun CheckResult(state: AiCheckState, success: @Composable (String) -> St
     }
     val tint = if (ok) CfColors.brand else CfColors.error
     Row(verticalAlignment = Alignment.Top) {
-        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(8.dp))
+        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error, contentDescription = null, tint = tint, modifier = Modifier.size(ICON.dp))
+        Spacer(modifier = Modifier.width(CfSpace.S))
         Text(text = text, style = MaterialTheme.typography.bodySmall, color = tint, modifier = Modifier.weight(1f))
     }
 }
+
+private const val HEADER_TILE = 48
+private const val BUSY = 18
+private const val ICON = 20

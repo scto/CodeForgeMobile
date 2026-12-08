@@ -18,17 +18,19 @@ class SuitePluginsValidTest {
 
     @Test
     fun allSuitesComplete() {
-        assertEquals(listOf("dart", "java", "json", "kotlin", "xml"), suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") })
+        assertEquals(listOf("bash", "cpp", "dart", "java", "json", "kotlin", "python", "xml"), suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") })
         suites.forEach { m ->
             val c = m.contributes
             assertEquals(m.id, 6, m.apiVersion)
             assertTrue(m.id, PluginPermissions.NATIVE in m.permissions)
             assertEquals(m.id, 1, c.lspServers.size)
-            assertEquals(m.id, 1, c.treeSitterGrammars.size)
-            assertEquals(m.id, TreeSitterRules.ABIS, c.treeSitterGrammars.single().libraries.keys)
-            assertEquals(m.id, 1, c.grammars.size)
-            assertTrue(m.id, c.grammars.single().scopeName.endsWith(".suite"))
-            assertEquals(m.id, 1, c.snippets.size)
+            assertTrue(m.id, c.treeSitterGrammars.isNotEmpty())
+            c.treeSitterGrammars.forEach { assertEquals(m.id, TreeSitterRules.ABIS, it.libraries.keys) }
+            // Je Sprache: Tree-sitter, TextMate (eigener Scope) und Snippets.
+            val languages = c.treeSitterGrammars.map { it.languageId }
+            assertEquals(m.id, languages, c.grammars.map { it.languageId })
+            assertTrue(m.id, c.grammars.all { it.scopeName.endsWith(".suite") })
+            assertEquals(m.id, languages, c.snippets.map { it.languageId })
             assertEquals(m.id, 1, c.formatters.size)
             assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
             assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)
@@ -39,6 +41,13 @@ class SuitePluginsValidTest {
             assertEquals(m.id, c.formatters.single().id, layout?.formatter?.id)
             assertEquals(m.id, c.settings?.items.orEmpty().map { it.key }.toSet(), layout?.assignedSettings)
         }
+    }
+
+    @Test
+    fun cppSuiteCoversBothLanguages() {
+        val cpp = suites.single { it.id.endsWith(".cpp-suite") }.contributes
+        assertEquals(listOf("c", "cpp"), cpp.treeSitterGrammars.map { it.name })
+        assertTrue(cpp.lspServers.single().languages.containsAll(listOf("c", "cpp")))
     }
 
     @Test

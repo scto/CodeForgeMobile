@@ -4,6 +4,11 @@
  */
 package com.codeforge.feature.plugins
 
+import java.io.File
+import com.codeforge.core.domain.security.VirusTotalDecision
+import com.codeforge.core.domain.security.VirusTotalRepository
+import com.codeforge.core.domain.security.VirusTotalResult
+import com.codeforge.core.domain.security.checkDownload
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codeforge.core.domain.extension.ContributionRepository
@@ -45,7 +50,8 @@ class PluginsViewModel @Inject constructor(
     private val runtimeStats: com.codeforge.core.domain.model.LspRuntimeStatsProvider? = null,
     private val pluginLogs: PluginLogRepository? = null,
     private val pluginSettings: PluginSettingsRepository? = null,
-    private val requirementInstaller: RequirementInstallCoordinator? = null
+    private val requirementInstaller: RequirementInstallCoordinator? = null,
+    private val virusTotal: VirusTotalRepository? = null
 ) : ViewModel() {
 
     private var settingsJob: Job? = null
@@ -192,6 +198,15 @@ class PluginsViewModel @Inject constructor(
     }
 
     private fun install(event: PluginsUiEvent.InstallFromFile) = viewModelScope.launch {
+        // VirusTotal (falls eingeschaltet): gesperrte Archive nicht installieren, Funde im Modus „Warnen“ melden.
+        when (val decision = virusTotal?.checkDownload(File(event.archivePath)) ?: VirusTotalDecision.Allow()) {
+            is VirusTotalDecision.Block -> {
+                _effect.emit(PluginsUiEffect.ShowSnackbar(virusTotalText(decision.result, blocked = true)))
+                return@launch
+            }
+            is VirusTotalDecision.Warn -> _effect.emit(PluginsUiEffect.ShowSnackbar(virusTotalText(decision.result, blocked = false)))
+            is VirusTotalDecision.Allow -> Unit
+        }
         pluginRepository.installFromFile(event.archivePath).collect { installEvent ->
             when (installEvent) {
                 is PluginInstallEvent.Progress ->
@@ -259,4 +274,11 @@ class PluginsViewModel @Inject constructor(
     private companion object {
         const val CONTRIBUTIONS_TIMEOUT_MS = 10_000L
     }
+}
+
+/** Hinweis zu einem VirusTotal-Ergebnis beim Sideload. */
+internal fun virusTotalText(result: VirusTotalResult, blocked: Boolean): String = when {
+    result is VirusTotalResult.Found && blocked -> Res.string(R.string.virustotal_blocked, result.stats.detections, result.stats.engines)
+    result is VirusTotalResult.Found -> Res.string(R.string.virustotal_warning, result.stats.detections, result.stats.engines)
+    else -> Res.string(R.string.virustotal_blocked_unknown)
 }

@@ -28,6 +28,7 @@ internal fun settingsRouteFor(page: String?): String = when (page) {
     "formatters" -> Routes.SETTINGS_FORMATTERS
     "sdk" -> Routes.SETTINGS_SDK_MANAGER
     "ai" -> Routes.SETTINGS_AI
+    "pluginSecurity", "virustotal" -> Routes.SETTINGS_PLUGIN_SECURITY
     "store", "plugins" -> Routes.SETTINGS_STORE
     "packages" -> Routes.SETTINGS_PACKAGES
     "build" -> Routes.SETTINGS_BUILD_RUN

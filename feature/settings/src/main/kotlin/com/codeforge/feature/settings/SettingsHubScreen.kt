@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Source
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Terminal
@@ -96,6 +97,7 @@ fun SettingsHubRoute(
     onNavigateToProjectsRoot: () -> Unit = {},
     onNavigateToBuildRun: () -> Unit = {},
     onNavigateToAi: () -> Unit = {},
+    onNavigateToPluginSecurity: () -> Unit = {},
     onNavigateToComposePreview: () -> Unit = {},
     onNavigateToColorScheme: () -> Unit = {},
     onNavigateToCodeStyle: () -> Unit = {},
@@ -138,6 +140,7 @@ fun SettingsHubRoute(
             R.string.settings_section_extensions,
             listOf(
                 SettingsEntry(R.string.settings_hub_plugins, Icons.Filled.Extension, onNavigateToStore, R.string.settings_hub_plugins_summary),
+                SettingsEntry(R.string.virustotal_title, Icons.Filled.Security, onNavigateToPluginSecurity, R.string.settings_hub_plugin_security_summary),
                 SettingsEntry(R.string.settings_hub_packages, Icons.Filled.Inventory2, onNavigateToPackages, R.string.settings_hub_packages_summary),
                 SettingsEntry(R.string.settings_hub_version_control, Icons.Filled.Source, onNavigateToGit, R.string.settings_hub_version_control_summary),
                 SettingsEntry(R.string.settings_hub_ai, Icons.Filled.AutoAwesome, onNavigateToAi, R.string.settings_hub_ai_summary),

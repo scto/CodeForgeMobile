@@ -1,0 +1,75 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": [
+      "#include <stdio.h>",
+      "",
+      "int main(int argc, char *argv[]) {",
+      "    ${0:printf(\"Hallo\\\\n\");}",
+      "    return 0;",
+      "}"
+    ],
+    "description": "main-Funktion"
+  },
+  "include": {
+    "prefix": "inc",
+    "body": [
+      "#include <${1:stdio.h}>"
+    ],
+    "description": "System-Header einbinden"
+  },
+  "Include-Guard": {
+    "prefix": "guard",
+    "body": [
+      "#ifndef ${1:NAME}_H",
+      "#define ${1:NAME}_H",
+      "",
+      "$0",
+      "",
+      "#endif /* ${1:NAME}_H */"
+    ],
+    "description": "Include-Guard"
+  },
+  "for": {
+    "prefix": "for",
+    "body": [
+      "for (${1:int} ${2:i} = 0; ${2:i} < ${3:n}; ${2:i}++) {",
+      "    $0",
+      "}"
+    ],
+    "description": "for-Schleife"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": [
+      "typedef struct ${1:Name} {",
+      "    ${2:int feld};",
+      "} ${1:Name};"
+    ],
+    "description": "struct mit typedef"
+  },
+  "malloc": {
+    "prefix": "malloc",
+    "body": [
+      "${1:int} *${2:p} = malloc(${3:n} * sizeof *${2:p});",
+      "if (${2:p} == NULL) {",
+      "    perror(\"malloc\");",
+      "    return ${4:1};",
+      "}"
+    ],
+    "description": "Speicher anfordern mit Prüfung"
+  },
+  "switch": {
+    "prefix": "switch",
+    "body": [
+      "switch (${1:wert}) {",
+      "case ${2:0}:",
+      "    $0",
+      "    break;",
+      "default:",
+      "    break;",
+      "}"
+    ],
+    "description": "switch-Anweisung"
+  }
+}

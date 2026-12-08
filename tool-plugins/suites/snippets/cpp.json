@@ -1,0 +1,98 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": [
+      "#include <iostream>",
+      "",
+      "int main() {",
+      "    std::cout << \"${1:Hallo}\" << '\\n';",
+      "    return 0;",
+      "}"
+    ],
+    "description": "main-Funktion"
+  },
+  "Klasse": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "public:",
+      "    explicit ${1:Name}(${2:int wert}) : ${3:wert_}(${4:wert}) {}",
+      "",
+      "private:",
+      "    ${5:int} ${3:wert_};",
+      "};"
+    ],
+    "description": "Klasse mit Konstruktor"
+  },
+  "pragma once": {
+    "prefix": "once",
+    "body": [
+      "#pragma once",
+      "",
+      "$0"
+    ],
+    "description": "Header-Schutz"
+  },
+  "range-for": {
+    "prefix": "rfor",
+    "body": [
+      "for (${1:const auto&} ${2:item} : ${3:container}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Bereichsbasierte for-Schleife"
+  },
+  "namespace": {
+    "prefix": "ns",
+    "body": [
+      "namespace ${1:name} {",
+      "",
+      "$0",
+      "",
+      "}  // namespace ${1:name}"
+    ],
+    "description": "Namensraum"
+  },
+  "unique_ptr": {
+    "prefix": "uptr",
+    "body": [
+      "auto ${1:p} = std::make_unique<${2:Typ}>(${3});"
+    ],
+    "description": "std::make_unique"
+  },
+  "vector": {
+    "prefix": "vec",
+    "body": [
+      "std::vector<${1:int}> ${2:werte}{${3}};"
+    ],
+    "description": "std::vector"
+  },
+  "Lambda": {
+    "prefix": "lambda",
+    "body": [
+      "auto ${1:f} = [${2:&}](${3:int x}) {",
+      "    return ${0:x};",
+      "};"
+    ],
+    "description": "Lambda-Ausdruck"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": [
+      "struct ${1:Name} {",
+      "    ${2:int feld};",
+      "};"
+    ],
+    "description": "struct"
+  },
+  "Template": {
+    "prefix": "tmpl",
+    "body": [
+      "template <typename ${1:T}>",
+      "${2:T} ${3:name}(${1:T} ${4:wert}) {",
+      "    return ${0:wert};",
+      "}"
+    ],
+    "description": "Funktions-Template"
+  }
+}

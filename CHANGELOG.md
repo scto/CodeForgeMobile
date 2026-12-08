@@ -22,6 +22,25 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   und einmal je App-Start für Sprach-Suiten. / Missing programs are installed automatically after sideloading and,
   for language suites, once per app start.
 - Sprach-Suiten 1.1.0 mit `hasSettings`. / Language suites 1.1.0 with `hasSettings`.
+- **Drei neue Sprach-Suiten (1.2.0):** Bash (bash-language-server mit ShellCheck, shfmt, Befehle zum Ausführen und
+  Prüfen), Python (Pyright, Ruff Format, Befehle für Ausführen, ruff check, pytest, venv, pip) und C/C++ (clangd mit
+  Hintergrund-Index/clang-tidy/Header-Einfügen als Einstellung, clang-format mit Stilwahl, CMake und
+  compile_commands.json). Jede mit Tree-sitter-Bibliothek für vier ABIs, TextMate-Grammatik und Snippets; Suiten können
+  jetzt mehrere Sprachen enthalten. / Three new language suites: Bash, Python and C/C++ (clangd, clang-format, CMake),
+  each with tree-sitter libraries, TextMate grammar and snippets; suites may now cover several languages.
+- **Plugin-Sicherheit (VirusTotal):** Einstellungen → Erweiterungen → Plugin-Sicherheit. Vor jeder Plugin-Installation
+  (Store und Datei) fragt die App mit dem eigenen API-Schlüssel bei VirusTotal nach (nur die SHA-256, keine Datei);
+  Modus Aus, Warnen oder Sperren, optional unbekannte Dateien sperren, Ergebnis im Ausgabefenster; dazu Schlüsseltest
+  und Prüfung beliebiger Dateien. / Plugin security: optional VirusTotal hash lookup before every plugin installation
+  (off, warn or block), key test and manual file check; the key stays encrypted on the device.
+
+### Geändert / Changed
+- **KI-Einstellungen neu aufgebaut** wie die Schlüssel-Einrichtung im Agenten-Panel: Kopf mit Symbol, Anbieter und
+  Modell als Dropdown (Modell auch frei eintippbar), Schlüsselfelder mit Anbietersymbol, Endpunkt des aktiven
+  Anbieters, Agent-Limits einklappbar, Datenschutz als Optionskarten, Link zur Schlüsselseite des Anbieters.
+  / AI settings redesigned like the agent key setup: provider and model dropdowns, key fields with provider icons,
+  endpoint of the active provider, collapsible agent limits.
+- Sprach-Suiten 1.2.0: Queries liegen je Sprache unter `queries/<sprache>/`. / Suites 1.2.0 keep queries per language.
 
 ## [3.8.0] - 2026-12-08
 

@@ -1,0 +1,274 @@
+{
+  "id": "com.codeforge.plugin.bash-suite",
+  "name": "Bash Suite",
+  "version": "1.2.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Bash komplett: bash-language-server mit ShellCheck, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Skriptkopf, Schleifen, getopts, Funktionen), shfmt als Formatierer, Befehle zum Ausführen und Prüfen sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "bash-language-server",
+        "label": "Bash Language Server",
+        "languages": [
+          "shellscript"
+        ],
+        "command": [
+          "bash-language-server",
+          "start"
+        ],
+        "env": {
+          "SHELLCHECK_ARGUMENTS": "${setting:shellcheckArgs}"
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "shellscript",
+        "name": "bash",
+        "extensions": [
+          "sh",
+          "bash",
+          "zsh"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-bash.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-bash.so",
+          "x86_64": "native/x86_64/libtree-sitter-bash.so",
+          "x86": "native/x86/libtree-sitter-bash.so"
+        },
+        "highlights": "queries/bash/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "shellscript",
+        "scopeName": "source.shell.suite",
+        "path": "textmate/shellscript.tmLanguage.json",
+        "extensions": [
+          "sh",
+          "bash",
+          "zsh"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "shellscript",
+        "path": "snippets/shellscript.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "shfmt",
+        "label": "shfmt",
+        "extensions": [
+          "sh",
+          "bash",
+          "zsh"
+        ],
+        "command": [
+          "shfmt",
+          "-i",
+          "${setting:indent}",
+          "${setting:binaryNextLine?-bn}",
+          "${setting:caseIndent?-ci}",
+          "${setting:spaceRedirects?-sr}",
+          "-filename",
+          "${file}"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "bash.suite.format",
+        "title": "Bash: Datei formatieren (shfmt)",
+        "category": "Bash",
+        "keywords": [
+          "shfmt",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "bash.suite.run",
+        "title": "Bash: Skript ausführen",
+        "category": "Bash",
+        "keywords": [
+          "ausführen",
+          "run",
+          "start"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "bash \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "bash.suite.check",
+        "title": "Bash: Skript prüfen (ShellCheck)",
+        "category": "Bash",
+        "keywords": [
+          "shellcheck",
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "shellcheck \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "bash.suite.chmod",
+        "title": "Bash: Ausführbar machen (chmod +x)",
+        "category": "Bash",
+        "keywords": [
+          "chmod",
+          "rechte",
+          "ausführbar"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "chmod +x \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "bash.suite.lsp",
+        "title": "Bash: Sprachserver konfigurieren (lsp.json)",
+        "category": "Bash",
+        "keywords": [
+          "bash-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Bash",
+      "group": "languages",
+      "icon": "code",
+      "order": 60,
+      "items": [
+        {
+          "key": "shellcheckArgs",
+          "type": "text",
+          "title": "ShellCheck-Argumente",
+          "description": "Zusätzliche Argumente für ShellCheck, z. B. --exclude=SC2034 oder --severity=warning.",
+          "default": ""
+        },
+        {
+          "key": "indent",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "shfmt -i: Leerzeichen je Ebene (0 = Tabulator).",
+          "default": "2",
+          "min": 0,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "binaryNextLine",
+          "type": "boolean",
+          "title": "Operatoren am Zeilenanfang",
+          "description": "shfmt -bn: && und | beginnen die neue Zeile.",
+          "default": "false"
+        },
+        {
+          "key": "caseIndent",
+          "type": "boolean",
+          "title": "case-Zweige einrücken",
+          "description": "shfmt -ci: Zweige in case-Anweisungen einrücken.",
+          "default": "true"
+        },
+        {
+          "key": "spaceRedirects",
+          "type": "boolean",
+          "title": "Leerzeichen nach Umleitungen",
+          "description": "shfmt -sr: z. B. > datei statt >datei.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "bash-language-server"
+      },
+      {
+        "manager": "pkg",
+        "name": "shellcheck"
+      },
+      {
+        "manager": "pkg",
+        "name": "shfmt"
+      }
+    ]
+  },
+  "categories": [
+    "languages/shell",
+    "bundles"
+  ],
+  "tags": [
+    "bash",
+    "shell",
+    "lsp",
+    "shfmt",
+    "shellcheck",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "bash-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "codeActions",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "shfmt",
+      "settings": [
+        "shellcheckArgs",
+        "indent",
+        "binaryNextLine",
+        "caseIndent",
+        "spaceRedirects"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

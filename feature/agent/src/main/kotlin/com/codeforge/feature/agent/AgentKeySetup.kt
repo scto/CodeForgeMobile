@@ -13,13 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Hub
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -50,6 +44,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.codeforge.core.designsystem.aiProviderIcon
+import com.codeforge.core.designsystem.aiProviderKeyPage
 import com.codeforge.core.domain.ai.AiProviderType
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
@@ -236,23 +232,9 @@ private fun KeyHint(provider: AiProviderType) {
 }
 
 /** Symbol je Anbieter. */
-internal fun providerIcon(provider: AiProviderType): ImageVector = when (provider) {
-    AiProviderType.GEMINI -> Icons.Filled.AutoAwesome
-    AiProviderType.ANTHROPIC -> Icons.Filled.Lock
-    AiProviderType.GROK -> Icons.Filled.SmartToy
-    AiProviderType.OPENROUTER -> Icons.Filled.Hub
-    AiProviderType.OPENCODE -> Icons.Filled.Code
-    else -> Icons.Filled.Key
-}
+internal fun providerIcon(provider: AiProviderType): ImageVector = aiProviderIcon(provider)
 
 /** Seite, auf der man einen Schlüssel des Anbieters erhält (ohne Schema). */
-internal fun keyUrl(provider: AiProviderType): String = when (provider) {
-    AiProviderType.GEMINI -> "aistudio.google.com/apikey"
-    AiProviderType.ANTHROPIC -> "console.anthropic.com"
-    AiProviderType.GROK -> "console.x.ai"
-    AiProviderType.OPENROUTER -> "openrouter.ai/keys"
-    AiProviderType.OPENCODE -> "opencode.ai/auth"
-    else -> "platform.openai.com/api-keys"
-}
+internal fun keyUrl(provider: AiProviderType): String = aiProviderKeyPage(provider)
 
 private const val TILE_SIZE = 48

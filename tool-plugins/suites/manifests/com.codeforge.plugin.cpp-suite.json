@@ -1,0 +1,349 @@
+{
+  "id": "com.codeforge.plugin.cpp-suite",
+  "name": "C/C++ Suite",
+  "version": "1.2.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "C und C++ komplett: clangd (Sprachserver), Tree-sitter-Parser und Queries für beide Sprachen, TextMate-Grammatiken, Snippets, clang-format als Formatierer, Befehle für CMake, compile_commands.json und Einzeldateien sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "clangd",
+        "label": "clangd (C/C++)",
+        "languages": [
+          "c",
+          "cpp"
+        ],
+        "command": [
+          "clangd",
+          "${setting:backgroundIndex?--background-index}",
+          "${setting:clangTidy?--clang-tidy}",
+          "--header-insertion=${setting:headerInsertion}"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "c",
+        "name": "c",
+        "extensions": [
+          "c",
+          "h"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-c.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-c.so",
+          "x86_64": "native/x86_64/libtree-sitter-c.so",
+          "x86": "native/x86/libtree-sitter-c.so"
+        },
+        "highlights": "queries/c/highlights.scm"
+      },
+      {
+        "languageId": "cpp",
+        "name": "cpp",
+        "extensions": [
+          "cpp",
+          "cc",
+          "cxx",
+          "hpp",
+          "hh",
+          "hxx"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-cpp.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-cpp.so",
+          "x86_64": "native/x86_64/libtree-sitter-cpp.so",
+          "x86": "native/x86/libtree-sitter-cpp.so"
+        },
+        "highlights": "queries/cpp/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "c",
+        "scopeName": "source.c.suite",
+        "path": "textmate/c.tmLanguage.json",
+        "extensions": [
+          "c",
+          "h"
+        ]
+      },
+      {
+        "languageId": "cpp",
+        "scopeName": "source.cpp.suite",
+        "path": "textmate/cpp.tmLanguage.json",
+        "extensions": [
+          "cpp",
+          "cc",
+          "cxx",
+          "hpp",
+          "hh",
+          "hxx"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "c",
+        "path": "snippets/c.json"
+      },
+      {
+        "languageId": "cpp",
+        "path": "snippets/cpp.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "clang-format",
+        "label": "clang-format",
+        "extensions": [
+          "c",
+          "h",
+          "cpp",
+          "cc",
+          "cxx",
+          "hpp",
+          "hh",
+          "hxx"
+        ],
+        "command": [
+          "clang-format",
+          "--style=${setting:style}",
+          "--assume-filename=${file}"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "cpp.suite.format",
+        "title": "C/C++: Datei formatieren (clang-format)",
+        "category": "C/C++",
+        "keywords": [
+          "clang-format",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "cpp.suite.compileDb",
+        "title": "C/C++: compile_commands.json erzeugen (CMake)",
+        "category": "C/C++",
+        "keywords": [
+          "cmake",
+          "compile_commands",
+          "clangd"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && ln -sf build/compile_commands.json ."
+          }
+        }
+      },
+      {
+        "id": "cpp.suite.build",
+        "title": "C/C++: Bauen (cmake --build)",
+        "category": "C/C++",
+        "keywords": [
+          "cmake",
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cmake --build build"
+          }
+        }
+      },
+      {
+        "id": "cpp.suite.runC",
+        "title": "C: Datei kompilieren und ausführen",
+        "category": "C",
+        "keywords": [
+          "clang",
+          "run",
+          "ausführen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "clang -Wall -o /tmp/a.out \"${file}\" && /tmp/a.out"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "cpp.suite.runCpp",
+        "title": "C++: Datei kompilieren und ausführen",
+        "category": "C++",
+        "keywords": [
+          "clang++",
+          "run",
+          "ausführen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "clang++ -std=c++20 -Wall -o /tmp/a.out \"${file}\" && /tmp/a.out"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "cpp.suite.lsp",
+        "title": "C/C++: Sprachserver konfigurieren (lsp.json)",
+        "category": "C/C++",
+        "keywords": [
+          "clangd",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "C/C++",
+      "group": "languages",
+      "icon": "code",
+      "order": 80,
+      "items": [
+        {
+          "key": "backgroundIndex",
+          "type": "boolean",
+          "title": "Hintergrund-Index",
+          "description": "clangd --background-index: Projekt im Hintergrund indizieren (schnellere Suche, mehr Speicher).",
+          "default": "true"
+        },
+        {
+          "key": "clangTidy",
+          "type": "boolean",
+          "title": "clang-tidy-Prüfungen",
+          "description": "clangd --clang-tidy: Hinweise aus .clang-tidy anzeigen.",
+          "default": "false"
+        },
+        {
+          "key": "headerInsertion",
+          "type": "choice",
+          "title": "Header automatisch einfügen",
+          "description": "clangd --header-insertion.",
+          "default": "iwyu",
+          "options": [
+            {
+              "value": "iwyu",
+              "label": "Einfügen (include-what-you-use)"
+            },
+            {
+              "value": "never",
+              "label": "Nie"
+            }
+          ]
+        },
+        {
+          "key": "style",
+          "type": "choice",
+          "title": "Formatierungsstil",
+          "description": "clang-format --style; „file“ nutzt .clang-format im Projekt.",
+          "default": "file",
+          "options": [
+            {
+              "value": "file",
+              "label": "Datei .clang-format"
+            },
+            {
+              "value": "LLVM",
+              "label": "LLVM"
+            },
+            {
+              "value": "Google",
+              "label": "Google"
+            },
+            {
+              "value": "Chromium",
+              "label": "Chromium"
+            },
+            {
+              "value": "Mozilla",
+              "label": "Mozilla"
+            },
+            {
+              "value": "WebKit",
+              "label": "WebKit"
+            },
+            {
+              "value": "Microsoft",
+              "label": "Microsoft"
+            },
+            {
+              "value": "GNU",
+              "label": "GNU"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "clang",
+        "check": "clangd"
+      }
+    ]
+  },
+  "categories": [
+    "languages/native/c-cpp",
+    "bundles"
+  ],
+  "tags": [
+    "c",
+    "cpp",
+    "c++",
+    "clangd",
+    "clang-format",
+    "cmake",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "clangd",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "backgroundIndex",
+        "clangTidy",
+        "headerInsertion"
+      ]
+    },
+    "formatter": {
+      "id": "clang-format",
+      "settings": [
+        "style"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

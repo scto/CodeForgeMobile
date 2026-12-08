@@ -1,0 +1,294 @@
+{
+  "id": "com.codeforge.plugin.python-suite",
+  "name": "Python Suite",
+  "version": "1.2.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Python komplett: Pyright (Sprachserver mit Typprüfung), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (main, Klassen, dataclass, pytest), Ruff als Formatierer, Befehle für Ausführen, Lint, Tests, venv und pip sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "pyright",
+        "label": "Pyright (Python)",
+        "languages": [
+          "python"
+        ],
+        "command": [
+          "pyright-langserver",
+          "--stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "python",
+        "name": "python",
+        "extensions": [
+          "py",
+          "pyw",
+          "pyi"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-python.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-python.so",
+          "x86_64": "native/x86_64/libtree-sitter-python.so",
+          "x86": "native/x86/libtree-sitter-python.so"
+        },
+        "highlights": "queries/python/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "python",
+        "scopeName": "source.python.suite",
+        "path": "textmate/python.tmLanguage.json",
+        "extensions": [
+          "py",
+          "pyw",
+          "pyi"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "python",
+        "path": "snippets/python.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "ruff-format",
+        "label": "Ruff Format",
+        "extensions": [
+          "py",
+          "pyi"
+        ],
+        "command": [
+          "ruff",
+          "format",
+          "--line-length",
+          "${setting:lineLength}",
+          "--config",
+          "format.quote-style='${setting:quoteStyle}'",
+          "--stdin-filename",
+          "${file}",
+          "-"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "python.suite.format",
+        "title": "Python: Datei formatieren (Ruff)",
+        "category": "Python",
+        "keywords": [
+          "ruff",
+          "black",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "python.suite.run",
+        "title": "Python: Datei ausführen",
+        "category": "Python",
+        "keywords": [
+          "ausführen",
+          "run",
+          "start"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "python \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "python.suite.lint",
+        "title": "Python: Projekt prüfen (ruff check)",
+        "category": "Python",
+        "keywords": [
+          "ruff",
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "ruff check ."
+          }
+        }
+      },
+      {
+        "id": "python.suite.test",
+        "title": "Python: Tests ausführen (pytest)",
+        "category": "Python",
+        "keywords": [
+          "pytest",
+          "test"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "python -m pytest"
+          }
+        }
+      },
+      {
+        "id": "python.suite.venv",
+        "title": "Python: Virtuelle Umgebung anlegen (.venv)",
+        "category": "Python",
+        "keywords": [
+          "venv",
+          "umgebung",
+          "pip"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "python -m venv .venv && . .venv/bin/activate"
+          }
+        }
+      },
+      {
+        "id": "python.suite.pip",
+        "title": "Python: Abhängigkeiten installieren (requirements.txt)",
+        "category": "Python",
+        "keywords": [
+          "pip",
+          "requirements",
+          "pakete"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "pip install -r requirements.txt"
+          }
+        }
+      },
+      {
+        "id": "python.suite.lsp",
+        "title": "Python: Sprachserver konfigurieren (lsp.json)",
+        "category": "Python",
+        "keywords": [
+          "pyright",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Python",
+      "group": "languages",
+      "icon": "code",
+      "order": 70,
+      "items": [
+        {
+          "key": "lineLength",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "ruff format --line-length (Standard 88).",
+          "default": "88",
+          "min": 40,
+          "max": 200,
+          "step": 4
+        },
+        {
+          "key": "quoteStyle",
+          "type": "choice",
+          "title": "Anführungszeichen",
+          "description": "Bevorzugte Anführungszeichen beim Formatieren.",
+          "default": "double",
+          "options": [
+            {
+              "value": "double",
+              "label": "Doppelt (\")"
+            },
+            {
+              "value": "single",
+              "label": "Einfach (')"
+            },
+            {
+              "value": "preserve",
+              "label": "Beibehalten"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "python",
+        "check": "python3"
+      },
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "pyright",
+        "check": "pyright-langserver"
+      },
+      {
+        "manager": "pkg",
+        "name": "ruff"
+      }
+    ]
+  },
+  "categories": [
+    "languages/python",
+    "bundles"
+  ],
+  "tags": [
+    "python",
+    "pyright",
+    "ruff",
+    "lsp",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "pyright",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "ruff-format",
+      "settings": [
+        "lineLength",
+        "quoteStyle"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "Skriptkopf": {
+    "prefix": "shebang",
+    "body": [
+      "#!/usr/bin/env bash",
+      "set -euo pipefail",
+      "",
+      "$0"
+    ],
+    "description": "Shebang mit strengem Fehlermodus"
+  },
+  "Funktion": {
+    "prefix": "fn",
+    "body": [
+      "${1:name}() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Funktion"
+  },
+  "if": {
+    "prefix": "if",
+    "body": [
+      "if [[ ${1:bedingung} ]]; then",
+      "\t$0",
+      "fi"
+    ],
+    "description": "if-Anweisung"
+  },
+  "if-else": {
+    "prefix": "ife",
+    "body": [
+      "if [[ ${1:bedingung} ]]; then",
+      "\t$2",
+      "else",
+      "\t$0",
+      "fi"
+    ],
+    "description": "if/else"
+  },
+  "for-Schleife": {
+    "prefix": "for",
+    "body": [
+      "for ${1:item} in ${2:\"$@\"}; do",
+      "\t$0",
+      "done"
+    ],
+    "description": "for-Schleife über Liste"
+  },
+  "for-Zähler": {
+    "prefix": "fori",
+    "body": [
+      "for ((${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++)); do",
+      "\t$0",
+      "done"
+    ],
+    "description": "for-Schleife mit Zähler"
+  },
+  "while read": {
+    "prefix": "readlines",
+    "body": [
+      "while IFS= read -r ${1:line}; do",
+      "\t$0",
+      "done < \"${2:datei}\""
+    ],
+    "description": "Datei zeilenweise lesen"
+  },
+  "case": {
+    "prefix": "case",
+    "body": [
+      "case \"${1:\\$1}\" in",
+      "\t${2:muster})",
+      "\t\t$0",
+      "\t\t;;",
+      "\t*)",
+      "\t\techo \"Unbekannt: ${1:\\$1}\" >&2",
+      "\t\texit 1",
+      "\t\t;;",
+      "esac"
+    ],
+    "description": "case-Anweisung"
+  },
+  "getopts": {
+    "prefix": "getopts",
+    "body": [
+      "while getopts \":${1:hv}\" opt; do",
+      "\tcase \"$opt\" in",
+      "\t\th) usage; exit 0 ;;",
+      "\t\tv) verbose=1 ;;",
+      "\t\t\\?) echo \"Ungültige Option: -$OPTARG\" >&2; exit 1 ;;",
+      "\tesac",
+      "done",
+      "shift $((OPTIND - 1))"
+    ],
+    "description": "Optionen mit getopts auswerten"
+  },
+  "usage": {
+    "prefix": "usage",
+    "body": [
+      "usage() {",
+      "\tcat <<EOF",
+      "Aufruf: ${0##*/} [${1:optionen}]",
+      "$0",
+      "EOF",
+      "}"
+    ],
+    "description": "Hilfe-Funktion mit Heredoc"
+  },
+  "trap": {
+    "prefix": "trap",
+    "body": [
+      "cleanup() {",
+      "\t${1:rm -rf \"$tmp\"}",
+      "}",
+      "trap cleanup EXIT"
+    ],
+    "description": "Aufräumen beim Beenden"
+  },
+  "Skriptordner": {
+    "prefix": "scriptdir",
+    "body": [
+      "SCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\""
+    ],
+    "description": "Ordner des Skripts"
+  },
+  "Befehl vorhanden": {
+    "prefix": "hascmd",
+    "body": [
+      "if ! command -v ${1:programm} >/dev/null 2>&1; then",
+      "\techo \"${1:programm} fehlt\" >&2",
+      "\texit 1",
+      "fi"
+    ],
+    "description": "Prüfen, ob ein Programm installiert ist"
+  }
+}

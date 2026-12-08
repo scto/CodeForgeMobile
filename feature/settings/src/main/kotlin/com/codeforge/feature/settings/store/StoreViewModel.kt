@@ -151,9 +151,12 @@ class StoreViewModel @Inject constructor(
                 chosen = chosen,
             )
             val text = when (result) {
-                is StoreInstallResult.Installed -> context.getString(R.string.store_install_success, result.name)
+                is StoreInstallResult.Installed -> result.warning?.let { w ->
+                    context.getString(R.string.virustotal_installed_with_warning, result.name, w.stats.detections, w.stats.engines)
+                } ?: context.getString(R.string.store_install_success, result.name)
                 StoreInstallResult.HashMismatch -> context.getString(R.string.store_hash_mismatch)
                 is StoreInstallResult.Failed -> context.getString(R.string.store_install_failed, result.message)
+                is StoreInstallResult.Blocked -> virusTotalBlockedText(context, result.result)
             }
             _uiState.update { it.copy(installingId = null, installProgress = null, message = text) }
             refreshServerStates()

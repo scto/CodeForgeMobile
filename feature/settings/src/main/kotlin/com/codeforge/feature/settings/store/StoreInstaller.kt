@@ -10,18 +10,25 @@ import com.codeforge.core.domain.repository.PluginRepository
 import com.codeforge.core.domain.runtime.IdeProgressKind
 import com.codeforge.core.domain.runtime.IdeProgressRegistry
 import com.codeforge.core.domain.runtime.OutputLevel
+import com.codeforge.core.domain.security.VirusTotalDecision
+import com.codeforge.core.domain.security.VirusTotalRepository
+import com.codeforge.core.domain.security.VirusTotalResult
+import com.codeforge.core.domain.security.checkDownload
+import com.codeforge.core.domain.security.reportUrl
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 
 /** Ergebnis der Installation eines Store-Plugins. */
 sealed interface StoreInstallResult {
-    /** Installiert. */
-    data class Installed(val name: String) : StoreInstallResult
+    /** Installiert; [warning] ist ein VirusTotal-Fund im Modus „Warnen“. */
+    data class Installed(val name: String, val warning: VirusTotalResult.Found? = null) : StoreInstallResult
     /** SHA-256 stimmt nicht überein. */
     data object HashMismatch : StoreInstallResult
     /** Fehlgeschlagen. */
     data class Failed(val message: String) : StoreInstallResult
+    /** Von der VirusTotal-Prüfung abgelehnt. */
+    data class Blocked(val result: VirusTotalResult) : StoreInstallResult
 }
 
 /**
@@ -32,12 +39,14 @@ class StoreInstaller internal constructor(
     private val downloader: FileDownloader,
     private val plugins: PluginRepository,
     private val tempDir: File,
+    private val virusTotal: VirusTotalRepository? = null,
 ) {
     @Inject constructor(
         downloader: HttpFileDownloader,
         plugins: PluginRepository,
         @ApplicationContext context: Context,
-    ) : this(downloader as FileDownloader, plugins, File(context.cacheDir, "store"))
+        virusTotal: VirusTotalRepository,
+    ) : this(downloader as FileDownloader, plugins, File(context.cacheDir, "store"), virusTotal)
 
     /**
      * Lädt den Eintrag, prüft SHA-256 und installiert ihn als Plugin. [chosen] sind die im Bundle-Dialog gewählten
@@ -73,6 +82,11 @@ class StoreInstaller internal constructor(
         val target = File(tempDir, "${item.id.filter { it.isLetterOrDigit() || it in "._-" }}.zip")
         try {
             downloadVerified(item, url, expected, target, onDownloadProgress)?.let { return it }
+            val warning = when (val decision = scan(item, target)) {
+                is VirusTotalDecision.Block -> return StoreInstallResult.Blocked(decision.result)
+                is VirusTotalDecision.Warn -> decision.result as? VirusTotalResult.Found
+                is VirusTotalDecision.Allow -> null
+            }
 
             var result: StoreInstallResult = StoreInstallResult.Failed("keine Rückmeldung")
             var members: List<String> = emptyList()
@@ -80,7 +94,7 @@ class StoreInstaller internal constructor(
                 when (event) {
                     is PluginInstallEvent.Progress -> onInstallProgress(event.percent)
                     is PluginInstallEvent.Success -> {
-                        result = StoreInstallResult.Installed(event.plugin.name)
+                        result = StoreInstallResult.Installed(event.plugin.name, warning)
                         done.add(event.plugin.id)
                         members = event.plugin.packMembers + chosen
                     }
@@ -138,6 +152,27 @@ class StoreInstaller internal constructor(
         }
     }
 
+    // VirusTotal (falls eingeschaltet): Ergebnis ins Ausgabefenster, Entscheidung nach den Einstellungen.
+    private suspend fun scan(item: StoreItem, file: File): VirusTotalDecision {
+        val vt = virusTotal ?: return VirusTotalDecision.Allow()
+        if (!vt.settings.value.active) return VirusTotalDecision.Allow()
+        val id = IdeProgressRegistry.begin(IdeProgressKind.PLUGIN, "VirusTotal ${item.name}")
+        val decision = vt.checkDownload(file)
+        val result = when (decision) {
+            is VirusTotalDecision.Allow -> decision.result
+            is VirusTotalDecision.Warn -> decision.result
+            is VirusTotalDecision.Block -> decision.result
+        }
+        val level = when (decision) {
+            is VirusTotalDecision.Block -> OutputLevel.ERROR
+            is VirusTotalDecision.Warn -> OutputLevel.WARNING
+            is VirusTotalDecision.Allow -> OutputLevel.INFO
+        }
+        if (result != null) IdeProgressRegistry.log(id, "${result.logLine()} – ${result.reportUrl}", level)
+        IdeProgressRegistry.end(id, failed = decision is VirusTotalDecision.Block)
+        return decision
+    }
+
     // Fortschritt eines Downloads: Leiste laufend, Ausgabefenster in 10-%-Schritten.
     private class DownloadProgressLog(private val id: Long, private val onProgress: (Float) -> Unit) {
         private var lastStep = -1
@@ -163,4 +198,18 @@ class StoreInstaller internal constructor(
         const val PERCENT_MAX = 100L
         const val PROGRESS_STEP = 10
     }
+}
+
+/** Kurzbeschreibung eines VirusTotal-Ergebnisses für das Ausgabefenster. */
+internal fun VirusTotalResult.logLine(): String = when (this) {
+    is VirusTotalResult.Found -> "VirusTotal: ${stats.detections} von ${stats.engines} Scannern melden die Datei"
+    is VirusTotalResult.NotFound -> "VirusTotal: Datei unbekannt (SHA-256 $sha256)"
+    is VirusTotalResult.Failed -> "VirusTotal nicht erreichbar ($reason${if (detail.isBlank()) "" else ": $detail"})"
+}
+
+/** Meldung, wenn VirusTotal eine Installation ablehnt. */
+internal fun virusTotalBlockedText(context: Context, result: VirusTotalResult): String = if (result is VirusTotalResult.Found) {
+    context.getString(com.codeforge.core.resources.R.string.virustotal_blocked, result.stats.detections, result.stats.engines)
+} else {
+    context.getString(com.codeforge.core.resources.R.string.virustotal_blocked_unknown)
 }

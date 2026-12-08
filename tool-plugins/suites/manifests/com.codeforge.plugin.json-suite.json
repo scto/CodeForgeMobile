@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.json-suite",
   "name": "JSON Suite",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "JSON komplett: light-json-lsp (Schemas, Formatierung), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (package.json, JSON-Schema, tsconfig), jq als Formatierer, Befehle und Einstellungen unter „Sprachen“.",
@@ -36,7 +36,7 @@
           "x86_64": "native/x86_64/libtree-sitter-json.so",
           "x86": "native/x86/libtree-sitter-json.so"
         },
-        "highlights": "queries/highlights.scm"
+        "highlights": "queries/json/highlights.scm"
       }
     ],
     "grammars": [

@@ -72,6 +72,7 @@ internal object Routes {
     const val SETTINGS_DEBUG = "settings_debug"
     const val SETTINGS_SYSTEM_INFO = "settings_system_info"
     const val SETTINGS_AI = "settings_ai"
+    const val SETTINGS_PLUGIN_SECURITY = "settings_plugin_security"
     const val SETTINGS_HELP = "settings_help"
     const val SETTINGS_STORE = "settings_store"
     const val SETTINGS_PACKAGES = "settings_packages"
@@ -251,6 +252,7 @@ fun CodeForgeNavHost(
                 onNavigateToSigning = { navController.navigate(Routes.SETTINGS_SIGNING) },
                 onNavigateToDebug = { navController.navigate(Routes.SETTINGS_DEBUG) },
                 onNavigateToAi = { navController.navigate(Routes.SETTINGS_AI) },
+                onNavigateToPluginSecurity = { navController.navigate(Routes.SETTINGS_PLUGIN_SECURITY) },
                 onNavigateToHelp = { navController.navigate(Routes.SETTINGS_HELP) },
                 onNavigateToAbout = { navController.navigate(Routes.SETTINGS_ABOUT) },
                 onNavigateToBasti = { navController.navigate(Routes.SETTINGS_BASTI) },
@@ -372,6 +374,9 @@ fun CodeForgeNavHost(
         }
         composable(Routes.SETTINGS_BASTI) {
             AboutBastiRoute(onBack = { navigateBackOrStart() })
+        }
+        composable(Routes.SETTINGS_PLUGIN_SECURITY) {
+            com.codeforge.feature.settings.pluginsecurity.PluginSecurityRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_AI) {
             AiSettingsRoute(onBack = { navigateBackOrStart() })
