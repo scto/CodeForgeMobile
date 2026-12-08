@@ -215,6 +215,35 @@ Alle Sprachserver kommen aus Plugins (die App hat keinen eingebauten Katalog meh
   danach `$/cancelRequest`. Ein abgestürzter Server wird automatisch neu gestartet; nach mehr als 3 Abstürzen in
   3 Minuten nicht mehr (Hinweis im Editor, Neustart über die Sitzungsliste).
 
+## Einstellungsbildschirm (`hasSettings`, API 6)
+
+Deklarative Plugins bringen keinen Compose-Code mit. Mit `hasSettings` (oberste Ebene von `plugin.json`) beschreiben
+sie, welche Abschnitte der Einstellungsbildschirm hat; die App baut ihn aus ihren UI3-Bausteinen.
+
+```json
+"hasSettings": {
+  "type": "languageSuite",
+  "lsp": { "server": "kmp-lsp", "features": ["completion", "diagnostics", "hover", "signatureHelp",
+           "codeActions", "formatting", "inlayHints", "navigation", "rename"], "settings": ["heapMb"] },
+  "formatter": { "id": "ktfmt", "settings": ["style", "maxWidth"] },
+  "languageFiles": true,
+  "commands": true
+}
+```
+
+* `type`: bisher `languageSuite` (Sprach-Suite).
+* `lsp.server`: ID eines eigenen `lspServers`-Eintrags. `features` sind die Fähigkeiten, die der Server bietet – je ein
+  Schalter (gleiche Einstellung wie unter Editor → Sprachserver). `settings`: Schlüssel aus `contributes.settings`,
+  die im Abschnitt erscheinen.
+* `formatter.id`: ID eines eigenen `formatters`-Eintrags, dazu seine `settings`.
+* `languageFiles`: Abschnitt mit TextMate-Grammatik, Snippets, Tree-sitter-Queries und dem Zustand der Bibliothek
+  (geladen, ABI-Version, fehlt, nicht unterstützt).
+* `commands`: Abschnitt mit den Befehlen der Befehlspalette (Suchbegriffe, Bedingungen, Ziel).
+* Einstellungen ohne Abschnitt erscheinen unter „Allgemein“; unten stehen Info und Lizenzen (`licenses/NOTICE.md`).
+* Der Bildschirm öffnet sich aus Einstellungen → Sprachen und als Sheet aus Editor → Sprachserver verwalten.
+* Sprach-Suiten installieren fehlende Voraussetzungen (`requires`) automatisch: nach der Installation und einmal je
+  App-Start, wenn noch etwas fehlt. Braucht `apiVersion: 6`.
+
 ## Toolchains (`toolchains`, API 6)
 
 Eine Toolchain ist ein benannter Ordner mit Umgebungsvariablen, meist ein Download aus `requires`. Andere Beiträge –

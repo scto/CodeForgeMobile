@@ -88,6 +88,7 @@ internal object Routes {
     const val SETTINGS_DATA_PRIVACY = "settings_data_privacy"
     const val SETTINGS_UPDATES = "settings_updates"
     const val DECLARED_PLUGIN_SETTINGS_PATTERN = "declared_plugin_settings/{pluginId}"
+    const val SUITE_SETTINGS_PATTERN = "suite_settings/{pluginId}"
 
     const val TERMINAL = "terminal"
     const val TERMINAL_PATTERN = "terminal?initialCommand={initialCommand}"
@@ -232,8 +233,14 @@ fun CodeForgeNavHost(
                     com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary, it.group, it.icon, it.order)
                 },
                 onOpenPluginSettings = { pluginId ->
-                    val hasPage = pluginSettings.firstOrNull { it.pluginId == pluginId }?.hasPage == true
-                    navController.navigate(if (hasPage) PluginRoutes.settings(pluginId) else declaredPluginSettingsRoute(pluginId))
+                    val entry = pluginSettings.firstOrNull { it.pluginId == pluginId }
+                    navController.navigate(
+                        when {
+                            entry?.isSuite == true -> suiteSettingsRoute(pluginId)
+                            entry?.hasPage == true -> PluginRoutes.settings(pluginId)
+                            else -> declaredPluginSettingsRoute(pluginId)
+                        }
+                    )
                 },
                 onBack = { navigateBackOrStart() },
                 onNavigateToTheme = { navController.navigate(Routes.SETTINGS_THEME) },
@@ -271,6 +278,12 @@ fun CodeForgeNavHost(
                 pluginId = entry.arguments?.getString("pluginId").orEmpty(),
                 onBack = { navigateBackOrStart() },
             )
+        }
+        composable(
+            route = Routes.SUITE_SETTINGS_PATTERN,
+            arguments = listOf(navArgument(com.codeforge.feature.settings.suite.SuiteSettingsViewModel.PLUGIN_ID_ARG) { type = NavType.StringType }),
+        ) {
+            com.codeforge.feature.settings.suite.SuiteSettingsRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_UPDATES) {
             com.codeforge.feature.settings.update.UpdatesSettingsRoute(onBack = { navigateBackOrStart() })
@@ -397,7 +410,8 @@ fun CodeForgeNavHost(
             // Liste der installierten Sprachserver (Editor → Sprachserver verwalten); Neues kommt aus dem Store.
             LspServersRoute(
                 onBack = { navigateBackOrStart() },
-                onOpenStore = { navController.navigate(Routes.SETTINGS_STORE) }
+                onOpenStore = { navController.navigate(Routes.SETTINGS_STORE) },
+                onOpenSuite = { navController.navigate(suiteSettingsRoute(it)) }
             )
         }
         composable(
@@ -570,3 +584,5 @@ fun CodeForgeNavHost(
 
 /** Route der Einstellungen eines Plugins aus `contributes.settings`. */
 internal fun declaredPluginSettingsRoute(pluginId: String) = "declared_plugin_settings/" + android.net.Uri.encode(pluginId)
+
+internal fun suiteSettingsRoute(pluginId: String) = "suite_settings/" + android.net.Uri.encode(pluginId)

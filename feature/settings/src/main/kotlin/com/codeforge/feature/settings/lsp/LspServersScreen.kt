@@ -62,6 +62,7 @@ fun LspServersRoute(
     modifier: Modifier = Modifier,
     embedded: Boolean = false,
     onOpenStore: (() -> Unit)? = null,
+    onOpenSuite: ((String) -> Unit)? = null,
     viewModel: LspServersViewModel = hiltViewModel(),
     userToolsViewModel: UserToolsViewModel = hiltViewModel()
 ) {
@@ -75,7 +76,8 @@ fun LspServersRoute(
         embedded = embedded,
         onOpenStore = onOpenStore,
         userTools = userTools,
-        onUserToolsEvent = userToolsViewModel::onEvent
+        onUserToolsEvent = userToolsViewModel::onEvent,
+        onOpenSuite = onOpenSuite
     )
 }
 
@@ -92,7 +94,8 @@ fun LspServersScreen(
     embedded: Boolean = false,
     onOpenStore: (() -> Unit)? = null,
     userTools: UserToolsUiState = UserToolsUiState(),
-    onUserToolsEvent: (UserToolsEvent) -> Unit = {}
+    onUserToolsEvent: (UserToolsEvent) -> Unit = {},
+    onOpenSuite: ((String) -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var addingLsp by remember { mutableStateOf(false) }
@@ -114,7 +117,8 @@ fun LspServersScreen(
         jvmFor = jvmFor,
         onSettingsFor = { settingsFor = it },
         onJvmFor = { jvmFor = it },
-        onEvent = onEvent
+        onEvent = onEvent,
+        onOpenSuite = onOpenSuite
     )
     LaunchedEffect(uiState.snackbarMessage) {
         uiState.snackbarMessage?.let { message ->
@@ -157,9 +161,19 @@ private fun ServerDialogs(
     jvmFor: String?,
     onSettingsFor: (String?) -> Unit,
     onJvmFor: (String?) -> Unit,
-    onEvent: (LspServersUiEvent) -> Unit
+    onEvent: (LspServersUiEvent) -> Unit,
+    onOpenSuite: ((String) -> Unit)? = null
 ) {
-    uiState.servers.firstOrNull { it.key == settingsFor }?.let { item ->
+    val selected = uiState.servers.firstOrNull { it.key == settingsFor }
+    // Sprach-Suiten: komplette Einstellungen (Server, Formatierer, Sprachdateien, Befehle) statt nur der LSP-Fähigkeiten.
+    if (selected?.isSuite == true) {
+        com.codeforge.feature.settings.suite.SuiteSettingsSheet(
+            pluginId = selected.pluginId,
+            onDismiss = { onSettingsFor(null) },
+            onOpenFullScreen = onOpenSuite?.let { open -> { onSettingsFor(null); open(selected.pluginId) } }
+        )
+    }
+    selected?.takeIf { !it.isSuite }?.let { item ->
         LspFeatureSheet(
             item = item,
             settings = uiState.settingsOf(item.key),

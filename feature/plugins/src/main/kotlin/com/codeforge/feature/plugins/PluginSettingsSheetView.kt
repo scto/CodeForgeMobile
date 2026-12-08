@@ -73,7 +73,7 @@ internal fun PluginSettingsContent(
     ) {
         if (showTitle) Text(sheet.title, style = MaterialTheme.typography.titleLarge)
         sheet.items.forEach { item ->
-            SettingItemView(item, sheet.values[item.key] ?: item.default) { value ->
+            PluginSettingItemView(item, sheet.values[item.key] ?: item.default) { value ->
                 onEvent(PluginsUiEvent.SettingChanged(item.key, value))
             }
         }
@@ -85,9 +85,13 @@ internal fun PluginSettingsContent(
     }
 }
 
+/**
+ * Eine Einstellung aus `contributes.settings` (Schalter, Auswahl, Text mit Formatprüfung, Zahl/Schieberegler); auch für
+ * die Suite-Einstellungen. [onChange] mit `null` setzt auf die Vorgabe zurück.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SettingItemView(item: PluginSettingItem, value: String, onChange: (String?) -> Unit) {
+fun PluginSettingItemView(item: PluginSettingItem, value: String, onChange: (String?) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {

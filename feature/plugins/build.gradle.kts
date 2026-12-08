@@ -27,4 +27,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     implementation(project(":libs:plugin-api"))
+
+    testImplementation(libs.junit)
 }

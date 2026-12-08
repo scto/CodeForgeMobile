@@ -38,7 +38,9 @@ data class ActiveContributions(
     /** Seit API 6: Toolchains aktiver Plugins (gleiche ID: der erste Anbieter gewinnt). */
     val toolchains: List<Resolved<ToolchainContribution>> = emptyList(),
     /** Seit API 6: Tree-sitter-Grammatiken (gleiche Sprache: die erste gewinnt). */
-    val treeSitterGrammars: List<Resolved<TreeSitterGrammarContribution>> = emptyList()
+    val treeSitterGrammars: List<Resolved<TreeSitterGrammarContribution>> = emptyList(),
+    /** Seit API 6: Einstellungs-Layouts (`hasSettings`) aktiver Plugins. */
+    val settingsLayouts: List<Resolved<SettingsLayout>> = emptyList()
 ) {
 
     companion object {
@@ -73,7 +75,8 @@ data class ActiveContributions(
                 menus = entries.flatMap { (m, dir) -> m.contributes.menus.map { Resolved(m.id, dir, it) } },
                 keybindings = entries.flatMap { (m, dir) -> m.contributes.keybindings.map { Resolved(m.id, dir, it) } },
                 toolchains = collect({ it.toolchains }, { it.id }),
-                treeSitterGrammars = collect({ it.treeSitterGrammars }, { it.languageId })
+                treeSitterGrammars = collect({ it.treeSitterGrammars }, { it.languageId }),
+                settingsLayouts = entries.mapNotNull { (m, dir) -> m.hasSettings?.let { Resolved(m.id, dir, it) } }
             )
         }
     }

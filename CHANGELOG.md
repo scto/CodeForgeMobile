@@ -11,6 +11,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Suite-Einstellungen:** eigener Bildschirm für Sprach-Suiten mit den Abschnitten Sprachserver (Fähigkeiten als
+  Schalter), Formatierer, Sprachdateien (TextMate, Snippets, Tree-sitter-Queries, Zustand der Bibliothek),
+  Befehlspalette sowie Info und Lizenzen. Aus Einstellungen → Sprachen als Vollbild, aus Editor → Sprachserver
+  verwalten als Sheet. Beschrieben über das neue Manifest-Feld `hasSettings`.
+  / Settings screen for language suites (language server features, formatter, language files with library status,
+  command palette, info, licenses), described by the new manifest field `hasSettings`.
+- **Fehlende Programme automatisch installieren:** nach der Installation eines Plugins aus einer Datei (wie im Store)
+  und einmal je App-Start für Sprach-Suiten. / Missing programs are installed automatically after sideloading and,
+  for language suites, once per app start.
+- Sprach-Suiten 1.1.0 mit `hasSettings`. / Language suites 1.1.0 with `hasSettings`.
+
 ## [3.8.0] - 2026-12-08
 
 ### Hinzugefügt / Added

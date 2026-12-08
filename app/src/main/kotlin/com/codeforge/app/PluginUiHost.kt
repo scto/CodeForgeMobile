@@ -53,7 +53,9 @@ data class PluginSettingsEntry(
     val hasPage: Boolean,
     val group: String? = null,
     val icon: String? = null,
-    val order: Int = 0
+    val order: Int = 0,
+    /** Sprach-Suite (`hasSettings`): öffnet die Suite-Einstellungen statt der einfachen Plugin-Seite. */
+    val isSuite: Boolean = false
 )
 
 /**
@@ -74,17 +76,19 @@ class PluginUiHostViewModel @Inject constructor(
     /** Plugins mit eigener Einstellungsseite oder mit `contributes.settings` (diese öffnen die Plugin-Ansicht). */
     val settingsEntries: StateFlow<List<PluginSettingsEntry>> = combine(
         registry.observe(PluginUiPoints.SETTINGS_PAGE),
-        contributions.contributions.map { it.settings }
-    ) { pages, declared ->
+        contributions.contributions
+    ) { pages, active ->
+        val declared = active.settings
+        val suites = active.settingsLayouts.mapTo(HashSet()) { it.pluginId }
         val byPlugin = declared.associateBy { it.pluginId }
         val withPage = pages.map { p ->
             val d = byPlugin[p.pluginId]?.item
             PluginSettingsEntry(p.pluginId, p.value.title, p.value.summary, hasPage = true, d?.group?.id, d?.icon, d?.order ?: 0)
         }
         val ids = withPage.mapTo(HashSet()) { it.pluginId }
-        withPage + declared.filter { it.pluginId !in ids }.map {
+        (withPage + declared.filter { it.pluginId !in ids }.map {
             PluginSettingsEntry(it.pluginId, it.item.title ?: it.pluginId, null, hasPage = false, it.item.group?.id, it.item.icon, it.item.order)
-        }
+        }).map { it.copy(isSuite = it.pluginId in suites) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var commandHandles: List<Disposable> = emptyList()

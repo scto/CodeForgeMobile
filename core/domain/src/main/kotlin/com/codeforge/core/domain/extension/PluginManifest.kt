@@ -120,7 +120,9 @@ data class PluginManifest(
      * Erlaubt nur reine Editor-Beiträge (Berechtigung `editor`); dafür auch aus dem Store installierbar.
      */
     val sandbox: Boolean = false,
-    val contributes: Contributes = Contributes()
+    val contributes: Contributes = Contributes(),
+    /** Seit API 6: Aufbau des Einstellungsbildschirms, den die App für das Plugin baut (`hasSettings`). */
+    val hasSettings: SettingsLayout? = null
 ) {
     /** true, wenn das Plugin keinen ausführbaren Code mitbringt (im Store erlaubt). */
     val isDeclarativeOnly: Boolean get() = entryPointClass == null

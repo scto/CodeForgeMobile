@@ -54,8 +54,20 @@ TS_AAR_SHA = {
     "json": "aec3ccf940b3a430f0bb7c7522cd0a24eb1084c8967e04bf1972a59bf7a7a85e",
     "xml": "af57faabbfdc76ca85c60354727d591f0f0b89aef2bd4029a8d74270c49ba898",
 }
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 NATIVE, SHELL = "native", "shell"
+# Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
+ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
+                "navigation", "rename"]
+FEATURES = {
+    "kotlin": ALL_FEATURES,
+    "java": ALL_FEATURES,
+    "xml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
+    "dart": ALL_FEATURES,
+    "json": ["completion", "diagnostics", "hover", "formatting", "navigation"],
+}
+# Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
+LSP_SETTINGS = {"xml": ["heapMb"]}
 
 
 def _jvm_formatter(name):
@@ -372,6 +384,16 @@ def build(spec, out):
     }
     m = pluginkit.manifest(pid, spec["name"], spec["description"], contributes, version=VERSION, api_version=6,
                            permissions=spec["permissions"], categories=spec["categories"], tags=spec["tags"])
+    # Aufbau des Einstellungsbildschirms, den die App aus Compose-Bausteinen baut (Plugin-API 6).
+    lsp_keys = LSP_SETTINGS.get(lang, [])
+    m["hasSettings"] = {
+        "type": "languageSuite",
+        "lsp": {"server": spec["lsp"]["id"], "features": FEATURES[lang], "settings": lsp_keys},
+        "formatter": {"id": spec["formatter"]["id"],
+                      "settings": [s["key"] for s in spec["settings"] if s["key"] not in lsp_keys]},
+        "languageFiles": True,
+        "commands": True,
+    }
     pluginkit.dump_json(folder / "plugin.json", m)
     # Manifest ohne Binärdateien im Repo, damit Tests (core/domain, SuitePluginsValidTest) es gegen den Parser prüfen.
     pluginkit.dump_json(HERE / "manifests" / f"{pid}.json", m)

@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.java-suite",
   "name": "Java Suite",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Java komplett: Eclipse JDT LS, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Android, JUnit), google-java-format, Befehle für Build und Tests sowie Einstellungen unter „Sprachen“.",
@@ -282,5 +282,39 @@
     "google-java-format",
     "tree-sitter",
     "android"
-  ]
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "jdtls",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "google-java-format",
+      "settings": [
+        "style",
+        "maxLineLength",
+        "sortImports",
+        "removeUnused",
+        "reflowStrings",
+        "formatJavadoc",
+        "reorderModifiers",
+        "importsOnly",
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
 }

@@ -25,7 +25,9 @@ data class LanguageServerItem(
     /** Ob das Plugin JVM-Optionen vorsieht (Platzhalter `${'$'}{jvmArg}`/`${'$'}{jvmArgs}`). */
     val acceptsJvmOptions: Boolean,
     /** Noch nicht installierte Voraussetzungen des Plugins (Namen). */
-    val missing: List<String> = emptyList()
+    val missing: List<String> = emptyList(),
+    /** Server gehört zu einer Sprach-Suite (`hasSettings`): Tippen öffnet die kompletten Suite-Einstellungen. */
+    val isSuite: Boolean = false
 )
 
 /** Laufende Installation der Voraussetzungen: letzte Ausgabezeile und Fortschritt (falls bekannt). */

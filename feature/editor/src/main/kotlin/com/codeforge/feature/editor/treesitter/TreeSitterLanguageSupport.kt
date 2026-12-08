@@ -22,6 +22,7 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.domain.extension.Resolved
 import com.codeforge.core.domain.extension.TreeSitterGrammarContribution
+import com.codeforge.core.domain.extension.TreeSitterLibraryStatus
 import com.codeforge.core.domain.extension.TreeSitterRules
 import com.itsaky.androidide.treesitter.TSLanguage
 import java.io.File
@@ -182,6 +183,41 @@ object TreeSitterLanguageSupport {
             }.onFailure {
                 android.util.Log.w(TAG, "Plugin-Grammatik ${item.name} (${grammar.pluginId}) nicht nutzbar", it)
             }.getOrNull()
+        }
+    }
+
+    /**
+     * Zustand der Bibliothek einer Plugin-Grammatik für die Suite-Einstellungen. Lädt sie dafür wie
+     * [createPluginLanguage] (einmal je Prozess, Ergebnis im selben Cache).
+     */
+    fun probePluginLibrary(grammar: Resolved<TreeSitterGrammarContribution>): TreeSitterLibraryStatus {
+        val abis = android.os.Build.SUPPORTED_ABIS.toList()
+        val abi = abis.firstOrNull { grammar.item.libraries.containsKey(it) }
+        val rel = abi?.let { grammar.item.libraries[it] }
+        val lib = rel?.let { File(grammar.pluginDir, it) }
+        return when {
+            abi == null || rel == null || lib == null -> TreeSitterLibraryStatus.NoLibraryForAbi(abis)
+            !lib.isFile -> TreeSitterLibraryStatus.FileMissing(rel)
+            !ensureCoreLibraryLoaded() -> TreeSitterLibraryStatus.Failed("Tree-sitter-Laufzeit nicht geladen")
+            else -> probeFile(lib, abi, grammar.item.name)
+        }
+    }
+
+    // Lädt [lib] (oder nimmt sie aus dem Cache) und liefert ABI-Version bzw. Fehler.
+    private fun probeFile(lib: File, abi: String, name: String): TreeSitterLibraryStatus {
+        val cached = pluginLanguages[lib.absolutePath]?.orElse(null)
+        val loaded = cached?.let { Result.success(it) }
+            ?: runCatching { TSLanguage.loadLanguage(lib.absolutePath, name) ?: error("Symbol tree_sitter_$name fehlt") }
+        val lang = loaded.getOrNull()
+        val version = lang?.let { runCatching { it.languageVersion }.getOrDefault(-1) } ?: -1
+        val supported = version in TreeSitterRules.LANGUAGE_VERSIONS
+        if (lang != null && cached == null) {
+            if (supported) pluginLanguages[lib.absolutePath] = java.util.Optional.of(lang) else runCatching { lang.close() }
+        }
+        return when {
+            lang == null -> TreeSitterLibraryStatus.Failed(loaded.exceptionOrNull()?.message ?: "unbekannter Fehler")
+            supported -> TreeSitterLibraryStatus.Loaded(abi, version)
+            else -> TreeSitterLibraryStatus.UnsupportedVersion(version)
         }
     }
 

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.codeforge.core.domain.extension.PluginLogRepository
@@ -43,7 +44,8 @@ class PluginsViewModel @Inject constructor(
     private val toolRunner: PluginToolRunner? = null,
     private val runtimeStats: com.codeforge.core.domain.model.LspRuntimeStatsProvider? = null,
     private val pluginLogs: PluginLogRepository? = null,
-    private val pluginSettings: PluginSettingsRepository? = null
+    private val pluginSettings: PluginSettingsRepository? = null,
+    private val requirementInstaller: RequirementInstallCoordinator? = null
 ) : ViewModel() {
 
     private var settingsJob: Job? = null
@@ -200,6 +202,7 @@ class PluginsViewModel @Inject constructor(
                     val p = installEvent.plugin
                     val text = Res.string(R.string.common_installiert, p.name)
                     _effect.emit(PluginsUiEffect.ShowSnackbar(text))
+                    installRequirementsLater(p.id, p.name)
                 }
 
                 is PluginInstallEvent.Failed -> {
@@ -207,6 +210,19 @@ class PluginsViewModel @Inject constructor(
                     _effect.emit(PluginsUiEffect.ShowSnackbar(installEvent.message))
                 }
             }
+        }
+    }
+
+    // Wie im Store: nach der Installation die fehlenden Programme des Plugins ohne Nachfrage installieren. Die Beiträge
+    // des neuen Plugins kommen asynchron an; vorher wären keine Voraussetzungen bekannt.
+    private fun installRequirementsLater(pluginId: String, name: String) {
+        val installer = requirementInstaller ?: return
+        val repo = contributionRepository ?: return
+        viewModelScope.launch {
+            val known = kotlinx.coroutines.withTimeoutOrNull(CONTRIBUTIONS_TIMEOUT_MS) {
+                repo.contributions.first { c -> c.requires.any { it.pluginId == pluginId } }
+            }
+            if (known != null) installer.installAll(listOf(pluginId to name))
         }
     }
 
@@ -238,5 +254,9 @@ class PluginsViewModel @Inject constructor(
                 it.copy(settingsSheet = PluginSettingsSheet(pluginId, title, contribution.items, contribution.items.effectiveValues(stored)))
             }
         }.launchIn(viewModelScope)
+    }
+
+    private companion object {
+        const val CONTRIBUTIONS_TIMEOUT_MS = 10_000L
     }
 }

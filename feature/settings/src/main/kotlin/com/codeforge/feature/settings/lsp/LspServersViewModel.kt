@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.codeforge.core.domain.extension.ActiveContributions
 import com.codeforge.core.domain.extension.ContributionRepository
 import com.codeforge.core.domain.extension.PluginToolRunner
+import com.codeforge.core.domain.extension.SettingsLayoutType
 import com.codeforge.core.domain.model.InstalledPlugin
 import com.codeforge.core.domain.model.LspRuntimeStatsProvider
 import com.codeforge.core.domain.model.LspServerDefaults
@@ -122,7 +123,10 @@ class LspServersViewModel @Inject constructor(
                     pluginName = plugin?.name ?: first.pluginId,
                     pluginVersion = plugin?.version.orEmpty(),
                     acceptsJvmOptions = servers.any { it.item.acceptsJvmOptions },
-                    missing = missing[first.pluginId].orEmpty()
+                    missing = missing[first.pluginId].orEmpty(),
+                    isSuite = contributions.settingsLayouts.any {
+                        it.pluginId == first.pluginId && it.item.type == SettingsLayoutType.LANGUAGE_SUITE
+                    }
                 )
             }
             .sortedBy { it.label.lowercase() }

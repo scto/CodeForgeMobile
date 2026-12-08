@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.dart-suite",
   "name": "Dart Suite",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Dart und Flutter komplett: Dart Analysis Server, Tree-sitter-Parser und Queries, TextMate-Grammatik, Flutter-Snippets, dart format, Befehle für pub get, Tests, Analyse und Flutter-Build im Terminal sowie Einstellungen unter „Sprachen“.",
@@ -202,5 +202,31 @@
     "lsp",
     "dart format",
     "tree-sitter"
-  ]
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "dart",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "dart-format",
+      "settings": [
+        "lineLength"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
 }

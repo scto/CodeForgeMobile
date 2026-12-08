@@ -33,6 +33,8 @@ class CodeForgeApplication : Application() {
     @Inject lateinit var builtinTemplates: dagger.Lazy<com.codeforge.libs.template_engine.BuiltinTemplateInstaller>
     @Suppress("LateinitUsage") // Feldinjektion: Application hat keinen Konstruktor für Hilt.
     @Inject lateinit var debugKey: dagger.Lazy<com.codeforge.core.domain.repository.DebugKeyRepository>
+    @Suppress("LateinitUsage") // Feldinjektion: Application hat keinen Konstruktor für Hilt.
+    @Inject lateinit var suiteRequirements: dagger.Lazy<com.codeforge.feature.plugins.SuiteRequirementAutoInstaller>
 
     /** Zeitpunkt der letzten automatischen Speicherfreigabe (gegen Dauerfeuer bei anhaltendem Druck). */
     @Volatile private var lastTrimMillis = 0L
@@ -65,6 +67,8 @@ class CodeForgeApplication : Application() {
         appScope.launch { debugKey.get().ensureDefault() }
         // aapt2 für alle Gradle-Builds (Init-Skript in ~/.gradle/init.d, gepflegte Zeile in gradle.properties).
         appScope.launch { com.codeforge.libs.terminal_engine.GradleAapt2Setup.install(this@CodeForgeApplication) }
+        // Sprach-Suiten: fehlende Sprachserver/Formatierer ohne Nachfrage nachinstallieren (einmal je Start).
+        suiteRequirements.get().start(appScope)
     }
 
     /**

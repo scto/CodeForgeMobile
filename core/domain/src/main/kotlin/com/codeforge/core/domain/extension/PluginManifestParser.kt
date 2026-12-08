@@ -97,6 +97,8 @@ object PluginManifestParser {
             (PluginPermissions.AGENT in permissions && PluginPermissions.SHELL in permissions)) {
             "contributes.agentTools/mcpServers benötigen die Berechtigungen '${PluginPermissions.AGENT}' und '${PluginPermissions.SHELL}'"
         }
+        val hasSettings = (root["hasSettings"] as? JsonObject)?.let { SettingsLayoutParser.parse(it, parsedContributes) }
+        require(hasSettings == null || apiVersion >= ToolchainRules.MIN_API) { "hasSettings braucht apiVersion ${ToolchainRules.MIN_API}" }
         PluginManifest(
             id = id,
             name = name,
@@ -112,7 +114,8 @@ object PluginManifestParser {
             categories = categories,
             tags = tags,
             sandbox = sandbox,
-            contributes = parsedContributes
+            contributes = parsedContributes,
+            hasSettings = hasSettings
         )
     }
 

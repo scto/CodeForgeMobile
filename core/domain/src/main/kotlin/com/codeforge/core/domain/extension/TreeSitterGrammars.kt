@@ -51,3 +51,23 @@ fun ActiveContributions.treeSitterGrammarForPath(path: String): Resolved<TreeSit
         g.item.extensions.any { e -> e.lowercase().removePrefix(".").let { it == ext || it == name } }
     }
 }
+
+/** Zustand der nativen Bibliothek einer Plugin-Grammatik (Anzeige in den Suite-Einstellungen). */
+sealed interface TreeSitterLibraryStatus {
+    /** Geladen; [abi] des Geräts, [languageVersion] der Grammatik. */
+    data class Loaded(val abi: String, val languageVersion: Int) : TreeSitterLibraryStatus
+    /** Keine Bibliothek für die ABIs des Geräts ([deviceAbis]). */
+    data class NoLibraryForAbi(val deviceAbis: List<String>) : TreeSitterLibraryStatus
+    /** Datei fehlt im Plugin-Ordner. */
+    data class FileMissing(val path: String) : TreeSitterLibraryStatus
+    /** ABI-Version [languageVersion] wird von der Laufzeit nicht unterstützt. */
+    data class UnsupportedVersion(val languageVersion: Int) : TreeSitterLibraryStatus
+    /** Laden fehlgeschlagen ([message]). */
+    data class Failed(val message: String) : TreeSitterLibraryStatus
+}
+
+/** Prüft die Bibliothek einer Plugin-Grammatik (lädt sie bei Bedarf); umgesetzt vom Editor. */
+fun interface TreeSitterLibraryProbe {
+    /** Zustand der Bibliothek von [grammar]. */
+    fun probe(grammar: Resolved<TreeSitterGrammarContribution>): TreeSitterLibraryStatus
+}

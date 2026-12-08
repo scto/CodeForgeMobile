@@ -33,6 +33,11 @@ class SuitePluginsValidTest {
             assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
             assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)
             assertTrue(m.id, c.requires.isNotEmpty())
+            val layout = m.hasSettings
+            assertEquals(m.id, SettingsLayoutType.LANGUAGE_SUITE, layout?.type)
+            assertEquals(m.id, c.lspServers.single().id, layout?.lsp?.server)
+            assertEquals(m.id, c.formatters.single().id, layout?.formatter?.id)
+            assertEquals(m.id, c.settings?.items.orEmpty().map { it.key }.toSet(), layout?.assignedSettings)
         }
     }
 
