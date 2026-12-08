@@ -42,5 +42,5 @@ for pair in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7a-linux-androideabi
 done
 mkdir -p "$OUT/queries"
 cp "$WORK/src/queries/"*.scm "$OUT/queries/"
-cp "$WORK/src/LICENSE" "$OUT/LICENSE"
+cp "$(ls "$WORK"/src/LICENSE* | head -n1)" "$OUT/LICENSE"
 echo "tree-sitter-$LANG_ID $COMMIT (ABI 14) → $OUT"

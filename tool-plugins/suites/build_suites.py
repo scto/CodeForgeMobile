@@ -4,7 +4,7 @@ TextMate-Grammatik, Snippets, Formatierer, Befehlen für die Befehlspalette und 
 
 Sprachen: Kotlin (kmp-lsp, ktfmt), Java (JDT LS, google-java-format), XML (LemMinX, xmllint), Dart (Dart Analysis
 Server, dart format), JSON (light-json-lsp, jq), Bash (bash-language-server, shfmt), Python (Pyright, Ruff Format),
-C/C++ (clangd, clang-format).
+C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert).
 
 ID: com.codeforge.plugin.<sprache>-suite   Publisher: codeforge   apiVersion 6, Berechtigungen `native` (+ `shell` für Dart)
 
@@ -63,7 +63,24 @@ TS_SOURCES = {
     "dart": ("https://github.com/UserNobody14/tree-sitter-dart.git", "0038280b774b65c1b89ba7fec50624d8baed9fe1"),
     "bash": ("https://github.com/tree-sitter/tree-sitter-bash.git", "487734f87fd87118028a65a4599352fa99c9cde8"),  # v0.23.3
     "python": ("https://github.com/tree-sitter/tree-sitter-python.git", "bffb65a8cfe4e46290331dfef0dbf0ef3679de11"),  # v0.23.6
+    "lua": ("https://github.com/tree-sitter-grammars/tree-sitter-lua.git", "816840c592ab973500ae9750763c707b447e7fef"),  # v0.4.1
 }
+# Mitgelieferte Programme (Lua): emmylua_ls und luafmt, für Android gebaut von build_emmylua.sh.
+EMMYLUA_VERSION = "0.25.1"
+BUNDLED_ABIS = ["arm64-v8a", "armeabi-v7a"]
+# Startet ein mitgeliefertes Programm passend zur ABI des Geräts (Dateien aus dem ZIP sind nicht ausführbar markiert).
+RUN_SH = """#!/system/bin/sh
+d=$(dirname "$0")
+case "$(getprop ro.product.cpu.abi)" in
+  arm64*) a=arm64-v8a ;;
+  armeabi*) a=armeabi-v7a ;;
+  *) echo "Keine passende Binärdatei für $(getprop ro.product.cpu.abi)" >&2; exit 1 ;;
+esac
+b="$d/$a/$1"
+shift
+[ -x "$b" ] || chmod 755 "$b"
+exec "$b" "$@"
+"""
 VERSION = "1.2.0"
 NATIVE, SHELL = "native", "shell"
 # Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
@@ -78,9 +95,11 @@ FEATURES = {
     "bash": ["completion", "diagnostics", "hover", "codeActions", "navigation", "rename"],
     "python": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "inlayHints", "navigation", "rename"],
     "cpp": ALL_FEATURES,
+    "lua": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
+            "navigation", "rename"],
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"]}
+LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": []}
 
 
 def _jvm_formatter(name):
@@ -415,8 +434,64 @@ def cpp():
     }
 
 
-SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp]
-ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "json": 50, "bash": 60, "python": 70, "cpp": 80}
+def lua():
+    run = ["/system/bin/sh", "${pluginDir}/bin/run.sh"]
+    return {
+        "lang": "lua", "name": "Lua Suite",
+        "languages": [_language("lua", "lua", "src", "source.lua", "lua/syntaxes/lua.tmLanguage.json", ["lua"],
+                                ["highlights", "locals"])],
+        "lsp": {"id": "emmylua_ls", "label": f"EmmyLua Analyzer {EMMYLUA_VERSION} (Lua)", "languages": ["lua"],
+                "command": run + ["emmylua_ls"]},
+        "formatter": {"id": "luafmt", "label": "luafmt (EmmyLua)", "extensions": ["lua"],
+                      "command": run + ["luafmt", "--stdin", "--stdin-filename", "${file}", "--spaces",
+                                        "${setting:indent}", "--max-line-width", "${setting:lineWidth}"],
+                      "timeoutSeconds": 30},
+        "settings": [
+            _num("indent", "Einrückung", "luafmt --spaces: Leerzeichen je Ebene.", 4, 1, 8, 1),
+            _num("lineWidth", "Zeilenlänge", "luafmt --max-line-width.", 120, 60, 200, 10),
+        ],
+        # Sprachserver und Formatierer liegen im Plugin; für die Befehle im Terminal wird Lua selbst gebraucht.
+        "requires": [gen._r("pkg", "lua54", "lua5.4")], "permissions": [NATIVE, SHELL],
+        "bundle": "emmylua",
+        "commands": [
+            _cmd("lua.suite.format", "Lua: Datei formatieren (luafmt)", "cfm.editor.format",
+                 keywords=["luafmt", "stylua", "format", "formatieren"], file=True),
+            _cmd("lua.suite.run", "Lua: Datei ausführen", "cfm.terminal.run", {"command": "lua5.4 \"${file}\""},
+                 ["ausführen", "run", "start"], file=True),
+            _cmd("lua.suite.config", "Lua: .emmyrc.json anlegen", "cfm.terminal.run",
+                 {"command": "[ -f .emmyrc.json ] || printf '%s\\n' "
+                             "'{\"runtime\":{\"version\":\"Lua5.4\"},\"workspace\":{\"library\":[]}}' > .emmyrc.json; "
+                             "cat .emmyrc.json"},
+                 ["emmyrc", "konfiguration", "workspace"]),
+            _cmd("lua.suite.lsp", "Lua: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["emmylua", "lsp", "sprachserver"]),
+        ],
+        "description": "Lua komplett: EmmyLua Analyzer (emmylua_ls, schneller Sprachserver in Rust) und luafmt – beide "
+                       "für Android gebaut und im Plugin enthalten, also ohne Installation –, Tree-sitter-Parser und "
+                       "Queries, TextMate-Grammatik, Snippets (Module, Klassen mit Metatabellen, LuaCATS-Annotationen) "
+                       "sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a und armeabi-v7a.",
+        "tags": ["lua", "emmylua", "lsp", "luafmt", "tree-sitter", "neovim", "love2d"],
+        "categories": ["languages/scripting/lua", "bundles"],
+    }
+
+
+SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua]
+ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "json": 50, "bash": 60, "python": 70, "cpp": 80, "lua": 90}
+
+
+def _bundle_emmylua(folder):
+    built = CACHE / f"emmylua-{EMMYLUA_VERSION}"
+    if not (built / "arm64-v8a" / "emmylua_ls").is_file():
+        subprocess.run(["bash", str(HERE / "build_emmylua.sh"), str(built)], check=True)
+    bin_dir = folder / "bin"
+    for abi in BUNDLED_ABIS:
+        (bin_dir / abi).mkdir(parents=True, exist_ok=True)
+        for exe in ("emmylua_ls", "luafmt"):
+            shutil.copy2(built / abi / exe, bin_dir / abi / exe)
+    (bin_dir / "run.sh").write_text(RUN_SH, encoding="utf-8")
+    shutil.copy2(built / "LICENSE", folder / "licenses" / "emmylua-analyzer-rust.txt")
+    return (f"* EmmyLua Analyzer {EMMYLUA_VERSION} (emmylua_ls, luafmt): https://github.com/EmmyLuaLs/emmylua-analyzer-rust"
+            " – MIT-Lizenz; für Android (API 24, arm64-v8a, armeabi-v7a) gebaut mit tool-plugins/suites/build_emmylua.sh.")
 
 
 # ---- Bausteine --------------------------------------------------------------------------------------------------
@@ -505,7 +580,7 @@ NOTICE = """Drittsoftware in diesem Plugin
 
 {grammars}
 * TextMate-Grammatiken: aus CodeForge Mobile (feature/editor/src/main/assets/textmate), Lizenz der jeweiligen Grammatik.
-* Sprachserver und Formatierer werden nicht mitgeliefert; die App lädt sie nach Bestätigung (contributes.requires).
+{tools_note}
 """
 GRAMMAR_SRC = {
     "kotlin": "https://github.com/fwcd/tree-sitter-kotlin", "java": "https://github.com/tree-sitter/tree-sitter-java",
@@ -513,6 +588,7 @@ GRAMMAR_SRC = {
     "dart": "https://github.com/UserNobody14/tree-sitter-dart", "bash": "https://github.com/tree-sitter/tree-sitter-bash",
     "python": "https://github.com/tree-sitter/tree-sitter-python", "c": "https://github.com/tree-sitter/tree-sitter-c",
     "cpp": "https://github.com/tree-sitter/tree-sitter-cpp",
+    "lua": "https://github.com/tree-sitter-grammars/tree-sitter-lua",
 }
 
 
@@ -549,8 +625,14 @@ def build(spec, out):
                          "extensions": language["extensions"]})
         shutil.copy2(HERE / "snippets" / f"{lid}.json", folder / "snippets" / f"{lid}.json")
         snippets.append({"languageId": lid, "path": f"snippets/{lid}.json"})
+    notices = [_notice_line(lng) for lng in spec["languages"]]
+    if spec.get("bundle") == "emmylua":
+        notices.append(_bundle_emmylua(folder))
+    tools_note = ("* Sprachserver und Formatierer sind im Plugin enthalten (siehe oben)." if spec.get("bundle") else
+                  "* Sprachserver und Formatierer werden nicht mitgeliefert; die App lädt sie nach Bestätigung "
+                  "(contributes.requires).")
     (folder / "licenses" / "NOTICE.md").write_text(
-        NOTICE.format(grammars="\n".join(_notice_line(lng) for lng in spec["languages"])), encoding="utf-8")
+        NOTICE.format(grammars="\n".join(notices), tools_note=tools_note), encoding="utf-8")
 
     contributes = {
         "lspServers": [spec["lsp"]],

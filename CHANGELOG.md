@@ -34,6 +34,16 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   und Prüfung beliebiger Dateien. / Plugin security: optional VirusTotal hash lookup before every plugin installation
   (off, warn or block), key test and manual file check; the key stays encrypted on the device.
 
+- **Web-Vorschau (Code-Plugin):** HTML-Dateien und Markdown in einer WebView, live aus dem Editor. Eigener
+  Markdown-Renderer (CommonMark und GFM: Setext-Überschriften, verschachtelte Listen, Aufgaben, Tabellen mit
+  Ausrichtung, Bilder mit relativen Pfaden, Referenzlinks, Fußnoten, eingebettetes HTML) in den Theme-Farben.
+  Standardmäßig ohne JavaScript und Netz, Dateien nur aus dem Projektordner; beides je Vorschau einschaltbar.
+  / Web preview plugin: HTML and Markdown (CommonMark/GFM) in a WebView, JavaScript and network off by default,
+  file access limited to the project.
+- **Lua-Suite:** EmmyLua Analyzer (emmylua_ls) und luafmt für Android gebaut und im Plugin enthalten (arm64-v8a,
+  armeabi-v7a), Tree-sitter Lua, TextMate, Snippets mit LuaCATS-Annotationen, Befehle; `.lua` hat jetzt die
+  Sprach-ID `lua`. / Lua suite with bundled emmylua_ls and luafmt built for Android; `.lua` files now use language id `lua`.
+
 ### Geändert / Changed
 - **KI-Einstellungen neu aufgebaut** wie die Schlüssel-Einrichtung im Agenten-Panel: Kopf mit Symbol, Anbieter und
   Modell als Dropdown (Modell auch frei eintippbar), Schlüsselfelder mit Anbietersymbol, Endpunkt des aktiven

@@ -2340,6 +2340,7 @@ class EditorViewModel @Inject constructor(
                 "js", "jsx", "mjs", "cjs" -> "javascript"
                 "dart" -> "dart"
                 "zig", "zon" -> "zig"
+                "lua" -> "lua"
                 "cmake" -> "cmake"
                 "gradle" -> "plaintext"
                 else -> {

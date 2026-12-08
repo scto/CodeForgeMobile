@@ -1,0 +1,138 @@
+{
+  "Modul": {
+    "prefix": "mod",
+    "body": [
+      "local M = {}",
+      "",
+      "$0",
+      "",
+      "return M"
+    ],
+    "description": "Modul-Gerüst"
+  },
+  "Funktion": {
+    "prefix": "fn",
+    "body": [
+      "local function ${1:name}(${2})",
+      "\t$0",
+      "end"
+    ],
+    "description": "Lokale Funktion"
+  },
+  "Modulfunktion": {
+    "prefix": "mfn",
+    "body": [
+      "function M.${1:name}(${2})",
+      "\t$0",
+      "end"
+    ],
+    "description": "Funktion eines Moduls"
+  },
+  "Klasse": {
+    "prefix": "class",
+    "body": [
+      "---@class ${1:Name}",
+      "---@field ${2:wert} ${3:integer}",
+      "local ${1:Name} = {}",
+      "${1:Name}.__index = ${1:Name}",
+      "",
+      "---@param ${2:wert} ${3:integer}",
+      "---@return ${1:Name}",
+      "function ${1:Name}.new(${2:wert})",
+      "\treturn setmetatable({ ${2:wert} = ${2:wert} }, ${1:Name})",
+      "end",
+      "",
+      "function ${1:Name}:${4:methode}()",
+      "\t$0",
+      "end"
+    ],
+    "description": "Klasse mit Metatabelle und LuaCATS-Annotationen"
+  },
+  "if": {
+    "prefix": "if",
+    "body": [
+      "if ${1:bedingung} then",
+      "\t$0",
+      "end"
+    ],
+    "description": "if-Anweisung"
+  },
+  "ifelse": {
+    "prefix": "ife",
+    "body": [
+      "if ${1:bedingung} then",
+      "\t$2",
+      "else",
+      "\t$0",
+      "end"
+    ],
+    "description": "if/else"
+  },
+  "for": {
+    "prefix": "for",
+    "body": [
+      "for ${1:i} = ${2:1}, ${3:n} do",
+      "\t$0",
+      "end"
+    ],
+    "description": "Zählschleife"
+  },
+  "ipairs": {
+    "prefix": "fori",
+    "body": [
+      "for ${1:i}, ${2:v} in ipairs(${3:liste}) do",
+      "\t$0",
+      "end"
+    ],
+    "description": "Schleife über eine Liste"
+  },
+  "pairs": {
+    "prefix": "forp",
+    "body": [
+      "for ${1:k}, ${2:v} in pairs(${3:tabelle}) do",
+      "\t$0",
+      "end"
+    ],
+    "description": "Schleife über eine Tabelle"
+  },
+  "while": {
+    "prefix": "while",
+    "body": [
+      "while ${1:bedingung} do",
+      "\t$0",
+      "end"
+    ],
+    "description": "while-Schleife"
+  },
+  "pcall": {
+    "prefix": "pcall",
+    "body": [
+      "local ok, ${1:err} = pcall(${2:funktion}${3})",
+      "if not ok then",
+      "\t${0:print(${1:err})}",
+      "end"
+    ],
+    "description": "Geschützter Aufruf"
+  },
+  "require": {
+    "prefix": "req",
+    "body": [
+      "local ${1:modul} = require(\"${2:${1:modul}}\")"
+    ],
+    "description": "Modul laden"
+  },
+  "Annotation param": {
+    "prefix": "---p",
+    "body": [
+      "---@param ${1:name} ${2:string} ${3:Beschreibung}"
+    ],
+    "description": "LuaCATS @param"
+  },
+  "Annotation return": {
+    "prefix": "---r",
+    "body": [
+      "---@return ${1:boolean} ${2:Beschreibung}"
+    ],
+    "description": "LuaCATS @return"
+  }
+}

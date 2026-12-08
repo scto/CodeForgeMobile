@@ -27,6 +27,9 @@ class EditorLanguageIdTest {
             "config.yaml" to "yaml",
             "docker-compose.yml" to "yaml",
 
+            // Lua (Lua-Suite, emmylua_ls)
+            "init.lua" to "lua",
+
             // TOML
             "Cargo.toml" to "toml",
             "pyproject.toml" to "toml",

@@ -1,0 +1,13 @@
+{
+  "id": "com.codeforge.plugin.web-preview.code",
+  "name": "Web-Vorschau",
+  "version": "1.0.0",
+  "apiVersion": 4,
+  "publisher": "codeforge",
+  "description": "Zeigt HTML-Dateien und Markdown (CommonMark und GFM: Bilder, verschachtelte Listen, Tabellen, Fußnoten, eingebettetes HTML) in einer WebView, live aus dem Editor-Inhalt. Sicher voreingestellt: kein JavaScript, kein Netz, Dateien nur aus dem Projektordner.",
+  "entryPointClass": "com.codeforge.plugin.webpreview.WebPreviewPlugin",
+  "permissions": ["ui"],
+  "activationEvents": ["onLanguage:markdown", "onLanguage:html"],
+  "categories": ["previews/web", "previews/markdown", "languages/markup"],
+  "tags": ["html", "markdown", "preview", "webview", "readme", "docs"]
+}

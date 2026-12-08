@@ -8,6 +8,7 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | Modul | Plugin-ID | Inhalt | Berechtigungen | Aktivierung |
 |---|---|---|---|---|
 | `markdown-preview` | `com.codeforge.plugin.markdown-preview.code` | Markdown-Vorschau (Tabellen, Aufgaben, Code, Links) | `ui` | `onLanguage:markdown` |
+| `web-preview` | `com.codeforge.plugin.web-preview.code` | Web-Vorschau: HTML und Markdown (CommonMark/GFM, Bilder, verschachtelte Listen, Fußnoten) in einer WebView – ohne JS/Netz, nur Projektdateien | `ui` | `onLanguage:markdown`, `onLanguage:html` |
 | `data-viewer` | `com.codeforge.plugin.data-viewer.code` | CSV/TSV als sortier-/filterbare Tabelle, JSON als Baum | `ui` | `onFileOpen:*.{csv,tsv,json,geojson}` |
 | `sqlite-viewer` | `com.codeforge.plugin.sqlite-viewer.code` | SQLite-Datenbanken im Projekt, Tabellen, lesende Abfragen | `ui` | Start |
 | `script-tasks` | `com.codeforge.plugin.script-tasks.code` | npm/pnpm/yarn/bun-Skripte, Make, Cargo, Go, just als „Ausführen: …“ | `run`, `shell`, `project`, `project-events` | `onProject:package.json` u. a. |

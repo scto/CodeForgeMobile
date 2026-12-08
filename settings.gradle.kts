@@ -107,6 +107,7 @@ include(
 
     // Code-Plugins (API 4, sideload): code-plugins/<name>, Paket: ./gradlew :code-plugins:<name>:packagePlugin
     ":code-plugins:markdown-preview",
+    ":code-plugins:web-preview",
     ":code-plugins:data-viewer",
     ":code-plugins:sqlite-viewer",
     ":code-plugins:script-tasks",

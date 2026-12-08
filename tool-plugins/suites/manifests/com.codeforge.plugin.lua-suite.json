@@ -1,0 +1,223 @@
+{
+  "id": "com.codeforge.plugin.lua-suite",
+  "name": "Lua Suite",
+  "version": "1.2.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Lua komplett: EmmyLua Analyzer (emmylua_ls, schneller Sprachserver in Rust) und luafmt – beide für Android gebaut und im Plugin enthalten, also ohne Installation –, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Module, Klassen mit Metatabellen, LuaCATS-Annotationen) sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a und armeabi-v7a.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "emmylua_ls",
+        "label": "EmmyLua Analyzer 0.25.1 (Lua)",
+        "languages": [
+          "lua"
+        ],
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "emmylua_ls"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "lua",
+        "name": "lua",
+        "extensions": [
+          "lua"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-lua.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-lua.so",
+          "x86_64": "native/x86_64/libtree-sitter-lua.so",
+          "x86": "native/x86/libtree-sitter-lua.so"
+        },
+        "highlights": "queries/lua/highlights.scm",
+        "locals": "queries/lua/locals.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "lua",
+        "scopeName": "source.lua.suite",
+        "path": "textmate/lua.tmLanguage.json",
+        "extensions": [
+          "lua"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "lua",
+        "path": "snippets/lua.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "luafmt",
+        "label": "luafmt (EmmyLua)",
+        "extensions": [
+          "lua"
+        ],
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "luafmt",
+          "--stdin",
+          "--stdin-filename",
+          "${file}",
+          "--spaces",
+          "${setting:indent}",
+          "--max-line-width",
+          "${setting:lineWidth}"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "lua.suite.format",
+        "title": "Lua: Datei formatieren (luafmt)",
+        "category": "Lua",
+        "keywords": [
+          "luafmt",
+          "stylua",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "lua.suite.run",
+        "title": "Lua: Datei ausführen",
+        "category": "Lua",
+        "keywords": [
+          "ausführen",
+          "run",
+          "start"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "lua5.4 \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "lua.suite.config",
+        "title": "Lua: .emmyrc.json anlegen",
+        "category": "Lua",
+        "keywords": [
+          "emmyrc",
+          "konfiguration",
+          "workspace"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "[ -f .emmyrc.json ] || printf '%s\\n' '{\"runtime\":{\"version\":\"Lua5.4\"},\"workspace\":{\"library\":[]}}' > .emmyrc.json; cat .emmyrc.json"
+          }
+        }
+      },
+      {
+        "id": "lua.suite.lsp",
+        "title": "Lua: Sprachserver konfigurieren (lsp.json)",
+        "category": "Lua",
+        "keywords": [
+          "emmylua",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Lua",
+      "group": "languages",
+      "icon": "code",
+      "order": 90,
+      "items": [
+        {
+          "key": "indent",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "luafmt --spaces: Leerzeichen je Ebene.",
+          "default": "4",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "lineWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "luafmt --max-line-width.",
+          "default": "120",
+          "min": 60,
+          "max": 200,
+          "step": 10
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "lua54",
+        "check": "lua5.4"
+      }
+    ]
+  },
+  "categories": [
+    "languages/scripting/lua",
+    "bundles"
+  ],
+  "tags": [
+    "lua",
+    "emmylua",
+    "lsp",
+    "luafmt",
+    "tree-sitter",
+    "neovim",
+    "love2d"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "emmylua_ls",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "luafmt",
+      "settings": [
+        "indent",
+        "lineWidth"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}
