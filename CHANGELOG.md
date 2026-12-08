@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-08
+
 ### Hinzugefügt / Added
 - **Plugin-API 6** (aus dem Vergleich mit einem vorgeschlagenen Plugin-System übernommen, bestehende Plugins laufen
   unverändert):

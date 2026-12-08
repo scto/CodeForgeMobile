@@ -1,6 +1,6 @@
 # 📊 Aktueller Status
 
-**Version:** 3.7.2 (`versionCode 30702`) · **Stand:** 2026-12-06 · **Gradle-Module:** 78 · **Kotlin-Dateien:** ~1 550 · **Strings:** 3 158 (Englisch Standard, Deutsch `values-de`)
+**Version:** 3.8.0 (`versionCode 30800`) · **Stand:** 2026-12-06 · **Gradle-Module:** 78 · **Kotlin-Dateien:** ~1 550 · **Strings:** 3 158 (Englisch Standard, Deutsch `values-de`)
 
 > ✅ **Build:** CI baut bei jedem Push die Debug-APK (Detekt, Unit-Tests) und die Doku-Website (MkDocs + Dokka).
 > ⚠️ **Gerätetests** laufen durch den Inhaber; offene Fälle in `docs/dev/geraetetest-checkliste.md`.
