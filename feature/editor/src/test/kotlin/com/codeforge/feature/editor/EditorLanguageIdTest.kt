@@ -29,6 +29,7 @@ class EditorLanguageIdTest {
 
             // Lua (Lua-Suite, emmylua_ls)
             "init.lua" to "lua",
+            "app.d" to "d",
 
             // TOML
             "Cargo.toml" to "toml",

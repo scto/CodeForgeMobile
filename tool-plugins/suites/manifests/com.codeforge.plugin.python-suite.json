@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.python-suite",
   "name": "Python Suite",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Python komplett: Pyright (Sprachserver mit Typprüfung), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (main, Klassen, dataclass, pytest), Ruff als Formatierer, Befehle für Ausführen, Lint, Tests, venv und pip sowie Einstellungen unter „Sprachen“.",

@@ -2341,6 +2341,7 @@ class EditorViewModel @Inject constructor(
                 "dart" -> "dart"
                 "zig", "zon" -> "zig"
                 "lua" -> "lua"
+                "d", "di" -> "d"
                 "cmake" -> "cmake"
                 "gradle" -> "plaintext"
                 else -> {

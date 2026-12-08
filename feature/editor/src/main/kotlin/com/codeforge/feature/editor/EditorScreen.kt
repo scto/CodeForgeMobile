@@ -970,6 +970,8 @@ private fun EditorToolbar(
         TooltipIconButton(onClick = onOpenPalette, label = stringRes(R.string.palette_open)) {
             Icon(Icons.Filled.KeyboardCommandKey, contentDescription = stringRes(R.string.palette_open))
         }
+        // Build-Stand (Gradle): wackelt während des Builds, danach kurz Haken oder Kreuz.
+        com.codeforge.feature.editor.ui.BuildStatusIndicator()
 
         // KI-Assistent & Schnellaktionen
         TooltipIconButton(onClick = onOpenAiAssistant, label = stringRes(R.string.ai_assistant_title)) {

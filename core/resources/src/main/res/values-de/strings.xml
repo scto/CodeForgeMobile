@@ -3365,4 +3365,8 @@
     <string name="virustotal_warning">Achtung: %1$d von %2$d Scannern melden das Archiv (VirusTotal). Es wird trotzdem installiert.</string>
     <string name="virustotal_installed_with_warning">Plugin „%1$s“ installiert – aber %2$d von %3$d Scannern melden das Archiv (VirusTotal).</string>
     <string name="settings_hub_plugin_security_summary">Plugin-Downloads mit VirusTotal prüfen</string>
+    <string name="build_indicator_idle">Kein Build aktiv</string>
+    <string name="build_indicator_running">Build läuft: %1$s</string>
+    <string name="build_indicator_succeeded">Build erfolgreich</string>
+    <string name="build_indicator_failed">Build fehlgeschlagen – Details im Build-Panel</string>
 </resources>

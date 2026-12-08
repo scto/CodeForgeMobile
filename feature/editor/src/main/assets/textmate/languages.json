@@ -250,6 +250,18 @@
       "scopeName": "source.sql",
       "grammar": "textmate/sql/syntaxes/sql.tmLanguage.json",
       "languageConfiguration": "textmate/sql/language-configuration.json"
+    },
+    {
+      "grammar": "textmate/d/syntaxes/d.tmLanguage.json",
+      "name": "d",
+      "scopeName": "source.d",
+      "languageConfiguration": "textmate/d/language-configuration.json"
+    },
+    {
+      "grammar": "textmate/d/syntaxes/sdl.tmLanguage.json",
+      "name": "sdl",
+      "scopeName": "source.sdl",
+      "languageConfiguration": "textmate/d/sdl-configuration.json"
     }
   ]
 }

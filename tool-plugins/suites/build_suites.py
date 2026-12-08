@@ -4,7 +4,7 @@ TextMate-Grammatik, Snippets, Formatierer, Befehlen für die Befehlspalette und 
 
 Sprachen: Kotlin (kmp-lsp, ktfmt), Java (JDT LS, google-java-format), XML (LemMinX, xmllint), Dart (Dart Analysis
 Server, dart format), JSON (light-json-lsp, jq), Bash (bash-language-server, shfmt), Python (Pyright, Ruff Format),
-C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert).
+C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert), Zig (ZLS, zig fmt).
 
 ID: com.codeforge.plugin.<sprache>-suite   Publisher: codeforge   apiVersion 6, Berechtigungen `native` (+ `shell` für Dart)
 
@@ -64,16 +64,18 @@ TS_SOURCES = {
     "bash": ("https://github.com/tree-sitter/tree-sitter-bash.git", "487734f87fd87118028a65a4599352fa99c9cde8"),  # v0.23.3
     "python": ("https://github.com/tree-sitter/tree-sitter-python.git", "bffb65a8cfe4e46290331dfef0dbf0ef3679de11"),  # v0.23.6
     "lua": ("https://github.com/tree-sitter-grammars/tree-sitter-lua.git", "816840c592ab973500ae9750763c707b447e7fef"),  # v0.4.1
+    "zig": ("https://github.com/tree-sitter-grammars/tree-sitter-zig.git", "b670c8df85a1568f498aa5c8cae42f51a90473c0"),  # v1.1.2
 }
 # Mitgelieferte Programme (Lua): emmylua_ls und luafmt, für Android gebaut von build_emmylua.sh.
 EMMYLUA_VERSION = "0.25.1"
-BUNDLED_ABIS = ["arm64-v8a", "armeabi-v7a"]
+BUNDLED_ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64"]
 # Startet ein mitgeliefertes Programm passend zur ABI des Geräts (Dateien aus dem ZIP sind nicht ausführbar markiert).
 RUN_SH = """#!/system/bin/sh
 d=$(dirname "$0")
 case "$(getprop ro.product.cpu.abi)" in
   arm64*) a=arm64-v8a ;;
   armeabi*) a=armeabi-v7a ;;
+  x86_64) a=x86_64 ;;
   *) echo "Keine passende Binärdatei für $(getprop ro.product.cpu.abi)" >&2; exit 1 ;;
 esac
 b="$d/$a/$1"
@@ -81,7 +83,7 @@ shift
 [ -x "$b" ] || chmod 755 "$b"
 exec "$b" "$@"
 """
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 NATIVE, SHELL = "native", "shell"
 # Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
 ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
@@ -97,9 +99,10 @@ FEATURES = {
     "cpp": ALL_FEATURES,
     "lua": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
             "navigation", "rename"],
+    "zig": ALL_FEATURES,
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": []}
+LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": []}
 
 
 def _jvm_formatter(name):
@@ -469,19 +472,61 @@ def lua():
         "description": "Lua komplett: EmmyLua Analyzer (emmylua_ls, schneller Sprachserver in Rust) und luafmt – beide "
                        "für Android gebaut und im Plugin enthalten, also ohne Installation –, Tree-sitter-Parser und "
                        "Queries, TextMate-Grammatik, Snippets (Module, Klassen mit Metatabellen, LuaCATS-Annotationen) "
-                       "sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a und armeabi-v7a.",
+                       "sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a, armeabi-v7a und x86_64.",
         "tags": ["lua", "emmylua", "lsp", "luafmt", "tree-sitter", "neovim", "love2d"],
         "categories": ["languages/scripting/lua", "bundles"],
     }
 
 
-SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua]
-ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "json": 50, "bash": 60, "python": 70, "cpp": 80, "lua": 90}
+def zig():
+    lsp, lsp_req = _lsp("zls")
+    # Im Terminal liegt zig nicht im PATH: die Download-Voraussetzung landet unter $PREFIX/opt/plugin-deps/zig.
+    z = '"$PREFIX/opt/plugin-deps/zig/zig"'
+    return {
+        "lang": "zig", "name": "Zig Suite",
+        "languages": [_language("zig", "zig", "src", "source.zig", "zig/Zig.tmLanguage.json", ["zig", "zon"])],
+        "lsp": lsp,
+        "formatter": {"id": "zig-fmt", "label": "zig fmt", "extensions": ["zig", "zon"],
+                      "command": ["${deps}/zig/zig", "fmt", "--stdin", "${setting:astCheck?--ast-check}"],
+                      "timeoutSeconds": 30},
+        "settings": [
+            gen._bool("astCheck", "AST-Prüfung beim Formatieren", "zig fmt --ast-check: meldet Fehler, die der "
+                      "Parser findet, statt nur einzurücken.", False),
+        ],
+        "requires": lsp_req, "permissions": [NATIVE, SHELL], "minHost": gen.LSP_MIN_HOST["zls"],
+        "commands": [
+            _cmd("zig.suite.format", "Zig: Datei formatieren (zig fmt)", "cfm.editor.format",
+                 keywords=["zig fmt", "format", "formatieren"], file=True),
+            _cmd("zig.suite.build", "Zig: Bauen (zig build)", "cfm.terminal.run", {"command": f"{z} build"},
+                 ["build", "bauen"]),
+            _cmd("zig.suite.buildRun", "Zig: Bauen und ausführen (zig build run)", "cfm.terminal.run",
+                 {"command": f"{z} build run"}, ["run", "ausführen", "start"]),
+            _cmd("zig.suite.buildTest", "Zig: Tests (zig build test)", "cfm.terminal.run",
+                 {"command": f"{z} build test"}, ["test"]),
+            _cmd("zig.suite.runFile", "Zig: Datei ausführen (zig run)", "cfm.terminal.run",
+                 {"command": f'{z} run "${{file}}"'}, ["run", "datei", "ausführen"], file=True),
+            _cmd("zig.suite.testFile", "Zig: Tests der Datei (zig test)", "cfm.terminal.run",
+                 {"command": f'{z} test "${{file}}"'}, ["test", "datei"], file=True),
+            _cmd("zig.suite.init", "Zig: Projekt anlegen (zig init)", "cfm.terminal.run", {"command": f"{z} init"},
+                 ["init", "projekt", "neu"]),
+            _cmd("zig.suite.lsp", "Zig: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["zls", "lsp", "sprachserver"]),
+        ],
+        "description": f"Zig komplett: ZLS {gen.ZLS_VERSION} und Zig {gen.ZIG_VERSION} (werden geladen), Tree-sitter-Parser "
+                       "und Queries, TextMate-Grammatik, Snippets, zig fmt als Formatierer, Befehle für build, run, test "
+                       "und init sowie Einstellungen unter „Sprachen“.",
+        "tags": ["zig", "zls", "lsp", "zig fmt", "tree-sitter"], "categories": ["languages/native/zig", "bundles"],
+    }
+
+
+SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig]
+ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "json": 50, "bash": 60, "python": 70, "cpp": 80, "lua": 90,
+         "zig": 100}
 
 
 def _bundle_emmylua(folder):
     built = CACHE / f"emmylua-{EMMYLUA_VERSION}"
-    if not (built / "arm64-v8a" / "emmylua_ls").is_file():
+    if not all((built / abi / "emmylua_ls").is_file() for abi in BUNDLED_ABIS):
         subprocess.run(["bash", str(HERE / "build_emmylua.sh"), str(built)], check=True)
     bin_dir = folder / "bin"
     for abi in BUNDLED_ABIS:
@@ -491,7 +536,7 @@ def _bundle_emmylua(folder):
     (bin_dir / "run.sh").write_text(RUN_SH, encoding="utf-8")
     shutil.copy2(built / "LICENSE", folder / "licenses" / "emmylua-analyzer-rust.txt")
     return (f"* EmmyLua Analyzer {EMMYLUA_VERSION} (emmylua_ls, luafmt): https://github.com/EmmyLuaLs/emmylua-analyzer-rust"
-            " – MIT-Lizenz; für Android (API 24, arm64-v8a, armeabi-v7a) gebaut mit tool-plugins/suites/build_emmylua.sh.")
+            " – MIT-Lizenz; für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit tool-plugins/suites/build_emmylua.sh.")
 
 
 # ---- Bausteine --------------------------------------------------------------------------------------------------
@@ -589,6 +634,7 @@ GRAMMAR_SRC = {
     "python": "https://github.com/tree-sitter/tree-sitter-python", "c": "https://github.com/tree-sitter/tree-sitter-c",
     "cpp": "https://github.com/tree-sitter/tree-sitter-cpp",
     "lua": "https://github.com/tree-sitter-grammars/tree-sitter-lua",
+    "zig": "https://github.com/tree-sitter-grammars/tree-sitter-zig",
 }
 
 
@@ -648,6 +694,8 @@ def build(spec, out):
     }
     m = pluginkit.manifest(pid, spec["name"], spec["description"], contributes, version=VERSION, api_version=6,
                            permissions=spec["permissions"], categories=spec["categories"], tags=spec["tags"])
+    if spec.get("minHost"):
+        m["minHostVersion"] = spec["minHost"]
     # Aufbau des Einstellungsbildschirms, den die App aus Compose-Bausteinen baut (Plugin-API 6).
     lsp_keys = LSP_SETTINGS.get(lang, [])
     m["hasSettings"] = {

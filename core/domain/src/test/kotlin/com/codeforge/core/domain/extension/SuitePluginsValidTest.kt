@@ -18,7 +18,7 @@ class SuitePluginsValidTest {
 
     @Test
     fun allSuitesComplete() {
-        assertEquals(listOf("bash", "cpp", "dart", "java", "json", "kotlin", "lua", "python", "xml"), suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") })
+        assertEquals(listOf("bash", "cpp", "dart", "java", "json", "kotlin", "lua", "python", "xml", "zig"), suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") })
         suites.forEach { m ->
             val c = m.contributes
             assertEquals(m.id, 6, m.apiVersion)

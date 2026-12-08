@@ -5,8 +5,11 @@
 package com.codeforge.core.domain.runtime
 
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -20,6 +23,9 @@ enum class IdeProgressKind {
     /** Ob Vorgänge dieser Art ins Ausgabeprotokoll ([IdeOutputLog]) und in die Meldungsleiste gehören. */
     val isAppMessage: Boolean get() = this == INSTALL || this == PLUGIN || this == LSP
 }
+
+/** Abgeschlossener Vorgang ([failed]: `true` Fehler, `false` Erfolg, `null` unbekannt). */
+data class IdeFinished(val kind: IdeProgressKind, val title: String, val failed: Boolean?)
 
 /** Ein laufender Vorgang für die Fortschrittsleiste. */
 data class IdeProgress(
@@ -44,6 +50,7 @@ data class IdeProgress(
 object IdeProgressRegistry {
     /** Wie viele Detailtexte je Vorgang aufgehoben werden. */
     const val HISTORY_SIZE = 8
+    private const val FINISHED_BUFFER = 16
 
     private const val MILLIS_PER_TENTH = 100.0
     private const val TENTHS_PER_SECOND = 10.0
@@ -55,6 +62,10 @@ object IdeProgressRegistry {
     private val _items = MutableStateFlow<List<IdeProgress>>(emptyList())
     /** Laufende Vorgänge in Startreihenfolge. */
     val items: StateFlow<List<IdeProgress>> = _items.asStateFlow()
+    private val _finished = MutableSharedFlow<IdeFinished>(extraBufferCapacity = FINISHED_BUFFER)
+
+    /** Abschlüsse aller Vorgänge (z. B. Gradle-Build fertig) für Anzeigen wie das Build-Symbol der Editorleiste. */
+    val finished: SharedFlow<IdeFinished> = _finished.asSharedFlow()
 
     /**
      * Meldet einen Vorgang an und liefert seine ID für [update], [log] und [end]. Außer bei der Indexierung
@@ -117,6 +128,7 @@ object IdeProgressRegistry {
     fun end(id: Long, failed: Boolean? = null) {
         val item = _items.value.firstOrNull { it.id == id }
         _items.update { list -> list.filterNot { it.id == id } }
+        if (item != null) _finished.tryEmit(IdeFinished(item.kind, item.title, failed))
         if (item == null || !item.kind.isAppMessage) return
         val seconds = (System.currentTimeMillis() - item.startedAt) / MILLIS_PER_TENTH / TENTHS_PER_SECOND
         val (mark, level) = when (failed) {

@@ -18,6 +18,8 @@ object BundledGrammars {
         add("source.pascal", "pas", "pp", "dpr")
         add("source.toml", "toml")
         add("source.zig", "zig")
+        add("source.d", "d", "di")
+        add("source.sdl", "sdl")
         add("text.tex.latex", "tex", "sty", "cls")
         add("source.nim", "nim", "nims")
         add("source.coq", "v")

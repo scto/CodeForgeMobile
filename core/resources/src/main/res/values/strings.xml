@@ -3365,4 +3365,8 @@
     <string name="virustotal_warning">Warning: %1$d of %2$d engines flag the archive (VirusTotal). It is installed anyway.</string>
     <string name="virustotal_installed_with_warning">Plugin “%1$s” installed – but %2$d of %3$d engines flag the archive (VirusTotal).</string>
     <string name="settings_hub_plugin_security_summary">Check plugin downloads with VirusTotal</string>
+    <string name="build_indicator_idle">No build running</string>
+    <string name="build_indicator_running">Building: %1$s</string>
+    <string name="build_indicator_succeeded">Build succeeded</string>
+    <string name="build_indicator_failed">Build failed – details in the build panel</string>
 </resources>

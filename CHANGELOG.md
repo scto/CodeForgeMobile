@@ -44,6 +44,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   armeabi-v7a), Tree-sitter Lua, TextMate, Snippets mit LuaCATS-Annotationen, Befehle; `.lua` hat jetzt die
   Sprach-ID `lua`. / Lua suite with bundled emmylua_ls and luafmt built for Android; `.lua` files now use language id `lua`.
 
+- **Zig-Suite:** ZLS und Zig (Download wie das ZLS-Plugin), Tree-sitter Zig v1.1.2, TextMate, Snippets, `zig fmt`
+  (optional mit `--ast-check`) und Befehle für build, run, test, init. / Zig suite with ZLS, zig fmt and build commands.
+- **Lua-Suite** jetzt auch für x86_64 (Emulatoren); alle Suiten 1.3.0. / Lua suite also for x86_64; all suites 1.3.0.
+- **D und SDL im Editor:** TextMate-Grammatiken für `.d`/`.di` und `.sdl` (aus xed-dlang, MIT), Sprach-ID `d`.
+  / D and SDL syntax highlighting.
+- **Build-Symbol in der Editorleiste:** wackelnder Schraubenschlüssel während Gradle läuft, danach 5 s Haken oder
+  schüttelndes Kreuz, sonst abgeblendet; Tippen zeigt den Stand. `IdeProgressRegistry.finished` meldet Abschlüsse.
+  / Build status icon in the editor toolbar (running, succeeded, failed).
+
 ### Geändert / Changed
 - **KI-Einstellungen neu aufgebaut** wie die Schlüssel-Einrichtung im Agenten-Panel: Kopf mit Symbol, Anbieter und
   Modell als Dropdown (Modell auch frei eintippbar), Schlüsselfelder mit Anbietersymbol, Endpunkt des aktiven
