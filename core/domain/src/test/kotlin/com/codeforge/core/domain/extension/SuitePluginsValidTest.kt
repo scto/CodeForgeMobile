@@ -10,7 +10,8 @@ import org.junit.Test
 /** Die Sprach-Suiten (`tool-plugins/suites/manifests`, erzeugt von build_suites.py) müssen mit dem Parser gültig sein. */
 class SuitePluginsValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "tool-plugins/suites/manifests") }.first { it.isDirectory }
+        .map { File(it, "tool-plugins/suites/manifests") }
+        .first { it.isDirectory }
 
     private val suites: List<PluginManifest> = dir.listFiles { f -> f.extension == "json" }.orEmpty().sortedBy { it.name }
         .map { PluginManifestParser.parse(it.readText()).getOrThrow() }

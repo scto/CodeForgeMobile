@@ -147,7 +147,7 @@ class CommandPaletteImplTest {
     }
 
     @Test
-    fun findsPluginCommandsByKeywordAndHidesUnavailable() {
+    fun keywordsAndHiddenCommands() {
         val context = PaletteContext(
             filePath = "/p/A.kt", isLspConnected = false, capabilities = null,
             ideCommands = listOf(

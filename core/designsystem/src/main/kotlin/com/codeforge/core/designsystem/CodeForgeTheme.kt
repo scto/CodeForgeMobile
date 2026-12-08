@@ -73,6 +73,7 @@ fun ExtensionColorTheme.familyLabel(): String = label.replace(VARIANT_SUFFIX, ""
  * @param extensionThemes Alle Plugin-Farbschemata (deren Editor-Themes sind im Editor wählbar).
  * @param iconTheme Aktives Plugin-Icon-Theme.
  * @param grammars Aktive Grammatiken.
+ * @param treeSitterGrammars Aktive Tree-sitter-Grammatiken aus Plugins (API 6).
  * @param content Inhalt.
  */
 @Composable

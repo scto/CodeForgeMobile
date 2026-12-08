@@ -89,18 +89,7 @@ object PluginManifestParser {
         }
 
         val parsedContributes = parseContributes(root["contributes"] as? JsonObject)
-        val runs = parsedContributes.commands.mapNotNull { it.run }
-        require(runs.isEmpty() || apiVersion >= ToolchainRules.MIN_API) { "commands mit 'run' brauchen apiVersion ${ToolchainRules.MIN_API}" }
-        require(runs.none { it.command == com.codeforge.core.domain.extension.ide.CommandRun.TERMINAL } || PluginPermissions.SHELL in permissions) {
-            "commands: 'run' mit ${com.codeforge.core.domain.extension.ide.CommandRun.TERMINAL} braucht die Berechtigung '${PluginPermissions.SHELL}'"
-        }
-        require(parsedContributes.treeSitterGrammars.isEmpty() ||
-            (apiVersion >= TreeSitterRules.MIN_API && PluginPermissions.NATIVE in permissions)) {
-            "contributes.treeSitterGrammars braucht apiVersion ${TreeSitterRules.MIN_API} und die Berechtigung '${PluginPermissions.NATIVE}'"
-        }
-        require(apiVersion >= ToolchainRules.MIN_API || (parsedContributes.toolchains.isEmpty() && parsedContributes.usedToolchains.isEmpty())) {
-            "contributes.toolchains und \"toolchains\"-Verweise brauchen apiVersion ${ToolchainRules.MIN_API}"
-        }
+        checkApi6(parsedContributes, apiVersion, permissions)
         require(parsedContributes.tools.isEmpty() || PluginPermissions.SHELL in permissions) {
             "contributes.tools benötigt die Berechtigung '${PluginPermissions.SHELL}'"
         }
@@ -330,6 +319,25 @@ object PluginManifestParser {
     // `"toolchains": ["jdk-21"]` in Sprachservern, Werkzeugen und Formatierern.
     private fun JsonObject.toolchainRefs(kind: String): List<String> = stringList(TOOLCHAINS).distinct().also { ids ->
         require(ids.all { ToolchainRules.ID.matches(it) }) { "$kind: ungültige ID in 'toolchains'" }
+    }
+
+    // API-6-Beiträge: Version und Berechtigungen (ältere Apps lehnen apiVersion 6 ab, statt halb zu laden).
+    private fun checkApi6(parsedContributes: Contributes, apiVersion: Int, permissions: Set<String>) {
+        val api6 = apiVersion >= ToolchainRules.MIN_API
+        val runs = parsedContributes.commands.mapNotNull { it.run }
+        require(runs.isEmpty() || api6) { "commands mit 'run' brauchen apiVersion ${ToolchainRules.MIN_API}" }
+        val terminal = com.codeforge.core.domain.extension.ide.CommandRun.TERMINAL
+        require(runs.none { it.command == terminal } || PluginPermissions.SHELL in permissions) {
+            "commands: 'run' mit $terminal braucht die Berechtigung '${PluginPermissions.SHELL}'"
+        }
+        val nativeOk = api6 && PluginPermissions.NATIVE in permissions
+        require(parsedContributes.treeSitterGrammars.isEmpty() || nativeOk) {
+            "contributes.treeSitterGrammars braucht apiVersion ${TreeSitterRules.MIN_API} und die Berechtigung '${PluginPermissions.NATIVE}'"
+        }
+        val usesToolchains = parsedContributes.toolchains.isNotEmpty() || parsedContributes.usedToolchains.isNotEmpty()
+        require(api6 || !usesToolchains) {
+            "contributes.toolchains und \"toolchains\"-Verweise brauchen apiVersion ${ToolchainRules.MIN_API}"
+        }
     }
 
     private fun parseCommand(obj: JsonObject): com.codeforge.core.domain.extension.ide.CommandContribution {
