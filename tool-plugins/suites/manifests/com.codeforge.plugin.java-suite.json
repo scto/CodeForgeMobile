@@ -1,0 +1,286 @@
+{
+  "id": "com.codeforge.plugin.java-suite",
+  "name": "Java Suite",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Java komplett: Eclipse JDT LS, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Android, JUnit), google-java-format, Befehle für Build und Tests sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "jdtls",
+        "label": "Eclipse JDT LS (Java)",
+        "languages": [
+          "java"
+        ],
+        "command": [
+          "python3",
+          "${deps}/jdtls/bin/jdtls",
+          "--jvm-arg=${jvmArg}"
+        ],
+        "env": {
+          "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "java",
+        "name": "java",
+        "extensions": [
+          "java"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-java.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-java.so",
+          "x86_64": "native/x86_64/libtree-sitter-java.so",
+          "x86": "native/x86/libtree-sitter-java.so"
+        },
+        "highlights": "queries/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "java",
+        "scopeName": "source.java.suite",
+        "path": "textmate/java.tmLanguage.json",
+        "extensions": [
+          "java"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "java",
+        "path": "snippets/java.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "google-java-format",
+        "label": "google-java-format",
+        "extensions": [
+          "java"
+        ],
+        "command": [
+          "java",
+          "-Xmx${setting:heapMb}m",
+          "-XX:+UseSerialGC",
+          "-XX:TieredStopAtLevel=1",
+          "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+          "--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+          "--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
+          "--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
+          "--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+          "--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+          "-jar",
+          "${deps}/google-java-format/google-java-format.jar",
+          "--style=${setting:style}",
+          "--max-line-length=${setting:maxLineLength}",
+          "${setting:sortImports=false?--skip-sorting-imports}",
+          "${setting:removeUnused=false?--skip-removing-unused-imports}",
+          "${setting:reflowStrings=false?--skip-reflowing-long-strings}",
+          "${setting:formatJavadoc=false?--skip-javadoc-formatting}",
+          "${setting:reorderModifiers=false?--skip-reordering-modifiers}",
+          "${setting:importsOnly?--fix-imports-only}",
+          "--assume-filename",
+          "${fileName}",
+          "-"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "java.suite.format",
+        "title": "Java: Datei formatieren (google-java-format)",
+        "category": "Java",
+        "keywords": [
+          "google-java-format",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "java.suite.assemble",
+        "title": "Java: App bauen (assembleDebug)",
+        "category": "Java",
+        "keywords": [
+          "gradle",
+          "build",
+          "apk",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "assembleDebug"
+          }
+        }
+      },
+      {
+        "id": "java.suite.test",
+        "title": "Java: Unit-Tests ausführen",
+        "category": "Java",
+        "keywords": [
+          "test",
+          "junit",
+          "gradle"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "testDebugUnitTest"
+          }
+        }
+      },
+      {
+        "id": "java.suite.lsp",
+        "title": "Java: Sprachserver konfigurieren (lsp.json)",
+        "category": "Java",
+        "keywords": [
+          "jdtls",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Java",
+      "group": "languages",
+      "icon": "code",
+      "order": 20,
+      "items": [
+        {
+          "key": "style",
+          "type": "choice",
+          "title": "Stil",
+          "default": "google",
+          "description": "Google Java Style (2 Leerzeichen) oder AOSP (4 Leerzeichen, Android).",
+          "options": [
+            {
+              "value": "google",
+              "label": "Google Java Style"
+            },
+            {
+              "value": "aosp",
+              "label": "AOSP (Android)"
+            }
+          ]
+        },
+        {
+          "key": "maxLineLength",
+          "type": "number",
+          "title": "Maximale Zeilenlänge",
+          "description": "--max-line-length (Standard 100).",
+          "default": "100",
+          "min": 40,
+          "max": 400
+        },
+        {
+          "key": "sortImports",
+          "type": "boolean",
+          "title": "Importe sortieren",
+          "description": "Aus: --skip-sorting-imports",
+          "default": "true"
+        },
+        {
+          "key": "removeUnused",
+          "type": "boolean",
+          "title": "Unbenutzte Importe entfernen",
+          "description": "Aus: --skip-removing-unused-imports",
+          "default": "true"
+        },
+        {
+          "key": "reflowStrings",
+          "type": "boolean",
+          "title": "Lange Strings umbrechen",
+          "description": "Aus: --skip-reflowing-long-strings",
+          "default": "true"
+        },
+        {
+          "key": "formatJavadoc",
+          "type": "boolean",
+          "title": "Javadoc formatieren",
+          "description": "Aus: --skip-javadoc-formatting",
+          "default": "true"
+        },
+        {
+          "key": "reorderModifiers",
+          "type": "boolean",
+          "title": "Modifier ordnen",
+          "description": "JLS-Reihenfolge; aus: --skip-reordering-modifiers",
+          "default": "true"
+        },
+        {
+          "key": "importsOnly",
+          "type": "boolean",
+          "title": "Nur Importe korrigieren",
+          "description": "--fix-imports-only: sonst nichts umformatieren",
+          "default": "false"
+        },
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "JVM-Heap (MB)",
+          "description": "Obergrenze für -Xmx.",
+          "default": "256",
+          "min": 128,
+          "max": 2048
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java"
+      },
+      {
+        "manager": "pkg",
+        "name": "python",
+        "check": "python3"
+      },
+      {
+        "manager": "download",
+        "name": "jdtls",
+        "url": "https://download.eclipse.org/jdtls/milestones/1.45.0/jdt-language-server-1.45.0-202502271238.tar.gz",
+        "sha256": "c09e79e958beb5ce41fb3b5097aec0455298bc88a14c8e41462b57edb2812797",
+        "archive": "tar.gz",
+        "check": "bin/jdtls"
+      },
+      {
+        "manager": "download",
+        "name": "google-java-format",
+        "url": "https://repo1.maven.org/maven2/com/google/googlejavaformat/google-java-format/1.37.0/google-java-format-1.37.0-all-deps.jar",
+        "sha256": "834b2a0c38cb774953322a84b5ca3f2f40dd3156650b3cd44d3b744345962f7a",
+        "archive": "file",
+        "check": "google-java-format.jar"
+      }
+    ]
+  },
+  "categories": [
+    "languages/jvm/java",
+    "bundles"
+  ],
+  "tags": [
+    "java",
+    "jdtls",
+    "lsp",
+    "google-java-format",
+    "tree-sitter",
+    "android"
+  ]
+}

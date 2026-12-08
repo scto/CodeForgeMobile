@@ -5,6 +5,14 @@ Plugins (`com.codeforge.plugin.<name>.formatter|lsp|tool`, Publisher `codeforge`
 * **Formatierer** (8): Prettier, shfmt, Ruff Format, gofmt, rustfmt, Taplo Format sowie google-java-format 1.37.0 und ktfmt 0.65 (JAR-Download aus Maven Central bzw. GitHub, Einstellungsseite über `contributes.settings` und bedingte Platzhalter `${setting:key=WERT?--flag}`, ab App 3.6.3). Bundle: `com.codeforge.plugin.all-formatters.bundle`.
 * **Language Server** (16 Plugins, 18 Server): clangd, rust-analyzer, Taplo, gopls, Ruff, neocmakelsp, Dart, Bash, TypeScript/JavaScript, Pyright, HTML/CSS/JSON, YAML, Kotlin Language Server, Eclipse JDT LS, LemMinX, kmp-lsp. Bundle: `com.codeforge.plugin.all-lsp-servers.bundle`.
 * **Sprachpakete** (8 Bundles wie die „Extension Packs“ von VS Code): Python, Rust, Go, Web, C/C++, Shell, Konfiguration (YAML/TOML/XML), Kotlin/Java – `com.codeforge.plugin.<sprache>-pack.bundle`.
+* **Sprach-Suiten** (5, Plugin-API 6, `tool-plugins/suites/build_suites.py`): je Sprache ein Plugin mit Sprachserver,
+  Tree-sitter-Bibliothek (alle vier ABIs) und Queries, TextMate-Grammatik, Snippets, Formatierer, Befehlen für die
+  Befehlspalette (`run`) und Einstellungsseite unter „Sprachen“ – Kotlin (kmp-lsp, ktfmt), Java (JDT LS,
+  google-java-format), XML (LemMinX, xmllint), Dart (Dart Analysis Server, dart format, Flutter-Befehle), JSON
+  (light-json-lsp, jq). Tree-sitter Kotlin/Java/JSON/XML aus android-tree-sitter 4.3.2 (wie im Editor), Dart aus
+  tree-sitter-dart, für ABI 14 neu erzeugt und mit dem NDK gebaut (`build_treesitter_dart.sh`). Wegen der `.so`-Dateien
+  nur per Sideload (Berechtigung `native`). Manifeste ohne Binärdateien in `suites/manifests/` (geprüft von
+  `SuitePluginsValidTest`); bauen: `python3 tool-plugins/suites/build_suites.py [ausgabeordner]`.
 * **Werkzeuge** (10, erscheinen im **PT**-Menü des Dateibaums, Store-Kategorie „Code-Tools“ oder Sideload, Berechtigung `shell`, Skripte in Python):
   * `vscode-import` – VS-Code-Extensions (.vsix / Ordner / Theme-JSON / `openvsx:<publisher>.<name>`) → CodeForge-Plugin-ZIP
     (`cf-plugin-out/`) mit Farbschemata, Icon-Themes, Grammatiken (+ Dateiendungen aus `languages`), Snippets (JSONC → JSON)

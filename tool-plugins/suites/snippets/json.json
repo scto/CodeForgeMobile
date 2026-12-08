@@ -1,0 +1,83 @@
+{
+  "package.json": {
+    "prefix": "package",
+    "body": [
+      "{",
+      "  \"name\": \"${1:name}\",",
+      "  \"version\": \"${2:1.0.0}\",",
+      "  \"private\": true,",
+      "  \"scripts\": {",
+      "    \"${3:start}\": \"${4:node index.js}\"",
+      "  }",
+      "}"
+    ],
+    "description": "package.json-Grundgerüst"
+  },
+  "JSON-Schema": {
+    "prefix": "schema",
+    "body": [
+      "{",
+      "  \"\\$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+      "  \"title\": \"${1:Titel}\",",
+      "  \"type\": \"object\",",
+      "  \"properties\": {",
+      "    \"${2:name}\": { \"type\": \"${3|string,number,boolean,object,array|}\" }",
+      "  },",
+      "  \"required\": [\"${2:name}\"]",
+      "}"
+    ],
+    "description": "JSON-Schema"
+  },
+  "Objekt-Eintrag": {
+    "prefix": "kv",
+    "body": [
+      "\"${1:key}\": \"${2:value}\""
+    ],
+    "description": "Schlüssel und Wert"
+  },
+  "Liste": {
+    "prefix": "arr",
+    "body": [
+      "\"${1:key}\": [",
+      "  $0",
+      "]"
+    ],
+    "description": "Liste"
+  },
+  "Objekt": {
+    "prefix": "obj",
+    "body": [
+      "\"${1:key}\": {",
+      "  $0",
+      "}"
+    ],
+    "description": "Unterobjekt"
+  },
+  "CodeForge workspace.json": {
+    "prefix": "cfws",
+    "body": [
+      "{",
+      "  \"editor\": {",
+      "    \"tabSize\": ${1:4}",
+      "  },",
+      "  \"lsp\": {",
+      "    $0",
+      "  }",
+      "}"
+    ],
+    "description": "Projekt-Konfiguration für CodeForge"
+  },
+  "tsconfig": {
+    "prefix": "tsconfig",
+    "body": [
+      "{",
+      "  \"compilerOptions\": {",
+      "    \"target\": \"${1:ES2022}\",",
+      "    \"module\": \"${2:ESNext}\",",
+      "    \"strict\": true",
+      "  }",
+      "}"
+    ],
+    "description": "tsconfig.json"
+  }
+}

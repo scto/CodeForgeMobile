@@ -13,7 +13,8 @@ import com.codeforge.core.domain.extension.Resolved
 /**
  * Befehl aus `contributes.commands` (Titel/Kategorie für Menüs und Palette; ausgeführt wird der angemeldete Befehl).
  * API 6: [keywords] findet die Palette zusätzlich zum Titel; [requiresActiveFile]/[requiresSelection] blenden den Befehl
- * in der Palette aus, solange keine Datei offen bzw. nichts markiert ist.
+ * in der Palette aus, solange keine Datei offen bzw. nichts markiert ist. Mit [run] ist der Befehl ohne Plugin-Code
+ * ausführbar: er ruft einen eingebauten `cfm.*`-Befehl mit festen Argumenten auf.
  */
 data class CommandContribution(
     val id: String,
@@ -21,12 +22,36 @@ data class CommandContribution(
     val category: String? = null,
     val keywords: List<String> = emptyList(),
     val requiresActiveFile: Boolean = false,
-    val requiresSelection: Boolean = false
+    val requiresSelection: Boolean = false,
+    val run: CommandRun? = null
 ) {
     /** Grenzen der Suchbegriffe. */
     companion object {
         const val MAX_KEYWORDS = 10
         const val MAX_KEYWORD_LENGTH = 30
+    }
+}
+
+/**
+ * Ziel eines deklarativen Befehls (API 6): eingebauter Befehl [command] (`cfm.*`) mit [args]. In den Werten steht
+ * `${'$'}{file}` für die aktive Datei und `${'$'}{fileName}` für ihren Namen.
+ */
+data class CommandRun(val command: String, val args: Map<String, String> = emptyMap()) {
+    /** Regeln für [CommandRun]. */
+    companion object {
+        /** Präfix der erlaubten Ziele (eingebaute IDE-Befehle). */
+        const val TARGET_PREFIX = "cfm."
+
+        /** Ziel, das Shell-Befehle im Terminal startet; braucht die Berechtigung `shell`. */
+        const val TERMINAL = "cfm.terminal.run"
+    }
+}
+
+/** Argumente für den Aufruf: [CommandRun.args] mit eingesetzter aktiver Datei, übrige Aufruf-Argumente bleiben. */
+fun CommandRun.resolveArgs(callArgs: Map<String, String>): Map<String, String> {
+    val file = callArgs["path"].orEmpty()
+    return callArgs + args.mapValues { (_, v) ->
+        v.replace("${'$'}{file}", file).replace("${'$'}{fileName}", file.substringAfterLast('/'))
     }
 }
 

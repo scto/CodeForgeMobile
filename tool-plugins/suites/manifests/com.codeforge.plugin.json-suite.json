@@ -1,0 +1,192 @@
+{
+  "id": "com.codeforge.plugin.json-suite",
+  "name": "JSON Suite",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "JSON komplett: light-json-lsp (Schemas, Formatierung), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (package.json, JSON-Schema, tsconfig), jq als Formatierer, Befehle und Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "light-json-lsp",
+        "label": "light-json-lsp (JSON)",
+        "languages": [
+          "json"
+        ],
+        "command": [
+          "${deps}/light-json-lsp/light-json-lsp"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "json",
+        "name": "json",
+        "extensions": [
+          "json",
+          "jsonc",
+          "json5"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-json.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-json.so",
+          "x86_64": "native/x86_64/libtree-sitter-json.so",
+          "x86": "native/x86/libtree-sitter-json.so"
+        },
+        "highlights": "queries/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "json",
+        "scopeName": "source.json.suite",
+        "path": "textmate/json.tmLanguage.json",
+        "extensions": [
+          "json",
+          "jsonc",
+          "json5"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "json",
+        "path": "snippets/json.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "jq",
+        "label": "jq",
+        "extensions": [
+          "json"
+        ],
+        "command": [
+          "jq",
+          "--indent",
+          "${setting:indent}",
+          "${setting:sortKeys?-S}",
+          "."
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "json.suite.format",
+        "title": "JSON: Datei formatieren (jq)",
+        "category": "JSON",
+        "keywords": [
+          "jq",
+          "format",
+          "einrücken",
+          "pretty"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "json.suite.settings",
+        "title": "JSON: settings.json öffnen",
+        "category": "JSON",
+        "keywords": [
+          "konfiguration",
+          "settings"
+        ],
+        "run": {
+          "command": "cfm.config.openSettings",
+          "args": {}
+        }
+      },
+      {
+        "id": "json.suite.workspace",
+        "title": "JSON: workspace.json öffnen",
+        "category": "JSON",
+        "keywords": [
+          "projekt",
+          "konfiguration",
+          "workspace"
+        ],
+        "run": {
+          "command": "cfm.config.openWorkspace",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "JSON",
+      "group": "languages",
+      "icon": "code",
+      "order": 50,
+      "items": [
+        {
+          "key": "indent",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Leerzeichen je Ebene (jq --indent, 0–7).",
+          "default": "2",
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        {
+          "key": "sortKeys",
+          "type": "boolean",
+          "title": "Schlüssel sortieren",
+          "description": "jq -S: Schlüssel beim Formatieren alphabetisch ordnen.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "download",
+        "name": "light-json-lsp",
+        "url": "https://github.com/Xed-Editor/JSON-LSP/raw/5b6eb9a3f082c467eb080f9e47ea2ba0df80518a/bin/arm64-v8a/light-json-lsp",
+        "sha256": "64b2ec7d5dd412716bdd846ababc87f6fa6aeaf300a19af7e1e4e77a876d6f92",
+        "archive": "file",
+        "check": "light-json-lsp",
+        "arch": "aarch64"
+      },
+      {
+        "manager": "download",
+        "name": "light-json-lsp",
+        "url": "https://github.com/Xed-Editor/JSON-LSP/raw/5b6eb9a3f082c467eb080f9e47ea2ba0df80518a/bin/armeabi-v7a/light-json-lsp",
+        "sha256": "c991031f0a5731871e45db09ac6f0f90e1dc0b4b5a6709719d36ecb53abfe3f0",
+        "archive": "file",
+        "check": "light-json-lsp",
+        "arch": "arm"
+      },
+      {
+        "manager": "download",
+        "name": "light-json-lsp",
+        "url": "https://github.com/Xed-Editor/JSON-LSP/raw/5b6eb9a3f082c467eb080f9e47ea2ba0df80518a/bin/x86_64/light-json-lsp",
+        "sha256": "e2715e29ad59af3168dc5c5ba3d596dd033099c57b986d7f5b5e1e5dd4504047",
+        "archive": "file",
+        "check": "light-json-lsp",
+        "arch": "x86_64"
+      },
+      {
+        "manager": "pkg",
+        "name": "jq"
+      }
+    ]
+  },
+  "categories": [
+    "languages/data/json",
+    "bundles"
+  ],
+  "tags": [
+    "json",
+    "jq",
+    "schema",
+    "lsp",
+    "tree-sitter"
+  ]
+}

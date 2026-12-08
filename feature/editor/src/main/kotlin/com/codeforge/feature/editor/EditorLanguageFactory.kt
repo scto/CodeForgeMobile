@@ -62,9 +62,9 @@ object EditorLanguageFactory {
         languageType: EditorLanguageType,
         useTreeSitter: Boolean,
         completionProvider: LspCompletionProvider?,
-        /** Scope einer Plugin-Grammatik (nur relevant für Dateien ohne eingebaute Grammatik, d. h. [EditorLanguageType.PLAIN]). */
+        /** Scope einer Plugin-Grammatik; hat Vorrang vor der eingebauten Grammatik. */
         extensionScope: String? = null,
-        /** API 6: Tree-sitter-Grammatik eines Plugins (nur für Dateien ohne eingebauten Tree-sitter-Parser). */
+        /** API 6: Tree-sitter-Grammatik eines Plugins; hat Vorrang vor dem eingebauten Parser. */
         pluginTreeSitter: Resolved<TreeSitterGrammarContribution>? = null
     ): Language = TabPolicyLanguage(
         createInner(context, path, languageType, useTreeSitter, completionProvider, extensionScope, pluginTreeSitter)
@@ -95,12 +95,10 @@ object EditorLanguageFactory {
         // Tree-sitter (Einstellung „Tree-sitter verwenden“) für Sprachen mit eingebautem Parser (Kotlin, Java, JSON, XML,
         // C, C++) ersetzt nur die Basissprache; Wortliste und LSP liegen wie bei TextMate darüber. Farben überträgt
         // TreeSitterColors aus dem aktiven TextMate-Theme. Fehlt der Parser oder scheitert das Laden, gilt TextMate.
-        // Plugin-Grammatiken (API 6) gelten unabhängig von der Einstellung: das installierte Plugin ist die Zustimmung.
-        val treeSitter = if (useTreeSitter) {
-            TreeSitterGrammar.fromPath(path)?.let { TreeSitterLanguageSupport.createLanguage(context, it) }
-        } else {
-            null
-        } ?: pluginTreeSitter?.let { TreeSitterLanguageSupport.createPluginLanguage(it) }
+        // Plugin-Grammatiken (API 6) gelten zuerst und unabhängig von der Einstellung: das installierte Plugin ist die
+        // Zustimmung. Scheitern sie, folgt der eingebaute Parser (mit Einstellung) bzw. TextMate.
+        val treeSitter = pluginTreeSitter?.let { TreeSitterLanguageSupport.createPluginLanguage(it) }
+            ?: if (useTreeSitter) TreeSitterGrammar.fromPath(path)?.let { TreeSitterLanguageSupport.createLanguage(context, it) } else null
         val base = treeSitter ?: baseLanguage(languageType, scopeOverride)
         val languageId = when (languageType) {
             EditorLanguageType.KOTLIN, EditorLanguageType.GRADLE_KTS -> "kotlin"
@@ -118,15 +116,13 @@ object EditorLanguageFactory {
 
 private const val LANGUAGE_TAG = "EditorLanguageFactory"
 
-// TextMate-Sprache für den Scope oder Klartext (EmptyLanguage), wenn keine Grammatik passt.
+// TextMate-Sprache: zuerst [scopeOverride] (Plugin- oder gebündelte Grammatik), dann die eingebaute Grammatik der
+// Sprache; ohne passende Grammatik Klartext (EmptyLanguage).
 private fun baseLanguage(languageType: EditorLanguageType, scopeOverride: String?): Language {
-    val scope = when {
-        languageType == EditorLanguageType.PLAIN -> scopeOverride
-        languageType.hasGrammar -> languageType.scopeName
-        else -> null
-    } ?: return EmptyLanguage()
-    val textMate = runCatching { TextMateLanguage.create(scope, true) }
-        .onFailure { Log.w(LANGUAGE_TAG, "Grammatik '$scope' nicht nutzbar – Rückfall auf Klartext", it) }
-        .getOrNull()
-    return textMate ?: EmptyLanguage()
+    val builtin = languageType.scopeName.takeIf { languageType.hasGrammar }
+    return listOfNotNull(scopeOverride, builtin).distinct().firstNotNullOfOrNull { scope ->
+        runCatching { TextMateLanguage.create(scope, true) }
+            .onFailure { Log.w(LANGUAGE_TAG, "Grammatik '$scope' nicht nutzbar – Rückfall", it) }
+            .getOrNull()
+    } ?: EmptyLanguage()
 }

@@ -186,24 +186,26 @@ fun SoraCodeEditor(
             TextMateAssetLoader.registerExternalTheme(it.id, it.filePath, it.isDark)
         }?.id
     }
-    // API 6: Tree-sitter-Grammatik aus einem Plugin für Dateien ohne eingebauten Tree-sitter-Parser.
+    // API 6: Tree-sitter-Grammatik aus einem Plugin; hat Vorrang vor dem eingebauten Parser (Rückfall bei Fehlern).
     val pluginTreeSitterGrammars = com.codeforge.core.designsystem.LocalActiveTreeSitterGrammars.current
     val pluginTreeSitter = remember(path, pluginTreeSitterGrammars) {
-        if (pluginTreeSitterGrammars.isEmpty() || com.codeforge.feature.editor.treesitter.TreeSitterGrammar.fromPath(path) != null) {
+        if (pluginTreeSitterGrammars.isEmpty()) {
             null
         } else {
             com.codeforge.core.domain.extension.ActiveContributions(treeSitterGrammars = pluginTreeSitterGrammars)
                 .treeSitterGrammarForPath(path)
         }
     }
-    // Grammatik aus einem Plugin für Dateien ohne eingebaute Grammatik (Zuordnung über Dateiendung).
+    // TextMate-Grammatik aus einem Plugin (Zuordnung über Dateiendung). Für Sprachen mit eingebauter Grammatik gilt sie
+    // nur mit eigenem Scope-Namen (z. B. source.kotlin.suite), damit die eingebaute Registrierung unberührt bleibt.
     val pluginGrammars = com.codeforge.core.designsystem.LocalActiveGrammars.current
     val extensionScope = remember(path, language, pluginGrammars) {
-        if (language != EditorLanguageType.PLAIN || pluginGrammars.isEmpty()) {
+        if (pluginGrammars.isEmpty()) {
             null
         } else {
             val hit = com.codeforge.core.domain.extension.ActiveContributions(grammars = pluginGrammars)
                 .grammarForPath(path)
+                ?.takeIf { language == EditorLanguageType.PLAIN || it.item.scopeName != language.scopeName }
             hit?.takeIf {
                 TextMateAssetLoader.ensureInitialized(context)
                 TextMateAssetLoader.registerExternalGrammar(

@@ -1,0 +1,268 @@
+{
+  "id": "com.codeforge.plugin.kotlin-suite",
+  "name": "Kotlin Suite",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Kotlin komplett: kmp-lsp (Sprachserver), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests und Lint sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "kmp-lsp",
+        "label": "kmp-lsp (Kotlin)",
+        "languages": [
+          "kotlin"
+        ],
+        "command": [
+          "${deps}/kmp-lsp/kmp-lsp"
+        ],
+        "env": {
+          "JDK_JAVA_OPTIONS": "${jvmArgs}"
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "kotlin",
+        "name": "kotlin",
+        "extensions": [
+          "kt",
+          "kts"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-kotlin.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-kotlin.so",
+          "x86_64": "native/x86_64/libtree-sitter-kotlin.so",
+          "x86": "native/x86/libtree-sitter-kotlin.so"
+        },
+        "highlights": "queries/highlights.scm",
+        "locals": "queries/locals.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "kotlin",
+        "scopeName": "source.kotlin.suite",
+        "path": "textmate/kotlin.tmLanguage.json",
+        "extensions": [
+          "kt",
+          "kts"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "kotlin",
+        "path": "snippets/kotlin.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "ktfmt",
+        "label": "ktfmt",
+        "extensions": [
+          "kt",
+          "kts"
+        ],
+        "command": [
+          "java",
+          "-Xmx${setting:heapMb}m",
+          "-XX:+UseSerialGC",
+          "-XX:TieredStopAtLevel=1",
+          "-jar",
+          "${deps}/ktfmt/ktfmt.jar",
+          "${setting:style=kotlinlang?--kotlinlang-style}",
+          "${setting:style=google?--google-style}",
+          "${setting:style=meta?--meta-style}",
+          "${setting:removeUnused=false?--do-not-remove-unused-imports}",
+          "${setting:editorconfig?--enable-editorconfig}",
+          "--quiet",
+          "--stdin-name=${file}",
+          "-"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "kotlin.suite.format",
+        "title": "Kotlin: Datei formatieren (ktfmt)",
+        "category": "Kotlin",
+        "keywords": [
+          "ktfmt",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "kotlin.suite.assemble",
+        "title": "Kotlin: App bauen (assembleDebug)",
+        "category": "Kotlin",
+        "keywords": [
+          "gradle",
+          "build",
+          "apk",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "assembleDebug"
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.test",
+        "title": "Kotlin: Unit-Tests ausführen",
+        "category": "Kotlin",
+        "keywords": [
+          "test",
+          "junit",
+          "gradle"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "testDebugUnitTest"
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.lint",
+        "title": "Kotlin: Lint prüfen",
+        "category": "Kotlin",
+        "keywords": [
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "lintDebug"
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.lsp",
+        "title": "Kotlin: Sprachserver konfigurieren (lsp.json)",
+        "category": "Kotlin",
+        "keywords": [
+          "kmp-lsp",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Kotlin",
+      "group": "languages",
+      "icon": "code",
+      "order": 10,
+      "items": [
+        {
+          "key": "style",
+          "type": "choice",
+          "title": "Stil",
+          "default": "kotlinlang",
+          "description": "Kotlinlang: 4 Leerzeichen (offizielle Konventionen). Google/Meta: 2 Leerzeichen. Zeilenbreite jeweils 100.",
+          "options": [
+            {
+              "value": "kotlinlang",
+              "label": "Kotlinlang (4 Leerzeichen)"
+            },
+            {
+              "value": "google",
+              "label": "Google (2 Leerzeichen)"
+            },
+            {
+              "value": "meta",
+              "label": "Meta (2 Leerzeichen)"
+            }
+          ]
+        },
+        {
+          "key": "removeUnused",
+          "type": "boolean",
+          "title": "Unbenutzte Importe entfernen",
+          "description": "Aus: --do-not-remove-unused-imports",
+          "default": "true"
+        },
+        {
+          "key": "editorconfig",
+          "type": "boolean",
+          "title": ".editorconfig beachten",
+          "description": "Zeilenbreite und Einzüge aus der .editorconfig des Projekts: max_line_length, ij_kotlin_indent_size, ij_kotlin_continuation_indent_size (ktfmt hat dafür keine eigenen Schalter).",
+          "default": "true"
+        },
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "JVM-Heap (MB)",
+          "description": "Obergrenze für -Xmx.",
+          "default": "512",
+          "min": 128,
+          "max": 2048
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "download",
+        "name": "kmp-lsp",
+        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-aarch64.tar.gz",
+        "sha256": "c1f5ad310fc90f7f7019c0f8a988b010152a22cc8e59917f2f9a0543a3a9a08a",
+        "archive": "tar.gz",
+        "check": "kmp-lsp",
+        "arch": "aarch64",
+        "stripTopDir": true
+      },
+      {
+        "manager": "download",
+        "name": "kmp-lsp",
+        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-x86_64.tar.gz",
+        "sha256": "b0a554fe44dbe07e2ca9c9d4871bb9dc05a9fe0b40ab3aa07b2b1596ed765c1a",
+        "archive": "tar.gz",
+        "check": "kmp-lsp",
+        "arch": "x86_64",
+        "stripTopDir": true
+      },
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java"
+      },
+      {
+        "manager": "download",
+        "name": "ktfmt",
+        "url": "https://github.com/Kotlin/ktfmt/releases/download/v0.65/ktfmt-0.65-with-dependencies.jar",
+        "sha256": "aba9753b6ab387926179ab7318ba8e0c33dad483ebc72f633e79522265b15214",
+        "archive": "file",
+        "check": "ktfmt.jar"
+      }
+    ]
+  },
+  "categories": [
+    "languages/jvm/kotlin",
+    "bundles"
+  ],
+  "tags": [
+    "kotlin",
+    "kmp",
+    "lsp",
+    "ktfmt",
+    "tree-sitter",
+    "compose"
+  ]
+}

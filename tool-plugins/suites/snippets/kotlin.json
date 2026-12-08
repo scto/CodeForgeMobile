@@ -1,0 +1,130 @@
+{
+  "Composable": {
+    "prefix": "comp",
+    "body": [
+      "@Composable",
+      "fun ${1:Name}(",
+      "    modifier: Modifier = Modifier,",
+      ") {",
+      "    $0",
+      "}"
+    ],
+    "description": "Composable mit Modifier"
+  },
+  "Preview": {
+    "prefix": "prev",
+    "body": [
+      "@Preview(showBackground = true)",
+      "@Composable",
+      "private fun ${1:Name}Preview() {",
+      "    ${2:Theme} {",
+      "        ${1:Name}()",
+      "    }",
+      "}"
+    ],
+    "description": "Compose-Vorschau"
+  },
+  "ViewModel (MVI)": {
+    "prefix": "vmmvi",
+    "body": [
+      "@HiltViewModel",
+      "class ${1:Feature}ViewModel @Inject constructor() : ViewModel() {",
+      "    private val _uiState = MutableStateFlow(${1:Feature}UiState())",
+      "    val uiState: StateFlow<${1:Feature}UiState> = _uiState.asStateFlow()",
+      "",
+      "    fun onEvent(event: ${1:Feature}UiEvent) {",
+      "        when (event) {",
+      "            $0",
+      "        }",
+      "    }",
+      "}"
+    ],
+    "description": "Hilt-ViewModel mit StateFlow"
+  },
+  "UiState": {
+    "prefix": "uistate",
+    "body": [
+      "@Immutable",
+      "data class ${1:Feature}UiState(",
+      "    val isLoading: Boolean = false,",
+      "    $0",
+      ")"
+    ],
+    "description": "Unveränderlicher UI-Zustand"
+  },
+  "Sealed Event": {
+    "prefix": "sevent",
+    "body": [
+      "sealed interface ${1:Feature}UiEvent {",
+      "    data object ${2:Refresh} : ${1:Feature}UiEvent",
+      "    data class ${3:Select}(val id: String) : ${1:Feature}UiEvent",
+      "}"
+    ],
+    "description": "Sealed Interface für Ereignisse"
+  },
+  "Data Class": {
+    "prefix": "dc",
+    "body": [
+      "data class ${1:Name}(",
+      "    val ${2:id}: ${3:String},",
+      ")"
+    ],
+    "description": "Data Class"
+  },
+  "Coroutine launch": {
+    "prefix": "vml",
+    "body": [
+      "viewModelScope.launch {",
+      "    $0",
+      "}"
+    ],
+    "description": "Coroutine im ViewModel"
+  },
+  "Flow collect": {
+    "prefix": "collect",
+    "body": [
+      "${1:flow}.collect { ${2:value} ->",
+      "    $0",
+      "}"
+    ],
+    "description": "Flow sammeln"
+  },
+  "when": {
+    "prefix": "when",
+    "body": [
+      "when (${1:value}) {",
+      "    ${2:case} -> $3",
+      "    else -> $0",
+      "}"
+    ],
+    "description": "when-Ausdruck"
+  },
+  "Unit-Test": {
+    "prefix": "test",
+    "body": [
+      "@Test",
+      "fun ${1:name}() {",
+      "    $0",
+      "}"
+    ],
+    "description": "JUnit-Test"
+  },
+  "main": {
+    "prefix": "main",
+    "body": [
+      "fun main() {",
+      "    $0",
+      "}"
+    ],
+    "description": "Programmeinstieg"
+  },
+  "Companion const": {
+    "prefix": "const",
+    "body": [
+      "companion object {",
+      "    private const val ${1:NAME} = ${2:value}",
+      "}"
+    ],
+    "description": "Konstante im Companion"
+  }
+}

@@ -117,6 +117,10 @@ Datei (`path`): `{ "strings": { "<Name der String-Ressource>": "Übersetzter Tex
 
 ## Grammatiken (`grammars`)
 
+Ab API 6 haben Plugin-Grammatiken auch für Sprachen mit eingebauter Grammatik Vorrang – mit eigenem Scope-Namen
+(z. B. `source.kotlin.suite`); eine Grammatik mit dem Scope der eingebauten (`source.kotlin`) wird dort ignoriert.
+
+
 `{ "languageId": "zig", "scopeName": "source.zig", "path": "g/zig.tmLanguage.json", "extensions": ["zig"] }`
 
 * TextMate-Grammatik (JSON oder plist). Zuordnung per Dateiendung (ohne Punkt, case-insensitiv) oder exaktem Dateinamen (z. B. `justfile`).
@@ -254,9 +258,9 @@ Sprach-Plugins geteilt.
 * Die Bibliothek muss das Symbol `tree_sitter_<name>` exportieren und für Android gebaut sein (NDK, je ABI).
   ABI-Version der Grammatik 13 oder 14 (Tree-sitter-Laufzeit des Editors, android-tree-sitter 4.3); andere Versionen
   werden nicht geladen, die Datei fällt auf TextMate bzw. Klartext zurück.
-* Gilt nur für Dateien ohne eingebauten Tree-sitter-Parser (Kotlin, Java, JSON, XML, C, C++, Bash, CMake, TOML, YAML)
-  und unabhängig von der Einstellung „Tree-sitter verwenden“. Farben kommen aus dem aktiven Theme (Capture-Namen wie
-  `@keyword`, `@string`, `@function`).
+* Hat Vorrang vor dem eingebauten Parser (auch für Kotlin, Java, JSON, XML …) und gilt unabhängig von der Einstellung
+  „Tree-sitter verwenden“; scheitert das Laden, folgt der eingebaute Parser bzw. TextMate. Farben kommen aus dem aktiven
+  Theme (Capture-Namen wie `@keyword`, `@string`, `@function`).
 * **Sicherheit:** Die `.so` ist nativer Code im App-Prozess. Deshalb Berechtigung `native` und `apiVersion` 6 Pflicht;
   der Store nimmt keine `.so` an – solche Plugins gibt es nur per Sideload aus vertrauenswürdiger Quelle.
 * Pfade relativ zum Plugin, ohne `..`; Bibliotheken enden auf `.so`.
@@ -364,6 +368,23 @@ class MyPlugin : CodeForgePlugin {
 * `keywords`: bis zu 10 Begriffe (je ≤ 30 Zeichen); die Palette findet den Befehl auch darüber, angezeigt werden sie nicht.
 * `requiresActiveFile` / `requiresSelection`: der Befehl erscheint in der Palette nur mit offener Datei bzw. mit
   markiertem Text. Für feinere Regeln (Dateityp, Projekt, Git) weiterhin `menus.commandPalette` mit `when`.
+
+### Befehle ohne Plugin-Code (`run`, API 6)
+
+```json
+"commands": [
+  { "id": "kotlin.suite.assemble", "title": "Kotlin: App bauen", "keywords": ["gradle", "apk"],
+    "run": { "command": "cfm.build.run", "args": { "task": "assembleDebug" } } },
+  { "id": "dart.suite.pubGet", "title": "Dart: Pakete holen",
+    "run": { "command": "cfm.terminal.run", "args": { "command": "dart pub get" } } }
+]
+```
+
+* `run.command` muss ein eingebauter Befehl sein (`cfm.*`, Liste: Befehl „Alle Befehle auflisten“). Der Befehl erscheint
+  in der Palette unter seinem Titel und ruft das Ziel mit `args` auf; `${file}` und `${fileName}` stehen für die
+  aktive Datei.
+* `cfm.terminal.run` startet Shell-Befehle und braucht deshalb die Berechtigung `shell`.
+* Braucht `apiVersion: 6`.
 * Beim Deaktivieren/Deinstallieren/Fehlschlagen von `onLoad` werden alle Registrierungen des Plugins entfernt.
 
 ## Kompatibilität (`minHostVersion`, `dependsOn`)

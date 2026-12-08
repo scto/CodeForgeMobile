@@ -24,8 +24,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   - **Einstellungsfelder:** `pattern` (Formatprüfung für Text, ungültige Eingaben werden markiert) und `step`
     (Schieberegler für Zahlen).
   - **Befehle:** `keywords` (Suche in der Befehlspalette) sowie `requiresActiveFile`/`requiresSelection`.
+  - **Befehle ohne Plugin-Code** (`commands[].run`): ein deklarativer Befehl ruft einen eingebauten `cfm.*`-Befehl mit
+    festen Argumenten auf (`${file}` = aktive Datei); `cfm.terminal.run` braucht `shell`.
+  - **Plugin-Grammatiken haben Vorrang:** Tree-sitter- und TextMate-Grammatiken aus Plugins gelten auch für Kotlin,
+    Java, XML, JSON usw. (TextMate mit eigenem Scope), Rückfall auf die eingebauten bei Fehlern.
+  - **Sprach-Suiten** (`tool-plugins/suites/`): Kotlin, Java, XML, Dart, JSON – je Sprachserver, Tree-sitter-Bibliothek
+    (vier ABIs) und Queries, TextMate, Snippets, Formatierer, Befehle und Einstellungen; nur Sideload.
   / Plugin API 6: shared toolchains, plugin tree-sitter grammars (`native` permission, sideload only), grouped settings
-  pages, `pattern`/`step` setting fields, command keywords and palette conditions.
+  pages, `pattern`/`step` setting fields, command keywords and palette conditions, declarative command targets,
+  plugin grammars take precedence, five language suites (Kotlin, Java, XML, Dart, JSON).
 
 ## [3.7.2] - 2026-12-07
 

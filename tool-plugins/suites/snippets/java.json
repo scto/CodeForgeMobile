@@ -1,0 +1,104 @@
+{
+  "main": {
+    "prefix": "psvm",
+    "body": [
+      "public static void main(String[] args) {",
+      "    $0",
+      "}"
+    ],
+    "description": "main-Methode"
+  },
+  "Klasse": {
+    "prefix": "class",
+    "body": [
+      "public class ${1:Name} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Klasse"
+  },
+  "Record": {
+    "prefix": "record",
+    "body": [
+      "public record ${1:Name}(${2:String id}) {",
+      "}"
+    ],
+    "description": "Record (Java 16+)"
+  },
+  "sout": {
+    "prefix": "sout",
+    "body": [
+      "System.out.println($0);"
+    ],
+    "description": "Ausgabe"
+  },
+  "for-each": {
+    "prefix": "fore",
+    "body": [
+      "for (${1:var} ${2:item} : ${3:items}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "for-each-Schleife"
+  },
+  "try-catch": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "    $1",
+      "} catch (${2:Exception} e) {",
+      "    $0",
+      "}"
+    ],
+    "description": "try/catch"
+  },
+  "Getter/Setter": {
+    "prefix": "gs",
+    "body": [
+      "public ${1:String} get${2:Name}() {",
+      "    return ${3:name};",
+      "}",
+      "",
+      "public void set${2:Name}(${1:String} ${3:name}) {",
+      "    this.${3:name} = ${3:name};",
+      "}"
+    ],
+    "description": "Getter und Setter"
+  },
+  "Activity": {
+    "prefix": "activity",
+    "body": [
+      "public class ${1:Main}Activity extends AppCompatActivity {",
+      "    @Override",
+      "    protected void onCreate(Bundle savedInstanceState) {",
+      "        super.onCreate(savedInstanceState);",
+      "        setContentView(R.layout.${2:activity_main});",
+      "        $0",
+      "    }",
+      "}"
+    ],
+    "description": "Android-Activity"
+  },
+  "JUnit-Test": {
+    "prefix": "test",
+    "body": [
+      "@Test",
+      "public void ${1:name}() {",
+      "    $0",
+      "}"
+    ],
+    "description": "JUnit-Test"
+  },
+  "Singleton": {
+    "prefix": "singleton",
+    "body": [
+      "private static ${1:Name} instance;",
+      "",
+      "public static synchronized ${1:Name} getInstance() {",
+      "    if (instance == null) instance = new ${1:Name}();",
+      "    return instance;",
+      "}"
+    ],
+    "description": "Singleton"
+  }
+}

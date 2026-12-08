@@ -4,6 +4,7 @@
  */
 package com.codeforge.libs.plugin_impl
 
+import com.codeforge.core.domain.extension.ide.resolveArgs
 import android.content.Context
 import com.codeforge.core.domain.extension.ActivationEvents
 import com.codeforge.core.domain.extension.ActiveContributions
@@ -69,7 +70,7 @@ class PluginRepositoryImpl @Inject constructor(
     logs: PluginLogRepository,
     private val pluginSettings: PluginSettingsRepository,
     gradleBuild: javax.inject.Provider<com.codeforge.core.domain.repository.GradleBuildRepository>,
-    ideHost: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeHost>,
+    private val ideHostProvider: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeHost>,
     ideBuiltins: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeBuiltinCommands>
 ) : PluginRepository, ContributionRepository {
 
@@ -88,10 +89,10 @@ class PluginRepositoryImpl @Inject constructor(
     private val runtime = PluginRuntime(
         context, lspClientRepository, hooks, extensionRegistry, logs, pluginSettings,
         gradleBuild = { runCatching { gradleBuild.get() }.getOrNull() },
-        ideHost = { runCatching { ideHost.get() }.getOrNull() },
+        ideHost = { runCatching { ideHostProvider.get() }.getOrNull() },
         sandbox = com.codeforge.libs.plugin_sandbox.SandboxRuntime(
             com.codeforge.libs.plugin_sandbox.ServiceSandboxTransport(context), extensionRegistry,
-            ide = com.codeforge.libs.plugin_impl.ide.HostSandboxIdeSink { runCatching { ideHost.get() }.getOrNull() }
+            ide = com.codeforge.libs.plugin_impl.ide.HostSandboxIdeSink { runCatching { ideHostProvider.get() }.getOrNull() }
         )
     )
 
@@ -100,6 +101,9 @@ class PluginRepositoryImpl @Inject constructor(
 
     private val _loadedPluginIds = MutableStateFlow<Set<String>>(emptySet())
     override val loadedPluginIds: StateFlow<Set<String>> = _loadedPluginIds.asStateFlow()
+
+    // Angemeldete deklarative Befehle (API 6, `commands[].run`); werden bei jeder Änderung der Beiträge erneuert.
+    private val declarativeCommandHandles = mutableListOf<com.codeforge.core.domain.extension.registry.Disposable>()
 
     private val _contributions = MutableStateFlow(ActiveContributions.EMPTY)
     override val contributions: StateFlow<ActiveContributions> = _contributions.asStateFlow()
@@ -146,6 +150,25 @@ class PluginRepositoryImpl @Inject constructor(
             PluginManifestParser.parse(manifestFile.readText()).getOrNull()?.let { it to dir.absolutePath }
         }
         _contributions.value = ActiveContributions.of(entries)
+        syncDeclarativeCommands(_contributions.value)
+    }
+
+    // API 6: `contributes.commands` mit `run` als Befehle im Verzeichnis anmelden (ohne Plugin-Code ausführbar).
+    private fun syncDeclarativeCommands(active: ActiveContributions) {
+        val registry = runCatching { ideHostProvider.get().commands }.getOrNull() ?: return
+        synchronized(declarativeCommandHandles) {
+            declarativeCommandHandles.forEach { it.dispose() }
+            declarativeCommandHandles.clear()
+            active.commands.forEach { c ->
+                val run = c.item.run ?: return@forEach
+                val info = com.codeforge.core.domain.extension.ide.IdeCommandInfo(
+                    c.item.id, c.item.title, c.item.category ?: "Plugin", c.pluginId
+                )
+                runCatching {
+                    registry.register(info) { args -> registry.execute(run.command, run.resolveArgs(args)).getOrThrow() }
+                }.onSuccess { declarativeCommandHandles += it }
+            }
+        }
     }
 
     /** Probleme eines installierten Plugins gegen die App-Version und den Bestand (auch über Abhängigkeitsketten). */

@@ -1,0 +1,206 @@
+{
+  "id": "com.codeforge.plugin.dart-suite",
+  "name": "Dart Suite",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Dart und Flutter komplett: Dart Analysis Server, Tree-sitter-Parser und Queries, TextMate-Grammatik, Flutter-Snippets, dart format, Befehle für pub get, Tests, Analyse und Flutter-Build im Terminal sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "dart",
+        "label": "Dart Analysis Server",
+        "languages": [
+          "dart"
+        ],
+        "command": [
+          "dart",
+          "language-server"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "dart",
+        "name": "dart",
+        "extensions": [
+          "dart"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-dart.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-dart.so",
+          "x86_64": "native/x86_64/libtree-sitter-dart.so",
+          "x86": "native/x86/libtree-sitter-dart.so"
+        },
+        "highlights": "queries/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "dart",
+        "scopeName": "source.dart.suite",
+        "path": "textmate/dart.tmLanguage.json",
+        "extensions": [
+          "dart"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "dart",
+        "path": "snippets/dart.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "dart-format",
+        "label": "dart format",
+        "extensions": [
+          "dart"
+        ],
+        "command": [
+          "dart",
+          "format",
+          "--line-length=${setting:lineLength}",
+          "--stdin-name=${file}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "dart.suite.format",
+        "title": "Dart: Datei formatieren (dart format)",
+        "category": "Dart",
+        "keywords": [
+          "dart format",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "dart.suite.pubGet",
+        "title": "Dart: Pakete holen (dart pub get)",
+        "category": "Dart",
+        "keywords": [
+          "pub",
+          "pakete",
+          "dependencies"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "dart pub get"
+          }
+        }
+      },
+      {
+        "id": "dart.suite.flutterPubGet",
+        "title": "Flutter: Pakete holen (flutter pub get)",
+        "category": "Flutter",
+        "keywords": [
+          "flutter",
+          "pub",
+          "pakete"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter pub get"
+          }
+        }
+      },
+      {
+        "id": "dart.suite.flutterApk",
+        "title": "Flutter: APK bauen",
+        "category": "Flutter",
+        "keywords": [
+          "flutter",
+          "apk",
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter build apk"
+          }
+        }
+      },
+      {
+        "id": "dart.suite.test",
+        "title": "Dart: Tests ausführen (dart test)",
+        "category": "Dart",
+        "keywords": [
+          "test"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "dart test"
+          }
+        }
+      },
+      {
+        "id": "dart.suite.analyze",
+        "title": "Dart: Projekt analysieren (dart analyze)",
+        "category": "Dart",
+        "keywords": [
+          "analyze",
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "dart analyze"
+          }
+        }
+      }
+    ],
+    "settings": {
+      "title": "Dart",
+      "group": "languages",
+      "icon": "code",
+      "order": 40,
+      "items": [
+        {
+          "key": "lineLength",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "dart format --line-length (Standard 80).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "dart"
+      }
+    ]
+  },
+  "categories": [
+    "languages/dart",
+    "bundles"
+  ],
+  "tags": [
+    "dart",
+    "flutter",
+    "lsp",
+    "dart format",
+    "tree-sitter"
+  ]
+}

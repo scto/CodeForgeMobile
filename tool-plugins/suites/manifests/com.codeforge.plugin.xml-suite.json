@@ -1,0 +1,189 @@
+{
+  "id": "com.codeforge.plugin.xml-suite",
+  "name": "XML Suite",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "XML komplett: LemMinX (Sprachserver mit Schemas), Tree-sitter-Parser und Queries, TextMate-Grammatik, Android-Snippets (Layouts, Ressourcen, Manifest), xmllint als Formatierer, Befehle und Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "lemminx",
+        "label": "LemMinX (XML)",
+        "languages": [
+          "xml"
+        ],
+        "command": [
+          "java",
+          "-Xmx${setting:heapMb}m",
+          "${jvmArg}",
+          "-jar",
+          "${deps}/lemminx/org.eclipse.lemminx-uber.jar"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "xml",
+        "name": "xml",
+        "extensions": [
+          "xml",
+          "xsd",
+          "xsl",
+          "svg"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-xml.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-xml.so",
+          "x86_64": "native/x86_64/libtree-sitter-xml.so",
+          "x86": "native/x86/libtree-sitter-xml.so"
+        },
+        "highlights": "queries/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "xml",
+        "scopeName": "text.xml.suite",
+        "path": "textmate/xml.tmLanguage.json",
+        "extensions": [
+          "xml",
+          "xsd",
+          "xsl",
+          "svg"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "xml",
+        "path": "snippets/xml.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "xmllint",
+        "label": "xmllint",
+        "extensions": [
+          "xml",
+          "xsd",
+          "xsl",
+          "svg"
+        ],
+        "command": [
+          "xmllint",
+          "--format",
+          "${setting:noBlanks?--noblanks}",
+          "-"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "xml.suite.format",
+        "title": "XML: Datei formatieren (xmllint)",
+        "category": "XML",
+        "keywords": [
+          "xmllint",
+          "format",
+          "einrücken"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "xml.suite.resources",
+        "title": "XML: Ressourcen prüfen (lintDebug)",
+        "category": "XML",
+        "keywords": [
+          "lint",
+          "layout",
+          "ressourcen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "lintDebug"
+          }
+        }
+      },
+      {
+        "id": "xml.suite.lsp",
+        "title": "XML: Sprachserver konfigurieren (lsp.json)",
+        "category": "XML",
+        "keywords": [
+          "lemminx",
+          "lsp",
+          "schema"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "XML",
+      "group": "languages",
+      "icon": "code",
+      "order": 30,
+      "items": [
+        {
+          "key": "noBlanks",
+          "type": "boolean",
+          "title": "Leerraum entfernen",
+          "description": "xmllint --noblanks: überflüssige Leerzeilen zwischen Elementen entfernen.",
+          "default": "true"
+        },
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "LemMinX-Heap (MB)",
+          "description": "Obergrenze für den Speicher des Sprachservers (-Xmx).",
+          "default": "256",
+          "min": 128,
+          "max": 1024,
+          "step": 64
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java"
+      },
+      {
+        "manager": "download",
+        "name": "lemminx",
+        "url": "https://download.eclipse.org/lemminx/releases/0.31.2/org.eclipse.lemminx-uber.jar",
+        "sha256": "f4fde164e785c635e5f86361dbf4b993bfe2c5f83fdb52891d058b7dfc9bcfc8",
+        "archive": "file",
+        "check": "org.eclipse.lemminx-uber.jar"
+      },
+      {
+        "manager": "pkg",
+        "name": "libxml2-utils",
+        "check": "xmllint"
+      }
+    ]
+  },
+  "categories": [
+    "languages/markup/xml",
+    "bundles"
+  ],
+  "tags": [
+    "xml",
+    "lemminx",
+    "android",
+    "layout",
+    "tree-sitter"
+  ]
+}

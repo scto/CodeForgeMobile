@@ -48,6 +48,8 @@ templates/build/
 theme-plugins/build/
 textmate-plugins/build/
 tool-plugins/build/
+tool-plugins/suites/.cache/
+tool-plugins/suites/build/
 
 # Gebaute Code-Plugins (./gradlew :code-plugins:packageAll)
 code-plugins/out/

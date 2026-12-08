@@ -1,0 +1,108 @@
+{
+  "LinearLayout": {
+    "prefix": "ll",
+    "body": [
+      "<LinearLayout",
+      "    android:layout_width=\"match_parent\"",
+      "    android:layout_height=\"${1:wrap_content}\"",
+      "    android:orientation=\"${2|vertical,horizontal|}\">",
+      "    $0",
+      "</LinearLayout>"
+    ],
+    "description": "LinearLayout"
+  },
+  "ConstraintLayout": {
+    "prefix": "cl",
+    "body": [
+      "<androidx.constraintlayout.widget.ConstraintLayout xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+      "    xmlns:app=\"http://schemas.android.com/apk/res-auto\"",
+      "    android:layout_width=\"match_parent\"",
+      "    android:layout_height=\"match_parent\">",
+      "    $0",
+      "</androidx.constraintlayout.widget.ConstraintLayout>"
+    ],
+    "description": "ConstraintLayout als Wurzel"
+  },
+  "TextView": {
+    "prefix": "tv",
+    "body": [
+      "<TextView",
+      "    android:id=\"@+id/${1:text}\"",
+      "    android:layout_width=\"wrap_content\"",
+      "    android:layout_height=\"wrap_content\"",
+      "    android:text=\"@string/${2:label}\" />"
+    ],
+    "description": "TextView"
+  },
+  "Button": {
+    "prefix": "btn",
+    "body": [
+      "<com.google.android.material.button.MaterialButton",
+      "    android:id=\"@+id/${1:button}\"",
+      "    android:layout_width=\"wrap_content\"",
+      "    android:layout_height=\"wrap_content\"",
+      "    android:text=\"@string/${2:action}\" />"
+    ],
+    "description": "Material-Button"
+  },
+  "RecyclerView": {
+    "prefix": "rv",
+    "body": [
+      "<androidx.recyclerview.widget.RecyclerView",
+      "    android:id=\"@+id/${1:list}\"",
+      "    android:layout_width=\"match_parent\"",
+      "    android:layout_height=\"match_parent\" />"
+    ],
+    "description": "RecyclerView"
+  },
+  "string": {
+    "prefix": "str",
+    "body": [
+      "<string name=\"${1:key}\">${2:Text}</string>"
+    ],
+    "description": "String-Ressource"
+  },
+  "color": {
+    "prefix": "color",
+    "body": [
+      "<color name=\"${1:name}\">#${2:FF000000}</color>"
+    ],
+    "description": "Farb-Ressource"
+  },
+  "Activity im Manifest": {
+    "prefix": "activity",
+    "body": [
+      "<activity",
+      "    android:name=\".${1:Main}Activity\"",
+      "    android:exported=\"${2|true,false|}\" />"
+    ],
+    "description": "Activity-Eintrag"
+  },
+  "Permission": {
+    "prefix": "perm",
+    "body": [
+      "<uses-permission android:name=\"android.permission.${1:INTERNET}\" />"
+    ],
+    "description": "Berechtigung"
+  },
+  "Vector": {
+    "prefix": "vector",
+    "body": [
+      "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+      "    android:width=\"24dp\"",
+      "    android:height=\"24dp\"",
+      "    android:viewportWidth=\"24\"",
+      "    android:viewportHeight=\"24\">",
+      "    <path android:fillColor=\"#FF000000\" android:pathData=\"$0\" />",
+      "</vector>"
+    ],
+    "description": "Vektorgrafik"
+  },
+  "XML-Kopf": {
+    "prefix": "xml",
+    "body": [
+      "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+    ],
+    "description": "XML-Deklaration"
+  }
+}

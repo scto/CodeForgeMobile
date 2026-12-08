@@ -1,0 +1,126 @@
+{
+  "StatelessWidget": {
+    "prefix": "stless",
+    "body": [
+      "class ${1:Name} extends StatelessWidget {",
+      "  const ${1:Name}({super.key});",
+      "",
+      "  @override",
+      "  Widget build(BuildContext context) {",
+      "    return ${0:const Placeholder()};",
+      "  }",
+      "}"
+    ],
+    "description": "StatelessWidget"
+  },
+  "StatefulWidget": {
+    "prefix": "stful",
+    "body": [
+      "class ${1:Name} extends StatefulWidget {",
+      "  const ${1:Name}({super.key});",
+      "",
+      "  @override",
+      "  State<${1:Name}> createState() => _${1:Name}State();",
+      "}",
+      "",
+      "class _${1:Name}State extends State<${1:Name}> {",
+      "  @override",
+      "  Widget build(BuildContext context) {",
+      "    return ${0:const Placeholder()};",
+      "  }",
+      "}"
+    ],
+    "description": "StatefulWidget mit State"
+  },
+  "main Flutter": {
+    "prefix": "fmain",
+    "body": [
+      "import 'package:flutter/material.dart';",
+      "",
+      "void main() => runApp(const ${1:App}());"
+    ],
+    "description": "Flutter-Einstieg"
+  },
+  "main": {
+    "prefix": "main",
+    "body": [
+      "void main() {",
+      "  $0",
+      "}"
+    ],
+    "description": "Programmeinstieg"
+  },
+  "setState": {
+    "prefix": "sets",
+    "body": [
+      "setState(() {",
+      "  $0",
+      "});"
+    ],
+    "description": "setState"
+  },
+  "initState": {
+    "prefix": "init",
+    "body": [
+      "@override",
+      "void initState() {",
+      "  super.initState();",
+      "  $0",
+      "}"
+    ],
+    "description": "initState"
+  },
+  "dispose": {
+    "prefix": "dispose",
+    "body": [
+      "@override",
+      "void dispose() {",
+      "  $0",
+      "  super.dispose();",
+      "}"
+    ],
+    "description": "dispose"
+  },
+  "FutureBuilder": {
+    "prefix": "fb",
+    "body": [
+      "FutureBuilder<${1:T}>(",
+      "  future: ${2:future},",
+      "  builder: (context, snapshot) {",
+      "    if (!snapshot.hasData) return const CircularProgressIndicator();",
+      "    return $0;",
+      "  },",
+      ")"
+    ],
+    "description": "FutureBuilder"
+  },
+  "async Funktion": {
+    "prefix": "fasync",
+    "body": [
+      "Future<${1:void}> ${2:name}() async {",
+      "  $0",
+      "}"
+    ],
+    "description": "async-Funktion"
+  },
+  "Test": {
+    "prefix": "test",
+    "body": [
+      "test('${1:beschreibung}', () {",
+      "  $0",
+      "});"
+    ],
+    "description": "Unit-Test (package:test)"
+  },
+  "Klasse mit Konstruktor": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "  ${1:Name}(this.${2:field});",
+      "",
+      "  final ${3:String} ${2:field};",
+      "}"
+    ],
+    "description": "Klasse"
+  }
+}

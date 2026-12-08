@@ -89,6 +89,11 @@ object PluginManifestParser {
         }
 
         val parsedContributes = parseContributes(root["contributes"] as? JsonObject)
+        val runs = parsedContributes.commands.mapNotNull { it.run }
+        require(runs.isEmpty() || apiVersion >= ToolchainRules.MIN_API) { "commands mit 'run' brauchen apiVersion ${ToolchainRules.MIN_API}" }
+        require(runs.none { it.command == com.codeforge.core.domain.extension.ide.CommandRun.TERMINAL } || PluginPermissions.SHELL in permissions) {
+            "commands: 'run' mit ${com.codeforge.core.domain.extension.ide.CommandRun.TERMINAL} braucht die Berechtigung '${PluginPermissions.SHELL}'"
+        }
         require(parsedContributes.treeSitterGrammars.isEmpty() ||
             (apiVersion >= TreeSitterRules.MIN_API && PluginPermissions.NATIVE in permissions)) {
             "contributes.treeSitterGrammars braucht apiVersion ${TreeSitterRules.MIN_API} und die Berechtigung '${PluginPermissions.NATIVE}'"
@@ -339,7 +344,14 @@ object PluginManifestParser {
             category = obj.string("category"),
             keywords = keywords,
             requiresActiveFile = (obj["requiresActiveFile"] as? JsonPrimitive)?.booleanOrNull == true,
-            requiresSelection = (obj["requiresSelection"] as? JsonPrimitive)?.booleanOrNull == true
+            requiresSelection = (obj["requiresSelection"] as? JsonPrimitive)?.booleanOrNull == true,
+            run = (obj["run"] as? JsonObject)?.let { r ->
+                val target = r.req("command")
+                require(target.startsWith(com.codeforge.core.domain.extension.ide.CommandRun.TARGET_PREFIX)) {
+                    "commands: 'run.command' muss ein eingebauter Befehl (cfm.*) sein"
+                }
+                com.codeforge.core.domain.extension.ide.CommandRun(target, r.stringMap("args"))
+            }
         )
     }
 
