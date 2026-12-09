@@ -53,6 +53,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   schüttelndes Kreuz, sonst abgeblendet; Tippen zeigt den Stand. `IdeProgressRegistry.finished` meldet Abschlüsse.
   / Build status icon in the editor toolbar (running, succeeded, failed).
 
+- **Compose-Vorschau: Varianten und `@PreviewParameter`.** Mehrere `@Preview` an einer Funktion, die eingebauten
+  Multipreviews (`@PreviewLightDark`, `@PreviewScreenSizes`, `@PreviewFontScale`, `@PreviewDynamicColors`) und eigene
+  Multipreview-Annotationen der Datei werden je Variante als eigener Chip angeboten. Funktionen mit
+  `@PreviewParameter(Provider::class, limit)` rendern alle Werte des Providers untereinander (kompilierter Weg).
+  / Compose preview: preview variants for stacked and multipreview annotations, `@PreviewParameter` support.
+
 ### Geändert / Changed
 - **KI-Einstellungen neu aufgebaut** wie die Schlüssel-Einrichtung im Agenten-Panel: Kopf mit Symbol, Anbieter und
   Modell als Dropdown (Modell auch frei eintippbar), Schlüsselfelder mit Anbietersymbol, Endpunkt des aktiven

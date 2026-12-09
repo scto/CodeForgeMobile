@@ -106,7 +106,8 @@ class ComposePreviewRendererImpl @Inject internal constructor(
 
                 // Interpretierter Weg (Einstellung „Kompilierte Vorschau“ aus): nur die Zieldatei wird interpretiert.
                 var engineNote: String? = null
-                if (interpretedMode) {
+                // @PreviewParameter braucht den kompilierten Provider: dann nicht interpretieren.
+                if (interpretedMode && options.parameterProvider == null) {
                     val interpKey = "interp|" + PreviewCacheKey.of(
                         filePath, sourceCode, gradle?.stamp ?: siblingStamp(resolvedSources), functionName, "$options", "$themeMode"
                     )
@@ -212,11 +213,8 @@ class ComposePreviewRendererImpl @Inject internal constructor(
                     classLoader.loadClass("PreviewTargetKt")
                 }
 
-                val targetMethod = PreviewMethodLookup.find(hostClass, functionName)
-                    ?: error(Res.string(R.string.composepreview_funktion_nicht_in_kompiliertem_code, functionName))
-
-                // Parameterlose Signatur prüfen (Composer, Int); Funktionen mit Parametern ablehnen
-                ReflectiveComposableValidator.validateParameterless(targetMethod)
+                // Parameterlose Funktion oder Funktion mit @PreviewParameter (Werte vom Provider)
+                val call = PreviewParameters.prepare(hostClass, functionName, options)
 
                 val dark = when (themeMode) {
                     PreviewThemeMode.LIGHT -> false
@@ -230,7 +228,7 @@ class ComposePreviewRendererImpl @Inject internal constructor(
                     fontScale = options.fontScale, locale = options.locale
                 )
                 val bitmap = ComposeViewBitmapRenderer(context).renderToBitmap(style = style) { onError ->
-                    ReflectiveComposableHost(targetMethod, onError = onError)
+                    PreviewCallHost(call, onError = onError)
                 }
 
                 val tRendered = android.os.SystemClock.elapsedRealtime()
@@ -500,12 +498,10 @@ class ComposePreviewRendererImpl @Inject internal constructor(
         }
         val loader = projectLoader(project, build.dexFile)
         val hostClass = loader.loadClass(build.targetClassName)
-        val method = PreviewMethodLookup.find(hostClass, functionName)
-            ?: error(Res.string(R.string.composepreview_funktion_nicht_in_kompiliertem_code, functionName))
-        ReflectiveComposableValidator.validateParameterless(method)
+        val call = PreviewParameters.prepare(hostClass, functionName, options)
         val style = previewStyle(options, themeMode).copy(resourceApk = gradle.resourceApk)
         return ComposeViewBitmapRenderer(context).renderToBitmap(style = style) { onError ->
-            ReflectiveComposableHost(method, onError = onError)
+            PreviewCallHost(call, onError = onError)
         }.toPngBytes()
     }
 

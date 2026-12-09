@@ -84,8 +84,8 @@ class ComposePreviewViewModel @Inject constructor(
         // Randsymbol neben @Preview im Editor: diese Funktion wählen.
         previewBridge.showRequests
             .onEach { name ->
-                if (_uiState.value.availableComposables.any { it.functionName == name }) {
-                    onEvent(ComposePreviewUiEvent.FunctionSelected(name))
+                _uiState.value.availableComposables.firstOrNull { it.functionName == name }?.let { c ->
+                    onEvent(ComposePreviewUiEvent.FunctionSelected(c.key))
                 }
             }
             .launchIn(viewModelScope)
@@ -133,10 +133,13 @@ class ComposePreviewViewModel @Inject constructor(
         viewModelScope.launch { composePreviewRenderer.prewarm() }
 
         val candidates = composeSourceAnalyzer.findComposables(file.content)
-        val selected = candidates.firstOrNull { it.hasPreviewAnnotation }?.functionName
-            ?: candidates.firstOrNull { !it.hasParameters }?.functionName
-
         val sameFile = file.path == _uiState.value.filePath
+        // Beim Tippen bleibt die gewählte Vorschau (samt Variante) gewählt, solange es sie noch gibt.
+        val previous = _uiState.value.selectedFunctionName?.takeIf { key -> sameFile && candidates.any { it.key == key } }
+        val selected = previous
+            ?: candidates.firstOrNull { it.hasPreviewAnnotation && !it.hasParameters }?.key
+            ?: candidates.firstOrNull { !it.hasParameters }?.key
+
         _uiState.update {
             it.copy(
                 filePath = file.path,
@@ -211,21 +214,23 @@ class ComposePreviewViewModel @Inject constructor(
         }
     }
 
-    private fun renderSelected(functionName: String, forceRefresh: Boolean = false) {
+    private fun markRendering(keepImage: Boolean) = _uiState.update {
+        if (keepImage) it.copy(isRefreshing = true) else it.copy(renderState = PreviewRenderState.PreparingRuntime(0), isRefreshing = false)
+    }
+
+    private fun renderSelected(key: String, forceRefresh: Boolean = false) {
         val file = lastActiveFile ?: return
+        val candidate = _uiState.value.availableComposables.firstOrNull { it.key == key }
         // Bild vorhanden: stehen lassen und nur „wird aktualisiert“ anzeigen, statt die Fläche zu leeren.
         val keepImage = _uiState.value.renderState is PreviewRenderState.Rendered
-        _uiState.update {
-            if (keepImage) it.copy(isRefreshing = true) else it.copy(renderState = PreviewRenderState.PreparingRuntime(0), isRefreshing = false)
-        }
-
+        markRendering(keepImage)
         renderJob?.cancel()
         renderJob = viewModelScope.launch {
             composePreviewRenderer.render(
                 filePath = file.path,
                 sourceCode = file.content,
-                functionName = functionName,
-                options = _uiState.value.availableComposables.firstOrNull { it.functionName == functionName }?.options ?: PreviewOptions(),
+                functionName = candidate?.functionName ?: key.substringBefore('#'),
+                options = candidate?.options ?: PreviewOptions(),
                 themeMode = _uiState.value.themeMode,
                 forceRefresh = forceRefresh,
                 onPreparingRuntime = { pct ->

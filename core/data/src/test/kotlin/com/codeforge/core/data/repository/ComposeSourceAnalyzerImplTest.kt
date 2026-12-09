@@ -124,4 +124,71 @@ class ComposeSourceAnalyzerImplTest {
         assertTrue(by.getValue("B").hasPreviewAnnotation)
         assertFalse(by.getValue("C").hasPreviewAnnotation)
     }
+
+    @Test
+    fun multiplePreviewsBecomeVariants() {
+        val src = """
+            @Preview(name = "Klein", widthDp = 200)
+            @Preview(name = "Gross", widthDp = 600)
+            @Composable
+            fun Card() {
+            }
+        """.trimIndent()
+        val list = analyzer.findComposables(src)
+        assertEquals(listOf("Card", "Card#1"), list.map { it.key })
+        assertEquals(listOf(200, 600), list.map { it.options.widthDp })
+        assertEquals("Card · Gross", list[1].label)
+    }
+
+    @Test
+    fun builtInAndCustomMultipreviews() {
+        val src = """
+            @Preview(name = "Hell")
+            @Preview(name = "Dunkel", uiMode = Configuration.UI_MODE_NIGHT_YES)
+            annotation class ThemePreviews
+
+            @ThemePreviews
+            @PreviewFontScale
+            @Composable
+            fun Screen() {
+            }
+
+            @PreviewLightDark
+            @Composable
+            fun Button() {
+            }
+        """.trimIndent()
+        val list = analyzer.findComposables(src)
+        val screen = list.filter { it.functionName == "Screen" }
+        assertEquals(2 + 7, screen.size)
+        assertEquals(listOf("Hell", "Dunkel"), screen.take(2).map { it.options.name })
+        assertEquals(true, screen[1].options.darkMode)
+        assertEquals(2f, screen.last().options.fontScale)
+        assertEquals(listOf(false, true), list.filter { it.functionName == "Button" }.map { it.options.darkMode })
+        assertTrue(screen.all { it.hasPreviewAnnotation })
+    }
+
+    @Test
+    fun previewParameterIsRenderable() {
+        val src = """
+            @Preview
+            @Composable
+            fun UserRow(
+                @PreviewParameter(UserProvider::class, limit = 3) user: User,
+                modifier: Modifier = Modifier,
+            ) {
+            }
+
+            @Preview
+            @Composable
+            fun Broken(@PreviewParameter(UserProvider::class) user: User, count: Int) {
+            }
+        """.trimIndent()
+        val by = analyzer.findComposables(src).associateBy { it.functionName }
+        val row = by.getValue("UserRow")
+        assertFalse(row.hasParameters)
+        assertEquals("UserProvider", row.options.parameterProvider)
+        assertEquals(3, row.options.parameterLimit)
+        assertTrue(by.getValue("Broken").hasParameters)
+    }
 }

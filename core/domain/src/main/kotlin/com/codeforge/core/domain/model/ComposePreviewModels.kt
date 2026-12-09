@@ -20,7 +20,11 @@ data class PreviewOptions(
     val name: String? = null,
     val fontScale: Float? = null,
     /** `locale = "de"` / `"de-CH"` / `"ar"` (Sprache und Schreibrichtung). */
-    val locale: String? = null
+    val locale: String? = null,
+    /** Klasse aus `@PreviewParameter(Klasse::class)`: die Vorschau zeigt die Funktion je Wert des Providers. */
+    val parameterProvider: String? = null,
+    /** `limit` aus `@PreviewParameter` (höchstens so viele Werte). */
+    val parameterLimit: Int? = null
 )
 
 /**
@@ -30,10 +34,24 @@ data class ComposableCandidate(
     val functionName: String,
     val hasPreviewAnnotation: Boolean,
     val startLine: Int,
-    /** `true`, wenn die Funktion Parameter deklariert (die Vorschau kann nur parameterlose Funktionen rendern). */
+    /**
+     * `true`, wenn die Funktion Parameter hat, die die Vorschau nicht füllen kann. Ein einzelner Parameter mit
+     * `@PreviewParameter` zählt nicht (die Werte liefert der Provider, siehe [PreviewOptions.parameterProvider]).
+     */
     val hasParameters: Boolean = false,
-    val options: PreviewOptions = PreviewOptions()
-)
+    val options: PreviewOptions = PreviewOptions(),
+    /** Nummer der Variante bei mehreren `@Preview` bzw. Multipreview-Annotationen (0 = erste). */
+    val variant: Int = 0,
+    /** Anzahl der Varianten derselben Funktion. */
+    val variantCount: Int = 1
+) {
+    /** Eindeutiger Schlüssel (Funktion + Variante) für Auswahl und Listen. */
+    val key: String get() = if (variant == 0) functionName else "$functionName#$variant"
+
+    /** Beschriftung: Name der Variante, bei mehreren Varianten mit Funktionsnamen davor. */
+    val label: String
+        get() = if (variantCount <= 1) options.name ?: functionName else "$functionName · ${options.name ?: "#${variant + 1}"}"
+}
 
 /**
  * Ergebnis eines Vorschau-Renderings: PNG-Bytes (`null` bei Fehler), kompilierte Dateien und ob wegen eines Problems das Ersatz-Theme verwendet wurde ([fallbackReason]).

@@ -2386,7 +2386,7 @@ class EditorViewModel @Inject constructor(
         }
 
         val composables = composeSourceAnalyzer.findComposables(active.content)
-        val gutter = composables.filter { it.hasPreviewAnnotation }
+        val gutter = composables.filter { it.hasPreviewAnnotation && it.variant == 0 }
             .map { com.codeforge.feature.editor.overlay.PreviewGutterTarget(it.startLine, it.functionName) }
         _uiState.update { if (it.previewGutter == gutter) it else it.copy(previewGutter = gutter) }
         previewBridge.publish(
@@ -2396,7 +2396,7 @@ class EditorViewModel @Inject constructor(
                 ActiveComposableFile(
                     path = active.path,
                     content = active.content,
-                    composableFunctionNames = composables.map { it.functionName }
+                    composableFunctionNames = composables.map { it.functionName }.distinct()
                 )
             }
         )
