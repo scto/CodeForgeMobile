@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Skill `rust-aidl-lsp`** (`.claude/skills/rust-aidl-lsp`): Anleitung für einen fehlertoleranten AIDL-Language-Server
+  in Rust (tower-lsp-server, tokio, dashmap, ropey, logos + rowan; verbotene Crates und `println!` begründet),
+  Referenz der AIDL-Regeln (Richtungs-Tags, `oneway`, Transaktions-IDs, Annotationen, Import-Auflösung über Gradle
+  und `Android.bp`), Smoke-Test `scripts/lsp_smoke_test.py --mode aidl` (JSON-RPC über stdio) und drei Evals.
+  / New Claude skill for building an AIDL language server in Rust, with spec reference, stdio smoke test and evals.
+
 ## [3.8.1] - 2026-12-09
 
 ### Hinzugefügt / Added

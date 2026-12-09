@@ -1,0 +1,49 @@
+{
+  "skill_name": "rust-aidl-lsp",
+  "evals": [
+    {
+      "id": 1,
+      "name": "crate-init-sync-diagnostics",
+      "prompt": "Initialisiere das Rust-Crate für einen AIDL Language Server mit Dokumentensynchronisation und ersten Syntax-Diagnostics.",
+      "expected_output": "Ein kompilierbares Cargo-Projekt (aidl-lsp) auf Basis von tower-lsp-server mit stdio-Start, DashMap+ropey-Dokumentstore, didOpen/didChange/didClose und Syntax-Diagnosen aus einem fehlertoleranten logos/rowan-Parser; Logging auf stderr.",
+      "files": [],
+      "expectations": [
+        "Cargo.toml hängt von tower-lsp-server ab und nicht von tower-lsp",
+        "Der Quellcode enthält kein #[async_trait] und Cargo.toml keine async-trait-Abhängigkeit",
+        "Der Quellcode enthält kein println!/print!/dbg! (stdout bleibt JSON-RPC vorbehalten)",
+        "Das Logging (tracing/env_logger o. ä.) schreibt nachweislich auf stderr",
+        "Der Parser nutzt logos und rowan (kein lalrpop, kein aidl-parser)",
+        "cargo check läuft ohne Fehler durch"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "semantic-direction-oneway-quickfix",
+      "prompt": "Implementiere die semantische Prüfung für AIDL Methodenparameter und oneway-Interfaces inkl. Quick-Fix.",
+      "expected_output": "Ein AIDL-LSP-Crate mit Regeln für fehlende/ungültige Richtungs-Tags und oneway-Verstöße, Quick-Fixes über textDocument/codeAction und Tests, die die Regeln abdecken.",
+      "files": [],
+      "expectations": [
+        "Ein Parcelable-Parameter ohne in/out/inout wird als Fehler (DiagnosticSeverity::ERROR) gemeldet",
+        "out oder inout auf String oder einem Primitivtyp (z. B. int) wird als Fehler gemeldet",
+        "Ein Rückgabetyp ungleich void in einer oneway-Methode bzw. einem oneway interface wird als Fehler gemeldet",
+        "Es gibt einen Quick-Fix (CodeActionKind::QUICKFIX), z. B. 'in' einfügen oder Rückgabetyp auf void setzen",
+        "Tests decken die Regeln ab und cargo test läuft mit Exit-Code 0",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey, logos, rowan) ohne verbotene Crates"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "workspace-goto-definition-verified",
+      "prompt": "Füge Workspace-übergreifendes Go-to-Definition für AIDL-Imports hinzu und verifiziere den Server.",
+      "expected_output": "Ein AIDL-LSP-Crate mit Workspace-Index, der package + import gegen src/main/aidl (Gradle) auflöst, textDocument/definition beantwortet und mit cargo test sowie scripts/lsp_smoke_test.py --mode aidl verifiziert wurde.",
+      "files": [],
+      "expectations": [
+        "Der Resolver findet Quellwurzeln unter src/<sourceSet>/aidl bzw. src/main/aidl und löst package + import zu einer .aidl-Datei auf",
+        "textDocument/definition liefert für einen importierten Typ die Location der Zieldatei",
+        "cargo test läuft mit Exit-Code 0",
+        "scripts/lsp_smoke_test.py --mode aidl läuft gegen den gebauten Server mit Exit-Code 0",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey, logos, rowan) ohne verbotene Crates"
+      ]
+    }
+  ]
+}
