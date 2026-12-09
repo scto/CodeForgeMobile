@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.8.1] - 2026-12-09
+
 ### Hinzugefügt / Added
 - **Suite-Einstellungen:** eigener Bildschirm für Sprach-Suiten mit den Abschnitten Sprachserver (Fähigkeiten als
   Schalter), Formatierer, Sprachdateien (TextMate, Snippets, Tree-sitter-Queries, Zustand der Bibliothek),
