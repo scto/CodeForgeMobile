@@ -342,6 +342,7 @@ class PluginRepositoryImpl @Inject constructor(
                 permissions = manifest.permissions,
                 contributionKinds = manifest.contributes.kinds(),
                 packMembers = manifest.contributes.extensionPack,
+                provides = manifest.contributes.provides,
                 minHostVersion = manifest.minHostVersion,
                 dependsOn = manifest.dependsOn,
                 activationEvents = manifest.activationEvents,

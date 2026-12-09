@@ -65,6 +65,19 @@ TS_SOURCES = {
     "python": ("https://github.com/tree-sitter/tree-sitter-python.git", "bffb65a8cfe4e46290331dfef0dbf0ef3679de11"),  # v0.23.6
     "lua": ("https://github.com/tree-sitter-grammars/tree-sitter-lua.git", "816840c592ab973500ae9750763c707b447e7fef"),  # v0.4.1
     "zig": ("https://github.com/tree-sitter-grammars/tree-sitter-zig.git", "b670c8df85a1568f498aa5c8cae42f51a90473c0"),  # v1.1.2
+    "yaml": ("https://github.com/tree-sitter-grammars/tree-sitter-yaml.git", "b733d3f5f5005890f324333dd57e1f0badec5c87"),  # v0.7.0
+    "toml": ("https://github.com/tree-sitter-grammars/tree-sitter-toml.git", "64b56832c2cffe41758f28e05c756a3a98d16f41"),  # v0.7.0
+    "rust": ("https://github.com/tree-sitter/tree-sitter-rust.git", "3d087c3df25286140393ddecc339208fae107149"),  # v0.23.3
+    # tree-sitter-typescript (v0.23.2) enthält zwei Grammatiken in Unterordnern.
+    "typescript": ("https://github.com/tree-sitter/tree-sitter-typescript.git", "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+                   "typescript"),
+    "tsx": ("https://github.com/tree-sitter/tree-sitter-typescript.git", "f975a621f4e7f532fe322e13c4f79495e0a7b2e7", "tsx"),
+}
+# TypeScript erbt die Hervorhebung von JavaScript (wie in tree-sitter.json der Grammatik): erst JS, dann TS.
+JS_QUERIES = ("https://github.com/tree-sitter/tree-sitter-javascript.git", "3a837b6f3658ca3618f2022f8707e29739c91364")  # v0.23.1
+QUERY_PREFIX = {
+    "typescript": ["queries/highlights.scm"],
+    "tsx": ["queries/highlights.scm", "queries/highlights-jsx.scm"],
 }
 # Mitgelieferte Programme (Lua): emmylua_ls und luafmt, für Android gebaut von build_emmylua.sh.
 EMMYLUA_VERSION = "0.25.1"
@@ -83,7 +96,7 @@ shift
 [ -x "$b" ] || chmod 755 "$b"
 exec "$b" "$@"
 """
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 NATIVE, SHELL = "native", "shell"
 # Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
 ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
@@ -100,9 +113,15 @@ FEATURES = {
     "lua": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
             "navigation", "rename"],
     "zig": ALL_FEATURES,
+    "flutter": ALL_FEATURES,
+    "yaml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation"],
+    "toml": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename"],
+    "typescript": ALL_FEATURES,
+    "rust": ALL_FEATURES,
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": []}
+LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
+                "kotlin": ["lspServer"], "java": ["lspServer"]}
 
 
 def _jvm_formatter(name):
@@ -139,10 +158,27 @@ def _choice(key, title, desc, default, options):
             "options": [{"value": v, "label": label} for v, label in options]}
 
 
-def _language(lang_id, ts_name, ts, scope, grammar, extensions, queries=("highlights",)):
+def _language(lang_id, ts_name, ts, scope, grammar, extensions, queries=("highlights",), snippets=True):
     """Eine Sprache der Suite: Editor-Sprach-ID, Tree-sitter-Name (Symbol tree_sitter_<name>), Quelle ("aar"/"src")."""
     return {"id": lang_id, "ts_name": ts_name, "ts": ts, "scope": scope, "grammar": grammar,
-            "extensions": list(extensions), "queries": list(queries)}
+            "extensions": list(extensions), "queries": list(queries), "snippets": snippets}
+
+
+def _with_condition(reqs, condition):
+    return [{**r, "whenSetting": condition} for r in reqs]
+
+
+def _lsp_choice(key, title, description, options, default):
+    """Sprachserver zur Wahl: options = [(server_id, Beschriftung, lsp, requires)]. Gemeinsame Voraussetzungen gelten
+    immer, die übrigen nur für den gewählten Server (whenSetting); gefragt wird nach der Installation."""
+    common = [r for r in options[0][3] if all(r in o[3] for o in options[1:])]
+    servers, requires = [], list(common)
+    for sid, _label, lsp, reqs in options:
+        servers.append({**lsp, "whenSetting": f"{key}={sid}"})
+        requires += _with_condition([r for r in reqs if r not in common], f"{key}={sid}")
+    setting = {"key": key, "type": "choice", "title": title, "description": description, "default": default,
+               "askOnInstall": True, "options": [{"value": sid, "label": label} for sid, label, _l, _r in options]}
+    return servers, requires, setting
 
 
 def _dedupe(reqs):
@@ -157,16 +193,30 @@ def _dedupe(reqs):
 
 # ---- Sprachen ---------------------------------------------------------------------------------------------------
 
+def _store(*names):
+    """IDs der Store-Plugins, deren Inhalt eine Suite enthält (der Store zeigt sie dann als installiert)."""
+    return [f"com.codeforge.plugin.{n}" for n in names]
+
+
 def kotlin():
-    lsp, lsp_req = _lsp("kmp-lsp", ["kotlin"])
-    lsp["label"] = "kmp-lsp (Kotlin)"
+    kmp, kmp_req = _lsp("kmp-lsp", ["kotlin"])
+    kmp["label"] = "kmp-lsp (Kotlin)"
+    kls, kls_req = _lsp("kotlin-language-server")
+    servers, server_req, choice = _lsp_choice(
+        "lspServer", "Kotlin-Sprachserver",
+        "kmp-lsp: schnell, in Rust, wenig Speicher. Kotlin Language Server: JVM-basiert, versteht Gradle-Abhängigkeiten "
+        "genauer, braucht mehr Speicher (JDK 21).",
+        [("kmp-lsp", "kmp-lsp (empfohlen, schnell)", kmp, kmp_req),
+         ("kotlin-language-server", "Kotlin Language Server (JVM)", kls, kls_req)], "kmp-lsp")
     label, exts, command, settings, fmt_req = _jvm_formatter("ktfmt")
     return {
         "lang": "kotlin", "name": "Kotlin Suite",
         "languages": [_language("kotlin", "kotlin", "aar", "source.kotlin", "grammars/kotlin.tmLanguage.json",
                                 ["kt", "kts"], ["highlights", "locals"])],
-        "lsp": lsp, "formatter": {"id": "ktfmt", "label": label, "extensions": exts, "command": command, "timeoutSeconds": 60},
-        "settings": settings, "requires": lsp_req + fmt_req, "permissions": [NATIVE],
+        "lsps": servers, "lspDefault": "kmp-lsp",
+        "formatter": {"id": "ktfmt", "label": label, "extensions": exts, "command": command, "timeoutSeconds": 60},
+        "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),
@@ -175,25 +225,42 @@ def kotlin():
             _cmd("kotlin.suite.test", "Kotlin: Unit-Tests ausführen", "cfm.build.run", {"task": "testDebugUnitTest"},
                  ["test", "junit", "gradle"]),
             _cmd("kotlin.suite.lint", "Kotlin: Lint prüfen", "cfm.build.run", {"task": "lintDebug"}, ["lint", "prüfen"]),
+            _cmd("kotlin.suite.clean", "Kotlin: Build-Ordner löschen (clean)", "cfm.build.run", {"task": "clean"},
+                 ["clean", "aufräumen"]),
+            _cmd("kotlin.suite.deps", "Kotlin: Abhängigkeiten anzeigen", "cfm.terminal.run",
+                 {"command": "./gradlew :app:dependencies --configuration debugRuntimeClasspath"}, ["dependencies", "abhängigkeiten"]),
+            _cmd("kotlin.suite.script", "Kotlin: Skript ausführen (kotlinc -script)", "cfm.terminal.run",
+                 {"command": "kotlinc -script \"${file}\""}, ["kts", "skript", "run"], file=True),
             _cmd("kotlin.suite.lsp", "Kotlin: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
-                 keywords=["kmp-lsp", "lsp", "sprachserver"]),
+                 keywords=["kmp-lsp", "kotlin-language-server", "lsp", "sprachserver"]),
         ],
-        "description": "Kotlin komplett: kmp-lsp (Sprachserver), Tree-sitter-Parser und Queries, TextMate-Grammatik, "
-                       "Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests und Lint sowie "
-                       "Einstellungen unter „Sprachen“.",
+        "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp oder Kotlin Language Server – die App fragt nach "
+                       "der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, "
+                       "Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen "
+                       "unter „Sprachen“.",
         "tags": ["kotlin", "kmp", "lsp", "ktfmt", "tree-sitter", "compose"], "categories": ["languages/jvm/kotlin", "bundles"],
     }
 
 
 def java():
-    lsp, lsp_req = _lsp("jdtls")
+    jdtls, jdtls_req = _lsp("jdtls")
+    jls, jls_req = _lsp("java-language-server")
+    servers, server_req, choice = _lsp_choice(
+        "lspServer", "Java-Sprachserver",
+        "Eclipse JDT LS: vollständig (Refactorings, Gradle/Maven), braucht mehr Speicher. java-language-server: schlank, "
+        "auf Basis von javac, startet schneller.",
+        [("jdtls", "Eclipse JDT LS (empfohlen)", jdtls, jdtls_req),
+         ("java-language-server", "java-language-server (schlank)", jls, jls_req)], "jdtls")
     label, exts, command, settings, fmt_req = _jvm_formatter("google-java-format")
     return {
         "lang": "java", "name": "Java Suite",
         "languages": [_language("java", "java", "aar", "source.java", "grammars/java.tmLanguage.json", ["java"])],
-        "lsp": lsp, "formatter": {"id": "google-java-format", "label": label, "extensions": exts, "command": command,
-                                  "timeoutSeconds": 60},
-        "settings": settings, "requires": lsp_req + fmt_req, "permissions": [NATIVE],
+        "lsps": servers, "lspDefault": "jdtls",
+        "formatter": {"id": "google-java-format", "label": label, "extensions": exts, "command": command,
+                      "timeoutSeconds": 60},
+        "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("jdtls.lsp", "java-language-server.lsp", "google-java-format.formatter", "java.snippets",
+                           "java.grammar"),
         "commands": [
             _cmd("java.suite.format", "Java: Datei formatieren (google-java-format)", "cfm.editor.format",
                  keywords=["google-java-format", "format", "formatieren"], file=True),
@@ -201,11 +268,17 @@ def java():
                  ["gradle", "build", "apk", "bauen"]),
             _cmd("java.suite.test", "Java: Unit-Tests ausführen", "cfm.build.run", {"task": "testDebugUnitTest"},
                  ["test", "junit", "gradle"]),
+            _cmd("java.suite.clean", "Java: Build-Ordner löschen (clean)", "cfm.build.run", {"task": "clean"},
+                 ["clean", "aufräumen"]),
+            _cmd("java.suite.run", "Java: Datei ausführen (java)", "cfm.terminal.run", {"command": "java \"${file}\""},
+                 ["run", "ausführen", "main"], file=True),
             _cmd("java.suite.lsp", "Java: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
-                 keywords=["jdtls", "lsp", "sprachserver"]),
+                 keywords=["jdtls", "java-language-server", "lsp", "sprachserver"]),
         ],
-        "description": "Java komplett: Eclipse JDT LS, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets "
-                       "(Android, JUnit), google-java-format, Befehle für Build und Tests sowie Einstellungen unter „Sprachen“.",
+        "description": "Java komplett: Sprachserver nach Wahl (Eclipse JDT LS oder java-language-server – die App fragt "
+                       "nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Android, "
+                       "JUnit), google-java-format, Befehle für Build, Tests und Einzeldateien sowie Einstellungen unter "
+                       "„Sprachen“.",
         "tags": ["java", "jdtls", "lsp", "google-java-format", "tree-sitter", "android"], "categories": ["languages/jvm/java", "bundles"],
     }
 
@@ -225,6 +298,7 @@ def xml():
             _num("heapMb", "LemMinX-Heap (MB)", "Obergrenze für den Speicher des Sprachservers (-Xmx).", 256, 128, 1024, 64),
         ],
         "requires": lsp_req + [gen._r("pkg", "libxml2-utils", "xmllint")], "permissions": [NATIVE],
+        "provides": _store("lemminx.lsp", "xml.snippets", "xml.grammar"),
         "commands": [
             _cmd("xml.suite.format", "XML: Datei formatieren (xmllint)", "cfm.editor.format",
                  keywords=["xmllint", "format", "einrücken"], file=True),
@@ -253,6 +327,7 @@ def dart():
             _num("lineLength", "Zeilenlänge", "dart format --line-length (Standard 80).", 80, 40, 200, 10),
         ],
         "requires": lsp_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("dart.lsp", "dart.grammar", "dart.snippets"),
         "commands": [
             _cmd("dart.suite.format", "Dart: Datei formatieren (dart format)", "cfm.editor.format",
                  keywords=["dart format", "format", "formatieren"], file=True),
@@ -288,6 +363,7 @@ def json_suite():
             gen._bool("sortKeys", "Schlüssel sortieren", "jq -S: Schlüssel beim Formatieren alphabetisch ordnen.", False),
         ],
         "requires": lsp_req + [gen._r("pkg", "jq")], "permissions": [NATIVE],
+        "provides": _store("light-json-lsp.lsp", "json.grammar", "json.snippets"),
         "commands": [
             _cmd("json.suite.format", "JSON: Datei formatieren (jq)", "cfm.editor.format",
                  keywords=["jq", "format", "einrücken", "pretty"], file=True),
@@ -325,6 +401,7 @@ def bash():
             gen._bool("spaceRedirects", "Leerzeichen nach Umleitungen", "shfmt -sr: z. B. > datei statt >datei.", False),
         ],
         "requires": lsp_req + [gen._r("pkg", "shellcheck"), gen._r("pkg", "shfmt")], "permissions": [NATIVE, SHELL],
+        "provides": _store("bash-language-server.lsp", "shfmt.formatter", "shellscript.grammar", "shellscript.snippets"),
         "commands": [
             _cmd("bash.suite.format", "Bash: Datei formatieren (shfmt)", "cfm.editor.format",
                  keywords=["shfmt", "format", "formatieren"], file=True),
@@ -362,6 +439,7 @@ def python():
                     [("double", "Doppelt (\")"), ("single", "Einfach (')"), ("preserve", "Beibehalten")]),
         ],
         "requires": lsp_req + [gen._r("pkg", "ruff")], "permissions": [NATIVE, SHELL],
+        "provides": _store("pyright.lsp", "ruff-format.formatter", "python.grammar", "python.snippets"),
         "commands": [
             _cmd("python.suite.format", "Python: Datei formatieren (Ruff)", "cfm.editor.format",
                  keywords=["ruff", "black", "format", "formatieren"], file=True),
@@ -413,6 +491,7 @@ def cpp():
                      ("Microsoft", "Microsoft"), ("GNU", "GNU")]),
         ],
         "requires": lsp_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("clangd.lsp", "cpp.grammar", "cpp.snippets", "c.grammar", "c.snippets"),
         "commands": [
             _cmd("cpp.suite.format", "C/C++: Datei formatieren (clang-format)", "cfm.editor.format",
                  keywords=["clang-format", "format", "formatieren"], file=True),
@@ -455,6 +534,7 @@ def lua():
         ],
         # Sprachserver und Formatierer liegen im Plugin; für die Befehle im Terminal wird Lua selbst gebraucht.
         "requires": [gen._r("pkg", "lua54", "lua5.4")], "permissions": [NATIVE, SHELL],
+        "provides": _store("lua.grammar", "lua.snippets"),
         "bundle": "emmylua",
         "commands": [
             _cmd("lua.suite.format", "Lua: Datei formatieren (luafmt)", "cfm.editor.format",
@@ -493,7 +573,8 @@ def zig():
             gen._bool("astCheck", "AST-Prüfung beim Formatieren", "zig fmt --ast-check: meldet Fehler, die der "
                       "Parser findet, statt nur einzurücken.", False),
         ],
-        "requires": lsp_req, "permissions": [NATIVE, SHELL], "minHost": gen.LSP_MIN_HOST["zls"],
+        "requires": lsp_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("zls.lsp", "zig.grammar", "zig.snippets"), "minHost": gen.LSP_MIN_HOST["zls"],
         "commands": [
             _cmd("zig.suite.format", "Zig: Datei formatieren (zig fmt)", "cfm.editor.format",
                  keywords=["zig fmt", "format", "formatieren"], file=True),
@@ -519,9 +600,214 @@ def zig():
     }
 
 
-SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig]
-ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "json": 50, "bash": 60, "python": 70, "cpp": 80, "lua": 90,
-         "zig": 100}
+def flutter():
+    lsp, _ = _lsp("dart")
+    d = dart()
+    # Flutter bringt Dart mit: Voraussetzung ist das Flutter-SDK (Toolchain aus scto/codeforge-tools) samt git.
+    req = [gen._r("pkg", "flutter", "flutter"), gen._r("pkg", "git", "git")]
+    f = lambda cid, title, cmd, kw, file=False: _cmd(cid, title, "cfm.terminal.run", {"command": cmd}, kw, file)
+    return {
+        "lang": "flutter", "name": "Flutter Suite",
+        "languages": [_language("dart", "dart", "src", "source.dart", "dart/Dart.tmLanguage.json", ["dart"])],
+        "lsp": lsp,
+        "formatter": d["formatter"], "settings": d["settings"], "requires": req, "permissions": [NATIVE, SHELL],
+        "minHost": "3.6.3",
+        "templates": gen.FLUTTER_TEMPLATES,
+        "provides": _store("flutter-sdk.tool", "dart.lsp", "dart.grammar", "dart.snippets", "flutter-full.bundle") +
+        gen.FLUTTER_TEMPLATES,
+        "commands": [
+            _cmd("flutter.suite.format", "Dart: Datei formatieren (dart format)", "cfm.editor.format",
+                 keywords=["dart format", "format", "formatieren"], file=True),
+            f("flutter.suite.doctor", "Flutter: Installation prüfen (flutter doctor)", "flutter doctor -v", ["doctor", "prüfen"]),
+            f("flutter.suite.pubGet", "Flutter: Pakete holen (pub get)", "flutter pub get", ["pub", "get", "pakete"]),
+            f("flutter.suite.pubUpgrade", "Flutter: Pakete aktualisieren (pub upgrade)", "flutter pub upgrade",
+              ["pub", "upgrade", "aktualisieren"]),
+            f("flutter.suite.pubOutdated", "Flutter: Veraltete Pakete anzeigen", "flutter pub outdated", ["outdated", "veraltet"]),
+            f("flutter.suite.analyze", "Flutter: Projekt analysieren (flutter analyze)", "flutter analyze", ["analyze", "lint"]),
+            f("flutter.suite.test", "Flutter: Tests ausführen (flutter test)", "flutter test", ["test"]),
+            f("flutter.suite.buildApk", "Flutter: Release-APK bauen", "flutter build apk --release", ["apk", "build", "release"]),
+            f("flutter.suite.buildDebug", "Flutter: Debug-APK bauen", "flutter build apk --debug", ["apk", "debug"]),
+            f("flutter.suite.appbundle", "Flutter: App Bundle bauen (aab)", "flutter build appbundle", ["aab", "bundle"]),
+            f("flutter.suite.android", "Flutter: Android-Ordner anlegen", "flutter create --platforms=android .",
+              ["create", "android", "ordner"]),
+            f("flutter.suite.clean", "Flutter: Build-Ordner löschen (clean)", "flutter clean", ["clean", "aufräumen"]),
+            f("flutter.suite.gen", "Flutter: Code erzeugen (build_runner)",
+              "dart run build_runner build --delete-conflicting-outputs", ["build_runner", "freezed", "json_serializable"]),
+            f("flutter.suite.fix", "Dart: Fixes anwenden (dart fix)", "dart fix --apply", ["fix", "migrieren"]),
+            _cmd("flutter.suite.lsp", "Dart: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["dart", "analysis server", "lsp", "sprachserver"]),
+        ],
+        "description": "Alles für Flutter in einem Schritt: Flutter SDK (Flutter 3.47.8 + Dart), Dart Analysis Server, "
+                       "Tree-sitter-Bibliothek und Queries, TextMate-Grammatik, Dart- und Flutter-Snippets, dart format "
+                       "sowie 7 Flutter-Projektvorlagen (Zähler, Login, Banking, Essenslieferung, Kasse, Team-Chat, "
+                       "Widget-Katalog mit rund 250 Screens) und Befehle für pub, Analyse, Tests und Builds.",
+        "tags": ["flutter", "dart", "lsp", "templates", "tree-sitter", "android"], "categories": ["languages/dart", "bundles"],
+    }
+
+
+def _prettier(exts, parser_note):
+    return ({"id": "prettier", "label": "Prettier", "extensions": exts,
+             "command": ["prettier", "--stdin-filepath", "${file}", "--tab-width", "${setting:tabWidth}",
+                         "--print-width", "${setting:printWidth}", "${setting:singleQuote?--single-quote}"],
+             "timeoutSeconds": 60},
+            [_num("tabWidth", "Einrückung", "Prettier --tab-width.", 2, 1, 8, 1),
+             _num("printWidth", "Zeilenlänge", f"Prettier --print-width ({parser_note}).", 80, 40, 200, 10),
+             gen._bool("singleQuote", "Einfache Anführungszeichen", "Prettier --single-quote.", False)],
+            [gen._r("pkg", "nodejs", "node"), gen._r("npm", "prettier")])
+
+
+def yaml():
+    lsp, lsp_req = _lsp("yaml-language-server")
+    fmt, settings, fmt_req = _prettier(["yaml", "yml"], "YAML")
+    return {
+        "lang": "yaml", "name": "YAML Suite",
+        "languages": [_language("yaml", "yaml", "src", "source.yaml", "yaml/syntaxes/yaml.tmLanguage.json", ["yaml", "yml"])],
+        "lsp": lsp, "formatter": fmt, "settings": settings, "requires": lsp_req + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("yaml-language-server.lsp", "yaml.grammar", "yaml.snippets", "prettier.formatter"),
+        "commands": [
+            _cmd("yaml.suite.format", "YAML: Datei formatieren (Prettier)", "cfm.editor.format",
+                 keywords=["prettier", "format", "formatieren"], file=True),
+            _cmd("yaml.suite.check", "YAML: Formatierung prüfen", "cfm.terminal.run",
+                 {"command": 'prettier --check "${file}"'}, ["check", "prüfen"], file=True),
+            _cmd("yaml.suite.json", "YAML: Als JSON anzeigen (js-yaml)", "cfm.terminal.run",
+                 {"command": 'npx --yes js-yaml "${file}"'}, ["json", "konvertieren"], file=True),
+            _cmd("yaml.suite.lsp", "YAML: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["yaml-language-server", "schema", "lsp", "sprachserver"]),
+        ],
+        "description": "YAML komplett: yaml-language-server (Schemas für GitHub Actions, Docker Compose, Kubernetes u. a. "
+                       "über `# yaml-language-server: $schema=…`), Tree-sitter-Parser und Queries, TextMate-Grammatik, "
+                       "Snippets, Prettier als Formatierer sowie Befehle und Einstellungen unter „Sprachen“.",
+        "tags": ["yaml", "yml", "lsp", "prettier", "tree-sitter", "github-actions"], "categories": ["languages/data/yaml", "bundles"],
+    }
+
+
+def toml():
+    lsp, lsp_req = _lsp("taplo")
+    return {
+        "lang": "toml", "name": "TOML Suite",
+        "languages": [_language("toml", "toml", "src", "source.toml", "toml/toml.tmLanguage.json", ["toml"])],
+        "lsp": lsp,
+        "formatter": {"id": "taplo-format", "label": "Taplo Format", "extensions": ["toml"],
+                      "command": ["taplo", "format", "--option", "column_width=${setting:columnWidth}",
+                                  "--option", "align_entries=${setting:alignEntries}",
+                                  "--option", "reorder_keys=${setting:reorderKeys}", "-"],
+                      "timeoutSeconds": 30},
+        "settings": [
+            _num("columnWidth", "Zeilenlänge", "Taplo column_width.", 80, 40, 200, 10),
+            gen._bool("alignEntries", "Gleichheitszeichen ausrichten", "Taplo align_entries.", False),
+            gen._bool("reorderKeys", "Schlüssel sortieren", "Taplo reorder_keys.", False),
+        ],
+        "requires": lsp_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("taplo.lsp", "taplo-format.formatter", "toml.grammar", "toml.snippets"),
+        "commands": [
+            _cmd("toml.suite.format", "TOML: Datei formatieren (Taplo)", "cfm.editor.format",
+                 keywords=["taplo", "format", "formatieren"], file=True),
+            _cmd("toml.suite.check", "TOML: Datei prüfen (taplo check)", "cfm.terminal.run",
+                 {"command": 'taplo check "${file}"'}, ["check", "prüfen", "validieren"], file=True),
+            _cmd("toml.suite.lint", "TOML: Alle Dateien prüfen (taplo lint)", "cfm.terminal.run", {"command": "taplo lint"},
+                 ["lint", "alle"]),
+            _cmd("toml.suite.json", "TOML: Als JSON anzeigen", "cfm.terminal.run",
+                 {"command": 'taplo get -f "${file}" -o json'}, ["json", "konvertieren"], file=True),
+            _cmd("toml.suite.lsp", "TOML: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["taplo", "lsp", "sprachserver"]),
+        ],
+        "description": "TOML komplett: Taplo als Sprachserver (Schemas z. B. für Cargo.toml und pyproject.toml) und "
+                       "Formatierer, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets sowie Befehle und "
+                       "Einstellungen unter „Sprachen“.",
+        "tags": ["toml", "taplo", "lsp", "cargo", "tree-sitter"], "categories": ["languages/data/toml", "bundles"],
+    }
+
+
+def typescript():
+    lsp, lsp_req = _lsp("typescript-language-server")
+    exts = ["ts", "mts", "cts", "tsx", "js", "mjs", "cjs", "jsx"]
+    fmt, settings, fmt_req = _prettier(exts, "TypeScript/JavaScript")
+    fmt["id"] = "prettier-ts"
+    return {
+        "lang": "typescript", "name": "TypeScript Suite",
+        "languages": [
+            _language("typescript", "typescript", "src", "source.ts", "typescript/syntaxes/typescript.tmLanguage.json",
+                      ["ts", "mts", "cts"], ["highlights", "locals"]),
+            _language("typescriptreact", "tsx", "src", "source.tsx", "typescript/syntaxes/TypeScriptReact.tmLanguage.json",
+                      ["tsx"], ["highlights", "locals"], snippets=False),
+            _language("javascript", "tsx", "src", "source.js", "javascript/syntaxes/JavaScript.tmLanguage.json",
+                      ["js", "mjs", "cjs", "jsx"], ["highlights", "locals"]),
+        ],
+        "lsp": lsp, "formatter": fmt, "settings": settings,
+        "requires": lsp_req + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("typescript-language-server.lsp", "typescript.grammar", "typescript.snippets",
+                           "javascript.grammar", "javascript.snippets", "prettier.formatter"),
+        "commands": [
+            _cmd("typescript.suite.format", "TypeScript: Datei formatieren (Prettier)", "cfm.editor.format",
+                 keywords=["prettier", "format", "formatieren"], file=True),
+            _cmd("typescript.suite.check", "TypeScript: Typen prüfen (tsc --noEmit)", "cfm.terminal.run",
+                 {"command": "npx tsc --noEmit"}, ["tsc", "typen", "prüfen"]),
+            _cmd("typescript.suite.install", "npm: Abhängigkeiten installieren", "cfm.terminal.run",
+                 {"command": "npm install"}, ["npm", "install", "pakete"]),
+            _cmd("typescript.suite.build", "npm: Bauen (npm run build)", "cfm.terminal.run", {"command": "npm run build"},
+                 ["build", "bauen"]),
+            _cmd("typescript.suite.test", "npm: Tests (npm test)", "cfm.terminal.run", {"command": "npm test"}, ["test"]),
+            _cmd("typescript.suite.dev", "npm: Entwicklungsserver (npm run dev)", "cfm.terminal.run",
+                 {"command": "npm run dev"}, ["dev", "server", "start"]),
+            _cmd("typescript.suite.runJs", "Node: Datei ausführen", "cfm.terminal.run", {"command": 'node "${file}"'},
+                 ["node", "run", "ausführen"], file=True),
+            _cmd("typescript.suite.init", "TypeScript: tsconfig.json anlegen", "cfm.terminal.run",
+                 {"command": "npx tsc --init"}, ["tsconfig", "init"]),
+            _cmd("typescript.suite.lsp", "TypeScript: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["typescript-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "TypeScript und JavaScript komplett: typescript-language-server, Tree-sitter für TypeScript und "
+                       "TSX/JSX, TextMate-Grammatiken, Snippets, Prettier als Formatierer, Befehle für tsc, npm und Node "
+                       "sowie Einstellungen unter „Sprachen“.",
+        "tags": ["typescript", "javascript", "tsx", "jsx", "node", "npm", "lsp", "prettier", "tree-sitter"],
+        "categories": ["languages/web/typescript", "bundles"],
+    }
+
+
+def rust():
+    lsp, _ = _lsp("rust-analyzer")
+    cargo = lambda cid, title, cmd, kw, file=False: _cmd(cid, title, "cfm.terminal.run", {"command": cmd}, kw, file)
+    return {
+        "lang": "rust", "name": "Rust Suite",
+        "languages": [_language("rust", "rust", "src", "source.rust", "rust/syntaxes/rust.tmLanguage.json", ["rs"],
+                                ["highlights"])],
+        "lsp": lsp,
+        "formatter": {"id": "rustfmt", "label": "rustfmt", "extensions": ["rs"],
+                      "command": ["rustfmt", "--edition", "${setting:edition}", "--emit", "stdout"], "timeoutSeconds": 60},
+        "settings": [
+            _choice("edition", "Edition", "rustfmt --edition (sollte zu Cargo.toml passen).", "2021",
+                    [("2018", "2018"), ("2021", "2021"), ("2024", "2024")]),
+        ],
+        # Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer) und clang als Linker.
+        "requires": [gen._r("pkg", "rust", "cargo"), gen._r("pkg", "clang", "clang")], "permissions": [NATIVE, SHELL],
+        "provides": _store("rust-analyzer.lsp", "rustfmt.formatter", "rust-toolchain.tool", "rust.grammar",
+                           "rust.snippets", "rust-pack.bundle"),
+        "commands": [
+            _cmd("rust.suite.format", "Rust: Datei formatieren (rustfmt)", "cfm.editor.format",
+                 keywords=["rustfmt", "format", "formatieren"], file=True),
+            cargo("rust.suite.build", "Cargo: Bauen (cargo build)", "cargo build", ["build", "bauen"]),
+            cargo("rust.suite.run", "Cargo: Ausführen (cargo run)", "cargo run", ["run", "ausführen"]),
+            cargo("rust.suite.test", "Cargo: Tests (cargo test)", "cargo test", ["test"]),
+            cargo("rust.suite.check", "Cargo: Prüfen (cargo check)", "cargo check", ["check", "prüfen"]),
+            cargo("rust.suite.clippy", "Cargo: Clippy", "cargo clippy", ["clippy", "lint"]),
+            cargo("rust.suite.fmt", "Cargo: Projekt formatieren (cargo fmt)", "cargo fmt", ["fmt", "format"]),
+            cargo("rust.suite.release", "Cargo: Release bauen", "cargo build --release", ["release"]),
+            cargo("rust.suite.doc", "Cargo: Dokumentation (cargo doc)", "cargo doc --no-deps", ["doc", "doku"]),
+            cargo("rust.suite.update", "Cargo: Abhängigkeiten aktualisieren", "cargo update", ["update", "abhängigkeiten"]),
+            cargo("rust.suite.init", "Cargo: Projekt im Ordner anlegen (cargo init)", "cargo init", ["init", "neu"]),
+            _cmd("rust.suite.lsp", "Rust: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["rust-analyzer", "lsp", "sprachserver"]),
+        ],
+        "description": "Rust komplett: Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer, clang als Linker), "
+                       "rust-analyzer, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, rustfmt sowie "
+                       "Befehle für cargo und Einstellungen unter „Sprachen“.",
+        "tags": ["rust", "cargo", "rust-analyzer", "rustfmt", "lsp", "tree-sitter"], "categories": ["languages/native/rust", "bundles"],
+    }
+
+
+SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig, flutter, yaml, toml, typescript, rust]
+ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "flutter": 45, "json": 50, "yaml": 52, "toml": 54, "bash": 60,
+         "python": 70, "typescript": 75, "cpp": 80, "rust": 85, "lua": 90, "zig": 100}
 
 
 def _bundle_emmylua(folder):
@@ -572,12 +858,26 @@ def _treesitter_from_aar(name, folder):
     return libs
 
 
+def _git_file(url, commit, path):
+    """Eine Datei aus einem gepinnten Commit (Cache unter .cache/git-<commit>/)."""
+    target = CACHE / f"git-{commit[:12]}" / path
+    if not target.is_file():
+        work = CACHE / f"git-{commit[:12]}-src"
+        if not (work / ".git").is_dir():
+            subprocess.run(["git", "init", "-q", str(work)], check=True)
+            subprocess.run(["git", "-C", str(work), "fetch", "-q", "--depth", "1", url, commit], check=True)
+            subprocess.run(["git", "-C", str(work), "-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"], check=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(work / path, target)
+    return target.read_text(encoding="utf-8")
+
+
 def _treesitter_from_source(name, folder, queries):
     """Baut die Grammatik aus dem gepinnten Commit (Cache unter .cache/tree-sitter-<name>-<commit>)."""
-    url, commit = TS_SOURCES[name]
+    url, commit, *sub = TS_SOURCES[name]
     built = CACHE / f"tree-sitter-{name}-{commit[:12]}"
     if not (built / "native" / "arm64-v8a" / f"libtree-sitter-{name}.so").is_file():
-        subprocess.run(["bash", str(HERE / "build_treesitter.sh"), name, url, commit, str(built)], check=True)
+        subprocess.run(["bash", str(HERE / "build_treesitter.sh"), name, url, commit, str(built), *sub], check=True)
     for abi in ABIS:
         dest = folder / "native" / abi / f"libtree-sitter-{name}.so"
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -585,7 +885,10 @@ def _treesitter_from_source(name, folder, queries):
     qdir = folder / "queries" / name
     qdir.mkdir(parents=True, exist_ok=True)
     for q in queries:
-        shutil.copy2(built / "queries" / f"{q}.scm", qdir / f"{q}.scm")
+        text = (built / "queries" / f"{q}.scm").read_text(encoding="utf-8")
+        if q == "highlights" and name in QUERY_PREFIX:
+            text = "\n".join(_git_file(*JS_QUERIES, path) for path in QUERY_PREFIX[name]) + "\n" + text
+        (qdir / f"{q}.scm").write_text(text, encoding="utf-8")
     shutil.copy2(built / "LICENSE", folder / "licenses" / f"tree-sitter-{name}.txt")
     return {abi: f"native/{abi}/libtree-sitter-{name}.so" for abi in ABIS}
 
@@ -635,6 +938,11 @@ GRAMMAR_SRC = {
     "cpp": "https://github.com/tree-sitter/tree-sitter-cpp",
     "lua": "https://github.com/tree-sitter-grammars/tree-sitter-lua",
     "zig": "https://github.com/tree-sitter-grammars/tree-sitter-zig",
+    "yaml": "https://github.com/tree-sitter-grammars/tree-sitter-yaml",
+    "toml": "https://github.com/tree-sitter-grammars/tree-sitter-toml",
+    "rust": "https://github.com/tree-sitter/tree-sitter-rust",
+    "typescript": "https://github.com/tree-sitter/tree-sitter-typescript",
+    "tsx": "https://github.com/tree-sitter/tree-sitter-typescript",
 }
 
 
@@ -669,8 +977,9 @@ def build(spec, out):
         scope, grammar_path = _textmate(language, folder)
         grammars.append({"languageId": lid, "scopeName": scope, "path": grammar_path,
                          "extensions": language["extensions"]})
-        shutil.copy2(HERE / "snippets" / f"{lid}.json", folder / "snippets" / f"{lid}.json")
-        snippets.append({"languageId": lid, "path": f"snippets/{lid}.json"})
+        if language["snippets"]:
+            shutil.copy2(HERE / "snippets" / f"{lid}.json", folder / "snippets" / f"{lid}.json")
+            snippets.append({"languageId": lid, "path": f"snippets/{lid}.json"})
     notices = [_notice_line(lng) for lng in spec["languages"]]
     if spec.get("bundle") == "emmylua":
         notices.append(_bundle_emmylua(folder))
@@ -680,8 +989,9 @@ def build(spec, out):
     (folder / "licenses" / "NOTICE.md").write_text(
         NOTICE.format(grammars="\n".join(notices), tools_note=tools_note), encoding="utf-8")
 
+    lsps = spec.get("lsps") or [spec["lsp"]]
     contributes = {
-        "lspServers": [spec["lsp"]],
+        "lspServers": lsps,
         "treeSitterGrammars": ts_items,
         "grammars": grammars,
         "snippets": snippets,
@@ -691,7 +1001,10 @@ def build(spec, out):
                      "order": ORDER[lang],
                      "items": spec["settings"]},
         "requires": _dedupe(spec["requires"]),
+        "provides": sorted(set(spec.get("provides", []))),
     }
+    if spec.get("templates"):
+        contributes["projectTemplates"] = _copy_templates(spec["templates"], folder)
     m = pluginkit.manifest(pid, spec["name"], spec["description"], contributes, version=VERSION, api_version=6,
                            permissions=spec["permissions"], categories=spec["categories"], tags=spec["tags"])
     if spec.get("minHost"):
@@ -700,7 +1013,7 @@ def build(spec, out):
     lsp_keys = LSP_SETTINGS.get(lang, [])
     m["hasSettings"] = {
         "type": "languageSuite",
-        "lsp": {"server": spec["lsp"]["id"], "features": FEATURES[lang], "settings": lsp_keys},
+        "lsp": {"server": spec.get("lspDefault") or lsps[0]["id"], "features": FEATURES[lang], "settings": lsp_keys},
         "formatter": {"id": spec["formatter"]["id"],
                       "settings": [s["key"] for s in spec["settings"] if s["key"] not in lsp_keys]},
         "languageFiles": True,
@@ -710,6 +1023,22 @@ def build(spec, out):
     # Manifest ohne Binärdateien im Repo, damit Tests (core/domain, SuitePluginsValidTest) es gegen den Parser prüfen.
     pluginkit.dump_json(HERE / "manifests" / f"{pid}.json", m)
     return pluginkit.pack(folder, out / f"{pid}.zip", "tool-plugins/suites/build_suites.py", source=HERE)
+
+
+def _copy_templates(ids, folder):
+    """Projektvorlagen aus project-templates/src in die Suite übernehmen (Pfade unter templates/<id>/)."""
+    result = []
+    for tid in ids:
+        src = REPO / "project-templates" / "src" / tid
+        dest = folder / "templates" / tid
+        shutil.copytree(src, dest, ignore=shutil.ignore_patterns("plugin.json"))
+        for t in json.loads((src / "plugin.json").read_text(encoding="utf-8"))["contributes"]["projectTemplates"]:
+            t = dict(t)
+            t["path"] = f"templates/{tid}/{t['path']}"
+            if t.get("icon"):
+                t["icon"] = f"templates/{tid}/{t['icon']}"
+            result.append(t)
+    return result
 
 
 def main(out):

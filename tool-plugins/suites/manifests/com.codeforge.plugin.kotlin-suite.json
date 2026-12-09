@@ -1,12 +1,13 @@
 {
   "id": "com.codeforge.plugin.kotlin-suite",
   "name": "Kotlin Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Kotlin komplett: kmp-lsp (Sprachserver), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests und Lint sowie Einstellungen unter „Sprachen“.",
+  "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp oder Kotlin Language Server – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen unter „Sprachen“.",
   "permissions": [
-    "native"
+    "native",
+    "shell"
   ],
   "contributes": {
     "lspServers": [
@@ -21,7 +22,23 @@
         ],
         "env": {
           "JDK_JAVA_OPTIONS": "${jvmArgs}"
-        }
+        },
+        "whenSetting": "lspServer=kmp-lsp"
+      },
+      {
+        "id": "kotlin-language-server",
+        "label": "Kotlin Language Server",
+        "languages": [
+          "kotlin"
+        ],
+        "command": [
+          "${deps}/kotlin-language-server/server/bin/kotlin-language-server"
+        ],
+        "env": {
+          "KOTLIN_LANGUAGE_SERVER_OPTS": "${jvmArgs}",
+          "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
+        },
+        "whenSetting": "lspServer=kotlin-language-server"
       }
     ],
     "treeSitterGrammars": [
@@ -151,11 +168,59 @@
         }
       },
       {
+        "id": "kotlin.suite.clean",
+        "title": "Kotlin: Build-Ordner löschen (clean)",
+        "category": "Kotlin",
+        "keywords": [
+          "clean",
+          "aufräumen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "clean"
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.deps",
+        "title": "Kotlin: Abhängigkeiten anzeigen",
+        "category": "Kotlin",
+        "keywords": [
+          "dependencies",
+          "abhängigkeiten"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "./gradlew :app:dependencies --configuration debugRuntimeClasspath"
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.script",
+        "title": "Kotlin: Skript ausführen (kotlinc -script)",
+        "category": "Kotlin",
+        "keywords": [
+          "kts",
+          "skript",
+          "run"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "kotlinc -script \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
         "id": "kotlin.suite.lsp",
         "title": "Kotlin: Sprachserver konfigurieren (lsp.json)",
         "category": "Kotlin",
         "keywords": [
           "kmp-lsp",
+          "kotlin-language-server",
           "lsp",
           "sprachserver"
         ],
@@ -171,6 +236,24 @@
       "icon": "code",
       "order": 10,
       "items": [
+        {
+          "key": "lspServer",
+          "type": "choice",
+          "title": "Kotlin-Sprachserver",
+          "description": "kmp-lsp: schnell, in Rust, wenig Speicher. Kotlin Language Server: JVM-basiert, versteht Gradle-Abhängigkeiten genauer, braucht mehr Speicher (JDK 21).",
+          "default": "kmp-lsp",
+          "askOnInstall": true,
+          "options": [
+            {
+              "value": "kmp-lsp",
+              "label": "kmp-lsp (empfohlen, schnell)"
+            },
+            {
+              "value": "kotlin-language-server",
+              "label": "Kotlin Language Server (JVM)"
+            }
+          ]
+        },
         {
           "key": "style",
           "type": "choice",
@@ -226,7 +309,8 @@
         "archive": "tar.gz",
         "check": "kmp-lsp",
         "arch": "aarch64",
-        "stripTopDir": true
+        "stripTopDir": true,
+        "whenSetting": "lspServer=kmp-lsp"
       },
       {
         "manager": "download",
@@ -236,7 +320,23 @@
         "archive": "tar.gz",
         "check": "kmp-lsp",
         "arch": "x86_64",
-        "stripTopDir": true
+        "stripTopDir": true,
+        "whenSetting": "lspServer=kmp-lsp"
+      },
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java",
+        "whenSetting": "lspServer=kotlin-language-server"
+      },
+      {
+        "manager": "download",
+        "name": "kotlin-language-server",
+        "url": "https://github.com/AndroidCSOfficial/acs-language-servers/releases/download/v1.3.15/server.zip",
+        "sha256": "a8b2e5f4a97939bc7a0c8c79d02aec74ceef1235b405b0df07058025dfd3e462",
+        "archive": "zip",
+        "check": "server/bin/kotlin-language-server",
+        "whenSetting": "lspServer=kotlin-language-server"
       },
       {
         "manager": "pkg",
@@ -251,6 +351,13 @@
         "archive": "file",
         "check": "ktfmt.jar"
       }
+    ],
+    "provides": [
+      "com.codeforge.plugin.kmp-lsp.lsp",
+      "com.codeforge.plugin.kotlin-language-server.lsp",
+      "com.codeforge.plugin.kotlin.grammar",
+      "com.codeforge.plugin.kotlin.snippets",
+      "com.codeforge.plugin.ktfmt.formatter"
     ]
   },
   "categories": [
@@ -280,7 +387,9 @@
         "navigation",
         "rename"
       ],
-      "settings": []
+      "settings": [
+        "lspServer"
+      ]
     },
     "formatter": {
       "id": "ktfmt",

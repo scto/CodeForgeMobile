@@ -18,26 +18,31 @@ class SuitePluginsValidTest {
 
     @Test
     fun allSuitesComplete() {
-        assertEquals(listOf("bash", "cpp", "dart", "java", "json", "kotlin", "lua", "python", "xml", "zig"), suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") })
+        assertEquals(
+            listOf("bash", "cpp", "dart", "flutter", "java", "json", "kotlin", "lua", "python", "rust", "toml", "typescript", "xml", "yaml", "zig"),
+            suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") }
+        )
         suites.forEach { m ->
             val c = m.contributes
             assertEquals(m.id, 6, m.apiVersion)
             assertTrue(m.id, PluginPermissions.NATIVE in m.permissions)
-            assertEquals(m.id, 1, c.lspServers.size)
+            // Ein Sprachserver oder mehrere zur Wahl (whenSetting auf eine askOnInstall-Einstellung).
+            assertTrue(m.id, c.lspServers.size == 1 || c.lspServers.all { it.whenSetting != null })
+            assertTrue(m.id, c.provides.isNotEmpty())
             assertTrue(m.id, c.treeSitterGrammars.isNotEmpty())
             c.treeSitterGrammars.forEach { assertEquals(m.id, TreeSitterRules.ABIS, it.libraries.keys) }
-            // Je Sprache: Tree-sitter, TextMate (eigener Scope) und Snippets.
+            // Je Sprache: Tree-sitter, TextMate (eigener Scope) und Snippets (TSX nutzt die TypeScript-Snippets).
             val languages = c.treeSitterGrammars.map { it.languageId }
             assertEquals(m.id, languages, c.grammars.map { it.languageId })
             assertTrue(m.id, c.grammars.all { it.scopeName.endsWith(".suite") })
-            assertEquals(m.id, languages, c.snippets.map { it.languageId })
+            assertEquals(m.id, languages - "typescriptreact", c.snippets.map { it.languageId })
             assertEquals(m.id, 1, c.formatters.size)
             assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
             assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)
             assertTrue(m.id, c.requires.isNotEmpty())
             val layout = m.hasSettings
             assertEquals(m.id, SettingsLayoutType.LANGUAGE_SUITE, layout?.type)
-            assertEquals(m.id, c.lspServers.single().id, layout?.lsp?.server)
+            assertTrue(m.id, c.lspServers.any { it.id == layout?.lsp?.server })
             assertEquals(m.id, c.formatters.single().id, layout?.formatter?.id)
             assertEquals(m.id, c.settings?.items.orEmpty().map { it.key }.toSet(), layout?.assignedSettings)
         }
@@ -48,6 +53,29 @@ class SuitePluginsValidTest {
         val cpp = suites.single { it.id.endsWith(".cpp-suite") }.contributes
         assertEquals(listOf("c", "cpp"), cpp.treeSitterGrammars.map { it.name })
         assertTrue(cpp.lspServers.single().languages.containsAll(listOf("c", "cpp")))
+    }
+
+    @Test
+    fun jvmSuitesAskForServer() {
+        listOf("kotlin" to setOf("kmp-lsp", "kotlin-language-server"), "java" to setOf("jdtls", "java-language-server")).forEach { (lang, ids) ->
+            val c = suites.single { it.id.endsWith(".$lang-suite") }.contributes
+            assertEquals(ids, c.lspServers.map { it.id }.toSet())
+            val choice = c.settings!!.items.single { it.askOnInstall }
+            assertEquals(ids, choice.options.map { it.value }.toSet())
+            // Server-eigene Downloads hängen an der Wahl, gemeinsame (JDK) nicht.
+            assertTrue(c.requires.filter { it.name in ids }.all { it.whenSetting?.startsWith("${choice.key}=") == true })
+            assertTrue(c.requires.filter { it.name in ids }.isNotEmpty())
+            assertTrue(c.lspServers.all { SettingCondition.parse(it.whenSetting!!)!!.value in ids })
+        }
+    }
+
+    @Test
+    fun flutterHasTemplatesAndSdk() {
+        val flutter = suites.single { it.id.endsWith(".flutter-suite") }.contributes
+        assertEquals(7, flutter.projectTemplates.size)
+        assertTrue(flutter.projectTemplates.all { it.path.startsWith("templates/") })
+        assertTrue(flutter.requires.any { it.name == "flutter" })
+        assertTrue("com.codeforge.plugin.flutter-sdk.tool" in flutter.provides)
     }
 
     @Test

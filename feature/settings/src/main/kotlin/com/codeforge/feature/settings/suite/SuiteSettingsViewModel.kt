@@ -232,7 +232,10 @@ internal object SuiteSettingsMapper {
         val items = c.settings.firstOrNull { it.pluginId == pluginId }?.item?.items.orEmpty()
         fun pick(keys: List<String>) = keys.mapNotNull { k -> items.firstOrNull { it.key == k } }
         val lspUi = layout.lsp?.let { section ->
-            c.lspServers.firstOrNull { it.pluginId == pluginId && it.item.id == section.server }?.item?.let { server ->
+            // Mit Serverwahl (whenSetting) ist nur der gewählte Server aktiv; er ersetzt den im Layout genannten.
+            val active = c.lspServers.firstOrNull { it.pluginId == pluginId && it.item.id == section.server }
+                ?: c.lspServers.firstOrNull { it.pluginId == pluginId }
+            active?.item?.let { server ->
                 val key = LspServerDefaults.keyFor(server.id)
                 val settings = lsp[key] ?: LspServerSettings()
                 SuiteLspUi(key, server.label, server.languages, settings.enabled, section.features, settings.disabledFeatures, pick(section.settings))

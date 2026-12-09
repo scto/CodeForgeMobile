@@ -1,0 +1,239 @@
+{
+  "id": "com.codeforge.plugin.yaml-suite",
+  "name": "YAML Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "YAML komplett: yaml-language-server (Schemas für GitHub Actions, Docker Compose, Kubernetes u. a. über `# yaml-language-server: $schema=…`), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer sowie Befehle und Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "yaml-language-server",
+        "label": "YAML Language Server",
+        "languages": [
+          "yaml"
+        ],
+        "command": [
+          "yaml-language-server",
+          "--stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "yaml",
+        "name": "yaml",
+        "extensions": [
+          "yaml",
+          "yml"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-yaml.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-yaml.so",
+          "x86_64": "native/x86_64/libtree-sitter-yaml.so",
+          "x86": "native/x86/libtree-sitter-yaml.so"
+        },
+        "highlights": "queries/yaml/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "yaml",
+        "scopeName": "source.yaml.suite",
+        "path": "textmate/yaml.tmLanguage.json",
+        "extensions": [
+          "yaml",
+          "yml"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "yaml",
+        "path": "snippets/yaml.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "prettier",
+        "label": "Prettier",
+        "extensions": [
+          "yaml",
+          "yml"
+        ],
+        "command": [
+          "prettier",
+          "--stdin-filepath",
+          "${file}",
+          "--tab-width",
+          "${setting:tabWidth}",
+          "--print-width",
+          "${setting:printWidth}",
+          "${setting:singleQuote?--single-quote}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "yaml.suite.format",
+        "title": "YAML: Datei formatieren (Prettier)",
+        "category": "YAML",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "yaml.suite.check",
+        "title": "YAML: Formatierung prüfen",
+        "category": "YAML",
+        "keywords": [
+          "check",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "prettier --check \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "yaml.suite.json",
+        "title": "YAML: Als JSON anzeigen (js-yaml)",
+        "category": "YAML",
+        "keywords": [
+          "json",
+          "konvertieren"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes js-yaml \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "yaml.suite.lsp",
+        "title": "YAML: Sprachserver konfigurieren (lsp.json)",
+        "category": "YAML",
+        "keywords": [
+          "yaml-language-server",
+          "schema",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "YAML",
+      "group": "languages",
+      "icon": "code",
+      "order": 52,
+      "items": [
+        {
+          "key": "tabWidth",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Prettier --tab-width.",
+          "default": "2",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "printWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Prettier --print-width (YAML).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "singleQuote",
+          "type": "boolean",
+          "title": "Einfache Anführungszeichen",
+          "description": "Prettier --single-quote.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "yaml-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "prettier"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.prettier.formatter",
+      "com.codeforge.plugin.yaml-language-server.lsp",
+      "com.codeforge.plugin.yaml.grammar",
+      "com.codeforge.plugin.yaml.snippets"
+    ]
+  },
+  "categories": [
+    "languages/data/yaml",
+    "bundles"
+  ],
+  "tags": [
+    "yaml",
+    "yml",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "github-actions"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "yaml-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "codeActions",
+        "formatting",
+        "navigation"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "prettier",
+      "settings": [
+        "tabWidth",
+        "printWidth",
+        "singleQuote"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

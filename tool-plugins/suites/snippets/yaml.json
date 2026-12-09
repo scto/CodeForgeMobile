@@ -1,0 +1,68 @@
+{
+  "GitHub-Workflow": {
+    "prefix": "gha",
+    "body": [
+      "name: ${1:CI}",
+      "",
+      "on:",
+      "  push:",
+      "    branches: [${2:main}]",
+      "  pull_request:",
+      "",
+      "jobs:",
+      "  ${3:build}:",
+      "    runs-on: ubuntu-latest",
+      "    steps:",
+      "      - uses: actions/checkout@v4",
+      "      - name: ${4:Bauen}",
+      "        run: ${5:./gradlew build}"
+    ],
+    "description": "GitHub-Actions-Workflow"
+  },
+  "Docker Compose": {
+    "prefix": "compose",
+    "body": [
+      "services:",
+      "  ${1:app}:",
+      "    image: ${2:nginx:latest}",
+      "    ports:",
+      "      - \"${3:8080}:${4:80}\"",
+      "    restart: unless-stopped"
+    ],
+    "description": "Docker-Compose-Dienst"
+  },
+  "Schema-Kommentar": {
+    "prefix": "schema",
+    "body": [
+      "# yaml-language-server: \\$schema=${1:https://json.schemastore.org/github-workflow.json}"
+    ],
+    "description": "Schema für yaml-language-server"
+  },
+  "Liste": {
+    "prefix": "list",
+    "body": [
+      "${1:schluessel}:",
+      "  - ${2:eintrag}"
+    ],
+    "description": "Liste"
+  },
+  "Mehrzeilig": {
+    "prefix": "block",
+    "body": [
+      "${1:text}: |",
+      "  ${2:Zeile 1}",
+      "  ${3:Zeile 2}"
+    ],
+    "description": "Mehrzeiliger Text"
+  },
+  "Anker": {
+    "prefix": "anchor",
+    "body": [
+      "${1:basis}: &${2:basis}",
+      "  ${3:wert}: ${4:1}",
+      "${5:kopie}:",
+      "  <<: *${2:basis}"
+    ],
+    "description": "Anker und Merge"
+  }
+}

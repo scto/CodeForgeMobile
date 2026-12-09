@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.bash-suite",
   "name": "Bash Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Bash komplett: bash-language-server mit ShellCheck, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Skriptkopf, Schleifen, getopts, Funktionen), shfmt als Formatierer, Befehle zum Ausführen und Prüfen sowie Einstellungen unter „Sprachen“.",
@@ -230,6 +230,12 @@
         "manager": "pkg",
         "name": "shfmt"
       }
+    ],
+    "provides": [
+      "com.codeforge.plugin.bash-language-server.lsp",
+      "com.codeforge.plugin.shellscript.grammar",
+      "com.codeforge.plugin.shellscript.snippets",
+      "com.codeforge.plugin.shfmt.formatter"
     ]
   },
   "categories": [

@@ -244,6 +244,39 @@ sie, welche Abschnitte der Einstellungsbildschirm hat; die App baut ihn aus ihre
 * Sprach-Suiten installieren fehlende Voraussetzungen (`requires`) automatisch: nach der Installation und einmal je
   App-Start, wenn noch etwas fehlt. Braucht `apiVersion: 6`.
 
+## Auswahl nach der Installation und enthaltene Plugins (API 6)
+
+**Sprachserver zur Wahl (`whenSetting`, `askOnInstall`).** Ein Plugin darf mehrere Server anbieten, von denen einer
+aktiv ist. Dazu eine Einstellung vom Typ `choice` mit `"askOnInstall": true` anlegen und Server sowie Voraussetzungen
+mit `"whenSetting": "schlüssel=wert"` daran binden. Nach der Installation fragt die App einmal nach (Dialog „…
+einrichten“); bis dahin ist keiner der gebundenen Server aktiv und es wird nichts für sie installiert. Gemeinsame
+Voraussetzungen (z. B. ein JDK) bleiben ohne `whenSetting`. Wechselt der Nutzer später in den Einstellungen, installiert
+die App die Voraussetzungen des neuen Servers.
+
+```json
+"settings": { "items": [
+  { "key": "lspServer", "type": "choice", "title": "Kotlin-Sprachserver", "default": "kmp-lsp", "askOnInstall": true,
+    "options": [ { "value": "kmp-lsp", "label": "kmp-lsp" }, { "value": "kotlin-language-server", "label": "Kotlin LS" } ] }
+] },
+"lspServers": [
+  { "id": "kmp-lsp", "languages": ["kotlin"], "command": ["${deps}/kmp-lsp/kmp-lsp"], "whenSetting": "lspServer=kmp-lsp" },
+  { "id": "kotlin-language-server", "languages": ["kotlin"], "command": ["…"], "whenSetting": "lspServer=kotlin-language-server" }
+],
+"requires": [
+  { "manager": "pkg", "name": "openjdk-21", "check": "java" },
+  { "manager": "download", "name": "kmp-lsp", "…": "…", "whenSetting": "lspServer=kmp-lsp" }
+]
+```
+
+**Enthaltene Plugins (`contributes.provides`).** Liste von Store-Plugin-IDs, deren Inhalt das Plugin mitbringt (z. B.
+`com.codeforge.plugin.kmp-lsp.lsp`). Solange das Plugin installiert ist, zeigt der Store sie als installiert; einzeln
+deinstallieren lassen sie sich nicht (Hinweis auf das enthaltende Plugin).
+
+**Deinstallieren.** Was die App für ein Plugin installiert hat (Downloads unter `${deps}`, Pakete aus pkg, npm und pip),
+vermerkt sie in `${deps}/.installed-by`. Beim Deinstallieren entfernt sie genau diese Programme, sofern kein anderes
+Plugin sie braucht; Pakete, die vorher schon vorhanden waren, bleiben. pkg-Pakete werden mit `dpkg -r` entfernt (scheitert
+bewusst, wenn andere Pakete davon abhängen).
+
 ## Toolchains (`toolchains`, API 6)
 
 Eine Toolchain ist ein benannter Ordner mit Umgebungsvariablen, meist ein Download aus `requires`. Andere Beiträge –

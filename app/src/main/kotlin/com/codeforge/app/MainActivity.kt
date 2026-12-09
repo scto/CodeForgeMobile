@@ -94,6 +94,8 @@ class MainActivity : ComponentActivity() {
                         )
                         // Rückfragen von Plugins (Bestätigung/Auswahl).
                         PluginPromptHost()
+                        // Auswahl nach der Installation einer Suite (z. B. Kotlin: kmp-lsp oder Kotlin Language Server).
+                        com.codeforge.feature.plugins.SuiteChoiceDialogHost()
                         // Neue App-Version (update.json, Intervall in Einstellungen → Updates und Kataloge).
                         com.codeforge.feature.settings.update.AppUpdatePrompt()
                     }

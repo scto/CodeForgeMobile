@@ -59,6 +59,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   `@PreviewParameter(Provider::class, limit)` rendern alle Werte des Providers untereinander (kompilierter Weg).
   / Compose preview: preview variants for stacked and multipreview annotations, `@PreviewParameter` support.
 
+- **Neue Sprach-Suiten (1.4.0): Flutter, YAML, TOML, TypeScript, Rust.** Flutter: Flutter-SDK 3.47.8 mit Dart, Dart
+  Analysis Server, Tree-sitter, TextMate, Snippets, dart format, 7 Projektvorlagen (Zähler bis Widget-Katalog) und 15
+  Befehle. YAML: yaml-language-server und Prettier. TOML: Taplo als Server und Formatierer. TypeScript/JavaScript:
+  typescript-language-server, Prettier, Tree-sitter für TS und TSX. Rust: Toolchain 1.99.1, rust-analyzer, rustfmt und
+  cargo-Befehle. Alle mit Befehlspalette, Snippets und Einstellungen unter „Sprachen“.
+  / New language suites: Flutter (SDK, templates), YAML, TOML, TypeScript/JavaScript and Rust.
+- **Sprachserver-Auswahl bei Kotlin und Java:** Nach der Installation fragt ein Dialog, ob kmp-lsp oder der Kotlin
+  Language Server bzw. JDT LS oder java-language-server genutzt wird; nur dessen Programme werden installiert, später
+  in den Suite-Einstellungen umstellbar (Manifest: `whenSetting`, `askOnInstall`). / Kotlin and Java suites ask which
+  language server to install.
+- **Suiten im Store:** Enthaltene Tools (Sprachserver, Formatierer, Grammatiken, Snippets, Vorlagen) erscheinen als
+  installiert (`contributes.provides`). Beim Deinstallieren eines Plugins entfernt die App die Programme, die sie dafür
+  installiert hat und die kein anderes Plugin braucht – auch Pakete aus pkg, npm und pip (Vermerk in
+  `${deps}/.installed-by`). / Suites mark their bundled tools as installed in the store; uninstalling removes the
+  programs installed for them.
+
 ### Geändert / Changed
 - **KI-Einstellungen neu aufgebaut** wie die Schlüssel-Einrichtung im Agenten-Panel: Kopf mit Symbol, Anbieter und
   Modell als Dropdown (Modell auch frei eintippbar), Schlüsselfelder mit Anbietersymbol, Endpunkt des aktiven

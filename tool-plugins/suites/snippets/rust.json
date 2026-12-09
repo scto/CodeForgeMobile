@@ -1,0 +1,105 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": [
+      "fn main() {",
+      "    ${0:println!(\"Hallo, Welt!\");}",
+      "}"
+    ],
+    "description": "Einstiegspunkt"
+  },
+  "Funktion": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2}) -> ${3:()} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Funktion"
+  },
+  "pub fn": {
+    "prefix": "pfn",
+    "body": [
+      "pub fn ${1:name}(${2}) -> ${3:()} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Öffentliche Funktion"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": [
+      "#[derive(Debug, Clone, PartialEq)]",
+      "pub struct ${1:Name} {",
+      "    pub ${2:feld}: ${3:String},",
+      "}"
+    ],
+    "description": "struct mit derive"
+  },
+  "impl": {
+    "prefix": "impl",
+    "body": [
+      "impl ${1:Name} {",
+      "    pub fn new(${2}) -> Self {",
+      "        Self { $0 }",
+      "    }",
+      "}"
+    ],
+    "description": "impl mit new"
+  },
+  "enum": {
+    "prefix": "enum",
+    "body": [
+      "#[derive(Debug)]",
+      "pub enum ${1:Name} {",
+      "    ${2:A},",
+      "    ${3:B}(${4:String}),",
+      "}"
+    ],
+    "description": "enum"
+  },
+  "match": {
+    "prefix": "match",
+    "body": [
+      "match ${1:wert} {",
+      "    ${2:Some(x)} => ${3:x},",
+      "    _ => ${0:todo!()},",
+      "}"
+    ],
+    "description": "match"
+  },
+  "Test-Modul": {
+    "prefix": "tmod",
+    "body": [
+      "#[cfg(test)]",
+      "mod tests {",
+      "    use super::*;",
+      "",
+      "    #[test]",
+      "    fn ${1:funktioniert}() {",
+      "        assert_eq!(${2:2 + 2}, ${3:4});",
+      "    }",
+      "}"
+    ],
+    "description": "Testmodul"
+  },
+  "Result": {
+    "prefix": "res",
+    "body": [
+      "fn ${1:name}() -> Result<${2:()}, ${3:Box<dyn std::error::Error>}> {",
+      "    $0",
+      "    Ok(())",
+      "}"
+    ],
+    "description": "Funktion mit Result"
+  },
+  "trait": {
+    "prefix": "trait",
+    "body": [
+      "pub trait ${1:Name} {",
+      "    fn ${2:methode}(&self) -> ${3:()};",
+      "}"
+    ],
+    "description": "trait"
+  }
+}

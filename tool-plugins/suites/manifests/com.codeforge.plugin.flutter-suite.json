@@ -1,0 +1,510 @@
+{
+  "id": "com.codeforge.plugin.flutter-suite",
+  "name": "Flutter Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Alles für Flutter in einem Schritt: Flutter SDK (Flutter 3.47.8 + Dart), Dart Analysis Server, Tree-sitter-Bibliothek und Queries, TextMate-Grammatik, Dart- und Flutter-Snippets, dart format sowie 7 Flutter-Projektvorlagen (Zähler, Login, Banking, Essenslieferung, Kasse, Team-Chat, Widget-Katalog mit rund 250 Screens) und Befehle für pub, Analyse, Tests und Builds.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "dart",
+        "label": "Dart Analysis Server",
+        "languages": [
+          "dart"
+        ],
+        "command": [
+          "dart",
+          "language-server"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "dart",
+        "name": "dart",
+        "extensions": [
+          "dart"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-dart.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-dart.so",
+          "x86_64": "native/x86_64/libtree-sitter-dart.so",
+          "x86": "native/x86/libtree-sitter-dart.so"
+        },
+        "highlights": "queries/dart/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "dart",
+        "scopeName": "source.dart.suite",
+        "path": "textmate/dart.tmLanguage.json",
+        "extensions": [
+          "dart"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "dart",
+        "path": "snippets/dart.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "dart-format",
+        "label": "dart format",
+        "extensions": [
+          "dart"
+        ],
+        "command": [
+          "dart",
+          "format",
+          "--line-length=${setting:lineLength}",
+          "--stdin-name=${file}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "flutter.suite.format",
+        "title": "Dart: Datei formatieren (dart format)",
+        "category": "Dart",
+        "keywords": [
+          "dart format",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "flutter.suite.doctor",
+        "title": "Flutter: Installation prüfen (flutter doctor)",
+        "category": "Flutter",
+        "keywords": [
+          "doctor",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter doctor -v"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.pubGet",
+        "title": "Flutter: Pakete holen (pub get)",
+        "category": "Flutter",
+        "keywords": [
+          "pub",
+          "get",
+          "pakete"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter pub get"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.pubUpgrade",
+        "title": "Flutter: Pakete aktualisieren (pub upgrade)",
+        "category": "Flutter",
+        "keywords": [
+          "pub",
+          "upgrade",
+          "aktualisieren"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter pub upgrade"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.pubOutdated",
+        "title": "Flutter: Veraltete Pakete anzeigen",
+        "category": "Flutter",
+        "keywords": [
+          "outdated",
+          "veraltet"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter pub outdated"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.analyze",
+        "title": "Flutter: Projekt analysieren (flutter analyze)",
+        "category": "Flutter",
+        "keywords": [
+          "analyze",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter analyze"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.test",
+        "title": "Flutter: Tests ausführen (flutter test)",
+        "category": "Flutter",
+        "keywords": [
+          "test"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter test"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.buildApk",
+        "title": "Flutter: Release-APK bauen",
+        "category": "Flutter",
+        "keywords": [
+          "apk",
+          "build",
+          "release"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter build apk --release"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.buildDebug",
+        "title": "Flutter: Debug-APK bauen",
+        "category": "Flutter",
+        "keywords": [
+          "apk",
+          "debug"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter build apk --debug"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.appbundle",
+        "title": "Flutter: App Bundle bauen (aab)",
+        "category": "Flutter",
+        "keywords": [
+          "aab",
+          "bundle"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter build appbundle"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.android",
+        "title": "Flutter: Android-Ordner anlegen",
+        "category": "Flutter",
+        "keywords": [
+          "create",
+          "android",
+          "ordner"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter create --platforms=android ."
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.clean",
+        "title": "Flutter: Build-Ordner löschen (clean)",
+        "category": "Flutter",
+        "keywords": [
+          "clean",
+          "aufräumen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "flutter clean"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.gen",
+        "title": "Flutter: Code erzeugen (build_runner)",
+        "category": "Flutter",
+        "keywords": [
+          "build_runner",
+          "freezed",
+          "json_serializable"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "dart run build_runner build --delete-conflicting-outputs"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.fix",
+        "title": "Dart: Fixes anwenden (dart fix)",
+        "category": "Dart",
+        "keywords": [
+          "fix",
+          "migrieren"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "dart fix --apply"
+          }
+        }
+      },
+      {
+        "id": "flutter.suite.lsp",
+        "title": "Dart: Sprachserver konfigurieren (lsp.json)",
+        "category": "Dart",
+        "keywords": [
+          "dart",
+          "analysis server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Flutter",
+      "group": "languages",
+      "icon": "code",
+      "order": 45,
+      "items": [
+        {
+          "key": "lineLength",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "dart format --line-length (Standard 80).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "flutter",
+        "check": "flutter"
+      },
+      {
+        "manager": "pkg",
+        "name": "git",
+        "check": "git"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.dart.grammar",
+      "com.codeforge.plugin.dart.lsp",
+      "com.codeforge.plugin.dart.snippets",
+      "com.codeforge.plugin.flutter-auth-flow.template",
+      "com.codeforge.plugin.flutter-banking-wallet.template",
+      "com.codeforge.plugin.flutter-counter.template",
+      "com.codeforge.plugin.flutter-food-delivery.template",
+      "com.codeforge.plugin.flutter-full.bundle",
+      "com.codeforge.plugin.flutter-retail-pos.template",
+      "com.codeforge.plugin.flutter-sdk.tool",
+      "com.codeforge.plugin.flutter-team-chat.template",
+      "com.codeforge.plugin.flutter-widget-catalog.template"
+    ],
+    "projectTemplates": [
+      {
+        "id": "flutter-counter",
+        "label": "Flutter · Zähler-App",
+        "description": "Einfache Flutter-App (Material 3) mit Widget-Test",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Counter app",
+            "description": "Simple Flutter app (Material 3) with a widget test"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-counter.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-counter.template/icon.png"
+      },
+      {
+        "id": "flutter-auth-flow",
+        "label": "Flutter · Login-Ablauf",
+        "description": "Anmelden, Registrieren, E-Mail-Bestätigung, Passwort zurücksetzen, Einstellungen",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Auth flow",
+            "description": "Sign in, sign up, email verification, password reset, settings"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-auth-flow.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-auth-flow.template/icon.png"
+      },
+      {
+        "id": "flutter-banking-wallet",
+        "label": "Flutter · Banking-Wallet",
+        "description": "Konten, Karten, Überweisungen, Verlauf",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Banking wallet",
+            "description": "Accounts, cards, transfers, history"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-banking-wallet.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-banking-wallet.template/icon.png"
+      },
+      {
+        "id": "flutter-food-delivery",
+        "label": "Flutter · Essenslieferung",
+        "description": "Restaurants, Menü, Warenkorb, Bestellung verfolgen",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Food delivery",
+            "description": "Restaurants, menu, cart, order tracking"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-food-delivery.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-food-delivery.template/icon.png"
+      },
+      {
+        "id": "flutter-retail-pos",
+        "label": "Flutter · Kassensystem",
+        "description": "Produkte, Warenkorb, Kasse, Belege",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Retail POS",
+            "description": "Products, cart, checkout, receipts"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-retail-pos.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-retail-pos.template/icon.png"
+      },
+      {
+        "id": "flutter-team-chat",
+        "label": "Flutter · Team-Chat",
+        "description": "Kanäle, Direktnachrichten, Threads",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Team chat",
+            "description": "Channels, direct messages, threads"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-team-chat.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-team-chat.template/icon.png"
+      },
+      {
+        "id": "flutter-widget-catalog",
+        "label": "Flutter · Widget-Katalog",
+        "description": "Rund 250 Screens und Widgets in 38 Kategorien zum Ausprobieren und Übernehmen",
+        "l10n": {
+          "en": {
+            "label": "Flutter: Widget catalog",
+            "description": "About 250 screens and widgets in 38 categories to try and reuse"
+          }
+        },
+        "path": "templates/com.codeforge.plugin.flutter-widget-catalog.template/template",
+        "languages": [
+          "dart"
+        ],
+        "android": false,
+        "icon": "templates/com.codeforge.plugin.flutter-widget-catalog.template/icon.png"
+      }
+    ]
+  },
+  "categories": [
+    "languages/dart",
+    "bundles"
+  ],
+  "tags": [
+    "flutter",
+    "dart",
+    "lsp",
+    "templates",
+    "tree-sitter",
+    "android"
+  ],
+  "minHostVersion": "3.6.3",
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "dart",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "dart-format",
+      "settings": [
+        "lineLength"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

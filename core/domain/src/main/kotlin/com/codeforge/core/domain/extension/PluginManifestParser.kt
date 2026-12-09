@@ -31,6 +31,8 @@ object PluginManifestParser {
     private const val TOOLCHAINS = "toolchains"
     private const val ENV = "env"
     private const val CHECK = "check"
+    private const val REQUIRES = "requires"
+    private const val LSP_SERVERS = "lspServers"
     private val SHA256 = Regex("[0-9a-f]{64}")
     private val TEMPLATE_LANGUAGES = setOf(
         ProjectTemplateContribution.LANGUAGE_KOTLIN, ProjectTemplateContribution.LANGUAGE_JAVA, ProjectTemplateContribution.LANGUAGE_DART
@@ -156,7 +158,7 @@ object PluginManifestParser {
             snippets = obj.objects("snippets").map {
                 SnippetContribution(it.req(LANGUAGE_ID), it.relPath("path"))
             },
-            lspServers = obj.objects("lspServers").map {
+            lspServers = obj.objects(LSP_SERVERS).map {
                 val command = it.stringList("command")
                 require(command.isNotEmpty()) { "lspServers: 'command' darf nicht leer sein" }
                 val languages = it.stringList("languages")
@@ -175,10 +177,14 @@ object PluginManifestParser {
                             "lspServers: 'rootMarkers' sind Dateinamen ohne Pfad"
                         }
                     },
-                    toolchains = it.toolchainRefs("lspServers")
+                    toolchains = it.toolchainRefs(LSP_SERVERS),
+                    whenSetting = it.settingCondition(LSP_SERVERS)
                 )
             },
             extensionPack = obj.stringList("extensionPack"),
+            provides = obj.stringList("provides").also { ids ->
+                require(ids.all { id -> ID_REGEX.matches(id) }) { "provides: ungültige Plugin-ID" }
+            }.distinct(),
             extensionPackChoices = obj.objects("extensionPackChoices").map(::parsePackChoice),
             features = obj.stringList("features").filter { it in AppFeature.ALL }.distinct(),
             commands = obj.objects("commands").map { parseCommand(it) },
@@ -274,7 +280,7 @@ object PluginManifestParser {
                 require(url == null || url.startsWith("https://") || url.startsWith("http://")) { "mcpServers: 'url' muss http(s) sein" }
                 McpServerContribution(name = name, url = url, command = cmd, args = it.stringList("args"))
             }.also { list -> require(list.map { s -> s.name }.toSet().size == list.size) { "mcpServers: doppelte Namen" } },
-            requires = obj.objects("requires").map { parseRequirement(it) },
+            requires = obj.objects(REQUIRES).map { parseRequirement(it) },
             projectTemplates = obj.objects("projectTemplates").map { parseProjectTemplate(it) }
                 .also { list -> require(list.map { t -> t.id }.toSet().size == list.size) { "projectTemplates: doppelte IDs" } },
             settings = (obj["settings"] as? JsonObject)?.let { parseSettings(it) }
@@ -419,7 +425,8 @@ object PluginManifestParser {
             max = obj.int("max"),
             required = type == PluginSettingType.TEXT && (obj["required"] as? JsonPrimitive)?.booleanOrNull == true,
             pattern = obj.string("pattern")?.takeIf { type == PluginSettingType.TEXT && it.isNotEmpty() },
-            step = obj.int("step")?.takeIf { type == PluginSettingType.NUMBER }
+            step = obj.int("step")?.takeIf { type == PluginSettingType.NUMBER },
+            askOnInstall = type == PluginSettingType.CHOICE && (obj["askOnInstall"] as? JsonPrimitive)?.booleanOrNull == true
         )
         item.pattern?.let { p ->
             require(p.length <= PluginSettingsRules.MAX_PATTERN) { "settings: 'pattern' von '$key' ist zu lang" }
@@ -478,7 +485,7 @@ object PluginManifestParser {
         if (manager != RequirementManager.DOWNLOAD) {
             val check = obj.string(CHECK)?.takeIf { c -> c.isNotBlank() } ?: name.substringAfterLast('/')
             require(RequirementPolicy.isValidName(check)) { "requires: ungültiger 'check'-Name '$check'" }
-            return RequirementContribution(manager, name, check)
+            return RequirementContribution(manager, name, check, whenSetting = obj.settingCondition(REQUIRES))
         }
         require(!name.contains('/')) { "requires: Download-Name '$name' darf keinen '/' enthalten" }
         val url = obj.req("url")
@@ -491,7 +498,12 @@ object PluginManifestParser {
         require(arch == null || arch in RequirementPolicy.ARCHES) { "requires: 'arch' muss aarch64, x86_64, arm oder i686 sein" }
         val strip = (obj["stripTopDir"] as? JsonPrimitive)?.booleanOrNull ?: false
         require(!strip || archive != DownloadArchive.FILE) { "requires: 'stripTopDir' nur bei zip, tar.gz oder tar.xz" }
-        return RequirementContribution(manager, name, obj.relPath(CHECK), url, sha, archive, arch, strip)
+        return RequirementContribution(manager, name, obj.relPath(CHECK), url, sha, archive, arch, strip, obj.settingCondition(REQUIRES))
+    }
+
+    // `"whenSetting": "key=wert"` (API 6): nur aktiv, wenn die Einstellung des Plugins den Wert hat.
+    private fun JsonObject.settingCondition(where: String): String? = string("whenSetting")?.trim()?.takeIf { it.isNotEmpty() }?.also {
+        require(SettingCondition.parse(it) != null) { "$where: 'whenSetting' muss die Form \"schlüssel=wert\" haben" }
     }
 
     private fun JsonObject.stringMap(key: String): Map<String, String> =

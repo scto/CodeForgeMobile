@@ -3369,4 +3369,8 @@
     <string name="build_indicator_running">Building: %1$s</string>
     <string name="build_indicator_succeeded">Build succeeded</string>
     <string name="build_indicator_failed">Build failed – details in the build panel</string>
+    <string name="suite_choice_title">Set up %1$s</string>
+    <string name="suite_choice_install">Install</string>
+    <string name="suite_choice_default">Use recommended</string>
+    <string name="store_part_of_suite">“%1$s” is part of “%2$s” – uninstall the suite to remove it.</string>
 </resources>

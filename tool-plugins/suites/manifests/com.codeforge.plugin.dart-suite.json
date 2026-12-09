@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.dart-suite",
   "name": "Dart Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Dart und Flutter komplett: Dart Analysis Server, Tree-sitter-Parser und Queries, TextMate-Grammatik, Flutter-Snippets, dart format, Befehle für pub get, Tests, Analyse und Flutter-Build im Terminal sowie Einstellungen unter „Sprachen“.",
@@ -190,6 +190,11 @@
         "manager": "pkg",
         "name": "dart"
       }
+    ],
+    "provides": [
+      "com.codeforge.plugin.dart.grammar",
+      "com.codeforge.plugin.dart.lsp",
+      "com.codeforge.plugin.dart.snippets"
     ]
   },
   "categories": [

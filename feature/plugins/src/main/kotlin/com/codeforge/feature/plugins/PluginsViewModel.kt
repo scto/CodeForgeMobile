@@ -173,7 +173,7 @@ class PluginsViewModel @Inject constructor(
         _uiState.update { it.copy(requirementDialog = RequirementDialog.Running(d.pluginId)) }
         installJob?.cancel()
         installJob = viewModelScope.launch {
-            runner.install(d.missing).collect { ev ->
+            runner.install(d.missing, ownerId = d.pluginId).collect { ev ->
                 _uiState.update { st ->
                     val cur = st.requirementDialog as? RequirementDialog.Running ?: return@update st
                     when (ev) {
@@ -192,7 +192,8 @@ class PluginsViewModel @Inject constructor(
     }
 
     private fun uninstall(event: PluginsUiEvent.Uninstall) = viewModelScope.launch {
-        toolRunner?.releaseDownloads(event.pluginId)
+        // Erst entfernen, was die App für das Plugin installiert hat (braucht noch dessen Contributions).
+        toolRunner?.releaseRequirements(event.pluginId)?.collect { }
         pluginRepository.uninstall(event.pluginId)
             .onFailure { _effect.emit(PluginsUiEffect.ShowSnackbar(it.message ?: Res.string(R.string.common_deinstallation_fehlgeschlagen))) }
     }

@@ -1,0 +1,53 @@
+{
+  "Funktion": {
+    "prefix": "fn",
+    "body": [
+      "function ${1:name}(${2}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Funktion"
+  },
+  "Pfeilfunktion": {
+    "prefix": "af",
+    "body": [
+      "const ${1:name} = (${2}) => {",
+      "\t$0",
+      "};"
+    ],
+    "description": "Pfeilfunktion"
+  },
+  "Import": {
+    "prefix": "imp",
+    "body": [
+      "import { ${2} } from \"${1:modul}\";"
+    ],
+    "description": "ES-Import"
+  },
+  "require": {
+    "prefix": "req",
+    "body": [
+      "const ${1:modul} = require(\"${2:${1:modul}}\");"
+    ],
+    "description": "CommonJS"
+  },
+  "Konsole": {
+    "prefix": "log",
+    "body": [
+      "console.log(${1});"
+    ],
+    "description": "console.log"
+  },
+  "Express-Server": {
+    "prefix": "express",
+    "body": [
+      "const express = require(\"express\");",
+      "const app = express();",
+      "",
+      "app.get(\"/\", (req, res) => res.send(\"${1:Hallo}\"));",
+      "",
+      "app.listen(${2:3000}, () => console.log(\"Läuft auf ${2:3000}\"));"
+    ],
+    "description": "Express-Server"
+  }
+}

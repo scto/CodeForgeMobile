@@ -1,0 +1,57 @@
+{
+  "Cargo-Paket": {
+    "prefix": "cargo",
+    "body": [
+      "[package]",
+      "name = \"${1:app}\"",
+      "version = \"0.1.0\"",
+      "edition = \"2021\"",
+      "",
+      "[dependencies]",
+      "$0"
+    ],
+    "description": "Cargo.toml-Kopf"
+  },
+  "pyproject": {
+    "prefix": "pyproject",
+    "body": [
+      "[project]",
+      "name = \"${1:paket}\"",
+      "version = \"0.1.0\"",
+      "requires-python = \">=${2:3.11}\"",
+      "dependencies = []",
+      "",
+      "[build-system]",
+      "requires = [\"hatchling\"]",
+      "build-backend = \"hatchling.build\""
+    ],
+    "description": "pyproject.toml"
+  },
+  "Tabelle": {
+    "prefix": "table",
+    "body": [
+      "[${1:abschnitt}]",
+      "${2:schluessel} = ${3:\"wert\"}"
+    ],
+    "description": "Tabelle"
+  },
+  "Tabellen-Array": {
+    "prefix": "array",
+    "body": [
+      "[[${1:eintraege}]]",
+      "${2:name} = ${3:\"wert\"}"
+    ],
+    "description": "Array von Tabellen"
+  },
+  "Versionskatalog": {
+    "prefix": "catalog",
+    "body": [
+      "[versions]",
+      "${1:kotlin} = \"${2:2.2.0}\"",
+      "",
+      "[libraries]",
+      "${3:name} = { module = \"${4:gruppe:artefakt}\", version.ref = \"${1:kotlin}\" }"
+    ],
+    "description": "Gradle libs.versions.toml"
+  }
+}

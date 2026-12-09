@@ -160,6 +160,11 @@ data class Contributes(
     val extensionPack: List<String> = emptyList(),
     /** Auswahl im Bundle: je Gruppe ein Plugin (oder keins, wenn optional); installiert zusätzlich zu [extensionPack]. */
     val extensionPackChoices: List<ExtensionPackChoice> = emptyList(),
+    /**
+     * Seit API 6: IDs von Store-Plugins, deren Inhalt dieses Plugin enthält (z. B. die Kotlin-Suite enthält kmp-lsp und
+     * ktfmt). Der Store zeigt sie als installiert, solange dieses Plugin installiert ist.
+     */
+    val provides: List<String> = emptyList(),
     val formatters: List<FormatterContribution> = emptyList(),
     /** Aufrufbare Werkzeuge im „PT"-Menü des Dateibaums (führen Programme aus → nur Sideload, Berechtigung `shell`). */
     val tools: List<ToolContribution> = emptyList(),
@@ -326,7 +331,9 @@ data class LspServerContribution(
     /** Dateinamen, die den Arbeitsordner markieren (z. B. `settings.gradle.kts`, `pyproject.toml`); leer = Projektordner. */
     val rootMarkers: List<String> = emptyList(),
     /** Seit API 6: Toolchains, deren Umgebung der Server erhält (siehe [ToolchainContribution]). */
-    val toolchains: List<String> = emptyList()
+    val toolchains: List<String> = emptyList(),
+    /** Seit API 6: nur aktiv, wenn die Einstellung passt (`"key=wert"`, siehe [SettingCondition]). */
+    val whenSetting: String? = null
 ) {
     /** Ob der Server JVM-Optionen annimmt (Platzhalter `${jvmArg}`/`${jvmArgs}` in Kommando oder Umgebung). */
     val acceptsJvmOptions: Boolean
@@ -508,7 +515,9 @@ data class RequirementContribution(
     val sha256: String? = null,
     val archive: DownloadArchive? = null,
     val arch: String? = null,
-    val stripTopDir: Boolean = false
+    val stripTopDir: Boolean = false,
+    /** Seit API 6: nur nötig, wenn die Einstellung passt (`"key=wert"`, siehe [SettingCondition]). */
+    val whenSetting: String? = null
 )
 
 /** Ob der Eintrag für die Architektur [cpuArch] gilt (ohne [RequirementContribution.arch]: immer). */

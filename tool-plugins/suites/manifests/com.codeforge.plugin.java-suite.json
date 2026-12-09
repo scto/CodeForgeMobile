@@ -1,12 +1,13 @@
 {
   "id": "com.codeforge.plugin.java-suite",
   "name": "Java Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Java komplett: Eclipse JDT LS, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Android, JUnit), google-java-format, Befehle für Build und Tests sowie Einstellungen unter „Sprachen“.",
+  "description": "Java komplett: Sprachserver nach Wahl (Eclipse JDT LS oder java-language-server – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Android, JUnit), google-java-format, Befehle für Build, Tests und Einzeldateien sowie Einstellungen unter „Sprachen“.",
   "permissions": [
-    "native"
+    "native",
+    "shell"
   ],
   "contributes": {
     "lspServers": [
@@ -23,7 +24,39 @@
         ],
         "env": {
           "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
-        }
+        },
+        "whenSetting": "lspServer=jdtls"
+      },
+      {
+        "id": "java-language-server",
+        "label": "java-language-server (Java)",
+        "languages": [
+          "java"
+        ],
+        "command": [
+          "java",
+          "${jvmArg}",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED",
+          "--add-exports",
+          "jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+          "--add-opens",
+          "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+          "-cp",
+          "${deps}/java-language-server/classpath/*",
+          "org.javacs.Main"
+        ],
+        "whenSetting": "lspServer=java-language-server"
       }
     ],
     "treeSitterGrammars": [
@@ -143,11 +176,44 @@
         }
       },
       {
+        "id": "java.suite.clean",
+        "title": "Java: Build-Ordner löschen (clean)",
+        "category": "Java",
+        "keywords": [
+          "clean",
+          "aufräumen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "clean"
+          }
+        }
+      },
+      {
+        "id": "java.suite.run",
+        "title": "Java: Datei ausführen (java)",
+        "category": "Java",
+        "keywords": [
+          "run",
+          "ausführen",
+          "main"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "java \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
         "id": "java.suite.lsp",
         "title": "Java: Sprachserver konfigurieren (lsp.json)",
         "category": "Java",
         "keywords": [
           "jdtls",
+          "java-language-server",
           "lsp",
           "sprachserver"
         ],
@@ -163,6 +229,24 @@
       "icon": "code",
       "order": 20,
       "items": [
+        {
+          "key": "lspServer",
+          "type": "choice",
+          "title": "Java-Sprachserver",
+          "description": "Eclipse JDT LS: vollständig (Refactorings, Gradle/Maven), braucht mehr Speicher. java-language-server: schlank, auf Basis von javac, startet schneller.",
+          "default": "jdtls",
+          "askOnInstall": true,
+          "options": [
+            {
+              "value": "jdtls",
+              "label": "Eclipse JDT LS (empfohlen)"
+            },
+            {
+              "value": "java-language-server",
+              "label": "java-language-server (schlank)"
+            }
+          ]
+        },
         {
           "key": "style",
           "type": "choice",
@@ -251,7 +335,8 @@
       {
         "manager": "pkg",
         "name": "python",
-        "check": "python3"
+        "check": "python3",
+        "whenSetting": "lspServer=jdtls"
       },
       {
         "manager": "download",
@@ -259,7 +344,17 @@
         "url": "https://download.eclipse.org/jdtls/milestones/1.45.0/jdt-language-server-1.45.0-202502271238.tar.gz",
         "sha256": "c09e79e958beb5ce41fb3b5097aec0455298bc88a14c8e41462b57edb2812797",
         "archive": "tar.gz",
-        "check": "bin/jdtls"
+        "check": "bin/jdtls",
+        "whenSetting": "lspServer=jdtls"
+      },
+      {
+        "manager": "download",
+        "name": "java-language-server",
+        "url": "https://github.com/scto/codeforge-tools/raw/main/dist/java-language-server-0.2.49-r1.tar.gz",
+        "sha256": "8be7cc93fa1952f04fdd35b66352da2fd4c8dd45b6e4209a23e377a164d1c416",
+        "archive": "tar.gz",
+        "check": "classpath/java-language-server.jar",
+        "whenSetting": "lspServer=java-language-server"
       },
       {
         "manager": "download",
@@ -269,6 +364,13 @@
         "archive": "file",
         "check": "google-java-format.jar"
       }
+    ],
+    "provides": [
+      "com.codeforge.plugin.google-java-format.formatter",
+      "com.codeforge.plugin.java-language-server.lsp",
+      "com.codeforge.plugin.java.grammar",
+      "com.codeforge.plugin.java.snippets",
+      "com.codeforge.plugin.jdtls.lsp"
     ]
   },
   "categories": [
@@ -298,7 +400,9 @@
         "navigation",
         "rename"
       ],
-      "settings": []
+      "settings": [
+        "lspServer"
+      ]
     },
     "formatter": {
       "id": "google-java-format",

@@ -42,6 +42,8 @@ internal class PluginRegistry(private val registryFile: File) {
                         ?: emptyList(),
                     packMembers = obj.optJSONArray("packMembers")?.let { a -> (0 until a.length()).map { a.getString(it) } }
                         ?: emptyList(),
+                    provides = obj.optJSONArray("provides")?.let { a -> (0 until a.length()).map { a.getString(it) } }
+                        ?: emptyList(),
                     minHostVersion = obj.optString("minHostVersion", ""),
                     signerFingerprint = obj.optString("signerFingerprint", ""),
                     buildInfo = obj.optString("buildInfo", ""),
@@ -76,6 +78,7 @@ internal class PluginRegistry(private val registryFile: File) {
                     put("permissions", JSONArray(plugin.permissions.toList()))
                     put("contributionKinds", JSONArray(plugin.contributionKinds))
                     put("packMembers", JSONArray(plugin.packMembers))
+                    put("provides", JSONArray(plugin.provides))
                     put("minHostVersion", plugin.minHostVersion)
                     put("dependsOn", JSONArray(plugin.dependsOn))
                     put("activationEvents", JSONArray(plugin.activationEvents))

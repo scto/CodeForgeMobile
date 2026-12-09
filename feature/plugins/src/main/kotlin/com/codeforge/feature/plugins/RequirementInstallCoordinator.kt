@@ -94,7 +94,7 @@ class RequirementInstallCoordinator internal constructor(
         val missing = runner.missingRequirements(pluginId)
         if (missing.isEmpty()) return 0
         var exitCode = 0
-        runner.install(missing).trackedAs(title).collect { event ->
+        runner.install(missing, ownerId = pluginId).trackedAs(title).collect { event ->
             when (event) {
                 is ToolRunEvent.Line -> onLine(pluginId, event.text, tail)
                 is ToolRunEvent.Finished -> exitCode = event.exitCode

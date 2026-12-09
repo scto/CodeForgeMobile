@@ -474,7 +474,7 @@ class FileTreeViewModel @Inject constructor(
         toolJob = viewModelScope.launch {
             _uiState.update { it.copy(toolDialog = ToolDialogState.Running(d.item, ToolPhase.INSTALLING)) }
             var ok = false
-            runner.install(d.missing).collect { ev -> ok = handleToolEvent(d.item, ev, finishOnSuccess = false) || ok }
+            runner.install(d.missing, ownerId = d.item.pluginId).collect { ev -> ok = handleToolEvent(d.item, ev, finishOnSuccess = false) || ok }
             if (ok) runTool(d.item, d.input)
         }
     }

@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.cpp-suite",
   "name": "C/C++ Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "C und C++ komplett: clangd (Sprachserver), Tree-sitter-Parser und Queries für beide Sprachen, TextMate-Grammatiken, Snippets, clang-format als Formatierer, Befehle für CMake, compile_commands.json und Einzeldateien sowie Einstellungen unter „Sprachen“.",
@@ -301,6 +301,13 @@
         "name": "clang",
         "check": "clangd"
       }
+    ],
+    "provides": [
+      "com.codeforge.plugin.c.grammar",
+      "com.codeforge.plugin.c.snippets",
+      "com.codeforge.plugin.clangd.lsp",
+      "com.codeforge.plugin.cpp.grammar",
+      "com.codeforge.plugin.cpp.snippets"
     ]
   },
   "categories": [

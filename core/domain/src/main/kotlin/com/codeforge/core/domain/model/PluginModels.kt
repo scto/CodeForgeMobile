@@ -19,6 +19,8 @@ data class InstalledPlugin(
     val contributionKinds: List<String> = emptyList(),
     /** IDs der Plugins, die dieses Bundle (`extensionPack`) zusammenfasst. */
     val packMembers: List<String> = emptyList(),
+    /** IDs der Store-Plugins, deren Inhalt dieses Plugin mitbringt (`contributes.provides`, z. B. eine Sprach-Suite). */
+    val provides: List<String> = emptyList(),
     /** Mindestversion der App; leer = keine Einschränkung. */
     val minHostVersion: String = "",
     /** IDs der Plugins, von denen dieses abhängt. */

@@ -1,0 +1,105 @@
+{
+  "Funktion": {
+    "prefix": "fn",
+    "body": [
+      "export function ${1:name}(${2:wert}: ${3:string}): ${4:void} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Exportierte Funktion"
+  },
+  "Pfeilfunktion": {
+    "prefix": "af",
+    "body": [
+      "const ${1:name} = (${2}) => {",
+      "\t$0",
+      "};"
+    ],
+    "description": "Pfeilfunktion"
+  },
+  "async": {
+    "prefix": "afn",
+    "body": [
+      "export async function ${1:name}(${2}): Promise<${3:void}> {",
+      "\t$0",
+      "}"
+    ],
+    "description": "async-Funktion"
+  },
+  "Interface": {
+    "prefix": "iface",
+    "body": [
+      "export interface ${1:Name} {",
+      "\t${2:id}: ${3:string};",
+      "}"
+    ],
+    "description": "Interface"
+  },
+  "Typ": {
+    "prefix": "type",
+    "body": [
+      "export type ${1:Name} = ${2:string};"
+    ],
+    "description": "Typalias"
+  },
+  "Klasse": {
+    "prefix": "class",
+    "body": [
+      "export class ${1:Name} {",
+      "\tconstructor(private readonly ${2:wert}: ${3:string}) {}",
+      "",
+      "\t$0",
+      "}"
+    ],
+    "description": "Klasse"
+  },
+  "Import": {
+    "prefix": "imp",
+    "body": [
+      "import { ${2} } from \"${1:modul}\";"
+    ],
+    "description": "Import"
+  },
+  "try/catch": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "\t$1",
+      "} catch (error) {",
+      "\t${0:console.error(error);}",
+      "}"
+    ],
+    "description": "try/catch"
+  },
+  "fetch": {
+    "prefix": "fetch",
+    "body": [
+      "const res = await fetch(\"${1:https://}\");",
+      "if (!res.ok) throw new Error(`HTTP ${res.status}`);",
+      "const ${2:data} = await res.json() as ${3:unknown};"
+    ],
+    "description": "fetch mit Fehlerprüfung"
+  },
+  "React-Komponente": {
+    "prefix": "rfc",
+    "body": [
+      "export function ${1:Komponente}({ ${2:titel} }: { ${2:titel}: string }) {",
+      "\treturn <div>{${2:titel}}</div>;",
+      "}"
+    ],
+    "description": "React-Funktionskomponente"
+  },
+  "Test": {
+    "prefix": "test",
+    "body": [
+      "import { describe, expect, it } from \"${1:vitest}\";",
+      "",
+      "describe(\"${2:Modul}\", () => {",
+      "\tit(\"${3:tut etwas}\", () => {",
+      "\t\texpect(${4:1}).toBe(${5:1});",
+      "\t});",
+      "});"
+    ],
+    "description": "Test (vitest/jest)"
+  }
+}

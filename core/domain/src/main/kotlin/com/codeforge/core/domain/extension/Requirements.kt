@@ -88,14 +88,26 @@ interface PluginToolRunner {
     /** Noch nicht vorhandene Voraussetzungen des Plugins [pluginId] (aktivierte Plugins). */
     suspend fun missingRequirements(pluginId: String): List<RequirementContribution>
 
-    /** Installiert [requirements] nacheinander; bricht beim ersten Fehler ab. Abbruch des Flows beendet den Prozess. */
-    fun install(requirements: List<RequirementContribution>): Flow<ToolRunEvent>
+    /**
+     * Installiert [requirements] nacheinander; bricht beim ersten Fehler ab. Abbruch des Flows beendet den Prozess.
+     * Mit [ownerId] merkt sich die App, für welches Plugin sie die Programme installiert hat (siehe [releaseRequirements]).
+     */
+    fun install(requirements: List<RequirementContribution>, ownerId: String? = null): Flow<ToolRunEvent>
 
     /**
      * Löscht die Downloads (`requires` mit Manager `download`) des Plugins [pluginId], die kein anderes aktives Plugin
      * braucht. Vor dem Deinstallieren aufrufen (danach sind die Contributions des Plugins nicht mehr bekannt).
      */
     suspend fun releaseDownloads(pluginId: String) {}
+
+    /**
+     * Vor dem Deinstallieren von [pluginId]: entfernt, was die App für dieses Plugin installiert hat (Downloads,
+     * Pakete aus pkg/npm/pip) und kein anderes Plugin braucht. Vorher schon vorhandene Programme bleiben.
+     */
+    fun releaseRequirements(pluginId: String): Flow<ToolRunEvent> = kotlinx.coroutines.flow.flow {
+        releaseDownloads(pluginId)
+        emit(ToolRunEvent.Finished(0))
+    }
 
     /** Startet das Werkzeug im Projektverzeichnis [projectDir]; [input] ersetzt `${input}`. */
     fun run(pluginId: String, toolId: String, projectDir: String, input: String): Flow<ToolRunEvent>

@@ -53,6 +53,9 @@ class PluginToolRunnerImpl internal constructor(
     /** Dispatcher für Ein-/Ausgabe; in Tests ersetzbar. */
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
+    /** Was die App für welches Plugin installiert hat (`${'$'}{deps}/.installed-by`). */
+    internal val installedBy by lazy { InstalledByLedger(File(depsDir, InstalledByLedger.FILE_NAME)) }
+
     @Inject
     constructor(
         contributionRepository: ContributionRepository,
@@ -86,7 +89,9 @@ class PluginToolRunnerImpl internal constructor(
         }
     }
 
-    override suspend fun releaseDownloads(pluginId: String) = withContext(ioDispatcher) {
+    override suspend fun releaseDownloads(pluginId: String) = withContext(ioDispatcher) { releaseDownloadsNow(pluginId) }
+
+    private fun releaseDownloadsNow(pluginId: String) {
         val downloads = contributionRepository.contributions.value.requires
             .filter { it.item.manager == RequirementManager.DOWNLOAD && it.item.appliesTo(cpuArch) }
         val stillUsed = downloads.filter { it.pluginId != pluginId }.map { it.item.name }.toSet()
@@ -94,23 +99,53 @@ class PluginToolRunnerImpl internal constructor(
             .forEach { File(depsDir, it.item.name).deleteRecursively() }
     }
 
-    override fun install(requirements: List<RequirementContribution>): Flow<ToolRunEvent> = channelFlow {
+    override fun install(requirements: List<RequirementContribution>, ownerId: String?): Flow<ToolRunEvent> = channelFlow {
         for (r in requirements) {
             send(ToolRunEvent.Line("> ${r.manager.id} ${r.name}"))
-            val res = if (r.manager == RequirementManager.DOWNLOAD) {
-                StreamResult(downloadAndExtract(r))
-            } else {
-                // Flutter/Rust kommen als Toolchain (mehrere hundert MB) – länger warten
-                val timeout = if (r.name in TOOLCHAIN_PACKAGES) TOOLCHAIN_TIMEOUT_SECONDS else INSTALL_TIMEOUT_SECONDS
-                stream(installCommand(r), File(TERMUX_HOME), timeout, extraEnv = mapOf("DEBIAN_FRONTEND" to "noninteractive"))
-            }
+            val res = installOne(r)
             if (res.exitCode != 0) {
                 send(ToolRunEvent.Finished(res.exitCode, res.timedOut))
                 return@channelFlow
             }
+            if (ownerId != null) installedBy.add(ownerId, r)
         }
         send(ToolRunEvent.Finished(0))
     }.reportedAs(IdeProgressKind.INSTALL, "Install ${requirements.joinToString { it.name }}").flowOn(ioDispatcher)
+
+    override fun releaseRequirements(pluginId: String): Flow<ToolRunEvent> = channelFlow {
+        val active = contributionRepository.contributions.value.requires
+        val neededByOthers = active.filter { it.pluginId != pluginId }.map { InstalledByLedger.key(it.item) }.toSet()
+        val removable = installedBy.release(pluginId).filter { it.key !in neededByOthers }
+        for (entry in removable) {
+            send(ToolRunEvent.Line("> remove ${entry.manager.id} ${entry.name}"))
+            if (entry.manager == RequirementManager.DOWNLOAD) {
+                File(depsDir, entry.name).deleteRecursively()
+            } else {
+                // Fehler (z. B. ein anderes Paket hängt davon ab) brechen nicht ab: dann bleibt das Paket einfach.
+                stream(uninstallCommand(entry.manager, entry.name), File(TERMUX_HOME), INSTALL_TIMEOUT_SECONDS)
+            }
+        }
+        // Ältere Installationen ohne Vermerk: ungenutzte Downloads wie bisher löschen.
+        releaseDownloadsNow(pluginId)
+        send(ToolRunEvent.Finished(0))
+    }.reportedAs(IdeProgressKind.INSTALL, "Uninstall $pluginId").flowOn(ioDispatcher)
+
+    private suspend fun kotlinx.coroutines.channels.ProducerScope<ToolRunEvent>.installOne(r: RequirementContribution): StreamResult =
+        if (r.manager == RequirementManager.DOWNLOAD) {
+            StreamResult(downloadAndExtract(r))
+        } else {
+            // Flutter/Rust kommen als Toolchain (mehrere hundert MB) – länger warten
+            val timeout = if (r.name in TOOLCHAIN_PACKAGES) TOOLCHAIN_TIMEOUT_SECONDS else INSTALL_TIMEOUT_SECONDS
+            stream(installCommand(r), File(TERMUX_HOME), timeout, extraEnv = mapOf("DEBIAN_FRONTEND" to "noninteractive"))
+        }
+
+    // dpkg -r entfernt nur dieses Paket und scheitert, wenn andere davon abhängen (apt-get remove nähme sie mit).
+    private fun uninstallCommand(manager: RequirementManager, name: String): List<String> = when (manager) {
+        RequirementManager.PKG -> listOf("dpkg", "-r", name)
+        RequirementManager.NPM -> listOf("npm", "uninstall", "-g", name)
+        RequirementManager.PIP -> listOf("python3", "-m", "pip", "uninstall", "-y", name)
+        RequirementManager.DOWNLOAD -> error("Downloads werden gelöscht, nicht deinstalliert")
+    }
 
     // Ausgabefenster und Fortschrittsleiste: jede Zeile, Prozentangaben („42 %“) als Fortschritt, Ergebnis am Ende.
     private fun Flow<ToolRunEvent>.reportedAs(kind: IdeProgressKind, title: String): Flow<ToolRunEvent> = flow {

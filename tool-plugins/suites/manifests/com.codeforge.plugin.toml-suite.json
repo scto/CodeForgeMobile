@@ -1,0 +1,240 @@
+{
+  "id": "com.codeforge.plugin.toml-suite",
+  "name": "TOML Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "TOML komplett: Taplo als Sprachserver (Schemas z. B. für Cargo.toml und pyproject.toml) und Formatierer, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets sowie Befehle und Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "taplo",
+        "label": "Taplo (TOML)",
+        "languages": [
+          "toml"
+        ],
+        "command": [
+          "taplo",
+          "lsp",
+          "stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "toml",
+        "name": "toml",
+        "extensions": [
+          "toml"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-toml.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-toml.so",
+          "x86_64": "native/x86_64/libtree-sitter-toml.so",
+          "x86": "native/x86/libtree-sitter-toml.so"
+        },
+        "highlights": "queries/toml/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "toml",
+        "scopeName": "source.toml.suite",
+        "path": "textmate/toml.tmLanguage.json",
+        "extensions": [
+          "toml"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "toml",
+        "path": "snippets/toml.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "taplo-format",
+        "label": "Taplo Format",
+        "extensions": [
+          "toml"
+        ],
+        "command": [
+          "taplo",
+          "format",
+          "--option",
+          "column_width=${setting:columnWidth}",
+          "--option",
+          "align_entries=${setting:alignEntries}",
+          "--option",
+          "reorder_keys=${setting:reorderKeys}",
+          "-"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "toml.suite.format",
+        "title": "TOML: Datei formatieren (Taplo)",
+        "category": "TOML",
+        "keywords": [
+          "taplo",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "toml.suite.check",
+        "title": "TOML: Datei prüfen (taplo check)",
+        "category": "TOML",
+        "keywords": [
+          "check",
+          "prüfen",
+          "validieren"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "taplo check \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "toml.suite.lint",
+        "title": "TOML: Alle Dateien prüfen (taplo lint)",
+        "category": "TOML",
+        "keywords": [
+          "lint",
+          "alle"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "taplo lint"
+          }
+        }
+      },
+      {
+        "id": "toml.suite.json",
+        "title": "TOML: Als JSON anzeigen",
+        "category": "TOML",
+        "keywords": [
+          "json",
+          "konvertieren"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "taplo get -f \"${file}\" -o json"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "toml.suite.lsp",
+        "title": "TOML: Sprachserver konfigurieren (lsp.json)",
+        "category": "TOML",
+        "keywords": [
+          "taplo",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "TOML",
+      "group": "languages",
+      "icon": "code",
+      "order": 54,
+      "items": [
+        {
+          "key": "columnWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Taplo column_width.",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "alignEntries",
+          "type": "boolean",
+          "title": "Gleichheitszeichen ausrichten",
+          "description": "Taplo align_entries.",
+          "default": "false"
+        },
+        {
+          "key": "reorderKeys",
+          "type": "boolean",
+          "title": "Schlüssel sortieren",
+          "description": "Taplo reorder_keys.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "taplo"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.taplo-format.formatter",
+      "com.codeforge.plugin.taplo.lsp",
+      "com.codeforge.plugin.toml.grammar",
+      "com.codeforge.plugin.toml.snippets"
+    ]
+  },
+  "categories": [
+    "languages/data/toml",
+    "bundles"
+  ],
+  "tags": [
+    "toml",
+    "taplo",
+    "lsp",
+    "cargo",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "taplo",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "formatting",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "taplo-format",
+      "settings": [
+        "columnWidth",
+        "alignEntries",
+        "reorderKeys"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

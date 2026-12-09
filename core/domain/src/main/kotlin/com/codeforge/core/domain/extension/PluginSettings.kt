@@ -30,7 +30,12 @@ data class PluginSettingItem(
     /** Regulärer Ausdruck, dem ein nicht leerer Text ganz entsprechen muss (`"pattern"`, nur Text, API 6). */
     val pattern: String? = null,
     /** Schrittweite einer Zahl (`"step"`, API 6); mit [min] und [max] erscheint ein Schieberegler. */
-    val step: Int? = null
+    val step: Int? = null,
+    /**
+     * Nach der Installation fragen (`"askOnInstall": true`, API 6, nur Auswahl): Bis der Nutzer gewählt hat, gelten
+     * Beiträge mit `whenSetting` auf diesen Schlüssel als nicht aktiv (es wird nichts dafür installiert).
+     */
+    val askOnInstall: Boolean = false
 ) {
     /** Ob die Zahl als Schieberegler angezeigt wird (Bereich und Schrittweite bekannt). */
     val isSlider: Boolean get() = type == PluginSettingType.NUMBER && min != null && max != null && step != null

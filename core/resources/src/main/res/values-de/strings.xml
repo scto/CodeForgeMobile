@@ -3369,4 +3369,8 @@
     <string name="build_indicator_running">Build läuft: %1$s</string>
     <string name="build_indicator_succeeded">Build erfolgreich</string>
     <string name="build_indicator_failed">Build fehlgeschlagen – Details im Build-Panel</string>
+    <string name="suite_choice_title">%1$s einrichten</string>
+    <string name="suite_choice_install">Installieren</string>
+    <string name="suite_choice_default">Empfehlung nehmen</string>
+    <string name="store_part_of_suite">„%1$s“ gehört zu „%2$s“ – zum Entfernen die Suite deinstallieren.</string>
 </resources>

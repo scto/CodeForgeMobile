@@ -41,7 +41,7 @@ class PluginAgentToolsTest {
     private class FakeRunner(val events: List<ToolRunEvent>) : PluginToolRunner {
         var lastCall: List<String> = emptyList()
         override suspend fun missingRequirements(pluginId: String) = emptyList<RequirementContribution>()
-        override fun install(requirements: List<RequirementContribution>): Flow<ToolRunEvent> = flowOf()
+        override fun install(requirements: List<RequirementContribution>, ownerId: String?): Flow<ToolRunEvent> = flowOf()
         override fun run(pluginId: String, toolId: String, projectDir: String, input: String): Flow<ToolRunEvent> {
             lastCall = listOf(pluginId, toolId, projectDir, input)
             return flowOf(*events.toTypedArray())

@@ -15,8 +15,10 @@ data class StoreUiState(
     val refreshing: Boolean = false,
     val errorMessage: String? = null,
     val unsupportedSchema: Boolean = false,
-    /** Bereits installierte Plugin-IDs (Item-ID = Plugin-ID). */
+    /** Bereits installierte Plugin-IDs (Item-ID = Plugin-ID), auch solche, die eine installierte Suite enthält. */
     val installedPluginIds: Set<String> = emptySet(),
+    /** Plugin-ID → Name des installierten Plugins (z. B. Suite), das sie enthält (`contributes.provides`). */
+    val providedBy: Map<String, String> = emptyMap(),
     /** Laufende Installation: Item-ID und Fortschritt 0..1 (null = unbestimmt). */
     val installingId: String? = null,
     val installProgress: Float? = null,

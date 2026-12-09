@@ -46,7 +46,10 @@ class StoreViewModel @Inject constructor(
         load()
         viewModelScope.launch {
             plugins.installedPlugins.collect { list ->
-                _uiState.update { it.copy(installedPluginIds = list.map { p -> p.id }.toSet()) }
+                val own = list.map { p -> p.id }.toSet()
+                // In einer Suite enthaltene Tools gelten als installiert, solange die Suite installiert ist.
+                val provided = list.flatMap { p -> p.provides.map { id -> id to p.name } }.filter { it.first !in own }.toMap()
+                _uiState.update { it.copy(installedPluginIds = own + provided.keys, providedBy = provided) }
                 refreshServerStates()
             }
         }
@@ -121,12 +124,16 @@ class StoreViewModel @Inject constructor(
         }
     }
 
-    /** Entfernt das Plugin samt seinen Downloads (Programme aus Paketmanagern bleiben, andere Werkzeuge nutzen sie evtl.). */
+    /** Entfernt das Plugin samt den Programmen, die die App dafür installiert hat und kein anderes Plugin braucht. */
     private fun uninstall(item: StoreItem) {
         viewModelScope.launch {
             val errors = mutableListOf<String>()
+            _uiState.value.providedBy[item.id]?.let { suite ->
+                _uiState.update { it.copy(message = context.getString(R.string.store_part_of_suite, item.name, suite)) }
+                return@launch
+            }
             if (item.id in _uiState.value.installedPluginIds) {
-                toolRunner.releaseDownloads(item.id)
+                toolRunner.releaseRequirements(item.id).collect { }
                 plugins.uninstall(item.id).onFailure { errors += it.message ?: it.javaClass.simpleName }
             }
             refreshServerStates()

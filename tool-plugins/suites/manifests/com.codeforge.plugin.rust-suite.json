@@ -1,0 +1,341 @@
+{
+  "id": "com.codeforge.plugin.rust-suite",
+  "name": "Rust Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Rust komplett: Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer, clang als Linker), rust-analyzer, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, rustfmt sowie Befehle für cargo und Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "rust-analyzer",
+        "label": "rust-analyzer (Rust)",
+        "languages": [
+          "rust"
+        ],
+        "command": [
+          "rust-analyzer"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "rust",
+        "name": "rust",
+        "extensions": [
+          "rs"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-rust.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-rust.so",
+          "x86_64": "native/x86_64/libtree-sitter-rust.so",
+          "x86": "native/x86/libtree-sitter-rust.so"
+        },
+        "highlights": "queries/rust/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "rust",
+        "scopeName": "source.rust.suite",
+        "path": "textmate/rust.tmLanguage.json",
+        "extensions": [
+          "rs"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "rust",
+        "path": "snippets/rust.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "rustfmt",
+        "label": "rustfmt",
+        "extensions": [
+          "rs"
+        ],
+        "command": [
+          "rustfmt",
+          "--edition",
+          "${setting:edition}",
+          "--emit",
+          "stdout"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "rust.suite.format",
+        "title": "Rust: Datei formatieren (rustfmt)",
+        "category": "Rust",
+        "keywords": [
+          "rustfmt",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "rust.suite.build",
+        "title": "Cargo: Bauen (cargo build)",
+        "category": "Cargo",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo build"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.run",
+        "title": "Cargo: Ausführen (cargo run)",
+        "category": "Cargo",
+        "keywords": [
+          "run",
+          "ausführen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo run"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.test",
+        "title": "Cargo: Tests (cargo test)",
+        "category": "Cargo",
+        "keywords": [
+          "test"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo test"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.check",
+        "title": "Cargo: Prüfen (cargo check)",
+        "category": "Cargo",
+        "keywords": [
+          "check",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo check"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.clippy",
+        "title": "Cargo: Clippy",
+        "category": "Cargo",
+        "keywords": [
+          "clippy",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo clippy"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.fmt",
+        "title": "Cargo: Projekt formatieren (cargo fmt)",
+        "category": "Cargo",
+        "keywords": [
+          "fmt",
+          "format"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo fmt"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.release",
+        "title": "Cargo: Release bauen",
+        "category": "Cargo",
+        "keywords": [
+          "release"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo build --release"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.doc",
+        "title": "Cargo: Dokumentation (cargo doc)",
+        "category": "Cargo",
+        "keywords": [
+          "doc",
+          "doku"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo doc --no-deps"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.update",
+        "title": "Cargo: Abhängigkeiten aktualisieren",
+        "category": "Cargo",
+        "keywords": [
+          "update",
+          "abhängigkeiten"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo update"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.init",
+        "title": "Cargo: Projekt im Ordner anlegen (cargo init)",
+        "category": "Cargo",
+        "keywords": [
+          "init",
+          "neu"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "cargo init"
+          }
+        }
+      },
+      {
+        "id": "rust.suite.lsp",
+        "title": "Rust: Sprachserver konfigurieren (lsp.json)",
+        "category": "Rust",
+        "keywords": [
+          "rust-analyzer",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Rust",
+      "group": "languages",
+      "icon": "code",
+      "order": 85,
+      "items": [
+        {
+          "key": "edition",
+          "type": "choice",
+          "title": "Edition",
+          "description": "rustfmt --edition (sollte zu Cargo.toml passen).",
+          "default": "2021",
+          "options": [
+            {
+              "value": "2018",
+              "label": "2018"
+            },
+            {
+              "value": "2021",
+              "label": "2021"
+            },
+            {
+              "value": "2024",
+              "label": "2024"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "rust",
+        "check": "cargo"
+      },
+      {
+        "manager": "pkg",
+        "name": "clang",
+        "check": "clang"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.rust-analyzer.lsp",
+      "com.codeforge.plugin.rust-pack.bundle",
+      "com.codeforge.plugin.rust-toolchain.tool",
+      "com.codeforge.plugin.rust.grammar",
+      "com.codeforge.plugin.rust.snippets",
+      "com.codeforge.plugin.rustfmt.formatter"
+    ]
+  },
+  "categories": [
+    "languages/native/rust",
+    "bundles"
+  ],
+  "tags": [
+    "rust",
+    "cargo",
+    "rust-analyzer",
+    "rustfmt",
+    "lsp",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "rust-analyzer",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "rustfmt",
+      "settings": [
+        "edition"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

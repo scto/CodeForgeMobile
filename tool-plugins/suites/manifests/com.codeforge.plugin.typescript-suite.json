@@ -1,0 +1,394 @@
+{
+  "id": "com.codeforge.plugin.typescript-suite",
+  "name": "TypeScript Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "TypeScript und JavaScript komplett: typescript-language-server, Tree-sitter für TypeScript und TSX/JSX, TextMate-Grammatiken, Snippets, Prettier als Formatierer, Befehle für tsc, npm und Node sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "typescript-language-server",
+        "label": "TypeScript/JavaScript Language Server",
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "command": [
+          "typescript-language-server",
+          "--stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "typescript",
+        "name": "typescript",
+        "extensions": [
+          "ts",
+          "mts",
+          "cts"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-typescript.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-typescript.so",
+          "x86_64": "native/x86_64/libtree-sitter-typescript.so",
+          "x86": "native/x86/libtree-sitter-typescript.so"
+        },
+        "highlights": "queries/typescript/highlights.scm",
+        "locals": "queries/typescript/locals.scm"
+      },
+      {
+        "languageId": "typescriptreact",
+        "name": "tsx",
+        "extensions": [
+          "tsx"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-tsx.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-tsx.so",
+          "x86_64": "native/x86_64/libtree-sitter-tsx.so",
+          "x86": "native/x86/libtree-sitter-tsx.so"
+        },
+        "highlights": "queries/tsx/highlights.scm",
+        "locals": "queries/tsx/locals.scm"
+      },
+      {
+        "languageId": "javascript",
+        "name": "tsx",
+        "extensions": [
+          "js",
+          "mjs",
+          "cjs",
+          "jsx"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-tsx.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-tsx.so",
+          "x86_64": "native/x86_64/libtree-sitter-tsx.so",
+          "x86": "native/x86/libtree-sitter-tsx.so"
+        },
+        "highlights": "queries/tsx/highlights.scm",
+        "locals": "queries/tsx/locals.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "typescript",
+        "scopeName": "source.ts.suite",
+        "path": "textmate/typescript.tmLanguage.json",
+        "extensions": [
+          "ts",
+          "mts",
+          "cts"
+        ]
+      },
+      {
+        "languageId": "typescriptreact",
+        "scopeName": "source.tsx.suite",
+        "path": "textmate/typescriptreact.tmLanguage.json",
+        "extensions": [
+          "tsx"
+        ]
+      },
+      {
+        "languageId": "javascript",
+        "scopeName": "source.js.suite",
+        "path": "textmate/javascript.tmLanguage.json",
+        "extensions": [
+          "js",
+          "mjs",
+          "cjs",
+          "jsx"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "typescript",
+        "path": "snippets/typescript.json"
+      },
+      {
+        "languageId": "javascript",
+        "path": "snippets/javascript.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "prettier-ts",
+        "label": "Prettier",
+        "extensions": [
+          "ts",
+          "mts",
+          "cts",
+          "tsx",
+          "js",
+          "mjs",
+          "cjs",
+          "jsx"
+        ],
+        "command": [
+          "prettier",
+          "--stdin-filepath",
+          "${file}",
+          "--tab-width",
+          "${setting:tabWidth}",
+          "--print-width",
+          "${setting:printWidth}",
+          "${setting:singleQuote?--single-quote}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "typescript.suite.format",
+        "title": "TypeScript: Datei formatieren (Prettier)",
+        "category": "TypeScript",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "typescript.suite.check",
+        "title": "TypeScript: Typen prüfen (tsc --noEmit)",
+        "category": "TypeScript",
+        "keywords": [
+          "tsc",
+          "typen",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx tsc --noEmit"
+          }
+        }
+      },
+      {
+        "id": "typescript.suite.install",
+        "title": "npm: Abhängigkeiten installieren",
+        "category": "npm",
+        "keywords": [
+          "npm",
+          "install",
+          "pakete"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm install"
+          }
+        }
+      },
+      {
+        "id": "typescript.suite.build",
+        "title": "npm: Bauen (npm run build)",
+        "category": "npm",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run build"
+          }
+        }
+      },
+      {
+        "id": "typescript.suite.test",
+        "title": "npm: Tests (npm test)",
+        "category": "npm",
+        "keywords": [
+          "test"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm test"
+          }
+        }
+      },
+      {
+        "id": "typescript.suite.dev",
+        "title": "npm: Entwicklungsserver (npm run dev)",
+        "category": "npm",
+        "keywords": [
+          "dev",
+          "server",
+          "start"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run dev"
+          }
+        }
+      },
+      {
+        "id": "typescript.suite.runJs",
+        "title": "Node: Datei ausführen",
+        "category": "Node",
+        "keywords": [
+          "node",
+          "run",
+          "ausführen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "node \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "typescript.suite.init",
+        "title": "TypeScript: tsconfig.json anlegen",
+        "category": "TypeScript",
+        "keywords": [
+          "tsconfig",
+          "init"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx tsc --init"
+          }
+        }
+      },
+      {
+        "id": "typescript.suite.lsp",
+        "title": "TypeScript: Sprachserver konfigurieren (lsp.json)",
+        "category": "TypeScript",
+        "keywords": [
+          "typescript-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "TypeScript",
+      "group": "languages",
+      "icon": "code",
+      "order": 75,
+      "items": [
+        {
+          "key": "tabWidth",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Prettier --tab-width.",
+          "default": "2",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "printWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Prettier --print-width (TypeScript/JavaScript).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "singleQuote",
+          "type": "boolean",
+          "title": "Einfache Anführungszeichen",
+          "description": "Prettier --single-quote.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "typescript",
+        "check": "tsc"
+      },
+      {
+        "manager": "npm",
+        "name": "typescript-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "prettier"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.javascript.grammar",
+      "com.codeforge.plugin.javascript.snippets",
+      "com.codeforge.plugin.prettier.formatter",
+      "com.codeforge.plugin.typescript-language-server.lsp",
+      "com.codeforge.plugin.typescript.grammar",
+      "com.codeforge.plugin.typescript.snippets"
+    ]
+  },
+  "categories": [
+    "languages/web/typescript",
+    "bundles"
+  ],
+  "tags": [
+    "typescript",
+    "javascript",
+    "tsx",
+    "jsx",
+    "node",
+    "npm",
+    "lsp",
+    "prettier",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "typescript-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "prettier-ts",
+      "settings": [
+        "tabWidth",
+        "printWidth",
+        "singleQuote"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

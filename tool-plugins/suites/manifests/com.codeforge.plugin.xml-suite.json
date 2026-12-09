@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.xml-suite",
   "name": "XML Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "XML komplett: LemMinX (Sprachserver mit Schemas), Tree-sitter-Parser und Queries, TextMate-Grammatik, Android-Snippets (Layouts, Ressourcen, Manifest), xmllint als Formatierer, Befehle und Einstellungen unter „Sprachen“.",
@@ -173,6 +173,11 @@
         "name": "libxml2-utils",
         "check": "xmllint"
       }
+    ],
+    "provides": [
+      "com.codeforge.plugin.lemminx.lsp",
+      "com.codeforge.plugin.xml.grammar",
+      "com.codeforge.plugin.xml.snippets"
     ]
   },
   "categories": [
