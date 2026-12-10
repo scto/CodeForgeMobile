@@ -39,7 +39,59 @@ interface AgentWorkspace {
 
     /** Diagnosen für [path] oder, bei `null`, für das ganze Projekt. */
     suspend fun diagnostics(path: String?): List<AgentDiagnostic>
+
+    /**
+     * Alle Dateien unter [path] (rekursiv, ohne ausgeblendete Build-/VCS-Ordner), höchstens [maxResults], oder `null`,
+     * wenn [path] nicht existiert. Die Standardumsetzung läuft über [listDir] und kennt weder Größe noch Änderungszeit.
+     */
+    suspend fun listFiles(path: String, maxResults: Int): List<FileInfo>? {
+        val start = normalizeProjectPath(path)
+        if (listDir(start) == null) return readFile(start)?.let { listOf(FileInfo(start)) }
+        val out = ArrayList<FileInfo>()
+        val pending = ArrayDeque(listOf(start))
+        while (pending.isNotEmpty() && out.size < maxResults) {
+            val dir = pending.removeFirst()
+            for (e in listDir(dir).orEmpty()) {
+                val child = childPath(dir, e.name)
+                if (e.isDirectory) pending.addLast(child) else out += FileInfo(child)
+            }
+        }
+        return out.take(maxResults)
+    }
+
+    /**
+     * Sucht [regex] zeilenweise in Textdateien unter [path]; [include] filtert die relativen Dateipfade.
+     * Die Standardumsetzung liest jede Datei über [readFile].
+     */
+    suspend fun searchRegex(regex: Regex, path: String, include: Regex?, maxResults: Int): List<SearchHit> {
+        val hits = ArrayList<SearchHit>()
+        val files = listFiles(path, MAX_REGEX_FILES).orEmpty().filter { include?.matches(it.path) ?: true }
+        for (file in files) {
+            if (hits.size >= maxResults) break
+            val text = runCatching { readFile(file.path) }.getOrNull().orEmpty()
+            collectRegexHits(text.lineSequence(), regex, file.path, hits, maxResults)
+        }
+        return hits
+    }
 }
+
+private fun childPath(dir: String, name: String) = if (dir.isEmpty()) name else "$dir/$name"
+
+/** Hängt Treffer von [regex] in [lines] an [hits] an, bis [maxResults] erreicht ist. */
+internal fun collectRegexHits(lines: Sequence<String>, regex: Regex, path: String, hits: MutableList<SearchHit>, maxResults: Int) {
+    for ((i, line) in lines.withIndex()) {
+        if (hits.size >= maxResults) break
+        if (regex.containsMatchIn(line)) hits += SearchHit(path, i + 1, line.trim().take(MAX_HIT_LINE))
+    }
+}
+
+private const val MAX_HIT_LINE = 240
+
+/** Datei des Projekts für Listen und Glob-Suche; [size]/[lastModified] sind 0, wenn unbekannt. */
+data class FileInfo(val path: String, val size: Long = 0, val lastModified: Long = 0)
+
+/** Obergrenze der Dateien, die eine Regex-Suche ohne eigene Umsetzung durchläuft. */
+internal const val MAX_REGEX_FILES = 20_000
 
 /**
  * Normalisiert einen vom Modell angegebenen Pfad: relativ, mit `/`, ohne `.`- und `..`-Segmente.

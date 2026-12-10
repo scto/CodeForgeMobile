@@ -10,6 +10,8 @@ Ausführungen (Build, Netzwerk) gibt man im Modus „Einzeln fragen“ einzeln f
 | Gruppe | Werkzeuge | Freigabe |
 |---|---|---|
 | Dateien | `read_file`, `list_dir`, `search_text`, `create_file`, `edit_file`, `delete_path`, `move_path`, `rename_path` | Ändern: ja |
+| Finden | `list_files` (Dateibaum bis Tiefe 8), `search_files` (unscharf nach Name), `glob` (`**/*.kt`, `{a,b}`, neueste zuerst), `grep` (Regex, `include`-Glob) | nein |
+| Git & Editor | `git_status`, `git_diff` (Arbeitskopie oder `staged`), `open_in_editor` (Datei öffnen, optional Zeile) | nein |
 | Sprachserver | `find_symbol`, `go_to_definition`, `find_references`, `rename_symbol`, `list_quick_fixes`, `apply_quick_fix`, `organize_imports`, `format_file` | Ändern: ja |
 | Projekt | `project_overview`, `project_diagnostics`, `get_diagnostics`, `list_tasks`, `run_gradle` | Build: ja |
 | Abhängigkeiten | `search_dependency` (Maven Central, Google Maven), `add_dependency` (Version Catalog oder Build-Datei) | ja |
@@ -21,6 +23,7 @@ Ausführungen (Build, Netzwerk) gibt man im Modus „Einzeln fragen“ einzeln f
 
 * `find_symbol` sucht Deklarationen ohne Sprachserver. Die übrigen Sprachserver-Werkzeuge brauchen einen laufenden
   Server für die Sprache; eine nicht im Editor geöffnete Datei meldet der Agent kurz beim Server an und wieder ab.
+* Die Such- und Listenwerkzeuge blenden Build-Ordner (`build`, `.gradle`, `.git`, `.idea` …) aus.
 * `move_path`/`rename_path` verschieben nur Textdateien; Paket- und Import-Zeilen passt der Agent danach selbst an.
 * Bilder gehen nur mit der jeweils nächsten Anfrage an das Modell und werden nicht im Verlauf gespeichert.
 

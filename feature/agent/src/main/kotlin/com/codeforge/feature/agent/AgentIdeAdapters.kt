@@ -172,3 +172,53 @@ class FileMcpTokenStore(private val file: File) : McpTokenStore {
         file.writeText(JsonObject(map).toString())
     }
 }
+
+/** [com.codeforge.libs.agent.AgentGit] über das Git-Repository der App (nur lesend). */
+class GitAgentAdapter(
+    private val git: com.codeforge.core.domain.repository.GitRepository,
+    private val root: File,
+) : com.codeforge.libs.agent.AgentGit {
+    override suspend fun status(): String? =
+        if (!git.isRepository(root.path)) {
+            null
+        } else {
+            git.status(root.path).fold(::format) { "Git-Status nicht lesbar: ${it.message}" }
+        }
+
+    private fun format(s: com.codeforge.core.domain.model.GitRepoStatus): String {
+        val head = buildString {
+            append("Branch: ").append(s.branch ?: "(losgelöster HEAD)")
+            s.upstream?.let { append(" → ").append(it) }
+            if (s.ahead > 0) append(", ").append(s.ahead).append(" voraus")
+            if (s.behind > 0) append(", ").append(s.behind).append(" zurück")
+            if (s.state != com.codeforge.core.domain.model.GitRepoState.NORMAL) append(" (").append(s.state.name.lowercase()).append(')')
+        }
+        val lines = s.entries.sortedWith(compareBy({ !it.staged }, { it.path })).map { e ->
+            val code = when (e.status) {
+                com.codeforge.core.domain.model.GitFileStatus.ADDED -> "A"
+                com.codeforge.core.domain.model.GitFileStatus.MODIFIED -> "M"
+                com.codeforge.core.domain.model.GitFileStatus.DELETED -> "D"
+                com.codeforge.core.domain.model.GitFileStatus.UNTRACKED -> "?"
+                com.codeforge.core.domain.model.GitFileStatus.CONFLICTING -> "U"
+            }
+            "${if (e.staged) "staged  " else "        "}$code ${e.path}"
+        }
+        return head + "\n" + lines.joinToString("\n").ifEmpty { "Keine Änderungen" }
+    }
+
+    override suspend fun diff(path: String?, staged: Boolean): Result<String> {
+        if (!git.isRepository(root.path)) return Result.failure(IllegalStateException("Das Projekt ist kein Git-Repository"))
+        return git.diff(root.path, path, staged)
+    }
+}
+
+/** [com.codeforge.libs.agent.AgentEditor] über die Öffnen-Brücke des Editors. */
+class BridgeAgentEditor(
+    private val bridge: com.codeforge.core.navigation.OpenFileRequestBridge,
+    private val root: File,
+) : com.codeforge.libs.agent.AgentEditor {
+    override suspend fun open(path: String, line: Int?) {
+        val absolute = File(root, path).path
+        if (line == null) bridge.requestOpen(absolute) else bridge.requestOpenAt(absolute, line, 1)
+    }
+}

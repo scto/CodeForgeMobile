@@ -72,6 +72,8 @@ class AgentViewModel @Inject constructor(
     private val codeFormatter: com.codeforge.core.domain.repository.CodeFormatterRepository? = null,
     private val builtInSkills: BuiltInAgentSkills? = null,
     private val vfs: ProjectVfs? = null,
+    private val gitRepository: com.codeforge.core.domain.repository.GitRepository? = null,
+    private val openFileBridge: com.codeforge.core.navigation.OpenFileRequestBridge? = null,
     private val llmFactory: AgentLlmFactory,
 ) : ViewModel() {
 
@@ -335,6 +337,11 @@ class AgentViewModel @Inject constructor(
         val tools = BuiltinTools.create(checkpoint, todos, GradleAgentBuildRunner(gradle, root)) +
             com.codeforge.libs.agent.CodeIntelTools.create(checkpoint, LspAgentCodeIntel(lspClient, root, codeFormatter)) +
             com.codeforge.libs.agent.ProjectTools.create(checkpoint) +
+            com.codeforge.libs.agent.NavigationTools.create(
+                checkpoint,
+                git = gitRepository?.let { GitAgentAdapter(it, root) },
+                editor = openFileBridge?.let { BridgeAgentEditor(it, root) },
+            ) +
             com.codeforge.libs.agent.WebTools.create(checkpoint) +
             com.codeforge.libs.agent.InteractionTools.create(
                 questioner = questioner,

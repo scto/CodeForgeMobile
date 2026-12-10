@@ -118,6 +118,41 @@ class FileAgentWorkspace(
             hits
         }
 
+    override suspend fun listFiles(path: String, maxResults: Int): List<FileInfo>? = withContext(Dispatchers.IO) {
+        val start = resolve(path)
+        when {
+            start.isFile -> listOf(FileInfo(relative(start), start.length(), start.lastModified()))
+            !start.isDirectory -> null
+            else -> (indexed(start) ?: walk(start))
+                .take(maxResults)
+                .map { FileInfo(relative(it), it.length(), it.lastModified()) }
+                .toList()
+        }
+    }
+
+    override suspend fun searchRegex(regex: Regex, path: String, include: Regex?, maxResults: Int): List<SearchHit> =
+        withContext(Dispatchers.IO) {
+            val start = resolve(path)
+            val hits = ArrayList<SearchHit>()
+            if (!start.exists()) return@withContext hits
+            val files = (if (start.isFile) sequenceOf(start) else indexed(start) ?: walk(start))
+                .filter { include == null || include.matches(relative(it)) }
+            for (file in files) {
+                if (hits.size >= maxResults) break
+                withTextLinesOrNullIfBinary(file) { lines -> collectRegexHits(lines, regex, relative(file), hits, maxResults) }
+            }
+            hits
+        }
+
+    private fun <T> withTextLinesOrNullIfBinary(file: File, block: (Sequence<String>) -> T): T? {
+        val cached = view?.readText(viewPath(file), maxFileBytes)
+        return when {
+            cached != null -> block(cached.lineSequence())
+            file.length() > maxFileBytes || looksBinary(file) -> null
+            else -> file.useLines(block = block)
+        }
+    }
+
     override suspend fun diagnostics(path: String?): List<AgentDiagnostic> =
         diagnosticsProvider(path?.let { normalizeProjectPath(it).ifEmpty { null } })
 

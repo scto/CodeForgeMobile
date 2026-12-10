@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **KI-Agent, neue Werkzeuge:** `list_files` (Dateibaum bis Tiefe 8), `search_files` (unscharfe Suche nach Datei- und
+  Ordnernamen), `glob` (`**`, `*`, `?`, `[…]`, `{a,b}`, neueste zuerst), `grep` (reguläre Ausdrücke mit
+  `include`-Glob), `git_status`, `git_diff` (Arbeitskopie oder Index) und `open_in_editor` (Datei im Editor öffnen und
+  zur Zeile springen). Alle nur lesend, ohne Freigabe. / New read-only agent tools for file trees, fuzzy and glob
+  file search, regex search, git status/diff and opening files in the editor.
 - **Skill `rust-smali-lsp`** (`.claude/skills/rust-smali-lsp`): Anleitung für einen statisch prüfenden Language
   Server in Rust für Dalvik-Smali (logos + rowan, C-frei; `tree-sitter-smali` 1.0.0 nur mit `tree-sitter ~0.20.10`),
   Registermodell (`pK = v(L+K)`, `this`, Wide-Paare), Prüfung nach Instruktionsformat (4/8/16 Bit), Labels/`.catch`,
