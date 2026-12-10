@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **Skill `rust-properties-lsp`** (`.claude/skills/rust-properties-lsp`): Anleitung für einen Language Server in Rust
+  für `.properties`-Dateien (tower-lsp-server, ropey, rowan; kein `split('=')`), Referenz mit den Kantenfällen von
+  `java.util.Properties` (gegen OpenJDK geprüft) und den Profilen für `gradle.properties` (AGP 8/9),
+  `local.properties`, `gradle-wrapper.properties` und `keystore.properties`, Smoke-Test `--mode properties`, drei
+  Evals und 20 Trigger-Anfragen. / New Claude skill for a Rust language server for `.properties` files.
 - **Skill `rust-aidl-lsp`** (`.claude/skills/rust-aidl-lsp`): Anleitung für einen fehlertoleranten AIDL-Language-Server
   in Rust (tower-lsp-server, tokio, dashmap, ropey, logos + rowan; verbotene Crates und `println!` begründet),
   Referenz der AIDL-Regeln (Richtungs-Tags, `oneway`, Transaktions-IDs, Annotationen, Import-Auflösung über Gradle

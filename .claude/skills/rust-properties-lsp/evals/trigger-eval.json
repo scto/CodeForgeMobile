@@ -1,0 +1,22 @@
+[
+  {"query": "ich bau für CodeForgeMobile einen sprachserver in rust für gradle.properties, der autocomplete für org.gradle.* und android.* keys anbietet. wie strukturier ich das crate?", "should_trigger": true},
+  {"query": "My Rust .properties language server reports `\\u12G4` at the wrong column when the line has an emoji earlier on. I'm using ropey + tower-lsp-server. How should I map offsets?", "should_trigger": true},
+  {"query": "Write a lossless parser in Rust for Java .properties files that handles `key:value`, `key value`, escaped `\\=` in keys and backslash line continuations, so I can show diagnostics in an editor", "should_trigger": true},
+  {"query": "local.properties hat bei windows-usern immer sdk.dir=C:\\Users\\... ohne doppelte backslashes – mein rust-lsp soll das als fehler markieren und einen quick-fix anbieten. wie mach ich das sauber?", "should_trigger": true},
+  {"query": "add deprecation warnings to my properties LSP (rust) for gradle.properties flags that AGP 9 removed, like android.defaults.buildfeatures.aidl, with DiagnosticTag::DEPRECATED", "should_trigger": true},
+  {"query": "Duplicate keys in messages_de.properties should be flagged by our Rust language server with relatedInformation pointing to the first definition, and missing keys vs messages.properties too", "should_trigger": true},
+  {"query": "mein properties-lsp in rust nutzt gerade line.split('=') – bei `a\\=b=c` kommt murks raus. was ist der richtige ansatz mit rowan?", "should_trigger": true},
+  {"query": "Implement hover in my Rust LSP for gradle-wrapper.properties that shows the Gradle version from distributionUrl and validates distributionSha256Sum format", "should_trigger": true},
+  {"query": "Should I use tree-sitter-properties or a hand-written rowan CST for a Rust language server for Android properties files? I need exact java.util.Properties semantics", "should_trigger": true},
+  {"query": "keystore.properties: mein rust language server soll fehlende storeFile/keyAlias keys melden und passwörter nie im hover zeigen", "should_trigger": true},
+  {"query": "Mein Rust-AIDL-Sprachserver soll go-to-definition für imports aus src/main/aidl können, wie baue ich den index?", "should_trigger": false},
+  {"query": "build a syntax checker for .smali files in rust for my android reverse engineering editor", "should_trigger": false},
+  {"query": "here's my logcat.log from a crash, the app dies with Resources$NotFoundException after reading a properties file, what's wrong?", "should_trigger": false},
+  {"query": "write a rust LSP for libs.versions.toml that autocompletes library versions from maven central", "should_trigger": false},
+  {"query": "Ich brauche ein JSON-Schema und Validierung für unsere app-config.yaml im Editor, am besten als Sprachserver in Rust", "should_trigger": false},
+  {"query": "In meiner Kotlin-App lese ich config.properties aus den assets mit Properties.load – Umlaute kommen kaputt an, wie lese ich die richtig als UTF-8?", "should_trigger": false},
+  {"query": "what gradle.properties settings should I use to speed up my Android build? jvmargs, parallel, caching, configuration cache?", "should_trigger": false},
+  {"query": "Upgrade my Android project to AGP 9: which flags in gradle.properties do I need to change and what does android.newDsl=false do?", "should_trigger": false},
+  {"query": "convert our .properties i18n bundles to Android strings.xml resources with a python script", "should_trigger": false},
+  {"query": "write a tree-sitter grammar and highlight queries for INI files for my editor", "should_trigger": false}
+]

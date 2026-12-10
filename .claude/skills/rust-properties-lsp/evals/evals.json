@@ -1,0 +1,48 @@
+{
+  "skill_name": "rust-properties-lsp",
+  "evals": [
+    {
+      "id": 1,
+      "name": "parser-escape-unicode-duplicates",
+      "prompt": "Implementiere den fehlertoleranten Properties-Parser inkl. Escape-, Unicode- und Duplikat-Diagnostics im LSP.",
+      "expected_output": "Ein Rust-LSP-Crate mit Parser nach java.util.Properties-Semantik (Trenner, Escapes, ungerade Backslash-Fortsetzung, \\uXXXX), Diagnosen für ungültige \\u-Escapes und doppelte Keys (mit relatedInformation), UTF-16-Positionen über ropey und Tests.",
+      "files": [],
+      "expectations": [
+        "a\\=b=c wird als Key 'a=b' mit Wert 'c' gelesen (Test oder LSP-Verhalten belegt)",
+        "Mehrzeilige Werte mit ungerader Backslash-Fortsetzung werden zu einem Wert verbunden (gerade Anzahl setzt nicht fort)",
+        "\\u12G4 wird als Fehler (DiagnosticSeverity::ERROR) gemeldet",
+        "Doppelte Keys werden gemeldet, mit Verweis (relatedInformation) auf die Erstdefinition",
+        "ropey wird für Offsets/Positionen in UTF-16 verwendet",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey, rowan oder tree-sitter-properties) ohne tower-lsp/async-trait, kein naives split('=')"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "schema-completion-codeactions-gradle-local",
+      "prompt": "Ergänze dateispezifische Schema-Prüfung, Completion und CodeActions für gradle.properties und local.properties.",
+      "expected_output": "Profile für gradle.properties und local.properties mit Schema (Typen, veraltete/entfernte Keys), Key- und Value-Completion für org.gradle.* und android.*, Quick-Fix für unmaskierte Windows-Pfade in sdk.dir und Tests.",
+      "files": [],
+      "expectations": [
+        "Ein unmaskierter Windows-Pfad in sdk.dir (C:\\Users\\...) wird gemeldet und per Quick-Fix maskiert oder umgeschrieben",
+        "ndk.dir wird als deprecated markiert",
+        "In AGP 9 entfernte Flags (z. B. android.defaults.buildfeatures.aidl) werden als deprecated/removed gemeldet",
+        "Completion schlägt org.gradle.*- und android.*-Keys vor (inkl. Typ-Information)",
+        "cargo test läuft mit Exit-Code 0",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey, rowan oder tree-sitter-properties) ohne tower-lsp/async-trait, kein naives split('=')"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "smoke-test-validation",
+      "prompt": "Validiere das gesamte Crate über den JSON-RPC-Smoke-Test.",
+      "expected_output": "Ein Properties-LSP-Crate, das cargo check und scripts/lsp_smoke_test.py --mode properties mit Exit-Code 0 besteht; kein println! im src/-Baum.",
+      "files": [],
+      "expectations": [
+        "Kein println!/print!/dbg! im gesamten src/-Baum",
+        "cargo check endet mit Exit-Code 0",
+        "scripts/lsp_smoke_test.py --mode properties endet gegen den gebauten Server mit Exit-Code 0",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey, rowan oder tree-sitter-properties) ohne tower-lsp/async-trait, kein naives split('=')"
+      ]
+    }
+  ]
+}
