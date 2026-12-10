@@ -23,6 +23,7 @@ Repo `scto/CodeForgeMobile`, Branch `main`. Antworten auf Deutsch, direkt, ohne 
 | `rust-aidl-lsp` | AIDL-Language-Server in Rust (tower-lsp-server, logos/rowan, Binder-Regeln, Smoke-Test) |
 | `rust-properties-lsp` | .properties-Language-Server in Rust (Java-Properties-Semantik, Gradle/AGP-Profile, Smoke-Test) |
 | `rust-log-lsp` | Log-Language-Server in Rust (Logcat, Stacktraces, Tombstones, Build-Logs; Zeilen-Index, Perf- und Smoke-Test) |
+| `rust-smali-lsp` | Smali-Language-Server in Rust (Dalvik-Registermodell, Formatgrenzen, Labels, Navigation, Smoke-Test) |
 | `kmp-libraries` | KMP-/Kotlin-Abhängigkeiten über klibs.io auswählen und prüfen (siehe `AGENTS.md`) |
 
 ## Design

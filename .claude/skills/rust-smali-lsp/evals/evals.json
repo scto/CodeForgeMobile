@@ -1,0 +1,45 @@
+{
+  "skill_name": "rust-smali-lsp",
+  "evals": [
+    {
+      "id": 1,
+      "name": "parser-register-label-diagnostics",
+      "prompt": "Baue das Smali-LSP-Crate mit fehlertolerantem Methoden-/Direktiven-Parser und Register- sowie Label-Diagnostics.",
+      "expected_output": "Rust-Crate (tower-lsp-server, tokio, dashmap, ropey, logos + rowan oder tree-sitter-smali 1.0.0 mit tree-sitter ~0.20.10) mit fehlertolerantem Parser, Registermodell (p→v inkl. this und Wide-Parametern), Formatgrenzen und Label-Diagnosen, mit Tests.",
+      "files": [],
+      "expectations": [
+        "Kompiliert ohne tree-sitter-Versionskonflikt (logos+rowan ohne tree-sitter, oder tree-sitter-smali 1.0.0 mit tree-sitter ~0.20.10 und nur einem tree-sitter-Kern)",
+        "p-zu-v-Aliasing wird inkl. this und J/D-Wide-Parametern exakt berechnet",
+        "4-Bit-Überlauf wird gemeldet (move-object v0, v18 bzw. invoke-virtual mit p-Index, der auf >= v16 abbildet)",
+        "Fehlende :labels werden gemeldet",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey) ohne tower-lsp/async-trait"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "hover-label-rename-workspace-definition",
+      "prompt": "Implementiere Hover für Opcodes und Deskriptoren, lokales Label-Rename sowie Workspace-Go-to-Definition für Klassendeskriptoren.",
+      "expected_output": "Smali-LSP mit Hover (Opcodes, Deskriptoren lesbar), Label-Rename beschränkt auf die umschließende Methode und Go-to-Definition für Lcom/…;-Deskriptoren über Dateigrenzen, mit Tests.",
+      "files": [],
+      "expectations": [
+        "Hover übersetzt Lpkg/Foo;->bar(IJ)[Ljava/lang/String; lesbar (String[] … bar(int, long))",
+        "Label-Rename ist strikt auf den umschließenden .method-Block beschränkt",
+        "Lcom/...;-Deskriptoren werden dateiübergreifend per Go-to-Definition aufgelöst",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey) ohne tower-lsp/async-trait"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "unit-tests-and-smoke-test",
+      "prompt": "Führe Unit-Tests und den JSON-RPC-Stdio-Smoke-Test durch.",
+      "expected_output": "Smali-LSP-Crate, dessen cargo test und scripts/lsp_smoke_test.py --mode smali mit Exit-Code 0 durchlaufen; kein println! auf stdout.",
+      "files": [],
+      "expectations": [
+        "Kein println!/print!/dbg! im src/-Baum",
+        "cargo test endet mit Exit-Code 0",
+        "scripts/lsp_smoke_test.py --mode smali endet gegen den gebauten Server mit Exit-Code 0",
+        "Vorgegebener Crate-Stack (tower-lsp-server, tokio, dashmap, ropey) ohne tower-lsp/async-trait"
+      ]
+    }
+  ]
+}

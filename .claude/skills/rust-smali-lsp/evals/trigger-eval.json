@@ -1,0 +1,22 @@
+[
+  {"query": "ich bau für CodeForgeMobile einen sprachserver für .smali dateien in rust – der soll falsche register wie v20 in move-object anmeckern. wie fang ich das crate an?", "should_trigger": true},
+  {"query": "My Rust smali LSP computes p1 wrong for a method with a long parameter (J). How do I map p registers to v registers correctly, including this?", "should_trigger": true},
+  {"query": "Add go-to-definition for Lcom/example/util/Helper; references across all smali_classes*/ folders in my rust language server", "should_trigger": true},
+  {"query": "tree-sitter-smali 1.0.0 together with tree-sitter 0.25 gives me two Language types and link errors in my Rust LSP – which version do I need?", "should_trigger": true},
+  {"query": "hover in meinem smali-lsp (rust, tower-lsp-server) soll Lpkg/Foo;->bar(IJ)[Ljava/lang/String; als lesbare java-signatur zeigen", "should_trigger": true},
+  {"query": "implement label rename (:cond_0, :goto_1) for smali in my Rust LSP but only inside the current .method block", "should_trigger": true},
+  {"query": "Validate dalvik opcode operands in a rust smali linter: invoke-virtual with more than 5 registers or registers above v15 should be errors", "should_trigger": true},
+  {"query": "ich möchte einen fehlertoleranten parser für smali mit logos und rowan schreiben, der .catch und .packed-switch versteht – für editor-diagnosen", "should_trigger": true},
+  {"query": "check .registers vs .locals consistency and wide register pairs (move-wide) in my rust smali language server", "should_trigger": true},
+  {"query": "Our Android IDE needs smali support on device; pure-Rust parser without C compiler for cross-compiling to aarch64 – how should the LSP be structured?", "should_trigger": true},
+  {"query": "decompile this apk with apktool and change the smali so the license check always returns true", "should_trigger": false},
+  {"query": "how do I use jadx to get readable java from classes.dex?", "should_trigger": false},
+  {"query": "Was bedeutet invoke-virtual {p0}, Landroid/app/Activity;->finish()V in dieser smali datei, die ich mit apktool rausgeholt hab?", "should_trigger": false},
+  {"query": "build a rust LSP for .aidl files with go-to-definition for imports", "should_trigger": false},
+  {"query": "rust language server for gradle.properties with schema completion", "should_trigger": false},
+  {"query": "logcat crash navigation in a rust LSP for .log files", "should_trigger": false},
+  {"query": "write a python script that counts method references per class in a baksmali output folder", "should_trigger": false},
+  {"query": "TextMate grammar for smali syntax highlighting in VS Code, colors only", "should_trigger": false},
+  {"query": "write a java bytecode (.class/.j jasmin) assembler language server in rust", "should_trigger": false},
+  {"query": "explain the difference between dalvik and ART and how dex2oat works", "should_trigger": false}
+]

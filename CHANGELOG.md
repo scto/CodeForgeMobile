@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **Skill `rust-smali-lsp`** (`.claude/skills/rust-smali-lsp`): Anleitung für einen statisch prüfenden Language
+  Server in Rust für Dalvik-Smali (logos + rowan, C-frei; `tree-sitter-smali` 1.0.0 nur mit `tree-sitter ~0.20.10`),
+  Registermodell (`pK = v(L+K)`, `this`, Wide-Paare), Prüfung nach Instruktionsformat (4/8/16 Bit), Labels/`.catch`,
+  Hover, methodenlokales Label-Rename, Workspace-Navigation, Smoke-Test `--mode smali`; Referenz der Dalvik-Regeln,
+  drei Evals und 20 Trigger-Anfragen. / New Claude skill for a Rust language server for smali.
 - **Skill `rust-log-lsp`** (`.claude/skills/rust-log-lsp`): Anleitung für einen schnellen Language Server in Rust
   für Android-Logs (Logcat, Stacktraces, Tombstones, ANR, Gradle/Kotlinc/AAPT2) mit Zeilen-Index statt Voll-AST
   (memchr, aho-corasick), gedrosselten Diagnosen (≤ 250), Symbolen, Folding, Links auf Workspace-Dateien,
