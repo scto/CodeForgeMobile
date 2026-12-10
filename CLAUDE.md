@@ -22,6 +22,7 @@ Repo `scto/CodeForgeMobile`, Branch `main`. Antworten auf Deutsch, direkt, ohne 
 | `codeforge-ui3-migration` | Ablauf und Prüfliste für jede Umstellung auf UI3 |
 | `rust-aidl-lsp` | AIDL-Language-Server in Rust (tower-lsp-server, logos/rowan, Binder-Regeln, Smoke-Test) |
 | `rust-properties-lsp` | .properties-Language-Server in Rust (Java-Properties-Semantik, Gradle/AGP-Profile, Smoke-Test) |
+| `rust-log-lsp` | Log-Language-Server in Rust (Logcat, Stacktraces, Tombstones, Build-Logs; Zeilen-Index, Perf- und Smoke-Test) |
 | `kmp-libraries` | KMP-/Kotlin-Abhängigkeiten über klibs.io auswählen und prüfen (siehe `AGENTS.md`) |
 
 ## Design

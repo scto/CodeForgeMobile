@@ -1,0 +1,22 @@
+[
+  {"query": "ich will für CodeForgeMobile einen sprachserver in rust für .log dateien bauen, damit man in riesigen logcat dumps von crash zu crash springen kann. wie fang ich an?", "should_trigger": true},
+  {"query": "My Rust LSP for logcat files freezes on a 200 MB log because I build a tree-sitter tree over the whole file. What's the right architecture?", "should_trigger": true},
+  {"query": "Make stack frames like (MainActivity.kt:42) in .log files clickable in my editor – the server is Rust with tower-lsp-server, files are under app/src/main/java", "should_trigger": true},
+  {"query": "add folding ranges for java stacktraces and '> Task :app:compileDebugKotlin FAILED' blocks to our rust log language server", "should_trigger": true},
+  {"query": "semantic highlighting für logcat threadtime zeilen (level, tag, pid) in meinem rust-lsp – nur für den sichtbaren bereich, wie mache ich das mit semantic_tokens_range?", "should_trigger": true},
+  {"query": "Our log LSP publishes 20k diagnostics for a big crash log and VS Code chokes. How do I throttle and aggregate FATAL EXCEPTION blocks in Rust?", "should_trigger": true},
+  {"query": "Hover in meinem Rust-Log-Server soll bei 'signal 11 (SIGSEGV), code 1 (SEGV_MAPERR)' aus Tombstones erklären, was los ist", "should_trigger": true},
+  {"query": "parse kotlinc 'e: file:///...:12:5' and AAPT2 errors from gradle build logs into LSP diagnostics with links, rust server using memchr/aho-corasick", "should_trigger": true},
+  {"query": "documentSymbol outline for ANR traces.txt dumps (threads, '----- pid ... -----' sections) in a Rust language server", "should_trigger": true},
+  {"query": "wie schreib ich einen performance-test für meinen rust log-lsp, der 50.000 logcat-zeilen in unter 100 ms indexiert?", "should_trigger": true},
+  {"query": "hier ist mein logcat.log, die app crasht mit NullPointerException in MainActivity.onCreate – was ist die ursache?", "should_trigger": false},
+  {"query": "How do I set up tracing + tracing-subscriber with JSON output to a rotating log file in my Rust web server?", "should_trigger": false},
+  {"query": "configure log4j2 / logback for our Spring Boot service with daily rolling .log files", "should_trigger": false},
+  {"query": "Timber in meiner Android-App einrichten, damit Release-Builds keine Debug-Logs schreiben", "should_trigger": false},
+  {"query": "build a rust LSP for gradle.properties with autocomplete for org.gradle keys", "should_trigger": false},
+  {"query": "Rust-Sprachserver für .aidl-Dateien: oneway-Methoden mit Rückgabewert als Fehler melden", "should_trigger": false},
+  {"query": "symbolize this native tombstone backtrace with ndk-stack, I have the .so files with symbols", "should_trigger": false},
+  {"query": "write a python script that splits a huge logcat dump into one file per PID", "should_trigger": false},
+  {"query": "TextMate grammar for highlighting .log files in VS Code (just colors, no server)", "should_trigger": false},
+  {"query": "syntax highlighting and goto-definition for .smali files in rust", "should_trigger": false}
+]

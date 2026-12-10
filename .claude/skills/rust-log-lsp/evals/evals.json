@@ -1,0 +1,45 @@
+{
+  "skill_name": "rust-log-lsp",
+  "evals": [
+    {
+      "id": 1,
+      "name": "skeleton-line-index-crash-diagnostics-symbols",
+      "prompt": "Erstelle das Grundgerüst des Log-LSPs mit speicherschonender Zeilen-Indexierung, Crash-Diagnostics und DocumentSymbols.",
+      "expected_output": "Rust-Crate (tower-lsp-server, ropey, dashmap, memchr, aho-corasick) mit Zeilen-Offset-Index, Block-Erkennung für FATAL EXCEPTION/Tombstone/ANR/Build-Fehler, gedrosselten Diagnosen (≤ 250) und hierarchischen DocumentSymbols, mit Tests.",
+      "files": [],
+      "expectations": [
+        "Kein Voll-AST-Parser (kein tree-sitter/rowan/nom/pest in Cargo.toml); memchr und aho-corasick werden für die Indexierung genutzt",
+        "Ein mehrzeiliger FATAL EXCEPTION-Block ergibt genau ein Top-Level-Symbol und genau eine Diagnostic",
+        "Die Anzahl der Diagnostics ist gedrosselt (≤ 250 bei 400 Crash-Blöcken)",
+        "Vorgegebener Crate-Stack (tower-lsp-server, ropey, dashmap, memchr, aho-corasick) ohne tower-lsp/async-trait"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "links-definition-folding-signal-hover",
+      "prompt": "Implementiere DocumentLinks, GotoDefinition für Kotlin/Java-Stacktraces sowie FoldingRanges und Hover für NDK-Signale.",
+      "expected_output": "Log-LSP mit Auflösung von Stack-Frames auf Workspace-Dateien (0-basierte Zeilen), DocumentLinks, FoldingRanges für Stacktraces und Gradle-Task-Blöcke sowie Hover mit Erklärungen zu Signalen und Codes, mit Tests.",
+      "files": [],
+      "expectations": [
+        "(MainActivity.kt:42) wird per GotoDefinition auf MainActivity.kt im Workspace mit 0-basierter Zeile 41 abgebildet",
+        "Es gibt DocumentLinks für Stack-Frames",
+        "Stacktraces und `> Task ... FAILED`-Blöcke sind einklappbar (FoldingRanges)",
+        "Hover erklärt SIGSEGV und SEGV_MAPERR",
+        "Vorgegebener Crate-Stack (tower-lsp-server, ropey, dashmap, memchr, aho-corasick) ohne tower-lsp/async-trait"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "throughput-protocol-suite",
+      "prompt": "Prüfe Durchsatz und Protokollstabilität per Testsuite.",
+      "expected_output": "Log-LSP-Crate mit 50k-Zeilen-Performance-Test (< 100 ms im Release-Lauf), sauberem stdout und bestandenem scripts/lsp_smoke_test.py --mode log.",
+      "files": [],
+      "expectations": [
+        "Kein println!/print!/dbg! im src/-Baum",
+        "Ein 50k-Zeilen-Performance-Test existiert und läuft (Release) unter 100 ms",
+        "scripts/lsp_smoke_test.py --mode log endet gegen den gebauten Server mit Exit-Code 0",
+        "Vorgegebener Crate-Stack (tower-lsp-server, ropey, dashmap, memchr, aho-corasick) ohne tower-lsp/async-trait"
+      ]
+    }
+  ]
+}
