@@ -181,6 +181,12 @@ impl LanguageServer for Backend {           // kein #[async_trait]
 Wichtig: `DashMap`-Guards (`get`, `get_mut`) nie über ein `.await` halten – das blockiert den Shard und führt bei
 parallelen Requests zu Deadlocks.
 
+**Falle von `tower-lsp-server` 0.23 (beobachtet):** Ein nicht dekodierbarer Frame beendet den Server still mit
+Exit-Code 0 und nur einer `ERROR`-Zeile auf stderr (`failed to decode message`). Gilt für kaputtes JSON, laut
+Quellcode auch für gültiges JSON ohne JSON-RPC-Form und `Content-Type` ohne `charset=utf-8`. Soll der Server das
+überleben, einen kleinen Eingangsfilter vor `Server::new` schalten (Frames lesen, prüfen, ungültige verwerfen und
+auf stderr melden, den Rest weiterreichen) und mit einem Protokolltest absichern.
+
 ## 3. Lexer und CST
 
 - `SyntaxKind` als `#[repr(u16)]`-Enum mit Token (`IDENT`, `INT_LIT`, `STRING_LIT`, `L_BRACE`, …, `WHITESPACE`,

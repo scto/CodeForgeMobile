@@ -155,6 +155,12 @@ impl LanguageServer for Backend {                                   // kein #[as
 
 `DashMap`-Guards nie über ein `.await` halten (Deadlock-Gefahr bei parallelen Requests).
 
+**Falle von `tower-lsp-server` 0.23 (beobachtet):** Ein nicht dekodierbarer Frame beendet den Server still mit
+Exit-Code 0 und nur einer `ERROR`-Zeile auf stderr (`failed to decode message`). Gilt für kaputtes JSON, laut
+Quellcode auch für gültiges JSON ohne JSON-RPC-Form und `Content-Type` ohne `charset=utf-8`. Soll der Server das
+überleben, einen kleinen Eingangsfilter vor `Server::new` schalten (Frames lesen, prüfen, ungültige verwerfen und
+auf stderr melden, den Rest weiterreichen) und mit einem Protokolltest absichern.
+
 ## 3. Diagnosen
 
 Jede Regel hat einen stabilen `code` (für Quick-Fixes und Tests) und `source: "properties"`.

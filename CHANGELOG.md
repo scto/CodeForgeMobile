@@ -28,6 +28,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   und `Android.bp`), Smoke-Test `scripts/lsp_smoke_test.py --mode aidl` (JSON-RPC über stdio) und drei Evals.
   / New Claude skill for building an AIDL language server in Rust, with spec reference, stdio smoke test and evals.
 
+### Geändert / Changed
+- **Skills `rust-aidl-lsp` und `rust-properties-lsp`:** Hinweis ergänzt, dass `tower-lsp-server` 0.23 bei einem
+  nicht dekodierbaren Frame still beendet, samt Gegenmittel (Eingangsfilter). / Added the tower-lsp-server
+  bad-frame pitfall to both skills.
+
 ## [3.8.1] - 2026-12-09
 
 ### Hinzugefügt / Added
