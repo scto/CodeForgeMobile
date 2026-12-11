@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Key
@@ -71,7 +70,6 @@ import com.codeforge.ui3.CfCard
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfDialog
-import com.codeforge.ui3.CfEmptyState
 import com.codeforge.ui3.CfIconButton
 import com.codeforge.ui3.CfPanelHeader
 import com.codeforge.ui3.CfPrimaryButton
@@ -147,7 +145,10 @@ fun AgentScreen(
         }
         state.pendingQuestion?.let { QuestionCard(it, onEvent) }
         state.pendingApproval?.let { ApprovalCard(it, onEvent) }
-        if (state.tab == AgentTab.CHAT) InputRow(state, onEvent)
+        if (state.tab == AgentTab.CHAT) {
+            InputRow(state, onEvent)
+            AgentInputFooter(state, onEvent)
+        }
     }
     if (state.showConnections) ConnectionsDialog(state, onEvent)
     if (state.showTools) ToolsDialog(state, onEvent)
@@ -162,12 +163,7 @@ private fun ChatBody(
 ) {
     Column(modifier) {
         if (state.items.isEmpty()) {
-            CfEmptyState(
-                title = stringRes(R.string.agent_title),
-                message = stringRes(R.string.agent_empty_hint),
-                icon = Icons.Filled.AutoAwesome,
-                modifier = Modifier.weight(1f),
-            )
+            AgentWelcome(state, onEvent, Modifier.weight(1f).fillMaxWidth())
         } else {
             LazyColumn(
                 state = listState,
@@ -469,6 +465,7 @@ private fun ToolsDialog(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             stringRes(R.string.agent_tool_rule_deny),
         )
         LazyColumn(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+            item(key = "scope") { AgentScopeCards(state, onEvent) }
             item {
                 Text(stringRes(R.string.agent_tools_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
                 Text(
@@ -484,22 +481,32 @@ private fun ToolsDialog(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             state.tools.groupBy { it.changes }.forEach { (changes, tools) ->
                 item(key = "h-$changes") {
                     Text(
-                        stringRes(if (changes) R.string.agent_tools_section_change else R.string.agent_tools_section_read).uppercase(),
+                        stringRes(if (changes) R.string.agent_tools_section_change else R.string.agent_tools_section_read).uppercase() +
+                            "  ·  " + tools.size,
                         style = MaterialTheme.typography.labelSmall,
                         color = CfColors.textSecondary,
                         modifier = Modifier.padding(top = CfSpace.S),
                     )
                 }
-                items(tools, key = { it.name }) { tool -> ToolRuleRow(tool, state.toolRules[tool.name], labels, onEvent) }
+                items(tools, key = { it.name }) { tool -> ToolRuleRow(tool, state.toolRules[tool.name], labels, state.mode, onEvent) }
             }
         }
     }
 }
 
 @Composable
-private fun ToolRuleRow(tool: AgentToolUi, rule: ToolRule?, labels: List<String>, onEvent: (AgentUiEvent) -> Unit) {
+private fun ToolRuleRow(tool: AgentToolUi, rule: ToolRule?, labels: List<String>, mode: PermissionMode, onEvent: (AgentUiEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(CfSpace.Xs)) {
-        Text(tool.name, style = MaterialTheme.typography.titleSmall, fontFamily = FontFamily.Monospace, color = CfColors.text)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tool.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontFamily = FontFamily.Monospace,
+                color = CfColors.text,
+                modifier = Modifier.weight(1f),
+            )
+            EffectiveRuleBadge(tool, mode, rule)
+        }
         Text(tool.description, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 2)
         CfSegmentedControl(
             options = labels,

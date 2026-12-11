@@ -56,6 +56,19 @@ In der Nachricht hängen Erwähnungen Inhalte direkt an, sodass der Agent sie ni
 
 Beim Tippen von `@` erscheinen Vorschläge; nach `@file:` bzw. `@folder:` werden passende Pfade unscharf gesucht.
 
+## Einstieg
+
+Ein leerer Chat zeigt Projekt und aktives Modell („Anbieter · Modell“) und vier Vorschläge: Projektstruktur
+erklären, geöffnete Datei überprüfen (hängt die aktive Datei per `@file:` an), fehlgeschlagenen Build erklären
+(hängt `@problems` an) und „Wo wird etwas behandelt?“ (füllt nur die Eingabe vor). Unter der Eingabe stehen Projekt
+und Modell; **Einstellungen** öffnet Werkzeuge & Berechtigungen.
+
+Der Dialog **Werkzeuge** zeigt oben, ob die Projektregeln bestätigt sind, und den Ordner, auf den der Agent beschränkt
+ist. Jedes Werkzeug trägt ein Abzeichen mit seiner Wirkung im aktuellen Modus: *Erlaubt*, *Fragt* oder *Gesperrt*.
+
+`get_app_settings` liest die Einstellungen der IDE selbst (Theme, Farbschema, Dichte, Editor-Schrift und -Größe,
+Tabweite, Umbruch …) – nur lesend.
+
 ## Reiter
 
 | Reiter | Inhalt |

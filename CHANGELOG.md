@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **KI-Agent, Einstieg und Bereich:** Leerer Chat mit Projekt, Modell und vier Vorschlägen (Struktur, Datei prüfen,
+  Build-Fehler, „Wo wird … behandelt?“); Fußzeile mit Projekt · Modell und „Einstellungen“; im Werkzeug-Dialog Karten
+  für Vertrauen und Dateisystem-Bereich, Zähler je Abschnitt und Abzeichen Erlaubt/Fragt/Gesperrt je Werkzeug; neues
+  Werkzeug `get_app_settings`. / Agent welcome with starter prompts, model footer, scope cards, effective permission
+  badges and a read-only `get_app_settings` tool.
 - **KI-Agent, Reiter und automatischer Kontext:** Das Agenten-Panel hat jetzt die Reiter Chat, Aktivität (alle
   Werkzeugaufrufe mit Ergebnis), Plan (Aufgabenliste mit Fortschritt), Änderungen (alle Züge mit Diff, „Im Editor
   öffnen“ und „Rückgängig“) und Kontext. Im Kontext-Reiter wird festgelegt, was jede Nachricht automatisch mitbringt:

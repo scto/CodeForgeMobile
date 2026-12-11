@@ -133,6 +133,8 @@ data class AgentUiState(
     val contextPreview: List<AgentContextSectionUi> = emptyList(),
     /** Die Vorschau wird gerade gebaut. */
     val contextLoading: Boolean = false,
+    /** Aktiver Anbieter und Modell, z. B. „OpenRouter · free“; leer, solange unbekannt. */
+    val modelLabel: String = "",
 ) {
     /** Werkzeugaufrufe in zeitlicher Reihenfolge (Reiter „Aktivität“). */
     val activity: List<AgentChatItem.ToolCall> get() = items.filterIsInstance<AgentChatItem.ToolCall>()
@@ -140,6 +142,9 @@ data class AgentUiState(
     /** Änderungen aller Züge, neueste zuerst (Reiter „Änderungen“). */
     val changes: List<AgentChatItem.Changes> get() = items.filterIsInstance<AgentChatItem.Changes>().asReversed()
 }
+
+/** Vorschläge im leeren Chat; [send] = sofort senden, sonst nur die Eingabe vorbefüllen. */
+enum class AgentStarter(val send: Boolean) { STRUCTURE(true), REVIEW_FILE(true), BUILD_FAILED(true), FIND_HANDLING(false) }
 
 /** Reiter des Agenten-Panels. */
 enum class AgentTab { CHAT, ACTIVITY, PLAN, CHANGES, CONTEXT }
@@ -180,6 +185,9 @@ sealed interface AgentUiEvent {
 
     /** Erwähnung aus den Vorschlägen übernehmen (ersetzt das angefangene Wort). */
     data class PickMention(val mention: String) : AgentUiEvent
+
+    /** Vorschlag aus dem leeren Chat übernehmen. */
+    data class UseStarter(val starter: AgentStarter) : AgentUiEvent
 
     /** Reiter wechseln. */
     data class SelectTab(val tab: AgentTab) : AgentUiEvent

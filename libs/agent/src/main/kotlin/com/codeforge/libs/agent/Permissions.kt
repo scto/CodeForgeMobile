@@ -105,3 +105,17 @@ class AgentPermissionPolicy(
         }
     }
 }
+
+/**
+ * Was ein Aufruf eines Werkzeugs der Art [kind] im Modus [mode] mit der Regel [rule] bewirkt, wie in
+ * [AgentPermissionPolicy.check]: [ToolRule.ALLOW] läuft ohne Rückfrage, [ToolRule.ASK] fragt, [ToolRule.DENY] wird abgelehnt.
+ */
+fun effectiveToolRule(kind: ToolKind, mode: PermissionMode, rule: ToolRule?): ToolRule {
+    val planBlocked = mode == PermissionMode.PLAN_ONLY && kind != ToolKind.READ
+    return when {
+        rule == ToolRule.DENY || planBlocked -> ToolRule.DENY
+        rule != null -> rule
+        kind == ToolKind.READ || mode == PermissionMode.AUTO_ACCEPT -> ToolRule.ALLOW
+        else -> ToolRule.ASK
+    }
+}

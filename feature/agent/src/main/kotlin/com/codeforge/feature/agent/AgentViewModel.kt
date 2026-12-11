@@ -76,6 +76,7 @@ class AgentViewModel @Inject constructor(
     private val openFileBridge: com.codeforge.core.navigation.OpenFileRequestBridge? = null,
     private val ideEditor: com.codeforge.core.domain.extension.ide.IdeEditorBridge? = null,
     private val terminalTranscript: com.codeforge.core.domain.agent.TerminalTranscriptSource? = null,
+    private val appSettings: com.codeforge.core.domain.agent.AppSettingsSnapshot? = null,
     private val llmFactory: AgentLlmFactory,
 ) : ViewModel() {
 
@@ -150,6 +151,7 @@ class AgentViewModel @Inject constructor(
             policy.rules = rules
             val context = runCatching { connections.contextSettings.load() }.getOrDefault(com.codeforge.libs.agent.AgentContextSettings())
             _state.update { it.copy(toolRules = rules, contextSettings = context) }
+            aiRepository.getAiOptions().collect { o -> _state.update { it.copy(modelLabel = AgentStarters.modelLabel(o)) } }
         }
         // Ohne Schlüssel für den aktiven Anbieter zuerst die Einrichtung zeigen.
         viewModelScope.launch {
@@ -200,7 +202,7 @@ class AgentViewModel @Inject constructor(
                 updateMentionSuggestions(event.value)
             }
             is AgentUiEvent.PickMention -> pickMention(event.mention)
-            is AgentUiEvent.SelectTab, is AgentUiEvent.SetContextPart, AgentUiEvent.RefreshContextPreview, is AgentUiEvent.OpenFile ->
+            is AgentUiEvent.UseStarter, is AgentUiEvent.SelectTab, is AgentUiEvent.SetContextPart, AgentUiEvent.RefreshContextPreview, is AgentUiEvent.OpenFile ->
                 onViewEvent(event)
             is AgentUiEvent.ShowTools -> showTools(event.show)
             is AgentUiEvent.SetToolRule -> setToolRule(event.name, event.rule)
@@ -287,6 +289,10 @@ class AgentViewModel @Inject constructor(
                 refreshContextPreview()
             }
             AgentUiEvent.RefreshContextPreview -> refreshContextPreview()
+            is AgentUiEvent.UseStarter -> viewModelScope.launch {
+                _state.update { it.copy(input = AgentStarters.message(event.starter, session?.ide)) }
+                if (event.starter.send) send()
+            }
             is AgentUiEvent.OpenFile -> session?.let { s ->
                 openFileBridge?.let { bridge -> viewModelScope.launch { BridgeAgentEditor(bridge, s.root).open(event.path, null) } }
             }
@@ -370,7 +376,7 @@ class AgentViewModel @Inject constructor(
         _state.value = AgentUiState(
             rootPath = rootPath, mode = policy.mode, mcpServers = _state.value.mcpServers,
             showConnections = _state.value.showConnections, mcpHost = _state.value.mcpHost,
-            toolRules = _state.value.toolRules, contextSettings = _state.value.contextSettings,
+            toolRules = _state.value.toolRules, contextSettings = _state.value.contextSettings, modelLabel = _state.value.modelLabel,
         )
         if (restore && rootPath.isNotEmpty()) restoreHistory(rootPath)
         syncMcp(rootPath)
@@ -428,6 +434,7 @@ class AgentViewModel @Inject constructor(
                 git = git,
                 editor = openFileBridge?.let { BridgeAgentEditor(it, root) },
             ) +
+            listOfNotNull(appSettings?.let { s -> com.codeforge.libs.agent.AppSettingsTool { s.read() } }) +
             com.codeforge.libs.agent.WebTools.create(checkpoint) +
             com.codeforge.libs.agent.InteractionTools.create(
                 questioner = questioner,
