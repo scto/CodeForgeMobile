@@ -4,7 +4,8 @@ TextMate-Grammatik, Snippets, Formatierer, Befehlen für die Befehlspalette und 
 
 Sprachen: Kotlin (kmp-lsp, ktfmt), Java (JDT LS, google-java-format), XML (LemMinX, xmllint), Dart (Dart Analysis
 Server, dart format), JSON (light-json-lsp, jq), Bash (bash-language-server, shfmt), Python (Pyright, Ruff Format),
-C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert), Zig (ZLS, zig fmt).
+C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert), Zig (ZLS, zig fmt) sowie
+AIDL, Properties, Log und Smali mit eigenen Sprachservern aus lsp-servers/ (Rust, im Plugin mitgeliefert, nur TextMate).
 
 ID: com.codeforge.plugin.<sprache>-suite   Publisher: codeforge   apiVersion 6, Berechtigungen `native` (+ `shell` für Dart)
 
@@ -118,9 +119,14 @@ FEATURES = {
     "toml": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename"],
     "typescript": ALL_FEATURES,
     "rust": ALL_FEATURES,
+    # Eigene Sprachserver (lsp-servers/, Rust).
+    "aidl": ["diagnostics", "codeActions", "navigation"],
+    "properties": ["completion", "diagnostics", "codeActions"],
+    "log": ["diagnostics", "hover", "navigation"],
+    "smali": ["diagnostics", "hover", "navigation", "rename"],
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
+LSP_SETTINGS = {"aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
                 "kotlin": ["lspServer"], "java": ["lspServer"]}
 
 
@@ -805,8 +811,129 @@ def rust():
     }
 
 
-SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig, flutter, yaml, toml, typescript, rust]
-ORDER = {"kotlin": 10, "java": 20, "xml": 30, "dart": 40, "flutter": 45, "json": 50, "yaml": 52, "toml": 54, "bash": 60,
+def _own_lsp(lang, label, languages):
+    """Eigener Sprachserver aus lsp-servers/ – liegt im Plugin, startet über bin/run.sh."""
+    return {"id": f"{lang}-lsp", "label": label, "languages": languages,
+            "command": ["/system/bin/env", "RUST_LOG=${setting:logLevel}", "/system/bin/sh", "${pluginDir}/bin/run.sh",
+                        f"{lang}-lsp"]}
+
+
+# Einzige Einstellung der eigenen Server: Ausführlichkeit des Protokolls auf stderr (RUST_LOG, tracing).
+OWN_LSP_SETTINGS = [_choice("logLevel", "Protokoll des Sprachservers",
+                            "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).", "warn",
+                            [("error", "Nur Fehler"), ("warn", "Warnungen"), ("info", "Info"), ("debug", "Debug")])]
+
+
+def _own_lsp_cmd(lang, title):
+    return _cmd(f"{lang}.suite.lsp", f"{title}: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                keywords=[f"{lang}-lsp", "lsp", "sprachserver"])
+
+
+def aidl():
+    return {
+        "lang": "aidl", "name": "AIDL Suite",
+        "languages": [_language("aidl", "aidl", None, "source.aidl", "suite:aidl.tmLanguage.json", ["aidl"])],
+        "lsp": _own_lsp("aidl", "aidl-lsp (AIDL)", ["aidl"]),
+        "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
+        "commands": [
+            _cmd("aidl.suite.compile", "AIDL: Datei mit aidl prüfen", "cfm.terminal.run",
+                 {"command": 'a=$(ls -d "$ANDROID_HOME"/build-tools/*/aidl 2>/dev/null | sort -V | tail -n1); '
+                             '[ -x "$a" ] || { echo "aidl nicht gefunden (Build-Tools im SDK-Manager installieren)"; exit 1; }; '
+                             '"$a" --lang=java -o "$TMPDIR/aidl-out" "${file}" && echo OK'},
+                 ["aidl", "kompilieren", "prüfen", "build-tools"], file=True),
+            _cmd("aidl.suite.list", "AIDL: Interfaces im Projekt auflisten", "cfm.terminal.run",
+                 {"command": "grep -rn --include=*.aidl -E '^\\s*(oneway\\s+)?interface ' ."},
+                 ["interface", "liste", "suchen"]),
+            _own_lsp_cmd("aidl", "AIDL"),
+        ],
+        "description": "AIDL komplett: eigener Sprachserver aidl-lsp (Rust, im Plugin für arm64-v8a, armeabi-v7a und "
+                       "x86_64 enthalten) mit Fehlerprüfung (Richtungsangaben in/out/inout, oneway-Regeln, doppelte "
+                       "Methoden, fehlende Imports), Schnellkorrekturen und Sprung zur Definition über Dateigrenzen; "
+                       "TextMate-Grammatik, Snippets (Interface, Callback, Parcelable, Enum, Union) und Befehle.",
+        "tags": ["aidl", "android", "binder", "lsp", "ipc"], "categories": ["languages/android/aidl", "bundles"],
+    }
+
+
+def properties():
+    return {
+        "lang": "properties", "name": "Properties Suite",
+        "languages": [_language("properties", "properties", None, "source.java-properties",
+                                "prop/properties.tmLanguage.json", ["properties"])],
+        "lsp": _own_lsp("properties", "properties-lsp (Properties)", ["properties"]),
+        "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL],
+        "provides": _store("properties.grammar"), "bundle": "rust-lsp",
+        "commands": [
+            _cmd("properties.suite.gradle", "Properties: Gradle-Eigenschaften anzeigen", "cfm.terminal.run",
+                 {"command": "./gradlew -q properties | head -n 200"}, ["gradle", "properties", "eigenschaften"]),
+            _cmd("properties.suite.local", "Properties: local.properties anlegen", "cfm.terminal.run",
+                 {"command": '[ -f local.properties ] || printf "sdk.dir=%s\\n" "$ANDROID_HOME" > local.properties; '
+                             "cat local.properties"},
+                 ["local.properties", "sdk.dir", "anlegen"]),
+            _own_lsp_cmd("properties", "Properties"),
+        ],
+        "description": "Java-/Android-Properties komplett: eigener Sprachserver properties-lsp (Rust, im Plugin "
+                       "enthalten) mit Fehlerprüfung nach java.util.Properties (Escapes, \\uXXXX, Fortsetzungszeilen, "
+                       "doppelte Schlüssel), Profilen für gradle.properties und local.properties mit Vervollständigung "
+                       "(org.gradle.*, android.*, kotlin.*) und Schnellkorrekturen; TextMate-Grammatik, Snippets und Befehle.",
+        "tags": ["properties", "gradle", "android", "lsp", "config"], "categories": ["languages/data/properties", "bundles"],
+    }
+
+
+def log():
+    return {
+        "lang": "log", "name": "Log Suite",
+        "languages": [_language("log", "log", None, "text.log", "suite:log.tmLanguage.json", ["log", "logcat"],
+                                snippets=False)],
+        "lsp": _own_lsp("log", "log-lsp (Logs)", ["log"]),
+        "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
+        "commands": [
+            _cmd("log.suite.crashes", "Log: Abstürze auflisten", "cfm.terminal.run",
+                 {"command": "grep -n -E 'FATAL EXCEPTION|ANR in|Caused by:|signal [0-9]+ \\(SIG' \"${file}\" | head -n 200"},
+                 ["absturz", "crash", "anr", "exception"], file=True),
+            _cmd("log.suite.errors", "Log: Fehler und Warnungen zählen", "cfm.terminal.run",
+                 {"command": "printf 'Fehler: %s\\nWarnungen: %s\\n' \"$(grep -c -E ' E[ /]|^e: |ERROR' \"${file}\")\" "
+                             "\"$(grep -c -E ' W[ /]|^w: |WARN' \"${file}\")\""},
+                 ["fehler", "warnungen", "zählen", "statistik"], file=True),
+            _cmd("log.suite.save", "Log: Logcat der App speichern", "cfm.terminal.run",
+                 {"command": "f=logcat-$(date +%Y%m%d-%H%M%S).log; logcat -d > \"$f\" && echo \"$f\""},
+                 ["logcat", "speichern", "export"]),
+            _own_lsp_cmd("log", "Log"),
+        ],
+        "description": "Logs komplett: eigener Sprachserver log-lsp (Rust, im Plugin enthalten, für große Dateien "
+                       "gebaut) für Logcat, Stacktraces, Tombstones, ANR und Gradle-/Kotlin-Build-Logs – Abstürze als "
+                       "Diagnosen, Gliederung, Faltung, Hover zu Signalen und Sprung von Stack-Frames in den Quelltext; "
+                       "TextMate-Grammatik und Befehle.",
+        "tags": ["log", "logcat", "stacktrace", "tombstone", "lsp"], "categories": ["languages/android/log", "bundles"],
+    }
+
+
+def smali():
+    return {
+        "lang": "smali", "name": "Smali Suite",
+        "languages": [_language("smali", "smali", None, "source.smali", "smali/syntaxes/smali.tmLanguage.json",
+                                ["smali"])],
+        "lsp": _own_lsp("smali", "smali-lsp (Smali)", ["smali"]),
+        "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
+        "commands": [
+            _cmd("smali.suite.methods", "Smali: Methoden auflisten", "cfm.terminal.run",
+                 {"command": "grep -n '^\\.method' \"${file}\""}, ["methoden", "liste", "method"], file=True),
+            _cmd("smali.suite.calls", "Smali: Aufrufe zählen", "cfm.terminal.run",
+                 {"command": "grep -o -E 'invoke-[a-z/-]+' \"${file}\" | sort | uniq -c | sort -rn"},
+                 ["invoke", "aufrufe", "statistik"], file=True),
+            _own_lsp_cmd("smali", "Smali"),
+        ],
+        "description": "Smali komplett: eigener Sprachserver smali-lsp (Rust, im Plugin enthalten) mit statischer "
+                       "Prüfung des Dalvik-Registermodells (.registers/.locals, Parameterregister, Wide-Paare), Labels "
+                       "und Formatgrenzen, Hover, Sprung zu Klassen und Membern über Dateien und Umbenennen von Labels; "
+                       "TextMate-Grammatik, Snippets und Befehle.",
+        "tags": ["smali", "dalvik", "baksmali", "reverse-engineering", "lsp"],
+        "categories": ["languages/android/smali", "bundles"],
+    }
+
+
+SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig, flutter, yaml, toml, typescript, rust,
+          aidl, properties, log, smali]
+ORDER = {"aidl": 32, "properties": 56, "log": 110, "smali": 112, "kotlin": 10, "java": 20, "xml": 30, "dart": 40, "flutter": 45, "json": 50, "yaml": 52, "toml": 54, "bash": 60,
          "python": 70, "typescript": 75, "cpp": 80, "rust": 85, "lua": 90, "zig": 100}
 
 
@@ -823,6 +950,22 @@ def _bundle_emmylua(folder):
     shutil.copy2(built / "LICENSE", folder / "licenses" / "emmylua-analyzer-rust.txt")
     return (f"* EmmyLua Analyzer {EMMYLUA_VERSION} (emmylua_ls, luafmt): https://github.com/EmmyLuaLs/emmylua-analyzer-rust"
             " – MIT-Lizenz; für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit tool-plugins/suites/build_emmylua.sh.")
+
+
+def _bundle_rust_lsp(lang, folder):
+    """Eigener Sprachserver lsp-servers/<lang>-lsp, für Android gebaut mit build_rust_lsp.sh (Cache .cache/rust-lsp-<lang>)."""
+    built = CACHE / f"rust-lsp-{lang}"
+    exe = f"{lang}-lsp"
+    if not all((built / abi / exe).is_file() for abi in BUNDLED_ABIS):
+        subprocess.run(["bash", str(HERE / "build_rust_lsp.sh"), lang, str(built)], check=True)
+    bin_dir = folder / "bin"
+    for abi in BUNDLED_ABIS:
+        (bin_dir / abi).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(built / abi / exe, bin_dir / abi / exe)
+    (bin_dir / "run.sh").write_text(RUN_SH, encoding="utf-8")
+    return (f"* {exe}: eigener Sprachserver aus CodeForge Mobile (lsp-servers/{exe}, Rust: tower-lsp-server, tokio, "
+            "ropey u. a., MIT/Apache-2.0); für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit "
+            "tool-plugins/suites/build_rust_lsp.sh.")
 
 
 # ---- Bausteine --------------------------------------------------------------------------------------------------
@@ -907,7 +1050,10 @@ def _treesitter(language, folder):
 
 def _textmate(language, folder):
     """Kopiert die App-Grammatik mit eigenem Scope `<scope>.suite` (Selbstbezüge werden mit umbenannt)."""
-    src = json.loads((ASSETS / "textmate" / language["grammar"]).read_text(encoding="utf-8"))
+    grammar = language["grammar"]
+    # "suite:<datei>" = eigene Grammatik aus tool-plugins/suites/grammars (keine in der App).
+    path = HERE / "grammars" / grammar[6:] if grammar.startswith("suite:") else ASSETS / "textmate" / grammar
+    src = json.loads(path.read_text(encoding="utf-8"))
     scope, own = language["scope"], language["scope"] + ".suite"
 
     def rename(node):
@@ -948,6 +1094,8 @@ GRAMMAR_SRC = {
 
 def _notice_line(language):
     name = language["ts_name"]
+    if language["ts"] is None:
+        return f"* {language['id']}: nur TextMate-Grammatik, kein Tree-sitter-Parser."
     head = f"* Tree-sitter-Grammatik ({name}): {GRAMMAR_SRC[name]} – MIT-Lizenz."
     if language["ts"] == "src":
         commit = TS_SOURCES[name][1]
@@ -969,11 +1117,12 @@ def build(spec, out):
     ts_items, grammars, snippets = [], [], []
     for language in spec["languages"]:
         name, lid = language["ts_name"], language["id"]
-        ts = {"languageId": lid, "name": name, "extensions": language["extensions"],
-              "libraries": _treesitter(language, folder), "highlights": f"queries/{name}/highlights.scm"}
-        if "locals" in language["queries"]:
-            ts["locals"] = f"queries/{name}/locals.scm"
-        ts_items.append(ts)
+        if language["ts"] is not None:
+            ts = {"languageId": lid, "name": name, "extensions": language["extensions"],
+                  "libraries": _treesitter(language, folder), "highlights": f"queries/{name}/highlights.scm"}
+            if "locals" in language["queries"]:
+                ts["locals"] = f"queries/{name}/locals.scm"
+            ts_items.append(ts)
         scope, grammar_path = _textmate(language, folder)
         grammars.append({"languageId": lid, "scopeName": scope, "path": grammar_path,
                          "extensions": language["extensions"]})
@@ -983,6 +1132,8 @@ def build(spec, out):
     notices = [_notice_line(lng) for lng in spec["languages"]]
     if spec.get("bundle") == "emmylua":
         notices.append(_bundle_emmylua(folder))
+    elif spec.get("bundle") == "rust-lsp":
+        notices.append(_bundle_rust_lsp(lang, folder))
     tools_note = ("* Sprachserver und Formatierer sind im Plugin enthalten (siehe oben)." if spec.get("bundle") else
                   "* Sprachserver und Formatierer werden nicht mitgeliefert; die App lädt sie nach Bestätigung "
                   "(contributes.requires).")
@@ -995,7 +1146,7 @@ def build(spec, out):
         "treeSitterGrammars": ts_items,
         "grammars": grammars,
         "snippets": snippets,
-        "formatters": [spec["formatter"]],
+        "formatters": [spec["formatter"]] if spec.get("formatter") else [],
         "commands": spec["commands"],
         "settings": {"title": spec["name"].replace(" Suite", ""), "group": "languages", "icon": "code",
                      "order": ORDER[lang],
@@ -1014,11 +1165,11 @@ def build(spec, out):
     m["hasSettings"] = {
         "type": "languageSuite",
         "lsp": {"server": spec.get("lspDefault") or lsps[0]["id"], "features": FEATURES[lang], "settings": lsp_keys},
-        "formatter": {"id": spec["formatter"]["id"],
-                      "settings": [s["key"] for s in spec["settings"] if s["key"] not in lsp_keys]},
-        "languageFiles": True,
-        "commands": True,
     }
+    if spec.get("formatter"):
+        m["hasSettings"]["formatter"] = {"id": spec["formatter"]["id"],
+                                         "settings": [s["key"] for s in spec["settings"] if s["key"] not in lsp_keys]}
+    m["hasSettings"].update({"languageFiles": True, "commands": True})
     pluginkit.dump_json(folder / "plugin.json", m)
     # Manifest ohne Binärdateien im Repo, damit Tests (core/domain, SuitePluginsValidTest) es gegen den Parser prüfen.
     pluginkit.dump_json(HERE / "manifests" / f"{pid}.json", m)

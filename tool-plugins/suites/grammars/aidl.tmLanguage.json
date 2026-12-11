@@ -1,0 +1,85 @@
+{
+  "name": "AIDL",
+  "scopeName": "source.aidl",
+  "fileTypes": [
+    "aidl"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "begin": "\"",
+      "end": "\"|$",
+      "name": "string.quoted.double.aidl",
+      "patterns": [
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.aidl"
+        }
+      ]
+    },
+    {
+      "begin": "'",
+      "end": "'|$",
+      "name": "string.quoted.single.aidl",
+      "patterns": [
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.aidl"
+        }
+      ]
+    },
+    {
+      "match": "@[A-Za-z_][A-Za-z0-9_.]*",
+      "name": "storage.type.annotation.aidl"
+    },
+    {
+      "match": "\\b(package|import)\\b",
+      "name": "keyword.other.import.aidl"
+    },
+    {
+      "match": "\\b(interface|parcelable|enum|union)\\b",
+      "name": "storage.type.aidl"
+    },
+    {
+      "match": "\\b(oneway|const|in|out|inout|cpp_header|ndk_header|rust_type)\\b",
+      "name": "storage.modifier.aidl"
+    },
+    {
+      "match": "\\b(void|boolean|byte|char|int|long|float|double|String|CharSequence|List|Map|IBinder|FileDescriptor|ParcelFileDescriptor|ParcelableHolder)\\b",
+      "name": "support.type.builtin.aidl"
+    },
+    {
+      "match": "\\b(true|false|null)\\b",
+      "name": "constant.language.aidl"
+    },
+    {
+      "match": "\\b(?:0[xX][0-9a-fA-F]+[lL]?|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?[fFlLdD]?)\\b",
+      "name": "constant.numeric.aidl"
+    },
+    {
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+      "name": "entity.name.type.aidl"
+    },
+    {
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()",
+      "name": "entity.name.function.aidl"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "begin": "/\\*",
+          "end": "\\*/",
+          "name": "comment.block.aidl"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.aidl"
+        }
+      ]
+    }
+  }
+}

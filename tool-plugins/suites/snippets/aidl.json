@@ -1,0 +1,82 @@
+{
+  "Interface": {
+    "prefix": "interface",
+    "body": [
+      "package ${1:com.example};",
+      "",
+      "interface ${2:IService} {",
+      "    ${3:void} ${4:doWork}(${5});$0",
+      "}"
+    ],
+    "description": "AIDL-Interface"
+  },
+  "Oneway-Callback": {
+    "prefix": "oneway",
+    "body": [
+      "oneway interface ${1:ICallback} {",
+      "    void ${2:onResult}(${3:int code});$0",
+      "}"
+    ],
+    "description": "Callback ohne Rückgabe (asynchron)"
+  },
+  "Methode": {
+    "prefix": "method",
+    "body": [
+      "${1:int} ${2:name}(${3:in} ${4:String} ${5:arg});$0"
+    ],
+    "description": "Methode mit Richtungsangabe"
+  },
+  "Parcelable (strukturiert)": {
+    "prefix": "parcelable",
+    "body": [
+      "package ${1:com.example};",
+      "",
+      "parcelable ${2:Data} {",
+      "    ${3:int} ${4:id};$0",
+      "}"
+    ],
+    "description": "Strukturiertes Parcelable"
+  },
+  "Parcelable (deklariert)": {
+    "prefix": "parcelabledecl",
+    "body": [
+      "parcelable ${1:Data};"
+    ],
+    "description": "In Java/Kotlin implementiertes Parcelable"
+  },
+  "Enum": {
+    "prefix": "enum",
+    "body": [
+      "@Backing(type=\"${1:int}\")",
+      "enum ${2:State} {",
+      "    ${3:IDLE},",
+      "    ${4:RUNNING},$0",
+      "}"
+    ],
+    "description": "Enum mit Backing-Typ"
+  },
+  "Union": {
+    "prefix": "union",
+    "body": [
+      "union ${1:Value} {",
+      "    ${2:int} ${3:number};",
+      "    ${4:String} ${5:text};$0",
+      "}"
+    ],
+    "description": "Union"
+  },
+  "Konstante": {
+    "prefix": "const",
+    "body": [
+      "const ${1:int} ${2:VERSION} = ${3:1};$0"
+    ],
+    "description": "Konstante"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": [
+      "import ${1:com.example.Data};$0"
+    ],
+    "description": "Import"
+  }
+}

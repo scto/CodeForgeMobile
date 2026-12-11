@@ -1,0 +1,27 @@
+[package]
+name = "aidl-lsp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Fault-tolerant language server for Android AIDL files"
+license = "Apache-2.0"
+
+[lib]
+name = "aidl_lsp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aidl-lsp"
+path = "src/main.rs"
+
+[dependencies]
+tower-lsp-server = "0.23"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "fs", "sync", "time"] }
+dashmap = "6"
+# LSP line breaks are exactly \n, \r\n and \r -> no unicode_lines (U+2028 etc.).
+ropey = { version = "1.6", default-features = false, features = ["simd", "cr_lines"] }
+logos = "0.16"
+rowan = "0.17"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+walkdir = "2"

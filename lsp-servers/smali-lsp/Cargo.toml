@@ -1,0 +1,31 @@
+[package]
+name = "smali-lsp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Fehlertoleranter Language Server für Android-Dalvik-Smali (.smali)"
+license = "Apache-2.0"
+
+[lib]
+name = "smali_lsp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "smali-lsp"
+path = "src/main.rs"
+
+[dependencies]
+tower-lsp-server = "0.23"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "sync", "time", "fs"] }
+dashmap = "6"
+ropey = { version = "1.6", default-features = false, features = ["simd", "cr_lines"] }
+logos = "0.16"
+rowan = "0.17"
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die echten Suiten (tool-plugins/suites/manifests) werden alle als Suiten mit Voraussetzungen erkannt. */
+/** Die echten Suiten (tool-plugins/suites/manifests) mit Voraussetzungen werden alle zum Nachinstallieren erkannt. */
 class SuiteManifestsAutoInstallTest {
     private val dir = generateSequence(File("").absoluteFile) { it.parentFile }
         .map { File(it, "tool-plugins/suites/manifests") }
@@ -19,7 +19,9 @@ class SuiteManifestsAutoInstallTest {
         val parsed = files.map { PluginManifestParser.parse(it.readText()).getOrThrow() to it.parent }
         val active = ActiveContributions.of(parsed)
         val ids = SuiteRequirementAutoInstaller.suitePluginIds(active).toSet()
-        assertEquals(parsed.map { it.first.id }.toSet(), ids)
-        parsed.forEach { (m, _) -> assertTrue(m.id, active.requires.any { it.pluginId == m.id }) }
+        // Suiten mit eigenem, mitgeliefertem Sprachserver haben nichts nachzuinstallieren.
+        val withRequires = parsed.map { it.first }.filter { it.contributes.requires.isNotEmpty() }.map { it.id }.toSet()
+        assertEquals(withRequires, ids)
+        assertTrue(withRequires.size >= 15)
     }
 }

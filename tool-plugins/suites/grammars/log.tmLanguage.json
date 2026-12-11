@@ -1,0 +1,75 @@
+{
+  "name": "Log",
+  "scopeName": "text.log",
+  "fileTypes": [
+    "log",
+    "logcat"
+  ],
+  "patterns": [
+    {
+      "match": "^.*\\b(FATAL EXCEPTION|ANR in|\\*\\*\\* \\*\\*\\* \\*\\*\\*|signal \\d+ \\(SIG[A-Z]+\\)).*$",
+      "name": "invalid.illegal.crash.log"
+    },
+    {
+      "match": "^\\s*Caused by:.*$",
+      "name": "invalid.illegal.cause.log"
+    },
+    {
+      "match": "^(\\s*)(at )([\\w$.<>]+)(\\()([^:)]+)(:(\\d+))?(\\))",
+      "captures": {
+        "2": {
+          "name": "keyword.control.frame.log"
+        },
+        "3": {
+          "name": "entity.name.function.log"
+        },
+        "5": {
+          "name": "string.unquoted.file.log"
+        },
+        "7": {
+          "name": "constant.numeric.line.log"
+        }
+      }
+    },
+    {
+      "match": "^\\s*\\.\\.\\. \\d+ more$",
+      "name": "comment.line.more.log"
+    },
+    {
+      "match": "^\\s*#\\d+ pc [0-9a-f]+.*$",
+      "name": "entity.name.function.native-frame.log"
+    },
+    {
+      "match": "(?<=\\s)E(?=[/\\s])|\\b(ERROR|FATAL|error|e:)\\b|^e: ",
+      "name": "invalid.illegal.level.error.log"
+    },
+    {
+      "match": "(?<=\\s)W(?=[/\\s])|\\b(WARN|WARNING|warning|w:)\\b|^w: ",
+      "name": "markup.changed.level.warn.log"
+    },
+    {
+      "match": "(?<=\\s)I(?=[/\\s])|\\bINFO\\b",
+      "name": "markup.inserted.level.info.log"
+    },
+    {
+      "match": "(?<=\\s)[DV](?=[/\\s])|\\b(DEBUG|VERBOSE|TRACE)\\b",
+      "name": "comment.line.level.debug.log"
+    },
+    {
+      "match": "\\b\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\b|\\b\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}(?:[.,]\\d+)?\\b",
+      "name": "constant.numeric.timestamp.log"
+    },
+    {
+      "match": "\\b(?:[\\w./-]+)\\.(?:kt|java|kts|gradle|xml|cpp|c|h)(?::\\d+(?::\\d+)?)?\\b",
+      "name": "string.unquoted.path.log"
+    },
+    {
+      "match": "\\b[a-zA-Z_$][\\w$]*(?:\\.[a-zA-Z_$][\\w$]*)+(?:Exception|Error|Throwable)\\b",
+      "name": "support.class.exception.log"
+    },
+    {
+      "match": "\\b(BUILD SUCCESSFUL|BUILD FAILED|FAILURE)\\b",
+      "name": "keyword.control.build.log"
+    }
+  ]
+}

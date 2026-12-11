@@ -1,0 +1,209 @@
+//! LSP glue. Thin by design: everything else is pure functions in the other modules.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+
+use dashmap::DashMap;
+use tokio::sync::watch;
+use tower_lsp_server::jsonrpc::Result;
+use tower_lsp_server::ls_types::*;
+use tower_lsp_server::{Client, LanguageServer};
+
+use crate::ast::{ImportDecl, SourceFile, TypeRef};
+use crate::check::Scope;
+use crate::document::Document;
+use crate::index::WorkspaceIndex;
+use crate::line_index::position_to_offset;
+use crate::syntax::{SyntaxKind, TextSize};
+
+pub struct Backend {
+    client: Client,
+    docs: Arc<DashMap<Uri, Document>>,
+    index: Arc<WorkspaceIndex>,
+    /// `true` once the initial workspace scan has finished.
+    scanned: watch::Sender<bool>,
+}
+
+impl Backend {
+    pub fn new(client: Client) -> Self {
+        let (scanned, _) = watch::channel(false);
+        Self { client, docs: Arc::new(DashMap::new()), index: Arc::new(WorkspaceIndex::new()), scanned }
+    }
+
+    async fn publish(&self, uri: Uri) {
+        publish(&self.client, &self.docs, &self.index, uri).await;
+    }
+
+    async fn wait_for_scan(&self) {
+        let mut rx = self.scanned.subscribe();
+        let _ = tokio::time::timeout(Duration::from_secs(5), rx.wait_for(|done| *done)).await;
+    }
+}
+
+async fn publish(client: &Client, docs: &DashMap<Uri, Document>, index: &WorkspaceIndex, uri: Uri) {
+    // compute without holding the DashMap guard across `.await`
+    let (diags, version) = match docs.get(&uri) {
+        Some(doc) => (doc.diagnostics(index), Some(doc.version)),
+        None => return,
+    };
+    client.publish_diagnostics(uri, diags, version).await;
+}
+
+fn roots(params: &InitializeParams) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = params
+        .workspace_folders
+        .iter()
+        .flatten()
+        .filter_map(|f| f.uri.to_file_path().map(|p| p.into_owned()))
+        .collect();
+    #[allow(deprecated)]
+    if out.is_empty()
+        && let Some(root) = params.root_uri.as_ref().and_then(|u| u.to_file_path())
+    {
+        out.push(root.into_owned());
+    }
+    out
+}
+
+impl LanguageServer for Backend {
+    async fn initialize(&self, params: InitializeParams) -> Result<InitializeResult> {
+        let roots = roots(&params);
+        let index = Arc::clone(&self.index);
+        let docs = Arc::clone(&self.docs);
+        let client = self.client.clone();
+        let scanned = self.scanned.clone();
+        tokio::spawn(async move {
+            let idx = Arc::clone(&index);
+            let res = tokio::task::spawn_blocking(move || roots.iter().map(|r| idx.scan_root(r)).sum::<usize>()).await;
+            match res {
+                Ok(n) => tracing::info!("workspace scan: {n} .aidl files, {} types", index.len()),
+                Err(err) => tracing::error!("workspace scan failed: {err}"),
+            }
+            scanned.send_replace(true);
+            // types may resolve now -> refresh diagnostics of open documents
+            let uris: Vec<Uri> = docs.iter().map(|e| e.key().clone()).collect();
+            for uri in uris {
+                publish(&client, &docs, &index, uri).await;
+            }
+        });
+
+        Ok(InitializeResult {
+            capabilities: ServerCapabilities {
+                text_document_sync: Some(TextDocumentSyncCapability::Options(TextDocumentSyncOptions {
+                    open_close: Some(true),
+                    change: Some(TextDocumentSyncKind::INCREMENTAL),
+                    save: Some(TextDocumentSyncSaveOptions::Supported(true)),
+                    ..Default::default()
+                })),
+                definition_provider: Some(OneOf::Left(true)),
+                code_action_provider: Some(CodeActionProviderCapability::Options(CodeActionOptions {
+                    code_action_kinds: Some(vec![CodeActionKind::QUICKFIX]),
+                    resolve_provider: Some(false),
+                    ..Default::default()
+                })),
+                ..Default::default()
+            },
+            server_info: Some(ServerInfo { name: "aidl-lsp".into(), version: Some(env!("CARGO_PKG_VERSION").into()) }),
+            ..Default::default()
+        })
+    }
+
+    async fn initialized(&self, _: InitializedParams) {
+        tracing::info!("aidl-lsp initialized");
+    }
+
+    async fn shutdown(&self) -> Result<()> {
+        Ok(())
+    }
+
+    async fn did_open(&self, p: DidOpenTextDocumentParams) {
+        let uri = p.text_document.uri;
+        self.index.mark_open(&uri, &p.text_document.text);
+        self.docs.insert(uri.clone(), Document::new(&p.text_document.text, p.text_document.version));
+        self.publish(uri).await;
+    }
+
+    async fn did_change(&self, p: DidChangeTextDocumentParams) {
+        let uri = p.text_document.uri;
+        let text = match self.docs.get_mut(&uri) {
+            Some(mut doc) => {
+                for change in p.content_changes {
+                    doc.apply(change);
+                }
+                doc.version = p.text_document.version;
+                doc.reparse();
+                doc.text().to_string()
+            }
+            None => return,
+        }; // guard dropped here
+        self.index.mark_open(&uri, &text);
+        self.publish(uri).await;
+    }
+
+    async fn did_save(&self, p: DidSaveTextDocumentParams) {
+        self.publish(p.text_document.uri).await;
+    }
+
+    async fn did_close(&self, p: DidCloseTextDocumentParams) {
+        let uri = p.text_document.uri;
+        self.docs.remove(&uri);
+        self.index.mark_closed(&uri);
+        self.client.publish_diagnostics(uri, vec![], None).await;
+    }
+
+    async fn code_action(&self, params: CodeActionParams) -> Result<Option<CodeActionResponse>> {
+        if let Some(only) = &params.context.only
+            && !only.iter().any(|k| k.as_str() == "quickfix" || CodeActionKind::QUICKFIX.as_str().starts_with(k.as_str()))
+        {
+            return Ok(None);
+        }
+        let uri = params.text_document.uri;
+        let actions = match self.docs.get(&uri) {
+            Some(doc) => doc.code_actions(&uri, self.index.as_ref(), params.range, &params.context.diagnostics),
+            None => return Ok(None),
+        };
+        Ok(Some(actions.into_iter().map(CodeActionOrCommand::CodeAction).collect()))
+    }
+
+    async fn goto_definition(&self, params: GotoDefinitionParams) -> Result<Option<GotoDefinitionResponse>> {
+        let pos = params.text_document_position_params;
+        let qualified = match self.docs.get(&pos.text_document.uri) {
+            Some(doc) => {
+                let offset = position_to_offset(&doc.rope, pos.position);
+                qualified_name_at(doc.parse().syntax(), offset, self.index.as_ref())
+            }
+            None => None,
+        };
+        let Some(qualified) = qualified else { return Ok(None) };
+        let mut entry = self.index.get(&qualified);
+        if entry.is_none() {
+            self.wait_for_scan().await;
+            entry = self.index.get(&qualified);
+        }
+        Ok(entry.map(|e| GotoDefinitionResponse::Scalar(Location { uri: e.uri, range: e.range })))
+    }
+}
+
+/// Qualified name of the type referenced at `offset` (import or type usage).
+pub fn qualified_name_at(
+    root: crate::syntax::SyntaxNode,
+    offset: TextSize,
+    lookup: &dyn crate::check::TypeLookup,
+) -> Option<String> {
+    let tok = root
+        .token_at_offset(offset)
+        .max_by_key(|t| matches!(t.kind(), SyntaxKind::IDENT | SyntaxKind::DOT) as u8)?;
+    for node in tok.parent_ancestors() {
+        if let Some(imp) = ImportDecl::cast(node.clone()) {
+            return imp.name();
+        }
+        if let Some(ty) = TypeRef::cast(node.clone()) {
+            let file = SourceFile::cast(root.clone())?;
+            let scope = Scope::new(&file, lookup);
+            let name = ty.base_name();
+            return scope.qualify(&name).map(|(q, _)| q).or(Some(name));
+        }
+    }
+    None
+}

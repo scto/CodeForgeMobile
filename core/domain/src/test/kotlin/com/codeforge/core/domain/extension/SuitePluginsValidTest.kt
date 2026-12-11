@@ -19,11 +19,18 @@ class SuitePluginsValidTest {
     @Test
     fun allSuitesComplete() {
         assertEquals(
-            listOf("bash", "cpp", "dart", "flutter", "java", "json", "kotlin", "lua", "python", "rust", "toml", "typescript", "xml", "yaml", "zig"),
+            listOf(
+                "aidl", "bash", "cpp", "dart", "flutter", "java", "json", "kotlin", "log", "lua", "properties", "python", "rust",
+                "smali", "toml", "typescript", "xml", "yaml", "zig",
+            ),
             suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") }
         )
         suites.forEach { m ->
             val c = m.contributes
+            if (m.id in OWN_SERVER_SUITES) {
+                ownServerSuiteComplete(m)
+                return@forEach
+            }
             assertEquals(m.id, 6, m.apiVersion)
             assertTrue(m.id, PluginPermissions.NATIVE in m.permissions)
             // Ein Sprachserver oder mehrere zur Wahl (whenSetting auf eine askOnInstall-Einstellung).
@@ -46,6 +53,26 @@ class SuitePluginsValidTest {
             assertEquals(m.id, c.formatters.single().id, layout?.formatter?.id)
             assertEquals(m.id, c.settings?.items.orEmpty().map { it.key }.toSet(), layout?.assignedSettings)
         }
+    }
+
+    // Suiten mit eigenem Sprachserver aus lsp-servers/ (im Plugin): nur TextMate, kein Formatierer, nichts nachzuladen.
+    private fun ownServerSuiteComplete(m: PluginManifest) {
+        val c = m.contributes
+        assertEquals(m.id, 6, m.apiVersion)
+        assertTrue(m.id, PluginPermissions.NATIVE in m.permissions)
+        val server = c.lspServers.single()
+        assertTrue(m.id, "\${pluginDir}/bin/run.sh" in server.command)
+        assertEquals(m.id, server.id, server.command.last())
+        assertTrue(m.id, c.treeSitterGrammars.isEmpty() && c.formatters.isEmpty() && c.requires.isEmpty())
+        assertEquals(m.id, 1, c.grammars.size)
+        assertTrue(m.id, c.grammars.all { it.scopeName.endsWith(".suite") && it.languageId in server.languages })
+        assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
+        assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)
+        val layout = m.hasSettings
+        assertEquals(m.id, SettingsLayoutType.LANGUAGE_SUITE, layout?.type)
+        assertEquals(m.id, server.id, layout?.lsp?.server)
+        assertEquals(m.id, null, layout?.formatter)
+        assertEquals(m.id, c.settings?.items.orEmpty().map { it.key }.toSet(), layout?.assignedSettings)
     }
 
     @Test
@@ -87,3 +114,5 @@ class SuitePluginsValidTest {
         assertNotNull(suites.firstOrNull { it.id.contains("dart") }?.contributes?.commands?.firstOrNull { it.run?.command == CommandRun.TERMINAL })
     }
 }
+
+private val OWN_SERVER_SUITES = listOf("aidl", "log", "properties", "smali").map { "com.codeforge.plugin.$it-suite" }.toSet()

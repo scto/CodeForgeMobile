@@ -1,0 +1,160 @@
+{
+  "id": "com.codeforge.plugin.properties-suite",
+  "name": "Properties Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Java-/Android-Properties komplett: eigener Sprachserver properties-lsp (Rust, im Plugin enthalten) mit Fehlerprüfung nach java.util.Properties (Escapes, \\uXXXX, Fortsetzungszeilen, doppelte Schlüssel), Profilen für gradle.properties und local.properties mit Vervollständigung (org.gradle.*, android.*, kotlin.*) und Schnellkorrekturen; TextMate-Grammatik, Snippets und Befehle.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "properties-lsp",
+        "label": "properties-lsp (Properties)",
+        "languages": [
+          "properties"
+        ],
+        "command": [
+          "/system/bin/env",
+          "RUST_LOG=${setting:logLevel}",
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "properties-lsp"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [],
+    "grammars": [
+      {
+        "languageId": "properties",
+        "scopeName": "source.java-properties.suite",
+        "path": "textmate/properties.tmLanguage.json",
+        "extensions": [
+          "properties"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "properties",
+        "path": "snippets/properties.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "properties.suite.gradle",
+        "title": "Properties: Gradle-Eigenschaften anzeigen",
+        "category": "Properties",
+        "keywords": [
+          "gradle",
+          "properties",
+          "eigenschaften"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "./gradlew -q properties | head -n 200"
+          }
+        }
+      },
+      {
+        "id": "properties.suite.local",
+        "title": "Properties: local.properties anlegen",
+        "category": "Properties",
+        "keywords": [
+          "local.properties",
+          "sdk.dir",
+          "anlegen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "[ -f local.properties ] || printf \"sdk.dir=%s\\n\" \"$ANDROID_HOME\" > local.properties; cat local.properties"
+          }
+        }
+      },
+      {
+        "id": "properties.suite.lsp",
+        "title": "Properties: Sprachserver konfigurieren (lsp.json)",
+        "category": "Properties",
+        "keywords": [
+          "properties-lsp",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Properties",
+      "group": "languages",
+      "icon": "code",
+      "order": 56,
+      "items": [
+        {
+          "key": "logLevel",
+          "type": "choice",
+          "title": "Protokoll des Sprachservers",
+          "description": "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).",
+          "default": "warn",
+          "options": [
+            {
+              "value": "error",
+              "label": "Nur Fehler"
+            },
+            {
+              "value": "warn",
+              "label": "Warnungen"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "debug",
+              "label": "Debug"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [],
+    "provides": [
+      "com.codeforge.plugin.properties.grammar"
+    ]
+  },
+  "categories": [
+    "languages/data/properties",
+    "bundles"
+  ],
+  "tags": [
+    "properties",
+    "gradle",
+    "android",
+    "lsp",
+    "config"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "properties-lsp",
+      "features": [
+        "completion",
+        "diagnostics",
+        "codeActions"
+      ],
+      "settings": [
+        "logLevel"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

@@ -1,0 +1,27 @@
+[package]
+name = "properties-lsp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Language Server für Java-/Android-.properties (gradle.properties, local.properties)"
+license = "Apache-2.0"
+
+[lib]
+name = "properties_lsp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "properties-lsp"
+path = "src/main.rs"
+
+[dependencies]
+tower-lsp-server = "0.23"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "sync", "time"] }
+dashmap = "6"
+ropey = { version = "1.6", default-features = false, features = ["simd", "cr_lines"] }
+rowan = "0.17"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+serde_json = "1"

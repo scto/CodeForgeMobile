@@ -1,0 +1,174 @@
+{
+  "id": "com.codeforge.plugin.log-suite",
+  "name": "Log Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Logs komplett: eigener Sprachserver log-lsp (Rust, im Plugin enthalten, für große Dateien gebaut) für Logcat, Stacktraces, Tombstones, ANR und Gradle-/Kotlin-Build-Logs – Abstürze als Diagnosen, Gliederung, Faltung, Hover zu Signalen und Sprung von Stack-Frames in den Quelltext; TextMate-Grammatik und Befehle.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "log-lsp",
+        "label": "log-lsp (Logs)",
+        "languages": [
+          "log"
+        ],
+        "command": [
+          "/system/bin/env",
+          "RUST_LOG=${setting:logLevel}",
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "log-lsp"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [],
+    "grammars": [
+      {
+        "languageId": "log",
+        "scopeName": "text.log.suite",
+        "path": "textmate/log.tmLanguage.json",
+        "extensions": [
+          "log",
+          "logcat"
+        ]
+      }
+    ],
+    "snippets": [],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "log.suite.crashes",
+        "title": "Log: Abstürze auflisten",
+        "category": "Log",
+        "keywords": [
+          "absturz",
+          "crash",
+          "anr",
+          "exception"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "grep -n -E 'FATAL EXCEPTION|ANR in|Caused by:|signal [0-9]+ \\(SIG' \"${file}\" | head -n 200"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "log.suite.errors",
+        "title": "Log: Fehler und Warnungen zählen",
+        "category": "Log",
+        "keywords": [
+          "fehler",
+          "warnungen",
+          "zählen",
+          "statistik"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "printf 'Fehler: %s\\nWarnungen: %s\\n' \"$(grep -c -E ' E[ /]|^e: |ERROR' \"${file}\")\" \"$(grep -c -E ' W[ /]|^w: |WARN' \"${file}\")\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "log.suite.save",
+        "title": "Log: Logcat der App speichern",
+        "category": "Log",
+        "keywords": [
+          "logcat",
+          "speichern",
+          "export"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "f=logcat-$(date +%Y%m%d-%H%M%S).log; logcat -d > \"$f\" && echo \"$f\""
+          }
+        }
+      },
+      {
+        "id": "log.suite.lsp",
+        "title": "Log: Sprachserver konfigurieren (lsp.json)",
+        "category": "Log",
+        "keywords": [
+          "log-lsp",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Log",
+      "group": "languages",
+      "icon": "code",
+      "order": 110,
+      "items": [
+        {
+          "key": "logLevel",
+          "type": "choice",
+          "title": "Protokoll des Sprachservers",
+          "description": "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).",
+          "default": "warn",
+          "options": [
+            {
+              "value": "error",
+              "label": "Nur Fehler"
+            },
+            {
+              "value": "warn",
+              "label": "Warnungen"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "debug",
+              "label": "Debug"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [],
+    "provides": []
+  },
+  "categories": [
+    "languages/android/log",
+    "bundles"
+  ],
+  "tags": [
+    "log",
+    "logcat",
+    "stacktrace",
+    "tombstone",
+    "lsp"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "log-lsp",
+      "features": [
+        "diagnostics",
+        "hover",
+        "navigation"
+      ],
+      "settings": [
+        "logLevel"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

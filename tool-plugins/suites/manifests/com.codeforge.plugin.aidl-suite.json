@@ -1,0 +1,160 @@
+{
+  "id": "com.codeforge.plugin.aidl-suite",
+  "name": "AIDL Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "AIDL komplett: eigener Sprachserver aidl-lsp (Rust, im Plugin für arm64-v8a, armeabi-v7a und x86_64 enthalten) mit Fehlerprüfung (Richtungsangaben in/out/inout, oneway-Regeln, doppelte Methoden, fehlende Imports), Schnellkorrekturen und Sprung zur Definition über Dateigrenzen; TextMate-Grammatik, Snippets (Interface, Callback, Parcelable, Enum, Union) und Befehle.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "aidl-lsp",
+        "label": "aidl-lsp (AIDL)",
+        "languages": [
+          "aidl"
+        ],
+        "command": [
+          "/system/bin/env",
+          "RUST_LOG=${setting:logLevel}",
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "aidl-lsp"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [],
+    "grammars": [
+      {
+        "languageId": "aidl",
+        "scopeName": "source.aidl.suite",
+        "path": "textmate/aidl.tmLanguage.json",
+        "extensions": [
+          "aidl"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "aidl",
+        "path": "snippets/aidl.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "aidl.suite.compile",
+        "title": "AIDL: Datei mit aidl prüfen",
+        "category": "AIDL",
+        "keywords": [
+          "aidl",
+          "kompilieren",
+          "prüfen",
+          "build-tools"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "a=$(ls -d \"$ANDROID_HOME\"/build-tools/*/aidl 2>/dev/null | sort -V | tail -n1); [ -x \"$a\" ] || { echo \"aidl nicht gefunden (Build-Tools im SDK-Manager installieren)\"; exit 1; }; \"$a\" --lang=java -o \"$TMPDIR/aidl-out\" \"${file}\" && echo OK"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "aidl.suite.list",
+        "title": "AIDL: Interfaces im Projekt auflisten",
+        "category": "AIDL",
+        "keywords": [
+          "interface",
+          "liste",
+          "suchen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "grep -rn --include=*.aidl -E '^\\s*(oneway\\s+)?interface ' ."
+          }
+        }
+      },
+      {
+        "id": "aidl.suite.lsp",
+        "title": "AIDL: Sprachserver konfigurieren (lsp.json)",
+        "category": "AIDL",
+        "keywords": [
+          "aidl-lsp",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "AIDL",
+      "group": "languages",
+      "icon": "code",
+      "order": 32,
+      "items": [
+        {
+          "key": "logLevel",
+          "type": "choice",
+          "title": "Protokoll des Sprachservers",
+          "description": "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).",
+          "default": "warn",
+          "options": [
+            {
+              "value": "error",
+              "label": "Nur Fehler"
+            },
+            {
+              "value": "warn",
+              "label": "Warnungen"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "debug",
+              "label": "Debug"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [],
+    "provides": []
+  },
+  "categories": [
+    "languages/android/aidl",
+    "bundles"
+  ],
+  "tags": [
+    "aidl",
+    "android",
+    "binder",
+    "lsp",
+    "ipc"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "aidl-lsp",
+      "features": [
+        "diagnostics",
+        "codeActions",
+        "navigation"
+      ],
+      "settings": [
+        "logLevel"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

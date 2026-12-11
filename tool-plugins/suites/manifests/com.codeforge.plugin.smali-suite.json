@@ -1,0 +1,161 @@
+{
+  "id": "com.codeforge.plugin.smali-suite",
+  "name": "Smali Suite",
+  "version": "1.4.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Smali komplett: eigener Sprachserver smali-lsp (Rust, im Plugin enthalten) mit statischer Prüfung des Dalvik-Registermodells (.registers/.locals, Parameterregister, Wide-Paare), Labels und Formatgrenzen, Hover, Sprung zu Klassen und Membern über Dateien und Umbenennen von Labels; TextMate-Grammatik, Snippets und Befehle.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "smali-lsp",
+        "label": "smali-lsp (Smali)",
+        "languages": [
+          "smali"
+        ],
+        "command": [
+          "/system/bin/env",
+          "RUST_LOG=${setting:logLevel}",
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "smali-lsp"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [],
+    "grammars": [
+      {
+        "languageId": "smali",
+        "scopeName": "source.smali.suite",
+        "path": "textmate/smali.tmLanguage.json",
+        "extensions": [
+          "smali"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "smali",
+        "path": "snippets/smali.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "smali.suite.methods",
+        "title": "Smali: Methoden auflisten",
+        "category": "Smali",
+        "keywords": [
+          "methoden",
+          "liste",
+          "method"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "grep -n '^\\.method' \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "smali.suite.calls",
+        "title": "Smali: Aufrufe zählen",
+        "category": "Smali",
+        "keywords": [
+          "invoke",
+          "aufrufe",
+          "statistik"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "grep -o -E 'invoke-[a-z/-]+' \"${file}\" | sort | uniq -c | sort -rn"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "smali.suite.lsp",
+        "title": "Smali: Sprachserver konfigurieren (lsp.json)",
+        "category": "Smali",
+        "keywords": [
+          "smali-lsp",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Smali",
+      "group": "languages",
+      "icon": "code",
+      "order": 112,
+      "items": [
+        {
+          "key": "logLevel",
+          "type": "choice",
+          "title": "Protokoll des Sprachservers",
+          "description": "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).",
+          "default": "warn",
+          "options": [
+            {
+              "value": "error",
+              "label": "Nur Fehler"
+            },
+            {
+              "value": "warn",
+              "label": "Warnungen"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "debug",
+              "label": "Debug"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [],
+    "provides": []
+  },
+  "categories": [
+    "languages/android/smali",
+    "bundles"
+  ],
+  "tags": [
+    "smali",
+    "dalvik",
+    "baksmali",
+    "reverse-engineering",
+    "lsp"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "smali-lsp",
+      "features": [
+        "diagnostics",
+        "hover",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "logLevel"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

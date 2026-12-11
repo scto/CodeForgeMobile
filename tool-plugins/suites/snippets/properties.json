@@ -1,0 +1,46 @@
+{
+  "Gradle-Eigenschaften": {
+    "prefix": "gradleprops",
+    "body": [
+      "org.gradle.jvmargs=-Xmx${1:2048}m -Dfile.encoding=UTF-8",
+      "org.gradle.caching=true",
+      "org.gradle.parallel=true",
+      "android.useAndroidX=true",
+      "kotlin.code.style=official",
+      "android.nonTransitiveRClass=true$0"
+    ],
+    "description": "Übliche gradle.properties"
+  },
+  "local.properties": {
+    "prefix": "localprops",
+    "body": [
+      "sdk.dir=${1:/data/data/com.codeforge.app/files/home/android-sdk}$0"
+    ],
+    "description": "Pfad zum Android-SDK"
+  },
+  "Signierung": {
+    "prefix": "signing",
+    "body": [
+      "storeFile=${1:release.jks}",
+      "storePassword=${2}",
+      "keyAlias=${3:release}",
+      "keyPassword=${4}$0"
+    ],
+    "description": "keystore.properties (nicht einchecken)"
+  },
+  "Eintrag": {
+    "prefix": "kv",
+    "body": [
+      "${1:key}=${2:value}$0"
+    ],
+    "description": "Schlüssel=Wert"
+  },
+  "Kommentar-Abschnitt": {
+    "prefix": "section",
+    "body": [
+      "# --- ${1:Abschnitt} ---",
+      "$0"
+    ],
+    "description": "Abschnittskommentar"
+  }
+}

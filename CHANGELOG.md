@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Vier neue Sprach-Suiten mit eigenen Sprachservern (jetzt 19):** AIDL, Properties, Log und Smali. Die Server
+  (`lsp-servers/`, Rust, aus den Skills `rust-aidl-lsp`, `rust-properties-lsp`, `rust-log-lsp`, `rust-smali-lsp`)
+  liegen für arm64-v8a, armeabi-v7a und x86_64 im Plugin – keine Installation nötig. Dazu TextMate-Grammatiken (neu
+  für AIDL und Logs), Snippets, Befehle und eine Einstellungsseite unter „Sprachen“ (Protokollstufe des Servers).
+  Bauen: `tool-plugins/suites/build_rust_lsp.sh`, `build_suites.py`. / Four new language suites (AIDL, properties,
+  log, smali) with bundled Rust language servers.
+
 ### Behoben / Fixed
 - **Terminal-Schriftgröße:** blieb bei manchen Bildschirmdichten (z. B. 2,25) bei 12 stehen, weil Termux Pixel in
   2er-Schritten speichert und 13 sp beim Zurückrechnen wieder 12 sp ergab. Die Einstellung merkt sich jetzt die
