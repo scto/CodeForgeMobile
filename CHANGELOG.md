@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Terminal-Schriftgröße:** blieb bei manchen Bildschirmdichten (z. B. 2,25) bei 12 stehen, weil Termux Pixel in
+  2er-Schritten speichert und 13 sp beim Zurückrechnen wieder 12 sp ergab. Die Einstellung merkt sich jetzt die
+  gewählte Größe; nur ein Zoom im Terminal überschreibt sie. / Terminal font size no longer sticks at 12 on some
+  screen densities.
+- **Sprach-Suiten:** Schlägt das automatische Nachinstallieren der Programme fehl (Netz, Paketverwaltung beim Start
+  nicht bereit), versucht die App es nach 10 Minuten erneut, sobald sie wieder im Vordergrund ist – vorher erst nach
+  einem Neustart. / Failed automatic suite tool installs are retried when the app returns to the foreground.
+
 ## [3.9.1] - 2026-12-11
 
 ### Behoben / Fixed

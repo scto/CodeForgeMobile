@@ -22,4 +22,11 @@ class SuiteRequirementAutoInstallerTest {
         )
         assertEquals(listOf("suite"), SuiteRequirementAutoInstaller.suitePluginIds(active))
     }
+
+    @Test
+    fun retryOnlyAfterPause() {
+        val failed = mapOf("a" to 0L, "b" to 9 * 60_000L)
+        assertEquals(listOf("a"), SuiteRequirementAutoInstaller.retryDue(failed, SuiteRequirementAutoInstaller.RETRY_AFTER_MILLIS))
+        assertEquals(emptyList<String>(), SuiteRequirementAutoInstaller.retryDue(failed, 60_000L))
+    }
 }

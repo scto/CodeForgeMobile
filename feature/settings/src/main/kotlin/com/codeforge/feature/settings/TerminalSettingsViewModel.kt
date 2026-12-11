@@ -34,7 +34,7 @@ class TerminalSettingsViewModel @Inject constructor(
         runCatching { com.codeforge.shared.termux.settings.preferences.TermuxAppSharedPreferences.build(context, false) }.getOrNull()
     }
 
-    private val termuxFontSp = MutableStateFlow(readTermuxFontSp())
+    private val termuxFontPx = MutableStateFlow(readTermuxFontPx())
 
     private val fontInstaller = TerminalFontInstaller()
     private val fontState = MutableStateFlow(fontInstaller.isInstalled to (null as Int?))
@@ -83,7 +83,7 @@ class TerminalSettingsViewModel @Inject constructor(
     private val propsState = MutableStateFlow(null as String? to (null as String?))
 
     /** UI-Zustand. */
-    val uiState: StateFlow<TerminalSettingsUiState> = combine(settingsRepository.appSettings, termuxState, termuxFontSp, fontState, combine(extraKeysState, killOnExitState, clipboardState, backupState, combine(propsState, integrationState, terminalThemeState, terminalThemeOptions) { p, i, t, o -> Extra(p, i, t, o) }) { e, k, c, b, p -> listOf(e, k, c, b, p) }) { settings, termux, fontSp, font, extra ->
+    val uiState: StateFlow<TerminalSettingsUiState> = combine(settingsRepository.appSettings, termuxState, termuxFontPx, fontState, combine(extraKeysState, killOnExitState, clipboardState, backupState, combine(propsState, integrationState, terminalThemeState, terminalThemeOptions) { p, i, t, o -> Extra(p, i, t, o) }) { e, k, c, b, p -> listOf(e, k, c, b, p) }) { settings, termux, fontPx, font, extra ->
             @Suppress("UNCHECKED_CAST")
             val extraKeys = extra[0] as String?
             val killOnExit = extra[1] as Boolean
@@ -94,7 +94,7 @@ class TerminalSettingsViewModel @Inject constructor(
             val props = more.props
             val integration = more.integration
             TerminalSettingsUiState(
-                fontSize = fontSp ?: settings.terminal.fontSize.takeIf { it > 0 } ?: 14,
+                fontSize = TerminalFontSize.displaySp(settings.terminal.fontSize, fontPx, density),
                 useCompactTerminal = settings.terminal.useCompactTerminal,
                 scrollbackRows = termux.first,
                 cursorStyle = termux.second,
@@ -122,8 +122,7 @@ class TerminalSettingsViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TerminalSettingsUiState())
 
-    private fun readTermuxFontSp(): Int? = runCatching { termuxPrefs?.fontSize }.getOrNull()
-        ?.let { TerminalFontSize.pxToSp(it, density) }
+    private fun readTermuxFontPx(): Int? = runCatching { termuxPrefs?.fontSize }.getOrNull()
 
     private fun readExtraKeys(): String? = properties.read(TermuxPropertiesStore.KEY_EXTRA_KEYS)?.takeIf { it.isNotBlank() }
 
@@ -148,7 +147,7 @@ class TerminalSettingsViewModel @Inject constructor(
                     settingsRepository.updateTerminal { it.toBuilder().setFontSize(sp).build() }
                     // Wirkt im Terminal beim nächsten Öffnen/Neuzeichnen (Termux liest die Größe aus seinen Preferences).
                     runCatching { termuxPrefs?.setFontSize(TerminalFontSize.spToPx(sp, density)) }
-                    termuxFontSp.value = readTermuxFontSp()
+                    termuxFontPx.value = readTermuxFontPx()
                     notifyTermuxStylingReload()
                 }
                 is TerminalSettingsUiEvent.UseCompactTerminalChanged ->

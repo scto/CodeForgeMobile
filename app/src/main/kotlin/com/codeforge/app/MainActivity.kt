@@ -36,6 +36,14 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var extensionThemeRepository: ExtensionThemeRepository
     @Inject lateinit var contributionRepository: ContributionRepository
+    @Suppress("LateinitUsage") // Feldinjektion: Activities haben keinen Konstruktor für Hilt.
+    @Inject lateinit var suiteRequirements: com.codeforge.feature.plugins.SuiteRequirementAutoInstaller
+
+    override fun onStart() {
+        super.onStart()
+        // Fehlgeschlagene Installationen der Sprach-Suiten (nach einer Pause) erneut versuchen.
+        suiteRequirements.retryFailed()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Vor setContent: verhindert Flackern der Systemleisten beim Start.

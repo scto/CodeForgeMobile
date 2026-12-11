@@ -16,8 +16,9 @@ import javax.inject.Singleton
 
 /**
  * Sprach-Suiten (`hasSettings.type = languageSuite`) bringen ihren Sprachserver und Formatierer als Voraussetzungen mit.
- * Fehlen sie, installiert die App sie ohne Nachfrage nach – einmal je Plugin und App-Start, damit ein fehlgeschlagener
- * Download nicht in einer Schleife wiederholt wird (danach über „Installieren“ in der Plugin- bzw. Sprachserver-Liste).
+ * Fehlen sie, installiert die App sie ohne Nachfrage nach – einmal je Plugin und Satz von Voraussetzungen. Schlägt die
+ * Installation fehl (Netz, Paketverwaltung beim Start noch nicht bereit), versucht [retryFailed] es frühestens nach
+ * [RETRY_AFTER_MILLIS] erneut, wenn die App wieder in den Vordergrund kommt – nie in einer Schleife.
  */
 @Singleton
 class SuiteRequirementAutoInstaller @Inject constructor(
@@ -27,10 +28,29 @@ class SuiteRequirementAutoInstaller @Inject constructor(
     private val pluginSettings: PluginSettingsRepository,
 ) {
     private val attempted: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val failedAt = ConcurrentHashMap<String, Long>()
+    private var scope: CoroutineScope? = null
 
     /** Beobachtet die aktiven Plugins in [scope] und stößt die Installation fehlender Programme an. */
     fun start(scope: CoroutineScope) {
+        this.scope = scope
         scope.launch { contributions.contributions.collect { autoInstall(it) } }
+        scope.launch {
+            installer.outcomes.collect { outcome ->
+                if (outcome.success) failedAt.remove(outcome.pluginId) else failedAt[outcome.pluginId] = now()
+            }
+        }
+    }
+
+    /**
+     * App wieder im Vordergrund: Suiten, deren Installation vor mindestens [RETRY_AFTER_MILLIS] fehlschlug, erneut
+     * versuchen. [nowMillis] ist in Tests ersetzbar.
+     */
+    fun retryFailed(nowMillis: Long = now()) {
+        val due = retryDue(failedAt, nowMillis)
+        if (due.isEmpty()) return
+        due.forEach { id -> failedAt.remove(id); attempted.removeAll { it.startsWith("$id|") } }
+        scope?.launch { autoInstall(contributions.contributions.value) }
     }
 
     // Je Plugin und Satz aktiver Voraussetzungen einmal: Wechselt der Nutzer den Sprachserver (whenSetting), kommt
@@ -49,6 +69,15 @@ class SuiteRequirementAutoInstaller @Inject constructor(
 
     /** IDs der aktiven Sprach-Suiten mit Voraussetzungen. */
     internal companion object {
+        /** Frühester neuer Versuch nach einem Fehlschlag. */
+        const val RETRY_AFTER_MILLIS = 10 * 60 * 1000L
+
+        private fun now() = System.currentTimeMillis()
+
+        /** Plugins, deren letzter Fehlschlag mindestens [RETRY_AFTER_MILLIS] zurückliegt. */
+        fun retryDue(failedAt: Map<String, Long>, nowMillis: Long): List<String> =
+            failedAt.filterValues { nowMillis - it >= RETRY_AFTER_MILLIS }.keys.toList()
+
         fun suitePluginIds(active: ActiveContributions): List<String> {
             val withRequires = active.requires.map { it.pluginId }.toSet()
             return active.settingsLayouts

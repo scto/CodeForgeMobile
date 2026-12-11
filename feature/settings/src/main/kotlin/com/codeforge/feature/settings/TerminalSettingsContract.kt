@@ -116,10 +116,21 @@ object TerminalFontSize {
     /** Größte Schriftgröße in sp. */
     const val MAX_SP = 32
 
-    /** Rechnet sp in Pixel um (gerade Werte, Termux ändert in 2er-Schritten). */
-    fun spToPx(sp: Int, density: Float): Int {
-        val px = Math.round(sp * density)
-        return if (px % 2 == 1) px - 1 else px // Termux ändert in 2er-Schritten
+    /** Standardgröße in sp, wenn nichts gespeichert ist. */
+    const val DEFAULT_SP = 14
+
+    /** Rechnet sp in Pixel um: nächster gerader Wert (Termux ändert in 2er-Schritten). */
+    fun spToPx(sp: Int, density: Float): Int = Math.round(sp * density / 2f) * 2
+
+    /**
+     * Anzuzeigende Größe: die gespeicherte [storedSp], solange Termux noch deren Pixelwert hat. Hat sich [termuxPx]
+     * geändert (Zoom im Terminal), gilt der umgerechnete Termux-Wert. Pixel auf gerade Werte zu runden und zurückzurechnen
+     * verliert sonst Stufen: bei Dichte 2,25 würde aus 13 sp wieder 12 sp, und „+“ käme nie über 12 hinaus.
+     */
+    fun displaySp(storedSp: Int, termuxPx: Int?, density: Float): Int = when {
+        termuxPx == null -> storedSp.takeIf { it > 0 } ?: DEFAULT_SP
+        storedSp > 0 && spToPx(storedSp, density) == termuxPx -> storedSp
+        else -> pxToSp(termuxPx, density)
     }
 
     /** Rechnet Pixel in sp um (begrenzt auf 8–32). */
