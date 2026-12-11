@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.9.1] - 2026-12-11
+
 ### Behoben / Fixed
 - **Release-Notes:** Der Hinweis „mit dem Android-Debug-Schlüssel signiert“ entfällt (Releases werden mit dem
   Release-Schlüssel signiert, der Workflow bricht sonst ab); die Installationsanleitung nennt die aktuelle APK. Die
