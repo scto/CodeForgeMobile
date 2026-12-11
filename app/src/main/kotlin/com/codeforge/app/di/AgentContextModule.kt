@@ -2,7 +2,6 @@
 package com.codeforge.app.di
 
 import com.codeforge.core.domain.agent.TerminalTranscriptSource
-import com.codeforge.shared.shell.ShellUtils
 import com.codeforge.shared.termux.shell.TermuxShellManager
 import dagger.Module
 import dagger.Provides
@@ -19,10 +18,6 @@ object AgentContextModule {
     @Provides
     @Singleton
     fun provideTerminalTranscript(): TerminalTranscriptSource = TerminalTranscriptSource { maxChars ->
-        runCatching {
-            val manager = TermuxShellManager.getShellManager() ?: return@runCatching null
-            val session = manager.mTermuxSessions.toList().lastOrNull() ?: return@runCatching null
-            ShellUtils.getTerminalSessionTranscriptText(session.terminalSession, true, true)?.takeLast(maxChars)
-        }.getOrNull()
+        runCatching { TermuxShellManager.getLastSessionTranscript(maxChars) }.getOrNull()
     }
 }

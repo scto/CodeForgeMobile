@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.codeforge.shared.shell.command.ExecutionCommand;
 import com.codeforge.shared.shell.command.runner.app.AppShell;
@@ -76,6 +77,26 @@ public class TermuxShellManager {
      */
     public static TermuxShellManager getShellManager() {
         return shellManager;
+    }
+
+    /**
+     * End of the transcript of the most recently created terminal session (CodeForge: agent context).
+     *
+     * @param maxChars Maximum number of characters returned.
+     * @return Returns the transcript tail or {@code null} if there is no session.
+     */
+    @Nullable
+    public static String getLastSessionTranscript(int maxChars) {
+        TermuxShellManager manager = shellManager;
+        if (manager == null) return null;
+        TermuxSession session;
+        synchronized (manager.mTermuxSessions) {
+            session = manager.mTermuxSessions.isEmpty() ? null : manager.mTermuxSessions.get(manager.mTermuxSessions.size() - 1);
+        }
+        if (session == null) return null;
+        String text = com.codeforge.shared.shell.ShellUtils.getTerminalSessionTranscriptText(session.getTerminalSession(), true, true);
+        if (text == null) return null;
+        return text.length() > maxChars ? text.substring(text.length() - maxChars) : text;
     }
 
 
