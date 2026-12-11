@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-11
+
 ### Hinzugefügt / Added
 - **KI-Agent, Einstieg und Bereich:** Leerer Chat mit Projekt, Modell und vier Vorschlägen (Struktur, Datei prüfen,
   Build-Fehler, „Wo wird … behandelt?“); Fußzeile mit Projekt · Modell und „Einstellungen“; im Werkzeug-Dialog Karten
