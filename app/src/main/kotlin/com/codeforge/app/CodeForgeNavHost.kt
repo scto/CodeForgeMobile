@@ -233,16 +233,7 @@ fun CodeForgeNavHost(
                 pluginSettings = pluginSettings.map {
                     com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary, it.group, it.icon, it.order)
                 },
-                onOpenPluginSettings = { pluginId ->
-                    val entry = pluginSettings.firstOrNull { it.pluginId == pluginId }
-                    navController.navigate(
-                        when {
-                            entry?.isSuite == true -> suiteSettingsRoute(pluginId)
-                            entry?.hasPage == true -> PluginRoutes.settings(pluginId)
-                            else -> declaredPluginSettingsRoute(pluginId)
-                        }
-                    )
-                },
+                onOpenPluginSettings = { pluginId -> navController.navigate(pluginSettingsTarget(pluginSettings, pluginId)) },
                 onBack = { navigateBackOrStart() },
                 onNavigateToTheme = { navController.navigate(Routes.SETTINGS_THEME) },
                 onNavigateToEditor = { navController.navigate(Routes.SETTINGS_EDITOR) },
@@ -261,7 +252,6 @@ fun CodeForgeNavHost(
                 onNavigateToProjectsRoot = { navController.navigate(Routes.SETTINGS_PROJECTS_ROOT) },
                 onNavigateToBuildRun = { navController.navigate(Routes.SETTINGS_BUILD_RUN) },
                 onNavigateToComposePreview = { navController.navigate(Routes.SETTINGS_COMPOSE_PREVIEW) },
-                onNavigateToColorScheme = { navController.navigate(Routes.SETTINGS_COLOR_SCHEME) },
                 onNavigateToCodeStyle = { navController.navigate(Routes.SETTINGS_CODE_STYLE) },
                 onNavigateToKeymap = { navController.navigate(Routes.SETTINGS_KEYMAP) },
                 onNavigateToSymbols = { navController.navigate(Routes.SETTINGS_SYMBOLS) },
@@ -336,9 +326,15 @@ fun CodeForgeNavHost(
             ThemeBuilderRoute(onBack = { navController.popBackStack() })
         }
         composable(Routes.SETTINGS_EDITOR) {
+            val pluginSettings by pluginUi.settingsEntries.collectAsState()
             EditorSettingsRoute(
                 onBack = { navigateBackOrStart() },
-                onNavigateToLsp = { navController.navigate(Routes.SETTINGS_LSP) }
+                onNavigateToLsp = { navController.navigate(Routes.SETTINGS_LSP) },
+                onNavigateToColorScheme = { navController.navigate(Routes.SETTINGS_COLOR_SCHEME) },
+                languageSettings = pluginSettings.filter { it.group == com.codeforge.feature.settings.LANGUAGES_GROUP }.map {
+                    com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary, it.group, it.icon, it.order)
+                },
+                onOpenPluginSettings = { pluginId -> navController.navigate(pluginSettingsTarget(pluginSettings, pluginId)) }
             )
         }
         composable(Routes.SETTINGS_SNIPPETS) {
@@ -589,5 +585,15 @@ fun CodeForgeNavHost(
 
 /** Route der Einstellungen eines Plugins aus `contributes.settings`. */
 internal fun declaredPluginSettingsRoute(pluginId: String) = "declared_plugin_settings/" + android.net.Uri.encode(pluginId)
+
+// Ziel der Einstellungen eines Plugins: Suite-Seite, eigene Plugin-Seite oder deklarierte Seite.
+private fun pluginSettingsTarget(entries: List<PluginSettingsEntry>, pluginId: String): String {
+    val entry = entries.firstOrNull { it.pluginId == pluginId }
+    return when {
+        entry?.isSuite == true -> suiteSettingsRoute(pluginId)
+        entry?.hasPage == true -> PluginRoutes.settings(pluginId)
+        else -> declaredPluginSettingsRoute(pluginId)
+    }
+}
 
 internal fun suiteSettingsRoute(pluginId: String) = "suite_settings/" + android.net.Uri.encode(pluginId)

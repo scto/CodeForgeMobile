@@ -52,6 +52,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / New Claude skill for building an AIDL language server in Rust, with spec reference, stdio smoke test and evals.
 
 ### Geändert / Changed
+- **Einstellungen:** „Farbschema“ steht jetzt in den Editor-Einstellungen (oben), nicht mehr in der Übersicht. Der
+  Abschnitt „Sprachen“ der Übersicht entfällt; die Einstellungen der Sprach-Plugins erscheinen in den
+  Editor-Einstellungen unter Tree-sitter. / Color scheme moved into editor settings; language plugin settings moved
+  from the settings overview to the editor settings.
 - **Skills `rust-aidl-lsp` und `rust-properties-lsp`:** Hinweis ergänzt, dass `tower-lsp-server` 0.23 bei einem
   nicht dekodierbaren Frame still beendet, samt Gegenmittel (Eingangsfilter). / Added the tower-lsp-server
   bad-frame pitfall to both skills.

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.IconButton
@@ -63,6 +64,9 @@ fun EditorSettingsRoute(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     onNavigateToLsp: () -> Unit = {},
+    onNavigateToColorScheme: () -> Unit = {},
+    languageSettings: List<PluginSettingsLink> = emptyList(),
+    onOpenPluginSettings: (pluginId: String) -> Unit = {},
     viewModel: EditorSettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -80,9 +84,18 @@ fun EditorSettingsRoute(
         uiState = uiState,
         onBack = onBack,
         onNavigateToLsp = onNavigateToLsp,
+        onNavigateToColorScheme = onNavigateToColorScheme,
+        languages = EditorLanguageLinks(languageSettings.sortedWith(compareBy({ it.order }, { it.title.lowercase() })), onOpenPluginSettings),
         onEvent = viewModel::onEvent
     )
 }
+
+/** Einstellungsseiten der Sprach-Plugins (Kotlin, Java, XML …) mit Sprung dorthin. */
+@androidx.compose.runtime.Immutable
+internal data class EditorLanguageLinks(
+    val links: List<PluginSettingsLink> = emptyList(),
+    val onOpen: (pluginId: String) -> Unit = {}
+)
 
 /** Schriftarten des Editors (Asset-Pfad, leer = System). */
 internal enum class EditorFontChoice(val assetPath: String) {
@@ -101,7 +114,9 @@ private fun EditorSettingsScreen(
     onEvent: (EditorSettingsUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    onNavigateToLsp: () -> Unit = {}
+    onNavigateToLsp: () -> Unit = {},
+    onNavigateToColorScheme: () -> Unit = {},
+    languages: EditorLanguageLinks = EditorLanguageLinks()
 ) {
     SettingsScaffold(title = stringRes(R.string.common_editor), onBack = onBack, modifier = modifier) { padding ->
         Column(
@@ -111,13 +126,21 @@ private fun EditorSettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
         ) {
+            SettingsGroup(modifier = Modifier.padding(top = 8.dp)) {
+                SettingsLinkRow(
+                    title = stringRes(R.string.settings_color_scheme_title),
+                    summary = stringRes(R.string.settings_hub_color_scheme_summary),
+                    icon = Icons.Filled.ColorLens,
+                    onClick = onNavigateToColorScheme
+                )
+            }
             FontGroup(uiState, onEvent)
             DisplayGroup(uiState, onEvent)
             FoldingGroup(uiState, onEvent)
             CursorGroup(uiState, onEvent)
             InputGroup(uiState, onEvent)
             GesturesGroup(uiState, onEvent)
-            LanguageGroup(uiState, onEvent, onNavigateToLsp)
+            LanguageGroup(uiState, onEvent, onNavigateToLsp, languages)
             IndexingGroup(uiState, onEvent)
             FileHeaderGroup(uiState, onEvent)
         }
@@ -479,7 +502,12 @@ private fun GesturesGroup(uiState: EditorSettingsUiState, onEvent: (EditorSettin
 }
 
 @Composable
-private fun LanguageGroup(uiState: EditorSettingsUiState, onEvent: (EditorSettingsUiEvent) -> Unit, onNavigateToLsp: () -> Unit) {
+private fun LanguageGroup(
+    uiState: EditorSettingsUiState,
+    onEvent: (EditorSettingsUiEvent) -> Unit,
+    onNavigateToLsp: () -> Unit,
+    languages: EditorLanguageLinks
+) {
     ResetLabel(stringRes(R.string.settings_editor_section_language)) {
         onEvent(EditorSettingsUiEvent.ResetSection(EditorSettingsSection.LANGUAGE))
     }
@@ -490,6 +518,15 @@ private fun LanguageGroup(uiState: EditorSettingsUiState, onEvent: (EditorSettin
             checked = uiState.useTreeSitter,
             onCheckedChange = { onEvent(EditorSettingsUiEvent.TreeSitterToggled) }
         )
+        languages.links.forEach { link ->
+            SettingsDivider()
+            SettingsLinkRow(
+                title = link.title,
+                summary = link.summary,
+                icon = pluginSettingsIcon(link.icon),
+                onClick = { languages.onOpen(link.pluginId) }
+            )
+        }
         SettingsDivider()
         SettingsLinkRow(
             title = stringRes(R.string.settings_editor_lsp_manage),

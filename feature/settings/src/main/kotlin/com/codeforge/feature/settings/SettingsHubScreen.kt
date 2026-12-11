@@ -15,7 +15,6 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
 import androidx.compose.material.icons.filled.Folder
@@ -61,6 +60,9 @@ private data class SettingsEntry(
     @StringRes val summaryRes: Int? = null
 )
 
+/** Gruppe `contributes.settings.group` der Sprach-Plugins; sie erscheinen in den Editor-Einstellungen. */
+const val LANGUAGES_GROUP = "languages"
+
 /** Abschnitt der Übersicht; Plugin-Seiten mit `settings.group` == [pluginGroup] erscheinen am Ende des Abschnitts. */
 private data class SettingsSection(@StringRes val titleRes: Int, val entries: List<SettingsEntry>, val pluginGroup: String? = null)
 
@@ -99,7 +101,6 @@ fun SettingsHubRoute(
     onNavigateToAi: () -> Unit = {},
     onNavigateToPluginSecurity: () -> Unit = {},
     onNavigateToComposePreview: () -> Unit = {},
-    onNavigateToColorScheme: () -> Unit = {},
     onNavigateToCodeStyle: () -> Unit = {},
     onNavigateToKeymap: () -> Unit = {},
     onNavigateToSymbols: () -> Unit = {},
@@ -117,7 +118,6 @@ fun SettingsHubRoute(
             listOf(
                 SettingsEntry(R.string.settings_hub_theme, Icons.Filled.Palette, onNavigateToTheme, R.string.settings_hub_theme_summary),
                 SettingsEntry(R.string.common_editor, Icons.Filled.Code, onNavigateToEditor, R.string.settings_hub_editor_summary),
-                SettingsEntry(R.string.settings_color_scheme_title, Icons.Filled.ColorLens, onNavigateToColorScheme, R.string.settings_hub_color_scheme_summary),
                 SettingsEntry(R.string.settings_code_style_title, Icons.AutoMirrored.Filled.FormatAlignLeft, onNavigateToCodeStyle, R.string.settings_hub_code_style_summary),
                 SettingsEntry(R.string.settings_keymap_title, Icons.Filled.Keyboard, onNavigateToKeymap, R.string.settings_hub_keymap_summary),
                 SettingsEntry(R.string.settings_symbols_title, Icons.Filled.DataObject, onNavigateToSymbols, R.string.settings_hub_symbols_summary),
@@ -125,7 +125,6 @@ fun SettingsHubRoute(
             ),
             pluginGroup = "appearance"
         ),
-        SettingsSection(R.string.settings_section_languages, emptyList(), pluginGroup = "languages"),
         SettingsSection(
             R.string.settings_section_build_run,
             listOf(
@@ -176,7 +175,8 @@ fun SettingsHubRoute(
         modifier = modifier
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            val grouped = groupPluginLinks(pluginSettings, sections.mapNotNull { it.pluginGroup }.toSet())
+            // Sprach-Plugins stehen in den Editor-Einstellungen (unter Tree-sitter/Sprachserver).
+            val grouped = groupPluginLinks(pluginSettings.filter { it.group != LANGUAGES_GROUP }, sections.mapNotNull { it.pluginGroup }.toSet())
             sections.forEach { section ->
                 val plugins = section.pluginGroup?.let { grouped.byGroup[it] }.orEmpty()
                 if (section.entries.isNotEmpty() || plugins.isNotEmpty()) {
