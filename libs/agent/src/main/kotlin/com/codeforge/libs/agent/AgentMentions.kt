@@ -2,8 +2,8 @@
  * Modul: :libs:agent
  * @author Thomas Schmid
  *
- * Erwähnungen in Nachrichten an den Agenten: `@file:pfad`, `@folder:pfad`, `@problems` und `@git` hängen den
- * jeweiligen Inhalt direkt an die Nachricht an, damit der Agent ihn nicht erst suchen muss.
+ * Erwähnungen in Nachrichten an den Agenten: `@file:pfad`, `@folder:pfad`, `@problems`, `@git`, `@selection` und
+ * `@terminal` hängen den jeweiligen Inhalt direkt an die Nachricht an, damit der Agent ihn nicht erst suchen muss.
  */
 package com.codeforge.libs.agent
 
@@ -22,17 +22,24 @@ object AgentMentions {
 
         /** Nicht committeter Diff. */
         data object Git : Mention
+
+        /** Markierter Text im Editor. */
+        data object Selection : Mention
+
+        /** Letzte Ausgabe des Terminals. */
+        data object Terminal : Mention
     }
 
     /** Schlüsselwörter für Vorschläge, in dieser Reihenfolge. */
-    val KEYWORDS = listOf("@file:", "@folder:", "@problems", "@git")
+    val KEYWORDS = listOf("@file:", "@folder:", "@problems", "@git", "@selection", "@terminal")
 
     private const val MAX_FILE_CHARS = 20_000
     private const val MAX_DIFF_CHARS = 30_000
     private const val MAX_FOLDER_FILES = 300
     private const val MAX_PROBLEMS = 100
     private const val MAX_SUGGESTIONS = 8
-    private val PATTERN = Regex("""(?<![\w@])@(?:(file|folder):(\S+)|(problems|git)\b)""")
+    private const val MAX_TERMINAL_CHARS = 8_000
+    private val PATTERN = Regex("""(?<![\w@])@(?:(file|folder):(\S+)|(problems|git|selection|terminal)\b)""")
     private const val TRAILING = ".,;:!?)]}\"'"
     private const val FENCE = "```"
     private const val NL = "\n"
@@ -42,12 +49,18 @@ object AgentMentions {
         val (kind, rawPath, keyword) = m.destructured
         val path = normalizeProjectPath(rawPath.trimEnd { it in TRAILING })
         when {
-            keyword == "problems" -> Mention.Problems
-            keyword == "git" -> Mention.Git
+            keyword.isNotEmpty() -> keywordMention(keyword)
             kind == "file" -> Mention.File(path)
             else -> Mention.Folder(path)
         }
     }.distinct().toList()
+
+    private fun keywordMention(keyword: String): Mention = when (keyword) {
+        "problems" -> Mention.Problems
+        "git" -> Mention.Git
+        "selection" -> Mention.Selection
+        else -> Mention.Terminal
+    }
 
     /**
      * Stellt [text] die Inhalte aller Erwähnungen voran. Ohne Erwähnungen kommt [text] unverändert zurück.
@@ -55,12 +68,14 @@ object AgentMentions {
      * @param text Nachricht des Nutzers
      * @param workspace Projektzugriff für Dateien und Ordner
      * @param git Git-Zugriff; ohne ihn liefert `@git` einen Hinweis
+     * @param ide Zustand von Editor und Terminal für `@selection` und `@terminal`
      * @param problems Lieferant der aktuellen Diagnosen
      */
     suspend fun expand(
         text: String,
         workspace: AgentWorkspace,
         git: AgentGit?,
+        ide: AgentIdeState? = null,
         problems: suspend () -> List<AgentDiagnostic>,
     ): String {
         val mentions = parse(text)
@@ -71,6 +86,8 @@ object AgentMentions {
                 is Mention.Folder -> folderBlock(workspace, mention.path)
                 Mention.Problems -> problemsBlock(problems())
                 Mention.Git -> gitBlock(git)
+                Mention.Selection -> selectionBlock(ide)
+                Mention.Terminal -> terminalBlock(ide)
             }
         }
         return (blocks + text).joinToString(NL + NL)
@@ -104,6 +121,20 @@ object AgentMentions {
             diff.isBlank() -> "[@git – keine nicht committeten Änderungen]"
             else -> listOf("[@git – nicht committeter Diff]", FENCE + "diff", diff.take(MAX_DIFF_CHARS), FENCE).joinToString(NL)
         }
+    }
+
+    private suspend fun selectionBlock(ide: AgentIdeState?): String {
+        val sel = runCatching { ide?.editor()?.selection }.getOrNull()?.takeIf { it.text.isNotEmpty() }
+            ?: return "[@selection – nichts markiert]"
+        val range = if (sel.endLine != sel.startLine) "${sel.startLine}-${sel.endLine}" else "${sel.startLine}"
+        val clipped = if (sel.text.length > MAX_FILE_CHARS) sel.text.take(MAX_FILE_CHARS) + NL + "… (gekürzt)" else sel.text
+        return listOf("[@selection: ${sel.path}, Zeile $range]", FENCE, clipped, FENCE).joinToString(NL)
+    }
+
+    private suspend fun terminalBlock(ide: AgentIdeState?): String {
+        val out = runCatching { ide?.terminal(MAX_TERMINAL_CHARS) }.getOrNull()?.trimEnd()?.takeIf { it.isNotEmpty() }
+            ?: return "[@terminal – keine Terminalausgabe]"
+        return listOf("[@terminal – letzte Ausgabe]", FENCE, out, FENCE).joinToString(NL)
     }
 
     /** Das Wort am Ende von [input], wenn es mit `@` beginnt (sonst `null`). */

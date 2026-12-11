@@ -74,6 +74,8 @@ class AgentViewModel @Inject constructor(
     private val vfs: ProjectVfs? = null,
     private val gitRepository: com.codeforge.core.domain.repository.GitRepository? = null,
     private val openFileBridge: com.codeforge.core.navigation.OpenFileRequestBridge? = null,
+    private val ideEditor: com.codeforge.core.domain.extension.ide.IdeEditorBridge? = null,
+    private val terminalTranscript: com.codeforge.core.domain.agent.TerminalTranscriptSource? = null,
     private val llmFactory: AgentLlmFactory,
 ) : ViewModel() {
 
@@ -135,13 +137,19 @@ class AgentViewModel @Inject constructor(
         val builtins: List<AgentTool>,
         val todos: TodoStore,
         val memory: com.codeforge.libs.agent.AgentMemory,
-    )
+        val ide: com.codeforge.libs.agent.AgentIdeState,
+        val git: com.codeforge.libs.agent.AgentGit?,
+    ) {
+        /** Quellen für den automatischen Kontext. */
+        fun contextSources() = com.codeforge.libs.agent.AgentContextSources(checkpoint, ide, git) { checkpoint.diagnostics(null) }
+    }
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             val rules = runCatching { connections.toolRules.load() }.getOrDefault(emptyMap())
             policy.rules = rules
-            _state.update { it.copy(toolRules = rules) }
+            val context = runCatching { connections.contextSettings.load() }.getOrDefault(com.codeforge.libs.agent.AgentContextSettings())
+            _state.update { it.copy(toolRules = rules, contextSettings = context) }
         }
         // Ohne Schlüssel für den aktiven Anbieter zuerst die Einrichtung zeigen.
         viewModelScope.launch {
@@ -192,6 +200,8 @@ class AgentViewModel @Inject constructor(
                 updateMentionSuggestions(event.value)
             }
             is AgentUiEvent.PickMention -> pickMention(event.mention)
+            is AgentUiEvent.SelectTab, is AgentUiEvent.SetContextPart, AgentUiEvent.RefreshContextPreview, is AgentUiEvent.OpenFile ->
+                onViewEvent(event)
             is AgentUiEvent.ShowTools -> showTools(event.show)
             is AgentUiEvent.SetToolRule -> setToolRule(event.name, event.rule)
             is AgentUiEvent.Attach -> _state.update { st ->
@@ -263,6 +273,37 @@ class AgentViewModel @Inject constructor(
         updateMentionSuggestions(next)
     }
 
+    // Reiter, automatischer Kontext und Sprung in den Editor.
+    private fun onViewEvent(event: AgentUiEvent) {
+        when (event) {
+            is AgentUiEvent.SelectTab -> {
+                _state.update { it.copy(tab = event.tab) }
+                if (event.tab == AgentTab.CONTEXT) refreshContextPreview()
+            }
+            is AgentUiEvent.SetContextPart -> {
+                val next = AgentContextMessages.toggle(_state.value.contextSettings, event.part, event.enabled)
+                _state.update { it.copy(contextSettings = next) }
+                viewModelScope.launch(Dispatchers.IO) { runCatching { connections.contextSettings.save(next) } }
+                refreshContextPreview()
+            }
+            AgentUiEvent.RefreshContextPreview -> refreshContextPreview()
+            is AgentUiEvent.OpenFile -> session?.let { s ->
+                openFileBridge?.let { bridge -> viewModelScope.launch { BridgeAgentEditor(bridge, s.root).open(event.path, null) } }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun refreshContextPreview() {
+        val current = session ?: return
+        val settings = _state.value.contextSettings
+        _state.update { it.copy(contextLoading = true) }
+        viewModelScope.launch {
+            val preview = withContext(Dispatchers.IO) { AgentContextMessages.preview(settings, current.contextSources()) }
+            _state.update { it.copy(contextPreview = if (session === current) preview else it.contextPreview, contextLoading = false) }
+        }
+    }
+
     private fun showTools(show: Boolean) {
         if (!show) {
             _state.update { it.copy(showTools = false) }
@@ -297,27 +338,7 @@ class AgentViewModel @Inject constructor(
     }
 
     private fun addMcpServer(event: AgentUiEvent.AddMcpServer) {
-        val target = event.target.trim()
-        if (target.isEmpty()) return
-        val isUrl = target.startsWith("http://") || target.startsWith("https://")
-        val token = event.token.trim()
-        val config = if (isUrl) {
-            val host = runCatching { java.net.URI(target).host }.getOrNull().orEmpty()
-            McpServerConfig(
-                name = event.name.trim().ifEmpty { host.removePrefix("www.").substringBefore('.').ifEmpty { "server" } },
-                transport = McpTransportKind.HTTP,
-                url = target,
-                headers = if (token.isEmpty()) emptyMap() else mapOf("Authorization" to if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"),
-            )
-        } else {
-            val parts = target.split(Regex("\\s+"))
-            McpServerConfig(
-                name = event.name.trim().ifEmpty { parts.drop(1).firstOrNull { !it.startsWith("-") }?.substringAfterLast('/')?.ifEmpty { null } ?: parts[0] },
-                transport = McpTransportKind.STDIO,
-                command = parts[0],
-                args = parts.drop(1),
-            )
-        }
+        val config = mcpConfig(event) ?: return
         viewModelScope.launch(Dispatchers.IO) {
             connections.saveAppServers(connections.appServers().filter { it.name != config.name } + config)
             syncMcp()
@@ -349,6 +370,7 @@ class AgentViewModel @Inject constructor(
         _state.value = AgentUiState(
             rootPath = rootPath, mode = policy.mode, mcpServers = _state.value.mcpServers,
             showConnections = _state.value.showConnections, mcpHost = _state.value.mcpHost,
+            toolRules = _state.value.toolRules, contextSettings = _state.value.contextSettings,
         )
         if (restore && rootPath.isNotEmpty()) restoreHistory(rootPath)
         syncMcp(rootPath)
@@ -397,12 +419,13 @@ class AgentViewModel @Inject constructor(
         val checkpoint = CheckpointWorkspace(SyncingAgentWorkspace(files, root, fileSync))
         val todos = TodoStore()
         val memory = com.codeforge.libs.agent.FileAgentMemory(connections.memoryFile(root))
+        val git = gitRepository?.let { GitAgentAdapter(it, root) }
         val tools = BuiltinTools.create(checkpoint, todos, GradleAgentBuildRunner(gradle, root)) +
             com.codeforge.libs.agent.CodeIntelTools.create(checkpoint, LspAgentCodeIntel(lspClient, root, codeFormatter)) +
             com.codeforge.libs.agent.ProjectTools.create(checkpoint) +
             com.codeforge.libs.agent.NavigationTools.create(
                 checkpoint,
-                git = gitRepository?.let { GitAgentAdapter(it, root) },
+                git = git,
                 editor = openFileBridge?.let { BridgeAgentEditor(it, root) },
             ) +
             com.codeforge.libs.agent.WebTools.create(checkpoint) +
@@ -412,7 +435,7 @@ class AgentViewModel @Inject constructor(
                 images = com.codeforge.libs.agent.FileImageReader(root),
                 preview = previewRenderer?.let { ComposeAgentPreview(it, root) },
             )
-        return Session(root, checkpoint, tools, todos, memory)
+        return Session(root, checkpoint, tools, todos, memory, IdeAgentState(ideEditor, terminalTranscript, root), git)
     }
 
     /** Sprachmodell mit Schlüsselwechsel und Takt für [options]. */
@@ -526,10 +549,8 @@ class AgentViewModel @Inject constructor(
                     context.promptSection(),
             )
             var streamingId: Long? = null
-            val git = gitRepository?.let { GitAgentAdapter(it, current.root) }
-            val message = com.codeforge.libs.agent.AgentMentions.expand(text, current.checkpoint, git) {
-                current.checkpoint.diagnostics(null)
-            }
+            val (message, sent) = AgentContextMessages.compose(_state.value.contextSettings, current.contextSources(), text)
+            _state.update { it.copy(contextPreview = sent) }
             loop.run(history, message).collect { event ->
                 when (event) {
                     is AgentEvent.TextDelta -> {
@@ -701,3 +722,28 @@ class AgentViewModel @Inject constructor(
 // Projektübersicht aus dem Index für den System-Prompt (leer, wenn nicht indexiert).
 private fun projectStructureSection(overview: String): String =
     if (overview.isBlank()) "" else "\n\n" + listOf("<project-structure>", overview, "</project-structure>").joinToString("\n")
+
+// MCP-Server aus der Eingabe: URL (HTTP, optional Token) oder Befehlszeile (stdio); leer = `null`.
+private fun mcpConfig(event: AgentUiEvent.AddMcpServer): McpServerConfig? {
+    val target = event.target.trim()
+    if (target.isEmpty()) return null
+    val isUrl = target.startsWith("http://") || target.startsWith("https://")
+    val token = event.token.trim()
+    return if (isUrl) {
+        val host = runCatching { java.net.URI(target).host }.getOrNull().orEmpty()
+        McpServerConfig(
+            name = event.name.trim().ifEmpty { host.removePrefix("www.").substringBefore('.').ifEmpty { "server" } },
+            transport = McpTransportKind.HTTP,
+            url = target,
+            headers = if (token.isEmpty()) emptyMap() else mapOf("Authorization" to if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"),
+        )
+    } else {
+        val parts = target.split(Regex("\\s+"))
+        McpServerConfig(
+            name = event.name.trim().ifEmpty { parts.drop(1).firstOrNull { !it.startsWith("-") }?.substringAfterLast('/')?.ifEmpty { null } ?: parts[0] },
+            transport = McpTransportKind.STDIO,
+            command = parts[0],
+            args = parts.drop(1),
+        )
+    }
+}

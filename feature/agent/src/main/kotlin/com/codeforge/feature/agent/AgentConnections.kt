@@ -26,6 +26,9 @@ class AgentConnections(private val dir: File) {
     /** Feste Werkzeugregeln des Nutzers. */
     val toolRules = AgentToolRules(dir)
 
+    /** Einstellungen des automatischen Kontexts. */
+    val contextSettings = AgentContextSettingsStore(dir)
+
     private val appFile get() = File(dir, "mcp.json")
     private val trustFile get() = File(dir, "mcp-trust.json")
 
@@ -150,5 +153,49 @@ class AgentToolRules(private val dir: File) {
             file.writeText(tmp.readText())
             tmp.delete()
         }
+    }
+}
+
+/** Speichert, was jeder Nachricht automatisch mitgegeben wird (`context.json`). */
+class AgentContextSettingsStore(private val dir: File) {
+    private val file get() = File(dir, "context.json")
+
+    /** Gespeicherte Einstellungen; fehlende Werte nehmen den Standard. */
+    fun load(): com.codeforge.libs.agent.AgentContextSettings {
+        val defaults = com.codeforge.libs.agent.AgentContextSettings()
+        val obj = file.takeIf { it.isFile }
+            ?.let { runCatching { Json.parseToJsonElement(it.readText()) as? kotlinx.serialization.json.JsonObject }.getOrNull() }
+            ?: return defaults
+        fun flag(key: String, default: Boolean) = (obj[key] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() ?: default
+        return com.codeforge.libs.agent.AgentContextSettings(
+            currentFile = flag(KEY_CURRENT, defaults.currentFile),
+            openTabs = flag(KEY_TABS, defaults.openTabs),
+            relatedFiles = flag(KEY_RELATED, defaults.relatedFiles),
+            projectFiles = flag(KEY_PROJECT, defaults.projectFiles),
+            problems = flag(KEY_PROBLEMS, defaults.problems),
+            gitStatus = flag(KEY_GIT, defaults.gitStatus),
+        )
+    }
+
+    /** Speichert [settings]. */
+    fun save(settings: com.codeforge.libs.agent.AgentContextSettings) {
+        dir.mkdirs()
+        file.writeText(kotlinx.serialization.json.buildJsonObject {
+            put(KEY_CURRENT, JsonPrimitive(settings.currentFile))
+            put(KEY_TABS, JsonPrimitive(settings.openTabs))
+            put(KEY_RELATED, JsonPrimitive(settings.relatedFiles))
+            put(KEY_PROJECT, JsonPrimitive(settings.projectFiles))
+            put(KEY_PROBLEMS, JsonPrimitive(settings.problems))
+            put(KEY_GIT, JsonPrimitive(settings.gitStatus))
+        }.toString())
+    }
+
+    private companion object {
+        const val KEY_CURRENT = "currentFile"
+        const val KEY_TABS = "openTabs"
+        const val KEY_RELATED = "relatedFiles"
+        const val KEY_PROJECT = "projectFiles"
+        const val KEY_PROBLEMS = "problems"
+        const val KEY_GIT = "gitStatus"
     }
 }

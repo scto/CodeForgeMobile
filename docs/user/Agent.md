@@ -51,8 +51,40 @@ In der Nachricht hängen Erwähnungen Inhalte direkt an, sodass der Agent sie ni
 | `@folder:pfad` | die Dateiliste des Ordners (bis 300 Dateien) |
 | `@problems` | die aktuellen Fehler und Warnungen der Sprachserver und des Builds |
 | `@git` | der nicht committete Diff |
+| `@selection` | der markierte Text im Editor (mit Datei und Zeilen) |
+| `@terminal` | das Ende der Ausgabe der zuletzt geöffneten Terminalsitzung (bis 8 000 Zeichen) |
 
 Beim Tippen von `@` erscheinen Vorschläge; nach `@file:` bzw. `@folder:` werden passende Pfade unscharf gesucht.
+
+## Reiter
+
+| Reiter | Inhalt |
+|---|---|
+| Chat | Verlauf und Eingabe |
+| Aktivität | alle Werkzeugaufrufe mit Status; Tipp zeigt das Ergebnis |
+| Plan | Aufgabenliste des Agenten mit Fortschritt; Knopf für den Plan-Modus |
+| Änderungen | Dateiänderungen aller Züge, neueste zuerst, mit Diff, „Im Editor öffnen“ und „Rückgängig“ |
+| Kontext | was automatisch mitgeschickt wird, mit Vorschau |
+
+Freigabe-Karten und Rückfragen erscheinen in jedem Reiter.
+
+## Automatischer Kontext
+
+Im Reiter **Kontext** legst du fest, was jeder Nachricht ohne Erwähnung mitgegeben wird (gespeichert in
+`context.json`):
+
+| Schalter | Standard | Mitgeschickt wird |
+|---|---|---|
+| Aktuelle Datei | an | Inhalt des aktiven Editor-Tabs, auch ungespeichert (bis 12 000 Zeichen) |
+| Offene Tabs | an | Pfade aller offenen Tabs |
+| Verwandte Dateien | aus | Dateien mit gleichem Namensstamm (`LoginScreen` → `LoginViewModel`, `LoginViewModelTest`) und im selben Ordner |
+| Projektdateien | aus | Liste von bis zu 300 Dateien |
+| Probleme | aus | bis zu 30 Fehler und Warnungen |
+| Git-Status | aus | Branch und geänderte Dateien |
+
+Die Vorschau zeigt jeden Abschnitt mit geschätzter Token-Zahl; nach dem Senden zeigt sie, was tatsächlich
+mitgeschickt wurde. Eine per `@file:` erwähnte Datei wird nicht zusätzlich als aktuelle Datei angehängt. Nur Dateien
+im Projekt zählen. Im Chat steht weiterhin nur deine Nachricht.
 
 ## Mehrere Schlüssel und Anfragelimit
 

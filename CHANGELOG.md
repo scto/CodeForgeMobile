@@ -12,6 +12,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **KI-Agent, Reiter und automatischer Kontext:** Das Agenten-Panel hat jetzt die Reiter Chat, Aktivität (alle
+  Werkzeugaufrufe mit Ergebnis), Plan (Aufgabenliste mit Fortschritt), Änderungen (alle Züge mit Diff, „Im Editor
+  öffnen“ und „Rückgängig“) und Kontext. Im Kontext-Reiter wird festgelegt, was jede Nachricht automatisch mitbringt:
+  aktuelle Datei, offene Tabs, verwandte Dateien, Projektdateien, Probleme, Git-Status – mit Vorschau und
+  Token-Schätzung. Neue Erwähnungen `@selection` (markierter Text) und `@terminal` (letzte Terminalausgabe). / Agent
+  panel tabs (chat, activity, plan, changes, context), configurable automatic context with preview, and new
+  `@selection` and `@terminal` mentions.
 - **KI-Agent, Regeln je Werkzeug:** In der neuen Werkzeugliste (Regler-Symbol) lässt sich jedes Werkzeug auf
   Standard, Erlauben, Fragen oder Sperren stellen; „Dieses Werkzeug immer erlauben“ bei einer Rückfrage. Die Regeln
   werden gespeichert. / Per-tool rules (default, allow, ask, block) in a new tool list, plus "always allow this tool".

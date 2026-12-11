@@ -2,8 +2,8 @@
  * Modul: :feature:agent
  * @author Thomas Schmid
  *
- * Chat-Panel des Agenten für den Drawer: Verlauf mit Werkzeugstatus, Berechtigungsmodus, Freigabe-Karte,
- * Änderungszusammenfassung mit „Rückgängig“ und Eingabezeile.
+ * Panel des Agenten für den Drawer: Reiter Chat, Aktivität, Plan, Änderungen und Kontext, Berechtigungsmodus,
+ * Freigabe-Karte und Eingabezeile.
  */
 package com.codeforge.feature.agent
 
@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
@@ -121,6 +122,45 @@ fun AgentScreen(
             AgentKeySetupView(setup, onEvent, Modifier.weight(1f))
             return@Column
         }
+        AgentTabBar(state, onEvent)
+        val body = Modifier.weight(1f).fillMaxWidth()
+        when (state.tab) {
+            AgentTab.CHAT -> ChatBody(state, onEvent, listState, body)
+            AgentTab.ACTIVITY -> ActivityTab(state, body)
+            AgentTab.PLAN -> PlanTab(state, onEvent, body)
+            AgentTab.CHANGES -> ChangesTab(state, onEvent, body)
+            AgentTab.CONTEXT -> ContextTab(state, onEvent, body)
+        }
+        state.untrustedContext?.let { summary ->
+            CfCard(Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
+                Text(stringRes(R.string.agent_context_untrusted, summary), style = MaterialTheme.typography.bodySmall, color = CfColors.text)
+                CfSecondaryButton(stringRes(R.string.agent_context_trust), { onEvent(AgentUiEvent.TrustContext) }, Modifier.align(Alignment.End))
+            }
+        }
+        state.pacingSeconds?.let { sec ->
+            Text(
+                stringRes(R.string.agent_pacing, sec),
+                style = MaterialTheme.typography.bodySmall,
+                color = CfColors.textSecondary,
+                modifier = Modifier.padding(horizontal = CfSpace.M, vertical = 2.dp),
+            )
+        }
+        state.pendingQuestion?.let { QuestionCard(it, onEvent) }
+        state.pendingApproval?.let { ApprovalCard(it, onEvent) }
+        if (state.tab == AgentTab.CHAT) InputRow(state, onEvent)
+    }
+    if (state.showConnections) ConnectionsDialog(state, onEvent)
+    if (state.showTools) ToolsDialog(state, onEvent)
+}
+
+@Composable
+private fun ChatBody(
+    state: AgentUiState,
+    onEvent: (AgentUiEvent) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
         if (state.items.isEmpty()) {
             CfEmptyState(
                 title = stringRes(R.string.agent_title),
@@ -139,26 +179,7 @@ fun AgentScreen(
             }
         }
         if (state.todos.isNotEmpty()) TodoStrip(state.todos)
-        state.untrustedContext?.let { summary ->
-            CfCard(Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
-                Text(stringRes(R.string.agent_context_untrusted, summary), style = MaterialTheme.typography.bodySmall, color = CfColors.text)
-                CfSecondaryButton(stringRes(R.string.agent_context_trust), { onEvent(AgentUiEvent.TrustContext) }, Modifier.align(Alignment.End))
-            }
-        }
-        state.pacingSeconds?.let { sec ->
-            Text(
-                stringRes(R.string.agent_pacing, sec),
-                style = MaterialTheme.typography.bodySmall,
-                color = CfColors.textSecondary,
-                modifier = Modifier.padding(horizontal = CfSpace.M, vertical = 2.dp),
-            )
-        }
-        state.pendingQuestion?.let { QuestionCard(it, onEvent) }
-        state.pendingApproval?.let { ApprovalCard(it, onEvent) }
-        InputRow(state, onEvent)
     }
-    if (state.showConnections) ConnectionsDialog(state, onEvent)
-    if (state.showTools) ToolsDialog(state, onEvent)
 }
 
 @Composable
@@ -233,39 +254,54 @@ private fun ChatItem(item: AgentChatItem, running: Boolean, onEvent: (AgentUiEve
             color = if (item.isError) CfColors.error else CfColors.textSecondary,
         )
 
-        is AgentChatItem.Changes -> CfCard(contentPadding = PaddingValues(CfSpace.M)) {
-            Column {
-                Text(stringRes(R.string.agent_changes_title, item.paths.size), style = MaterialTheme.typography.titleSmall, color = CfColors.text)
-                item.files.take(MAX_LISTED_PATHS).forEach { file -> ChangedFileRow(file) }
-                if (item.files.size > MAX_LISTED_PATHS) Text("… +${item.files.size - MAX_LISTED_PATHS}", style = MaterialTheme.typography.bodySmall)
-                if (item.reverted) {
-                    CfBadge(stringRes(R.string.agent_reverted), CfColors.success, Modifier.padding(top = CfSpace.S))
-                } else {
-                    CfSecondaryButton(stringRes(R.string.agent_revert), { onEvent(AgentUiEvent.Revert(item.turnId)) }, Modifier.padding(top = CfSpace.S), enabled = !running)
-                }
+        is AgentChatItem.Changes -> ChangesCard(item, running, onEvent, maxFiles = MAX_LISTED_PATHS)
+    }
+}
+
+/** Dateiänderungen eines Zuges mit Diffs, Sprung in den Editor und „Rückgängig“; [maxFiles] begrenzt die Liste. */
+@Composable
+internal fun ChangesCard(
+    item: AgentChatItem.Changes,
+    running: Boolean,
+    onEvent: (AgentUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    maxFiles: Int = Int.MAX_VALUE,
+) {
+    CfCard(modifier, contentPadding = PaddingValues(CfSpace.M)) {
+        Column {
+            Text(stringRes(R.string.agent_changes_title, item.paths.size), style = MaterialTheme.typography.titleSmall, color = CfColors.text)
+            item.files.take(maxFiles).forEach { file -> ChangedFileRow(file, onOpen = { onEvent(AgentUiEvent.OpenFile(file.path)) }) }
+            if (item.files.size > maxFiles) Text("… +${item.files.size - maxFiles}", style = MaterialTheme.typography.bodySmall)
+            if (item.reverted) {
+                CfBadge(stringRes(R.string.agent_reverted), CfColors.success, Modifier.padding(top = CfSpace.S))
+            } else {
+                CfSecondaryButton(stringRes(R.string.agent_revert), { onEvent(AgentUiEvent.Revert(item.turnId)) }, Modifier.padding(top = CfSpace.S), enabled = !running)
             }
         }
     }
 }
 
 @Composable
-private fun ChangedFileRow(file: ChangedFile) {
+private fun ChangedFileRow(file: ChangedFile, onOpen: () -> Unit) {
     var expanded by rememberSaveable(file.path) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Text(
-            (if (expanded) "▾ " else "▸ ") + file.path,
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            modifier = Modifier.clickable(enabled = file.diff.isNotEmpty()) { expanded = !expanded }.padding(vertical = 2.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                (if (expanded) "▾ " else "▸ ") + file.path,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                modifier = Modifier.weight(1f).clickable(enabled = file.diff.isNotEmpty()) { expanded = !expanded }.padding(vertical = 2.dp),
+            )
+            CfIconButton(Icons.AutoMirrored.Filled.OpenInNew, stringRes(R.string.agent_open_file), onOpen)
+        }
         if (expanded) DiffView(file.diff)
     }
 }
 
 /** Unified-Diff mit farbigen Plus-/Minus-Zeilen, waagerecht scrollbar und in der Höhe begrenzt. */
 @Composable
-private fun DiffView(diff: String, modifier: Modifier = Modifier) {
+internal fun DiffView(diff: String, modifier: Modifier = Modifier) {
     val added = CfColors.success
     val removed = CfColors.error
     val hunk = CfColors.blueprint

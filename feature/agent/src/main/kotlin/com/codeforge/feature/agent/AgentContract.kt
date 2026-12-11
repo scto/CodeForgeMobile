@@ -8,6 +8,8 @@ package com.codeforge.feature.agent
 
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.agent.AgentAttachment
+import com.codeforge.libs.agent.AgentContextPart
+import com.codeforge.libs.agent.AgentContextSettings
 import com.codeforge.libs.agent.PermissionMode
 import com.codeforge.libs.agent.ToolRule
 import com.codeforge.libs.mcp.McpStatus
@@ -123,7 +125,28 @@ data class AgentUiState(
     val toolRules: Map<String, ToolRule> = emptyMap(),
     /** Vorschläge für die angefangene Erwähnung (`@file:` …) am Ende der Eingabe. */
     val mentionSuggestions: List<String> = emptyList(),
-)
+    /** Gewählter Reiter. */
+    val tab: AgentTab = AgentTab.CHAT,
+    /** Was jeder Nachricht automatisch mitgegeben wird. */
+    val contextSettings: AgentContextSettings = AgentContextSettings(),
+    /** Vorschau bzw. zuletzt mitgeschickter automatischer Kontext. */
+    val contextPreview: List<AgentContextSectionUi> = emptyList(),
+    /** Die Vorschau wird gerade gebaut. */
+    val contextLoading: Boolean = false,
+) {
+    /** Werkzeugaufrufe in zeitlicher Reihenfolge (Reiter „Aktivität“). */
+    val activity: List<AgentChatItem.ToolCall> get() = items.filterIsInstance<AgentChatItem.ToolCall>()
+
+    /** Änderungen aller Züge, neueste zuerst (Reiter „Änderungen“). */
+    val changes: List<AgentChatItem.Changes> get() = items.filterIsInstance<AgentChatItem.Changes>().asReversed()
+}
+
+/** Reiter des Agenten-Panels. */
+enum class AgentTab { CHAT, ACTIVITY, PLAN, CHANGES, CONTEXT }
+
+/** Abschnitt des automatischen Kontexts in der Vorschau. */
+@Immutable
+data class AgentContextSectionUi(val part: AgentContextPart, val title: String, val approxTokens: Int, val body: String)
 
 /** Werkzeug in der Werkzeugliste; [changes] = schreibend oder ausführend. */
 @Immutable
@@ -157,6 +180,18 @@ sealed interface AgentUiEvent {
 
     /** Erwähnung aus den Vorschlägen übernehmen (ersetzt das angefangene Wort). */
     data class PickMention(val mention: String) : AgentUiEvent
+
+    /** Reiter wechseln. */
+    data class SelectTab(val tab: AgentTab) : AgentUiEvent
+
+    /** Teil des automatischen Kontexts ein- oder ausschalten. */
+    data class SetContextPart(val part: AgentContextPart, val enabled: Boolean) : AgentUiEvent
+
+    /** Vorschau des automatischen Kontexts neu bauen. */
+    data object RefreshContextPreview : AgentUiEvent
+
+    /** Datei im Editor öffnen ([path] relativ zum Projekt). */
+    data class OpenFile(val path: String) : AgentUiEvent
 
     /** Änderungen des Zuges [turnId] rückgängig machen. */
     data class Revert(val turnId: Long) : AgentUiEvent

@@ -24,6 +24,7 @@ object AgentTranscript {
         for (m in messages) {
             when (m.role) {
                 AgentRole.USER -> m.parts.filterIsInstance<ContentPart.Text>().joinToString("") { it.text }
+                    .let(com.codeforge.libs.agent.AgentAutoContext::strip)
                     .takeIf { it.isNotEmpty() }?.let { items += AgentChatItem.User(id++, it) }
                 AgentRole.ASSISTANT -> m.parts.forEach { p ->
                     when (p) {

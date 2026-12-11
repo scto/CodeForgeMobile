@@ -1,5 +1,6 @@
 package com.codeforge.feature.agent
 
+import com.codeforge.libs.agent.AgentContextSettings
 import com.codeforge.libs.agent.ToolRule
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
@@ -19,6 +20,20 @@ class AgentToolRulesTest {
             )
             java.io.File(dir, "tool-rules.json").writeText("""{"a":"ALLOW","b":"UNKNOWN","c":3}""")
             assertEquals(mapOf("a" to ToolRule.ALLOW), store.load())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `Kontext bleibt gespeichert`() {
+        val dir = Files.createTempDirectory("ctx").toFile()
+        try {
+            val store = AgentConnections(dir).contextSettings
+            assertEquals(AgentContextSettings(), store.load())
+            val custom = AgentContextSettings(currentFile = false, projectFiles = true, gitStatus = true)
+            store.save(custom)
+            assertEquals(custom, AgentConnections(dir).contextSettings.load())
         } finally {
             dir.deleteRecursively()
         }
