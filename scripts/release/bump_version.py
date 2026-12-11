@@ -208,8 +208,9 @@ def carry_over(prev: str | None, lang: str, root: Path | None = None) -> tuple[s
     """Übernimmt Intro, Warnhinweis und den Block ab 'Installation' aus den vorherigen Notes."""
     de_intro = "Android-Entwicklungsumgebung auf dem Handy: Editor, Terminal, Git, Gradle-Build, Language Server, Layout-Designer und Asset Studio – alles in einer App."
     en_intro = "Android development environment on your phone: editor, terminal, Git, Gradle build, language servers, layout designer and Asset Studio – all in one app."
-    de_warn = "> ⚠️ **Vorabversion / Debug-APK.** Das Release ist mit dem Android-Debug-Schlüssel signiert und noch nicht systematisch auf Geräten getestet (Checkliste: `docs/dev/geraetetest-checkliste.md`). Bitte Fehler als Issue melden."
-    en_warn = "> ⚠️ **Pre-release / debug APK.** Signed with the Android debug key and not yet systematically tested on devices (checklist: `docs/dev/geraetetest-checkliste.md`). Please report bugs as issues."
+    # Releases werden mit dem Release-Schlüssel signiert (release-release-apk.yml bricht beim Debug-Schlüssel ab).
+    de_warn = "> ⚠️ **Vorabversion.** Noch nicht systematisch auf Geräten getestet (Checkliste: `docs/dev/geraetetest-checkliste.md`). Bitte Fehler als Issue melden."
+    en_warn = "> ⚠️ **Pre-release.** Not yet systematically tested on devices (checklist: `docs/dev/geraetetest-checkliste.md`). Please report bugs as issues."
     de_tail = "## Installation\n\n1. APK `app-debug.apk` herunterladen und Prüfsumme mit `SHA256SUMS.txt` vergleichen.\n2. Installieren (Installation aus unbekannten Quellen erlauben).\n3. Beim ersten Start dem Onboarding folgen.\n\n## Lizenz\n\nGPLv3 (wegen der enthaltenen Termux-Module). Details: `LICENSE`, `docs/sub/NOTICE.md`.\n"
     en_tail = "## Installation\n\n1. Download `app-debug.apk` and compare the checksum with `SHA256SUMS.txt`.\n2. Install it (allow installation from unknown sources).\n3. Follow the onboarding on first start.\n\n## License\n\nGPLv3 (because of the bundled Termux modules). Details: `LICENSE`, `docs/sub/NOTICE.md`.\n"
     intro, warn, tail = (en_intro, en_warn, en_tail) if lang == "en" else (de_intro, de_warn, de_tail)
@@ -217,9 +218,7 @@ def carry_over(prev: str | None, lang: str, root: Path | None = None) -> tuple[s
         paras = [p for p in prev.split("\n\n") if p.strip()]
         if len(paras) > 1 and not paras[1].startswith(("#", ">")):
             intro = paras[1].strip()
-        w = re.search(r"^> ⚠️.*(?:\n>.*)*", prev, re.M)
-        if w:
-            warn = w[0]
+        # Der Warnhinweis wird nicht übernommen: alte Notes nannten noch den Debug-Schlüssel.
         t = re.search(r"^## Installation", prev, re.M)
         f = re.search(r"^---\s*$", prev, re.M)
         if t and f and t.start() < f.start():
@@ -245,6 +244,7 @@ def current_limitations(tail: str, lang: str, root: Path) -> str:
 def build_notes(root: Path, version: str, prev_version: str, body: str, lang: str, public: bool = False) -> str:
     prev = previous_notes(root, version, lang)
     intro, warn, tail = carry_over(prev[0] if prev else None, lang, root)
+    tail = re.sub(r"CodeForgeMobile-v\d+\.\d+\.\d+\.apk", f"CodeForgeMobile-v{version}.apk", tail)
     warn = "" if public else warn + "\n\n"
     entries = parse_entries(body)
     groups = render_groups(entries, lang)
