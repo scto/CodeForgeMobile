@@ -23,6 +23,9 @@ import kotlinx.serialization.json.jsonArray
  * Die Freigabe gilt je Name *und* Ziel (URL bzw. Befehl); zeigt ein Eintrag woandershin, ist neu freizugeben.
  */
 class AgentConnections(private val dir: File) {
+    /** Feste Werkzeugregeln des Nutzers. */
+    val toolRules = AgentToolRules(dir)
+
     private val appFile get() = File(dir, "mcp.json")
     private val trustFile get() = File(dir, "mcp-trust.json")
 
@@ -117,5 +120,35 @@ class AgentConnections(private val dir: File) {
         const val HOST_PORT = 8765
         private const val TOKEN_BYTES = 24
         private const val MIN_TOKEN = 16
+    }
+}
+
+/** Speichert die festen Werkzeugregeln des Nutzers (`tool-rules.json`, Werkzeugname → Regel). */
+class AgentToolRules(private val dir: File) {
+    private val file get() = File(dir, "tool-rules.json")
+
+    /** Gespeicherte Regeln; unbekannte Einträge werden übergangen. */
+    fun load(): Map<String, com.codeforge.libs.agent.ToolRule> {
+        val obj = file.takeIf { it.isFile }
+            ?.let { runCatching { Json.parseToJsonElement(it.readText()) as? kotlinx.serialization.json.JsonObject }.getOrNull() }
+            ?: return emptyMap()
+        return obj.mapNotNull { (name, value) ->
+            val rule = (value as? JsonPrimitive)?.contentOrNull
+                ?.let { v -> com.codeforge.libs.agent.ToolRule.entries.firstOrNull { it.name == v } }
+            rule?.let { name to it }
+        }.toMap()
+    }
+
+    /** Speichert [rules] (atomar über eine temporäre Datei). */
+    fun save(rules: Map<String, com.codeforge.libs.agent.ToolRule>) {
+        dir.mkdirs()
+        val tmp = File(dir, "tool-rules.json.tmp")
+        tmp.writeText(kotlinx.serialization.json.buildJsonObject {
+            rules.toSortedMap().forEach { (name, rule) -> put(name, JsonPrimitive(rule.name)) }
+        }.toString())
+        if (!tmp.renameTo(file)) {
+            file.writeText(tmp.readText())
+            tmp.delete()
+        }
     }
 }

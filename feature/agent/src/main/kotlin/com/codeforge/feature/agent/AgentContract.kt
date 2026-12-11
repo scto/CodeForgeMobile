@@ -9,6 +9,7 @@ package com.codeforge.feature.agent
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.agent.AgentAttachment
 import com.codeforge.libs.agent.PermissionMode
+import com.codeforge.libs.agent.ToolRule
 import com.codeforge.libs.mcp.McpStatus
 
 /** Fortschritt eines Werkzeugaufrufs in der Chat-Liste. */
@@ -114,7 +115,19 @@ data class AgentUiState(
     val pacingSeconds: Int? = null,
     /** Einrichtung der API-Schlüssel; `null` = Chat anzeigen. */
     val keySetup: AgentKeySetupState? = null,
+    /** Werkzeugliste mit Regeln anzeigen. */
+    val showTools: Boolean = false,
+    /** Alle Werkzeuge der aktuellen Sitzung (für die Werkzeugliste). */
+    val tools: List<AgentToolUi> = emptyList(),
+    /** Feste Regeln je Werkzeug; fehlender Eintrag = Modus entscheidet. */
+    val toolRules: Map<String, ToolRule> = emptyMap(),
+    /** Vorschläge für die angefangene Erwähnung (`@file:` …) am Ende der Eingabe. */
+    val mentionSuggestions: List<String> = emptyList(),
 )
+
+/** Werkzeug in der Werkzeugliste; [changes] = schreibend oder ausführend. */
+@Immutable
+data class AgentToolUi(val name: String, val description: String, val changes: Boolean)
 
 /** Aktionen des Nutzers. */
 sealed interface AgentUiEvent {
@@ -133,8 +146,17 @@ sealed interface AgentUiEvent {
     /** Berechtigungsmodus wechseln. */
     data class ModeChanged(val mode: PermissionMode) : AgentUiEvent
 
-    /** Freigabe erteilen ([allow] = true) oder ablehnen. */
-    data class Decide(val allow: Boolean) : AgentUiEvent
+    /** Freigabe erteilen ([allow] = true) oder ablehnen; [always] = Werkzeug künftig ohne Rückfrage erlauben. */
+    data class Decide(val allow: Boolean, val always: Boolean = false) : AgentUiEvent
+
+    /** Werkzeugliste öffnen/schließen. */
+    data class ShowTools(val show: Boolean) : AgentUiEvent
+
+    /** Regel für das Werkzeug [name] setzen; `null` = Modus entscheidet. */
+    data class SetToolRule(val name: String, val rule: ToolRule?) : AgentUiEvent
+
+    /** Erwähnung aus den Vorschlägen übernehmen (ersetzt das angefangene Wort). */
+    data class PickMention(val mention: String) : AgentUiEvent
 
     /** Änderungen des Zuges [turnId] rückgängig machen. */
     data class Revert(val turnId: Long) : AgentUiEvent

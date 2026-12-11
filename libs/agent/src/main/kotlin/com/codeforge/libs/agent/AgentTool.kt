@@ -17,7 +17,7 @@ import kotlinx.serialization.json.putJsonArray
 
 /** Art der Wirkung eines Werkzeugs; entscheidet über die Freigabe durch die [AgentPermissionPolicy]. */
 enum class ToolKind {
-    /** Liest nur (Projektdateien, Diagnosen) – immer erlaubt. */
+    /** Liest nur (Projektdateien, Diagnosen) – ohne Rückfrage, außer eine [ToolRule] verlangt es. */
     READ,
 
     /** Ändert Projektdateien. */

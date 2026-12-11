@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **KI-Agent, Regeln je Werkzeug:** In der neuen Werkzeugliste (Regler-Symbol) lässt sich jedes Werkzeug auf
+  Standard, Erlauben, Fragen oder Sperren stellen; „Dieses Werkzeug immer erlauben“ bei einer Rückfrage. Die Regeln
+  werden gespeichert. / Per-tool rules (default, allow, ask, block) in a new tool list, plus "always allow this tool".
+- **KI-Agent, Erwähnungen:** `@file:pfad`, `@folder:pfad`, `@problems` und `@git` hängen Dateiinhalt, Dateiliste,
+  aktuelle Diagnosen bzw. den Git-Diff an die Nachricht an; Vorschläge erscheinen beim Tippen. / Mentions attach file
+  content, folder listings, current problems or the git diff to a message, with suggestions while typing.
 - **KI-Agent, neue Werkzeuge:** `list_files` (Dateibaum bis Tiefe 8), `search_files` (unscharfe Suche nach Datei- und
   Ordnernamen), `glob` (`**`, `*`, `?`, `[…]`, `{a,b}`, neueste zuerst), `grep` (reguläre Ausdrücke mit
   `include`-Glob), `git_status`, `git_diff` (Arbeitskopie oder Index) und `open_in_editor` (Datei im Editor öffnen und

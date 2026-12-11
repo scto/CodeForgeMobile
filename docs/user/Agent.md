@@ -27,6 +27,33 @@ Ausführungen (Build, Netzwerk) gibt man im Modus „Einzeln fragen“ einzeln f
 * `move_path`/`rename_path` verschieben nur Textdateien; Paket- und Import-Zeilen passt der Agent danach selbst an.
 * Bilder gehen nur mit der jeweils nächsten Anfrage an das Modell und werden nicht im Verlauf gespeichert.
 
+## Regeln je Werkzeug
+
+Über **Werkzeuge** (Regler-Symbol im Kopf des Agenten) lässt sich jedes Werkzeug einzeln festlegen:
+
+| Regel | Wirkung |
+|---|---|
+| Standard | Der Modus oben entscheidet (Fragen / Automatisch / Plan). Lesende Werkzeuge laufen ohne Rückfrage. |
+| Erlauben | Läuft ohne Rückfrage – im Plan-Modus bleiben ändernde Werkzeuge trotzdem gesperrt. |
+| Fragen | Fragt immer nach, auch bei lesenden Werkzeugen und im Modus „Automatisch“. |
+| Sperren | Wird nie ausgeführt; der Agent erhält einen Hinweis und arbeitet ohne das Werkzeug weiter. |
+
+Bei einer Rückfrage setzt **Dieses Werkzeug immer erlauben** die Regel „Erlauben“. Die Regeln gelten für alle Projekte
+und liegen in `tool-rules.json` im Agent-Ordner der App.
+
+## Erwähnungen
+
+In der Nachricht hängen Erwähnungen Inhalte direkt an, sodass der Agent sie nicht erst suchen muss:
+
+| Erwähnung | Angehängt wird |
+|---|---|
+| `@file:pfad` | der Inhalt der Datei (bis 20 000 Zeichen) |
+| `@folder:pfad` | die Dateiliste des Ordners (bis 300 Dateien) |
+| `@problems` | die aktuellen Fehler und Warnungen der Sprachserver und des Builds |
+| `@git` | der nicht committete Diff |
+
+Beim Tippen von `@` erscheinen Vorschläge; nach `@file:` bzw. `@folder:` werden passende Pfade unscharf gesucht.
+
 ## Mehrere Schlüssel und Anfragelimit
 
 Einstellungen → KI → „Agent: Ersatzschlüssel und Limit“ (für den aktiven Anbieter):

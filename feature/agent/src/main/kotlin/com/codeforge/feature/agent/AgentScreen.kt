@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -62,10 +63,13 @@ import com.codeforge.core.domain.agent.AgentAttachment
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.libs.agent.PermissionMode
+import com.codeforge.libs.agent.ToolRule
 import com.codeforge.libs.mcp.McpStatus
 import com.codeforge.ui3.CfBadge
 import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
 import com.codeforge.ui3.CfEmptyState
 import com.codeforge.ui3.CfIconButton
 import com.codeforge.ui3.CfPanelHeader
@@ -154,6 +158,7 @@ fun AgentScreen(
         InputRow(state, onEvent)
     }
     if (state.showConnections) ConnectionsDialog(state, onEvent)
+    if (state.showTools) ToolsDialog(state, onEvent)
 }
 
 @Composable
@@ -165,6 +170,7 @@ private fun Header(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             { onEvent(AgentKeySetupEvent.Show(state.keySetup == null)) },
             active = state.keySetup != null,
         )
+        CfIconButton(Icons.Filled.Tune, stringRes(R.string.agent_tools_title), { onEvent(AgentUiEvent.ShowTools(true)) })
         CfIconButton(Icons.Filled.Extension, stringRes(R.string.agent_connections_title), { onEvent(AgentUiEvent.ShowConnections(true)) })
         CfIconButton(Icons.Filled.Add, stringRes(R.string.agent_new_chat), { onEvent(AgentUiEvent.NewChat) }, enabled = !state.running)
     }
@@ -320,6 +326,9 @@ private fun ApprovalCard(approval: PendingApproval, onEvent: (AgentUiEvent) -> U
             CfSecondaryButton(stringRes(R.string.agent_deny), { onEvent(AgentUiEvent.Decide(false)) })
             CfPrimaryButton(stringRes(R.string.agent_approve), { onEvent(AgentUiEvent.Decide(true)) })
         }
+        TextButton(onClick = { onEvent(AgentUiEvent.Decide(allow = true, always = true)) }, modifier = Modifier.align(Alignment.End)) {
+            Text(stringRes(R.string.agent_approve_always), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
+        }
     }
 }
 
@@ -373,6 +382,16 @@ private fun InputRow(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             }
         }
     }
+    if (state.mentionSuggestions.isNotEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = CfSpace.M),
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.Xs),
+        ) {
+            state.mentionSuggestions.forEach { mention ->
+                CfChip(mention, selected = false, onClick = { onEvent(AgentUiEvent.PickMention(mention)) })
+            }
+        }
+    }
     HorizontalDivider(thickness = CfSize.Hairline, color = CfColors.border)
     Row(
         modifier = Modifier.fillMaxWidth().imePadding().padding(horizontal = CfSpace.M, vertical = CfSpace.S),
@@ -394,6 +413,64 @@ private fun InputRow(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
         } else {
             CfIconButton(Icons.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.Send) }, enabled = state.input.isNotBlank(), active = state.input.isNotBlank())
         }
+    }
+}
+
+private val RULES = listOf(null, ToolRule.ALLOW, ToolRule.ASK, ToolRule.DENY)
+
+@Composable
+private fun ToolsDialog(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
+    CfDialog(
+        title = stringRes(R.string.agent_tools_title),
+        confirmLabel = stringRes(R.string.agent_close),
+        onConfirm = { onEvent(AgentUiEvent.ShowTools(false)) },
+        onDismiss = { onEvent(AgentUiEvent.ShowTools(false)) },
+    ) {
+        val labels = listOf(
+            stringRes(R.string.agent_tool_rule_default),
+            stringRes(R.string.agent_tool_rule_allow),
+            stringRes(R.string.agent_tool_rule_ask),
+            stringRes(R.string.agent_tool_rule_deny),
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+            item {
+                Text(stringRes(R.string.agent_tools_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+                Text(
+                    stringRes(R.string.agent_mentions_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CfColors.textSecondary,
+                    modifier = Modifier.padding(top = CfSpace.Xs),
+                )
+            }
+            if (state.tools.isEmpty()) {
+                item { Text(stringRes(R.string.agent_tools_empty), style = MaterialTheme.typography.bodySmall, color = CfColors.text) }
+            }
+            state.tools.groupBy { it.changes }.forEach { (changes, tools) ->
+                item(key = "h-$changes") {
+                    Text(
+                        stringRes(if (changes) R.string.agent_tools_section_change else R.string.agent_tools_section_read).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CfColors.textSecondary,
+                        modifier = Modifier.padding(top = CfSpace.S),
+                    )
+                }
+                items(tools, key = { it.name }) { tool -> ToolRuleRow(tool, state.toolRules[tool.name], labels, onEvent) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolRuleRow(tool: AgentToolUi, rule: ToolRule?, labels: List<String>, onEvent: (AgentUiEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(CfSpace.Xs)) {
+        Text(tool.name, style = MaterialTheme.typography.titleSmall, fontFamily = FontFamily.Monospace, color = CfColors.text)
+        Text(tool.description, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 2)
+        CfSegmentedControl(
+            options = labels,
+            selected = RULES.indexOf(rule).coerceAtLeast(0),
+            onSelect = { onEvent(AgentUiEvent.SetToolRule(tool.name, RULES[it])) },
+            fillWidth = true,
+        )
     }
 }
 

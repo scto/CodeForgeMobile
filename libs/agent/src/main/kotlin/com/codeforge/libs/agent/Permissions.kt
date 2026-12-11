@@ -20,6 +20,18 @@ enum class PermissionMode {
     PLAN_ONLY,
 }
 
+/** Feste Regel des Nutzers für ein einzelnes Werkzeug; überstimmt den [PermissionMode]. */
+enum class ToolRule {
+    /** Ohne Rückfrage ausführen (im Plan-Modus bleiben schreibende Werkzeuge trotzdem gesperrt). */
+    ALLOW,
+
+    /** Immer nachfragen, auch bei lesenden Werkzeugen und im Modus [PermissionMode.AUTO_ACCEPT]. */
+    ASK,
+
+    /** Nie ausführen. */
+    DENY,
+}
+
 /** Freigabeanfrage an den Nutzer. */
 data class ApprovalRequest(
     val toolName: String,
@@ -58,19 +70,38 @@ class AgentPermissionPolicy(
     @Volatile
     var mode: PermissionMode = initialMode
 
+    /** Regeln je Werkzeugname (siehe [ToolRule]); Werkzeuge ohne Eintrag folgen dem [mode]. */
+    @Volatile
+    var rules: Map<String, ToolRule> = emptyMap()
+
     /** Prüft den Aufruf von [tool] mit [arguments]. */
     suspend fun check(tool: AgentTool, arguments: JsonObject): PolicyVerdict {
-        if (tool.kind == ToolKind.READ) return PolicyVerdict.Allowed
-        return when (mode) {
-            PermissionMode.AUTO_ACCEPT -> PolicyVerdict.Allowed
-            PermissionMode.PLAN_ONLY ->
-                PolicyVerdict.Denied("Plan-Modus: '${tool.name}' ist nicht erlaubt. Beschreibe stattdessen, was du ändern würdest.")
-            PermissionMode.ASK_EACH ->
-                if (approver.approve(ApprovalRequest(tool.name, tool.kind, tool.describeCall(arguments), arguments, runCatching { tool.preview(arguments) }.getOrNull()))) {
-                    PolicyVerdict.Allowed
-                } else {
-                    PolicyVerdict.Denied("Der Nutzer hat '${tool.name}' abgelehnt. Frage nach, wie du vorgehen sollst.")
-                }
+        val planBlocked = mode == PermissionMode.PLAN_ONLY && tool.kind != ToolKind.READ
+        return when (rules[tool.name]) {
+            ToolRule.DENY -> PolicyVerdict.Denied("'${tool.name}' ist vom Nutzer gesperrt. Arbeite ohne dieses Werkzeug weiter.")
+            ToolRule.ASK -> if (planBlocked) planDenied(tool) else ask(tool, arguments)
+            ToolRule.ALLOW -> if (planBlocked) planDenied(tool) else PolicyVerdict.Allowed
+            null -> byMode(tool, arguments)
+        }
+    }
+
+    private suspend fun byMode(tool: AgentTool, arguments: JsonObject): PolicyVerdict = when {
+        tool.kind == ToolKind.READ || mode == PermissionMode.AUTO_ACCEPT -> PolicyVerdict.Allowed
+        mode == PermissionMode.PLAN_ONLY -> planDenied(tool)
+        else -> ask(tool, arguments)
+    }
+
+    private fun planDenied(tool: AgentTool) =
+        PolicyVerdict.Denied("Plan-Modus: '${tool.name}' ist nicht erlaubt. Beschreibe stattdessen, was du ändern würdest.")
+
+    private suspend fun ask(tool: AgentTool, arguments: JsonObject): PolicyVerdict {
+        val request = ApprovalRequest(
+            tool.name, tool.kind, tool.describeCall(arguments), arguments, runCatching { tool.preview(arguments) }.getOrNull(),
+        )
+        return if (approver.approve(request)) {
+            PolicyVerdict.Allowed
+        } else {
+            PolicyVerdict.Denied("Der Nutzer hat '${tool.name}' abgelehnt. Frage nach, wie du vorgehen sollst.")
         }
     }
 }

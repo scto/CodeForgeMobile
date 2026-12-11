@@ -83,6 +83,7 @@ class AgentViewModel @Inject constructor(
     val state: StateFlow<AgentUiState> = _state.asStateFlow()
 
     private val diagnostics = AgentDiagnosticsStore()
+    private var projectFilesForMentions: List<String>? = null
     private var approval: CompletableDeferred<Boolean>? = null
     private val policy = AgentPermissionPolicy(
         initialMode = PermissionMode.ASK_EACH,
@@ -137,6 +138,11 @@ class AgentViewModel @Inject constructor(
     )
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            val rules = runCatching { connections.toolRules.load() }.getOrDefault(emptyMap())
+            policy.rules = rules
+            _state.update { it.copy(toolRules = rules) }
+        }
         // Ohne Schlüssel für den aktiven Anbieter zuerst die Einrichtung zeigen.
         viewModelScope.launch {
             val active = aiRepository.getAiOptions().first()
@@ -181,7 +187,13 @@ class AgentViewModel @Inject constructor(
     fun onEvent(event: AgentUiEvent) {
         when (event) {
             is AgentUiEvent.Initialize -> if (_state.value.rootPath != event.rootPath) startChat(event.rootPath, restore = true)
-            is AgentUiEvent.InputChanged -> _state.update { it.copy(input = event.value) }
+            is AgentUiEvent.InputChanged -> {
+                _state.update { it.copy(input = event.value) }
+                updateMentionSuggestions(event.value)
+            }
+            is AgentUiEvent.PickMention -> pickMention(event.mention)
+            is AgentUiEvent.ShowTools -> showTools(event.show)
+            is AgentUiEvent.SetToolRule -> setToolRule(event.name, event.rule)
             is AgentUiEvent.Attach -> _state.update { st ->
                 st.copy(attachments = (st.attachments.filter { it != event.attachment } + event.attachment).takeLast(MAX_ATTACHMENTS))
             }
@@ -199,7 +211,11 @@ class AgentViewModel @Inject constructor(
                 policy.mode = event.mode
                 _state.update { it.copy(mode = event.mode) }
             }
-            is AgentUiEvent.Decide -> approval?.complete(event.allow)
+            is AgentUiEvent.Decide -> {
+                val tool = _state.value.pendingApproval?.toolName
+                if (event.allow && event.always && tool != null) setToolRule(tool, com.codeforge.libs.agent.ToolRule.ALLOW)
+                approval?.complete(event.allow)
+            }
             is AgentUiEvent.Revert -> revert(event.turnId)
             is AgentUiEvent.ShowConnections -> _state.update { it.copy(showConnections = event.show) }
             is AgentKeySetupEvent -> onKeySetup(event)
@@ -219,6 +235,53 @@ class AgentViewModel @Inject constructor(
     /** Eingebaute Werkzeuge plus die der verbundenen MCP-Server (Stand zum Zeitpunkt des Aufrufs). */
     private fun registryFor(session: Session?): AgentToolRegistry? =
         session?.let { AgentToolRegistry(it.builtins + mcp.tools.value + pluginTools(it.root)) }
+
+    private fun updateMentionSuggestions(input: String) {
+        val token = com.codeforge.libs.agent.AgentMentions.currentToken(input)
+        val current = session
+        if (token == null || current == null) {
+            if (_state.value.mentionSuggestions.isNotEmpty()) _state.update { it.copy(mentionSuggestions = emptyList()) }
+            return
+        }
+        viewModelScope.launch {
+            val files = projectFilesForMentions ?: withContext(Dispatchers.IO) {
+                current.checkpoint.listFiles("", MAX_MENTION_FILES).orEmpty().map { it.path }
+            }.also { projectFilesForMentions = it }
+            val suggestions = com.codeforge.libs.agent.AgentMentions.suggest(token, files)
+            // Nur übernehmen, wenn sich die Eingabe inzwischen nicht geändert hat.
+            if (com.codeforge.libs.agent.AgentMentions.currentToken(_state.value.input) == token) {
+                _state.update { it.copy(mentionSuggestions = suggestions) }
+            }
+        }
+    }
+
+    private fun pickMention(mention: String) {
+        val input = _state.value.input
+        val token = com.codeforge.libs.agent.AgentMentions.currentToken(input) ?: return
+        val next = input.dropLast(token.length) + mention + if (mention.endsWith(":")) "" else " "
+        _state.update { it.copy(input = next) }
+        updateMentionSuggestions(next)
+    }
+
+    private fun showTools(show: Boolean) {
+        if (!show) {
+            _state.update { it.copy(showTools = false) }
+            return
+        }
+        val current = session
+        val all = (current?.builtins.orEmpty() + mcp.tools.value + current?.let { pluginTools(it.root) }.orEmpty())
+            .distinctBy { it.name }
+            .map { AgentToolUi(it.name, it.description, it.kind != com.codeforge.libs.agent.ToolKind.READ) }
+            .sortedWith(compareBy({ it.changes }, { it.name }))
+        _state.update { it.copy(showTools = true, tools = all) }
+    }
+
+    private fun setToolRule(name: String, rule: com.codeforge.libs.agent.ToolRule?) {
+        val rules = _state.value.toolRules.toMutableMap().apply { if (rule == null) remove(name) else put(name, rule) }.toMap()
+        policy.rules = rules
+        _state.update { it.copy(toolRules = rules) }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { connections.toolRules.save(rules) } }
+    }
 
     /** Agent-Werkzeuge aktiver Plugins (`contributes.agentTools`) für das Projekt [root]. */
     private fun pluginTools(root: File): List<AgentTool> {
@@ -463,7 +526,11 @@ class AgentViewModel @Inject constructor(
                     context.promptSection(),
             )
             var streamingId: Long? = null
-            loop.run(history, text).collect { event ->
+            val git = gitRepository?.let { GitAgentAdapter(it, current.root) }
+            val message = com.codeforge.libs.agent.AgentMentions.expand(text, current.checkpoint, git) {
+                current.checkpoint.diagnostics(null)
+            }
+            loop.run(history, message).collect { event ->
                 when (event) {
                     is AgentEvent.TextDelta -> {
                         val id = streamingId ?: addItem { AgentChatItem.Assistant(it, "") }.also { id -> streamingId = id }
@@ -519,6 +586,7 @@ class AgentViewModel @Inject constructor(
             addItem { AgentChatItem.Notice(it, Res.string(R.string.agent_error_generic, e.message ?: e.toString()), true) }
         } finally {
             withContext(NonCancellable) {
+                projectFilesForMentions = null
                 if (turnId != null) publishChanges(current, turnId)
                 _state.update { it.copy(running = false, pendingApproval = null, pendingQuestion = null, pacingSeconds = null) }
             }
@@ -624,6 +692,7 @@ class AgentViewModel @Inject constructor(
     private companion object {
         const val DETAIL_MAX = 600
         const val MAX_ATTACHMENTS = 5
+        const val MAX_MENTION_FILES = 5_000
         const val MEMORY_PROMPT_MAX = 4_000
         private const val TAG = "CodeForgeAgent"
     }
