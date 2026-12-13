@@ -50,7 +50,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,11 +86,23 @@ fun AssetStudioRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewMode
     val pickXml = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { viewModel.onIntent(AssetStudioIntent.XmlChosen(it.toString())) }
     }
+    var pickTarget by remember { mutableStateOf(LayerPick.BACKGROUND_IMAGE) }
+    val pickLayer = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val u = uri?.toString() ?: return@rememberLauncherForActivityResult
+        viewModel.onIntent(
+            when (pickTarget) {
+                LayerPick.BACKGROUND_IMAGE -> AssetStudioIntent.BackgroundImageChosen(u)
+                LayerPick.BACKGROUND_XML -> AssetStudioIntent.BackgroundXmlChosen(u)
+                LayerPick.MONOCHROME_XML -> AssetStudioIntent.MonochromeXmlChosen(u)
+                LayerPick.ADAPTIVE_XML -> AssetStudioIntent.AdaptiveXmlChosen(u)
+            }
+        )
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { if (it is AssetStudioEffect.Message) snackbar.showSnackbar(it.text) }
     }
-    LaunchedEffect(viewModel) { if (viewModel.launchPickerOnStart) pickImage.launch("image/*") }
+    LaunchedEffect(viewModel) { if (viewModel.launchPickerOnStart) pickImage.launch(IMAGE_MIME) }
 
     if (state.showM3Picker) {
         M3IconPicker(
@@ -102,8 +116,12 @@ fun AssetStudioRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewMode
             snackbar = snackbar,
             onIntent = viewModel::onIntent,
             onBack = onBack,
-            onPickImage = { pickImage.launch("image/*") },
-            onPickXml = { pickXml.launch("*/*") },
+            onPickImage = { pickImage.launch(IMAGE_MIME) },
+            onPickXml = { pickXml.launch(ANY_MIME) },
+            onPickLayer = { target ->
+                pickTarget = target
+                pickLayer.launch(if (target == LayerPick.BACKGROUND_IMAGE) IMAGE_MIME else ANY_MIME)
+            },
             modifier = modifier,
         )
     }
@@ -120,6 +138,7 @@ fun AssetStudioScreen(
     onPickImage: () -> Unit,
     onPickXml: () -> Unit,
     modifier: Modifier = Modifier,
+    onPickLayer: (LayerPick) -> Unit = {},
 ) {
     val isIcon = state.mode == StudioMode.ICON
     Scaffold(
@@ -164,6 +183,8 @@ fun AssetStudioScreen(
             }
 
             PreviewCard(state)
+
+            if (isIcon) LayersCard(state, onIntent, onPickLayer)
 
             Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -219,7 +240,9 @@ fun AssetStudioScreen(
                             }
                         }
                         Text(stringRes(R.string.assetstudio_background), style = MaterialTheme.typography.titleMedium)
-                        ColorPickRow(state.backgroundArgb, onColor = { onIntent(AssetStudioIntent.SetBackground(it)) })
+                        if (state.backgroundLayer == null) {
+                            ColorPickRow(state.backgroundArgb, onColor = { onIntent(AssetStudioIntent.SetBackground(it)) })
+                        }
                         Text(stringRes(R.string.assetstudio_scale, (state.scale * 100).toInt()), style = MaterialTheme.typography.titleMedium)
                         Slider(
                             value = state.scale,
@@ -272,6 +295,13 @@ private fun PreviewCard(state: AssetStudioUiState) {
                 modifier = Modifier.size(120.dp).clip(shape).background(bg),
                 contentAlignment = Alignment.Center,
             ) {
+                if (isIcon) {
+                    when (val layer = state.backgroundLayer) {
+                        is StudioSource.Raster -> Image(bitmap = layer.image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        is StudioSource.Vector -> Image(painter = rememberVectorPainter(layer.vector), contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+                        null -> Unit
+                    }
+                }
                 val inner = Modifier.fillMaxSize(if (isIcon) state.scale else 0.8f)
                 when (val s = state.source) {
                     is StudioSource.Raster -> Image(bitmap = s.image, contentDescription = null, contentScale = ContentScale.Fit, modifier = inner)
@@ -289,3 +319,54 @@ private fun PreviewCard(state: AssetStudioUiState) {
         }
     }
 }
+
+/** Ziel eines Dateiwählers für Ebenen. */
+enum class LayerPick { BACKGROUND_IMAGE, BACKGROUND_XML, MONOCHROME_XML, ADAPTIVE_XML }
+
+@Composable
+private fun LayersCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) -> Unit, onPickLayer: (LayerPick) -> Unit) {
+    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringRes(R.string.assetstudio_layers), style = MaterialTheme.typography.titleLarge)
+            Text(stringRes(R.string.assetstudio_layers_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { onIntent(AssetStudioIntent.ImportProjectLauncher) }, modifier = Modifier.weight(1f)) {
+                    Text(stringRes(R.string.assetstudio_import_project), textAlign = TextAlign.Center)
+                }
+                OutlinedButton(onClick = { onPickLayer(LayerPick.ADAPTIVE_XML) }, modifier = Modifier.weight(1f)) {
+                    Text(stringRes(R.string.assetstudio_import_adaptive), textAlign = TextAlign.Center)
+                }
+            }
+            LayerRow(
+                title = stringRes(R.string.assetstudio_layer_background),
+                current = state.backgroundLayer?.label ?: stringRes(R.string.assetstudio_layer_color),
+                onImage = { onPickLayer(LayerPick.BACKGROUND_IMAGE) },
+                onXml = { onPickLayer(LayerPick.BACKGROUND_XML) },
+                onClear = state.backgroundLayer?.let { { onIntent(AssetStudioIntent.ClearBackgroundLayer) } },
+            )
+            LayerRow(
+                title = stringRes(R.string.assetstudio_layer_monochrome),
+                current = state.monochrome?.label ?: stringRes(R.string.assetstudio_layer_from_foreground),
+                onImage = null,
+                onXml = { onPickLayer(LayerPick.MONOCHROME_XML) },
+                onClear = state.monochrome?.let { { onIntent(AssetStudioIntent.ClearMonochrome) } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun LayerRow(title: String, current: String, onImage: (() -> Unit)?, onXml: () -> Unit, onClear: (() -> Unit)?) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(current, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 1)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (onImage != null) CfChip(label = stringRes(R.string.assetstudio_layer_image), selected = false, onClick = onImage)
+            CfChip(label = stringRes(R.string.assetstudio_layer_vector), selected = false, onClick = onXml)
+            if (onClear != null) CfChip(label = stringRes(R.string.assetstudio_layer_clear), selected = false, onClick = onClear)
+        }
+    }
+}
+
+private const val IMAGE_MIME = "image/*"
+private const val ANY_MIME = "*/*"

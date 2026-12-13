@@ -37,6 +37,10 @@ data class AssetStudioUiState(
     val scale: Float = 0.6f,
     val showM3Picker: Boolean = false,
     val isWorking: Boolean = false,
+    /** Hintergrund-Ebene als Bild oder Vektor; `null` = Volltonfarbe [backgroundArgb]. */
+    val backgroundLayer: StudioSource? = null,
+    /** Eigene monochrome Ebene (Themed Icons); `null` = Vordergrund verwenden. */
+    val monochrome: StudioSource.Vector? = null,
 ) {
     /** Ob der Name ein gültiger Ressourcenname ist. */
     val nameValid: Boolean get() = com.codeforge.feature.assetstudio.logic.IconNames.isValidResourceName(name)
@@ -64,6 +68,20 @@ sealed interface AssetStudioIntent {
     data class M3Chosen(val className: String) : AssetStudioIntent
     /** Symbolauswahl ein-/ausblenden. */
     data class ShowM3Picker(val show: Boolean) : AssetStudioIntent
+    /** Bild als Hintergrund-Ebene gewählt. */
+    data class BackgroundImageChosen(val uriString: String) : AssetStudioIntent
+    /** Vektor-XML als Hintergrund-Ebene gewählt. */
+    data class BackgroundXmlChosen(val uriString: String) : AssetStudioIntent
+    /** Hintergrund-Ebene entfernen (zurück zur Farbe). */
+    data object ClearBackgroundLayer : AssetStudioIntent
+    /** Vektor-XML als monochrome Ebene gewählt. */
+    data class MonochromeXmlChosen(val uriString: String) : AssetStudioIntent
+    /** Monochrome Ebene entfernen. */
+    data object ClearMonochrome : AssetStudioIntent
+    /** Vorhandenes `<adaptive-icon>` aus einer Datei übernehmen (Ebenen werden im Projekt aufgelöst). */
+    data class AdaptiveXmlChosen(val uriString: String) : AssetStudioIntent
+    /** `ic_launcher` des Projekts übernehmen (`mipmap-anydpi-v26/ic_launcher.xml`). */
+    data object ImportProjectLauncher : AssetStudioIntent
     /** Dateien erzeugen. */
     data object Generate : AssetStudioIntent
 }

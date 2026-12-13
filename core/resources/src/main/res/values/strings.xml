@@ -3446,4 +3446,18 @@
     <string name="agent_skills_source_installed">Installed</string>
     <string name="agent_skills_source_builtin">Built-in</string>
     <string name="agent_skills_remove">Remove skill</string>
+    <string name="assetstudio_layers">Layers (adaptive icon)</string>
+    <string name="assetstudio_layers_hint">Foreground and background separately: the background fills the full area (108 dp), the foreground stays within the safe zone. Existing adaptive-icon XML (e.g. ic_launcher) can be imported; legacy PNGs for older Android versions are generated from it as well.</string>
+    <string name="assetstudio_import_project">Project ic_launcher</string>
+    <string name="assetstudio_import_adaptive">Load adaptive XML</string>
+    <string name="assetstudio_layer_background">Background</string>
+    <string name="assetstudio_layer_monochrome">Monochrome (themed icons)</string>
+    <string name="assetstudio_layer_color">Color</string>
+    <string name="assetstudio_layer_from_foreground">from the foreground</string>
+    <string name="assetstudio_layer_image">Image</string>
+    <string name="assetstudio_layer_vector">Vector XML</string>
+    <string name="assetstudio_layer_clear">Remove</string>
+    <string name="assetstudio_imported">Imported “%1$s”</string>
+    <string name="assetstudio_adaptive_invalid">Not a valid adaptive-icon XML</string>
+    <string name="assetstudio_no_launcher">No mipmap-anydpi-v26/ic_launcher.xml in the project</string>
 </resources>

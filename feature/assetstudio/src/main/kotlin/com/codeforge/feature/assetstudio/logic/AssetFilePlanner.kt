@@ -18,8 +18,20 @@ sealed interface ForegroundSource {
     class Png(val bytes: ByteArray) : ForegroundSource
 }
 
+/** Hintergrund-Ebene eines Adaptive Icons: Volltonfarbe, Vektor-XML oder Bild (immer volle 108 dp). */
+sealed interface BackgroundSource {
+    /** Farbe (ARGB). */
+    data class Solid(val argb: Int) : BackgroundSource
+    /** Vektor-XML. */
+    data class VectorXml(val xml: String) : BackgroundSource
+    /** PNG. */
+    class Png(val bytes: ByteArray) : BackgroundSource
+}
+
 /** Erzeugt die Dateien für Drawables und Adaptive Icons – reine Logik, ohne Android-/IO-Abhängigkeit. */
 object AssetFilePlanner {
+
+    private const val XML_HEADER = """<?xml version="1.0" encoding="utf-8"?>"""
 
     /** Einfaches Drawable: Vektor → `drawable/<name>.xml`, Bild → `drawable-nodpi/<name>.png`. */
     fun planDrawable(name: String, source: ForegroundSource): List<PlannedFile> = when (source) {
@@ -34,7 +46,21 @@ object AssetFilePlanner {
      * @param scale Anteil der 108-dp-Fläche, den das Motiv einnimmt (0.3–1.0). Adaptive Icons maskieren
      * ihre Form selbst; die Form [IconShape] wirkt nur auf Vorschau und Legacy-PNGs.
      */
-    fun planAdaptiveIcon(name: String, source: ForegroundSource, backgroundArgb: Int, scale: Float): List<PlannedFile> {
+    fun planAdaptiveIcon(name: String, source: ForegroundSource, backgroundArgb: Int, scale: Float): List<PlannedFile> =
+        planAdaptiveIcon(name, source, BackgroundSource.Solid(backgroundArgb), scale, monochromeXml = null)
+
+    /**
+     * Wie oben, mit beliebiger Hintergrund-Ebene und optionaler eigener monochromer Ebene (Android 13 „Themed Icons“;
+     * ohne eigene wird der Vordergrund verwendet). Die monochrome Ebene bekommt dieselbe Sicherheitszone wie der
+     * Vordergrund.
+     */
+    fun planAdaptiveIcon(
+        name: String,
+        source: ForegroundSource,
+        background: BackgroundSource,
+        scale: Float,
+        monochromeXml: String?,
+    ): List<PlannedFile> {
         val inset = insetPercent(scale)
         val files = ArrayList<PlannedFile>()
         val fgName = "${name}_fg"
@@ -42,36 +68,60 @@ object AssetFilePlanner {
             is ForegroundSource.VectorXml -> files += PlannedFile("drawable/$fgName.xml", source.xml)
             is ForegroundSource.Png -> files += PlannedFile("drawable-nodpi/$fgName.png", source.bytes)
         }
-        files += PlannedFile(
-            "drawable/${name}_foreground.xml",
-            """<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/$fgName"
-    android:insetLeft="$inset%"
-    android:insetTop="$inset%"
-    android:insetRight="$inset%"
-    android:insetBottom="$inset%" />
-"""
+        files += PlannedFile("drawable/${name}_foreground.xml", insetXml(fgName, inset))
+        val bgRef = when (background) {
+            is BackgroundSource.Solid -> {
+                files += PlannedFile(
+                    "values/${name}_background.xml",
+                    xmlLines(
+                        XML_HEADER,
+                        "<resources>",
+                        """    <color name="${name}_background">${colorHex(background.argb)}</color>""",
+                        "</resources>",
+                    )
+                )
+                "@color/${name}_background"
+            }
+            is BackgroundSource.VectorXml -> {
+                files += PlannedFile("drawable/${name}_background.xml", background.xml)
+                "@drawable/${name}_background"
+            }
+            is BackgroundSource.Png -> {
+                files += PlannedFile("drawable-nodpi/${name}_background.png", background.bytes)
+                "@drawable/${name}_background"
+            }
+        }
+        val monoRef = if (monochromeXml != null) {
+            files += PlannedFile("drawable/${name}_mono.xml", monochromeXml)
+            files += PlannedFile("drawable/${name}_monochrome.xml", insetXml("${name}_mono", inset))
+            "@drawable/${name}_monochrome"
+        } else {
+            "@drawable/${name}_foreground"
+        }
+        val adaptive = xmlLines(
+            XML_HEADER,
+            """<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">""",
+            """    <background android:drawable="$bgRef" />""",
+            """    <foreground android:drawable="@drawable/${name}_foreground" />""",
+            """    <monochrome android:drawable="$monoRef" />""",
+            "</adaptive-icon>",
         )
-        files += PlannedFile(
-            "values/${name}_background.xml",
-            """<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="${name}_background">${colorHex(backgroundArgb)}</color>
-</resources>
-"""
-        )
-        val adaptive = """<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/${name}_background" />
-    <foreground android:drawable="@drawable/${name}_foreground" />
-    <monochrome android:drawable="@drawable/${name}_foreground" />
-</adaptive-icon>
-"""
         files += PlannedFile("mipmap-anydpi-v26/$name.xml", adaptive)
         files += PlannedFile("mipmap-anydpi-v26/${name}_round.xml", adaptive)
         return files
     }
+
+    private fun insetXml(drawable: String, inset: Int) = xmlLines(
+        XML_HEADER,
+        """<inset xmlns:android="http://schemas.android.com/apk/res/android"""",
+        """    android:drawable="@drawable/$drawable"""",
+        """    android:insetLeft="$inset%"""",
+        """    android:insetTop="$inset%"""",
+        """    android:insetRight="$inset%"""",
+        """    android:insetBottom="$inset%" />""",
+    )
+
+    private fun xmlLines(vararg lines: String): String = lines.joinToString("\n", postfix = "\n")
 
     /** Randabstand in Prozent so, dass das Motiv [scale] der Fläche belegt (0.6 → 20 %). */
     fun insetPercent(scale: Float): Int = kotlin.math.round(((1f - scale.coerceIn(0.3f, 1f)) / 2f) * 100f).toInt().coerceIn(0, 35)

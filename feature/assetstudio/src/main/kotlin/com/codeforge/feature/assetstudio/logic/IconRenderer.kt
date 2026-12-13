@@ -35,29 +35,53 @@ object IconRenderer {
         class Vector(val vector: ImageVector, val tint: Color?) : Motif
     }
 
-    /** Legacy-PNGs `mipmap-<dpi>/<name>.png` (gewählte Form) und `<name>_round.png` (Kreis). */
+    /** Hintergrund für das Rendern: Farbe, Bild oder Vektor (füllt die ganze Fläche). */
+    sealed interface Background {
+        /** Volltonfarbe. */
+        class Solid(val argb: Int) : Background
+
+        /** Bild, auf die Fläche gestreckt. */
+        class Raster(val image: ImageBitmap) : Background
+
+        /** Vektor, auf die Fläche skaliert. */
+        class Vector(val vector: ImageVector) : Background
+    }
+
+    /** Legacy-PNGs `mipmap-<dpi>/<name>.png` (gewählte Form), `<name>_round.png` (Kreis). */
     fun planLegacyPngs(name: String, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): List<PlannedFile> =
+        planLegacyPngs(name, motif, shape, Background.Solid(backgroundArgb), scale)
+
+    /** Wie oben, mit beliebigem Hintergrund. */
+    fun planLegacyPngs(name: String, motif: Motif, shape: IconShape, background: Background, scale: Float): List<PlannedFile> =
         LEGACY_SIZES.flatMap { (dpi, px) ->
             listOf(
-                PlannedFile("mipmap-$dpi/$name.png", renderPng(px, motif, shape, backgroundArgb, scale)),
-                PlannedFile("mipmap-$dpi/${name}_round.png", renderPng(px, motif, IconShape.CIRCLE, backgroundArgb, scale)),
+                PlannedFile("mipmap-$dpi/$name.png", renderPng(px, motif, shape, background, scale)),
+                PlannedFile("mipmap-$dpi/${name}_round.png", renderPng(px, motif, IconShape.CIRCLE, background, scale)),
             )
         }
 
     /** Rendert das Symbol als PNG. */
-    fun renderPng(px: Int, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): ByteArray {
-        val bmp = render(px, motif, shape, backgroundArgb, scale).asAndroidBitmap()
+    fun renderPng(px: Int, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): ByteArray =
+        renderPng(px, motif, shape, Background.Solid(backgroundArgb), scale)
+
+    /** Rendert das Symbol mit beliebigem Hintergrund als PNG. */
+    fun renderPng(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float): ByteArray {
+        val bmp = render(px, motif, shape, background, scale).asAndroidBitmap()
         return ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
     /** Rendert das Symbol als Bitmap. */
-    fun render(px: Int, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): ImageBitmap {
+    fun render(px: Int, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): ImageBitmap =
+        render(px, motif, shape, Background.Solid(backgroundArgb), scale)
+
+    /** Rendert das Symbol mit beliebigem Hintergrund als Bitmap. */
+    fun render(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float): ImageBitmap {
         val target = ImageBitmap(px, px)
         val canvas = Canvas(target)
         val size = px.toFloat()
         canvas.save()
         canvas.clipPath(shapePath(shape, size))
-        canvas.drawRect(Rect(0f, 0f, size, size), Paint().apply { color = Color(backgroundArgb) })
+        drawBackground(canvas, background, size)
         val inner = size * scale.coerceIn(0.1f, 1f)
         val off = (size - inner) / 2f
         when (motif) {
@@ -78,6 +102,21 @@ object IconRenderer {
         }
         canvas.restore()
         return target
+    }
+
+    private fun drawBackground(canvas: Canvas, background: Background, size: Float) {
+        when (background) {
+            is Background.Solid -> canvas.drawRect(Rect(0f, 0f, size, size), Paint().apply { color = Color(background.argb) })
+            is Background.Raster -> canvas.drawImageRect(
+                image = background.image,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(background.image.width, background.image.height),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(size.toInt(), size.toInt()),
+                paint = Paint().apply { isAntiAlias = true; filterQuality = androidx.compose.ui.graphics.FilterQuality.High },
+            )
+            is Background.Vector -> drawVector(canvas, background.vector, size, null)
+        }
     }
 
     private fun shapePath(shape: IconShape, size: Float): Path = Path().apply {

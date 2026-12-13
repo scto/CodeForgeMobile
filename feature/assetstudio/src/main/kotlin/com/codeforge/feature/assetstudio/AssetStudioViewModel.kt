@@ -1,10 +1,7 @@
 package com.codeforge.feature.assetstudio
 
 import android.content.Context
-import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,7 +13,6 @@ import com.codeforge.feature.assetstudio.logic.IconNames
 import com.codeforge.feature.assetstudio.logic.IconRenderer
 import com.codeforge.feature.assetstudio.logic.M3IconCatalog
 import com.codeforge.feature.assetstudio.logic.PlannedFile
-import com.codeforge.feature.assetstudio.logic.VectorXmlReader
 import com.codeforge.feature.assetstudio.logic.VectorXmlWriter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -29,7 +25,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
 
@@ -60,6 +55,8 @@ class AssetStudioViewModel @Inject constructor(
     /** Name wurde vom Nutzer geändert → Vorschläge (M3-Auswahl) überschreiben ihn nicht mehr. */
     private var nameEdited = false
 
+    private val loader = StudioLayerLoader(context)
+
     /** Einmalige Start-Aktion für Import (Bildauswahl) – von der UI abgefragt. */
     val launchPickerOnStart: Boolean = action == StudioAction.IMPORT
 
@@ -77,45 +74,67 @@ class AssetStudioViewModel @Inject constructor(
             is AssetStudioIntent.XmlChosen -> loadXml(intent.uriString)
             is AssetStudioIntent.M3Chosen -> chooseM3(intent.className)
             AssetStudioIntent.Generate -> generate()
+            else -> onLayerIntent(intent)
         }
     }
 
     private fun message(text: String) { _effects.trySend(AssetStudioEffect.Message(text)) }
 
-    private fun loadImage(uriString: String) {
+    private fun <T> loadInBackground(block: StudioLayerLoader.() -> T, onSuccess: (T) -> Unit) {
         viewModelScope.launch {
-            val source = withContext(Dispatchers.IO) {
-                runCatching {
-                    val uri = Uri.parse(uriString)
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("empty")
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                    var sample = 1
-                    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1024) sample *= 2
-                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-                        ?: error("decode")
-                    val png = ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-                    StudioSource.Raster(uri.lastPathSegment.orEmpty().substringAfterLast('/'), png, bmp.asImageBitmap())
-                }
-            }
-            source.onSuccess { s -> _state.update { it.copy(source = s) } }
-                .onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: "image")) }
+            withContext(Dispatchers.IO) { runCatching { loader.block() } }
+                .onSuccess(onSuccess)
+                .onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: it.javaClass.simpleName)) }
         }
     }
 
-    private fun loadXml(uriString: String) {
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val uri = Uri.parse(uriString)
-                    val xml = context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: error("empty")
-                    val vector = VectorXmlReader.parse(xml) ?: error(Res.string(R.string.assetstudio_xml_unsupported))
-                    StudioSource.Vector(uri.lastPathSegment.orEmpty().substringAfterLast('/'), vector, xml)
+    private fun loadImage(uriString: String) =
+        loadInBackground({ readUri(uriString).let { (n, b) -> raster(n, b) } }) { src -> _state.update { it.copy(source = src) } }
+
+    private fun loadXml(uriString: String) = loadInBackground({ readUri(uriString).let { (n, b) -> vector(n, b.toString(Charsets.UTF_8)) } }) { src ->
+        _state.update { it.copy(source = src, tintArgb = null) }
+    }
+
+    private fun onLayerIntent(intent: AssetStudioIntent) {
+        when (intent) {
+            is AssetStudioIntent.BackgroundImageChosen ->
+                loadInBackground({ readUri(intent.uriString).let { (n, b) -> raster(n, b) } }) { src -> _state.update { it.copy(backgroundLayer = src) } }
+            is AssetStudioIntent.BackgroundXmlChosen ->
+                loadInBackground({ readUri(intent.uriString).let { (n, b) -> vector(n, b.toString(Charsets.UTF_8)) } }) { src ->
+                    _state.update { it.copy(backgroundLayer = src) }
                 }
-            }
-            result.onSuccess { s -> _state.update { it.copy(source = s, tintArgb = null) } }
-                .onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: "xml")) }
+            AssetStudioIntent.ClearBackgroundLayer -> _state.update { it.copy(backgroundLayer = null) }
+            is AssetStudioIntent.MonochromeXmlChosen ->
+                loadInBackground({ readUri(intent.uriString).let { (n, b) -> vector(n, b.toString(Charsets.UTF_8)) } }) { src ->
+                    _state.update { it.copy(monochrome = src) }
+                }
+            AssetStudioIntent.ClearMonochrome -> _state.update { it.copy(monochrome = null) }
+            is AssetStudioIntent.AdaptiveXmlChosen -> loadInBackground({
+                val (label, bytes) = readUri(intent.uriString)
+                importAdaptive(label.substringBeforeLast('.'), bytes.toString(Charsets.UTF_8), rootPath)
+            }, ::applyImport)
+            AssetStudioIntent.ImportProjectLauncher -> loadInBackground({
+                val (name, xml) = projectLauncher(rootPath)
+                importAdaptive(name, xml, rootPath)
+            }, ::applyImport)
+            else -> Unit
         }
+    }
+
+    private fun applyImport(imported: StudioLayerLoader.Imported) {
+        _state.update {
+            it.copy(
+                mode = StudioMode.ICON,
+                name = if (nameEdited || !IconNames.isValidResourceName(imported.name)) it.name else imported.name,
+                source = imported.foreground ?: it.source,
+                tintArgb = if (imported.foreground != null) null else it.tintArgb,
+                scale = imported.scale?.coerceIn(0.3f, 1f) ?: it.scale,
+                backgroundArgb = imported.backgroundArgb ?: it.backgroundArgb,
+                backgroundLayer = imported.backgroundLayer,
+                monochrome = imported.monochrome,
+            )
+        }
+        message(Res.string(R.string.assetstudio_imported, imported.name))
     }
 
     private fun chooseM3(className: String) {
@@ -166,8 +185,9 @@ class AssetStudioViewModel @Inject constructor(
                                 is StudioSource.Raster -> IconRenderer.Motif.Raster(source.image)
                                 is StudioSource.Vector -> IconRenderer.Motif.Vector(source.vector, s.tintArgb?.let { Color(it) })
                             }
-                            AssetFilePlanner.planAdaptiveIcon(s.name, foreground, s.backgroundArgb, s.scale) +
-                                IconRenderer.planLegacyPngs(s.name, motif, s.shape, s.backgroundArgb, s.scale)
+                            val mono = s.monochrome?.let { it.originalXml ?: VectorXmlWriter.toXml(it.vector, null) }
+                            AssetFilePlanner.planAdaptiveIcon(s.name, foreground, StudioLayerLoader.backgroundSource(s), s.scale, mono) +
+                                IconRenderer.planLegacyPngs(s.name, motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale)
                         }
                     }
                     AssetFilePlanner.write(resDir, files).size to resDir.path

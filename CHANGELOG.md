@@ -20,6 +20,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kotlin 2.4.20 to match the on-device compiler; new runtime release in codeforge-tools.
 
 ### Hinzugefügt / Added
+- **Asset Studio: Launcher-Icons aus Ebenen.** Hintergrund als Farbe, Bild oder Vektor-XML (volle 108 dp), eigene
+  monochrome Ebene für Themed Icons, Übernahme vorhandener `adaptive-icon`-XML (Datei oder `ic_launcher` des
+  Projekts; `@color`, `@drawable`, `@mipmap`, `<inset>` und `<shape>` werden im Projekt aufgelöst). Daraus entstehen
+  `mipmap-anydpi-v26`-XML und Legacy-PNGs mit dem gewählten Hintergrund. / Asset Studio builds launcher icons from
+  foreground, background and monochrome layers and imports existing adaptive-icon XML.
 - **KI-Agent: Skills verwalten und installieren.** Neue Skills-Ansicht in der Kopfzeile des Agenten: Projekt-,
   installierte und mitgelieferte Skills mit Herkunft; Installation aus Datei (ZIP, `.skill`, `SKILL.md`) oder von einer
   HTTPS-Adresse (GitHub-Ansichten werden auf die Rohdatei umgestellt), Entfernen, Tippen übernimmt den Skill in den
