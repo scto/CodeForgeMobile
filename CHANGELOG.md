@@ -35,6 +35,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Gradle 9.9.4 and Kotlin 2.2.21 with built-in Kotlin and the new DSL.
 
 ### Behoben / Fixed
+- **Logcat-Panel:** Such- und Tag-Feld als UI3-Suchfelder – Platzhalter werden bei großer Systemschrift nicht mehr
+  abgeschnitten; Level-Badge (D, V, …) jetzt getönt und lesbar statt weiß auf hellem Grund. / Logcat filter fields no
+  longer clip their placeholders; level badges are readable.
 - **Compiler-Laufzeit-Workflow:** `packCompilerRuntime` ist als nicht konfigurations-cache-fähig markiert (CI brach
   unter Gradle 9.9 ab). / `packCompilerRuntime` opts out of the configuration cache.
 - **Terminal-Schriftgröße:** blieb bei manchen Bildschirmdichten (z. B. 2,25) bei 12 stehen, weil Termux Pixel in

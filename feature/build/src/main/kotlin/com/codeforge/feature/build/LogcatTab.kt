@@ -5,6 +5,7 @@
 package com.codeforge.feature.build
 
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSearchField
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Launch
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Error
@@ -57,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -190,44 +189,21 @@ private fun LogcatFilterBar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedTextField(
-                value = state.logcatFilter.textQuery,
-                onValueChange = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(textQuery = it))) },
-                placeholder = { Text(stringRes(R.string.logcat_filter_search), fontSize = 11.sp) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = stringRes(R.string.logcat_filter_search),
-                        modifier = Modifier.size(14.dp)
-                    )
-                },
-                trailingIcon = {
-                    if (state.logcatFilter.textQuery.isNotEmpty()) {
-                        IconButton(onClick = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(textQuery = ""))) }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringRes(R.string.common_loeschen),
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(44.dp),
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp)
+            // UI3-Suchfelder: feste Höhe ohne innere Material-Polster – Platzhalter werden auch bei
+            // großer Systemschrift nicht mehr abgeschnitten.
+            CfSearchField(
+                query = state.logcatFilter.textQuery,
+                onQuery = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(textQuery = it))) },
+                placeholder = stringRes(R.string.logcat_filter_search),
+                leadingIcon = Icons.Default.Search,
+                modifier = Modifier.weight(1f)
             )
-
-            OutlinedTextField(
-                value = state.logcatFilter.tagQuery,
-                onValueChange = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(tagQuery = it))) },
-                placeholder = { Text(stringRes(R.string.logcat_filter_tag), fontSize = 11.sp) },
-                singleLine = true,
-                modifier = Modifier
-                    .width(110.dp)
-                    .height(44.dp),
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp)
+            CfSearchField(
+                query = state.logcatFilter.tagQuery,
+                onQuery = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(tagQuery = it))) },
+                placeholder = stringRes(R.string.logcat_filter_tag),
+                leadingIcon = Icons.Default.Tune,
+                modifier = Modifier.width(120.dp)
             )
         }
 
@@ -532,13 +508,14 @@ private fun LogcatEntryItem(
                     modifier = Modifier.weight(1f)
                 ) {
                     // Level-Badge
+                    // Getönte Fläche + Text in Level-Farbe: lesbar in hell und dunkel (vorher weiß auf hellem Brand).
                     Surface(
                         shape = RoundedCornerShape(4.dp),
-                        color = levelColor
+                        color = levelColor.copy(alpha = 0.18f)
                     ) {
                         Text(
                             text = "${entry.level.letter}",
-                            color = Color.White,
+                            color = levelColor,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
