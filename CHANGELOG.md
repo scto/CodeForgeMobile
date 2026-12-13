@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-12-13
+
 ### Behoben / Fixed
 - **Sprach-Suiten aus dem Store:** Die Installation brach mit „Nur deklarative oder Sandbox-Plugins erlaubt: Enthält
   ausführbare Datei“ ab. Eigene Suiten (`com.codeforge.plugin.*-suite`, Herausgeber codeforge) dürfen jetzt genau
