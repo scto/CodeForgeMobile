@@ -21,7 +21,13 @@ val pluginId: String = manifest["id"] as String
 val pluginApiVersion: Int = (manifest["apiVersion"] as? Number)?.toInt() ?: 1
 val isAndroidLibrary = plugins.hasPlugin("com.android.library")
 val compileTaskName = if (isAndroidLibrary) "compileReleaseKotlin" else "compileKotlin"
-val kotlinClasses = layout.buildDirectory.dir(if (isAndroidLibrary) "tmp/kotlin-classes/release" else "classes/kotlin/main")
+// AGP 9 (eingebautes Kotlin) legt die Klassen unter intermediates/built_in_kotlinc ab, ältere AGP unter tmp/kotlin-classes.
+val kotlinClasses = layout.buildDirectory.dir(
+    when {
+        !isAndroidLibrary -> "classes/kotlin/main"
+        else -> "intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes"
+    }
+)
 val dexDir = layout.buildDirectory.dir("plugin-dex")
 val stageDir = layout.buildDirectory.dir("plugin-stage")
 val outDir = rootProject.layout.projectDirectory.dir(

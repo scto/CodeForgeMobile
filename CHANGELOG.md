@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Code-Plugins unter AGP 9:** `dexPluginClasses` suchte die Klassen noch unter `tmp/kotlin-classes/release`; mit dem
+  eingebauten Kotlin liegen sie unter `intermediates/built_in_kotlinc`. Gilt auch für die Plugin-Vorlagen (1.3.0). /
+  Code plugins dex the classes from the AGP 9 built-in Kotlin output.
+
 ## [3.10.0] - 2026-12-13
 
 ### Geändert / Changed
