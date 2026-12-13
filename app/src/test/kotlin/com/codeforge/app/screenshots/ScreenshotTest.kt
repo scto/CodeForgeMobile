@@ -99,7 +99,7 @@ class ScreenshotTest {
 
     @Composable
     private fun themeBuilder(dark: Boolean) = ThemeBuilderContent(
-        state = ThemeBuilderUiState(projectRoot = "/p/ComposeSamples", projectName = "ComposeSamples", previewDark = dark),
+        state = ThemeBuilderUiState(projectRoot = "/p/ComposeSamples", projectName = "ComposeSamples", previewMode = if (dark) com.codeforge.feature.themebuilder.PreviewMode.DARK else com.codeforge.feature.themebuilder.PreviewMode.LIGHT),
         snackbar = remember { SnackbarHostState() },
         onBack = {},
         onEvent = {},

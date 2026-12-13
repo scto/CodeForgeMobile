@@ -16,11 +16,23 @@ enum class ThemeStyle(internal val variant: Variant) {
     RAINBOW(Variant.RAINBOW),
     FRUIT_SALAD(Variant.FRUIT_SALAD),
     MONOCHROME(Variant.MONOCHROME),
+
+    /** Zwei Grundfarben-Stil der 2026er Spezifikation (MaterialKolor „Cmf“); nutzt immer Spezifikation 2026. */
+    CMF(Variant.CMF),
+}
+
+/** Version der Material-Farbspezifikation (2025 = neuere Töne und Kontrastkurven). */
+@Serializable
+enum class ThemeSpecVersion {
+    SPEC_2021,
+    SPEC_2025,
 }
 
 /** Kontraststufe; [level] wie in material-color-utilities (0 = Standard, 1 = maximal). */
 @Serializable
 enum class ThemeContrast(val level: Double) {
+    /** Weniger Kontrast als Standard (−1). */
+    REDUCED(-1.0),
     STANDARD(0.0),
     MEDIUM(0.5),
     HIGH(1.0),
@@ -42,6 +54,7 @@ data class ThemeSpec(
     val neutral: String? = null,
     val error: String? = null,
     val name: String = "",
+    val specVersion: ThemeSpecVersion = ThemeSpecVersion.SPEC_2021,
 ) {
     companion object {
         /** Blau-Lila (Indigo) aus dem CodeForgeMobile-Icon. */

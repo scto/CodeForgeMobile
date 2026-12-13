@@ -12,6 +12,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **Theme-Builder nach dem Vorbild von MaterialKolor:** Kopf mit großer Grundfarbe, HCT-Werten und Hinweis, wenn die
+  Primärfarbe ruhiger als die Grundfarbe ist; Mischen (zufällige Grundfarbe, Stil und eigene Paletten sperrbar),
+  Rückgängig, Einfügen von Farbe oder Theme-JSON; Stil-Raster mit Musterfarben, Beschreibung und neuem Stil CMF (2026);
+  Kontrast „Reduziert“ mit Anzeige des Verhältnisses (AA/AAA); Spezifikation 2021/2025; Reiter App, Komponenten,
+  Rollen, Paletten und Kontrast; Vorschau hell, dunkel oder geteilt mit verschiebbarem Trenner; „Code exportieren“
+  (Compose, XML, JSON). / Theme builder modelled on MaterialKolor: shuffle, undo, paste, style grid with CMF, reduced
+  contrast, 2021/2025 spec, tabs, split preview and code export.
 - **Sprach-Suiten im Store:** alle 19 Suiten (Version 1.5.0) stehen jetzt unter „Werkzeuge › Sprach-Suiten“ und
   lassen sich direkt aus dem Store installieren und aktualisieren (Kategorie `tool`, daher auch mit 3.10.0). /
   All 19 language suites are available in the store.

@@ -97,6 +97,7 @@ object ComposeThemeCodegen {
         "// Erzeugt vom CodeForgeMobile Theme-Builder – nicht von Hand ändern, sondern im Theme-Builder bearbeiten.\n" +
             "// Grundfarbe ${spec.seed}, Stil ${spec.style}, Kontrast ${spec.contrast}" +
             listOfNotNull(
+                spec.specVersion.takeIf { it != ThemeSpecVersion.SPEC_2021 }?.let { "Spezifikation $it" },
                 spec.secondary?.let { "Sekundär $it" },
                 spec.tertiary?.let { "Tertiär $it" },
                 spec.neutral?.let { "Neutral $it" },

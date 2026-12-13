@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -42,6 +43,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -143,6 +145,8 @@ fun ThemeBuilderContent(
         }
     }
     val previewScheme = remember(state.shown) { state.shown.toColorScheme() }
+    val lightScheme = remember(state.light) { state.light.toColorScheme() }
+    val darkScheme = remember(state.dark) { state.dark.toColorScheme() }
 
     Scaffold(
         modifier = modifier,
@@ -156,6 +160,7 @@ fun ThemeBuilderContent(
                 },
                 onBack = onBack,
                 actions = {
+                    CfIconButton(Icons.Filled.Code, stringRes(R.string.themebuilder_export), { onEvent(ThemeBuilderUiEvent.ShowExport(ExportFormat.COMPOSE)) })
                     CfIconButton(Icons.Filled.Refresh, stringRes(R.string.themebuilder_reset), { onEvent(ThemeBuilderUiEvent.Reset) })
                 },
             )
@@ -178,8 +183,7 @@ fun ThemeBuilderContent(
             if (state.projectRoot == null) {
                 item { InfoRow(stringRes(R.string.themebuilder_no_project)) }
             }
-            item { PreviewModeSwitch(state.previewDark) { onEvent(ThemeBuilderUiEvent.PreviewModeChanged(it)) } }
-            item { ThemePreview(previewScheme) }
+            item { SeedHeader(state, onEvent) }
             item {
                 SeedSection(
                     state = state,
@@ -188,10 +192,12 @@ fun ThemeBuilderContent(
                     onImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 )
             }
-            item { StyleSection(state.spec.style) { onEvent(ThemeBuilderUiEvent.StyleSelected(it)) } }
-            item { ContrastSection(state.spec.contrast) { onEvent(ThemeBuilderUiEvent.ContrastSelected(it)) } }
+            item { StyleGrid(state, onEvent) }
+            item { ContrastAndSpec(state, onEvent) }
+            item { BuilderTabs(state.tab, onEvent) }
+            item { PreviewModeRow(state.previewMode, onEvent) }
+            item { TabContent(state, previewScheme, lightScheme, darkScheme) }
             item { OverrideSection(state.spec, state.shown, onEvent) { pickerFor = PickerTarget.Override(it) } }
-            item { RolesSection(state.shown) }
         }
     }
 
@@ -222,6 +228,7 @@ fun ThemeBuilderContent(
             onDismiss = { showInstall = false },
         )
     }
+    state.export?.let { ExportDialog(state, it, onEvent) }
     state.plan?.let { plan -> PlanSheet(plan = plan, targets = state.targets, scanning = state.scanning, busy = state.busy, onEvent = onEvent) }
 }
 
@@ -285,19 +292,6 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun PreviewModeSwitch(dark: Boolean, onChange: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        listOf(false to R.string.themebuilder_hell, true to R.string.themebuilder_dunkel).forEachIndexed { i, (value, label) ->
-            SegmentedButton(
-                selected = dark == value,
-                onClick = { onChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(i, 2),
-            ) { Text(stringRes(label)) }
-        }
-    }
-}
-
-@Composable
 private fun Swatch(argb: Int, size: Int = 40, selected: Boolean = false, onClick: (() -> Unit)? = null) {
     Box(
         modifier = Modifier
@@ -354,7 +348,7 @@ private fun SeedSection(state: ThemeBuilderUiState, onEvent: (ThemeBuilderUiEven
     }
 }
 
-private val ThemeStyle.labelRes: Int
+internal val ThemeStyle.labelRes: Int
     get() = when (this) {
         ThemeStyle.TONAL_SPOT -> R.string.themebuilder_style_tonal_spot
         ThemeStyle.NEUTRAL -> R.string.themebuilder_style_neutral
@@ -365,40 +359,8 @@ private val ThemeStyle.labelRes: Int
         ThemeStyle.RAINBOW -> R.string.themebuilder_style_rainbow
         ThemeStyle.FRUIT_SALAD -> R.string.themebuilder_style_fruit_salad
         ThemeStyle.MONOCHROME -> R.string.themebuilder_style_monochrome
+        ThemeStyle.CMF -> R.string.themebuilder_style_cmf
     }
-
-@Composable
-private fun StyleSection(selected: ThemeStyle, onSelect: (ThemeStyle) -> Unit) {
-    Column {
-        SectionTitle(stringRes(R.string.themebuilder_style))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(ThemeStyle.entries) { style ->
-                FilterChip(selected = style == selected, onClick = { onSelect(style) }, label = { Text(stringRes(style.labelRes)) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun ContrastSection(selected: ThemeContrast, onSelect: (ThemeContrast) -> Unit) {
-    Column {
-        SectionTitle(stringRes(R.string.themebuilder_contrast))
-        val options = listOf(
-            ThemeContrast.STANDARD to R.string.themebuilder_contrast_standard,
-            ThemeContrast.MEDIUM to R.string.themebuilder_contrast_medium,
-            ThemeContrast.HIGH to R.string.themebuilder_contrast_high,
-        )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { i, (value, label) ->
-                SegmentedButton(
-                    selected = selected == value,
-                    onClick = { onSelect(value) },
-                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                ) { Text(stringRes(label)) }
-            }
-        }
-    }
-}
 
 @Composable
 private fun OverrideSection(spec: ThemeSpec, shown: ColorRoles, onEvent: (ThemeBuilderUiEvent) -> Unit, onPick: (OverrideSlot) -> Unit) {
@@ -432,6 +394,19 @@ private fun OverrideSection(spec: ThemeSpec, shown: ColorRoles, onEvent: (ThemeB
                 )
             }
         }
+    }
+}
+
+// Inhalt des gewählten Reiters, im Modus „Geteilt“ hell und dunkel nebeneinander.
+@Composable
+private fun TabContent(state: ThemeBuilderUiState, shown: ColorScheme, light: ColorScheme, dark: ColorScheme) {
+    when (state.tab) {
+        BuilderTab.APP -> if (state.previewMode == PreviewMode.SPLIT) SplitPreview(light, dark) { ThemePreview(it) } else ThemePreview(shown)
+        BuilderTab.COMPONENTS ->
+            if (state.previewMode == PreviewMode.SPLIT) SplitPreview(light, dark) { ComponentsGallery(it) } else ComponentsGallery(shown)
+        BuilderTab.ROLES -> RolesSection(state.shown)
+        BuilderTab.PALETTES -> PalettesView(state.palettes)
+        BuilderTab.CONTRAST -> ContrastView(state.shown)
     }
 }
 

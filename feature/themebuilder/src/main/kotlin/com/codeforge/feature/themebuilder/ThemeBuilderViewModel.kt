@@ -17,10 +17,13 @@ import com.codeforge.libs.theme_kit.ProjectThemeScanner
 import com.codeforge.libs.theme_kit.ProjectThemeWriter
 import com.codeforge.libs.theme_kit.SeedExtractor
 import com.codeforge.libs.theme_kit.ThemeEngine
+import com.codeforge.libs.theme_kit.ThemeExport
+import com.codeforge.libs.theme_kit.ThemeInsights
 import com.codeforge.libs.theme_kit.ThemeNote
 import com.codeforge.libs.theme_kit.ThemePlan
 import com.codeforge.libs.theme_kit.ThemePluginExporter
 import com.codeforge.libs.theme_kit.ThemeSpec
+import com.codeforge.libs.theme_kit.ThemeStyle
 import com.codeforge.libs.theme_kit.ThemeTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,6 +60,8 @@ class ThemeBuilderViewModel @Inject constructor(
     private var scannedTargets: List<ThemeTarget> = emptyList()
     private var currentPlan: ThemePlan? = null
     private var planJob: Job? = null
+    private var derivedJob: Job? = null
+    private val history = ArrayDeque<ThemeSpec>()
 
     private val _uiState = MutableStateFlow(ThemeBuilderUiState(projectRoot = root?.path, projectName = root?.name.orEmpty()))
 
@@ -69,10 +74,11 @@ class ThemeBuilderViewModel @Inject constructor(
     val effect: Flow<ThemeBuilderEffect> = effects.receiveAsFlow()
 
     init {
+        setSpec(ThemeSpec.CODEFORGE, record = false)
         viewModelScope.launch {
             val saved = withContext(io) { writer?.loadSpec() }
             if (saved != null) {
-                setSpec(saved)
+                setSpec(saved, record = false)
                 effects.send(ThemeBuilderEffect.LoadedFromProject)
             }
         }
@@ -89,7 +95,18 @@ class ThemeBuilderViewModel @Inject constructor(
             is ThemeBuilderUiEvent.StyleSelected -> setSpec(_uiState.value.spec.copy(style = event.style))
             is ThemeBuilderUiEvent.ContrastSelected -> setSpec(_uiState.value.spec.copy(contrast = event.contrast))
             is ThemeBuilderUiEvent.OverrideChanged -> setOverride(event.slot, event.hex)
-            is ThemeBuilderUiEvent.PreviewModeChanged -> _uiState.update { it.copy(previewDark = event.dark) }
+            is ThemeBuilderUiEvent.PreviewModeChanged ->
+                _uiState.update { it.copy(previewMode = if (event.dark) PreviewMode.DARK else PreviewMode.LIGHT) }
+            is ThemeBuilderUiEvent.PreviewModeSelected -> _uiState.update { it.copy(previewMode = event.mode) }
+            is ThemeBuilderUiEvent.TabSelected -> _uiState.update { it.copy(tab = event.tab) }
+            is ThemeBuilderUiEvent.SpecVersionSelected -> setSpec(_uiState.value.spec.copy(specVersion = event.version))
+            ThemeBuilderUiEvent.Shuffle -> shuffle()
+            is ThemeBuilderUiEvent.LockToggled -> _uiState.update { s ->
+                s.copy(locks = if (event.lock in s.locks) s.locks - event.lock else s.locks + event.lock)
+            }
+            ThemeBuilderUiEvent.Undo -> undo()
+            is ThemeBuilderUiEvent.ShowExport -> _uiState.update { it.copy(export = event.format) }
+            is ThemeBuilderUiEvent.Paste -> paste(event.text)
             is ThemeBuilderUiEvent.ImagePixels -> extractSeeds(event.pixels)
             ThemeBuilderUiEvent.Reset -> viewModelScope.launch {
                 setSpec(withContext(io) { writer?.loadSpec() } ?: ThemeSpec.CODEFORGE)
@@ -120,15 +137,51 @@ class ThemeBuilderViewModel @Inject constructor(
         )
     }
 
-    private fun setSpec(spec: ThemeSpec, keepText: Boolean = false) {
+    private fun setSpec(spec: ThemeSpec, keepText: Boolean = false, record: Boolean = true) {
+        val previous = _uiState.value.spec
+        if (record && previous != spec) {
+            history.addLast(previous)
+            if (history.size > HISTORY) history.removeFirst()
+        }
+        val light = ThemeEngine.roles(spec, isDark = false)
         _uiState.update {
             it.copy(
                 spec = spec,
                 seedText = if (keepText) it.seedText else spec.seed,
-                light = ThemeEngine.roles(spec, isDark = false),
+                light = light,
                 dark = ThemeEngine.roles(spec, isDark = true),
+                hct = ThemeInsights.hct(spec.seed),
+                primaryCalmer = ThemeInsights.primaryIsCalmer(spec, light),
+                canUndo = history.isNotEmpty(),
             )
         }
+        // Musterfarben aller Stile und Paletten im Hintergrund (je Stil ein ganzes Schema)
+        derivedJob?.cancel()
+        derivedJob = viewModelScope.launch {
+            val (swatches, palettes) = withContext(io) {
+                ThemeStyle.entries.associateWith { ThemeInsights.styleSwatches(spec, it) } to ThemeInsights.palettes(spec)
+            }
+            _uiState.update { if (it.spec == spec) it.copy(styleSwatches = swatches, palettes = palettes) else it }
+        }
+    }
+
+    private fun shuffle() {
+        val s = _uiState.value
+        val style = if (ShuffleLock.STYLE in s.locks) s.spec.style else ThemeStyle.entries.random()
+        val base = if (ShuffleLock.OVERRIDES in s.locks) s.spec else s.spec.copy(secondary = null, tertiary = null, neutral = null, error = null)
+        setSpec(base.copy(seed = ThemeInsights.randomSeed(), style = style))
+    }
+
+    private fun undo() {
+        val previous = history.removeLastOrNull() ?: return
+        setSpec(previous, record = false)
+    }
+
+    // JSON-Beschreibung (aus „Code exportieren“) oder eine Farbe `#RRGGBB`
+    private fun paste(text: String) {
+        val trimmed = text.trim()
+        ThemeExport.parseJson(trimmed)?.let { return setSpec(it) }
+        ColorHex.parse(trimmed)?.let { setSpec(_uiState.value.spec.copy(seed = ColorHex.format(it))) }
     }
 
     private fun extractSeeds(pixels: IntArray) {
@@ -258,6 +311,7 @@ class ThemeBuilderViewModel @Inject constructor(
         /** Navigationsargument: Projektordner (leer = ohne Projekt). */
         const val ARG_ROOT = "rootPath"
         private const val PREVIEW_LINES = 40
+        private const val HISTORY = 50
         private const val MILLIS_PER_SECOND = 1000
     }
 }

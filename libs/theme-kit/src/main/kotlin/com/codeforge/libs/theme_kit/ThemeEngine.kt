@@ -2,10 +2,12 @@
 package com.codeforge.libs.theme_kit
 
 import com.codeforge.libs.color_utilities.contrast.Contrast
+import com.codeforge.libs.color_utilities.dynamiccolor.ColorSpec
 import com.codeforge.libs.color_utilities.dynamiccolor.ColorSpecs
 import com.codeforge.libs.color_utilities.dynamiccolor.DynamicScheme
 import com.codeforge.libs.color_utilities.hct.Hct
 import com.codeforge.libs.color_utilities.palettes.TonalPalette
+import com.codeforge.libs.color_utilities.scheme.SchemeCmf
 import com.codeforge.libs.color_utilities.utils.ColorUtils
 
 /** Alle Farbrollen eines Schemas als ARGB, in der Reihenfolge von [ColorRole]. */
@@ -20,14 +22,24 @@ data class ColorRoles(val isDark: Boolean, val values: Map<ColorRole, Int>) {
 /** Erzeugt Material-3-Farbschemata aus einer [ThemeSpec] mit Googles material-color-utilities. */
 object ThemeEngine {
 
+    /** Spezifikation der Farbbibliothek für eine [ThemeSpec] (CMF verlangt 2026). */
+    fun specVersionOf(spec: ThemeSpec): ColorSpec.SpecVersion = when {
+        spec.style == ThemeStyle.CMF -> ColorSpec.SpecVersion.SPEC_2026
+        spec.specVersion == ThemeSpecVersion.SPEC_2025 -> ColorSpec.SpecVersion.SPEC_2025
+        else -> ColorSpec.SpecVersion.SPEC_2021
+    }
+
     /** Schema für hell oder dunkel. Ungültige Grundfarbe → CodeForge-Indigo. */
     fun scheme(spec: ThemeSpec, isDark: Boolean): DynamicScheme {
         val sourceArgb = ColorHex.parse(spec.seed) ?: ColorHex.parse(ThemeSpec.CODEFORGE_SEED)!!
         val source = Hct.fromInt(sourceArgb)
         val variant = spec.style.variant
         val level = spec.contrast.level
-        val colorSpec = ColorSpecs.get(DynamicScheme.DEFAULT_SPEC_VERSION)
+        val version = specVersionOf(spec)
         val platform = DynamicScheme.DEFAULT_PLATFORM
+        // CMF hat eigene Paletten (SchemeCmf); alle anderen Stile kommen aus der ColorSpec.
+        val base: DynamicScheme? = if (spec.style == ThemeStyle.CMF) SchemeCmf(listOf(source), isDark, level, version, platform) else null
+        val colorSpec = ColorSpecs.get(version)
         fun palette(override: String?, derived: () -> TonalPalette): TonalPalette =
             ColorHex.parse(override)?.let { TonalPalette.fromInt(it) } ?: derived()
         return DynamicScheme(
@@ -36,22 +48,22 @@ object ThemeEngine {
             isDark = isDark,
             contrastLevel = level,
             platform = platform,
-            specVersion = DynamicScheme.DEFAULT_SPEC_VERSION,
-            primaryPalette = colorSpec.getPrimaryPalette(variant, source, isDark, platform, level),
+            specVersion = version,
+            primaryPalette = base?.primaryPalette ?: colorSpec.getPrimaryPalette(variant, source, isDark, platform, level),
             secondaryPalette = palette(spec.secondary) {
-                colorSpec.getSecondaryPalette(variant, source, isDark, platform, level)
+                base?.secondaryPalette ?: colorSpec.getSecondaryPalette(variant, source, isDark, platform, level)
             },
             tertiaryPalette = palette(spec.tertiary) {
-                colorSpec.getTertiaryPalette(variant, source, isDark, platform, level)
+                base?.tertiaryPalette ?: colorSpec.getTertiaryPalette(variant, source, isDark, platform, level)
             },
             neutralPalette = palette(spec.neutral) {
-                colorSpec.getNeutralPalette(variant, source, isDark, platform, level)
+                base?.neutralPalette ?: colorSpec.getNeutralPalette(variant, source, isDark, platform, level)
             },
             neutralVariantPalette = palette(spec.neutral) {
-                colorSpec.getNeutralVariantPalette(variant, source, isDark, platform, level)
+                base?.neutralVariantPalette ?: colorSpec.getNeutralVariantPalette(variant, source, isDark, platform, level)
             },
             errorPalette = palette(spec.error) {
-                colorSpec.getErrorPalette(variant, source, isDark, platform, level)
+                base?.errorPalette ?: colorSpec.getErrorPalette(variant, source, isDark, platform, level)
             },
         )
     }
