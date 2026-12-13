@@ -5,6 +5,7 @@ pub mod ast;
 pub mod check;
 pub mod diag;
 pub mod document;
+pub mod features;
 pub mod index;
 pub mod lexer;
 pub mod line_index;

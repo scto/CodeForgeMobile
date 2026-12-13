@@ -127,6 +127,13 @@ impl WorkspaceIndex {
         self.by_name.get(qualified).map(|e| e.value().clone())
     }
 
+    /// All indexed types: (qualified name, kind), sorted by name.
+    pub fn types(&self) -> Vec<(String, DeclKind)> {
+        let mut v: Vec<(String, DeclKind)> = self.by_name.iter().map(|e| (e.key().clone(), e.value().kind)).collect();
+        v.sort_by(|a, b| a.0.cmp(&b.0));
+        v
+    }
+
     pub fn len(&self) -> usize {
         self.by_name.len()
     }

@@ -13,6 +13,7 @@ use tower_lsp_server::{Client, LanguageServer};
 use crate::ast::{ImportDecl, SourceFile, TypeRef};
 use crate::check::Scope;
 use crate::document::Document;
+use crate::features;
 use crate::index::WorkspaceIndex;
 use crate::line_index::position_to_offset;
 use crate::syntax::{SyntaxKind, TextSize};
@@ -97,6 +98,16 @@ impl LanguageServer for Backend {
                     ..Default::default()
                 })),
                 definition_provider: Some(OneOf::Left(true)),
+                hover_provider: Some(HoverProviderCapability::Simple(true)),
+                document_symbol_provider: Some(OneOf::Left(true)),
+                folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+                document_formatting_provider: Some(OneOf::Left(true)),
+                document_highlight_provider: Some(OneOf::Left(true)),
+                references_provider: Some(OneOf::Left(true)),
+                completion_provider: Some(CompletionOptions {
+                    trigger_characters: Some(vec![".".into(), "@".into(), "(".into(), " ".into()]),
+                    ..Default::default()
+                }),
                 code_action_provider: Some(CodeActionProviderCapability::Options(CodeActionOptions {
                     code_action_kinds: Some(vec![CodeActionKind::QUICKFIX]),
                     resolve_provider: Some(false),
@@ -166,6 +177,87 @@ impl LanguageServer for Backend {
         Ok(Some(actions.into_iter().map(CodeActionOrCommand::CodeAction).collect()))
     }
 
+    async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
+        let pos = params.text_document_position_params;
+        let index = self.index.as_ref();
+        Ok(self
+            .with_doc(&pos.text_document.uri, |doc| {
+                let offset = position_to_offset(&doc.rope, pos.position);
+                features::hover(&doc.parse().syntax(), &doc.rope, offset, index)
+            })
+            .flatten())
+    }
+
+    async fn document_symbol(&self, params: DocumentSymbolParams) -> Result<Option<DocumentSymbolResponse>> {
+        Ok(self.with_doc(&params.text_document.uri, |doc| {
+            DocumentSymbolResponse::Nested(features::document_symbols(&doc.parse().syntax(), &doc.rope))
+        }))
+    }
+
+    async fn folding_range(&self, params: FoldingRangeParams) -> Result<Option<Vec<FoldingRange>>> {
+        Ok(self.with_doc(&params.text_document.uri, |doc| features::folding_ranges(&doc.parse().syntax(), &doc.rope)))
+    }
+
+    async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
+        let pos = params.text_document_position;
+        let types = self.index.types();
+        Ok(self.with_doc(&pos.text_document.uri, |doc| {
+            let offset = position_to_offset(&doc.rope, pos.position);
+            CompletionResponse::Array(features::completion(&doc.parse().syntax(), &doc.rope, offset, &types))
+        }))
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        let indent = if params.options.insert_spaces {
+            " ".repeat(params.options.tab_size.clamp(1, 8) as usize)
+        } else {
+            "\t".to_string()
+        };
+        Ok(self
+            .with_doc(&params.text_document.uri, |doc| {
+                if !doc.parse().errors.is_empty() {
+                    return None; // never reformat a broken file
+                }
+                let formatted = features::format(&doc.parse().syntax(), doc.text(), &indent);
+                if formatted == doc.text() {
+                    return Some(vec![]);
+                }
+                let end = crate::line_index::offset_to_position(&doc.rope, TextSize::from(doc.text().len() as u32));
+                Some(vec![TextEdit { range: Range::new(Position::new(0, 0), end), new_text: formatted }])
+            })
+            .flatten())
+    }
+
+    async fn document_highlight(&self, params: DocumentHighlightParams) -> Result<Option<Vec<DocumentHighlight>>> {
+        let pos = params.text_document_position_params;
+        Ok(self.with_doc(&pos.text_document.uri, |doc| {
+            features::highlights(&doc.parse().syntax(), &doc.rope, position_to_offset(&doc.rope, pos.position))
+        }))
+    }
+
+    async fn references(&self, params: ReferenceParams) -> Result<Option<Vec<Location>>> {
+        let pos = params.text_document_position;
+        let name = self.with_doc(&pos.text_document.uri, |doc| {
+            features::same_ident_ranges(&doc.parse().syntax(), position_to_offset(&doc.rope, pos.position))
+                .map(|(n, _)| n)
+        });
+        let Some(Some(name)) = name else { return Ok(None) };
+        let mut out = Vec::new();
+        for entry in self.docs.iter() {
+            let doc = entry.value();
+            let root = doc.parse().syntax();
+            for tok in root.descendants_with_tokens().filter_map(|e| e.into_token()) {
+                if tok.kind() == SyntaxKind::IDENT && tok.text() == name {
+                    out.push(Location {
+                        uri: entry.key().clone(),
+                        range: crate::line_index::range_to_lsp(&doc.rope, tok.text_range()),
+                    });
+                }
+            }
+        }
+        Ok(Some(out))
+    }
+
     async fn goto_definition(&self, params: GotoDefinitionParams) -> Result<Option<GotoDefinitionResponse>> {
         let pos = params.text_document_position_params;
         let qualified = match self.docs.get(&pos.text_document.uri) {
@@ -182,6 +274,12 @@ impl LanguageServer for Backend {
             entry = self.index.get(&qualified);
         }
         Ok(entry.map(|e| GotoDefinitionResponse::Scalar(Location { uri: e.uri, range: e.range })))
+    }
+}
+
+impl Backend {
+    fn with_doc<T>(&self, uri: &Uri, f: impl FnOnce(&Document) -> T) -> Option<T> {
+        self.docs.get(uri).map(|d| f(&d))
     }
 }
 

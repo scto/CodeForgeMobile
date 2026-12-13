@@ -8,6 +8,7 @@ use tower_lsp_server::{Client, LanguageServer};
 use crate::document::Document;
 use crate::features::completion::{self, CandidateKind};
 use crate::features::code_action;
+use crate::features::outline;
 use crate::line_index;
 use crate::profile::{Context, Profile, detect_agp_major, uri_to_path};
 
@@ -41,6 +42,10 @@ impl LanguageServer for Backend {
                     trigger_characters: Some(vec![".".into(), "=".into(), ":".into()]),
                     ..Default::default()
                 }),
+                hover_provider: Some(HoverProviderCapability::Simple(true)),
+                document_symbol_provider: Some(OneOf::Left(true)),
+                folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+                document_formatting_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Options(CodeActionOptions {
                     code_action_kinds: Some(vec![CodeActionKind::QUICKFIX]),
                     ..Default::default()
@@ -117,6 +122,60 @@ impl LanguageServer for Backend {
             })
             .collect();
         Ok(Some(CompletionResponse::Array(items)))
+    }
+
+    async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
+        let pos = params.text_document_position_params;
+        let Some(doc) = self.docs.get(&pos.text_document.uri) else { return Ok(None) };
+        let offset = line_index::byte_offset(&doc.rope, pos.position);
+        Ok(outline::hover(&doc.text, &doc.parse, doc.profile, offset).map(|(value, r)| Hover {
+            contents: HoverContents::Markup(MarkupContent { kind: MarkupKind::Markdown, value }),
+            range: Some(line_index::range(&doc.rope, &r)),
+        }))
+    }
+
+    #[allow(deprecated)] // DocumentSymbol::deprecated ist ein Pflichtfeld
+    async fn document_symbol(&self, params: DocumentSymbolParams) -> Result<Option<DocumentSymbolResponse>> {
+        let Some(doc) = self.docs.get(&params.text_document.uri) else { return Ok(None) };
+        fn conv(rope: &ropey::Rope, s: outline::Symbol) -> DocumentSymbol {
+            let group = !s.children.is_empty();
+            DocumentSymbol {
+                name: s.name,
+                detail: s.detail,
+                kind: if group { SymbolKind::NAMESPACE } else { SymbolKind::PROPERTY },
+                tags: None,
+                deprecated: None,
+                range: line_index::range(rope, &s.range),
+                selection_range: line_index::range(rope, &s.selection),
+                children: group.then(|| s.children.into_iter().map(|c| conv(rope, c)).collect()),
+            }
+        }
+        let syms = outline::symbols(&doc.parse).into_iter().map(|s| conv(&doc.rope, s)).collect();
+        Ok(Some(DocumentSymbolResponse::Nested(syms)))
+    }
+
+    async fn folding_range(&self, params: FoldingRangeParams) -> Result<Option<Vec<FoldingRange>>> {
+        let Some(doc) = self.docs.get(&params.text_document.uri) else { return Ok(None) };
+        let ranges = outline::folding(&doc.parse, |b| line_index::position(&doc.rope, b).line)
+            .into_iter()
+            .map(|(s, e, comment)| FoldingRange {
+                start_line: s,
+                end_line: e,
+                kind: comment.then_some(FoldingRangeKind::Comment),
+                ..Default::default()
+            })
+            .collect();
+        Ok(Some(ranges))
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        let Some(doc) = self.docs.get(&params.text_document.uri) else { return Ok(None) };
+        let formatted = outline::format(&doc.text, &doc.parse);
+        if formatted == doc.text {
+            return Ok(Some(Vec::new()));
+        }
+        let end = line_index::position(&doc.rope, doc.text.len());
+        Ok(Some(vec![TextEdit { range: Range::new(Position::new(0, 0), end), new_text: formatted }]))
     }
 
     async fn code_action(&self, params: CodeActionParams) -> Result<Option<CodeActionResponse>> {
