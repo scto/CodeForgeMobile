@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-13
+
 ### Hinzugefügt / Added
 - **Projektvorlage Kotlin Multiplatform · Compose** (`kmp-compose-app`): Aufbau wie der KMP-Assistent von Android
   Studio (AGP 9) – `:shared` mit gemeinsamer Compose-Oberfläche und `HomeViewModel` (Android über
