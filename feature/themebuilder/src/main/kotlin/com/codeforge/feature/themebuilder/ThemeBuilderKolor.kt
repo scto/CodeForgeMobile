@@ -270,6 +270,10 @@ internal fun BuilderTabs(selected: BuilderTab, onEvent: (ThemeBuilderUiEvent) ->
         BuilderTab.ROLES to R.string.themebuilder_roles,
         BuilderTab.PALETTES to R.string.themebuilder_tab_palettes,
         BuilderTab.CONTRAST to R.string.themebuilder_contrast,
+        BuilderTab.TYPOGRAPHY to R.string.themebuilder_tab_typography,
+        BuilderTab.SHAPES to R.string.themebuilder_tab_shapes,
+        BuilderTab.GRADIENTS to R.string.themebuilder_tab_gradients,
+        BuilderTab.EXTENSIONS to R.string.themebuilder_tab_extensions,
     )
     PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOfFirst { it.first == selected }, edgePadding = 0.dp, containerColor = CfColors.canvas) {
         tabs.forEach { (tab, label) ->
@@ -332,8 +336,12 @@ internal fun SplitPreview(light: ColorScheme, dark: ColorScheme, content: @Compo
 
 /** Komponenten-Galerie im Schema (Schaltflächen, Auswahl, Eingaben, Fortschritt). */
 @Composable
-internal fun ComponentsGallery(scheme: ColorScheme) {
-    MaterialTheme(colorScheme = scheme) {
+internal fun ComponentsGallery(scheme: ColorScheme, design: com.codeforge.libs.theme_kit.ThemeSpec? = null) {
+    MaterialTheme(
+        colorScheme = scheme,
+        typography = design?.typography?.toTypography() ?: MaterialTheme.typography,
+        shapes = design?.shapes?.toShapes() ?: MaterialTheme.shapes,
+    ) {
         Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -429,6 +437,7 @@ internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEv
     val clipboard = LocalClipboardManager.current
     val code = remember(state.spec, format) {
         when (format) {
+            ExportFormat.THEME_KT -> ThemeExport.themeKotlin(state.spec)
             ExportFormat.COMPOSE -> ThemeExport.compose(state.spec)
             ExportFormat.XML -> ThemeExport.xml(state.spec)
             ExportFormat.JSON -> ThemeExport.json(state.spec)
@@ -440,7 +449,7 @@ internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEv
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(ExportFormat.COMPOSE to "Compose", ExportFormat.XML to "XML", ExportFormat.JSON to "JSON").forEach { (f, label) ->
+                    listOf(ExportFormat.THEME_KT to "Theme.kt", ExportFormat.COMPOSE to "Colors.kt", ExportFormat.XML to "XML", ExportFormat.JSON to "JSON").forEach { (f, label) ->
                         FilterChip(selected = f == format, onClick = { onEvent(ThemeBuilderUiEvent.ShowExport(f)) }, label = { Text(label) })
                     }
                 }

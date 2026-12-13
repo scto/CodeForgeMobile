@@ -196,7 +196,7 @@ fun ThemeBuilderContent(
             item { ContrastAndSpec(state, onEvent) }
             item { BuilderTabs(state.tab, onEvent) }
             item { PreviewModeRow(state.previewMode, onEvent) }
-            item { TabContent(state, previewScheme, lightScheme, darkScheme) }
+            item { TabContent(state, previewScheme, lightScheme, darkScheme, onEvent) }
             item { OverrideSection(state.spec, state.shown, onEvent) { pickerFor = PickerTarget.Override(it) } }
         }
     }
@@ -399,11 +399,23 @@ private fun OverrideSection(spec: ThemeSpec, shown: ColorRoles, onEvent: (ThemeB
 
 // Inhalt des gewählten Reiters, im Modus „Geteilt“ hell und dunkel nebeneinander.
 @Composable
-private fun TabContent(state: ThemeBuilderUiState, shown: ColorScheme, light: ColorScheme, dark: ColorScheme) {
+private fun TabContent(
+    state: ThemeBuilderUiState,
+    shown: ColorScheme,
+    light: ColorScheme,
+    dark: ColorScheme,
+    onEvent: (ThemeBuilderUiEvent) -> Unit,
+) {
+    val design = state.spec
     when (state.tab) {
-        BuilderTab.APP -> if (state.previewMode == PreviewMode.SPLIT) SplitPreview(light, dark) { ThemePreview(it) } else ThemePreview(shown)
+        BuilderTab.APP ->
+            if (state.previewMode == PreviewMode.SPLIT) SplitPreview(light, dark) { ThemePreview(it, design = design) } else ThemePreview(shown, design = design)
         BuilderTab.COMPONENTS ->
-            if (state.previewMode == PreviewMode.SPLIT) SplitPreview(light, dark) { ComponentsGallery(it) } else ComponentsGallery(shown)
+            if (state.previewMode == PreviewMode.SPLIT) SplitPreview(light, dark) { ComponentsGallery(it, design) } else ComponentsGallery(shown, design)
+        BuilderTab.TYPOGRAPHY -> TypographyEditor(state, shown, onEvent)
+        BuilderTab.SHAPES -> ShapesEditor(state, shown, onEvent)
+        BuilderTab.GRADIENTS -> GradientsEditor(state, onEvent)
+        BuilderTab.EXTENSIONS -> ExtensionsEditor(state, onEvent)
         BuilderTab.ROLES -> RolesSection(state.shown)
         BuilderTab.PALETTES -> PalettesView(state.palettes)
         BuilderTab.CONTRAST -> ContrastView(state.shown)

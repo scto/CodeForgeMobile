@@ -50,6 +50,13 @@ object DataStoreProviderModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
+    /** Bindet: GitHub-REST-API (GitHub-Manager). */
+    @Binds
+    @Singleton
+    abstract fun bindGitHubRepository(
+        impl: com.codeforge.core.data.github.GitHubRepositoryImpl
+    ): com.codeforge.core.domain.github.GitHubRepository
+
     /** Bindet: Projektauswertung („Projektinfo“). */
     @Binds
     @Singleton

@@ -1,0 +1,11 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.kotlin/
+build/
+captures/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+iosApp/Pods/
+.DS_Store

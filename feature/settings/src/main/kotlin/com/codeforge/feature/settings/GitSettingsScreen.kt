@@ -60,6 +60,7 @@ import com.codeforge.core.ui.SettingsSwitchRow
 fun GitSettingsRoute(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    onOpenGitHub: () -> Unit = {},
     viewModel: GitSettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -76,6 +77,7 @@ fun GitSettingsRoute(
         snackbar = snackbar,
         onBack = onBack,
         onEvent = viewModel::onEvent,
+        onOpenGitHub = onOpenGitHub,
         modifier = modifier
     )
 }
@@ -88,6 +90,7 @@ private fun GitSettingsScreen(
     onBack: () -> Unit = {},
     onEvent: (GitSettingsUiEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenGitHub: () -> Unit = {},
 ) {
     BackHandler(enabled = state.credentialDialog != null) {
         onEvent(GitSettingsUiEvent.DialogDismiss)
@@ -102,6 +105,14 @@ private fun GitSettingsScreen(
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
         ) {
+            SettingsSectionLabel(stringRes(R.string.github_title))
+            SettingsGroup {
+                com.codeforge.ui3.CfListRow(
+                    title = stringRes(R.string.github_open_manager),
+                    subtitle = stringRes(R.string.github_open_manager_summary),
+                    onClick = onOpenGitHub,
+                )
+            }
             SettingsSectionLabel(stringRes(R.string.settings_identitaet))
             IdentityCard(state, onEvent)
             SettingsSectionLabel(stringRes(R.string.settings_git_section_editor))

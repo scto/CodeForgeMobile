@@ -128,6 +128,18 @@ def compose_podcast():
     save(img, "com.codeforge.plugin.compose-podcast.template")
 
 
+def kmp_compose_app():
+    img, d = canvas()
+    box(d, 20, 16, 280, 168, (238, 240, 255, 255), 22)           # Hintergrund
+    line = (99, 102, 241, 255)
+    for x in (62, 128, 194, 260):                                # :shared → Plattform-Apps
+        d.line([(160 * SS, 70 * SS), (x * SS, 122 * SS)], fill=line, width=3 * SS)
+    box(d, 100, 32, 120, 38, (99, 102, 241, 255))                 # :shared
+    for i, c in enumerate([(61, 220, 132, 255), (6, 182, 212, 255), (245, 158, 11, 255), (30, 41, 59, 255)]):
+        box(d, 36 + i * 66, 122, 52, 40, c, 10)                   # Android, Desktop, Web, iOS
+    save(img, "com.codeforge.plugin.kmp-compose-app.template")
+
+
 if __name__ == "__main__":
     compose_clean()
     jvm_cli()
@@ -135,3 +147,4 @@ if __name__ == "__main__":
     compose_bottomnav()
     compose_notes()
     compose_podcast()
+    kmp_compose_app()

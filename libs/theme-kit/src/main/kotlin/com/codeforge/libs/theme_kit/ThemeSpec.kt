@@ -55,6 +55,11 @@ data class ThemeSpec(
     val error: String? = null,
     val name: String = "",
     val specVersion: ThemeSpecVersion = ThemeSpecVersion.SPEC_2021,
+    val typography: TypographySpec = TypographySpec(),
+    val shapes: ShapeSpec = ShapeSpec(),
+    val gradients: List<GradientSpec> = ThemeDesign.DEFAULT_GRADIENTS,
+    val customColors: List<CustomColorSpec> = emptyList(),
+    val codegen: CodegenOptions = CodegenOptions(),
 ) {
     companion object {
         /** Blau-Lila (Indigo) aus dem CodeForgeMobile-Icon. */

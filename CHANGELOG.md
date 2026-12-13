@@ -12,6 +12,27 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **Projektvorlage Kotlin Multiplatform · Compose** (`kmp-compose-app`): Aufbau wie der KMP-Assistent von Android
+  Studio (AGP 9) – `:shared` mit gemeinsamer Compose-Oberfläche und `HomeViewModel` (Android über
+  `com.android.kotlin.multiplatform.library`, JVM, iOS, JS, Wasm), `:androidApp`, `:desktopApp` (Hot Reload),
+  `:webApp`, `iosApp` (SwiftUI). Lokal gebaut: Android-APK, JVM-Tests, Desktop, JS und Wasm. / New KMP project template
+  following the Android Studio wizard (AGP 9 layout).
+- **App-Sprache wählbar:** Auf der ersten Seite der Einführung zeigt eine Sprachauswahl („🌐 Deutsch ▾“) die
+  verfügbaren App-Sprachen; neu sind Dänisch, Französisch, Italienisch und Chinesisch (maschinell übersetzt, fehlende
+  Texte fallen auf Englisch zurück). Ab Android 13 auch unter „App-Sprache“ in den Systemeinstellungen. / Language picker
+  in onboarding; new Danish, French, Italian and Chinese translations (machine-translated).
+- **GitHub-Manager:** Anmeldung mit Nutzername und Personal Access Token (wird bei GitHub geprüft und verschlüsselt
+  gespeichert), Übersicht mit Profil, Scopes, Konto-Kacheln, Schnellaktionen, zuletzt geänderten Repositories und
+  API-Kontingent (nach unten ziehen aktualisiert), Seitenleiste mit allen geplanten Bereichen, Verbindungsart und
+  Abmelden. Erreichbar unter Einstellungen › Git › GitHub-Manager. / GitHub manager with token sign-in, dashboard and
+  drawer.
+- **Theme-Builder – Typografie, Formen, Verläufe, Theme.kt:** neue Reiter für Schriften (Überschrift/Fließtext),
+  Größe, Strichstärken und Buchstabenabstand, Eckenradien (abgerundet/abgeschrägt), benannte Verläufe aus Rollen,
+  eigenen Farben oder Hex sowie „Erweiterungen“ (eigene Farben mit Angleichung an die Grundfarbe, Namen von
+  Theme-Funktion und Erweiterungsobjekt, Teile an/aus). Export „Theme.kt“ erzeugt eine vollständige Datei mit
+  Farbschemata, `AppTypography`, `AppShapes`, `ExtendedColors`, `AppGradients`, `CompositionLocal`s und
+  `MaterialTheme.extendedColors`/`.gradients`. Die Vorschau übernimmt Typografie und Formen. / Theme builder: typography,
+  shapes, gradients, custom colors and a complete Theme.kt export with customizable extensions.
 - **Asset Studio – Launcher-Icon aus XML-/SVG-Satz:** „XML-/SVG-Satz importieren“ nimmt mehrere Dateien gemeinsam an
   (`ic_launcher.xml`, `…_background.xml`, `…_foreground.xml`, optional `…_monochrome.xml` und `colors.xml`) und löst
   die Verweise ohne geöffnetes Projekt auf; fehlende werden gemeldet. Vektoren mit Verläufen (`<aapt:attr>`),

@@ -68,6 +68,7 @@ internal object Routes {
     const val SETTINGS_LSP = "settings_lsp"
     const val SETTINGS_FORMATTERS = "settings_formatters"
     const val SETTINGS_GIT = "settings_git"
+    const val GITHUB = "github"
     const val SETTINGS_COMPOSE_PREVIEW = "settings_compose_preview"
     const val SETTINGS_DEBUG = "settings_debug"
     const val SETTINGS_SYSTEM_INFO = "settings_system_info"
@@ -401,7 +402,14 @@ fun CodeForgeNavHost(
         }
         composable(Routes.SETTINGS_GIT) {
             GitSettingsRoute(
-                onBack = { navigateBackOrStart() }
+                onBack = { navigateBackOrStart() },
+                onOpenGitHub = { navController.navigate(Routes.GITHUB) },
+            )
+        }
+        composable(Routes.GITHUB) {
+            com.codeforge.feature.git.github.GitHubManagerRoute(
+                onBack = { navigateBackOrStart() },
+                onOpenVersionControl = { navigateBackOrStart() },
             )
         }
         composable(Routes.SETTINGS_FORMATTERS) {

@@ -14,13 +14,13 @@ import com.codeforge.libs.theme_kit.ThemeStyle
 enum class PreviewMode { LIGHT, DARK, SPLIT }
 
 /** Reiter über der Vorschau (wie im MaterialKolor-Builder). */
-enum class BuilderTab { APP, COMPONENTS, ROLES, PALETTES, CONTRAST }
+enum class BuilderTab { APP, COMPONENTS, ROLES, PALETTES, CONTRAST, TYPOGRAPHY, SHAPES, GRADIENTS, EXTENSIONS }
 
 /** Was beim Mischen erhalten bleibt: der Stil und die eigenen Paletten (sonst werden sie zurückgesetzt). */
 enum class ShuffleLock { STYLE, OVERRIDES }
 
 /** Export-Format. */
-enum class ExportFormat { COMPOSE, XML, JSON }
+enum class ExportFormat { THEME_KT, COMPOSE, XML, JSON }
 
 /** Optional überschreibbare Paletten. */
 enum class OverrideSlot { SECONDARY, TERTIARY, NEUTRAL, ERROR }
@@ -111,6 +111,9 @@ data class ThemeBuilderUiState(
 sealed interface ThemeBuilderUiEvent {
     /** Text im Hex-Feld der Grundfarbe geändert. */
     data class SeedTextChanged(val text: String) : ThemeBuilderUiEvent
+
+    /** Typografie, Formen, Verläufe, eigene Farben oder Code-Optionen geändert (ganze Spezifikation). */
+    data class DesignEdited(val spec: ThemeSpec) : ThemeBuilderUiEvent
 
     /** Grundfarbe gewählt (Farbwähler, Schnellauswahl, Bild). */
     data class SeedPicked(val hex: String) : ThemeBuilderUiEvent

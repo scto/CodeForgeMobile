@@ -93,6 +93,7 @@ class ThemeBuilderViewModel @Inject constructor(
             }
             is ThemeBuilderUiEvent.SeedPicked -> ColorHex.parse(event.hex)?.let { setSpec(_uiState.value.spec.copy(seed = ColorHex.format(it))) }
             is ThemeBuilderUiEvent.StyleSelected -> setSpec(_uiState.value.spec.copy(style = event.style))
+            is ThemeBuilderUiEvent.DesignEdited -> setSpec(event.spec, keepText = true)
             is ThemeBuilderUiEvent.ContrastSelected -> setSpec(_uiState.value.spec.copy(contrast = event.contrast))
             is ThemeBuilderUiEvent.OverrideChanged -> setOverride(event.slot, event.hex)
             is ThemeBuilderUiEvent.PreviewModeChanged ->

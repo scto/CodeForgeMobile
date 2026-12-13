@@ -55,11 +55,14 @@ object Res {
         resolver?.plural(id, quantity, args) ?: "@plurals/$id"
 
     private class ContextResolver(private val appContext: Context) : Resolver {
+        // Unter Android 13 trägt der Anwendungs-Context die gewählte App-Sprache nicht selbst (siehe AppLocale).
+        private val ctx: Context get() = AppLocale.resourcesContext(appContext)
+
         override fun string(id: Int, args: Array<out Any>): String =
-            LanguageOverrides.resolve(appContext.resources, id, args)
-                ?: if (args.isEmpty()) appContext.getString(id) else appContext.getString(id, *args)
+            LanguageOverrides.resolve(ctx.resources, id, args)
+                ?: if (args.isEmpty()) ctx.getString(id) else ctx.getString(id, *args)
 
         override fun plural(id: Int, quantity: Int, args: Array<out Any>): String =
-            appContext.resources.getQuantityString(id, quantity, *args)
+            ctx.resources.getQuantityString(id, quantity, *args)
     }
 }

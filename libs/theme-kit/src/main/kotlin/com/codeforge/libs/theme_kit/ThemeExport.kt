@@ -18,6 +18,9 @@ object ThemeExport {
     /** Compose: `ThemeColors.kt` mit allen Rollen und beiden Schemata. */
     fun compose(spec: ThemeSpec, packageName: String = DEFAULT_PACKAGE): String = ComposeThemeCodegen.colorsFile(packageName, spec)
 
+    /** Vollständige `Theme.kt` mit Typografie, Formen und Erweiterungen (siehe [ThemeKotlinCodegen]). */
+    fun themeKotlin(spec: ThemeSpec, packageName: String = DEFAULT_PACKAGE): String = ThemeKotlinCodegen.themeFile(packageName, spec)
+
     /** XML: `values/theme_colors.xml` und `values-night/theme_colors.xml` hintereinander. */
     fun xml(spec: ThemeSpec): String =
         listOf(

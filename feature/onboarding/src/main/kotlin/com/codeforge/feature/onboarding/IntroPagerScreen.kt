@@ -97,6 +97,9 @@ fun IntroPagerScreen(
         modifier = modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        if (pagerState.currentPage == 0) {
+            LanguagePicker(modifier = Modifier.align(Alignment.Start))
+        }
         Image(
             painter = painterResource(id = R.drawable.icon),
             contentDescription = stringRes(CoreR.string.app_name),

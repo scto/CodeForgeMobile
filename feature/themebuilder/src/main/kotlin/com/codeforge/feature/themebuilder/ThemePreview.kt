@@ -46,8 +46,12 @@ import com.codeforge.core.resources.stringRes
 
 /** Beispiel-App im erzeugten Schema: App-Leiste, Karten, Schaltflächen, Eingabe, Chips, Fehler, Navigation. */
 @Composable
-internal fun ThemePreview(colorScheme: ColorScheme, modifier: Modifier = Modifier) {
-    MaterialTheme(colorScheme = colorScheme, typography = CodeForgeTypography) {
+internal fun ThemePreview(colorScheme: ColorScheme, modifier: Modifier = Modifier, design: com.codeforge.libs.theme_kit.ThemeSpec? = null) {
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = design?.typography?.toTypography() ?: CodeForgeTypography,
+        shapes = design?.shapes?.toShapes() ?: MaterialTheme.shapes,
+    ) {
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),

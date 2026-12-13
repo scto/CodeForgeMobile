@@ -1,0 +1,27 @@
+{
+  "id": "com.codeforge.plugin.kmp-compose-app.template",
+  "name": "Kotlin Multiplatform · Compose (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Projektvorlage nach dem KMP-Assistenten von Android Studio (AGP 9): :shared mit gemeinsamer Compose-Multiplatform-Oberfläche und ViewModel (Android, JVM, iOS, JS, Wasm), :androidApp, :desktopApp (Hot Reload), :webApp, iosApp (SwiftUI); Version Catalog, Kotlin 2.3, Compose Multiplatform 1.13.",
+  "permissions": [],
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "kmp-compose-app",
+        "label": "Kotlin Multiplatform · Compose",
+        "description": "Android, iOS, Desktop und Web mit gemeinsamer Compose-Oberfläche: :shared, :androidApp, :desktopApp, :webApp, iosApp",
+        "path": "template",
+        "languages": [
+          "kotlin"
+        ],
+        "gradleDsl": [
+          "kts"
+        ],
+        "minSdk": 24,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

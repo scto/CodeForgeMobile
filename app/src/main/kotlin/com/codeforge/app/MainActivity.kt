@@ -39,6 +39,11 @@ class MainActivity : ComponentActivity() {
     @Suppress("LateinitUsage") // Feldinjektion: Activities haben keinen Konstruktor für Hilt.
     @Inject lateinit var suiteRequirements: com.codeforge.feature.plugins.SuiteRequirementAutoInstaller
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        // App-Sprache unter Android 13 (ab 13 übernimmt das System).
+        super.attachBaseContext(com.codeforge.core.resources.AppLocale.wrap(newBase))
+    }
+
     override fun onStart() {
         super.onStart()
         // Fehlgeschlagene Installationen der Sprach-Suiten (nach einer Pause) erneut versuchen.
