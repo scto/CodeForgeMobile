@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.11.2] - 2026-12-13
+
 ### Behoben / Fixed
 - **Build auf dem Gerät – protoc:** `:core:datastore` ermittelt `protoc` jetzt selbst: auf Android das Paket
   `protobuf` aus dem CodeForge-/Termux-Präfix bzw. `PATH` (unabhängig von der Daemon-Umgebung), sonst das
