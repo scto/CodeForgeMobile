@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.properties-suite",
   "name": "Properties Suite",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Java-/Android-Properties komplett: eigener Sprachserver properties-lsp (Rust, im Plugin enthalten) mit Fehlerprüfung nach java.util.Properties (Escapes, \\uXXXX, Fortsetzungszeilen, doppelte Schlüssel), Profilen für gradle.properties und local.properties mit Vervollständigung (org.gradle.*, android.*, kotlin.*) und Schnellkorrekturen; TextMate-Grammatik, Snippets und Befehle.",
@@ -26,7 +26,22 @@
         ]
       }
     ],
-    "treeSitterGrammars": [],
+    "treeSitterGrammars": [
+      {
+        "languageId": "properties",
+        "name": "properties",
+        "extensions": [
+          "properties"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-properties.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-properties.so",
+          "x86_64": "native/x86_64/libtree-sitter-properties.so",
+          "x86": "native/x86/libtree-sitter-properties.so"
+        },
+        "highlights": "queries/properties/highlights.scm"
+      }
+    ],
     "grammars": [
       {
         "languageId": "properties",

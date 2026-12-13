@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.smali-suite",
   "name": "Smali Suite",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Smali komplett: eigener Sprachserver smali-lsp (Rust, im Plugin enthalten) mit statischer Prüfung des Dalvik-Registermodells (.registers/.locals, Parameterregister, Wide-Paare), Labels und Formatgrenzen, Hover, Sprung zu Klassen und Membern über Dateien und Umbenennen von Labels; TextMate-Grammatik, Snippets und Befehle.",
@@ -26,7 +26,22 @@
         ]
       }
     ],
-    "treeSitterGrammars": [],
+    "treeSitterGrammars": [
+      {
+        "languageId": "smali",
+        "name": "smali",
+        "extensions": [
+          "smali"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-smali.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-smali.so",
+          "x86_64": "native/x86_64/libtree-sitter-smali.so",
+          "x86": "native/x86/libtree-sitter-smali.so"
+        },
+        "highlights": "queries/smali/highlights.scm"
+      }
+    ],
     "grammars": [
       {
         "languageId": "smali",

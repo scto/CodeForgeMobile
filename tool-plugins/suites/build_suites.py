@@ -73,6 +73,14 @@ TS_SOURCES = {
     "typescript": ("https://github.com/tree-sitter/tree-sitter-typescript.git", "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
                    "typescript"),
     "tsx": ("https://github.com/tree-sitter/tree-sitter-typescript.git", "f975a621f4e7f532fe322e13c4f79495e0a7b2e7", "tsx"),
+    # Sprachen der eigenen Sprachserver (MIT)
+    "properties": ("https://github.com/tree-sitter-grammars/tree-sitter-properties.git",
+                   "6310671b24d4e04b803577b1c675d765cbd5773b"),
+    "smali": ("https://github.com/tree-sitter-grammars/tree-sitter-smali.git", "cdf4fd71a6e24cc1da5b1061420f2489fc9e8ff3"),
+    "aidl": ("https://github.com/amaanq/tree-sitter-aidl.git", "cd47fab6e1240d5b93e64e91953b9a5985e50b85"),
+    # Eigene Grammatik (tool-plugins/suites/treesitter/log); Cache-Schlüssel = Hash von grammar.js
+    "log": (str(Path(__file__).resolve().parent / "treesitter" / "log"),
+            hashlib.sha1((Path(__file__).resolve().parent / "treesitter" / "log" / "grammar.js").read_bytes()).hexdigest()),
 }
 # TypeScript erbt die Hervorhebung von JavaScript (wie in tree-sitter.json der Grammatik): erst JS, dann TS.
 JS_QUERIES = ("https://github.com/tree-sitter/tree-sitter-javascript.git", "3a837b6f3658ca3618f2022f8707e29739c91364")  # v0.23.1
@@ -98,7 +106,7 @@ shift
 [ -x "$b" ] || chmod 755 "$b"
 exec "$b" "$@"
 """
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 NATIVE, SHELL = "native", "shell"
 # Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
 ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
@@ -834,7 +842,7 @@ def _own_lsp_cmd(lang, title):
 def aidl():
     return {
         "lang": "aidl", "name": "AIDL Suite",
-        "languages": [_language("aidl", "aidl", None, "source.aidl", "suite:aidl.tmLanguage.json", ["aidl"])],
+        "languages": [_language("aidl", "aidl", "src", "source.aidl", "suite:aidl.tmLanguage.json", ["aidl"])],
         "lsp": _own_lsp("aidl", "aidl-lsp (AIDL)", ["aidl"]),
         "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
         "commands": [
@@ -859,7 +867,7 @@ def aidl():
 def properties():
     return {
         "lang": "properties", "name": "Properties Suite",
-        "languages": [_language("properties", "properties", None, "source.java-properties",
+        "languages": [_language("properties", "properties", "src", "source.java-properties",
                                 "prop/properties.tmLanguage.json", ["properties"])],
         "lsp": _own_lsp("properties", "properties-lsp (Properties)", ["properties"]),
         "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL],
@@ -884,7 +892,7 @@ def properties():
 def log():
     return {
         "lang": "log", "name": "Log Suite",
-        "languages": [_language("log", "log", None, "text.log", "suite:log.tmLanguage.json", ["log", "logcat"],
+        "languages": [_language("log", "log", "src", "text.log", "suite:log.tmLanguage.json", ["log", "logcat"],
                                 snippets=False)],
         "lsp": _own_lsp("log", "log-lsp (Logs)", ["log"]),
         "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
@@ -912,7 +920,7 @@ def log():
 def smali():
     return {
         "lang": "smali", "name": "Smali Suite",
-        "languages": [_language("smali", "smali", None, "source.smali", "smali/syntaxes/smali.tmLanguage.json",
+        "languages": [_language("smali", "smali", "src", "source.smali", "smali/syntaxes/smali.tmLanguage.json",
                                 ["smali"])],
         "lsp": _own_lsp("smali", "smali-lsp (Smali)", ["smali"]),
         "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
@@ -1099,6 +1107,9 @@ GRAMMAR_SRC = {
     "rust": "https://github.com/tree-sitter/tree-sitter-rust",
     "typescript": "https://github.com/tree-sitter/tree-sitter-typescript",
     "tsx": "https://github.com/tree-sitter/tree-sitter-typescript",
+    "properties": "https://github.com/tree-sitter-grammars/tree-sitter-properties",
+    "smali": "https://github.com/tree-sitter-grammars/tree-sitter-smali",
+    "aidl": "https://github.com/amaanq/tree-sitter-aidl",
 }
 
 
@@ -1106,6 +1117,9 @@ def _notice_line(language):
     name = language["ts_name"]
     if language["ts"] is None:
         return f"* {language['id']}: nur TextMate-Grammatik, kein Tree-sitter-Parser."
+    if name == "log":
+        return ("* Tree-sitter-Grammatik (log): eigene Grammatik aus CodeForge Mobile (tool-plugins/suites/treesitter/log), "
+                "gebaut mit tool-plugins/suites/build_treesitter.sh (ABI-Version 14, Android-NDK).")
     head = f"* Tree-sitter-Grammatik ({name}): {GRAMMAR_SRC[name]} – MIT-Lizenz."
     if language["ts"] == "src":
         commit = TS_SOURCES[name][1]

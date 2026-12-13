@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Key
@@ -152,6 +153,7 @@ fun AgentScreen(
     }
     if (state.showConnections) ConnectionsDialog(state, onEvent)
     if (state.showTools) ToolsDialog(state, onEvent)
+    state.skills?.let { AgentSkillsDialog(it, onEvent) }
 }
 
 @Composable
@@ -187,6 +189,7 @@ private fun Header(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
             { onEvent(AgentKeySetupEvent.Show(state.keySetup == null)) },
             active = state.keySetup != null,
         )
+        CfIconButton(Icons.Filled.AutoAwesome, stringRes(R.string.agent_skills_title), { onEvent(AgentSkillsEvent.Show(true)) })
         CfIconButton(Icons.Filled.Tune, stringRes(R.string.agent_tools_title), { onEvent(AgentUiEvent.ShowTools(true)) })
         CfIconButton(Icons.Filled.Extension, stringRes(R.string.agent_connections_title), { onEvent(AgentUiEvent.ShowConnections(true)) })
         CfIconButton(Icons.Filled.Add, stringRes(R.string.agent_new_chat), { onEvent(AgentUiEvent.NewChat) }, enabled = !state.running)

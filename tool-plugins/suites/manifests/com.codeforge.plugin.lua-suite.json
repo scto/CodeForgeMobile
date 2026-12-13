@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.lua-suite",
   "name": "Lua Suite",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Lua komplett: EmmyLua Analyzer (emmylua_ls, schneller Sprachserver in Rust) und luafmt – beide für Android gebaut und im Plugin enthalten, also ohne Installation –, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Module, Klassen mit Metatabellen, LuaCATS-Annotationen) sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a, armeabi-v7a und x86_64.",
+  "description": "Lua komplett: EmmyLua Analyzer (emmylua_ls, schneller Sprachserver in Rust) und luafmt – beide für Android gebaut und im Plugin enthalten, also ohne Installation –, dazu der Interpreter Lua 5.4, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Module, Klassen mit Metatabellen, LuaCATS-Annotationen) sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a, armeabi-v7a und x86_64.",
   "permissions": [
     "native",
     "shell"
@@ -108,7 +108,7 @@
         "run": {
           "command": "cfm.terminal.run",
           "args": {
-            "command": "lua5.4 \"${file}\""
+            "command": "sh \"$PREFIX/../plugins/com.codeforge.plugin.lua-suite/bin/run.sh\" lua \"${file}\""
           }
         },
         "requiresActiveFile": true
@@ -172,13 +172,7 @@
         }
       ]
     },
-    "requires": [
-      {
-        "manager": "pkg",
-        "name": "lua54",
-        "check": "lua5.4"
-      }
-    ],
+    "requires": [],
     "provides": [
       "com.codeforge.plugin.lua.grammar",
       "com.codeforge.plugin.lua.snippets"

@@ -20,6 +20,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kotlin 2.4.20 to match the on-device compiler; new runtime release in codeforge-tools.
 
 ### Hinzugefügt / Added
+- **KI-Agent: Skills verwalten und installieren.** Neue Skills-Ansicht in der Kopfzeile des Agenten: Projekt-,
+  installierte und mitgelieferte Skills mit Herkunft; Installation aus Datei (ZIP, `.skill`, `SKILL.md`) oder von einer
+  HTTPS-Adresse (GitHub-Ansichten werden auf die Rohdatei umgestellt), Entfernen, Tippen übernimmt den Skill in den
+  nächsten Auftrag. Archive werden gegen Zip-Slip und Übergröße geprüft. / Agent skills view with install from file or URL.
+- **Sprach-Suiten AIDL, Properties, Log, Smali (1.5.0):** Tree-sitter-Parser (Properties, Smali, AIDL aus
+  tree-sitter-grammars bzw. amaanq, Log mit eigener Grammatik für Logcat, Stacktraces und Build-Ausgaben); Sprachserver
+  mit Gliederung, Faltung, Hover, Vervollständigung, Formatierung (AIDL, Properties) und Hervorhebung. / Tree-sitter
+  grammars and richer language servers for the four own-server suites.
 - **Vier neue Sprach-Suiten mit eigenen Sprachservern (jetzt 19):** AIDL, Properties, Log und Smali. Die Server
   (`lsp-servers/`, Rust, aus den Skills `rust-aidl-lsp`, `rust-properties-lsp`, `rust-log-lsp`, `rust-smali-lsp`)
   liegen für arm64-v8a, armeabi-v7a und x86_64 im Plugin – keine Installation nötig. Dazu TextMate-Grammatiken (neu
@@ -35,6 +43,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Gradle 9.9.4 and Kotlin 2.2.21 with built-in Kotlin and the new DSL.
 
 ### Behoben / Fixed
+- **Lua-Suite:** meldete „Fehlt: lua54“, weil das APT-Repo kein solches Paket hat. Lua 5.4.7 wird jetzt im Plugin
+  mitgeliefert (für arm64-v8a, armeabi-v7a, x86_64); „Lua: Datei ausführen“ nutzt es. / Lua suite bundles Lua 5.4.
 - **Logcat-Panel:** Such- und Tag-Feld als UI3-Suchfelder – Platzhalter werden bei großer Systemschrift nicht mehr
   abgeschnitten; Level-Badge (D, V, …) jetzt getönt und lesbar statt weiß auf hellem Grund. / Logcat filter fields no
   longer clip their placeholders; level badges are readable.

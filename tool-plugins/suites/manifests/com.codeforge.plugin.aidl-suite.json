@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.aidl-suite",
   "name": "AIDL Suite",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "AIDL komplett: eigener Sprachserver aidl-lsp (Rust, im Plugin für arm64-v8a, armeabi-v7a und x86_64 enthalten) mit Fehlerprüfung (Richtungsangaben in/out/inout, oneway-Regeln, doppelte Methoden, fehlende Imports), Schnellkorrekturen und Sprung zur Definition über Dateigrenzen; TextMate-Grammatik, Snippets (Interface, Callback, Parcelable, Enum, Union) und Befehle.",
@@ -26,7 +26,22 @@
         ]
       }
     ],
-    "treeSitterGrammars": [],
+    "treeSitterGrammars": [
+      {
+        "languageId": "aidl",
+        "name": "aidl",
+        "extensions": [
+          "aidl"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-aidl.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-aidl.so",
+          "x86_64": "native/x86_64/libtree-sitter-aidl.so",
+          "x86": "native/x86/libtree-sitter-aidl.so"
+        },
+        "highlights": "queries/aidl/highlights.scm"
+      }
+    ],
     "grammars": [
       {
         "languageId": "aidl",

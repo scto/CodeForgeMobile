@@ -46,7 +46,8 @@ class SuitePluginsValidTest {
             assertEquals(m.id, 1, c.formatters.size)
             assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
             assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)
-            assertTrue(m.id, c.requires.isNotEmpty())
+            // Lua bringt Sprachserver, Formatierer und Interpreter selbst mit – nichts nachzuladen.
+            assertTrue(m.id, c.requires.isNotEmpty() || m.id == "com.codeforge.plugin.lua-suite")
             val layout = m.hasSettings
             assertEquals(m.id, SettingsLayoutType.LANGUAGE_SUITE, layout?.type)
             assertTrue(m.id, c.lspServers.any { it.id == layout?.lsp?.server })
@@ -55,7 +56,8 @@ class SuitePluginsValidTest {
         }
     }
 
-    // Suiten mit eigenem Sprachserver aus lsp-servers/ (im Plugin): nur TextMate, kein Formatierer, nichts nachzuladen.
+    // Suiten mit eigenem Sprachserver aus lsp-servers/ (im Plugin): Tree-sitter + TextMate, Formatierung über den
+    // Sprachserver (kein eigener Formatierer), nichts nachzuladen.
     private fun ownServerSuiteComplete(m: PluginManifest) {
         val c = m.contributes
         assertEquals(m.id, 6, m.apiVersion)
@@ -63,8 +65,10 @@ class SuitePluginsValidTest {
         val server = c.lspServers.single()
         assertTrue(m.id, "\${pluginDir}/bin/run.sh" in server.command)
         assertEquals(m.id, server.id, server.command.last())
-        assertTrue(m.id, c.treeSitterGrammars.isEmpty() && c.formatters.isEmpty() && c.requires.isEmpty())
+        assertTrue(m.id, c.formatters.isEmpty() && c.requires.isEmpty())
         assertEquals(m.id, 1, c.grammars.size)
+        assertEquals(m.id, c.grammars.map { it.languageId }, c.treeSitterGrammars.map { it.languageId })
+        c.treeSitterGrammars.forEach { assertEquals(m.id, TreeSitterRules.ABIS, it.libraries.keys) }
         assertTrue(m.id, c.grammars.all { it.scopeName.endsWith(".suite") && it.languageId in server.languages })
         assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
         assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)

@@ -135,6 +135,8 @@ data class AgentUiState(
     val contextLoading: Boolean = false,
     /** Aktiver Anbieter und Modell, z. B. „OpenRouter · free“; leer, solange unbekannt. */
     val modelLabel: String = "",
+    /** Skills-Ansicht (null = geschlossen). */
+    val skills: AgentSkillsState? = null,
 ) {
     /** Werkzeugaufrufe in zeitlicher Reihenfolge (Reiter „Aktivität“). */
     val activity: List<AgentChatItem.ToolCall> get() = items.filterIsInstance<AgentChatItem.ToolCall>()

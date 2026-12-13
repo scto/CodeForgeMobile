@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.log-suite",
   "name": "Log Suite",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Logs komplett: eigener Sprachserver log-lsp (Rust, im Plugin enthalten, für große Dateien gebaut) für Logcat, Stacktraces, Tombstones, ANR und Gradle-/Kotlin-Build-Logs – Abstürze als Diagnosen, Gliederung, Faltung, Hover zu Signalen und Sprung von Stack-Frames in den Quelltext; TextMate-Grammatik und Befehle.",
@@ -26,7 +26,23 @@
         ]
       }
     ],
-    "treeSitterGrammars": [],
+    "treeSitterGrammars": [
+      {
+        "languageId": "log",
+        "name": "log",
+        "extensions": [
+          "log",
+          "logcat"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-log.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-log.so",
+          "x86_64": "native/x86_64/libtree-sitter-log.so",
+          "x86": "native/x86/libtree-sitter-log.so"
+        },
+        "highlights": "queries/log/highlights.scm"
+      }
+    ],
     "grammars": [
       {
         "languageId": "log",

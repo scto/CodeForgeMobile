@@ -86,6 +86,7 @@ class AgentViewModel @Inject constructor(
     val state: StateFlow<AgentUiState> = _state.asStateFlow()
 
     private val diagnostics = AgentDiagnosticsStore()
+    private val skillsController = AgentSkillsController(viewModelScope, builtInSkills, _state)
     private var projectFilesForMentions: List<String>? = null
     private var approval: CompletableDeferred<Boolean>? = null
     private val policy = AgentPermissionPolicy(
@@ -231,6 +232,7 @@ class AgentViewModel @Inject constructor(
             is AgentUiEvent.Revert -> revert(event.turnId)
             is AgentUiEvent.ShowConnections -> _state.update { it.copy(showConnections = event.show) }
             is AgentKeySetupEvent -> onKeySetup(event)
+            is AgentSkillsEvent -> skillsController.onEvent(event)
             is AgentUiEvent.AddMcpServer -> addMcpServer(event)
             is AgentUiEvent.RemoveMcpServer -> changeAppServers { l -> l.filter { it.name != event.name } }
             is AgentUiEvent.ToggleMcpServer -> changeAppServers { l -> l.map { if (it.name == event.name) it.copy(disabled = !it.disabled) else it } }

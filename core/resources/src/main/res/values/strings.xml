@@ -3435,4 +3435,15 @@
     <string name="suite_choice_install">Install</string>
     <string name="suite_choice_default">Use recommended</string>
     <string name="store_part_of_suite">“%1$s” is part of “%2$s” – uninstall the suite to remove it.</string>
+    <string name="agent_skills_title">Skills</string>
+    <string name="agent_skills_hint">Skills are instructions (SKILL.md) the agent loads for matching tasks. Project skills live in .codeforge/skills or .claude/skills; installed skills apply to all projects. Tap a skill to use it in your next request.</string>
+    <string name="agent_skills_install_file">Install from file</string>
+    <string name="agent_skills_install_url">Install from address</string>
+    <string name="agent_skills_url_hint">https://… (ZIP, .skill or SKILL.md)</string>
+    <string name="agent_skills_empty">No skills</string>
+    <string name="agent_skills_empty_hint">Install a skill from a file or an address.</string>
+    <string name="agent_skills_source_project">Project</string>
+    <string name="agent_skills_source_installed">Installed</string>
+    <string name="agent_skills_source_builtin">Built-in</string>
+    <string name="agent_skills_remove">Remove skill</string>
 </resources>

@@ -4,7 +4,8 @@
 # Die Grammatik wird mit tree-sitter-cli für ABI-Version 14 neu erzeugt: die Tree-sitter-Laufzeit des Editors
 # (android-tree-sitter 4.3) liest Grammatiken der Versionen 13–14.
 #
-# Aufruf: tool-plugins/suites/build_treesitter.sh <sprache> <git-url> <commit> <ausgabeordner> [unterordner]
+# Aufruf: tool-plugins/suites/build_treesitter.sh <sprache> <git-url|ordner> <commit> <ausgabeordner> [unterordner]
+#   <ordner>: eigene Grammatik (grammar.js) aus dem Repo; <commit> dient dann nur als Cache-Schlüssel
 #   [unterordner]: Grammatik liegt in einem Unterordner (z. B. tree-sitter-typescript: typescript, tsx)
 #   Ergebnis: <ausgabe>/native/<abi>/libtree-sitter-<sprache>.so, <ausgabe>/queries/*.scm, <ausgabe>/LICENSE
 # Braucht: git, node/npm, ein Android-NDK (ANDROID_NDK_HOME oder $ANDROID_HOME/ndk/<neueste>).
@@ -24,12 +25,21 @@ TC=$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -n1)
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-git init -q "$WORK/src"
-git -C "$WORK/src" fetch -q --depth 1 "$REPO_URL" "$COMMIT"
-git -C "$WORK/src" -c advice.detachedHead=false checkout -q FETCH_HEAD
+if [ -d "$REPO_URL" ]; then
+  # Eigene Grammatik aus dem Repo (tool-plugins/suites/treesitter/<sprache>): grammar.js, queries/, LICENSE
+  cp -r "$REPO_URL" "$WORK/src"
+else
+  git init -q "$WORK/src"
+  git -C "$WORK/src" fetch -q --depth 1 "$REPO_URL" "$COMMIT"
+  git -C "$WORK/src" -c advice.detachedHead=false checkout -q FETCH_HEAD
+fi
 (cd "$WORK" && npm init -y >/dev/null && npm i -s "tree-sitter-cli@$CLI_VERSION" >/dev/null)
 G="$WORK/src/$SUB"
-(cd "$G" && "$WORK/node_modules/.bin/tree-sitter" generate --abi 14 src/grammar.json)
+if [ -f "$G/src/grammar.json" ]; then
+  (cd "$G" && "$WORK/node_modules/.bin/tree-sitter" generate --abi 14 src/grammar.json)
+else
+  (cd "$G" && "$WORK/node_modules/.bin/tree-sitter" generate --abi 14)
+fi
 grep -q "define LANGUAGE_VERSION 14" "$G/src/parser.c" || { echo "ABI-Version nicht 14" >&2; exit 1; }
 
 SOURCES=("$G/src/parser.c")
