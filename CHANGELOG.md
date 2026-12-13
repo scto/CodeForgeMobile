@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Sprach-Suiten im Store:** alle 19 Suiten (Version 1.5.0) stehen jetzt unter „Werkzeuge › Sprach-Suiten“ und
+  lassen sich direkt aus dem Store installieren und aktualisieren (Kategorie `tool`, daher auch mit 3.10.0). /
+  All 19 language suites are available in the store.
+
 ### Behoben / Fixed
 - **Code-Plugins unter AGP 9:** `dexPluginClasses` suchte die Klassen noch unter `tmp/kotlin-classes/release`; mit dem
   eingebauten Kotlin liegen sie unter `intermediates/built_in_kotlinc`. Gilt auch für die Plugin-Vorlagen (1.3.0). /

@@ -50,6 +50,7 @@ TITLES = {
     "templates/flutter": ("Flutter", "Flutter"),
     "tools": ("Werkzeuge", "Tools"),
     "tools/project": ("Projekt", "Project"),
+    "tools/language-suites": ("Sprach-Suiten", "Language suites"),
     "tools/android": ("Android-Ressourcen", "Android resources"),
     "tools/refactoring": ("Umbau", "Refactoring"),
     "tools/import": ("Import", "Import"),
@@ -184,7 +185,12 @@ def derive(manifest, category):
     elif category == "tool":
         cats.append("tools")
         name = pid.split(".")[3] if pid.count(".") >= 4 else pid
-        if "features" in c and "debugger" in c["features"]:
+        if pid.endswith("-suite"):
+            cats.append("tools/language-suites"); tags += ["suite", "lsp"]
+            for srv in c.get("lspServers", []):
+                for lid in srv.get("languages", []):
+                    add_lang(lid)
+        elif "features" in c and "debugger" in c["features"]:
             cats.append("tools/debug"); tags += ["debugger", "breakpoints", "jvm", "android"]
         elif name in ("vscode-import",):
             cats.append("tools/import"); tags += ["vscode", "import"]

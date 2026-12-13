@@ -7,6 +7,8 @@ Aufruf: python3 store-site/publish.py <pfad/zum/codeforge-store-checkout>
   (`<id>-<version>.zip`, hochgeladen von .github/workflows/packages.yml) – nur dort zählt GitHub Downloads.
 * store.json (schema 1, nur ergänzt): Kategorienbaum `tree`, je Paket `categories` (Pfade), `tags`, `kind`, `size`,
   `published`, `updated`, `permissions`, `apiVersion`, `mirrorUrl`. Ältere App-Versionen lesen weiter `category`.
+* Sprach-Suiten (tool-plugins/suites/build/zips, vorher `python3 tool-plugins/suites/build_suites.py`) stehen in der
+  Kategorie `tool` (installierbar auch in älteren App-Versionen) unter „Werkzeuge › Sprach-Suiten“.
 * Code-Plugins (code-plugins/out, vorher `./gradlew :code-plugins:packageAll`) erscheinen in der Kategorie `plugin`
   (nur Sideload: Download von der Website, Installation über Einstellungen → Plugins).
 * Website, Statistik-Skript, Workflows und Bewertungsformular kommen aus store-site/site/.
@@ -36,6 +38,8 @@ def category(manifest):
         return "plugin"
     if pid.endswith(".bundle"):
         return "bundle"
+    if pid.endswith("-suite"):
+        return "tool"  # Sprach-Suite: eigener Unterbereich unter „Werkzeuge“ (siehe taxonomy.derive)
     if "tools" in c or "features" in c:
         return "tool"
     if "lspServers" in c:
@@ -71,6 +75,11 @@ def collect(tmp):
             detail = (run.stderr or run.stdout).strip().splitlines()[-15:]
             raise SystemExit(f"{g}/generate.py fehlgeschlagen (Exit {run.returncode}):\n" + "\n".join(detail))
         found += [z for z in sorted(out.glob("*.zip")) if not z.name.startswith("codeforge-")]
+    # Sprach-Suiten: vorgebaut mit tool-plugins/suites/build_suites.py (braucht NDK, Cargo und Netz – daher nicht hier)
+    suites = sorted((REPO / "tool-plugins" / "suites" / "build" / "zips").glob("*-suite.zip"))
+    if not suites:
+        print("Hinweis: keine Sprach-Suiten gefunden (vorher python3 tool-plugins/suites/build_suites.py) – sie fehlen im Katalog.")
+    found += suites
     code = sorted((REPO / "code-plugins" / "out").glob("*/*.zip"))
     if not code:
         print("Hinweis: keine Code-Plugins gefunden (vorher ./gradlew :code-plugins:packageAll) – sie fehlen im Katalog.")
