@@ -11,6 +11,19 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Build auf dem Gerät – protoc:** `:core:datastore` ermittelt `protoc` jetzt selbst: auf Android das Paket
+  `protobuf` aus dem CodeForge-/Termux-Präfix bzw. `PATH` (unabhängig von der Daemon-Umgebung), sonst das
+  Maven-Artefakt; Vorrang hat `-Pcodeforge.protoc=…` oder `PROTOC`. Fehlt es, erklärt eine klare Meldung
+  `pkg install protobuf`. / The on-device build now finds `protoc` from the CodeForge/Termux prefix or `PATH` instead
+  of the glibc Maven binary; override via `-Pcodeforge.protoc` or `PROTOC`.
+- **Build-Warnungen:** veraltete Gradle-Delegaten (`by tasks.registering`, `by configurations.creating`) und
+  Projekt-Abhängigkeit per `Project`-Objekt (Dokka) ersetzt; Annotationen an Konstruktor-Properties gelten
+  projektweit für Parameter und Feld (`-Xannotation-default-target=param-property`, KT-73255); doppeltes
+  `Json`-Objekt in `ThemeExport` entfernt; die AGP-Warnung zu `android.aapt2FromMavenOverride` wird bei Builds aus
+  der App unterdrückt. Plugin-Vorlagen 1.4.0 ohne veraltete Delegaten. / Fixed Gradle 10 deprecations, KT-73255
+  annotation warnings, a redundant Json instance and the aapt2-override AGP warning; plugin templates 1.4.0.
+
 ## [3.11.1] - 2026-12-13
 
 ### Behoben / Fixed

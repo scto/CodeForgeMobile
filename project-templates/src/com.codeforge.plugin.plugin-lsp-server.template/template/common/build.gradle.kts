@@ -6,7 +6,7 @@ val manifest = JsonSlurper().parse(pluginDir.file("plugin.json").asFile) as Map<
 val pluginId = manifest["id"] as String
 val pluginVersion = manifest["version"] as String
 
-val validatePlugin by tasks.registering {
+val validatePlugin = tasks.register("validatePlugin") {
     group = "codeforge plugin"
     description = "Prüft JSON-Dateien und alle in plugin.json genannten Dateien."
     inputs.dir(pluginDir)
@@ -34,7 +34,7 @@ val validatePlugin by tasks.registering {
     }
 }
 
-val packagePlugin by tasks.registering(Zip::class) {
+val packagePlugin = tasks.register<Zip>("packagePlugin") {
     group = "codeforge plugin"
     description = "Baut das installierbare Plugin-ZIP."
     dependsOn(validatePlugin)

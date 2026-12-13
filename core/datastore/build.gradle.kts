@@ -33,47 +33,58 @@ dependencies {
     implementation(project(":core:common"))
 }
 
-// Hilfsfunktion zur dynamischen Suche nach dem lokalen protoc-Compiler
-fun findDynamicProtoc(): String? {
-    // 1. Suche in Termux-basierten Umgebungen (Termux, AndroidIDE, Code Studio)
-    val prefix = System.getenv("PREFIX")
-    if (prefix != null) {
-        val termuxProtoc = File("$prefix/bin/protoc")
-        if (termuxProtoc.exists() && termuxProtoc.canExecute()) {
-            return termuxProtoc.absolutePath
-        }
-    }
+// protoc dynamisch ermitteln. Das Maven-Artefakt ist ein glibc-Programm und läuft auf Android (Termux, CodeForge
+// Mobile) nicht – dort wird das Paket `protobuf` aus dem Terminal benutzt (gleiche Version 35.x wie die Runtime).
+// Reihenfolge:
+//   1. ausdrücklich: Gradle-Property `codeforge.protoc` oder Umgebungsvariable `PROTOC`
+//   2. auf Android: <PREFIX>/bin/protoc – PREFIX aus der Umgebung, aus java.home (…/usr/lib/jvm/<jdk>) oder bekannten
+//      App-Ordnern. Der Gradle-Daemon übernimmt die Umgebung des Terminals nicht immer, daher nicht nur $PREFIX.
+//   3. sonst (Desktop, CI): das Maven-Artefakt in der Version des Katalogs – reproduzierbar, unabhängig vom PATH.
+val isAndroidHost: Boolean = File("/system/bin/linker64").exists() || File("/system/bin/linker").exists()
 
-    // 2. Suche in Standard-Linux-Umgebungen über die systemweite $PATH-Variable
-    val systemPath = System.getenv("PATH")
-    if (systemPath != null) {
-        for (dir in systemPath.split(File.pathSeparator)) {
-            val linuxProtoc = File(dir, "protoc")
-            if (linuxProtoc.exists() && linuxProtoc.canExecute()) {
-                return linuxProtoc.absolutePath
-            }
-        }
-    }
+fun File.isRunnable(): Boolean = isFile && canExecute()
 
-    // Nichts gefunden
-    return null
+fun findAndroidProtoc(): File? {
+    val prefixes = buildList {
+        providers.environmentVariable("PREFIX").orNull?.let { add(File(it)) }
+        // java.home = <PREFIX>/lib/jvm/java-21-openjdk → <PREFIX>
+        System.getProperty("java.home")?.let { File(it).parentFile?.parentFile?.parentFile }?.let(::add)
+        add(File("/data/data/com.codeforge.app/files/usr"))
+        add(File("/data/user/0/com.codeforge.app/files/usr"))
+        add(File("/data/data/com.termux/files/usr"))
+    }
+    val fromPrefix = prefixes.map { File(it, "bin/protoc") }.firstOrNull { it.isRunnable() }
+    val fromPath = providers.environmentVariable("PATH").orNull.orEmpty()
+        .split(File.pathSeparator)
+        .filter { it.isNotBlank() }
+        .map { File(it, "protoc") }
+        .firstOrNull { it.isRunnable() }
+    return fromPrefix ?: fromPath
 }
+
+val explicitProtoc: String? = (providers.gradleProperty("codeforge.protoc").orNull ?: providers.environmentVariable("PROTOC").orNull)
+    ?.takeIf { it.isNotBlank() }
+val androidProtoc: File? = if (explicitProtoc == null && isAndroidHost) findAndroidProtoc() else null
 
 protobuf {
     protoc {
-        val localProtocPath = findDynamicProtoc()
-        
-        if (localProtocPath != null) {
-            // Nutze das im System installierte Binary (löst Kompatibilitätsprobleme unter Android/Linux)
-            path = localProtocPath
-        } else {
-            // Fallback: Lade das vorkompilierte Artefakt aus den Dependencies herunter
-            artifact = libs.protobuf.protoc.get().toString()
+        when {
+            explicitProtoc != null -> path = explicitProtoc
+            androidProtoc != null -> path = androidProtoc.absolutePath
+            else -> artifact = libs.protobuf.protoc.get().toString()
         }
     }
-    
+
     generateProtoTasks {
         all().forEach { task ->
+            if (isAndroidHost && explicitProtoc == null && androidProtoc == null) {
+                task.doFirst {
+                    throw GradleException(
+                        "protoc nicht gefunden: Auf Android läuft das protoc aus Maven nicht. Im Terminal " +
+                            "`pkg install protobuf` ausführen oder den Pfad mit -Pcodeforge.protoc=/pfad/zu/protoc angeben."
+                    )
+                }
+            }
             task.builtins {
                 create("java") { option("lite") }
             }

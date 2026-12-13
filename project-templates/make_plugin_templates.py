@@ -29,7 +29,7 @@ SUBMIT = "https://github.com/scto/codeforge-store/issues/new?template=submit.yml
 # Dateien, die die Store-Prüfung als Code ablehnt, liegen mit `.tpl` in der Vorlage; der Assistent entfernt die Endung.
 CODE_SUFFIXES = (".dex", ".jar", ".so", ".apk", ".class", ".aar", ".sh")
 PLACEHOLDERS = ("projectName", "packageName", "packagePath", "packageJni", "minSdk")
-VERSION = "1.3.0"  # 1.3.0: AGP-9-Klassenpfad für d8; 1.2.0: Plugin-SDK API 5, Sandbox-Vorlage mit Befehl, Menüs, Tastenkürzel, Statusleiste
+VERSION = "1.4.0"  # 1.4.0: tasks.register statt veralteter Delegaten (Gradle 9.6); 1.3.0: AGP-9-Klassenpfad für d8; 1.2.0: Plugin-SDK API 5, Sandbox-Vorlage mit Befehl, Menüs, Tastenkürzel, Statusleiste
 
 # slug, Quelle (templates/<ordner>), Art, Label DE/EN, Beschreibung DE/EN, Farbe, Kürzel, Store-fähig, Hinweise DE
 SPECS = [
@@ -189,7 +189,7 @@ val manifest = JsonSlurper().parse(pluginDir.file("plugin.json").asFile) as Map<
 val pluginId = manifest["id"] as String
 val pluginVersion = manifest["version"] as String
 
-val validatePlugin by tasks.registering {
+val validatePlugin = tasks.register("validatePlugin") {
     group = "codeforge plugin"
     description = "Prüft JSON-Dateien und alle in plugin.json genannten Dateien."
     inputs.dir(pluginDir)
@@ -217,7 +217,7 @@ val validatePlugin by tasks.registering {
     }
 }
 
-val packagePlugin by tasks.registering(Zip::class) {
+val packagePlugin = tasks.register<Zip>("packagePlugin") {
     group = "codeforge plugin"
     description = "Baut das installierbare Plugin-ZIP."
     dependsOn(validatePlugin)

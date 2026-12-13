@@ -13,6 +13,7 @@ object ThemeExport {
         prettyPrint = true
         encodeDefaults = false
     }
+    private val lenientJson = Json { ignoreUnknownKeys = true }
 
     /** Compose: `ThemeColors.kt` mit allen Rollen und beiden Schemata. */
     fun compose(spec: ThemeSpec, packageName: String = DEFAULT_PACKAGE): String = ComposeThemeCodegen.colorsFile(packageName, spec)
@@ -31,5 +32,5 @@ object ThemeExport {
 
     /** Liest eine Theme-Beschreibung; `null`, wenn ungültig. */
     fun parseJson(text: String): ThemeSpec? =
-        runCatching { Json { ignoreUnknownKeys = true }.decodeFromString(ThemeSpec.serializer(), text) }.getOrNull()
+        runCatching { lenientJson.decodeFromString(ThemeSpec.serializer(), text) }.getOrNull()
 }

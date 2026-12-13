@@ -171,7 +171,11 @@ class ProcessGradleBuildRepository(
                 add(gradlewFile.absolutePath)
                 addAll(taskArgs)
                 addAll(settings.toArgs(present = taskArgs))
-                aapt2?.let { add("-P${Aapt2Resolver.PROPERTY}=${it.aapt2.absolutePath}") }
+                aapt2?.let {
+                    add("-P${Aapt2Resolver.PROPERTY}=${it.aapt2.absolutePath}")
+                    // AGP meldet die Option als „experimental“ – für Builds aus der App ist sie Absicht.
+                    add("-P$SUPPRESS_AGP_WARNINGS=$UNSUPPORTED_OPTION")
+                }
                 add("--console=plain")
             }
         }
@@ -331,3 +335,6 @@ internal fun progressDetail(line: String): String? {
         else -> text.take(MAX_PROGRESS_DETAIL)
     }
 }
+
+private const val SUPPRESS_AGP_WARNINGS = "android.sync.suppressAgpWarnings"
+private const val UNSUPPORTED_OPTION = "UNSUPPORTED_PROJECT_OPTION_USE"

@@ -14,7 +14,7 @@ fun declarativeIn(dir: File): List<File> =
 val declarativeGuides: List<File> = declarativeIn(layout.projectDirectory.dir("guide").asFile)
 val declarativeExamples: List<File> = declarativeIn(layout.projectDirectory.asFile)
 
-val packageDeclarativeGuides by tasks.registering(Exec::class) {
+val packageDeclarativeGuides = tasks.register<Exec>("packageDeclarativeGuides") {
     description = "Prüft und packt die deklarativen Guide-Beispiele nach examples/out/guide-<name>/."
     inputs.files(declarativeGuides)
     outputs.dir(outDir)
@@ -24,7 +24,7 @@ val packageDeclarativeGuides by tasks.registering(Exec::class) {
     )
 }
 
-val packageDeclarativeExamples by tasks.registering(Exec::class) {
+val packageDeclarativeExamples = tasks.register<Exec>("packageDeclarativeExamples") {
     description = "Prüft und packt die deklarativen Beispiele (z. B. web-search-plugin) nach examples/out/<name>/."
     inputs.files(declarativeExamples)
     outputs.dir(outDir)

@@ -41,7 +41,7 @@ android {
     }
 }
 
-val compilerRuntimeConfig: Configuration by configurations.creating {
+val compilerRuntimeConfig: Configuration = configurations.create("compilerRuntimeConfig") {
     isCanBeConsumed = false
     isCanBeResolved = true
     attributes {

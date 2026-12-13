@@ -36,7 +36,7 @@ val outDir = rootProject.layout.projectDirectory.dir(
 val archiveName = (findProperty("pluginArchiveName") as? String) ?: "$pluginId.zip"
 val unpackedCopy = findProperty("pluginUnpackedCopy") == true
 
-val dexPluginClasses by tasks.registering(Exec::class) {
+val dexPluginClasses = tasks.register<Exec>("dexPluginClasses") {
     group = "codeforge plugin"
     description = "Dext die eigenen Klassen des Plugins (d8)."
     dependsOn(compileTaskName)
@@ -69,7 +69,7 @@ val dexPluginClasses by tasks.registering(Exec::class) {
     }
 }
 
-val stagePlugin by tasks.registering(Sync::class) {
+val stagePlugin = tasks.register<Sync>("stagePlugin") {
     dependsOn(dexPluginClasses)
     from(projectDir) { include("plugin.json", "README.md") }
     from(dexDir) { include("classes.dex") }
@@ -94,7 +94,7 @@ val stagePlugin by tasks.registering(Sync::class) {
     }
 }
 
-val packagePlugin by tasks.registering(Zip::class) {
+val packagePlugin = tasks.register<Zip>("packagePlugin") {
     group = "codeforge plugin"
     description = "Baut das installierbare Plugin-ZIP."
     dependsOn(stagePlugin)

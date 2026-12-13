@@ -27,6 +27,9 @@ internal fun Project.configureKotlin() {
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
             jvmTarget.set(JvmTarget.fromTarget(BuildConfig.kotlinJvmTarget))
+            // Annotationen an Konstruktor-Properties (z. B. @StringRes val id) gelten für Parameter und Feld – das
+            // künftige Standardverhalten (KT-73255); vermeidet die Warnung in allen Modulen.
+            freeCompilerArgs.add("-Xannotation-default-target=param-property")
         }
     }
 }

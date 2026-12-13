@@ -33,7 +33,7 @@ fun Project.applyDokka() {
     if (pluginManager.hasPlugin("org.jetbrains.dokka")) return
     pluginManager.apply("org.jetbrains.dokka")
     dependencies.add("dokkaPlugin", rootProject.libs.dokka.mermaid.plugin)
-    rootProject.dependencies.add("dokka", this)
+    rootProject.dependencies.add("dokka", rootProject.dependencies.project(mapOf("path" to path)))
 }
 
 dependencies {
