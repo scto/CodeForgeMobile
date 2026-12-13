@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.11.1] - 2026-12-13
+
 ### Behoben / Fixed
 - **Voraussetzungen der Sprach-Suiten:** Mehrere aus dem Store installierte Suiten starteten ihre Installationen
   gleichzeitig – die Paketverwaltung verträgt das nicht, Programme blieben „fehlend“ (z. B. lemminx, libxml2-utils,
