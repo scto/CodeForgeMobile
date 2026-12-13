@@ -11,6 +11,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Build-Warnung in build-logic:** `DownloadUtils` nutzt `URI.create(…).toURL()` statt des veralteten
+  `URL(String)`-Konstruktors. / `DownloadUtils` no longer uses the deprecated `URL(String)` constructor.
+
 ## [3.11.2] - 2026-12-13
 
 ### Behoben / Fixed

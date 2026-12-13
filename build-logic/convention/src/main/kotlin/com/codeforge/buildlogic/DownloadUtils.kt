@@ -3,7 +3,7 @@ package com.codeforge.buildlogic
 import org.gradle.api.logging.Logger
 import java.io.File
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.security.MessageDigest
 
 object DownloadUtils {
@@ -27,7 +27,7 @@ object DownloadUtils {
         logger.lifecycle("Downloading terminal bootstrap package: $remoteUrl")
         file.parentFile?.mkdirs()
 
-        val connection = (URL(remoteUrl).openConnection() as HttpURLConnection).apply {
+        val connection = (URI.create(remoteUrl).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = 30_000
             readTimeout = 60_000
             instanceFollowRedirects = true
