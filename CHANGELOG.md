@@ -19,6 +19,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Bauen: `tool-plugins/suites/build_rust_lsp.sh`, `build_suites.py`. / Four new language suites (AIDL, properties,
   log, smali) with bundled Rust language servers.
 
+### Geändert / Changed
+- **Build: AGP 9.** Android Gradle Plugin 9.5.3, Gradle 9.9.4, Kotlin 2.2.21, KSP 2.3.15, Hilt 2.59.2,
+  protobuf-Plugin 0.10.1, Dokka 2.3.1, Roborazzi 1.81.0. Built-in Kotlin statt `org.jetbrains.kotlin.android`, neue
+  DSL in den Convention-Plugins, BuildConfig-Felder über die Variant-API. Die Compose-Vorschau nutzt weiter die
+  Compiler-Laufzeit für Kotlin 2.1.21 (eigene Version `composePreviewKotlin`). / Build upgraded to AGP 9.5.3,
+  Gradle 9.9.4 and Kotlin 2.2.21 with built-in Kotlin and the new DSL.
+
 ### Behoben / Fixed
 - **Terminal-Schriftgröße:** blieb bei manchen Bildschirmdichten (z. B. 2,25) bei 12 stehen, weil Termux Pixel in
   2er-Schritten speichert und 13 sp beim Zurückrechnen wieder 12 sp ergab. Die Einstellung merkt sich jetzt die

@@ -18,9 +18,6 @@ android {
         manifestPlaceholders["TERMUX_PACKAGE_NAME"] = "com.codeforge.app"
         manifestPlaceholders["TERMUX_APP_NAME"] = "CodeForge"
 
-        // Wird von :libs:termux-shared per Reflection aus `com.codeforge.app.BuildConfig` gelesen
-        // (TermuxConstants.BUILD_CONFIG_CLASS_NAME / TermuxBootstrap) — muss zum Bootstrap-Paketformat passen.
-        buildConfigField("String", "TERMUX_PACKAGE_VARIANT", "\"apt-android-7\"")
     }
 
     buildTypes {
@@ -149,4 +146,16 @@ dependencies {
 
 roborazzi {
     outputDir.set(rootProject.layout.projectDirectory.dir("docs/screenshots"))
+}
+
+// BuildConfig-Felder über die Variant-API (AGP 9).
+androidComponents {
+    onVariants { variant ->
+        // Wird von :libs:termux-shared per Reflection aus `com.codeforge.app.BuildConfig` gelesen
+        // (TermuxConstants.BUILD_CONFIG_CLASS_NAME / TermuxBootstrap) — muss zum Bootstrap-Paketformat passen.
+        variant.buildConfigFields?.put(
+            "TERMUX_PACKAGE_VARIANT",
+            com.android.build.api.variant.BuildConfigField("String", "\"apt-android-7\"", "Bootstrap-Paketformat")
+        )
+    }
 }

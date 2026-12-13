@@ -14,7 +14,7 @@ Legende: ✅ umgesetzt · 🧪 zusätzlich JVM-getestet · 🟡 teilweise · ⬜
 ### Plattform & Build
 | Bereich | Status | Doku |
 |---|---|---|
-| Multi-Modul (78 Module: `app`, 9 `core`, 26 `feature`, 29 `libs`, Code-Plugins), Version-Catalog, Gradle 8.14.3, AGP 8.13.2, Kotlin 2.1.21 | ✅ | `docs/dev/build-logic.md`, `docs/dev/module-graph.md` |
+| Multi-Modul (78 Module: `app`, 9 `core`, 26 `feature`, 29 `libs`, Code-Plugins), Version-Catalog, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.2.21 | ✅ | `docs/dev/build-logic.md`, `docs/dev/module-graph.md` |
 | build-logic mit Convention-Plugins, Detekt, Binary-Compatibility-Validator für die Plugin-API | ✅ | `docs/dev/build-logic.md` |
 | Zentrale Strings `:core:resources` (EN/DE), Prüfskript `scripts/check_string_locales.py` | ✅ 🧪 | `docs/dev/strings-und-ressourcen.md` |
 | UI3-Designsystem `:libs:ui3-kit`, Dichte Kompakt/Standard, Edge-to-Edge, adaptive Layouts | ✅ | `docs/design/UI3-DESIGNSYSTEM.md` |

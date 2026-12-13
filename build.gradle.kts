@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.hilt) apply false
@@ -24,7 +23,9 @@ apiValidation {
 
 // Dokka auf jedes Kotlin-Modul anwenden und in die Aggregation aufnehmen; Mermaid-Diagramme in KDoc ```mermaid.
 subprojects {
-    plugins.withId("org.jetbrains.kotlin.android") { applyDokka() }
+    // Built-in Kotlin (AGP 9): Android-Module haben kein eigenes Kotlin-Plugin mehr.
+    plugins.withId("com.android.application") { applyDokka() }
+    plugins.withId("com.android.library") { applyDokka() }
     plugins.withId("org.jetbrains.kotlin.jvm") { applyDokka() }
 }
 

@@ -7,8 +7,8 @@
 | Komponente | Version |
 |---|---|
 | JDK | 21 (Bytecode-Ziel 17) |
-| Gradle | 8.14.3 (Wrapper) |
-| AGP / Kotlin / KSP | 8.13.2 / 2.1.21 / 2.1.21-2.0.1 |
+| Gradle | 9.9.4 (Wrapper) |
+| AGP / Kotlin / KSP | 9.5.3 / 2.2.21 / 2.3.15 |
 | Compose BOM | 2025.09.00 |
 | `compileSdk` / `minSdk` / `targetSdk` | 36 / 26 / 28 (`targetSdk 28`, damit Termux-Binaries ausführbar bleiben) |
 

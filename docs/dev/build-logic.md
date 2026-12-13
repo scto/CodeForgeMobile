@@ -17,8 +17,8 @@ Syntax sind sorgfältig geprüft, ein echter `./gradlew help` / `:app:assembleDe
 ## Abweichungen vom gelieferten Attachment (bewusst)
 | Thema | Attachment | Projekt jetzt | Grund |
 |---|---|---|---|
-| Gradle | 9.2.1 | **8.14.3** | AGP 8.x läuft nicht auf Gradle 9; AGP 9.0 braucht Gradle ≥ 9.1, ändert aber DSL (CommonExtension ohne Generics) und bringt Built-in-Kotlin → die gelieferten Plugins (`CommonExtension<*,*,*,*,*,*>`, `org.jetbrains.kotlin.android`) und Kotlin 2.1.21 wären dafür umzuschreiben |
-| AGP | 8.6.0 | **8.13.2** | `compileSdk = 36` (BuildConfig) verlangt AGP ≥ 8.9.1; 8.13 braucht Gradle ≥ 8.13 |
+| Gradle | 9.2.1 | **9.9.4** | AGP 9.5 braucht Gradle ≥ 9.6 |
+| AGP | 8.6.0 | **9.5.3** | Built-in Kotlin (kein `org.jetbrains.kotlin.android` mehr), neue DSL (`CommonExtension` ohne Generics), BuildConfig-Felder über `androidComponents.onVariants` |
 | Bootstrap-Plugin | Download beim Konfigurieren | Task `embedTerminalBootstrap` an `preBuild` | Sync/IDE-Import ohne Netz; Properties zum Überschreiben, `-PcodeforgeBootstrapSkip=true` |
 | Quality-Plugin | ktlint ohne Konfiguration | `ignoreFailures = true`, `android = true` | Bestandscode ist nie formatiert worden; sonst bricht `check` |
 | Library/App-Plugin | – | verdrahtet `consumer-rules.pro` / `proguard-rules.pro`, wenn vorhanden | Teil der Modul-Build-Fähigkeit |
@@ -97,3 +97,13 @@ Erfolgreich verifiziert am **2026-10-13** gemäß `.agents/agy/12-verify-build-l
 - Veraltete Compose-Icons (`Icons.Filled.Undo`, `Icons.Filled.Send` etc.) sollten perspektivisch auf `Icons.AutoMirrored.Filled.*` migriert werden.
 - Gradle 9.0-Kompatibilitätswarnungen betreffen vor allem AGP 8.13.2-interne Tasks und Konfigurationen (geplante Migration zu AGP 9 / Gradle 9).
 
+## AGP 9 (Dezember 2026)
+
+- AGP 9.5.3, Gradle 9.9.4, Kotlin 2.2.21, KSP 2.3.15, Hilt 2.59.2, protobuf-Plugin 0.10.1, Dokka 2.3.1, Roborazzi 1.81.0.
+- Built-in Kotlin: die Convention-Plugins wenden `org.jetbrains.kotlin.android` nicht mehr an; Dokka hängt an
+  `com.android.application`/`com.android.library`. Die KGP-Version kommt aus `kotlin-jvm` im Root (2.2.21).
+- `configureKotlinAndroid(CommonExtension)`: Blöcke über die Getter (`defaultConfig.apply { … }`).
+- BuildConfig-Felder (`:app`, `:feature:composepreview`) über `variant.buildConfigFields`.
+- Compose-Vorschau: eigene Version `composePreviewKotlin` (2.1.21) für die Compiler-Laufzeit auf dem Gerät
+  (`compiler-runtime-<bom>-k<version>` in codeforge-tools) – unabhängig vom Kotlin der App. Wer sie anhebt, muss die
+  passende Laufzeit vorher in codeforge-tools veröffentlichen.

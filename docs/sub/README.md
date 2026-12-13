@@ -17,7 +17,7 @@ Dieses Grundgerüst wurde nach der Spezifikation im Attachment (`android-ide-arc
 
 ## Nächste sinnvolle Schritte (Stand 2026-10-07)
 1. **Erster echter Build:** `./gradlew :app:assembleDebug` – bisher wurde nichts mit Gradle/Android gebaut. Reihenfolge der Prüfaufträge: `.agents/agy/12`, `13`, `14`, `11`, `08`–`10`.
-2. Versionen in `gradle/libs.versions.toml` (Kotlin 2.1.21, KSP, Hilt 2.56.2, Compose BOM 2025.09.00) gegen Maven/Google verifizieren (`docs/dev/adaptive-layouts.md`).
+2. Versionen in `gradle/libs.versions.toml` (Kotlin 2.2.21, KSP 2.3.15, Hilt 2.59.2, Compose BOM 2025.09.00) gegen Maven/Google verifizieren (`docs/dev/adaptive-layouts.md`).
 3. Bootstrap-Pakete für `com.codeforge.app` bauen/hosten (`libs/terminal-engine/BOOTSTRAP.md`); W^X-Ausführbarkeit auf targetSdk 35 auf dem Gerät testen.
 4. `:libs:lsp-client` → `LspClientRepository`-Implementierung (JSON-RPC); `:libs:gradle-tooling-bridge` (Socket/AIDL); `:feature:layoutdesigner` ist umgesetzt (`docs/dev/layout-designer.md`), aber ungebaut.
 

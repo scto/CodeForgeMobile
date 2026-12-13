@@ -8,8 +8,8 @@
 Eine native Android-IDE mit **Sora Editor**, **Termux-basierter Shell** (JDK, Android SDK, NDK per `codeforge-env`), **Git (JGit)**, **Language Server Protocol**, **Compose-Live-Preview**, **visuellem Layout-Designer**, **Plugin-Store** und dem **UI3-Design** (Figma-UI3-Struktur in CodeForge-Farben).
 
 [![Version](https://img.shields.io/badge/Version-3.9.1-blueviolet.svg?style=for-the-badge)](CHANGELOG.md)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.21-7F52FF.svg?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
-[![Android](https://img.shields.io/badge/Android-AGP_8.13.2-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF.svg?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
+[![Android](https://img.shields.io/badge/Android-AGP_9.5.3-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
 [![Compose](https://img.shields.io/badge/Jetpack_Compose-BOM_2025.09.00-4285F4.svg?style=for-the-badge&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
 [![Design](https://img.shields.io/badge/Design-UI3_(Material_3)-6366F1.svg?style=for-the-badge)](docs/design/UI3-DESIGNSYSTEM.md)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
@@ -153,8 +153,8 @@ CodeForgeMobile/
 
 | Kategorie | Technologie | Version |
 | :--- | :--- | :--- |
-| Sprache | Kotlin | `2.1.21` |
-| Build | Gradle / AGP / KSP | `8.14.3` / `8.13.2` / `2.1.21-2.0.1` |
+| Sprache | Kotlin | `2.2.21` |
+| Build | Gradle / AGP / KSP | `9.9.4` / `9.5.3` / `2.3.15` |
 | UI | Jetpack Compose BOM / Material 3 Adaptive | `2025.09.00` / `1.1.0` |
 | DI | Dagger Hilt | `2.56.2` |
 | Persistenz | Proto DataStore / Protobuf | `1.1.1` / `3.25.3` |

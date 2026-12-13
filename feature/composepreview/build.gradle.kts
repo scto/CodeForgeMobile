@@ -12,7 +12,7 @@ plugins {
 }
 
 val composeBomVersion: String = libs.versions.composeBom.get()
-val kotlinVersion: String = libs.versions.kotlin.get()
+val kotlinVersion: String = libs.versions.composePreviewKotlin.get()
 val coroutinesVersion: String = libs.versions.coroutines.get()
 val lifecycleVersion: String = libs.versions.lifecycle.get()
 val compilerRuntimeTag = "compiler-runtime-$composeBomVersion-k$kotlinVersion"
@@ -24,14 +24,6 @@ android {
 
     buildFeatures {
         buildConfig = true
-    }
-
-    defaultConfig {
-        buildConfigField("String", "COMPOSE_BOM_VERSION", "\"$composeBomVersion\"")
-        buildConfigField("String", "KOTLIN_VERSION", "\"$kotlinVersion\"")
-        buildConfigField("String", "COMPILER_RUNTIME_TAG", "\"$compilerRuntimeTag\"")
-        buildConfigField("String", "COMPILER_RUNTIME_ZIP_NAME", "\"$compilerRuntimeZipName\"")
-        buildConfigField("String", "COMPILER_RUNTIME_BASE_URL", "\"$compilerRuntimeBaseUrl\"")
     }
 
     // Interpreter-Tests rendern echte Compose-Oberflächen (Robolectric).
@@ -297,5 +289,20 @@ tasks.withType<Test>().configureEach {
     val runtimeBuildDir = layout.buildDirectory.dir("compiler-runtime")
     doFirst {
         systemProperty("compilerRuntimeBuildDir", runtimeBuildDir.get().asFile.absolutePath)
+    }
+}
+
+// BuildConfig-Felder über die Variant-API (AGP 9): Versionen der Compiler-Laufzeit auf dem Gerät.
+androidComponents {
+    onVariants { variant ->
+        listOf(
+            "COMPOSE_BOM_VERSION" to composeBomVersion,
+            "KOTLIN_VERSION" to kotlinVersion,
+            "COMPILER_RUNTIME_TAG" to compilerRuntimeTag,
+            "COMPILER_RUNTIME_ZIP_NAME" to compilerRuntimeZipName,
+            "COMPILER_RUNTIME_BASE_URL" to compilerRuntimeBaseUrl,
+        ).forEach { (name, value) ->
+            variant.buildConfigFields?.put(name, com.android.build.api.variant.BuildConfigField("String", "\"$value\"", null))
+        }
     }
 }

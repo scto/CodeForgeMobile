@@ -7,17 +7,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 internal fun configureKotlinAndroid(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
 ) {
+    // AGP 9: CommonExtension ist nicht mehr parametrisiert; Blöcke über die Getter ansprechen.
     commonExtension.apply {
         compileSdk = BuildConfig.compileSdk
         buildToolsVersion = BuildConfig.buildToolsVersion
-
-        defaultConfig {
+        defaultConfig.apply {
             minSdk = BuildConfig.minSdk
         }
-
-        compileOptions {
+        compileOptions.apply {
             sourceCompatibility = BuildConfig.javaVersion
             targetCompatibility = BuildConfig.javaVersion
         }
