@@ -2,8 +2,8 @@
 agp = "9.5.3"
 kotlin = "2.2.21"
 # Kotlin der Compose-Vorschau-Laufzeit auf dem Gerät (Release compiler-runtime-<bom>-k<version> in codeforge-tools);
-# unabhängig vom Kotlin der App, damit ein Kotlin-Update die Vorschau nicht bricht.
-composePreviewKotlin = "2.1.21"
+# passt zum kotlinc aus dem APT-Repo (Paket kotlin 2.4.20), unabhängig vom Kotlin der App.
+composePreviewKotlin = "2.4.20"
 ksp = "2.3.15"
 
 # Code Quality (build-logic: codeforge.quality)

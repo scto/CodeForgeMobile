@@ -104,6 +104,6 @@ Erfolgreich verifiziert am **2026-10-13** gemäß `.agents/agy/12-verify-build-l
   `com.android.application`/`com.android.library`. Die KGP-Version kommt aus `kotlin-jvm` im Root (2.2.21).
 - `configureKotlinAndroid(CommonExtension)`: Blöcke über die Getter (`defaultConfig.apply { … }`).
 - BuildConfig-Felder (`:app`, `:feature:composepreview`) über `variant.buildConfigFields`.
-- Compose-Vorschau: eigene Version `composePreviewKotlin` (2.1.21) für die Compiler-Laufzeit auf dem Gerät
+- Compose-Vorschau: eigene Version `composePreviewKotlin` (2.4.20, passend zum kotlinc-Paket im APT-Repo) für die Compiler-Laufzeit auf dem Gerät
   (`compiler-runtime-<bom>-k<version>` in codeforge-tools) – unabhängig vom Kotlin der App. Wer sie anhebt, muss die
   passende Laufzeit vorher in codeforge-tools veröffentlichen.

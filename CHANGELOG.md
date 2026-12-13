@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **Compose-Vorschau: Laufzeit auf Kotlin 2.4.20** (`composePreviewKotlin`), passend zum `kotlinc` aus dem APT-Repo;
+  neuer Release `compiler-runtime-2025.09.00-k2.4.20` in codeforge-tools. / Compose preview runtime now targets
+  Kotlin 2.4.20 to match the on-device compiler; new runtime release in codeforge-tools.
+
 ### Hinzugefügt / Added
 - **Vier neue Sprach-Suiten mit eigenen Sprachservern (jetzt 19):** AIDL, Properties, Log und Smali. Die Server
   (`lsp-servers/`, Rust, aus den Skills `rust-aidl-lsp`, `rust-properties-lsp`, `rust-log-lsp`, `rust-smali-lsp`)
