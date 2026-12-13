@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Voraussetzungen der Sprach-Suiten:** Mehrere aus dem Store installierte Suiten starteten ihre Installationen
+  gleichzeitig – die Paketverwaltung verträgt das nicht, Programme blieben „fehlend“ (z. B. lemminx, libxml2-utils,
+  kmp-lsp). Alle Installationen laufen jetzt über eine Sperre nacheinander, und ein fehlgeschlagenes Programm bricht
+  die übrigen nicht mehr ab. / Requirement installs are serialized and no longer stop at the first failure.
+- **Herkunft in der Plugin-Liste:** „tool-pluginssuites“ wird als „tool-plugins/suites“ angezeigt. / Builder path keeps
+  its slashes.
+
 ## [3.11.0] - 2026-12-13
 
 ### Behoben / Fixed

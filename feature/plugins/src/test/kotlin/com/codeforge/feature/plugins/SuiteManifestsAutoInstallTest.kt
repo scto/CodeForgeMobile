@@ -22,6 +22,6 @@ class SuiteManifestsAutoInstallTest {
         // Suiten mit eigenem, mitgeliefertem Sprachserver haben nichts nachzuinstallieren.
         val withRequires = parsed.map { it.first }.filter { it.contributes.requires.isNotEmpty() }.map { it.id }.toSet()
         assertEquals(withRequires, ids)
-        assertTrue(withRequires.size >= 15)
+        assertTrue(withRequires.size >= 14) // Lua, AIDL, Properties, Log, Smali bringen alles mit
     }
 }

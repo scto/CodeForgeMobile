@@ -87,6 +87,8 @@ class PluginSignaturesTest {
         val f = File.createTempFile("buildinfo", ".json")
         f.writeText("""{"commit":"a1b2c3d","dirty":true,"builtAt":"2026-11-20T10:00:00Z","builder":"gradle","apiVersion":4}""")
         assertEquals("a1b2c3d+dirty · 2026-11-20 · gradle", PluginBuildInfo.summary(f))
+        f.writeText("""{"commit":"ebf13613","builtAt":"2026-12-13T01:50:36+00:00","builder":"tool-plugins/suites/build_suites.py"}""")
+        assertEquals("ebf13613 · 2026-12-13 · tool-plugins/suites", PluginBuildInfo.summary(f))
         f.writeText("kein json")
         assertEquals("", PluginBuildInfo.summary(f))
     }

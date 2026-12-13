@@ -100,16 +100,22 @@ class PluginToolRunnerImpl internal constructor(
     }
 
     override fun install(requirements: List<RequirementContribution>, ownerId: String?): Flow<ToolRunEvent> = channelFlow {
+        // Ein fehlgeschlagenes Programm bricht die übrigen nicht ab (z. B. Download klappt, Paket nicht); am Ende
+        // meldet der erste Fehler den Exit-Code, die fehlgeschlagenen Namen stehen in der Ausgabe.
+        var firstFailure: StreamResult? = null
+        val failed = ArrayList<String>()
         for (r in requirements) {
             send(ToolRunEvent.Line("> ${r.manager.id} ${r.name}"))
             val res = installOne(r)
             if (res.exitCode != 0) {
-                send(ToolRunEvent.Finished(res.exitCode, res.timedOut))
-                return@channelFlow
+                failed += r.name
+                if (firstFailure == null) firstFailure = res
+                continue
             }
             if (ownerId != null) installedBy.add(ownerId, r)
         }
-        send(ToolRunEvent.Finished(0))
+        if (failed.isNotEmpty()) send(ToolRunEvent.Line("Nicht installiert: ${failed.joinToString()}"))
+        send(ToolRunEvent.Finished(firstFailure?.exitCode ?: 0, firstFailure?.timedOut ?: false))
     }.reportedAs(IdeProgressKind.INSTALL, "Install ${requirements.joinToString { it.name }}").flowOn(ioDispatcher)
 
     override fun releaseRequirements(pluginId: String): Flow<ToolRunEvent> = channelFlow {

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,6 +43,7 @@ class RequirementInstallCoordinator internal constructor(
     private val runner: PluginToolRunner,
     private val scope: CoroutineScope
 ) {
+    private val installLock = Mutex()
     private val _active = MutableStateFlow<Map<String, RequirementInstall>>(emptyMap())
     /** Laufende Installationen je Plugin-ID. */
     val active: StateFlow<Map<String, RequirementInstall>> = _active.asStateFlow()
@@ -70,7 +73,11 @@ class RequirementInstallCoordinator internal constructor(
         }
     }
 
-    private suspend fun installNow(pluginId: String, title: String) {
+    // Paketverwaltung (apt/dpkg) verträgt keine parallelen Läufe: alle Installationen – aus Store-Installationen,
+    // Auto-Installation und der Schaltfläche – laufen über diese eine Sperre nacheinander.
+    private suspend fun installNow(pluginId: String, title: String) = installLock.withLock { installLocked(pluginId, title) }
+
+    private suspend fun installLocked(pluginId: String, title: String) {
         if (pluginId in _active.value) return
         _active.update { it + (pluginId to RequirementInstall(pluginId)) }
         // Fortschritt und Ausgabefenster übernimmt PluginToolRunner.install selbst.

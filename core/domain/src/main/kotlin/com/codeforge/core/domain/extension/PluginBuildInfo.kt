@@ -17,6 +17,8 @@ import kotlinx.serialization.json.contentOrNull
 
 object PluginBuildInfo {
     const val FILE_NAME = "build-info.json"
+    private const val MAX_SIZE = 4096L
+    private const val MAX_BUILDER = 60
 
     /** Kurzfassung für die Anzeige, z. B. `a1b2c3d · 2026-11-20 · gradle`; leer, wenn die Datei fehlt oder ungültig ist. */
     fun summary(file: File): String {
@@ -26,9 +28,13 @@ object PluginBuildInfo {
         val commit = str("commit")?.take(12)?.filter { it.isLetterOrDigit() }
         val dirty = (obj["dirty"] as? JsonPrimitive)?.booleanOrNull == true
         val date = str("builtAt")?.take(10)?.takeIf { Regex("\\d{4}-\\d{2}-\\d{2}").matches(it) }
-        val builder = str("builder")?.take(20)?.filter { it.isLetterOrDigit() || it == '-' || it == '.' }
+        // Herkunft als Ordner (z. B. „tool-plugins/suites“ statt „tool-pluginssuites“): Schrägstriche bleiben erhalten,
+        // der Skriptname am Ende entfällt.
+        val builder = str("builder")?.take(MAX_BUILDER)
+            ?.filter { it.isLetterOrDigit() || it in "-._/" }
+            ?.let { b -> if ('/' in b) b.substringBeforeLast('/') else b }
+            ?.takeIf { it.isNotEmpty() }
         return listOfNotNull(commit?.let { if (dirty) "$it+dirty" else it }, date, builder).joinToString(" · ")
     }
 
-    private const val MAX_SIZE = 4096L
 }
