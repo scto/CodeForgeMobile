@@ -3,6 +3,7 @@
 pub mod definition;
 pub mod diagnostics;
 pub mod folding;
+pub mod highlight;
 pub mod hover;
 pub mod links;
 pub mod symbols;

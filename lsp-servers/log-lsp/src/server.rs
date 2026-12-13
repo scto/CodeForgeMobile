@@ -113,6 +113,7 @@ impl LanguageServer for Backend {
                 }),
                 definition_provider: Some(OneOf::Left(true)),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
+                document_highlight_provider: Some(OneOf::Left(true)),
                 ..ServerCapabilities::default()
             },
             ..InitializeResult::default()
@@ -216,5 +217,11 @@ impl LanguageServer for Backend {
         let p = params.text_document_position_params;
         let Some(doc) = self.0.docs.get(p.text_document.uri.as_str()) else { return Ok(None) };
         Ok(features::hover::compute(&doc, p.position))
+    }
+
+    async fn document_highlight(&self, params: DocumentHighlightParams) -> Result<Option<Vec<DocumentHighlight>>> {
+        let p = params.text_document_position_params;
+        let Some(doc) = self.0.docs.get(p.text_document.uri.as_str()) else { return Ok(None) };
+        Ok(Some(features::highlight::highlights(&doc, p.position)))
     }
 }

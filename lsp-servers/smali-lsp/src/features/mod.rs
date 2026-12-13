@@ -1,4 +1,5 @@
 pub mod definition;
+pub mod extra;
 pub mod hover;
 pub mod rename;
 

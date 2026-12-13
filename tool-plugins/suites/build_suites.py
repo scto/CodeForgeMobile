@@ -82,6 +82,7 @@ QUERY_PREFIX = {
 }
 # Mitgelieferte Programme (Lua): emmylua_ls und luafmt, für Android gebaut von build_emmylua.sh.
 EMMYLUA_VERSION = "0.25.1"
+LUA_VERSION = "5.4.7"
 BUNDLED_ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64"]
 # Startet ein mitgeliefertes Programm passend zur ABI des Geräts (Dateien aus dem ZIP sind nicht ausführbar markiert).
 RUN_SH = """#!/system/bin/sh
@@ -538,14 +539,14 @@ def lua():
             _num("indent", "Einrückung", "luafmt --spaces: Leerzeichen je Ebene.", 4, 1, 8, 1),
             _num("lineWidth", "Zeilenlänge", "luafmt --max-line-width.", 120, 60, 200, 10),
         ],
-        # Sprachserver und Formatierer liegen im Plugin; für die Befehle im Terminal wird Lua selbst gebraucht.
-        "requires": [gen._r("pkg", "lua54", "lua5.4")], "permissions": [NATIVE, SHELL],
+        # Sprachserver, Formatierer und Lua 5.4 selbst liegen im Plugin (das APT-Repo hat kein Paket lua54).
+        "requires": [], "permissions": [NATIVE, SHELL],
         "provides": _store("lua.grammar", "lua.snippets"),
         "bundle": "emmylua",
         "commands": [
             _cmd("lua.suite.format", "Lua: Datei formatieren (luafmt)", "cfm.editor.format",
                  keywords=["luafmt", "stylua", "format", "formatieren"], file=True),
-            _cmd("lua.suite.run", "Lua: Datei ausführen", "cfm.terminal.run", {"command": "lua5.4 \"${file}\""},
+            _cmd("lua.suite.run", "Lua: Datei ausführen", "cfm.terminal.run", {"command": 'sh "$PREFIX/../plugins/com.codeforge.plugin.lua-suite/bin/run.sh" lua "${file}"'},
                  ["ausführen", "run", "start"], file=True),
             _cmd("lua.suite.config", "Lua: .emmyrc.json anlegen", "cfm.terminal.run",
                  {"command": "[ -f .emmyrc.json ] || printf '%s\\n' "
@@ -556,7 +557,8 @@ def lua():
                  keywords=["emmylua", "lsp", "sprachserver"]),
         ],
         "description": "Lua komplett: EmmyLua Analyzer (emmylua_ls, schneller Sprachserver in Rust) und luafmt – beide "
-                       "für Android gebaut und im Plugin enthalten, also ohne Installation –, Tree-sitter-Parser und "
+                       "für Android gebaut und im Plugin enthalten, also ohne Installation –, dazu der Interpreter Lua 5.4, "
+                       "Tree-sitter-Parser und "
                        "Queries, TextMate-Grammatik, Snippets (Module, Klassen mit Metatabellen, LuaCATS-Annotationen) "
                        "sowie Einstellungen unter „Sprachen“. Programme für arm64-v8a, armeabi-v7a und x86_64.",
         "tags": ["lua", "emmylua", "lsp", "luafmt", "tree-sitter", "neovim", "love2d"],
@@ -946,10 +948,18 @@ def _bundle_emmylua(folder):
         (bin_dir / abi).mkdir(parents=True, exist_ok=True)
         for exe in ("emmylua_ls", "luafmt"):
             shutil.copy2(built / abi / exe, bin_dir / abi / exe)
+    lua = CACHE / f"lua-{LUA_VERSION}"
+    if not all((lua / abi / "lua").is_file() for abi in BUNDLED_ABIS):
+        subprocess.run(["bash", str(HERE / "build_lua.sh"), str(lua)], check=True)
+    for abi in BUNDLED_ABIS:
+        shutil.copy2(lua / abi / "lua", bin_dir / abi / "lua")
+    shutil.copy2(lua / "LICENSE", folder / "licenses" / "lua.txt")
     (bin_dir / "run.sh").write_text(RUN_SH, encoding="utf-8")
     shutil.copy2(built / "LICENSE", folder / "licenses" / "emmylua-analyzer-rust.txt")
     return (f"* EmmyLua Analyzer {EMMYLUA_VERSION} (emmylua_ls, luafmt): https://github.com/EmmyLuaLs/emmylua-analyzer-rust"
-            " – MIT-Lizenz; für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit tool-plugins/suites/build_emmylua.sh.")
+            " – MIT-Lizenz; für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit tool-plugins/suites/build_emmylua.sh.\n"
+            f"* Lua {LUA_VERSION} (lua): https://www.lua.org – MIT-Lizenz (Lua.org, PUC-Rio); für Android gebaut mit "
+            "tool-plugins/suites/build_lua.sh.")
 
 
 def _bundle_rust_lsp(lang, folder):

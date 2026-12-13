@@ -73,6 +73,13 @@ impl WorkspaceIndex {
         self.classes.is_empty()
     }
 
+    /// Alle bekannten Klassendeskriptoren, sortiert.
+    pub fn class_names(&self) -> Vec<String> {
+        let mut v: Vec<String> = self.classes.iter().map(|e| e.key().clone()).collect();
+        v.sort();
+        v
+    }
+
     pub fn get(&self, desc: &str) -> Option<ClassEntry> {
         self.classes.get(desc).map(|e| e.value().clone())
     }

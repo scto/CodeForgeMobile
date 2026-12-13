@@ -13,7 +13,7 @@ use tower_lsp_server::{Client, LanguageServer};
 
 use crate::check::{self, Severity};
 use crate::document::Document;
-use crate::features::{definition, hover, rename};
+use crate::features::{definition, extra, hover, rename};
 use crate::index::{self, WorkspaceIndex};
 use crate::line_index;
 
@@ -105,6 +105,13 @@ impl LanguageServer for Backend {
                     ..Default::default()
                 })),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
+                document_symbol_provider: Some(OneOf::Left(true)),
+                folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+                document_highlight_provider: Some(OneOf::Left(true)),
+                completion_provider: Some(CompletionOptions {
+                    trigger_characters: Some(vec![":".into(), " ".into(), ",".into(), "L".into(), ".".into()]),
+                    ..Default::default()
+                }),
                 definition_provider: Some(OneOf::Left(true)),
                 rename_provider: Some(OneOf::Right(RenameOptions {
                     prepare_provider: Some(true),
@@ -206,6 +213,31 @@ impl LanguageServer for Backend {
             contents: HoverContents::Markup(MarkupContent { kind: MarkupKind::Markdown, value: h.markdown }),
             range: Some(line_index::range(&doc.rope, h.range)),
         }))
+    }
+
+    async fn document_symbol(&self, params: DocumentSymbolParams) -> Result<Option<DocumentSymbolResponse>> {
+        let Some(doc) = self.docs.get(&params.text_document.uri) else { return Ok(None) };
+        Ok(Some(DocumentSymbolResponse::Nested(extra::document_symbols(&doc.model, &doc.root(), &doc.rope))))
+    }
+
+    async fn folding_range(&self, params: FoldingRangeParams) -> Result<Option<Vec<FoldingRange>>> {
+        let Some(doc) = self.docs.get(&params.text_document.uri) else { return Ok(None) };
+        Ok(Some(extra::folding_ranges(&doc.root(), &doc.rope)))
+    }
+
+    async fn document_highlight(&self, params: DocumentHighlightParams) -> Result<Option<Vec<DocumentHighlight>>> {
+        let pos = params.text_document_position_params;
+        let Some(doc) = self.docs.get(&pos.text_document.uri) else { return Ok(None) };
+        let offset = line_index::text_size(&doc.rope, pos.position);
+        Ok(Some(extra::highlights(&doc.model, &doc.root(), &doc.rope, offset)))
+    }
+
+    async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
+        let pos = params.text_document_position;
+        let classes = self.index.class_names();
+        let Some(doc) = self.docs.get(&pos.text_document.uri) else { return Ok(None) };
+        let offset = line_index::text_size(&doc.rope, pos.position);
+        Ok(Some(CompletionResponse::Array(extra::completion(&doc.model, &doc.text, offset, &classes))))
     }
 
     async fn goto_definition(&self, params: GotoDefinitionParams) -> Result<Option<GotoDefinitionResponse>> {
