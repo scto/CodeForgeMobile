@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.android-basic-activity.template",
   "name": "Basic Activity (Projektvorlage)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
   "description": "Eingebaute Projektvorlage: Toolbar, FAB und Inhaltsbereich.",

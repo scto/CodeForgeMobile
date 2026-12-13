@@ -128,6 +128,8 @@ val packCompilerRuntime = tasks.register("packCompilerRuntime") {
     group = "build"
     description =
         "Packs the Compose & Kotlin compiler runtime JARs, manifest.json, and release ZIP for on-device Compose Preview compilation."
+    // Die Aktion nutzt Hilfsfunktionen des Skripts – nicht konfigurations-cache-fähig (CI lief sonst rot).
+    notCompatibleWithConfigurationCache("nutzt Skript-Objekte in der Task-Aktion")
 
     val outDirProvider = layout.buildDirectory.dir("compiler-runtime")
     val bomVer = composeBomVersion

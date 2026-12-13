@@ -16,6 +16,9 @@
 * Vorschaubilder: `python3 project-templates/make_icons.py` (Pillow).
 * Geprüft: `ProjectTemplatePluginsTest` (`:core:domain`) und `PluginTemplateGeneratorTest` (`:libs:template-engine`,
   mit `CF_TEMPLATE_OUT=<ordner>` bleiben die erzeugten Projekte zum Bauen liegen).
+* Stand Dezember 2026 (wie CodeForgeMobile): AGP 9.5.3 mit eingebautem Kotlin (kein `org.jetbrains.kotlin.android`),
+  Gradle 9.9.4 (Wrapper aus `libs/template-engine/src/main/assets/gradle/`), Kotlin 2.3.21, KSP 2.3.15, neue DSL
+  (`ApplicationExtension`/`LibraryExtension`, Host-Tests über `HostTestBuilder`).
 * Versionen (AGP, Kotlin, KSP, Hilt) stehen im `gradle/libs.versions.toml` der jeweiligen Vorlage; bei Updates dort anpassen
   und eine erzeugte Fassung bauen. Kein `jvmToolchain`: JDK 17 oder 21 auf dem Gerät reicht.
 

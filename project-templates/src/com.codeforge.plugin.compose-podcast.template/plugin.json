@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.compose-podcast.template",
   "name": "Compose · Podcast-App (Projektvorlage)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
   "description": "Projektvorlage: Podcast-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten, eigene Symbole), Entdecken, Bibliothek, Podcast-Seite, Vollbild- und Mini-Player (simulierte Wiedergabe), Einstellungen; Clean Architecture, MVI, typsichere Navigation; build-logic mit Convention-Plugins, zentrales :core:resources (Texte Englisch/Deutsch), Hilt mit KSP, detekt und ktlint, compileSdk 37.",

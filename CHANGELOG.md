@@ -12,6 +12,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
+- **Projektvorlagen auf AGP 9.5.3 / Gradle 9.9.4** (wie CodeForgeMobile): Android- und Compose-Vorlagen, JVM-CLI;
+  KSP 2.3.15; eingebautes Kotlin und neue DSL. Versionen der Vorlagen-Plugins erhöht, damit installierte Fassungen
+  aktualisiert werden. / Project templates moved to AGP 9.5.3 and Gradle 9.9.4, template plugin versions bumped.
 - **Compose-Vorschau: Laufzeit auf Kotlin 2.4.20** (`composePreviewKotlin`), passend zum `kotlinc` aus dem APT-Repo;
   neuer Release `compiler-runtime-2025.09.00-k2.4.20` in codeforge-tools. / Compose preview runtime now targets
   Kotlin 2.4.20 to match the on-device compiler; new runtime release in codeforge-tools.
@@ -32,6 +35,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Gradle 9.9.4 and Kotlin 2.2.21 with built-in Kotlin and the new DSL.
 
 ### Behoben / Fixed
+- **Compiler-Laufzeit-Workflow:** `packCompilerRuntime` ist als nicht konfigurations-cache-fähig markiert (CI brach
+  unter Gradle 9.9 ab). / `packCompilerRuntime` opts out of the configuration cache.
 - **Terminal-Schriftgröße:** blieb bei manchen Bildschirmdichten (z. B. 2,25) bei 12 stehen, weil Termux Pixel in
   2er-Schritten speichert und 13 sp beim Zurückrechnen wieder 12 sp ergab. Die Einstellung merkt sich jetzt die
   gewählte Größe; nur ein Zoom im Terminal überschreibt sie. / Terminal font size no longer sticks at 12 on some
