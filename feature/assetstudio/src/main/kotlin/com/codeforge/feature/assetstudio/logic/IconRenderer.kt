@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,26 +48,45 @@ object IconRenderer {
         class Vector(val vector: ImageVector) : Background
     }
 
+    /** Kantenlänge des Play-Store-Symbols. */
+    const val PLAY_STORE_PX = 512
+
+    /** Vergrößerung, mit der eine 108-dp-Ebene so erscheint wie auf dem Gerät (sichtbar sind die mittleren 72 dp). */
+    const val ADAPTIVE_ZOOM = 1.5f
+
     /** Legacy-PNGs `mipmap-<dpi>/<name>.png` (gewählte Form), `<name>_round.png` (Kreis). */
     fun planLegacyPngs(name: String, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): List<PlannedFile> =
         planLegacyPngs(name, motif, shape, Background.Solid(backgroundArgb), scale)
 
-    /** Wie oben, mit beliebigem Hintergrund. */
-    fun planLegacyPngs(name: String, motif: Motif, shape: IconShape, background: Background, scale: Float): List<PlannedFile> =
-        LEGACY_SIZES.flatMap { (dpi, px) ->
+    /**
+     * Wie oben, mit beliebigem Hintergrund. [zoom] > 1 zeigt nur die Mitte der Ebenen (z. B. [ADAPTIVE_ZOOM] für
+     * importierte 108-dp-Ebenen); [playStore] ergänzt `../<name>-playstore.png` (512 px, quadratisch, neben `res`).
+     */
+    fun planLegacyPngs(
+        name: String,
+        motif: Motif,
+        shape: IconShape,
+        background: Background,
+        scale: Float,
+        zoom: Float = 1f,
+        playStore: Boolean = false,
+    ): List<PlannedFile> {
+        val files = LEGACY_SIZES.flatMap { (dpi, px) ->
             listOf(
-                PlannedFile("mipmap-$dpi/$name.png", renderPng(px, motif, shape, background, scale)),
-                PlannedFile("mipmap-$dpi/${name}_round.png", renderPng(px, motif, IconShape.CIRCLE, background, scale)),
+                PlannedFile("mipmap-$dpi/$name.png", renderPng(px, motif, shape, background, scale, zoom)),
+                PlannedFile("mipmap-$dpi/${name}_round.png", renderPng(px, motif, IconShape.CIRCLE, background, scale, zoom)),
             )
         }
+        return if (playStore) files + PlannedFile("../$name-playstore.png", renderPng(PLAY_STORE_PX, motif, IconShape.SQUARE, background, scale, zoom)) else files
+    }
 
     /** Rendert das Symbol als PNG. */
     fun renderPng(px: Int, motif: Motif, shape: IconShape, backgroundArgb: Int, scale: Float): ByteArray =
         renderPng(px, motif, shape, Background.Solid(backgroundArgb), scale)
 
     /** Rendert das Symbol mit beliebigem Hintergrund als PNG. */
-    fun renderPng(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float): ByteArray {
-        val bmp = render(px, motif, shape, background, scale).asAndroidBitmap()
+    fun renderPng(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float, zoom: Float = 1f): ByteArray {
+        val bmp = render(px, motif, shape, background, scale, zoom).asAndroidBitmap()
         return ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
@@ -75,12 +95,17 @@ object IconRenderer {
         render(px, motif, shape, Background.Solid(backgroundArgb), scale)
 
     /** Rendert das Symbol mit beliebigem Hintergrund als Bitmap. */
-    fun render(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float): ImageBitmap {
+    fun render(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float, zoom: Float = 1f): ImageBitmap {
         val target = ImageBitmap(px, px)
         val canvas = Canvas(target)
         val size = px.toFloat()
         canvas.save()
         canvas.clipPath(shapePath(shape, size))
+        if (zoom != 1f) {
+            canvas.translate(size / 2f, size / 2f)
+            canvas.scale(zoom, zoom)
+            canvas.translate(-size / 2f, -size / 2f)
+        }
         drawBackground(canvas, background, size)
         val inner = size * scale.coerceIn(0.1f, 1f)
         val off = (size - inner) / 2f
@@ -145,26 +170,40 @@ object IconRenderer {
         for (node in group) {
             when (node) {
                 is VectorGroup -> drawGroup(canvas, node, tint)
-                is VectorPath -> {
-                    val path = node.pathData.toPath()
-                    (node.fill as? SolidColor)?.let { f ->
-                        canvas.drawPath(path, Paint().apply {
-                            isAntiAlias = true
-                            style = PaintingStyle.Fill
-                            color = (tint ?: f.value).copy(alpha = node.fillAlpha * (tint ?: f.value).alpha)
-                        })
-                    }
-                    (node.stroke as? SolidColor)?.let { st ->
-                        canvas.drawPath(path, Paint().apply {
-                            isAntiAlias = true
-                            style = PaintingStyle.Stroke
-                            strokeWidth = node.strokeLineWidth
-                            color = (tint ?: st.value).copy(alpha = node.strokeAlpha * (tint ?: st.value).alpha)
-                        })
-                    }
-                }
+                is VectorPath -> drawPath(canvas, node, tint)
             }
         }
         canvas.restore()
+    }
+
+    private fun drawPath(canvas: Canvas, node: VectorPath, tint: Color?) {
+        val path = node.pathData.toPath().apply { fillType = node.pathFillType }
+        node.fill?.let { brush ->
+            canvas.drawPath(path, Paint().apply {
+                isAntiAlias = true
+                style = PaintingStyle.Fill
+                applyBrush(brush, tint, node.fillAlpha)
+            })
+        }
+        node.stroke?.takeIf { node.strokeLineWidth > 0f }?.let { brush ->
+            canvas.drawPath(path, Paint().apply {
+                isAntiAlias = true
+                style = PaintingStyle.Stroke
+                strokeWidth = node.strokeLineWidth
+                strokeCap = node.strokeLineCap
+                strokeJoin = node.strokeLineJoin
+                strokeMiterLimit = node.strokeLineMiter
+                applyBrush(brush, tint, node.strokeAlpha)
+            })
+        }
+    }
+
+    // Verläufe liegen in Viewport-Koordinaten (wie die Pfade); die Fläche spielt für sie keine Rolle.
+    private fun Paint.applyBrush(brush: Brush, tint: Color?, alpha: Float) {
+        when {
+            tint != null -> color = tint.copy(alpha = alpha * tint.alpha)
+            brush is SolidColor -> color = brush.value.copy(alpha = alpha * brush.value.alpha)
+            else -> brush.applyTo(Size(1f, 1f), this, alpha)
+        }
     }
 }

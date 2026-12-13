@@ -85,7 +85,7 @@ class StreamableHttpTransport(
 
     override suspend fun send(message: JsonObject) = withContext(Dispatchers.IO) {
         check(!closed) { "Transport geschlossen" }
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = URI.create(url).toURL().openConnection() as HttpURLConnection
         active += conn
         try {
             conn.apply {
@@ -134,7 +134,7 @@ class StreamableHttpTransport(
         val id = sessionId ?: return
         Thread {
             runCatching {
-                (URL(url).openConnection() as HttpURLConnection).apply {
+                (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
                     requestMethod = "DELETE"
                     connectTimeout = 3_000
                     readTimeout = 3_000
@@ -166,7 +166,7 @@ class LegacySseTransport(
         scope.launch {
             var failure: Throwable? = null
             try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                val conn = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15_000
                     readTimeout = 0
                     setRequestProperty("Accept", "text/event-stream")
@@ -203,7 +203,7 @@ class LegacySseTransport(
 
     override suspend fun send(message: JsonObject) = withContext(Dispatchers.IO) {
         val target = endpoint.await()
-        val conn = URL(target).openConnection() as HttpURLConnection
+        val conn = URI.create(target).toURL().openConnection() as HttpURLConnection
         try {
             conn.apply {
                 connectTimeout = 15_000

@@ -5,6 +5,7 @@ import com.codeforge.core.domain.ai.AiChatOptions
 import com.codeforge.libs.agent.LlmClient
 import com.codeforge.libs.agent.LlmRequest
 import com.codeforge.libs.agent.LlmStreamEvent
+import java.net.URI
 import java.net.URL
 import kotlinx.coroutines.flow.Flow
 
@@ -19,7 +20,7 @@ class AnthropicAgentClient(private val options: AiChatOptions) : LlmClient {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://api.anthropic.com", listOf("/v1/messages", "/v1"))
         val body = AnthropicAgentWire.buildBody(request.copy(maxTokens = options.maxTokens ?: request.maxTokens), options.model).toString()
         return AgentSseTransport.stream(
-            url = URL("$baseUrl/v1/messages"),
+            url = URI.create("$baseUrl/v1/messages").toURL(),
             headers = mapOf("x-api-key" to AiHttpSupport.cleanKey(options.apiKey), "anthropic-version" to "2023-06-01"),
             body = body,
             assembler = { AnthropicAgentWire.StreamAssembler() },

@@ -233,7 +233,7 @@ object McpOAuth {
     }.getOrNull()
 
     private fun http(method: String, url: String, body: String?, contentType: String?): Pair<Int, String> {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = URI.create(url).toURL().openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
             conn.connectTimeout = 15_000

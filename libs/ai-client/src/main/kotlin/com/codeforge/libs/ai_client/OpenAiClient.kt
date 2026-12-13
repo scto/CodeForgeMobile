@@ -12,6 +12,7 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -46,9 +47,9 @@ class OpenAiClient @Inject constructor() {
     fun stream(messages: List<AiChatMessage>, options: AiChatOptions): Flow<AiEvent> = flow {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://api.openai.com/v1")
         val url = if (baseUrl.endsWith("/chat/completions")) {
-            URL(baseUrl)
+            URI.create(baseUrl).toURL()
         } else {
-            URL("$baseUrl/chat/completions")
+            URI.create("$baseUrl/chat/completions").toURL()
         }
 
         val body = buildJsonObject {
@@ -235,11 +236,11 @@ class OpenAiClient @Inject constructor() {
         val listUrl = options.provider.modelsUrl
             ?.takeIf { options.baseUrl.isNullOrBlank() || baseUrl == options.provider.defaultBaseUrl }
         val url = if (listUrl != null) {
-            URL(listUrl)
+            URI.create(listUrl).toURL()
         } else if (baseUrl.endsWith("/models")) {
-            URL(baseUrl)
+            URI.create(baseUrl).toURL()
         } else {
-            URL("$baseUrl/models")
+            URI.create("$baseUrl/models").toURL()
         }
 
         var connection: HttpURLConnection? = null

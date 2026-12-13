@@ -12,6 +12,7 @@ import com.codeforge.feature.assetstudio.logic.ForegroundSource
 import com.codeforge.feature.assetstudio.logic.IconNames
 import com.codeforge.feature.assetstudio.logic.IconRenderer
 import com.codeforge.feature.assetstudio.logic.M3IconCatalog
+import com.codeforge.feature.assetstudio.logic.ManifestIconPatcher
 import com.codeforge.feature.assetstudio.logic.PlannedFile
 import com.codeforge.feature.assetstudio.logic.VectorXmlWriter
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -69,6 +70,10 @@ class AssetStudioViewModel @Inject constructor(
             is AssetStudioIntent.SetBackground -> _state.update { it.copy(backgroundArgb = intent.argb) }
             is AssetStudioIntent.SetTint -> _state.update { it.copy(tintArgb = intent.argb) }
             is AssetStudioIntent.SetScale -> _state.update { it.copy(scale = intent.scale.coerceIn(0.3f, 1f)) }
+            is AssetStudioIntent.SetOutput -> _state.update { it.copy(output = intent.output) }
+            is AssetStudioIntent.SetPlayStore -> _state.update { it.copy(playStore = intent.enabled) }
+            AssetStudioIntent.ApplyManifest -> applyManifest()
+            AssetStudioIntent.DismissManifest -> _state.update { it.copy(manifestOffer = null) }
             is AssetStudioIntent.ShowM3Picker -> _state.update { it.copy(showM3Picker = intent.show) }
             is AssetStudioIntent.ImageChosen -> loadImage(intent.uriString)
             is AssetStudioIntent.XmlChosen -> loadXml(intent.uriString)
@@ -89,10 +94,12 @@ class AssetStudioViewModel @Inject constructor(
     }
 
     private fun loadImage(uriString: String) =
-        loadInBackground({ readUri(uriString).let { (n, b) -> raster(n, b) } }) { src -> _state.update { it.copy(source = src) } }
+        loadInBackground({ readUri(uriString).let { (n, b) -> imageOrSvg(n, b) } }) { src ->
+            _state.update { it.copy(source = src, tintArgb = null, fullBleed = false) }
+        }
 
     private fun loadXml(uriString: String) = loadInBackground({ readUri(uriString).let { (n, b) -> vector(n, b.toString(Charsets.UTF_8)) } }) { src ->
-        _state.update { it.copy(source = src, tintArgb = null) }
+        _state.update { it.copy(source = src, tintArgb = null, fullBleed = false) }
     }
 
     private fun onLayerIntent(intent: AssetStudioIntent) {
@@ -113,6 +120,10 @@ class AssetStudioViewModel @Inject constructor(
                 val (label, bytes) = readUri(intent.uriString)
                 importAdaptive(label.substringBeforeLast('.'), bytes.toString(Charsets.UTF_8), rootPath)
             }, ::applyImport)
+            is AssetStudioIntent.AdaptiveSetChosen -> loadInBackground({ importSet(intent.uriStrings, rootPath) }) { (imported, missing) ->
+                applyImport(imported)
+                if (missing.isNotEmpty()) message(Res.string(R.string.assetstudio_set_missing, missing.joinToString()))
+            }
             AssetStudioIntent.ImportProjectLauncher -> loadInBackground({
                 val (name, xml) = projectLauncher(rootPath)
                 importAdaptive(name, xml, rootPath)
@@ -132,6 +143,7 @@ class AssetStudioViewModel @Inject constructor(
                 backgroundArgb = imported.backgroundArgb ?: it.backgroundArgb,
                 backgroundLayer = imported.backgroundLayer,
                 monochrome = imported.monochrome,
+                fullBleed = true,
             )
         }
         message(Res.string(R.string.assetstudio_imported, imported.name))
@@ -150,6 +162,7 @@ class AssetStudioViewModel @Inject constructor(
                 tintArgb = tint.toArgb(),
                 name = if (nameEdited) it.name else IconNames.suggestResourceName(className),
                 showM3Picker = false,
+                fullBleed = false,
             )
         }
     }
@@ -180,21 +193,55 @@ class AssetStudioViewModel @Inject constructor(
                     }
                     val files: List<PlannedFile> = when (s.mode) {
                         StudioMode.DRAWABLE -> AssetFilePlanner.planDrawable(s.name, foreground)
-                        StudioMode.ICON -> {
-                            val motif = when (source) {
-                                is StudioSource.Raster -> IconRenderer.Motif.Raster(source.image)
-                                is StudioSource.Vector -> IconRenderer.Motif.Vector(source.vector, s.tintArgb?.let { Color(it) })
-                            }
-                            val mono = s.monochrome?.let { it.originalXml ?: VectorXmlWriter.toXml(it.vector, null) }
-                            AssetFilePlanner.planAdaptiveIcon(s.name, foreground, StudioLayerLoader.backgroundSource(s), s.scale, mono) +
-                                IconRenderer.planLegacyPngs(s.name, motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale)
-                        }
+                        StudioMode.ICON -> planIcon(s, source, foreground)
                     }
-                    AssetFilePlanner.write(resDir, files).size to resDir.path
+                    AssetFilePlanner.write(resDir, files).size to resDir
                 }
             }
             _state.update { it.copy(isWorking = false) }
-            result.onSuccess { (count, dir) -> message(Res.string(R.string.assetstudio_done, count, dir)) }
+            result.onSuccess { (count, dir) ->
+                message(Res.string(R.string.assetstudio_done, count, dir.path))
+                if (s.mode == StudioMode.ICON) offerManifest(s.name, dir)
+            }.onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: "error")) }
+        }
+    }
+
+    private fun planIcon(s: AssetStudioUiState, source: StudioSource, foreground: ForegroundSource): List<PlannedFile> {
+        val motif = when (source) {
+            is StudioSource.Raster -> IconRenderer.Motif.Raster(source.image)
+            is StudioSource.Vector -> IconRenderer.Motif.Vector(source.vector, s.tintArgb?.let { Color(it) })
+        }
+        val zoom = if (s.fullBleed) IconRenderer.ADAPTIVE_ZOOM else 1f
+        val pngs = IconRenderer.planLegacyPngs(
+            s.name, motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale, zoom = zoom, playStore = s.playStore,
+        )
+        if (s.output == IconOutput.PNG_ONLY) return pngs
+        val mono = s.monochrome?.let { it.originalXml ?: VectorXmlWriter.toXml(it.vector, null) }
+        return AssetFilePlanner.planAdaptiveIcon(s.name, foreground, StudioLayerLoader.backgroundSource(s), s.scale, mono) + pngs
+    }
+
+    private fun offerManifest(name: String, resDir: File) {
+        val manifest = File(resDir.parentFile, "AndroidManifest.xml").takeIf { it.isFile } ?: return
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) { runCatching { manifest.readText() }.getOrNull() } ?: return@launch
+            if (ManifestIconPatcher.isUpToDate(text, name)) return@launch
+            val offer = ManifestOffer(name, manifest.path, ManifestIconPatcher.current(text)?.icon)
+            _state.update { it.copy(manifestOffer = offer) }
+        }
+    }
+
+    private fun applyManifest() {
+        val offer = _state.value.manifestOffer ?: return
+        _state.update { it.copy(manifestOffer = null) }
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = File(offer.manifestPath)
+                    val patched = ManifestIconPatcher.patch(file.readText(), offer.iconName) ?: error("<application> fehlt")
+                    file.writeText(patched)
+                }
+            }
+            ok.onSuccess { message(Res.string(R.string.assetstudio_manifest_done)) }
                 .onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: "error")) }
         }
     }

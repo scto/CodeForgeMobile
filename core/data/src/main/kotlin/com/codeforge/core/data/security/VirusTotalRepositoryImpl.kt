@@ -9,7 +9,7 @@ import com.codeforge.core.domain.security.VirusTotalResult
 import com.codeforge.core.domain.security.VirusTotalSettings
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +50,7 @@ class VirusTotalRepositoryImpl @Inject constructor(
         val key = (apiKey ?: settings.value.apiKey).trim()
         if (key.isEmpty()) return@withContext VirusTotalResult.Failed(sha256, VirusTotalResult.Reason.UNAUTHORIZED)
         try {
-            val connection = (URL("$BASE/$sha256").openConnection() as HttpURLConnection).apply {
+            val connection = (URI.create("$BASE/$sha256").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS

@@ -12,6 +12,7 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -46,7 +47,7 @@ class GeminiClient @Inject constructor() {
     fun stream(messages: List<AiChatMessage>, options: AiChatOptions): Flow<AiEvent> = flow {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://generativelanguage.googleapis.com", listOf("/v1beta", "/v1"))
         val apiKey = AiHttpSupport.cleanKey(options.apiKey)
-        val url = URL("$baseUrl/v1beta/models/${options.model.trim()}:streamGenerateContent?alt=sse")
+        val url = URI.create("$baseUrl/v1beta/models/${options.model.trim()}:streamGenerateContent?alt=sse").toURL()
 
         val systemMessages = messages.filter { it.role == AiRole.SYSTEM }.joinToString("\n\n") { it.content }
         val dialogMessages = messages.filter { it.role != AiRole.SYSTEM }
@@ -259,7 +260,7 @@ class GeminiClient @Inject constructor() {
             // Die Liste ist seitenweise (Standard 50 Einträge): alle Seiten lesen, sonst fehlen Modelle.
             repeat(MAX_MODEL_PAGES) {
                 val query = "pageSize=1000" + (pageToken?.let { "&pageToken=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: "")
-                val connection = (URL("$baseUrl/v1beta/models?$query").openConnection() as HttpURLConnection).apply {
+                val connection = (URI.create("$baseUrl/v1beta/models?$query").toURL().openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10_000
                     readTimeout = 15_000
                     requestMethod = "GET"

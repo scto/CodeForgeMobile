@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -61,7 +62,7 @@ class BuiltInAgentSkills @Inject constructor(@ApplicationContext private val con
     fun installFromUrl(address: String): SkillInstallResult = runCatching {
         val url = rawUrl(address.trim())
         if (!url.startsWith("https://")) return SkillInstallResult.Failed("Nur HTTPS-Adressen werden unterstützt.")
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+        val conn = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
             instanceFollowRedirects = true

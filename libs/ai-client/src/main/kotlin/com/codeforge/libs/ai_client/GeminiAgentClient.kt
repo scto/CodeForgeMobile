@@ -5,6 +5,7 @@ import com.codeforge.core.domain.ai.AiChatOptions
 import com.codeforge.libs.agent.LlmClient
 import com.codeforge.libs.agent.LlmRequest
 import com.codeforge.libs.agent.LlmStreamEvent
+import java.net.URI
 import java.net.URL
 import kotlinx.coroutines.flow.Flow
 
@@ -17,7 +18,7 @@ class GeminiAgentClient(private val options: AiChatOptions) : LlmClient {
 
     override fun stream(request: LlmRequest): Flow<LlmStreamEvent> {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://generativelanguage.googleapis.com", listOf("/v1beta", "/v1"))
-        val url = URL("$baseUrl/v1beta/models/${options.model.trim()}:streamGenerateContent?alt=sse")
+        val url = URI.create("$baseUrl/v1beta/models/${options.model.trim()}:streamGenerateContent?alt=sse").toURL()
         val body = GeminiAgentWire.buildBody(request.copy(maxTokens = options.maxTokens ?: request.maxTokens)).toString()
         return AgentSseTransport.stream(
             url = url,

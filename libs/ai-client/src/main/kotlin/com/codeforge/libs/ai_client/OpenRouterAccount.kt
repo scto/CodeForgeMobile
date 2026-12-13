@@ -4,7 +4,7 @@ package com.codeforge.libs.ai_client
 import com.codeforge.libs.agent.LoopbackRedirect
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.net.URLEncoder
 import java.time.Instant
 import java.time.LocalDate
@@ -112,7 +112,7 @@ object OpenRouterAccount {
     }
 
     private fun http(method: String, url: String, headers: Map<String, String>, body: String?): Pair<Int, String> {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = URI.create(url).toURL().openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
             conn.connectTimeout = 15_000

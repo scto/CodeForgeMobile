@@ -9,7 +9,7 @@ import com.codeforge.libs.agent.ToolResult
 import com.codeforge.libs.agent.objectSchema
 import com.codeforge.libs.agent.stringProp
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -78,7 +78,7 @@ class McpHostTest {
         server.start(scope)
         try {
             fun post(auth: String?, body: String): Pair<Int, String> {
-                val c = URL(server.url).openConnection() as HttpURLConnection
+                val c = URI.create(server.url).toURL().openConnection() as HttpURLConnection
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")

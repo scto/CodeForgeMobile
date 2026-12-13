@@ -11,7 +11,21 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Asset Studio – Launcher-Icon aus XML-/SVG-Satz:** „XML-/SVG-Satz importieren“ nimmt mehrere Dateien gemeinsam an
+  (`ic_launcher.xml`, `…_background.xml`, `…_foreground.xml`, optional `…_monochrome.xml` und `colors.xml`) und löst
+  die Verweise ohne geöffnetes Projekt auf; fehlende werden gemeldet. Vektoren mit Verläufen (`<aapt:attr>`),
+  `fillType` und transparenter Füllung werden korrekt gelesen und gerendert. SVG-Dateien werden überall (Quelle,
+  Ebenen, Satz) in Vektor-XML umgewandelt (Formen, Gruppen, Transformationen, Verläufe). Neue Ausgabe-Wahl
+  „Adaptive-XML + PNG“ oder „Nur PNG“ (mdpi–xxxhdpi, rund und eckig), dazu `<name>-playstore.png` (512 px).
+  Importierte 108-dp-Ebenen erscheinen in Vorschau und PNGs wie auf dem Gerät. Nach dem Erzeugen bietet das Studio an,
+  `android:icon`/`android:roundIcon` im Manifest zu setzen. / Asset Studio imports a picked XML/SVG launcher set,
+  converts SVG to vector XML, renders gradients, exports PNG-only or adaptive + PNG incl. a 512 px Play Store icon and
+  offers to update the manifest.
+
 ### Behoben / Fixed
+- **Veralteter `URL(String)`-Konstruktor** in `ai-client`, `agent`, `mcp`, `core:data` durch `URI.create(…).toURL()`
+  ersetzt. / Replaced the deprecated `URL(String)` constructor.
 - **Build-Warnung in build-logic:** `DownloadUtils` nutzt `URI.create(…).toURL()` statt des veralteten
   `URL(String)`-Konstruktors. / `DownloadUtils` no longer uses the deprecated `URL(String)` constructor.
 

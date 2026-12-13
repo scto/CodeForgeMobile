@@ -11,6 +11,19 @@ enum class StudioAction { STUDIO, DRAWABLE, ICON, IMPORT, M3 }
 /** Modus: Symbol oder Drawable. */
 enum class StudioMode { ICON, DRAWABLE }
 
+/** Ausgabe eines Launcher-Symbols. */
+enum class IconOutput {
+    /** Adaptive-XML (anydpi-v26) plus PNGs für ältere Android-Versionen. */
+    ADAPTIVE_AND_PNG,
+
+    /** Nur PNGs in allen Dichten. */
+    PNG_ONLY,
+}
+
+/** Angebot, `android:icon`/`android:roundIcon` im Manifest zu setzen. */
+@Immutable
+data class ManifestOffer(val iconName: String, val manifestPath: String, val currentIcon: String?)
+
 /** Quelle des Motivs. Identitäts-Gleichheit genügt (wird nur ersetzt, nie verändert). */
 @Immutable
 sealed interface StudioSource {
@@ -41,6 +54,13 @@ data class AssetStudioUiState(
     val backgroundLayer: StudioSource? = null,
     /** Eigene monochrome Ebene (Themed Icons); `null` = Vordergrund verwenden. */
     val monochrome: StudioSource.Vector? = null,
+    /** Ebenen sind vollflächige 108-dp-Ebenen (importiert) → Vorschau und PNGs zeigen nur die sichtbare Mitte. */
+    val fullBleed: Boolean = false,
+    val output: IconOutput = IconOutput.ADAPTIVE_AND_PNG,
+    /** Zusätzlich `<name>-playstore.png` (512 px) neben `res` erzeugen. */
+    val playStore: Boolean = true,
+    /** Gesetzt nach dem Erzeugen, wenn das Manifest noch auf ein anderes Symbol zeigt. */
+    val manifestOffer: ManifestOffer? = null,
 ) {
     /** Ob der Name ein gültiger Ressourcenname ist. */
     val nameValid: Boolean get() = com.codeforge.feature.assetstudio.logic.IconNames.isValidResourceName(name)
@@ -82,6 +102,16 @@ sealed interface AssetStudioIntent {
     data class AdaptiveXmlChosen(val uriString: String) : AssetStudioIntent
     /** `ic_launcher` des Projekts übernehmen (`mipmap-anydpi-v26/ic_launcher.xml`). */
     data object ImportProjectLauncher : AssetStudioIntent
+    /** Mehrere Dateien gemeinsam gewählt (Adaptive-XML, Hinter-/Vordergrund, Monochrom, colors.xml, SVG). */
+    data class AdaptiveSetChosen(val uriStrings: List<String>) : AssetStudioIntent
+    /** Ausgabe wählen. */
+    data class SetOutput(val output: IconOutput) : AssetStudioIntent
+    /** Play-Store-Symbol ein-/ausschalten. */
+    data class SetPlayStore(val enabled: Boolean) : AssetStudioIntent
+    /** Manifest wie angeboten anpassen. */
+    data object ApplyManifest : AssetStudioIntent
+    /** Angebot verwerfen. */
+    data object DismissManifest : AssetStudioIntent
     /** Dateien erzeugen. */
     data object Generate : AssetStudioIntent
 }

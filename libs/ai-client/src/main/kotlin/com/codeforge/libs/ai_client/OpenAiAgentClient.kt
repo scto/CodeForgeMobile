@@ -5,6 +5,7 @@ import com.codeforge.core.domain.ai.AiChatOptions
 import com.codeforge.libs.agent.LlmClient
 import com.codeforge.libs.agent.LlmRequest
 import com.codeforge.libs.agent.LlmStreamEvent
+import java.net.URI
 import java.net.URL
 import kotlinx.coroutines.flow.Flow
 
@@ -17,7 +18,7 @@ class OpenAiAgentClient(private val options: AiChatOptions) : LlmClient {
 
     override fun stream(request: LlmRequest): Flow<LlmStreamEvent> {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://api.openai.com/v1")
-        val url = if (baseUrl.endsWith("/chat/completions")) URL(baseUrl) else URL("$baseUrl/chat/completions")
+        val url = if (baseUrl.endsWith("/chat/completions")) URI.create(baseUrl).toURL() else URI.create("$baseUrl/chat/completions").toURL()
         val body = OpenAiAgentWire.buildBody(
             request.copy(maxTokens = options.maxTokens ?: request.maxTokens),
             options.model,

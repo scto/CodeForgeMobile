@@ -8,9 +8,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.feature.assetstudio.logic.AdaptiveIconImport
+import com.codeforge.feature.assetstudio.logic.AdaptiveSetImport
 import com.codeforge.feature.assetstudio.logic.AssetFilePlanner
 import com.codeforge.feature.assetstudio.logic.BackgroundSource
 import com.codeforge.feature.assetstudio.logic.IconRenderer
+import com.codeforge.feature.assetstudio.logic.SvgToVector
 import com.codeforge.feature.assetstudio.logic.VectorXmlReader
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -36,10 +38,25 @@ internal class StudioLayerLoader(private val context: Context) {
         return StudioSource.Raster(label, png, bmp.asImageBitmap())
     }
 
-    /** Vektor-XML als Vektorquelle (verlustfrei exportierbar). */
+    /** Vektor-XML oder SVG (wird umgewandelt) als Vektorquelle (verlustfrei exportierbar). */
     fun vector(label: String, xml: String): StudioSource.Vector {
-        val vector = VectorXmlReader.parse(xml) ?: error(Res.string(R.string.assetstudio_xml_unsupported))
-        return StudioSource.Vector(label, vector, xml)
+        val text = if (SvgToVector.isSvg(xml)) SvgToVector.convert(xml)?.xml ?: error(Res.string(R.string.assetstudio_xml_unsupported)) else xml
+        val vector = VectorXmlReader.parse(text) ?: error(Res.string(R.string.assetstudio_xml_unsupported))
+        return StudioSource.Vector(label, vector, text)
+    }
+
+    /** Bild oder SVG (an Inhalt erkannt). */
+    fun imageOrSvg(label: String, bytes: ByteArray): StudioSource {
+        val head = bytes.copyOf(minOf(bytes.size, SNIFF)).toString(Charsets.UTF_8)
+        return if (SvgToVector.isSvg(head)) vector(label, bytes.toString(Charsets.UTF_8)) else raster(label, bytes)
+    }
+
+    /** Gemeinsam gewählte Launcher-Dateien (siehe [AdaptiveSetImport]). */
+    fun importSet(uriStrings: List<String>, rootPath: String): Pair<Imported, List<String>> {
+        val picked = uriStrings.map { readUri(it) }.map { (n, b) -> AdaptiveSetImport.Picked(n, b.toString(Charsets.UTF_8)) }
+        val resDir = rootPath.takeIf { it.isNotEmpty() }?.let { AssetFilePlanner.findResDir(File(it)) }
+        val result = AdaptiveSetImport.resolve(picked, resDir) ?: error(Res.string(R.string.assetstudio_set_invalid))
+        return toImported(result.iconName, result.layers) to result.missing
     }
 
     /** Ergebnis eines Imports: Werte für den Zustand. */
@@ -56,6 +73,10 @@ internal class StudioLayerLoader(private val context: Context) {
     fun importAdaptive(name: String, xml: String, rootPath: String): Imported {
         val resDir = AssetFilePlanner.findResDir(File(rootPath)) ?: error(Res.string(R.string.assetstudio_no_res))
         val result = AdaptiveIconImport.resolve(xml, resDir) ?: error(Res.string(R.string.assetstudio_adaptive_invalid))
+        return toImported(name, result)
+    }
+
+    private fun toImported(name: String, result: AdaptiveIconImport.Result): Imported {
         val fg = result.foreground?.let(::toSource)
         val fgScale = when (val f = result.foreground) {
             is AdaptiveIconImport.Layer.VectorXml -> f.scale
@@ -93,6 +114,7 @@ internal class StudioLayerLoader(private val context: Context) {
 
     companion object {
         private const val MAX_PX = 1024
+        private const val SNIFF = 4096
 
         /** Hintergrund-Ebene für die XML-Dateien. */
         fun backgroundSource(state: AssetStudioUiState): BackgroundSource = when (val bg = state.backgroundLayer) {

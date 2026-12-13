@@ -12,6 +12,7 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -45,7 +46,7 @@ class AnthropicClient @Inject constructor() {
     fun stream(messages: List<AiChatMessage>, options: AiChatOptions): Flow<AiEvent> = flow {
         val baseUrl = AiHttpSupport.normalizeBaseUrl(options.baseUrl, "https://api.anthropic.com", listOf("/v1/messages", "/v1"))
         val apiKey = AiHttpSupport.cleanKey(options.apiKey)
-        val url = URL("$baseUrl/v1/messages")
+        val url = URI.create("$baseUrl/v1/messages").toURL()
 
         val systemMessages = messages.filter { it.role == AiRole.SYSTEM }.joinToString("\n\n") { it.content }
         val dialogMessages = messages.filter { it.role != AiRole.SYSTEM }

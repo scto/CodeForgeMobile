@@ -35,7 +35,7 @@ fun interface HttpFetcher {
 class UrlConnectionFetcher(private val maxBytes: Int = 2_000_000, private val timeoutMs: Int = 20_000) : HttpFetcher {
     override suspend fun fetch(method: String, url: String, headers: Map<String, String>, body: String?): HttpResponse =
         withContext(Dispatchers.IO) {
-            val conn = URL(url).openConnection() as HttpURLConnection
+            val conn = URI.create(url).toURL().openConnection() as HttpURLConnection
             try {
                 conn.requestMethod = method
                 conn.connectTimeout = timeoutMs
