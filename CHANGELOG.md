@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-13
+
 ### Geändert / Changed
 - **Projektvorlagen auf AGP 9.5.3 / Gradle 9.9.4** (wie CodeForgeMobile): Android- und Compose-Vorlagen, JVM-CLI;
   KSP 2.3.15; eingebautes Kotlin und neue DSL. Versionen der Vorlagen-Plugins erhöht, damit installierte Fassungen
