@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Sprach-Suiten aus dem Store:** Die Installation brach mit „Nur deklarative oder Sandbox-Plugins erlaubt: Enthält
+  ausführbare Datei“ ab. Eigene Suiten (`com.codeforge.plugin.*-suite`, Herausgeber codeforge) dürfen jetzt genau
+  ihre Tree-sitter-Bibliotheken (`native/<abi>/lib*.so`) und Sprachserver (`bin/<abi>/…`, `bin/run.sh`) mitbringen;
+  Plugin-Code bleibt verboten, alle anderen Store-Regeln gelten weiter. `libxml2-utils` steht auf der Freigabeliste
+  (XML-Suite). / First-party language suites install from the store.
+
 ### Hinzugefügt / Added
 - **Theme-Builder nach dem Vorbild von MaterialKolor:** Kopf mit großer Grundfarbe, HCT-Werten und Hinweis, wenn die
   Primärfarbe ruhiger als die Grundfarbe ist; Mischen (zufällige Grundfarbe, Stil und eigene Paletten sperrbar),

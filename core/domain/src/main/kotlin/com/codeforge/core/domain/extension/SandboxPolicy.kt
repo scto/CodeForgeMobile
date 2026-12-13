@@ -42,5 +42,9 @@ object SandboxPolicy {
 
     /** Store-Regel: deklarativ wie bisher – oder ein Sandbox-Plugin. */
     fun storeInstallViolation(fileNames: List<String>, manifest: PluginManifest, allowTools: Boolean = false): String? =
-        if (manifest.sandbox) storeViolation(fileNames, manifest) else DeclarativeOnly.violation(fileNames, manifest, allowTools)
+        when {
+            manifest.sandbox -> storeViolation(fileNames, manifest)
+            FirstPartySuitePolicy.matches(manifest) -> FirstPartySuitePolicy.violation(fileNames, manifest, allowTools)
+            else -> DeclarativeOnly.violation(fileNames, manifest, allowTools)
+        }
 }
