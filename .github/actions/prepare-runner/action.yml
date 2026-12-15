@@ -36,7 +36,10 @@ runs:
     - name: Abhängigkeiten installieren
       shell: bash
       run: |
-        sudo apt-get update
+        # Fremdquellen des Runner-Images (z. B. packages.microsoft.com) liefern zeitweise 403 und brechen sonst
+        # das ganze Update ab; gebraucht werden nur Ubuntu-Pakete.
+        sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+        sudo apt-get update || sudo apt-get update -o APT::Update::Error-Mode=any || true
         sudo apt-get install -y --no-install-recommends \
           git gnupg curl zip unzip jq python3 binutils dpkg apt-utils rsync
 

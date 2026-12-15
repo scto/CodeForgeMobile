@@ -26,6 +26,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   genaue Vorschau gerendert ist, und rot bei einem Fehler. / Gutter icons show rendered/failed state of exact previews.
 
 ### Geändert / Changed
+- APT-Build: `prepare-runner` entfernt die Microsoft-Paketquellen des Runner-Images vor `apt-get update` (403 brach den
+  Assemble-Schritt ab). / Runner drops Microsoft apt sources that returned 403.
 - Bereich der genauen Vorschau auf UI3 umgestellt (`CfCard`, `CfPrimaryButton`, `CfListRow`, `CfEmptyState`). /
   Exact preview pane migrated to UI3.
 
