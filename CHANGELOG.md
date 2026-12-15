@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.12.1] - 2026-12-15
+
 ### Behoben / Fixed
 - **Absturz beim Markieren in der Meldungsleiste:** Wechselte eine Gruppe während des Markierens von „läuft“ zu
   „fertig“ (z. B. beim Update auf platform-tools 37.0.2), klappte sie automatisch zu und die App stürzte ab
