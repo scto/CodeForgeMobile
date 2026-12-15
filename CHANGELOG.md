@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.13.3] - 2026-12-15
+
 ### Geändert / Changed
 - **Genaue Compose-Vorschau bei Compose-Multiplatform-Modulen:** compose-ai-tools rendert KMP-Module (z. B. `:shared` der
   KMP-Vorlage) immer mit Skiko (Desktop), dessen native Bibliothek unter Android nicht lädt – der Lauf scheiterte mit
