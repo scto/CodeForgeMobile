@@ -1,0 +1,14 @@
+{
+  "id": "com.codeforge.plugin.mermaid-preview.code",
+  "name": "Mermaid-Vorschau",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Markdown Preview Mermaid Support (bierner.markdown-mermaid, MIT): zeigt Mermaid-Diagramme (Flussdiagramm, Sequenz, Klassen, Zustand, ER, Gantt, Mindmap …) aus ```mermaid-Blöcken in Markdown und aus .mmd-Dateien live in der Vorschau, im Farbschema der App. Mermaid 12.4.1 (MIT) wird beim ersten Öffnen einmalig geladen (5,7 MB, SHA-256 geprüft); danach ohne Netz.",
+  "entryPointClass": "com.codeforge.plugin.mermaid.MermaidPreviewPlugin",
+  "permissions": ["ui", "network"],
+  "activationEvents": ["onLanguage:markdown", "onFileOpen:*.{mmd,mermaid}"],
+  "minHostVersion": "3.6.1",
+  "categories": ["previews/diagrams", "previews/markdown"],
+  "tags": ["mermaid", "diagram", "flowchart", "sequence", "markdown", "preview"]
+}

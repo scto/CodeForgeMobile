@@ -1,0 +1,30 @@
+{
+  "id": "com.codeforge.plugin.error-lens.code",
+  "name": "Error Lens",
+  "version": "1.0.0",
+  "apiVersion": 7,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Error Lens (usernamehw.errorlens, MIT): zeigt Fehler, Warnungen und Hinweise der Sprachserver direkt am Ende der betroffenen Zeile – farbig nach Schweregrad, mit Quelle und Anzahl weiterer Meldungen. Schweregrad, Quelle und Länge einstellbar.",
+  "entryPointClass": "com.codeforge.plugin.errorlens.ErrorLensPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.14.0",
+  "categories": ["editors/diagnostics", "tools/quality"],
+  "tags": ["diagnostics", "errors", "warnings", "inline", "lint", "error lens"],
+  "contributes": {
+    "settings": {
+      "title": "Error Lens",
+      "items": [
+        { "key": "minSeverity", "type": "choice", "title": "Ab Schweregrad", "default": "warning",
+          "options": [
+            { "value": "error", "label": "Nur Fehler" },
+            { "value": "warning", "label": "Fehler und Warnungen" },
+            { "value": "info", "label": "Auch Informationen" },
+            { "value": "hint", "label": "Alles (auch Hinweise)" }
+          ] },
+        { "key": "showSource", "type": "boolean", "title": "Quelle anzeigen (z. B. kotlin, ktlint)", "default": "true" },
+        { "key": "showCount", "type": "boolean", "title": "Weitere Meldungen der Zeile zählen (+2)", "default": "true" },
+        { "key": "maxLength", "type": "number", "title": "Höchstlänge der Meldung", "default": "100", "min": 20, "max": 160 }
+      ]
+    }
+  }
+}

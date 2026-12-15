@@ -21,13 +21,13 @@ object RequirementPolicy {
         RequirementManager.PKG to setOf(
             "clang", "cmake", "nodejs", "python", "golang", "rust", "rust-analyzer", "flutter", "ruff", "shfmt", "shellcheck",
             "taplo", "gopls", "dart", "neocmakelsp", "ktlint", "git", "jq", "ripgrep", "librsvg", "libxml2-utils", "openjdk-17", "openjdk-21", "openjdk-25",
-            "php", "sqlite", "marksman"
+            "php", "sqlite", "marksman", "android-tools"
         ),
         RequirementManager.NPM to setOf(
             "prettier", "typescript", "typescript-language-server", "pyright", "bash-language-server",
             "vscode-langservers-extracted", "yaml-language-server", "intelephense", "sql-language-server", "sql-formatter",
             "dockerfile-language-server-nodejs", "@vue/language-server@2", "svelte-language-server", "@astrojs/language-server",
-            "@tailwindcss/language-server", "@angular/language-server"
+            "@tailwindcss/language-server", "@angular/language-server", "markdownlint-cli2"
         ),
         RequirementManager.PIP to emptySet()
     )

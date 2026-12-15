@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die Code-Plugins unter `code-plugins/` müssen mit dem echten Parser gültig sein und API 4 oder 5 nutzen. */
+/** Die Code-Plugins unter `code-plugins/` müssen mit dem echten Parser gültig sein und API 4 bis CURRENT nutzen. */
 class CodePluginsValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
         .map { File(it, "code-plugins") }.first { it.isDirectory }
@@ -16,9 +16,9 @@ class CodePluginsValidTest {
 
     @Test
     fun `alle Manifeste sind gültig`() {
-        assertEquals(13, manifests.size)
+        assertEquals(19, manifests.size)
         manifests.forEach { (name, m) ->
-            assertTrue(name, m.apiVersion in 4..5)
+            assertTrue(name, m.apiVersion in 4..PluginApiVersion.CURRENT)
             assertNotNull(name, m.entryPointClass)
             assertTrue(name, m.id.startsWith("com.codeforge.plugin.$name"))
             assertTrue(name, m.categories.isNotEmpty() && m.tags.isNotEmpty())
@@ -45,6 +45,6 @@ class CodePluginsValidTest {
         assertEquals(listOf("languages/jvm/kotlin"), ok.categories)
         assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","categories":["Sprachen"]}""").isFailure)
         assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","activationEvents":["onBoot"]}""").isFailure)
-        assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","apiVersion":7}""").isFailure)
+        assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","apiVersion":8}""").isFailure)
     }
 }

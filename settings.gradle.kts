@@ -119,6 +119,12 @@ include(
     ":code-plugins:ide-showcase",
     ":code-plugins:string-editor",
     ":code-plugins:hex-editor",
+    ":code-plugins:error-lens",
+    ":code-plugins:git-blame",
+    ":code-plugins:todo-tree",
+    ":code-plugins:adb-wireless",
+    ":code-plugins:github-actions",
+    ":code-plugins:mermaid-preview",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

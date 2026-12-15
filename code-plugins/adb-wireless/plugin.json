@@ -1,0 +1,30 @@
+{
+  "id": "com.codeforge.plugin.adb-wireless.code",
+  "name": "ADB über WLAN",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Android ADB over WLAN (HanWang.android-adb-wlan, MIT): koppelt ADB über „Kabelloses Debugging“ (Android 11+) – auch mit dem eigenen Handy über 127.0.0.1 – verbindet, zeigt Geräte, installiert die gebaute APK, startet die App und öffnet Logcat im Terminal. Ports aus der mDNS-Suche werden übernommen.",
+  "entryPointClass": "com.codeforge.plugin.adbwireless.AdbWirelessPlugin",
+  "permissions": ["ui", "shell", "commands", "files.read"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/android", "debugging/devices"],
+  "tags": ["adb", "wireless debugging", "wifi", "pairing", "install", "android", "logcat"],
+  "contributes": {
+    "requires": [{ "manager": "pkg", "name": "android-tools", "check": "adb" }],
+    "commands": [
+      { "id": "open", "title": "ADB über WLAN öffnen", "category": "ADB" },
+      { "id": "installLatest", "title": "Neueste APK installieren und starten", "category": "ADB" }
+    ],
+    "menus": {
+      "commandPalette": [{ "command": "open" }, { "command": "installLatest", "when": "projectOpen" }]
+    },
+    "settings": {
+      "title": "ADB über WLAN",
+      "items": [
+        { "key": "host", "type": "text", "title": "Host (eigenes Handy: 127.0.0.1)", "default": "127.0.0.1" },
+        { "key": "reinstall", "type": "boolean", "title": "Beim Installieren Daten behalten (-r)", "default": "true" }
+      ]
+    }
+  }
+}

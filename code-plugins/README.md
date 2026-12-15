@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Dreizehn Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Neunzehn Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -20,6 +20,12 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `string-editor` | `com.codeforge.plugin.string-editor.code` | Visueller Editor für `strings.xml` (portiert aus StringEditor, GPL-3.0): Symbol in der Seitenleiste mit allen String-Dateien, Liste + XML, Suche, Sortieren, Übersetzungen | `ui`, `files.read`, `files.write`, `editor`, `commands`, `events` | Start |
 | `ide-showcase` | `com.codeforge.plugin.ide-showcase.code` | API 5 komplett: Projektbaum mit Git-Status (Werkzeugfenster), Übersicht (Editor, Git, Befehle, Ereignisse, App-Einstellungen, Navigation), eigene Einstellungsseite, Statusleiste, Menüs, Tastenkürzel | alle API-5-Berechtigungen | Start |
 | `hex-editor` | `com.codeforge.plugin.hex-editor.code` | Hex-Editor nach VS Code Hex Editor: Hex/Text, Daten-Inspektor, Suche (Text, Hex mit `??`), Gehe zu Offset, Ersetzen/Einfügen/Löschen, Rückgängig, Speichern; Vorschau „Hex-Ansicht“ | `ui`, `commands`, `editor`, `files.read`, `files.write` | Start (Dateibaum-Kontextmenü, Editor-Menü, Palette) |
+| `error-lens` | `com.codeforge.plugin.error-lens.code` | Error Lens: Meldungen der Sprachserver am Zeilenende (API 7, Zeilenhinweise) | `editor` | Start |
+| `git-blame` | `com.codeforge.plugin.git-blame.code` | Git Blame der Cursorzeile am Zeilenende (`git blame --contents -`, auch ungespeichert) | `editor`, `shell` | Start |
+| `todo-tree` | `com.codeforge.plugin.todo-tree.code` | TODO/FIXME/HACK/BUG/XXX/NOTE des Projekts in der Seitenleiste, Filter, Suche, Sprung | `ui`, `editor`, `files.read`, `commands`, `file-events`, `project-events` | Start |
+| `adb-wireless` | `com.codeforge.plugin.adb-wireless.code` | ADB über WLAN: Koppeln (Code), Verbinden, Geräte, APK installieren und starten, Logcat | `ui`, `shell`, `commands`, `files.read` | Start |
+| `github-actions` | `com.codeforge.plugin.github-actions.code` | Workflow-Läufe, Jobs, Schritte, Logs; Neustart und Abbruch (Token) | `ui`, `network`, `files.read`, `commands` | Start |
+| `mermaid-preview` | `com.codeforge.plugin.mermaid-preview.code` | Mermaid-Diagramme aus Markdown und .mmd (Mermaid 12.4.1, einmal geladen, SHA-256) | `ui`, `network` | `onLanguage:markdown`, `onFileOpen:*.{mmd,mermaid}` |
 
 ## Bauen
 

@@ -1,0 +1,29 @@
+{
+  "id": "com.codeforge.plugin.git-blame.code",
+  "name": "Git Blame",
+  "version": "1.0.0",
+  "apiVersion": 7,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Git Blame (waderyan.gitblame, MIT) und der Blame-Zeile von GitLens: zeigt am Ende der Cursorzeile, wer sie zuletzt geändert hat, wann und mit welchem Commit – auch für ungespeicherte Änderungen (git blame --contents). Format und Datumsangabe einstellbar.",
+  "entryPointClass": "com.codeforge.plugin.gitblame.GitBlamePlugin",
+  "permissions": ["editor", "shell"],
+  "minHostVersion": "3.14.0",
+  "categories": ["git/history", "editors/annotations"],
+  "tags": ["git", "blame", "history", "author", "gitlens", "inline"],
+  "contributes": {
+    "requires": [{ "manager": "pkg", "name": "git", "check": "git" }],
+    "settings": {
+      "title": "Git Blame",
+      "items": [
+        { "key": "format", "type": "choice", "title": "Inhalt", "default": "full",
+          "options": [
+            { "value": "full", "label": "Autor, Zeit und Commit-Nachricht" },
+            { "value": "author", "label": "Autor und Zeit" },
+            { "value": "hash", "label": "Kurz-Hash, Autor und Zeit" }
+          ] },
+        { "key": "relativeDate", "type": "boolean", "title": "Zeit relativ (vor 3 Tagen)", "default": "true" },
+        { "key": "showUncommitted", "type": "boolean", "title": "Nicht committete Zeilen markieren", "default": "true" }
+      ]
+    }
+  }
+}

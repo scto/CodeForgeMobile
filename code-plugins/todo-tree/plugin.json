@@ -1,0 +1,29 @@
+{
+  "id": "com.codeforge.plugin.todo-tree.code",
+  "name": "Todo Tree",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Todo Tree (Gruntfuggly.todo-tree, MIT): sammelt TODO, FIXME, HACK, BUG, XXX und NOTE aus allen Kommentaren des Projekts in einer Seitenleiste – nach Datei gruppiert, mit Filter je Markierung, Suche und Sprung an die Zeile. Markierungen und ausgeschlossene Ordner einstellbar.",
+  "entryPointClass": "com.codeforge.plugin.todotree.TodoTreePlugin",
+  "permissions": ["ui", "editor", "files.read", "commands", "file-events", "project-events"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/navigation", "editors/annotations"],
+  "tags": ["todo", "fixme", "hack", "tasks", "comments", "todo tree"],
+  "contributes": {
+    "commands": [
+      { "id": "refresh", "title": "TODOs neu einlesen", "category": "Todo Tree" }
+    ],
+    "menus": {
+      "commandPalette": [{ "command": "refresh", "when": "projectOpen" }]
+    },
+    "settings": {
+      "title": "Todo Tree",
+      "items": [
+        { "key": "tags", "type": "text", "title": "Markierungen (durch Komma getrennt)", "default": "TODO,FIXME,HACK,BUG,XXX,NOTE" },
+        { "key": "exclude", "type": "text", "title": "Ausgeschlossene Ordner", "default": "build,.git,.gradle,node_modules,.idea,.kotlin,.cxx,target" },
+        { "key": "maxFileKb", "type": "number", "title": "Größte durchsuchte Datei (KB)", "default": "512", "min": 16, "max": 8192 }
+      ]
+    }
+  }
+}
