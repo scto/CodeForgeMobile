@@ -118,6 +118,7 @@ include(
     ":code-plugins:session-stats",
     ":code-plugins:ide-showcase",
     ":code-plugins:string-editor",
+    ":code-plugins:hex-editor",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Code-Plugin Hex-Editor** (`code-plugins/hex-editor`, API 5) nach dem Vorbild von VS Code Hex Editor: Hex- und
+  Textspalte (4/8/16 Bytes pro Zeile), Daten-Inspektor (binär, oktal, (u)int8–64, uint24, float32/64, UTF-8/16,
+  Unix-Zeit; Little/Big Endian), Suche nach Text oder Byte-Mustern mit `??`, Gehe zu Offset (hex, dezimal, relativ),
+  Ersetzen/Einfügen/Anhängen/Löschen mit Rückgängig/Wiederholen und Speichern. Öffnen über Dateibaum-Kontextmenü,
+  Editor-Menü, Befehlspalette (Strg+Alt+H); für Dateien im Editor zusätzlich die Vorschau „Hex-Ansicht“.
+  / Hex editor code plugin modelled on VS Code Hex Editor.
+
 ### Behoben
 - **Git im gemeinsamen Speicher:** Repos unter `/storage/emulated/…` bzw. `/sdcard` nutzt JGit jetzt ohne symbolische
   Links (`core.symlinks = false`). Kein abgelehnter `tmplink`-Versuch mehr beim Anlegen, Klonen von Repos mit Links

@@ -1,0 +1,37 @@
+{
+  "id": "com.codeforge.plugin.hex-editor.code",
+  "name": "Hex-Editor",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Hex-Editor nach dem Vorbild von VS Code Hex Editor: Binärdateien als Hex und Text ansehen und bearbeiten (Ersetzen, Einfügen, Löschen, Rückgängig), Daten-Inspektor (Ganzzahlen, Gleitkomma, UTF-8/16, Little/Big Endian), Suche nach Text oder Byte-Mustern mit ??-Platzhaltern und Sprung zu Offset. Öffnen über das Kontextmenü des Dateibaums, das Editor-Menü oder die Befehlspalette.",
+  "entryPointClass": "com.codeforge.plugin.hex.HexEditorPlugin",
+  "permissions": ["ui", "commands", "editor", "files.read", "files.write"],
+  "minHostVersion": "3.5.3",
+  "categories": ["editors/binary", "tools/files"],
+  "tags": ["hex", "binary", "bytes", "inspector", "editor"],
+  "contributes": {
+    "commands": [
+      { "id": "open", "title": "Im Hex-Editor öffnen", "category": "Hex-Editor" },
+      { "id": "openActive", "title": "Aktive Datei im Hex-Editor öffnen", "category": "Hex-Editor" }
+    ],
+    "menus": {
+      "fileTree/context": [{ "command": "open" }],
+      "editor/context": [{ "command": "openActive" }],
+      "commandPalette": [{ "command": "openActive", "when": "projectOpen" }]
+    },
+    "keybindings": [
+      { "command": "openActive", "key": "ctrl+alt+h" }
+    ],
+    "settings": {
+      "title": "Hex-Editor",
+      "items": [
+        { "key": "bytesPerRow", "type": "choice", "title": "Bytes pro Zeile", "default": "8",
+          "options": [{ "value": "4", "label": "4" }, { "value": "8", "label": "8" }, { "value": "16", "label": "16" }] },
+        { "key": "uppercase", "type": "boolean", "title": "Hex in Großbuchstaben", "default": "true" },
+        { "key": "littleEndian", "type": "boolean", "title": "Little Endian im Daten-Inspektor", "default": "true" },
+        { "key": "maxFileMb", "type": "number", "title": "Max. Dateigröße zum Bearbeiten (MB)", "default": "32", "min": 1, "max": 256 }
+      ]
+    }
+  }
+}
