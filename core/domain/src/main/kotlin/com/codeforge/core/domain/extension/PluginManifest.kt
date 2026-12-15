@@ -12,7 +12,7 @@ package com.codeforge.core.domain.extension
  */
 object PluginApiVersion {
     /** Aktuelle Version des Plugin-API-Vertrags. */
-    const val CURRENT: Int = 6
+    const val CURRENT: Int = 7
 
     /**
      * Kleinste API-Version für Code-Plugins. API 1 (`shell` und `lsp` ohne Berechtigung im Manifest) wurde in 3.3

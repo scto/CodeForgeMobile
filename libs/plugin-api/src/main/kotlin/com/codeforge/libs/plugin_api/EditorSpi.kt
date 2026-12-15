@@ -254,6 +254,41 @@ interface TestProvider {
     suspend fun run(filePath: String, tests: List<PluginTestItem>, console: RunConsole): Int
 }
 
+/**
+ * Hinweis am Ende einer Zeile (wie Error Lens oder die Blame-Zeile von GitLens). [line] ist 0-basiert, [kind] eine der
+ * Konstanten `KIND_*` (bestimmt die Farbe), [text] wird auf eine Zeile gekürzt. Seit API 7.
+ */
+data class LineAnnotation(val line: Int, val text: String, val kind: Int = KIND_INFO) {
+    companion object {
+        /** Fehler (Rot). */
+        const val KIND_ERROR = 1
+        /** Warnung (Gelb). */
+        const val KIND_WARNING = 2
+        /** Information (Blau). */
+        const val KIND_INFO = 3
+        /** Hinweis (Grau, z. B. Lint-Vorschläge). */
+        const val KIND_HINT = 4
+        /** Gedämpft (z. B. Git-Blame der aktuellen Zeile). */
+        const val KIND_MUTED = 5
+    }
+}
+
+/**
+ * Liefert Zeilenhinweise für die aktive Datei; wird nach Änderungen am Text, an den Diagnosen und beim Wechsel der
+ * Cursorzeile gerufen (gebündelt, 1,5 s Zeitlimit). Höchstens ein Hinweis je Zeile und Plugin wird gezeigt.
+ */
+fun interface LineAnnotationProvider {
+    /** Hinweise für [context] (Text, Cursor) mit den aktuellen [diagnostics] der Datei. */
+    suspend fun annotations(context: EditorContext, diagnostics: List<PluginDiagnostic>): List<LineAnnotation>
+}
+
+/** Seit API 7: Hinweise am Zeilenende. */
+object PluginAnnotationPoints {
+    /** Zeilenhinweise im Editor. Berechtigung `editor`. */
+    val LINE_ANNOTATION_PROVIDER: ExtensionPoint<LineAnnotationProvider> =
+        ExtensionPoint("editor.lineAnnotationProvider", PluginPermissions.EDITOR)
+}
+
 /** Seit API 3: weitere Andockstellen für Sprachen und Ausführen. */
 object PluginLanguagePoints {
     /** Zusätzliche Vervollständigung. Berechtigung `editor`. */

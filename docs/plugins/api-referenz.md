@@ -2,6 +2,8 @@
 
 > API 6 ändert die Code-API nicht; sie ergänzt nur das Manifest (Toolchains, Tree-sitter-Grammatiken, Einstellungen,
 > Befehle). Siehe [Plugin-System](plugin-system.md#api-versionen) und [Manifest-Referenz](manifest-referenz.md).
+>
+> API 7 (App 3.14) ergänzt Zeilenhinweise im Editor: [Abschnitt 5a](#5a-zeilenhinweise-api-7).
 
 Stand: 2026-11-27 · Status: Etappen 1–5 umgesetzt (siehe Abschnitt 9)
 
@@ -202,6 +204,27 @@ context.register(PluginUiPoints.SIDEBAR, object : PluginSidebarView {
 ```
 
 Beispiel: `code-plugins/string-editor`. Plugins, die das nutzen, setzen `"minHostVersion": "3.6.1"`.
+
+## 5a. Zeilenhinweise (API 7)
+
+Hinweise am Ende einer Zeile, wie Error Lens oder die Blame-Zeile von GitLens. Anmelden mit der Berechtigung `editor`
+und `"apiVersion": 7` (ältere Apps lehnen das Plugin dann ab, statt den Hinweis still zu übergehen):
+
+```kotlin
+context.register(
+    PluginAnnotationPoints.LINE_ANNOTATION_PROVIDER,
+    LineAnnotationProvider { editor, diagnostics ->
+        listOf(LineAnnotation(line = editor.cursorLine, text = "Hinweis", kind = LineAnnotation.KIND_MUTED))
+    }
+)
+```
+
+- Aufruf nach Änderungen am Text, an den Diagnosen und beim Wechsel der Cursorzeile (gebündelt nach 300 ms),
+  Zeitlimit 1,5 s; Ausnahmen landen im Plugin-Protokoll.
+- `kind`: `KIND_ERROR`, `KIND_WARNING`, `KIND_INFO`, `KIND_HINT`, `KIND_MUTED` (bestimmt die Farbe).
+- Je Plugin und Zeile zählt ein Hinweis; der Text wird auf die erste Zeile und 160 Zeichen gekürzt. Hinweise mehrerer
+  Plugins in derselben Zeile stehen hintereinander.
+- Beispiele: `code-plugins/error-lens` (Diagnosen) und `code-plugins/git-blame` (Prozess mit `git`).
 
 ## 6. Menüs, Tastenkürzel, Bedingungen (`plugin.json` → `contributes`)
 

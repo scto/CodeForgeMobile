@@ -113,6 +113,9 @@ data class EditorUiState(
     /** Inlay-Hints des Sprachservers für [inlayHintsPath]. */
     val inlayHints: List<com.codeforge.core.domain.model.LspInlayHint> = emptyList(),
     val inlayHintsPath: String? = null,
+    /** Zeilenhinweise aus Plugins (API 7, z. B. Error Lens, Git Blame) für [lineAnnotationsPath]. */
+    val lineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation> = emptyList(),
+    val lineAnnotationsPath: String? = null,
     /** Geöffnete Befehlspalette, sonst `null`. */
     val commandPalette: com.codeforge.libs.command_palette_api.CommandPaletteState? = null,
     /** Geöffnetes „Datei schnell öffnen“, sonst `null`. */
@@ -212,6 +215,10 @@ data class EditorUiState(
     /** Inlay-Hints der aktiven Datei. */
     val activeInlayHints: List<com.codeforge.core.domain.model.LspInlayHint>
         get() = if (inlayHintsPath != null && inlayHintsPath == activeFile?.path) inlayHints else emptyList()
+
+    /** Zeilenhinweise der aktiven Datei. */
+    val activeLineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation>
+        get() = if (lineAnnotationsPath != null && lineAnnotationsPath == activeFile?.path) lineAnnotations else emptyList()
 
     /** Aktive Datei oder `null`. */
     val activeFile: OpenFile? get() = openFiles.getOrNull(activeFileIndex)

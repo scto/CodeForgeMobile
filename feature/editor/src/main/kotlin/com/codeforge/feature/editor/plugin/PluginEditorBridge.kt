@@ -14,6 +14,8 @@ import com.codeforge.libs.command_palette_api.PaletteCategory
 import com.codeforge.libs.command_palette_api.PaletteItem
 import com.codeforge.libs.plugin_api.EditorAction
 import com.codeforge.libs.plugin_api.EditorContext
+import com.codeforge.libs.plugin_api.LineAnnotation
+import com.codeforge.libs.plugin_api.PluginAnnotationPoints
 import com.codeforge.libs.plugin_api.EditorEffect
 import com.codeforge.libs.plugin_api.PluginDiagnostic
 import com.codeforge.libs.plugin_api.PluginExtensionPoints
@@ -40,6 +42,10 @@ class PluginEditorBridge(
     // Aktionen aus Schnellkorrektur-Quellen gibt es nur für den Moment der Anzeige; Zugriff über ein Token.
     private val transient = ConcurrentHashMap<String, Contribution<EditorAction>>()
     private val tokens = AtomicLong()
+
+    /** Ob ein Plugin Zeilenhinweise liefert (sonst spart der Editor die Abfrage). */
+    val hasLineAnnotationProviders: Boolean
+        get() = registry.contributions(PluginAnnotationPoints.LINE_ANNOTATION_PROVIDER).isNotEmpty()
 
     /** Einträge der Befehlspalette: alle für [context] verfügbaren Aktionen. */
     fun paletteItems(context: EditorContext): List<PaletteItem> = available(context).map { (owner, action) ->
@@ -85,6 +91,20 @@ class PluginEditorBridge(
         registry.contributions(PluginLanguagePoints.HOVER_PROVIDER).firstNotNullOfOrNull { provider ->
             guarded(provider.pluginId, "hover", FAST_TIMEOUT_MS) { provider.value.hover(context) }.getOrNull()?.takeIf { it.isNotBlank() }
         }
+
+    /** Zeilenhinweise aller Quellen (API 7): je Plugin und Zeile höchstens einer, Text auf eine Zeile gekürzt. */
+    suspend fun lineAnnotations(context: EditorContext, diagnostics: List<PluginDiagnostic>): List<LineAnnotation> {
+        val lines = context.text.count { it == '\n' } + 1
+        return registry.contributions(PluginAnnotationPoints.LINE_ANNOTATION_PROVIDER).flatMap { provider ->
+            guarded(provider.pluginId, "lineAnnotations", ANNOTATION_TIMEOUT_MS) {
+                provider.value.annotations(context, diagnostics)
+            }.getOrDefault(emptyList())
+                .filter { it.line in 0 until lines && it.text.isNotBlank() }
+                .distinctBy { it.line }
+                .take(MAX_ANNOTATIONS)
+                .map { it.copy(text = oneLine(it.text)) }
+        }
+    }
 
     /** Palette-Einträge der Ausführen-/Test-Aufgaben für [projectRoot]. */
     fun runTaskItems(projectRoot: String, runPrefix: String, testPrefix: String): List<PaletteItem> =
@@ -170,6 +190,15 @@ class PluginEditorBridge(
         private const val TIMEOUT_MS = 30_000L
         private const val FAST_TIMEOUT_MS = 2_000L
         private const val MAX_COMPLETIONS = 200
+        private const val ANNOTATION_TIMEOUT_MS = 1_500L
+        private const val MAX_ANNOTATIONS = 2_000
+        private const val MAX_ANNOTATION_CHARS = 160
+
+        // Erste nichtleere Zeile, gekürzt (Zeilenhinweise stehen in einer Zeile hinter dem Code).
+        internal fun oneLine(text: String): String {
+            val first = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+            return if (first.length <= MAX_ANNOTATION_CHARS) first else first.take(MAX_ANNOTATION_CHARS - 1) + "…"
+        }
 
         private fun refOf(pluginId: String, action: EditorAction) = "$pluginId/${action.id}"
 

@@ -205,6 +205,10 @@ class EditorViewModel @Inject constructor(
     }
 
     init {
+        editorActions?.let(::observeLineAnnotations)
+    }
+
+    init {
         // Ergebnis der genauen Vorschau (gerendert/fehlgeschlagen) an den @Preview-Randsymbolen zeigen.
         viewModelScope.launch {
             previewBridge.renderStatus.collect { all ->
@@ -1642,6 +1646,43 @@ class EditorViewModel @Inject constructor(
         }
     }
 
+    // Zeile (0-basiert) des Cursors in der aktiven Datei.
+    private fun caretLine(caret: CaretSnapshot?): Int? {
+        val text = _uiState.value.activeFile?.content ?: return null
+        val cursor = caret?.cursor?.coerceIn(0, text.length) ?: return null
+        return text.subSequence(0, cursor).count { it == '\n' }
+    }
+
+    // Zeilenhinweise aus Plugins (API 7): nach Text-, Diagnose- oder Cursorzeilen-Änderung, gebündelt.
+    @OptIn(FlowPreview::class)
+    private fun observeLineAnnotations(bridge: PluginEditorBridge) {
+        viewModelScope.launch {
+            combine(
+                _uiState.map { Triple(it.activeFile?.path, it.activeFile?.content, it.activeDiagnostics) }.distinctUntilChanged(),
+                caretFlow.map(::caretLine).distinctUntilChanged()
+            ) { file, _ -> file }
+                .debounce(ANNOTATION_DEBOUNCE_MS)
+                .collectLatest { (path, text, diagnostics) -> refreshLineAnnotations(bridge, path, text, diagnostics) }
+        }
+    }
+
+    private suspend fun refreshLineAnnotations(
+        bridge: PluginEditorBridge,
+        path: String?,
+        text: String?,
+        diagnostics: List<com.codeforge.core.domain.model.LspDiagnostic>
+    ) {
+        val annotations = if (path == null || text == null || !bridge.hasLineAnnotationProviders) {
+            emptyList()
+        } else {
+            editorContext(lastCaret)?.let { bridge.lineAnnotations(it, pluginDiagnostics(it.text, diagnostics)) }.orEmpty()
+        }
+        _uiState.update {
+            if (it.lineAnnotations == annotations && it.lineAnnotationsPath == path) it
+            else it.copy(lineAnnotations = annotations, lineAnnotationsPath = path)
+        }
+    }
+
     private fun pluginDiagnostics(text: String, diagnostics: List<com.codeforge.core.domain.model.LspDiagnostic>): List<PluginDiagnostic> = diagnostics.map { d ->
         PluginDiagnostic(
             message = d.message,
@@ -2320,6 +2361,7 @@ class EditorViewModel @Inject constructor(
     }
 
     companion object {
+        private const val ANNOTATION_DEBOUNCE_MS = 300L
         private val REFACTOR_KINDS = listOf("refactor", "source")
         private const val MAX_ACTION_MESSAGE = 500
         private const val MAX_RUN_LINES = 2_000
