@@ -1,0 +1,214 @@
+{
+  "id": "com.codeforge.plugin.protobuf-suite",
+  "name": "Protobuf Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Protocol Buffers komplett: Sprachserver protols (Rust, im Plugin für arm64-v8a, armeabi-v7a und x86_64 enthalten) mit Vervollständigung, Diagnosen, Hover, Sprung zur Definition über Imports und Umbenennen; Formatieren mit clang-format, TextMate-Grammatik und 36 Snippets aus vscode-proto3 sowie Befehle (protoc-Prüfung, Übersicht).",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "protols",
+        "label": "protols (Protocol Buffers)",
+        "languages": [
+          "proto"
+        ],
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "protols"
+        ],
+        "rootMarkers": [
+          "buf.yaml",
+          "buf.work.yaml",
+          ".git"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "proto",
+        "name": "proto",
+        "extensions": [
+          "proto"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-proto.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-proto.so",
+          "x86_64": "native/x86_64/libtree-sitter-proto.so",
+          "x86": "native/x86/libtree-sitter-proto.so"
+        },
+        "highlights": "queries/proto/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "proto",
+        "scopeName": "source.proto.suite",
+        "path": "textmate/proto.tmLanguage.json",
+        "extensions": [
+          "proto"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "proto",
+        "path": "snippets/proto.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "clang-format-proto",
+        "label": "clang-format (Protobuf)",
+        "extensions": [
+          "proto"
+        ],
+        "command": [
+          "clang-format",
+          "--style=${setting:formatStyle}",
+          "--assume-filename=${fileName}"
+        ],
+        "timeoutSeconds": 20
+      }
+    ],
+    "commands": [
+      {
+        "id": "protobuf.suite.protoc",
+        "title": "Protobuf: Datei mit protoc prüfen",
+        "category": "Protobuf",
+        "keywords": [
+          "protoc",
+          "prüfen",
+          "kompilieren"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "protoc -I. --descriptor_set_out=/dev/null \"${file}\" && echo OK"
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "protobuf.suite.list",
+        "title": "Protobuf: Nachrichten und Dienste auflisten",
+        "category": "Protobuf",
+        "keywords": [
+          "message",
+          "service",
+          "liste"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "grep -rn --include=*.proto -E '^\\s*(message|service|enum) ' ."
+          }
+        }
+      },
+      {
+        "id": "protobuf.suite.lsp",
+        "title": "Protobuf: Sprachserver konfigurieren (lsp.json)",
+        "category": "Protobuf",
+        "keywords": [
+          "protols",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Protobuf",
+      "group": "languages",
+      "icon": "code",
+      "order": 62,
+      "items": [
+        {
+          "key": "formatStyle",
+          "type": "choice",
+          "title": "clang-format-Stil",
+          "description": "Stil für das Formatieren von .proto-Dateien; „file“ nutzt eine .clang-format im Projekt.",
+          "default": "google",
+          "options": [
+            {
+              "value": "google",
+              "label": "Google"
+            },
+            {
+              "value": "llvm",
+              "label": "LLVM"
+            },
+            {
+              "value": "chromium",
+              "label": "Chromium"
+            },
+            {
+              "value": "mozilla",
+              "label": "Mozilla"
+            },
+            {
+              "value": "webkit",
+              "label": "WebKit"
+            },
+            {
+              "value": "file",
+              "label": "Datei .clang-format"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "clang",
+        "check": "clang-format"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.protobuf.grammar"
+    ]
+  },
+  "categories": [
+    "languages/data/protobuf",
+    "bundles"
+  ],
+  "tags": [
+    "protobuf",
+    "proto",
+    "grpc",
+    "lsp",
+    "protols"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "protols",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "formatting",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "clang-format-proto",
+      "settings": [
+        "formatStyle"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

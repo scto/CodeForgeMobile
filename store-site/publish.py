@@ -76,7 +76,9 @@ def collect(tmp):
             raise SystemExit(f"{g}/generate.py fehlgeschlagen (Exit {run.returncode}):\n" + "\n".join(detail))
         found += [z for z in sorted(out.glob("*.zip")) if not z.name.startswith("codeforge-")]
     # Sprach-Suiten: vorgebaut mit tool-plugins/suites/build_suites.py (braucht NDK, Cargo und Netz – daher nicht hier)
-    suites = sorted((REPO / "tool-plugins" / "suites" / "build" / "zips").glob("*-suite.zip"))
+    zips = REPO / "tool-plugins" / "suites" / "build" / "zips"
+    # Dazu Sprachserver mit eingebautem Programm (build_spell.py: typos, Harper).
+    suites = sorted(zips.glob("*-suite.zip")) + sorted(zips.glob("*.lsp.zip"))
     if not suites:
         print("Hinweis: keine Sprach-Suiten gefunden (vorher python3 tool-plugins/suites/build_suites.py) – sie fehlen im Katalog.")
     found += suites

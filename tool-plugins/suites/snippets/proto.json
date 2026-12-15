@@ -1,0 +1,263 @@
+{
+  "syntax proto3": {
+    "prefix": "sp3",
+    "body": [
+      "syntax = \"proto3\";"
+    ],
+    "description": "proto3 syntax"
+  },
+  "syntax proto2": {
+    "prefix": "sp2",
+    "body": [
+      "syntax = \"proto2\";"
+    ],
+    "description": "proto2 syntax"
+  },
+  "package": {
+    "prefix": "pkg",
+    "body": [
+      "package ${1:package.name};"
+    ],
+    "description": "package specifier"
+  },
+  "import": {
+    "prefix": "imp",
+    "body": [
+      "import \"${1:path/to/other/protos}.proto\";"
+    ],
+    "description": "import statement"
+  },
+  "option java_package": {
+    "prefix": "ojp",
+    "body": [
+      "option java_package = \"${1:java.package.name}\";"
+    ],
+    "description": "option java_package"
+  },
+  "option java_outer_classname": {
+    "prefix": "ojoc",
+    "body": [
+      "option java_outer_classname = \"${1:ClassName}\";"
+    ],
+    "description": "option java_outer_classname"
+  },
+  "option java_multiple_files": {
+    "prefix": "ojmf",
+    "body": [
+      "option java_multiple_files = ${1:true};"
+    ],
+    "description": "option java_multiple_files"
+  },
+  "option golang_package": {
+    "prefix": "ogp",
+    "body": [
+      "option go_package = \"${1}\";"
+    ],
+    "description": "option go_package"
+  },
+  "option cc_enable_arenas": {
+    "prefix": "ocea",
+    "body": [
+      "option cc_enable_arenas = ${1:true};"
+    ],
+    "description": "option cc_enable_arenas"
+  },
+  "option objc_class_prefix": {
+    "prefix": "oocp",
+    "body": [
+      "option objc_class_prefix = \"${1}\";"
+    ],
+    "description": "option objc_class_prefix"
+  },
+  "option optimize_for SPEED": {
+    "prefix": "o4s",
+    "body": [
+      "option optimize_for = SPEED;"
+    ],
+    "description": "option optimize_for SPEED"
+  },
+  "option optimize_for CODE_SIZE": {
+    "prefix": "o4cs",
+    "body": [
+      "option optimize_for = CODE_SIZE;"
+    ],
+    "description": "option optimize_for CODE_SIZE"
+  },
+  "option optimize_for LITE_RUNTIME": {
+    "prefix": "o4lr",
+    "body": [
+      "option optimize_for = LITE_RUNTIME;"
+    ],
+    "description": "option optimize_for LITE_RUNTIME"
+  },
+  "option deprecated": {
+    "prefix": "odep",
+    "body": [
+      "option deprecated = true;"
+    ],
+    "description": "option deprecated"
+  },
+  "option allow_alias": {
+    "prefix": "oaa",
+    "body": [
+      "option allow_alias = true;"
+    ],
+    "description": "option allow_alias"
+  },
+  "message": {
+    "prefix": "msg",
+    "body": [
+      "message ${1:MessageName} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "message"
+  },
+  "bool field": {
+    "prefix": "fbo",
+    "body": [
+      "bool ${1:field_name} = ${2:tag};"
+    ],
+    "description": "bool field"
+  },
+  "int32 field": {
+    "prefix": "fi32",
+    "body": [
+      "int32 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "int32 field"
+  },
+  "int64 field": {
+    "prefix": "fi64",
+    "body": [
+      "int64 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "int64 field"
+  },
+  "uint32 field": {
+    "prefix": "fu32",
+    "body": [
+      "uint32 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "uint32 field"
+  },
+  "uint64 field": {
+    "prefix": "fu64",
+    "body": [
+      "uint64 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "uint64 field"
+  },
+  "sint32 field": {
+    "prefix": "fs32",
+    "body": [
+      "sint32 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "sint32 field"
+  },
+  "sint64 field": {
+    "prefix": "fs64",
+    "body": [
+      "sint64 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "sint64 field"
+  },
+  "fixed32 field": {
+    "prefix": "ff32",
+    "body": [
+      "fixed32 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "fixed32 field"
+  },
+  "fixed64 field": {
+    "prefix": "ff64",
+    "body": [
+      "fixed64 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "fixed64 field"
+  },
+  "sfixed32 field": {
+    "prefix": "fsf32",
+    "body": [
+      "sfixed32 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "sfixed32 field"
+  },
+  "sfixed64 field": {
+    "prefix": "fsf64",
+    "body": [
+      "sfixed64 ${1:field_name} = ${2:tag};"
+    ],
+    "description": "sfixed64 field"
+  },
+  "float field": {
+    "prefix": "ffl",
+    "body": [
+      "float ${1:field_name} = ${2:tag};"
+    ],
+    "description": "float field"
+  },
+  "double field": {
+    "prefix": "fdo",
+    "body": [
+      "double ${1:field_name} = ${2:tag};"
+    ],
+    "description": "double field"
+  },
+  "string field": {
+    "prefix": "fst",
+    "body": [
+      "string ${1:field_name} = ${2:tag};"
+    ],
+    "description": "string field"
+  },
+  "bytes field": {
+    "prefix": "fby",
+    "body": [
+      "bytes ${1:field_name} = ${2:tag};"
+    ],
+    "description": "bytes field"
+  },
+  "map field": {
+    "prefix": "fm",
+    "body": [
+      "map<${1:key}, ${2:val}> ${3:field_name} = ${4:tag};"
+    ],
+    "description": "map field"
+  },
+  "oneof field": {
+    "prefix": "foo",
+    "body": [
+      "oneof ${3:name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "oneof field"
+  },
+  "enum": {
+    "prefix": "enum",
+    "body": [
+      "enum ${1:Name} {",
+      "  ${2:NAME}_UNSPECIFIED = 0;",
+      "  $0",
+      "}"
+    ],
+    "description": "enum mit 0-Wert"
+  },
+  "service": {
+    "prefix": "svc",
+    "body": [
+      "service ${1:Name}Service {",
+      "  rpc ${2:Get}(${2}Request) returns (${2}Response);",
+      "}"
+    ],
+    "description": "service mit rpc"
+  },
+  "method": {
+    "prefix": "rpc",
+    "body": [
+      "rpc ${1:MethodName} (${2:Request}) returns (${3:Response});"
+    ],
+    "description": "service method"
+  }
+}

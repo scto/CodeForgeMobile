@@ -12,6 +12,27 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt / Added
+- **Neue Plugins nach VS-Code-Extensions (Open VSX):** / New plugins modelled on Open VSX extensions:
+  - *Error Lens* (`error-lens.code`, nach usernamehw.errorlens): Meldungen der Sprachserver am Zeilenende, farbig nach
+    Schweregrad, mit Quelle und Anzahl.
+  - *Git Blame* (`git-blame.code`, nach waderyan.gitblame/GitLens): Autor, Zeit und Commit der Cursorzeile, auch für
+    ungespeicherte Änderungen (`git blame --contents -`).
+  - *Todo Tree* (`todo-tree.code`, nach Gruntfuggly.todo-tree): TODO/FIXME/HACK/BUG/XXX/NOTE in einer Seitenleiste mit
+    Filter, Suche und Sprung; Speichern liest die Datei neu ein.
+  - *ADB über WLAN* (`adb-wireless.code`, nach HanWang.android-adb-wlan): Koppeln mit Code (auch eigenes Handy über
+    127.0.0.1), Verbinden, Geräte, APK installieren und starten, Logcat im Terminal; Ports aus `adb mdns services`.
+  - *GitHub Actions* (`github-actions.code`, nach GitHub.vscode-github-actions): Läufe, Jobs, Schritte und Logs,
+    Neustart (alle/fehlgeschlagene) und Abbruch; Repository aus `origin`, Token in den Einstellungen.
+  - *Mermaid-Vorschau* (`mermaid-preview.code`, nach bierner.markdown-mermaid): Diagramme aus ```mermaid-Blöcken und
+    .mmd-Dateien; Mermaid 12.4.1 wird einmalig geladen und per SHA-256 geprüft.
+  - *ShellCheck* und *markdownlint* als Werkzeug-Plugins (PT-Menü); ShellCheck ist jetzt Teil des Shell-Bundles.
+  - *Rainbow CSV/TSV* als Grammatiken (nach mechatroner.rainbow-csv): jede Spalte in eigener Farbe.
+  - *Material Icon Theme* (PKief, MIT) als Icon-Paket mit über 1100 Symbolen (aus der VSIX, SVG → PNG).
+  - *Protobuf Suite* mit protols (Rust, im Plugin), tree-sitter-proto, Grammatik und Snippets aus vscode-proto3 und
+    clang-format; *typos* (Tippfehler im Code) und *Harper* (englische Grammatik) als Sprachserver mit eingebautem
+    Programm (`tool-plugins/suites/build_spell.py`, `build_rust_crate.sh`).
+- **Plugin-API 7: Zeilenhinweise** (`PluginAnnotationPoints.LINE_ANNOTATION_PROVIDER`, `LineAnnotation`): Hinweise am
+  Zeilenende, gezeichnet als eigener Inlay-Hint im Sora-Editor. / Plugin API 7 adds end-of-line annotations.
 - **Warmer Renderer für die genaue Compose-Vorschau:** Die App startet den Vorschau-Daemon von compose-ai-tools
   (compose-preview-daemon, Protokoll v2) direkt aus `build/compose-previews/daemon-launch.json` und hält die
   Robolectric-JVM warm. „Vorbereiten“ führt einmal `composePreviewDaemonStart` + `composePreviewDiscover` im Build-Panel

@@ -33,6 +33,7 @@ Aufruf: python3 tool-plugins/suites/build_suites.py [ausgabeordner]   (Standard:
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -82,6 +83,7 @@ TS_SOURCES = {
                    "6310671b24d4e04b803577b1c675d765cbd5773b"),
     "smali": ("https://github.com/tree-sitter-grammars/tree-sitter-smali.git", "cdf4fd71a6e24cc1da5b1061420f2489fc9e8ff3"),
     "aidl": ("https://github.com/amaanq/tree-sitter-aidl.git", "cd47fab6e1240d5b93e64e91953b9a5985e50b85"),
+    "proto": ("https://github.com/coder3101/tree-sitter-proto.git", "68a898a1715f1b0fce0d21ae6d1f4e24c60fcb2c"),
     # Groovy und die Sprachen der VS-Code-Sprachserver (MIT)
     "groovy": ("https://github.com/murtaza64/tree-sitter-groovy.git", "2a6ddd558b6aa39c5b77d8db9fe9baf817486b2c"),
     "html": ("https://github.com/tree-sitter/tree-sitter-html.git", "73a3947324f6efddf9e17c0ea58d454843590cc0"),
@@ -175,11 +177,12 @@ FEATURES = {
     "svelte": ALL_FEATURES,
     "astro": ALL_FEATURES,
     "gradle": ["completion", "diagnostics", "navigation"],
+    "protobuf": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename"],
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
 LSP_SETTINGS = {"groovy": ["heapMb"], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
                 "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
-                "kotlin": ["lspServer"], "java": ["lspServer"], "vue": [], "svelte": ["heapMb"], "astro": ["heapMb"], "gradle": ["heapMb"]}
+                "kotlin": ["lspServer"], "java": ["lspServer"], "vue": [], "svelte": ["heapMb"], "astro": ["heapMb"], "gradle": ["heapMb"], "protobuf": []}
 
 
 def _jvm_formatter(name):
@@ -1433,11 +1436,82 @@ def gradle_suite():
     }
 
 
+
+# Sprachserver von crates.io, für Android gebaut mit build_rust_crate.sh: Name → (Crate, Version, Programm, Herkunft).
+CRATES = {
+    "protols": ("protols", "0.14.1", "protols", "https://github.com/coder3101/protols – MIT-Lizenz"),
+}
+# Angepasste Abhängigkeiten je Crate (patches/<ordner>, siehe PATCH.md dort).
+CRATE_PATCHES = {"protols": "waitpid-any=patches/waitpid-any-0.3.0"}
+
+
+def protobuf():
+    # protols (Rust, im Plugin) für .proto: Vervollständigung, Diagnosen (über tree-sitter-proto), Hover, Sprung zur
+    # Definition über Imports, Umbenennen; Formatieren übernimmt clang-format (Paket clang).
+    lsp = {"id": "protols", "label": "protols (Protocol Buffers)", "languages": ["proto"],
+           "command": ["/system/bin/sh", "${pluginDir}/bin/run.sh", "protols"],
+           "rootMarkers": ["buf.yaml", "buf.work.yaml", ".git"]}
+    fmt = {"id": "clang-format-proto", "label": "clang-format (Protobuf)", "extensions": ["proto"],
+           "command": ["clang-format", "--style=${setting:formatStyle}", "--assume-filename=${fileName}"],
+           "timeoutSeconds": 20}
+    term = lambda cid, title, cmd, kw, file=False: _term(f"protobuf.suite.{cid}", f"Protobuf: {title}", cmd, kw, file)
+    return {
+        "lang": "protobuf", "name": "Protobuf Suite",
+        "languages": [_language("proto", "proto", "src", "source.proto", "suite:proto.tmLanguage.json", ["proto"])],
+        "lsp": lsp, "formatter": fmt,
+        "settings": [_choice("formatStyle", "clang-format-Stil", "Stil für das Formatieren von .proto-Dateien; "
+                             "„file“ nutzt eine .clang-format im Projekt.", "google",
+                             [("google", "Google"), ("llvm", "LLVM"), ("chromium", "Chromium"), ("mozilla", "Mozilla"),
+                              ("webkit", "WebKit"), ("file", "Datei .clang-format")])],
+        "requires": [gen._r("pkg", "clang", "clang-format")],
+        "permissions": [NATIVE, SHELL], "provides": _store("protobuf.grammar"), "bundle": "crate:protols",
+        "textmate_notice": "* TextMate-Grammatik und Snippets: zxh0/vscode-proto3 (https://github.com/zxh0/vscode-proto3, "
+                           "Commit 5563d58b), MIT-Lizenz.",
+        "commands": [
+            term("protoc", "Datei mit protoc prüfen", 'protoc -I. --descriptor_set_out=/dev/null "${file}" && echo OK',
+                 ["protoc", "prüfen", "kompilieren"], file=True),
+            term("list", "Nachrichten und Dienste auflisten", "grep -rn --include=*.proto -E '^\\s*(message|service|enum) ' .",
+                 ["message", "service", "liste"]),
+            _cmd("protobuf.suite.lsp", "Protobuf: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["protols", "lsp", "sprachserver"]),
+        ],
+        "description": "Protocol Buffers komplett: Sprachserver protols (Rust, im Plugin für arm64-v8a, armeabi-v7a und "
+                       "x86_64 enthalten) mit Vervollständigung, Diagnosen, Hover, Sprung zur Definition über Imports und "
+                       "Umbenennen; Formatieren mit clang-format, TextMate-Grammatik und 36 Snippets aus vscode-proto3 "
+                       "sowie Befehle (protoc-Prüfung, Übersicht).",
+        "tags": ["protobuf", "proto", "grpc", "lsp", "protols"], "categories": ["languages/data/protobuf", "bundles"],
+    }
+
+
+def _bundle_crate(name, folder):
+    """Sprachserver von crates.io (CRATES), für Android gebaut mit build_rust_crate.sh (Cache .cache/crate-<crate>-<v>)."""
+    crate, version, exe, origin = CRATES[name]
+    built = CACHE / f"crate-{crate}-{version}"
+    if not all((built / abi / exe).is_file() for abi in BUNDLED_ABIS):
+        env = dict(os.environ, CRATE_PATCHES=" ".join(
+            f"{p.split('=')[0]}={HERE / p.split('=', 1)[1]}" for p in CRATE_PATCHES.get(name, "").split() if p))
+        subprocess.run(["bash", str(HERE / "build_rust_crate.sh"), crate, version, exe, str(built)], check=True, env=env)
+    bin_dir = folder / "bin"
+    for abi in BUNDLED_ABIS:
+        (bin_dir / abi).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(built / abi / exe, bin_dir / abi / exe)
+    (bin_dir / "run.sh").write_text(RUN_SH, encoding="utf-8")
+    for src in sorted((Path.home() / ".cargo" / "registry" / "src").glob(f"*/{crate}-{version}")):
+        lic = next((src / n for n in ("LICENSE", "LICENSE-MIT", "LICENSE.md") if (src / n).is_file()), None)
+        if lic:
+            shutil.copy2(lic, folder / "licenses" / f"{crate}.txt")
+            break
+    return (f"* {exe} {version}: {origin}; für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit "
+            "tool-plugins/suites/build_rust_crate.sh (cargo install --locked)."
+            + ("".join(f"\n  Angepasste Abhängigkeit {p.split('=')[0]} (MIT OR Apache-2.0): tool-plugins/suites/"
+                       f"{p.split('=', 1)[1]}, siehe PATCH.md." for p in CRATE_PATCHES.get(name, "").split())))
+
 SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig, flutter, yaml, toml, typescript, rust,
-          aidl, properties, log, smali, groovy, html, css, markdown, go, php, sql, dockerfile, vue, svelte, astro, gradle_suite]
+          aidl, properties, log, smali, groovy, html, css, markdown, go, php, sql, dockerfile, vue, svelte, astro, gradle_suite,
+          protobuf]
 ORDER = {"aidl": 32, "properties": 56, "log": 110, "smali": 112, "kotlin": 10, "java": 20, "xml": 30, "dart": 40, "flutter": 45, "json": 50, "yaml": 52, "toml": 54, "bash": 60,
          "python": 70, "typescript": 75, "cpp": 80, "rust": 85, "lua": 90, "zig": 100, "groovy": 25, "html": 72,
-         "css": 73, "markdown": 58, "go": 82, "php": 74, "sql": 57, "dockerfile": 59, "vue": 76, "svelte": 77, "astro": 78, "gradle": 26}
+         "css": 73, "markdown": 58, "go": 82, "php": 74, "sql": 57, "dockerfile": 59, "vue": 76, "svelte": 77, "astro": 78, "gradle": 26, "protobuf": 62}
 
 
 def _bundle_emmylua(folder):
@@ -1609,6 +1683,7 @@ GRAMMAR_SRC = {
     "properties": "https://github.com/tree-sitter-grammars/tree-sitter-properties",
     "smali": "https://github.com/tree-sitter-grammars/tree-sitter-smali",
     "aidl": "https://github.com/amaanq/tree-sitter-aidl",
+    "proto": "https://github.com/coder3101/tree-sitter-proto",
     "groovy": "https://github.com/murtaza64/tree-sitter-groovy",
     "html": "https://github.com/tree-sitter/tree-sitter-html",
     "css": "https://github.com/tree-sitter/tree-sitter-css",
@@ -1671,6 +1746,8 @@ def build(spec, out):
         notices.append(_bundle_emmylua(folder))
     elif spec.get("bundle") == "rust-lsp":
         notices.append(_bundle_rust_lsp(lang, folder))
+    elif str(spec.get("bundle", "")).startswith("crate:"):
+        notices.append(_bundle_crate(spec["bundle"][len("crate:"):], folder))
     tools_note = ("* Sprachserver und Formatierer sind im Plugin enthalten (siehe oben)." if spec.get("bundle") else
                   "* Sprachserver und Formatierer werden nicht mitgeliefert; die App lädt sie nach Bestätigung "
                   "(contributes.requires).")

@@ -21,7 +21,7 @@ class SuitePluginsValidTest {
         assertEquals(
             listOf(
                 "aidl", "astro", "bash", "cpp", "css", "dart", "dockerfile", "flutter", "go", "gradle", "groovy", "html", "java", "json",
-                "kotlin", "log", "lua", "markdown", "php", "properties", "python", "rust", "smali", "sql", "svelte", "toml",
+                "kotlin", "log", "lua", "markdown", "php", "properties", "protobuf", "python", "rust", "smali", "sql", "svelte", "toml",
                 "typescript", "vue", "xml", "yaml", "zig",
             ),
             suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") }

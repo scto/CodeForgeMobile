@@ -1,0 +1,65 @@
+{
+  "id": "com.codeforge.plugin.typos.lsp",
+  "name": "typos (Rechtschreibung im Code)",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Nach der VS-Code-Extension typos (tekumara.typos-vscode, MIT): findet bekannte Tippfehler in Code, Kommentaren, Strings und Bezeichnern (getMesage, recieve, occured …) mit Schnellkorrektur – sprachunabhängig und mit wenig Fehlalarmen, läuft neben dem Sprachserver der Datei. Ausnahmen und Wörter über typos.toml im Projekt. Programm (Rust) im Plugin für ARM-Geräte (arm64-v8a, armeabi-v7a) enthalten, ohne Netz.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "typos-lsp",
+        "label": "typos-lsp",
+        "languages": [
+          "kotlin",
+          "java",
+          "xml",
+          "groovy",
+          "gradle",
+          "markdown",
+          "plaintext",
+          "python",
+          "javascript",
+          "typescript",
+          "go",
+          "rust",
+          "c",
+          "cpp",
+          "shellscript",
+          "yaml",
+          "toml",
+          "json",
+          "html",
+          "css",
+          "dart",
+          "lua",
+          "php",
+          "sql",
+          "proto",
+          "properties",
+          "gitcommit"
+        ],
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "typos-lsp"
+        ]
+      }
+    ]
+  },
+  "categories": [
+    "tools/quality",
+    "languages/text"
+  ],
+  "tags": [
+    "spelling",
+    "typos",
+    "spellcheck",
+    "lsp",
+    "quality"
+  ]
+}

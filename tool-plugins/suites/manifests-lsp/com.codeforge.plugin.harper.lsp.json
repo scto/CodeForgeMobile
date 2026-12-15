@@ -1,0 +1,43 @@
+{
+  "id": "com.codeforge.plugin.harper.lsp",
+  "name": "Harper (Englisch: Grammatik und Rechtschreibung)",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Nach der VS-Code-Extension Harper (elijah-potter.harper, Apache-2.0): schnelle Grammatik- und Rechtschreibprüfung für englische Texte in Markdown, Klartext und Commit-Nachrichten – mit Korrekturvorschlägen, komplett offline (keine Daten verlassen das Gerät). Nur Englisch. Programm (Rust) im Plugin für ARM-Geräte (arm64-v8a, armeabi-v7a) enthalten.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "harper-ls",
+        "label": "Harper",
+        "languages": [
+          "markdown",
+          "plaintext",
+          "gitcommit"
+        ],
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "harper-ls",
+          "--stdio"
+        ]
+      }
+    ]
+  },
+  "categories": [
+    "tools/quality",
+    "languages/text"
+  ],
+  "tags": [
+    "grammar",
+    "spelling",
+    "english",
+    "markdown",
+    "lsp",
+    "harper"
+  ]
+}
