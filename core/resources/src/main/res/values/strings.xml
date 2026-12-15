@@ -891,6 +891,7 @@
 
     <string name="pw_field_name">Project name</string>
     <string name="pw_field_package">Package name</string>
+    <string name="pw_location_shared_storage">Shared storage does not support symbolic links or executable files. Git, Gradle and npm only work partly there – better use a folder in the app storage (~/projects).</string>
     <string name="pw_field_location">Save location</string>
     <string name="pw_choose_directory">Choose folder</string>
     <string name="pw_select_directory_title">Select project location</string>

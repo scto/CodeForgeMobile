@@ -11,9 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Git im gemeinsamen Speicher:** Repos unter `/storage/emulated/…` bzw. `/sdcard` nutzt JGit jetzt ohne symbolische
+  Links (`core.symlinks = false`). Kein abgelehnter `tmplink`-Versuch mehr beim Anlegen, Klonen von Repos mit Links
+  bricht dort nicht mehr ab. Der Projekt-Assistent weist auf Speicherorte im gemeinsamen Speicher hin.
+  / Git on shared storage works without symbolic links; the project wizard warns about shared-storage locations.
+
 ## [3.12.1] - 2026-12-15
 
-### Behoben / Fixed
+### Behoben
 - **Absturz beim Markieren in der Meldungsleiste:** Wechselte eine Gruppe während des Markierens von „läuft“ zu
   „fertig“ (z. B. beim Update auf platform-tools 37.0.2), klappte sie automatisch zu und die App stürzte ab
   (`NoSuchElementException: Cannot find value for key` im SelectionManager). Eine berührte Gruppe bleibt jetzt offen.
@@ -67,7 +73,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   converts SVG to vector XML, renders gradients, exports PNG-only or adaptive + PNG incl. a 512 px Play Store icon and
   offers to update the manifest.
 
-### Behoben / Fixed
+### Behoben
 - **Veralteter `URL(String)`-Konstruktor** in `ai-client`, `agent`, `mcp`, `core:data` durch `URI.create(…).toURL()`
   ersetzt. / Replaced the deprecated `URL(String)` constructor.
 - **Build-Warnung in build-logic:** `DownloadUtils` nutzt `URI.create(…).toURL()` statt des veralteten
@@ -75,7 +81,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.11.2] - 2026-12-13
 
-### Behoben / Fixed
+### Behoben
 - **Build auf dem Gerät – protoc:** `:core:datastore` ermittelt `protoc` jetzt selbst: auf Android das Paket
   `protobuf` aus dem CodeForge-/Termux-Präfix bzw. `PATH` (unabhängig von der Daemon-Umgebung), sonst das
   Maven-Artefakt; Vorrang hat `-Pcodeforge.protoc=…` oder `PROTOC`. Fehlt es, erklärt eine klare Meldung
@@ -90,7 +96,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.11.1] - 2026-12-13
 
-### Behoben / Fixed
+### Behoben
 - **Voraussetzungen der Sprach-Suiten:** Mehrere aus dem Store installierte Suiten starteten ihre Installationen
   gleichzeitig – die Paketverwaltung verträgt das nicht, Programme blieben „fehlend“ (z. B. lemminx, libxml2-utils,
   kmp-lsp). Alle Installationen laufen jetzt über eine Sperre nacheinander, und ein fehlgeschlagenes Programm bricht
@@ -100,7 +106,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.11.0] - 2026-12-13
 
-### Behoben / Fixed
+### Behoben
 - **Sprach-Suiten aus dem Store:** Die Installation brach mit „Nur deklarative oder Sandbox-Plugins erlaubt: Enthält
   ausführbare Datei“ ab. Eigene Suiten (`com.codeforge.plugin.*-suite`, Herausgeber codeforge) dürfen jetzt genau
   ihre Tree-sitter-Bibliotheken (`native/<abi>/lib*.so`) und Sprachserver (`bin/<abi>/…`, `bin/run.sh`) mitbringen;
@@ -119,7 +125,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   lassen sich direkt aus dem Store installieren und aktualisieren (Kategorie `tool`, daher auch mit 3.10.0). /
   All 19 language suites are available in the store.
 
-### Behoben / Fixed
+### Behoben
 - **Code-Plugins unter AGP 9:** `dexPluginClasses` suchte die Klassen noch unter `tmp/kotlin-classes/release`; mit dem
   eingebauten Kotlin liegen sie unter `intermediates/built_in_kotlinc`. Gilt auch für die Plugin-Vorlagen (1.3.0). /
   Code plugins dex the classes from the AGP 9 built-in Kotlin output.
@@ -162,7 +168,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Compiler-Laufzeit für Kotlin 2.1.21 (eigene Version `composePreviewKotlin`). / Build upgraded to AGP 9.5.3,
   Gradle 9.9.4 and Kotlin 2.2.21 with built-in Kotlin and the new DSL.
 
-### Behoben / Fixed
+### Behoben
 - **Lua-Suite:** meldete „Fehlt: lua54“, weil das APT-Repo kein solches Paket hat. Lua 5.4.7 wird jetzt im Plugin
   mitgeliefert (für arm64-v8a, armeabi-v7a, x86_64); „Lua: Datei ausführen“ nutzt es. / Lua suite bundles Lua 5.4.
 - **Logcat-Panel:** Such- und Tag-Feld als UI3-Suchfelder – Platzhalter werden bei großer Systemschrift nicht mehr
@@ -180,7 +186,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.9.1] - 2026-12-11
 
-### Behoben / Fixed
+### Behoben
 - **Release-Notes:** Der Hinweis „mit dem Android-Debug-Schlüssel signiert“ entfällt (Releases werden mit dem
   Release-Schlüssel signiert, der Workflow bricht sonst ab); die Installationsanleitung nennt die aktuelle APK. Die
   englischen Notes zu 3.9.0 sind übersetzt. / Release notes no longer claim a debug-key signature, name the current
@@ -350,7 +356,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   CodeForge die höchste installierte, damit native Bibliotheken gekürzt werden; ohne NDK erscheint ein Hinweis.
   / Flutter builds only for the device ABI, APK size report, NDK fallback for stripping native libraries.
 
-### Behoben / Fixed
+### Behoben
 - **Riesige Flutter-/NDK-APKs (über 1 GB):** Die Geräte-NDKs liefern ihre Werkzeuge unter `prebuilt/linux-arm64`, AGP
   sucht `llvm-strip` aber immer unter `prebuilt/linux-x86_64` und packte deshalb `libapp.so` und Plugin-Bibliotheken
   samt Debug-Daten ein. CodeForge legt die Verknüpfung `linux-x86_64 → linux-arm64` jetzt bei der NDK-Installation
@@ -368,7 +374,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Abstand um das Symbol (0–100 %), Faltstil Pfeil-Symbol oder Marke mit Linie. / Code folding settings: icon size,
   padding and style.
 
-### Behoben / Fixed
+### Behoben
 - **Absturz beim Öffnen des Terminals** (3.7.0): `TermuxActivity.onResume` färbte die Sitzungsliste um, bevor die
   Verbindung zum Terminal-Dienst stand (`NullPointerException` in `termuxSessionListNotifyUpdated`). / Terminal crash
   on resume before the service connection.
@@ -509,7 +515,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   beschreibt, was er tut (Java→Kotlin- und XML→Compose-Scan); der Index für Abhängigkeits-Updates wird immer
   erstellt. / Indexing switch renamed to reflect that it only controls the converter scans.
 
-### Behoben / Fixed
+### Behoben
 - **Unlesbare Texte im Dunkelmodus:** Texte ohne eigene Farbe außerhalb von Scaffold/Surface erbten Schwarz;
   `CodeForgeTheme` setzt jetzt die Inhaltsfarbe. Editor-Tabs springen beim Öffnen nicht mehr unnötig zum gewählten Tab.
   / Dark-mode text colour fallback; editor tabs no longer scroll needlessly.
@@ -666,7 +672,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.6.2] - 2026-11-27
 
-### Behoben / Fixed
+### Behoben
 - **Ersteinrichtung installierte die SDK-Plattform 36:** Das Onboarding übergab `--platform 36`; jetzt
   `android-37.0` passend zu Build-/Platform-Tools 37. / Initial setup now installs platform 37 instead of 36.
 - **Flutter-Build zeigte nach „Got dependencies!“ minutenlang nichts:** `flutter build` läuft jetzt mit `-v`,
@@ -706,7 +712,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Plugin-API: Seitenleiste** (`PluginUiPoints.SIDEBAR`): Plugins setzen ein Symbol mit eigener Ansicht in die
   Leiste der Projekt-Seitenleiste. / Plugins can add an icon and view to the workspace sidebar.
 
-### Behoben / Fixed
+### Behoben
 - **Code-Plugins luden in Release-APKs nicht (seit 3.0.0):** R8 benannte die Kotlin-Standardbibliothek, Coroutines,
   `core.domain` und die Plugin-UI-API um, gegen die Plugins zur Laufzeit linken. Diese bleiben jetzt erhalten
   (Consumer-Regeln in `:libs:plugin-api` und `:libs:plugin-ui-api`). Debug-Builds waren nicht betroffen. / Code
@@ -776,7 +782,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   `buildFeatures.buildConfig`, entfernt Übergangsschalter in `gradle.properties` und meldet Paparazzi < 2.0.0-alpha05.
   / AGP 9 migration tool now follows Google's agp-9-upgrade skill (KSP/Hilt bumps, kapt → KSP, BuildConfig, flags).
 
-### Behoben / Fixed
+### Behoben
 - **„Mit OpenRouter anmelden“ blieb auf einer `localhost`-Adresse hängen:** Der Rückleitungs-Empfänger wurde von
   leeren Vorab-Verbindungen des Browsers (Preconnect) blockiert; jetzt wird jede Verbindung parallel mit Zeitlimit
   bedient. Erreicht die Rückleitung die App nicht (Android pausiert Apps im Hintergrund), lässt sich die Adresse aus
@@ -792,7 +798,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   wiederverwendet, Statistik lädt parallel. Ungültige Antworten ersetzen nie die letzte gute Fassung.
   / Store shows instantly: cached or bundled catalog first, conditional refresh in the background.
 
-### Behoben / Fixed
+### Behoben
 - Absturz beim Öffnen des Editors in 3.5.1 („Can't instantiate abstract class“): Cursor-Animator und Auswahlgriffe
   wurden per Reflection erzeugt, was R8 im Release-Build nicht sieht. / Editor crash on open in 3.5.1 release builds.
 
@@ -812,7 +818,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Daten & Datenschutz, Projektordner, Terminal, Protokolle) und „Info“; Versionskontrolle, KI, Terminal, Pakete,
   Protokolle, Projektordner, Compose-Vorschau, Hilfe und Info im neuen Stil. / “Extensions”, “System” and “Info” sections.
 
-### Behoben / Fixed
+### Behoben
 - Editor: **Sticky Scroll, Minimap und Pinch-Zoom** wirkten nicht – sie wurden über Komponenten/Methoden angesprochen,
   die es in sora-editor 0.24 nicht gibt. Jetzt über `props.stickyScroll`, `props.showMinimap` und `setScalable`.
   / Sticky scroll, minimap and pinch-to-zoom had no effect.
@@ -859,7 +865,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Beitragsart `contributes.features` (nur offizielle Plugins); Plugin-Autorenvorlagen 1.1.1 mit aktuellem SDK.
   / Debugger moved behind a plugin, off by default.
 
-### Behoben / Fixed
+### Behoben
 - Code-Faltung: Tippen auf die Faltmarken ging an die Haltepunkt-Fläche verloren. Jetzt faltet ein Tipp irgendwo auf
   die Randspalte einer faltbaren Zeile; mit Debugger-Plugin gehört die linke Hälfte den Haltepunkten, die rechte der
   Faltung. Faltmarken sind größer. / Fold markers did not react to taps.
@@ -889,7 +895,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.4.0] - 2026-11-26
 
-### Behoben / Fixed
+### Behoben
 
 - Absturz `IndexOutOfBoundsException` in `ColorMap.getColor` nach einem Theme-Wechsel (z. B. über die Theme-Vorschau): veraltete TextMate-Farb-IDs fallen auf die Textfarbe zurück, der Editor analysiert nach dem Wechsel neu. / Crash in `ColorMap.getColor` after switching the editor theme fixed.
 
@@ -1009,7 +1015,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   permissions and can be installed from the store.
 - Code-Plugin „Textwerkzeuge“ (`text-tools`, Sandbox): 17 Textaktionen. / Code plugin “Text tools” (sandboxed).
 
-### Behoben / Fixed
+### Behoben
 - Sandbox-Plugins luden nicht (Zeitüberschreitung): `Application.onCreate` lief auch im isolierten Prozess
   `:plugin_sandbox` und brachte ihn zum Absturz (Hilt, DataStore, Termux, Dienste). Dort wird jetzt nichts
   initialisiert (`@CustomInject`). Der Transport bricht bei totem Prozess sofort mit klarer Meldung ab und gibt die

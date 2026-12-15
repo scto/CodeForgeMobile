@@ -85,7 +85,8 @@ class GitRepositoryImpl @Inject constructor(
     private suspend fun <T> git(repoPath: String, block: suspend (Git) -> T): Result<T> =
         withContext(Dispatchers.IO) {
             try {
-                Result.success(Git.open(File(repoPath)).use { block(it) })
+                val dir = File(repoPath)
+                Result.success(Git.open(dir, GitFileSystems.forDirectory(dir)).use { block(it) })
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
                 Result.failure(friendly(t))
@@ -158,6 +159,7 @@ class GitRepositoryImpl @Inject constructor(
                 Git.cloneRepository()
                     .setURI(url)
                     .setDirectory(File(targetDir))
+                    .setFs(GitFileSystems.forDirectory(File(targetDir)))
                     .setProgressMonitor(monitor)
                     .apply { if (creds != null) setCredentialsProvider(creds) }
                     .call()
@@ -183,7 +185,7 @@ class GitRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             try {
                 val dir = File(repoPath).apply { mkdirs() }
-                Git.init().setDirectory(dir).setInitialBranch("main").call().use { git ->
+                Git.init().setDirectory(dir).setFs(GitFileSystems.forDirectory(dir)).setInitialBranch("main").call().use { git ->
                     if (initialCommitMessage == null) return@use Result.success(GitInitResult(false))
                     val ident = applyIdentity(git)
                         ?: return@use Result.success(

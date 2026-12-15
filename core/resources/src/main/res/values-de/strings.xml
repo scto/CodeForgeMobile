@@ -891,6 +891,7 @@
 
     <string name="pw_field_name">Projektname</string>
     <string name="pw_field_package">Package-Name</string>
+    <string name="pw_location_shared_storage">Der gemeinsame Speicher kennt keine symbolischen Links und keine ausführbaren Dateien. Git, Gradle und npm funktionieren dort nur eingeschränkt – besser einen Ordner im App-Speicher (~/projects) wählen.</string>
     <string name="pw_field_location">Speicherort</string>
     <string name="pw_choose_directory">Ordner wählen</string>
     <string name="pw_select_directory_title">Speicherort wählen</string>

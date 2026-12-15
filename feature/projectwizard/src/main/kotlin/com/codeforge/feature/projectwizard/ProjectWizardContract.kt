@@ -1,6 +1,7 @@
 // Modul: :feature:projectwizard
 package com.codeforge.feature.projectwizard
 
+import com.codeforge.core.domain.storage.SharedStorage
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.model.ProjectInputValidator
 import com.codeforge.core.domain.model.ProjectLanguage
@@ -43,6 +44,9 @@ data class ProjectWizardUiState(
 ) {
     /** Ob das Projekt erstellt werden kann. */
     val canCreate: Boolean get() = selected != null && !isGenerating
+
+    /** Speicherort im gemeinsamen Speicher (keine Links/Ausführrechte) – Assistent zeigt einen Hinweis. */
+    val targetOnSharedStorage: Boolean get() = SharedStorage.contains(targetDir)
 }
 
 /** Aktionen im Assistenten. */

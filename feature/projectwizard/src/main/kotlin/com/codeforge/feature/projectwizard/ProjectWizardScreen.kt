@@ -260,6 +260,14 @@ private fun GeneralGroup(state: ProjectWizardUiState, onEvent: (ProjectWizardUiE
                 CfIconButton(Icons.Filled.Folder, stringRes(CoreR.string.pw_choose_directory), { showDirPicker = true }, enabled = enabled)
             },
         )
+        if (state.targetOnSharedStorage) {
+            Text(
+                stringRes(CoreR.string.pw_location_shared_storage),
+                style = MaterialTheme.typography.labelSmall,
+                color = CfColors.rating,
+                modifier = Modifier.padding(horizontal = CfSpace.L, vertical = CfSpace.Xs),
+            )
+        }
     }
     if (showDirPicker) {
         ProjectDirectoryPickerDialog(
