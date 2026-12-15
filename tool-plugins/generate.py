@@ -58,6 +58,20 @@ LSP = [
      "npm install -g vscode-langservers-extracted"),
     ("yaml-language-server", "YAML Language Server", [("yaml-language-server", ["yaml"], ["yaml-language-server", "--stdio"])],
      "npm install -g yaml-language-server"),
+    # Zusatzserver für Web-Projekte („Zusätzlich starten“ neben HTML/CSS/TS bzw. den Framework-Suiten).
+    ("tailwindcss", "Tailwind CSS IntelliSense",
+     [("tailwindcss-language-server",
+       ["html", "css", "scss", "less", "javascript", "typescript", "typescriptreact", "vue", "svelte", "astro", "markdown"],
+       ["tailwindcss-language-server", "--stdio"])],
+     "npm install -g @tailwindcss/language-server"),
+    # Angular Language Service: Vorlagen (.html) und Komponenten (.ts); sucht TypeScript und @angular/language-service
+    # in den globalen npm-Paketen ($PREFIX/lib/node_modules, PREFIX = Home/../usr).
+    ("angular", "Angular Language Service",
+     [("angular-language-server", ["html", "typescript"],
+       ["ngserver", "--stdio", "--tsProbeLocations", "${home}/../usr/lib/node_modules",
+        "--ngProbeLocations", "${home}/../usr/lib/node_modules"])],
+     "npm install -g typescript @angular/language-server"),
+    ("marksman", "marksman (Markdown)", [("marksman", ["markdown"], ["marksman", "server"])], "pkg install marksman"),
     # JVM-Server: Dateien kommen als Download-Voraussetzung (SHA-256 geprüft) nach ${deps}/<name>.
     # ${jvmArg} wird je JVM-Option des Nutzers wiederholt, ${jvmArgs} steht für alle (Einstellungen → Sprachserver).
     # JAVA_HOME fest auf JDK 21: JDT LS braucht mindestens Java 21, neuere Kotlin-LS-Fassungen ebenfalls –
@@ -135,6 +149,9 @@ REQUIRES = {
     "pyright": [_r("pkg", "python", "python3"), NODE, _r("npm", "pyright", "pyright-langserver")],
     "web-langservers": [NODE, _r("npm", "vscode-langservers-extracted", "vscode-html-language-server")],
     "yaml-language-server": [NODE, _r("npm", "yaml-language-server")],
+    "tailwindcss": [NODE, _r("npm", "@tailwindcss/language-server", "tailwindcss-language-server")],
+    "angular": [NODE, _r("npm", "typescript", "tsc"), _r("npm", "@angular/language-server", "ngserver")],
+    "marksman": [_r("pkg", "marksman")],
     # Build 1.3.15 aus dem Android-Code-Studio-Umfeld (fwcd-Basis, MIT, Java-17-Bytecode; ohne SQLite/H2-Symbolcache,
     # dessen glibc-Native-Libs unter Android nicht laden). Upstream fwcd hat zuletzt 1.3.13 veröffentlicht.
     "kotlin-language-server": [JDK, _dl(

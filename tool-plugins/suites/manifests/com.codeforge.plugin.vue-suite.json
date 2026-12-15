@@ -1,0 +1,301 @@
+{
+  "id": "com.codeforge.plugin.vue-suite",
+  "name": "Vue Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Vue komplett: der Vue Language Server aus den Vue Language Tools (Volar; Vorlagen, Skript und Stil in Single-File-Components, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer und Befehle für create-vue, Vite und vue-tsc.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "vue-language-server",
+        "label": "Vue Language Server (Volar)",
+        "languages": [
+          "vue"
+        ],
+        "command": [
+          "vue-language-server",
+          "--stdio"
+        ],
+        "initializationOptions": {
+          "typescript": {
+            "tsdk": "${home}/../usr/lib/node_modules/typescript/lib"
+          },
+          "vue": {
+            "hybridMode": false
+          }
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "vue",
+        "name": "vue",
+        "extensions": [
+          "vue"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-vue.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-vue.so",
+          "x86_64": "native/x86_64/libtree-sitter-vue.so",
+          "x86": "native/x86/libtree-sitter-vue.so"
+        },
+        "highlights": "queries/vue/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "vue",
+        "scopeName": "text.html.vue.suite",
+        "path": "textmate/vue.tmLanguage.json",
+        "extensions": [
+          "vue"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "vue",
+        "path": "snippets/vue.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "prettier-vue",
+        "label": "Prettier",
+        "extensions": [
+          "vue"
+        ],
+        "command": [
+          "prettier",
+          "--stdin-filepath",
+          "${file}",
+          "--tab-width",
+          "${setting:tabWidth}",
+          "--print-width",
+          "${setting:printWidth}",
+          "${setting:singleQuote?--single-quote}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "vue.suite.format",
+        "title": "Vue: Datei formatieren (Prettier)",
+        "category": "Vue",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "vue.suite.create",
+        "title": "Vue: Neues Projekt anlegen",
+        "category": "Vue",
+        "keywords": [
+          "create",
+          "neu",
+          "projekt",
+          "vorlage"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm create vue@latest"
+          }
+        }
+      },
+      {
+        "id": "vue.suite.install",
+        "title": "Vue: Abhängigkeiten installieren (npm install)",
+        "category": "Vue",
+        "keywords": [
+          "npm",
+          "install"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm install"
+          }
+        }
+      },
+      {
+        "id": "vue.suite.dev",
+        "title": "Vue: Entwicklungsserver starten (npm run dev)",
+        "category": "Vue",
+        "keywords": [
+          "dev",
+          "server",
+          "vorschau",
+          "vite"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run dev"
+          }
+        }
+      },
+      {
+        "id": "vue.suite.build",
+        "title": "Vue: Bauen (npm run build)",
+        "category": "Vue",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run build"
+          }
+        }
+      },
+      {
+        "id": "vue.suite.check",
+        "title": "Vue: Typen prüfen (vue-tsc)",
+        "category": "Vue",
+        "keywords": [
+          "check",
+          "typen",
+          "prüfen",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes vue-tsc --noEmit"
+          }
+        }
+      },
+      {
+        "id": "vue.suite.lsp",
+        "title": "Vue: Sprachserver konfigurieren (lsp.json)",
+        "category": "Vue",
+        "keywords": [
+          "lsp",
+          "sprachserver",
+          "language-server"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Vue",
+      "group": "languages",
+      "icon": "code",
+      "order": 76,
+      "items": [
+        {
+          "key": "tabWidth",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Prettier --tab-width.",
+          "default": "2",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "printWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Prettier --print-width (Vue).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "singleQuote",
+          "type": "boolean",
+          "title": "Einfache Anführungszeichen",
+          "description": "Prettier --single-quote.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "typescript",
+        "check": "tsc"
+      },
+      {
+        "manager": "npm",
+        "name": "@vue/language-server@2",
+        "check": "vue-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "prettier"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.prettier.formatter",
+      "com.codeforge.plugin.vue.grammar"
+    ]
+  },
+  "categories": [
+    "languages/web/vue",
+    "bundles"
+  ],
+  "tags": [
+    "vue",
+    "volar",
+    "web",
+    "vite",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "vue-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "prettier-vue",
+      "settings": [
+        "tabWidth",
+        "printWidth",
+        "singleQuote"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

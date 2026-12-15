@@ -1,0 +1,244 @@
+{
+  "id": "com.codeforge.plugin.svelte-suite",
+  "name": "Svelte Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Svelte komplett: der Svelte Language Server aus den Svelte Language Tools (Markup, Skript und Stil, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Formatieren über den Sprachserver (Prettier mit prettier-plugin-svelte) und Befehle für sv create, Vite und svelte-check.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "svelte-language-server",
+        "label": "Svelte Language Server",
+        "languages": [
+          "svelte"
+        ],
+        "command": [
+          "svelteserver",
+          "--stdio"
+        ],
+        "env": {
+          "NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "svelte",
+        "name": "svelte",
+        "extensions": [
+          "svelte"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-svelte.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-svelte.so",
+          "x86_64": "native/x86_64/libtree-sitter-svelte.so",
+          "x86": "native/x86/libtree-sitter-svelte.so"
+        },
+        "highlights": "queries/svelte/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "svelte",
+        "scopeName": "source.svelte.suite",
+        "path": "textmate/svelte.tmLanguage.json",
+        "extensions": [
+          "svelte"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "svelte",
+        "path": "snippets/svelte.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "svelte.suite.format",
+        "title": "Svelte: Datei formatieren (Sprachserver)",
+        "category": "Svelte",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "svelte.suite.create",
+        "title": "Svelte: Neues Projekt anlegen",
+        "category": "Svelte",
+        "keywords": [
+          "create",
+          "neu",
+          "projekt",
+          "vorlage"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes sv create"
+          }
+        }
+      },
+      {
+        "id": "svelte.suite.install",
+        "title": "Svelte: Abhängigkeiten installieren (npm install)",
+        "category": "Svelte",
+        "keywords": [
+          "npm",
+          "install"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm install"
+          }
+        }
+      },
+      {
+        "id": "svelte.suite.dev",
+        "title": "Svelte: Entwicklungsserver starten (npm run dev)",
+        "category": "Svelte",
+        "keywords": [
+          "dev",
+          "server",
+          "vorschau",
+          "vite"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run dev"
+          }
+        }
+      },
+      {
+        "id": "svelte.suite.build",
+        "title": "Svelte: Bauen (npm run build)",
+        "category": "Svelte",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run build"
+          }
+        }
+      },
+      {
+        "id": "svelte.suite.check",
+        "title": "Svelte: Prüfen (svelte-check)",
+        "category": "Svelte",
+        "keywords": [
+          "check",
+          "typen",
+          "prüfen",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes svelte-check"
+          }
+        }
+      },
+      {
+        "id": "svelte.suite.lsp",
+        "title": "Svelte: Sprachserver konfigurieren (lsp.json)",
+        "category": "Svelte",
+        "keywords": [
+          "lsp",
+          "sprachserver",
+          "language-server"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Svelte",
+      "group": "languages",
+      "icon": "code",
+      "order": 77,
+      "items": [
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "Speicher für den Sprachserver (MB)",
+          "description": "Node-Heap des Sprachservers (NODE_OPTIONS).",
+          "default": "768",
+          "min": 256,
+          "max": 4096,
+          "step": 128
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "svelte-language-server",
+        "check": "svelteserver"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.svelte.grammar"
+    ]
+  },
+  "categories": [
+    "languages/web/svelte",
+    "bundles"
+  ],
+  "tags": [
+    "svelte",
+    "sveltekit",
+    "web",
+    "vite",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "svelte-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

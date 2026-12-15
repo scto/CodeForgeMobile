@@ -18,6 +18,23 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Ersetzen/Einfügen/Anhängen/Löschen mit Rückgängig/Wiederholen und Speichern. Öffnen über Dateibaum-Kontextmenü,
   Editor-Menü, Befehlspalette (Strg+Alt+H); für Dateien im Editor zusätzlich die Vorschau „Hex-Ansicht“.
   / Hex editor code plugin modelled on VS Code Hex Editor.
+- **Sprach-Suiten Vue, Svelte, Astro und Gradle:** Vue (Vue Language Tools 2/Volar, Prettier), Svelte (Svelte Language
+  Server) und Astro (Astro Language Server) mit Tree-sitter, TextMate, Snippets und Befehlen (Projekt anlegen, npm install,
+  Dev-Server, Build, vue-tsc/svelte-check/astro check); Gradle-Suite für `.gradle`-Skripte mit dem Gradle Language Server aus
+  VS Code (stdio-Build in codeforge-tools) und Befehlen für die üblichen Gradle-Aufgaben. `.gradle` gehört jetzt zur
+  Gradle-Suite (Groovy-Suite 1.5.1).
+- **Sprachserver-Plugins Tailwind CSS, Angular und marksman** (zusätzlich startbar neben HTML/CSS/TS).
+- **Plugin-Manifest: `initializationOptions` für Sprachserver** (mit Platzhaltern `${home}`, `${deps}`, `${pluginDir}`,
+  `${setting:…}`); Angaben aus lsp.json/workspace.json gewinnen.
+  / Vue, Svelte, Astro and Gradle suites; Tailwind CSS, Angular and marksman LSP plugins; LSP `initializationOptions` in
+  plugin manifests.
+
+### Geändert / Changed
+- **Markdown-Suite 1.5.1:** marksman ist der Standard-Sprachserver; der VS-Code-Markdown-Server bleibt wählbar (er
+  braucht vom Editor `markdown/parse` und liefert sonst nur einen Teil der Funktionen). Store-Freigabeliste um
+  `marksman`, `@vue/language-server@2`, `svelte-language-server`, `@astrojs/language-server`,
+  `@tailwindcss/language-server` und `@angular/language-server` erweitert.
+  / Markdown suite defaults to marksman; store allowlist extended.
 
 ### Behoben
 - **Git im gemeinsamen Speicher:** Repos unter `/storage/emulated/…` bzw. `/sdcard` nutzt JGit jetzt ohne symbolische

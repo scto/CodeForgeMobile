@@ -1,0 +1,90 @@
+{
+  "Komponente (script setup, TS)": {
+    "prefix": "vbase",
+    "body": [
+      "<script setup lang=\"ts\">",
+      "$1",
+      "</script>",
+      "",
+      "<template>",
+      "  <div>$0</div>",
+      "</template>",
+      "",
+      "<style scoped>",
+      "",
+      "</style>"
+    ],
+    "description": "Single-File-Component mit <script setup lang=\"ts\">"
+  },
+  "Props (defineProps)": {
+    "prefix": "vprops",
+    "body": [
+      "const props = defineProps<{",
+      "  ${1:title}: ${2:string}",
+      "}>()"
+    ],
+    "description": "Typisierte Props"
+  },
+  "Emits (defineEmits)": {
+    "prefix": "vemits",
+    "body": [
+      "const emit = defineEmits<{",
+      "  ${1:change}: [${2:value}: ${3:string}]",
+      "}>()"
+    ],
+    "description": "Typisierte Ereignisse"
+  },
+  "ref": {
+    "prefix": "vref",
+    "body": [
+      "const ${1:count} = ref(${2:0})"
+    ],
+    "description": "Reaktiver Wert"
+  },
+  "computed": {
+    "prefix": "vcomputed",
+    "body": [
+      "const ${1:double} = computed(() => ${2:count.value * 2})"
+    ],
+    "description": "Berechneter Wert"
+  },
+  "watch": {
+    "prefix": "vwatch",
+    "body": [
+      "watch(${1:source}, (${2:value}) => {",
+      "  $0",
+      "})"
+    ],
+    "description": "Beobachter"
+  },
+  "onMounted": {
+    "prefix": "vmounted",
+    "body": [
+      "onMounted(() => {",
+      "  $0",
+      "})"
+    ],
+    "description": "Lebenszyklus: eingehängt"
+  },
+  "v-for": {
+    "prefix": "vfor",
+    "body": [
+      "<${1:li} v-for=\"${2:item} in ${3:items}\" :key=\"${2:item}.${4:id}\">$0</${1:li}>"
+    ],
+    "description": "Liste mit v-for"
+  },
+  "v-if": {
+    "prefix": "vif",
+    "body": [
+      "<${1:div} v-if=\"${2:condition}\">$0</${1:div}>"
+    ],
+    "description": "Bedingte Anzeige"
+  },
+  "v-model": {
+    "prefix": "vmodel",
+    "body": [
+      "<input v-model=\"${1:value}\" />"
+    ],
+    "description": "Zwei-Wege-Bindung"
+  }
+}

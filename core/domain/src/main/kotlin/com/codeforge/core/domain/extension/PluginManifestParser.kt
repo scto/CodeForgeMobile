@@ -178,7 +178,11 @@ object PluginManifestParser {
                         }
                     },
                     toolchains = it.toolchainRefs(LSP_SERVERS),
-                    whenSetting = it.settingCondition(LSP_SERVERS)
+                    whenSetting = it.settingCondition(LSP_SERVERS),
+                    initializationOptions = it["initializationOptions"]?.let { o ->
+                        require(o is JsonObject) { "lspServers: 'initializationOptions' muss ein Objekt sein" }
+                        o.toString()
+                    }
                 )
             },
             extensionPack = obj.stringList("extensionPack"),

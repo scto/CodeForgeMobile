@@ -8,7 +8,8 @@ C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert
 AIDL, Properties, Log und Smali mit eigenen Sprachservern aus lsp-servers/ (Rust, im Plugin mitgeliefert, nur TextMate),
 Groovy (groovy-language-server aus codeforge-tools), die VS-Code-Sprachserver aus vscode-langservers-extracted für HTML,
 CSS/SCSS/Less, Markdown und JSON (zur Wahl neben light-json-lsp) sowie Go (gopls, gofmt), PHP (Intelephense),
-SQL (sql-language-server, sql-formatter) und Dockerfile (dockerfile-language-server-nodejs).
+SQL (sql-language-server, sql-formatter) und Dockerfile (dockerfile-language-server-nodejs); Web-Frameworks Vue (Vue
+Language Tools 2), Svelte und Astro sowie Gradle-Build-Skripte (Gradle Language Server aus vscode-gradle, codeforge-tools).
 
 ID: com.codeforge.plugin.<sprache>-suite   Publisher: codeforge   apiVersion 6, Berechtigungen `native` (+ `shell` für Dart)
 
@@ -18,7 +19,7 @@ Quellen der Bausteine
 * Tree-sitter Kotlin/Java/JSON/XML/C/C++: native Bibliotheken aus android-tree-sitter 4.3.2 (Maven Central, LGPL-2.1,
   die Grammatiken selbst MIT) – dieselben Versionen wie im Editor, passend zu den Queries aus
   feature/editor/src/main/assets/treesitter/.
-* Tree-sitter Dart/Bash/Python/Groovy/HTML/CSS/SCSS/Markdown/Go/PHP/SQL/Dockerfile: build_treesitter.sh (Grammatik und Queries aus dem gepinnten Commit, für ABI-Version 14
+* Tree-sitter Dart/Bash/Python/Groovy/HTML/CSS/SCSS/Markdown/Go/PHP/SQL/Dockerfile/Vue/Svelte/Astro: build_treesitter.sh (Grammatik und Queries aus dem gepinnten Commit, für ABI-Version 14
   neu erzeugt, mit dem NDK gebaut).
 * TextMate: Grammatiken der App (feature/editor/src/main/assets/textmate/) mit eigenem Scope `<scope>.suite`, damit sie
   neben der eingebauten Registrierung bestehen (Plugin-Grammatiken haben im Editor Vorrang).
@@ -92,6 +93,10 @@ TS_SOURCES = {
     "php": ("https://github.com/tree-sitter/tree-sitter-php.git", "c1e13490bd656b8869cd47e6f74997ed46750a08", "php"),
     "sql": ("https://github.com/DerekStride/tree-sitter-sql.git", "4cd7224bfcf1fee23227c4d626760341c9b26772"),
     "dockerfile": ("https://github.com/camdencheek/tree-sitter-dockerfile.git", "971acdd908568b4531b0ba28a445bf0bb720aba5"),
+    # Web-Frameworks (MIT)
+    "vue": ("https://github.com/tree-sitter-grammars/tree-sitter-vue.git", "ce8011a414fdf8091f4e4071752efc376f4afb08"),
+    "svelte": ("https://github.com/tree-sitter-grammars/tree-sitter-svelte.git", "ae5199db47757f785e43a14b332118a5474de1a2"),
+    "astro": ("https://github.com/virchau13/tree-sitter-astro.git", "213f6e6973d9b456c6e50e86f19f66877e7ef0ee"),
     # Eigene Grammatik (tool-plugins/suites/treesitter/log); Cache-Schlüssel = Hash von grammar.js
     "log": (str(Path(__file__).resolve().parent / "treesitter" / "log"),
             hashlib.sha1((Path(__file__).resolve().parent / "treesitter" / "log" / "grammar.js").read_bytes()).hexdigest()),
@@ -101,6 +106,15 @@ JS_QUERIES = ("https://github.com/tree-sitter/tree-sitter-javascript.git", "3a83
 QUERY_PREFIX = {
     "typescript": ["queries/highlights.scm"],
     "tsx": ["queries/highlights.scm", "queries/highlights-jsx.scm"],
+}
+# Queries aus mehreren Dateien („; inherits: …“ der Grammatik aufgelöst): (Repo, Commit, Pfad) je Teil, in Reihenfolge.
+_HTML_TS = ("https://github.com/tree-sitter/tree-sitter-html.git", "73a3947324f6efddf9e17c0ea58d454843590cc0")
+_VUE_TS = ("https://github.com/tree-sitter-grammars/tree-sitter-vue.git", "ce8011a414fdf8091f4e4071752efc376f4afb08")
+QUERY_PARTS = {
+    "vue": {"highlights": [(*_VUE_TS, "queries/html_tags/highlights.scm"), (*_VUE_TS, "queries/vue/highlights.scm")]},
+    "svelte": {"highlights": [(*_HTML_TS, "queries/highlights.scm"),
+                              ("https://github.com/tree-sitter-grammars/tree-sitter-svelte.git",
+                               "ae5199db47757f785e43a14b332118a5474de1a2", "queries/highlights.scm")]},
 }
 # Mitgelieferte Programme (Lua): emmylua_ls und luafmt, für Android gebaut von build_emmylua.sh.
 EMMYLUA_VERSION = "0.25.1"
@@ -156,11 +170,16 @@ FEATURES = {
     "php": ["completion", "diagnostics", "hover", "signatureHelp", "formatting", "navigation", "rename"],
     "sql": ["completion", "diagnostics", "codeActions"],
     "dockerfile": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
+    # Web-Frameworks
+    "vue": ALL_FEATURES,
+    "svelte": ALL_FEATURES,
+    "astro": ALL_FEATURES,
+    "gradle": ["completion", "diagnostics", "navigation"],
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"groovy": ["heapMb"], "json": ["lspServer"], "html": [], "css": [], "markdown": [], "go": [], "php": ["heapMb"],
+LSP_SETTINGS = {"groovy": ["heapMb"], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
                 "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
-                "kotlin": ["lspServer"], "java": ["lspServer"]}
+                "kotlin": ["lspServer"], "java": ["lspServer"], "vue": [], "svelte": ["heapMb"], "astro": ["heapMb"], "gradle": ["heapMb"]}
 
 
 def _jvm_formatter(name):
@@ -1000,9 +1019,10 @@ def groovy():
            "command": ["java", "-Xmx${setting:heapMb}m", "-jar", GROOVY_LS_JAR]}
     gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
     return {
-        "lang": "groovy", "name": "Groovy Suite",
+        "lang": "groovy", "version": "1.5.1", "name": "Groovy Suite",
+        # .gradle gehört seit 1.5.1 zur Gradle-Suite (eigener Sprachserver für Build-Skripte).
         "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
-                                ["groovy", "gvy", "gy", "gsh", "gradle", "jenkinsfile"], ["highlights", "locals"])],
+                                ["groovy", "gvy", "gy", "gsh", "jenkinsfile"], ["highlights", "locals"])],
         "lsp": lsp,
         "settings": [_num("heapMb", "Sprachserver-Heap (MB)", "Obergrenze für den Speicher des Groovy Language Servers (-Xmx).",
                           384, 128, 2048, 64)],
@@ -1023,7 +1043,8 @@ def groovy():
                  keywords=["groovy-language-server", "lsp", "sprachserver"]),
         ],
         "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), "
-                       "Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy, .gradle und Jenkinsfile, "
+                       "Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy und Jenkinsfile (.gradle: "
+                       "Gradle-Suite), "
                        "Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
         "tags": ["groovy", "gradle", "jenkins", "lsp", "tree-sitter", "vscode"], "categories": ["languages/jvm/groovy", "bundles"],
     }
@@ -1099,12 +1120,24 @@ def css():
 def markdown():
     fmt, settings, fmt_req = _prettier_suite(["md", "markdown", "mdx"], "Markdown")
     fmt["id"] = "prettier-md"
+    # marksman (Termux-Paket) als Standard: Der VS-Code-Markdown-Server erwartet, dass der Client selbst Markdown parst
+    # (Anfrage markdown/parse) – das können die wenigsten LSP-Clients; er bleibt wählbar.
+    marksman = {"id": "marksman", "label": "marksman", "languages": ["markdown"], "command": ["marksman", "server"]}
+    marksman_req = [gen._r("pkg", "marksman")]
+    vsc = _vscode_lsp("markdown", "VS Code Markdown Language Server", ["markdown"])
+    servers, server_req, choice = _lsp_choice(
+        "lspServer", "Markdown-Sprachserver",
+        "marksman: Links, Überschriften, Wiki-Links, Verweise prüfen und umbenennen (natives Termux-Paket). VS Code "
+        "Markdown Language Server: wie in VS Code, braucht Node.js und liefert ohne markdown/parse-Unterstützung des "
+        "Editors nur einen Teil der Funktionen.",
+        [("marksman", "marksman (empfohlen)", marksman, marksman_req),
+         ("vscode-markdown-language-server", "VS Code Markdown Language Server", vsc, VSCODE_LS_REQ)], "marksman")
     return {
-        "lang": "markdown", "name": "Markdown Suite",
+        "lang": "markdown", "version": "1.5.1", "name": "Markdown Suite",
         "languages": [_language("markdown", "markdown", "src", "text.html.markdown", "markdown/syntaxes/markdown.tmLanguage.json",
                                 ["md", "markdown", "mdx"], ["highlights"])],
-        "lsp": _vscode_lsp("markdown", "VS Code Markdown Language Server", ["markdown"]),
-        "formatter": fmt, "settings": settings, "requires": VSCODE_LS_REQ + fmt_req, "permissions": [NATIVE, SHELL],
+        "lsps": servers, "lspDefault": "marksman",
+        "formatter": fmt, "settings": [choice] + settings, "requires": _dedupe(server_req + fmt_req), "permissions": [NATIVE, SHELL],
         "provides": _store("markdown.grammar", "prettier.formatter"),
         "commands": [
             _cmd("markdown.suite.format", "Markdown: Datei formatieren (Prettier)", "cfm.editor.format",
@@ -1114,12 +1147,14 @@ def markdown():
             _term("markdown.suite.toc", "Markdown: Inhaltsverzeichnis einfügen (markdown-toc)", 'npx --yes markdown-toc -i "${file}"',
                   ["toc", "inhaltsverzeichnis"], file=True),
             _cmd("markdown.suite.lsp", "Markdown: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
-                 keywords=["vscode-markdown", "markdown-language-server", "lsp", "sprachserver"]),
+                 keywords=["marksman", "markdown-language-server", "lsp", "sprachserver"]),
         ],
-        "description": "Markdown komplett: der Markdown-Sprachserver aus VS Code (Links, Überschriften, Verweise prüfen und "
-                       "umbenennen), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als "
-                       "Formatierer sowie Befehle für markdownlint und Inhaltsverzeichnisse.",
-        "tags": ["markdown", "md", "docs", "lsp", "prettier", "tree-sitter", "vscode"], "categories": ["languages/markup/markdown", "bundles"],
+        "description": "Markdown komplett: marksman als Sprachserver (Links, Überschriften, Wiki-Links, Verweise prüfen "
+                       "und umbenennen; wahlweise der Markdown-Server aus VS Code), Tree-sitter-Parser und Queries, "
+                       "TextMate-Grammatik, Snippets, Prettier als Formatierer sowie Befehle für markdownlint und "
+                       "Inhaltsverzeichnisse.",
+        "tags": ["markdown", "md", "docs", "lsp", "marksman", "prettier", "tree-sitter", "vscode"],
+        "categories": ["languages/markup/markdown", "bundles"],
     }
 
 
@@ -1242,11 +1277,167 @@ def dockerfile():
     }
 
 
+# ---- Web-Frameworks (Vue, Svelte, Astro): Node-Sprachserver aus den VS-Code-Erweiterungen der Projekte ----
+# Globale npm-Pakete liegen in Termux unter $PREFIX/lib/node_modules (PREFIX = Home/../usr).
+NPM_ROOT = "${home}/../usr/lib/node_modules"
+TSDK = NPM_ROOT + "/typescript/lib"
+TS_REQ = gen._r("npm", "typescript", "tsc")
+
+
+def _node_heap(default, maximum):
+    """Node-Heap des Sprachservers (NODE_OPTIONS) als Einstellung."""
+    env = {"NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"}
+    return env, [_num("heapMb", "Speicher für den Sprachserver (MB)", "Node-Heap des Sprachservers (NODE_OPTIONS).",
+                      default, 256, maximum, 128)]
+
+
+def _web_commands(lang, label, create, check, extra=(), formatter="Prettier"):
+    t = lambda cid, title, cmd, kw, file=False: _term(f"{lang}.suite.{cid}", f"{label}: {title}", cmd, kw, file)
+    return [
+        _cmd(f"{lang}.suite.format", f"{label}: Datei formatieren ({formatter})", "cfm.editor.format",
+             keywords=["prettier", "format", "formatieren"], file=True),
+        t("create", "Neues Projekt anlegen", create, ["create", "neu", "projekt", "vorlage"]),
+        t("install", "Abhängigkeiten installieren (npm install)", "npm install", ["npm", "install"]),
+        t("dev", "Entwicklungsserver starten (npm run dev)", "npm run dev", ["dev", "server", "vorschau", "vite"]),
+        t("build", "Bauen (npm run build)", "npm run build", ["build", "bauen"]),
+        t("check", check[0], check[1], ["check", "typen", "prüfen", "lint"]),
+        *extra,
+        _cmd(f"{lang}.suite.lsp", f"{label}: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+             keywords=["lsp", "sprachserver", "language-server"]),
+    ]
+
+
+def vue():
+    fmt, settings, fmt_req = _prettier(["vue"], "Vue")
+    fmt["id"] = "prettier-vue"
+    # Vue Language Tools 2.x ohne Hybrid-Modus: liefert auch TypeScript-Funktionen in <script> selbst (3.x braucht einen
+    # tsserver-Plugin-Kanal, den nur VS Code bereitstellt).
+    lsp = {"id": "vue-language-server", "label": "Vue Language Server (Volar)", "languages": ["vue"],
+           "command": ["vue-language-server", "--stdio"],
+           "initializationOptions": {"typescript": {"tsdk": TSDK}, "vue": {"hybridMode": False}}}
+    return {
+        "lang": "vue", "name": "Vue Suite",
+        "languages": [_language("vue", "vue", "src", "text.html.vue", "suite:vue.tmLanguage.json", ["vue"], ["highlights"])],
+        "lsp": lsp, "formatter": fmt, "settings": settings,
+        "requires": _dedupe([gen.NODE, TS_REQ, gen._r("npm", "@vue/language-server@2", "vue-language-server")] + fmt_req),
+        "permissions": [NATIVE, SHELL],
+        "provides": _store("vue.grammar", "prettier.formatter"),
+        "textmate_notice": "* TextMate-Grammatik (Vue): vuejs/language-tools, extensions/vscode/syntaxes/vue.tmLanguage.json "
+                           "(https://github.com/vuejs/language-tools) – MIT-Lizenz.",
+        "commands": _web_commands("vue", "Vue", "npm create vue@latest", ("Typen prüfen (vue-tsc)", "npx --yes vue-tsc --noEmit")),
+        "description": "Vue komplett: der Vue Language Server aus den Vue Language Tools (Volar; Vorlagen, Skript und Stil "
+                       "in Single-File-Components, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, "
+                       "Snippets, Prettier als Formatierer und Befehle für create-vue, Vite und vue-tsc.",
+        "tags": ["vue", "volar", "web", "vite", "lsp", "prettier", "tree-sitter", "vscode"],
+        "categories": ["languages/web/vue", "bundles"],
+    }
+
+
+def svelte():
+    # Formatieren übernimmt der Sprachserver (mitgeliefertes Prettier mit prettier-plugin-svelte).
+    env, settings = _node_heap(768, 4096)
+    lsp = {"id": "svelte-language-server", "label": "Svelte Language Server", "languages": ["svelte"],
+           "command": ["svelteserver", "--stdio"], "env": env}
+    return {
+        "lang": "svelte", "name": "Svelte Suite",
+        "languages": [_language("svelte", "svelte", "src", "source.svelte", "suite:svelte.tmLanguage.json", ["svelte"],
+                                ["highlights"])],
+        "lsp": lsp, "settings": settings,
+        "requires": [gen.NODE, gen._r("npm", "svelte-language-server", "svelteserver")],
+        "permissions": [NATIVE, SHELL],
+        "provides": _store("svelte.grammar"),
+        "textmate_notice": "* TextMate-Grammatik (Svelte): sveltejs/language-tools, packages/svelte-vscode/syntaxes/"
+                           "svelte.tmLanguage.src.yaml, nach JSON gewandelt (https://github.com/sveltejs/language-tools) – MIT-Lizenz.",
+        "commands": _web_commands("svelte", "Svelte", "npx --yes sv create", ("Prüfen (svelte-check)", "npx --yes svelte-check"),
+                                  formatter="Sprachserver"),
+        "description": "Svelte komplett: der Svelte Language Server aus den Svelte Language Tools (Markup, Skript und Stil, "
+                       "TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Formatieren über den "
+                       "Sprachserver (Prettier mit prettier-plugin-svelte) und Befehle für sv create, Vite und svelte-check.",
+        "tags": ["svelte", "sveltekit", "web", "vite", "lsp", "prettier", "tree-sitter", "vscode"],
+        "categories": ["languages/web/svelte", "bundles"],
+    }
+
+
+def astro():
+    # Formatieren übernimmt der Sprachserver (Prettier und prettier-plugin-astro aus dem Projekt).
+    env, settings = _node_heap(768, 4096)
+    lsp = {"id": "astro-language-server", "label": "Astro Language Server", "languages": ["astro"],
+           "command": ["astro-ls", "--stdio"], "env": env, "initializationOptions": {"typescript": {"tsdk": TSDK}}}
+    return {
+        "lang": "astro", "name": "Astro Suite",
+        "languages": [_language("astro", "astro", "src", "source.astro", "suite:astro.tmLanguage.json", ["astro"],
+                                ["highlights"])],
+        "lsp": lsp, "settings": settings,
+        "requires": [gen.NODE, TS_REQ, gen._r("npm", "@astrojs/language-server", "astro-ls")],
+        "permissions": [NATIVE, SHELL],
+        "provides": _store("astro.grammar"),
+        "textmate_notice": "* TextMate-Grammatik (Astro): withastro/language-tools, packages/vscode/syntaxes/"
+                           "astro.tmLanguage.json (https://github.com/withastro/language-tools) – MIT-Lizenz.",
+        "commands": _web_commands("astro", "Astro", "npm create astro@latest", ("Prüfen (astro check)", "npx --yes astro check"),
+                                  formatter="Sprachserver"),
+        "description": "Astro komplett: der Astro Language Server aus den Astro Language Tools (Frontmatter, Komponenten, "
+                       "TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Formatieren über den "
+                       "Sprachserver (mit Prettier im Projekt) und Befehle für create-astro, Dev-Server und astro check.",
+        "tags": ["astro", "web", "ssg", "lsp", "prettier", "tree-sitter", "vscode"],
+        "categories": ["languages/web/astro", "bundles"],
+    }
+
+
+GRADLE_LS_JAR = "${deps}/gradle-language-server/gradle-language-server.jar"
+GRADLE_LS_REQ = [gen.JDK, gen._dl(
+    "gradle-language-server",
+    "https://github.com/scto/codeforge-tools/raw/main/dist/gradle-language-server-c640bf5-r1.jar",
+    "b34f032031219fb27f44c25f21427133f8e294ab3acf6407520d3201790669f1", "file", "gradle-language-server.jar")]
+
+
+def gradle_suite():
+    # Gradle Language Server aus microsoft/vscode-gradle (stdio-Patch, codeforge-tools). Mit Wrapper und Gradle-Home
+    # lädt er die Gradle-API des Projekts für Vervollständigung und Hover.
+    lsp = {"id": "gradle-language-server", "label": "Gradle Language Server", "languages": ["gradle"],
+           "command": ["java", "-Xmx${setting:heapMb}m", "-jar", GRADLE_LS_JAR, "--stdio"],
+           "rootMarkers": ["settings.gradle", "settings.gradle.kts", "gradlew"],
+           "initializationOptions": {"settings": {"gradleWrapperEnabled": True, "gradleUserHome": "${home}/.gradle"}}}
+    task = lambda cid, title, t, kw: _cmd(f"gradle.suite.{cid}", f"Gradle: {title}", "cfm.build.run", {"task": t}, kw)
+    term = lambda cid, title, cmd, kw: _term(f"gradle.suite.{cid}", f"Gradle: {title}", cmd, kw)
+    return {
+        "lang": "gradle", "name": "Gradle Suite",
+        # Groovy-DSL (.gradle): Tree-sitter und TextMate von Groovy unter eigenem Scope.
+        "languages": [_language("gradle", "groovy", "src", "source.gradle", "groovy/syntaxes/groovy.tmLanguage.json",
+                                ["gradle"], ["highlights", "locals"])],
+        "lsp": lsp,
+        "settings": [_num("heapMb", "Sprachserver-Heap (MB)", "Obergrenze für den Speicher des Gradle Language Servers (-Xmx).",
+                          512, 256, 2048, 128)],
+        "requires": GRADLE_LS_REQ, "permissions": [NATIVE, SHELL],
+        "provides": _store("gradle.grammar"),
+        "textmate_notice": "* Gradle Language Server: microsoft/vscode-gradle (https://github.com/microsoft/vscode-gradle), "
+                           "MIT-Lizenz; Build mit stdio-Patch in scto/codeforge-tools.",
+        "commands": [
+            task("build", "Bauen (build)", "build", ["build", "bauen"]),
+            task("assemble", "Debug-APK bauen (assembleDebug)", "assembleDebug", ["assemble", "apk", "debug"]),
+            task("test", "Tests (test)", "test", ["test"]),
+            task("clean", "Aufräumen (clean)", "clean", ["clean", "aufräumen"]),
+            task("tasks", "Aufgaben anzeigen (tasks)", "tasks", ["tasks", "aufgaben"]),
+            term("deps", "Abhängigkeiten anzeigen (dependencies)", "./gradlew -q dependencies", ["dependencies", "abhängigkeiten"]),
+            term("wrapper", "Wrapper aktualisieren (wrapper)", "./gradlew wrapper --gradle-version latest",
+                 ["wrapper", "update", "version"]),
+            term("stop", "Daemons beenden (--stop)", "./gradlew --stop", ["daemon", "stop"]),
+            _cmd("gradle.suite.lsp", "Gradle: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["gradle-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "Gradle-Build-Skripte (.gradle) komplett: der Gradle Language Server aus VS Code (Vervollständigung "
+                       "von Plugins, Abhängigkeiten und DSL, Diagnosen, Gliederung, semantische Hervorhebung), "
+                       "Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets und Befehle für die üblichen "
+                       "Gradle-Aufgaben.",
+        "tags": ["gradle", "build", "groovy", "android", "lsp", "tree-sitter", "vscode"],
+        "categories": ["languages/jvm/gradle", "build", "bundles"],
+    }
+
+
 SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig, flutter, yaml, toml, typescript, rust,
-          aidl, properties, log, smali, groovy, html, css, markdown, go, php, sql, dockerfile]
+          aidl, properties, log, smali, groovy, html, css, markdown, go, php, sql, dockerfile, vue, svelte, astro, gradle_suite]
 ORDER = {"aidl": 32, "properties": 56, "log": 110, "smali": 112, "kotlin": 10, "java": 20, "xml": 30, "dart": 40, "flutter": 45, "json": 50, "yaml": 52, "toml": 54, "bash": 60,
          "python": 70, "typescript": 75, "cpp": 80, "rust": 85, "lua": 90, "zig": 100, "groovy": 25, "html": 72,
-         "css": 73, "markdown": 58, "go": 82, "php": 74, "sql": 57, "dockerfile": 59}
+         "css": 73, "markdown": 58, "go": 82, "php": 74, "sql": 57, "dockerfile": 59, "vue": 76, "svelte": 77, "astro": 78, "gradle": 26}
 
 
 def _bundle_emmylua(folder):
@@ -1348,6 +1539,12 @@ def _treesitter_from_source(name, folder, queries):
     qdir = folder / "queries" / name
     qdir.mkdir(parents=True, exist_ok=True)
     for q in queries:
+        parts = QUERY_PARTS.get(name, {}).get(q)
+        if parts:
+            text = "\n".join(_git_file(url, commit, path) for url, commit, path in parts)
+            text = "\n".join(line for line in text.splitlines() if not line.startswith("; inherits"))
+            (qdir / f"{q}.scm").write_text(text + "\n", encoding="utf-8")
+            continue
         text = (built / "queries" / f"{q}.scm").read_text(encoding="utf-8")
         if q == "highlights" and name in QUERY_PREFIX:
             text = "\n".join(_git_file(*JS_QUERIES, path) for path in QUERY_PREFIX[name]) + "\n" + text
@@ -1421,6 +1618,9 @@ GRAMMAR_SRC = {
     "php": "https://github.com/tree-sitter/tree-sitter-php",
     "sql": "https://github.com/DerekStride/tree-sitter-sql",
     "dockerfile": "https://github.com/camdencheek/tree-sitter-dockerfile",
+    "vue": "https://github.com/tree-sitter-grammars/tree-sitter-vue",
+    "svelte": "https://github.com/tree-sitter-grammars/tree-sitter-svelte",
+    "astro": "https://github.com/virchau13/tree-sitter-astro",
 }
 
 

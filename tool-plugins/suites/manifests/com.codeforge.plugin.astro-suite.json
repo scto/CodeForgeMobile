@@ -1,0 +1,253 @@
+{
+  "id": "com.codeforge.plugin.astro-suite",
+  "name": "Astro Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Astro komplett: der Astro Language Server aus den Astro Language Tools (Frontmatter, Komponenten, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Formatieren über den Sprachserver (mit Prettier im Projekt) und Befehle für create-astro, Dev-Server und astro check.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "astro-language-server",
+        "label": "Astro Language Server",
+        "languages": [
+          "astro"
+        ],
+        "command": [
+          "astro-ls",
+          "--stdio"
+        ],
+        "env": {
+          "NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"
+        },
+        "initializationOptions": {
+          "typescript": {
+            "tsdk": "${home}/../usr/lib/node_modules/typescript/lib"
+          }
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "astro",
+        "name": "astro",
+        "extensions": [
+          "astro"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-astro.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-astro.so",
+          "x86_64": "native/x86_64/libtree-sitter-astro.so",
+          "x86": "native/x86/libtree-sitter-astro.so"
+        },
+        "highlights": "queries/astro/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "astro",
+        "scopeName": "source.astro.suite",
+        "path": "textmate/astro.tmLanguage.json",
+        "extensions": [
+          "astro"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "astro",
+        "path": "snippets/astro.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "astro.suite.format",
+        "title": "Astro: Datei formatieren (Sprachserver)",
+        "category": "Astro",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "astro.suite.create",
+        "title": "Astro: Neues Projekt anlegen",
+        "category": "Astro",
+        "keywords": [
+          "create",
+          "neu",
+          "projekt",
+          "vorlage"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm create astro@latest"
+          }
+        }
+      },
+      {
+        "id": "astro.suite.install",
+        "title": "Astro: Abhängigkeiten installieren (npm install)",
+        "category": "Astro",
+        "keywords": [
+          "npm",
+          "install"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm install"
+          }
+        }
+      },
+      {
+        "id": "astro.suite.dev",
+        "title": "Astro: Entwicklungsserver starten (npm run dev)",
+        "category": "Astro",
+        "keywords": [
+          "dev",
+          "server",
+          "vorschau",
+          "vite"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run dev"
+          }
+        }
+      },
+      {
+        "id": "astro.suite.build",
+        "title": "Astro: Bauen (npm run build)",
+        "category": "Astro",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npm run build"
+          }
+        }
+      },
+      {
+        "id": "astro.suite.check",
+        "title": "Astro: Prüfen (astro check)",
+        "category": "Astro",
+        "keywords": [
+          "check",
+          "typen",
+          "prüfen",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes astro check"
+          }
+        }
+      },
+      {
+        "id": "astro.suite.lsp",
+        "title": "Astro: Sprachserver konfigurieren (lsp.json)",
+        "category": "Astro",
+        "keywords": [
+          "lsp",
+          "sprachserver",
+          "language-server"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Astro",
+      "group": "languages",
+      "icon": "code",
+      "order": 78,
+      "items": [
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "Speicher für den Sprachserver (MB)",
+          "description": "Node-Heap des Sprachservers (NODE_OPTIONS).",
+          "default": "768",
+          "min": 256,
+          "max": 4096,
+          "step": 128
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "typescript",
+        "check": "tsc"
+      },
+      {
+        "manager": "npm",
+        "name": "@astrojs/language-server",
+        "check": "astro-ls"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.astro.grammar"
+    ]
+  },
+  "categories": [
+    "languages/web/astro",
+    "bundles"
+  ],
+  "tags": [
+    "astro",
+    "web",
+    "ssg",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "astro-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

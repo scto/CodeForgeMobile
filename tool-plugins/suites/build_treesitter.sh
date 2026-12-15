@@ -55,6 +55,7 @@ for pair in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7a-linux-androideabi
   "$TC/llvm-strip" --strip-unneeded "$OUT/native/$abi/libtree-sitter-$LANG_ID.so"
 done
 mkdir -p "$OUT/queries"
-if [ -d "$G/queries" ]; then cp "$G/queries/"*.scm "$OUT/queries/"; else cp "$WORK/src/queries/"*.scm "$OUT/queries/"; fi
+# Queries in Unterordnern (z. B. tree-sitter-vue: queries/vue/) setzt build_suites.py über QUERY_PARTS zusammen.
+if [ -d "$G/queries" ]; then cp "$G/queries/"*.scm "$OUT/queries/" 2>/dev/null || true; else cp "$WORK/src/queries/"*.scm "$OUT/queries/" 2>/dev/null || true; fi
 cp "$(ls "$WORK"/src/LICENSE* | head -n1)" "$OUT/LICENSE"
 echo "tree-sitter-$LANG_ID $COMMIT (ABI 14) → $OUT"

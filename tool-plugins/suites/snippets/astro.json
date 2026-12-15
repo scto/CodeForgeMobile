@@ -1,0 +1,80 @@
+{
+  "Komponente": {
+    "prefix": "abase",
+    "body": [
+      "---",
+      "interface Props {",
+      "  ${1:title}: ${2:string};",
+      "}",
+      "",
+      "const { ${1:title} } = Astro.props;",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "Astro-Komponente mit Props"
+  },
+  "Layout": {
+    "prefix": "alayout",
+    "body": [
+      "---",
+      "const { title } = Astro.props;",
+      "---",
+      "<html lang=\"${1:de}\">",
+      "  <head>",
+      "    <meta charset=\"utf-8\" />",
+      "    <meta name=\"viewport\" content=\"width=device-width\" />",
+      "    <title>{title}</title>",
+      "  </head>",
+      "  <body>",
+      "    <slot />",
+      "  </body>",
+      "</html>"
+    ],
+    "description": "Layout mit <slot />"
+  },
+  "Frontmatter": {
+    "prefix": "afm",
+    "body": [
+      "---",
+      "$0",
+      "---"
+    ],
+    "description": "Frontmatter-Block"
+  },
+  "map": {
+    "prefix": "amap",
+    "body": [
+      "{${1:items}.map((${2:item}) => (",
+      "  <${3:li}>{${2:item}}</${3:li}>",
+      "))}"
+    ],
+    "description": "Liste rendern"
+  },
+  "Client-Insel": {
+    "prefix": "aisland",
+    "body": [
+      "<${1:Component} client:${2|load,idle,visible,media,only|} />"
+    ],
+    "description": "Interaktive Komponente"
+  },
+  "getStaticPaths": {
+    "prefix": "apaths",
+    "body": [
+      "export async function getStaticPaths() {",
+      "  return [",
+      "    { params: { ${1:slug}: '${2:wert}' } },",
+      "  ];",
+      "}"
+    ],
+    "description": "Statische Pfade"
+  },
+  "Content Collection": {
+    "prefix": "acollection",
+    "body": [
+      "import { getCollection } from 'astro:content';",
+      "const ${1:posts} = await getCollection('${2:blog}');"
+    ],
+    "description": "Inhalte laden"
+  }
+}

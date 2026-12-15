@@ -1,0 +1,278 @@
+{
+  "id": "com.codeforge.plugin.gradle-suite",
+  "name": "Gradle Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Gradle-Build-Skripte (.gradle) komplett: der Gradle Language Server aus VS Code (Vervollständigung von Plugins, Abhängigkeiten und DSL, Diagnosen, Gliederung, semantische Hervorhebung), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets und Befehle für die üblichen Gradle-Aufgaben.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "gradle-language-server",
+        "label": "Gradle Language Server",
+        "languages": [
+          "gradle"
+        ],
+        "command": [
+          "java",
+          "-Xmx${setting:heapMb}m",
+          "-jar",
+          "${deps}/gradle-language-server/gradle-language-server.jar",
+          "--stdio"
+        ],
+        "rootMarkers": [
+          "settings.gradle",
+          "settings.gradle.kts",
+          "gradlew"
+        ],
+        "initializationOptions": {
+          "settings": {
+            "gradleWrapperEnabled": true,
+            "gradleUserHome": "${home}/.gradle"
+          }
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "gradle",
+        "name": "groovy",
+        "extensions": [
+          "gradle"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-groovy.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-groovy.so",
+          "x86_64": "native/x86_64/libtree-sitter-groovy.so",
+          "x86": "native/x86/libtree-sitter-groovy.so"
+        },
+        "highlights": "queries/groovy/highlights.scm",
+        "locals": "queries/groovy/locals.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "gradle",
+        "scopeName": "source.gradle.suite",
+        "path": "textmate/gradle.tmLanguage.json",
+        "extensions": [
+          "gradle"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "gradle",
+        "path": "snippets/gradle.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "gradle.suite.build",
+        "title": "Gradle: Bauen (build)",
+        "category": "Gradle",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "build"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.assemble",
+        "title": "Gradle: Debug-APK bauen (assembleDebug)",
+        "category": "Gradle",
+        "keywords": [
+          "assemble",
+          "apk",
+          "debug"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "assembleDebug"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.test",
+        "title": "Gradle: Tests (test)",
+        "category": "Gradle",
+        "keywords": [
+          "test"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "test"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.clean",
+        "title": "Gradle: Aufräumen (clean)",
+        "category": "Gradle",
+        "keywords": [
+          "clean",
+          "aufräumen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "clean"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.tasks",
+        "title": "Gradle: Aufgaben anzeigen (tasks)",
+        "category": "Gradle",
+        "keywords": [
+          "tasks",
+          "aufgaben"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "tasks"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.deps",
+        "title": "Gradle: Abhängigkeiten anzeigen (dependencies)",
+        "category": "Gradle",
+        "keywords": [
+          "dependencies",
+          "abhängigkeiten"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "./gradlew -q dependencies"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.wrapper",
+        "title": "Gradle: Wrapper aktualisieren (wrapper)",
+        "category": "Gradle",
+        "keywords": [
+          "wrapper",
+          "update",
+          "version"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "./gradlew wrapper --gradle-version latest"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.stop",
+        "title": "Gradle: Daemons beenden (--stop)",
+        "category": "Gradle",
+        "keywords": [
+          "daemon",
+          "stop"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "./gradlew --stop"
+          }
+        }
+      },
+      {
+        "id": "gradle.suite.lsp",
+        "title": "Gradle: Sprachserver konfigurieren (lsp.json)",
+        "category": "Gradle",
+        "keywords": [
+          "gradle-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Gradle",
+      "group": "languages",
+      "icon": "code",
+      "order": 26,
+      "items": [
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "Sprachserver-Heap (MB)",
+          "description": "Obergrenze für den Speicher des Gradle Language Servers (-Xmx).",
+          "default": "512",
+          "min": 256,
+          "max": 2048,
+          "step": 128
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java"
+      },
+      {
+        "manager": "download",
+        "name": "gradle-language-server",
+        "url": "https://github.com/scto/codeforge-tools/raw/main/dist/gradle-language-server-c640bf5-r1.jar",
+        "sha256": "b34f032031219fb27f44c25f21427133f8e294ab3acf6407520d3201790669f1",
+        "archive": "file",
+        "check": "gradle-language-server.jar"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.gradle.grammar"
+    ]
+  },
+  "categories": [
+    "languages/jvm/gradle",
+    "build",
+    "bundles"
+  ],
+  "tags": [
+    "gradle",
+    "build",
+    "groovy",
+    "android",
+    "lsp",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "gradle-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "navigation"
+      ],
+      "settings": [
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

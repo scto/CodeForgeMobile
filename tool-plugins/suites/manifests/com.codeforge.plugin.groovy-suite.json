@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.groovy-suite",
   "name": "Groovy Suite",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy, .gradle und Jenkinsfile, Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
+  "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy und Jenkinsfile (.gradle: Gradle-Suite), Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
   "permissions": [
     "native",
     "shell"
@@ -34,7 +34,6 @@
           "gvy",
           "gy",
           "gsh",
-          "gradle",
           "jenkinsfile"
         ],
         "libraries": {
@@ -57,7 +56,6 @@
           "gvy",
           "gy",
           "gsh",
-          "gradle",
           "jenkinsfile"
         ]
       }

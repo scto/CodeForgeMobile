@@ -1,16 +1,28 @@
 {
   "id": "com.codeforge.plugin.markdown-suite",
   "name": "Markdown Suite",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Markdown komplett: der Markdown-Sprachserver aus VS Code (Links, Überschriften, Verweise prüfen und umbenennen), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer sowie Befehle für markdownlint und Inhaltsverzeichnisse.",
+  "description": "Markdown komplett: marksman als Sprachserver (Links, Überschriften, Wiki-Links, Verweise prüfen und umbenennen; wahlweise der Markdown-Server aus VS Code), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer sowie Befehle für markdownlint und Inhaltsverzeichnisse.",
   "permissions": [
     "native",
     "shell"
   ],
   "contributes": {
     "lspServers": [
+      {
+        "id": "marksman",
+        "label": "marksman",
+        "languages": [
+          "markdown"
+        ],
+        "command": [
+          "marksman",
+          "server"
+        ],
+        "whenSetting": "lspServer=marksman"
+      },
       {
         "id": "vscode-markdown-language-server",
         "label": "VS Code Markdown Language Server",
@@ -20,7 +32,8 @@
         "command": [
           "vscode-markdown-language-server",
           "--stdio"
-        ]
+        ],
+        "whenSetting": "lspServer=vscode-markdown-language-server"
       }
     ],
     "treeSitterGrammars": [
@@ -135,7 +148,7 @@
         "title": "Markdown: Sprachserver konfigurieren (lsp.json)",
         "category": "Markdown",
         "keywords": [
-          "vscode-markdown",
+          "marksman",
           "markdown-language-server",
           "lsp",
           "sprachserver"
@@ -152,6 +165,24 @@
       "icon": "code",
       "order": 58,
       "items": [
+        {
+          "key": "lspServer",
+          "type": "choice",
+          "title": "Markdown-Sprachserver",
+          "description": "marksman: Links, Überschriften, Wiki-Links, Verweise prüfen und umbenennen (natives Termux-Paket). VS Code Markdown Language Server: wie in VS Code, braucht Node.js und liefert ohne markdown/parse-Unterstützung des Editors nur einen Teil der Funktionen.",
+          "default": "marksman",
+          "askOnInstall": true,
+          "options": [
+            {
+              "value": "marksman",
+              "label": "marksman (empfohlen)"
+            },
+            {
+              "value": "vscode-markdown-language-server",
+              "label": "VS Code Markdown Language Server"
+            }
+          ]
+        },
         {
           "key": "tabWidth",
           "type": "number",
@@ -184,13 +215,25 @@
     "requires": [
       {
         "manager": "pkg",
+        "name": "marksman",
+        "whenSetting": "lspServer=marksman"
+      },
+      {
+        "manager": "pkg",
         "name": "nodejs",
-        "check": "node"
+        "check": "node",
+        "whenSetting": "lspServer=vscode-markdown-language-server"
       },
       {
         "manager": "npm",
         "name": "vscode-langservers-extracted",
-        "check": "vscode-html-language-server"
+        "check": "vscode-html-language-server",
+        "whenSetting": "lspServer=vscode-markdown-language-server"
+      },
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
       },
       {
         "manager": "npm",
@@ -211,6 +254,7 @@
     "md",
     "docs",
     "lsp",
+    "marksman",
     "prettier",
     "tree-sitter",
     "vscode"
@@ -218,7 +262,7 @@
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
-      "server": "vscode-markdown-language-server",
+      "server": "marksman",
       "features": [
         "completion",
         "diagnostics",
@@ -226,7 +270,9 @@
         "navigation",
         "rename"
       ],
-      "settings": []
+      "settings": [
+        "lspServer"
+      ]
     },
     "formatter": {
       "id": "prettier-md",

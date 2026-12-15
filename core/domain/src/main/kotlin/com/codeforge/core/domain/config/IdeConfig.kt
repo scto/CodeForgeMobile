@@ -182,6 +182,9 @@ object IdeConfigParser {
     private fun strings(e: JsonElement?): List<String> = (e as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
 }
 
+/** Öffentlich für Plugins/Resolver: wie [mergeJson] – zwei JSON-Objekte (als Text), [override] gewinnt. */
+fun mergeJsonObjects(base: String?, override: String?): String? = mergeJson(base, override)
+
 /** Führt zwei JSON-Objekte (als Text) zusammen; [b] gewinnt. Kein Objekt → [b] ?: [a]. */
 internal fun mergeJson(a: String?, b: String?): String? {
     if (a == null || b == null) return b ?: a

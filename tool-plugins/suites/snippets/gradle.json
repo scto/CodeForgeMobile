@@ -1,0 +1,95 @@
+{
+  "plugins": {
+    "prefix": "plugins",
+    "body": [
+      "plugins {",
+      "    id '${1:java}'",
+      "}"
+    ],
+    "description": "plugins-Block"
+  },
+  "Android-Application": {
+    "prefix": "android",
+    "body": [
+      "android {",
+      "    namespace '${1:com.example.app}'",
+      "    compileSdk ${2:36}",
+      "",
+      "    defaultConfig {",
+      "        applicationId '${1:com.example.app}'",
+      "        minSdk ${3:24}",
+      "        targetSdk ${4:36}",
+      "        versionCode 1",
+      "        versionName '1.0'",
+      "    }",
+      "}"
+    ],
+    "description": "android-Block (Groovy-DSL)"
+  },
+  "dependencies": {
+    "prefix": "deps",
+    "body": [
+      "dependencies {",
+      "    implementation '${1:group}:${2:artifact}:${3:version}'",
+      "}"
+    ],
+    "description": "dependencies-Block"
+  },
+  "implementation": {
+    "prefix": "impl",
+    "body": [
+      "implementation '${1:group}:${2:artifact}:${3:version}'"
+    ],
+    "description": "Abhängigkeit"
+  },
+  "testImplementation": {
+    "prefix": "timpl",
+    "body": [
+      "testImplementation '${1:junit}:${2:junit}:${3:4.13.2}'"
+    ],
+    "description": "Test-Abhängigkeit"
+  },
+  "repositories": {
+    "prefix": "repos",
+    "body": [
+      "repositories {",
+      "    google()",
+      "    mavenCentral()",
+      "}"
+    ],
+    "description": "Repositories"
+  },
+  "task": {
+    "prefix": "task",
+    "body": [
+      "tasks.register('${1:hello}') {",
+      "    group = '${2:custom}'",
+      "    description = '${3:Beschreibung}'",
+      "    doLast {",
+      "        $0",
+      "    }",
+      "}"
+    ],
+    "description": "Eigene Aufgabe (lazy)"
+  },
+  "java toolchain": {
+    "prefix": "toolchain",
+    "body": [
+      "java {",
+      "    toolchain {",
+      "        languageVersion = JavaLanguageVersion.of(${1:17})",
+      "    }",
+      "}"
+    ],
+    "description": "Java-Toolchain"
+  },
+  "ext-Variable": {
+    "prefix": "ext",
+    "body": [
+      "ext {",
+      "    ${1:name} = '${2:wert}'",
+      "}"
+    ],
+    "description": "Zusätzliche Eigenschaft"
+  }
+}

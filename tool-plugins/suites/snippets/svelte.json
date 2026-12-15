@@ -1,0 +1,101 @@
+{
+  "Komponente (TS)": {
+    "prefix": "sbase",
+    "body": [
+      "<script lang=\"ts\">",
+      "  $1",
+      "</script>",
+      "",
+      "$0",
+      "",
+      "<style>",
+      "",
+      "</style>"
+    ],
+    "description": "Svelte-Komponente mit TypeScript"
+  },
+  "Props ($props)": {
+    "prefix": "sprops",
+    "body": [
+      "let { ${1:title} }: { ${1:title}: ${2:string} } = \\$props();"
+    ],
+    "description": "Props (Svelte 5)"
+  },
+  "State ($state)": {
+    "prefix": "sstate",
+    "body": [
+      "let ${1:count} = \\$state(${2:0});"
+    ],
+    "description": "Reaktiver Zustand (Svelte 5)"
+  },
+  "Derived ($derived)": {
+    "prefix": "sderived",
+    "body": [
+      "let ${1:double} = \\$derived(${2:count * 2});"
+    ],
+    "description": "Abgeleiteter Wert (Svelte 5)"
+  },
+  "Effect ($effect)": {
+    "prefix": "seffect",
+    "body": [
+      "\\$effect(() => {",
+      "  $0",
+      "});"
+    ],
+    "description": "Effekt (Svelte 5)"
+  },
+  "each": {
+    "prefix": "seach",
+    "body": [
+      "{#each ${1:items} as ${2:item} (${2:item}.${3:id})}",
+      "  $0",
+      "{/each}"
+    ],
+    "description": "Liste"
+  },
+  "if": {
+    "prefix": "sif",
+    "body": [
+      "{#if ${1:condition}}",
+      "  $0",
+      "{/if}"
+    ],
+    "description": "Bedingung"
+  },
+  "if/else": {
+    "prefix": "sifelse",
+    "body": [
+      "{#if ${1:condition}}",
+      "  $2",
+      "{:else}",
+      "  $0",
+      "{/if}"
+    ],
+    "description": "Bedingung mit else"
+  },
+  "await": {
+    "prefix": "sawait",
+    "body": [
+      "{#await ${1:promise}}",
+      "  <p>Lädt …</p>",
+      "{:then ${2:value}}",
+      "  $0",
+      "{:catch error}",
+      "  <p>{error.message}</p>",
+      "{/await}"
+    ],
+    "description": "Promise anzeigen"
+  },
+  "SvelteKit load": {
+    "prefix": "skload",
+    "body": [
+      "import type { PageLoad } from './\\$types';",
+      "",
+      "export const load: PageLoad = async ({ fetch }) => {",
+      "  $0",
+      "  return {};",
+      "};"
+    ],
+    "description": "SvelteKit +page.ts"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "com.codeforge.plugin.marksman.lsp",
+  "name": "marksman (Markdown) (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet marksman (Markdown) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: pkg install marksman).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "marksman",
+        "label": "marksman (Markdown)",
+        "languages": [
+          "markdown"
+        ],
+        "command": [
+          "marksman",
+          "server"
+        ]
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "marksman"
+      }
+    ]
+  }
+}

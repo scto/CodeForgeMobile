@@ -20,8 +20,9 @@ class SuitePluginsValidTest {
     fun allSuitesComplete() {
         assertEquals(
             listOf(
-                "aidl", "bash", "cpp", "css", "dart", "dockerfile", "flutter", "go", "groovy", "html", "java", "json", "kotlin", "log",
-                "lua", "markdown", "php", "properties", "python", "rust", "smali", "sql", "toml", "typescript", "xml", "yaml", "zig",
+                "aidl", "astro", "bash", "cpp", "css", "dart", "dockerfile", "flutter", "go", "gradle", "groovy", "html", "java", "json",
+                "kotlin", "log", "lua", "markdown", "php", "properties", "python", "rust", "smali", "sql", "svelte", "toml",
+                "typescript", "vue", "xml", "yaml", "zig",
             ),
             suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") }
         )
@@ -119,8 +120,8 @@ class SuitePluginsValidTest {
     }
 }
 
-// Ohne eigenen Formatierer: Dockerfile und PHP formatieren über den Sprachserver (textDocument/formatting); für Groovy
-// gibt es keinen Formatierer, der über stdin/stdout arbeitet.
-private val NO_FORMATTER_SUITES = listOf("dockerfile", "groovy", "php").map { "com.codeforge.plugin.$it-suite" }.toSet()
+// Ohne eigenen Formatierer: Dockerfile, PHP, Svelte und Astro formatieren über den Sprachserver
+// (textDocument/formatting); für Groovy und Gradle gibt es keinen Formatierer, der über stdin/stdout arbeitet.
+private val NO_FORMATTER_SUITES = listOf("astro", "dockerfile", "gradle", "groovy", "php", "svelte").map { "com.codeforge.plugin.$it-suite" }.toSet()
 
 private val OWN_SERVER_SUITES = listOf("aidl", "log", "properties", "smali").map { "com.codeforge.plugin.$it-suite" }.toSet()

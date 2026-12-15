@@ -333,7 +333,12 @@ data class LspServerContribution(
     /** Seit API 6: Toolchains, deren Umgebung der Server erhält (siehe [ToolchainContribution]). */
     val toolchains: List<String> = emptyList(),
     /** Seit API 6: nur aktiv, wenn die Einstellung passt (`"key=wert"`, siehe [SettingCondition]). */
-    val whenSetting: String? = null
+    val whenSetting: String? = null,
+    /**
+     * `initializationOptions` für `initialize` (JSON-Objekt als Text). Werte dürfen dieselben Platzhalter wie [command]
+     * enthalten sowie `${setting:key}`; Angaben aus lsp.json/workspace.json gewinnen.
+     */
+    val initializationOptions: String? = null
 ) {
     /** Ob der Server JVM-Optionen annimmt (Platzhalter `${jvmArg}`/`${jvmArgs}` in Kommando oder Umgebung). */
     val acceptsJvmOptions: Boolean
@@ -368,6 +373,15 @@ fun LspServerContribution.expand(
     }
     val environment = env.mapValues { (_, v) -> paths(v).replace(LspServerContribution.JVM_ARGS, jvmArgs.joinToString(" ")).trim() }
     return cmd to environment
+}
+
+/** [LspServerContribution.initializationOptions] mit ersetzten Pfad-Platzhaltern (JSON-sicher maskiert). */
+fun LspServerContribution.expandInitializationOptions(pluginDir: String, home: String, deps: String): String? {
+    fun json(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"")
+    return initializationOptions
+        ?.replace(LspServerContribution.PLUGIN_DIR, json(pluginDir))
+        ?.replace(LspServerContribution.HOME, json(home))
+        ?.replace(LspServerContribution.DEPS, json(deps))
 }
 
 /**

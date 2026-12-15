@@ -1,0 +1,46 @@
+{
+  "id": "com.codeforge.plugin.angular.lsp",
+  "name": "Angular Language Service (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet Angular Language Service ein. Fehlende Programme installiert die App nach Bestätigung (sonst: npm install -g typescript @angular/language-server).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "angular-language-server",
+        "label": "Angular Language Service",
+        "languages": [
+          "html",
+          "typescript"
+        ],
+        "command": [
+          "ngserver",
+          "--stdio",
+          "--tsProbeLocations",
+          "${home}/../usr/lib/node_modules",
+          "--ngProbeLocations",
+          "${home}/../usr/lib/node_modules"
+        ]
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "typescript",
+        "check": "tsc"
+      },
+      {
+        "manager": "npm",
+        "name": "@angular/language-server",
+        "check": "ngserver"
+      }
+    ]
+  }
+}

@@ -6,7 +6,9 @@ import com.codeforge.core.domain.config.IdeConfig
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.lspFor
 import com.codeforge.core.domain.extension.ContributionRepository
+import com.codeforge.core.domain.config.mergeJsonObjects
 import com.codeforge.core.domain.extension.LspServerContribution
+import com.codeforge.core.domain.extension.expandInitializationOptions
 import com.codeforge.core.domain.extension.withSettings
 import com.codeforge.core.domain.extension.RequirementPolicy
 import com.codeforge.core.domain.extension.expand
@@ -83,6 +85,11 @@ class LspServerResolverImpl internal constructor(
     private suspend fun isEnabled(key: String, serverId: String, pluginId: String): Boolean =
         ideConfig().lspFor(serverId, pluginId)?.enabled ?: lspSettings.of(key).enabled
 
+    // initializationOptions aus dem Manifest: Pfade und `${'$'}{setting:key}` ersetzt.
+    private fun manifestInitOptions(server: LspServerContribution, pluginDir: String, pluginId: String): String? =
+        server.expandInitializationOptions(pluginDir, home, depsDir.absolutePath)
+            ?.let { contributionRepository.withSettings(pluginId, listOf(it)).single() }
+
     private suspend fun launchOf(server: LspServerContribution, pluginDir: String, key: String, pluginId: String): LspServerLaunch? {
         val jvmArgs = if (server.acceptsJvmOptions) lspSettings.jvmOptions(key)?.toArgs().orEmpty() else emptyList()
         val cfg = ideConfig()
@@ -125,7 +132,7 @@ class LspServerResolverImpl internal constructor(
             serverId = server.id,
             rootMarkers = server.rootMarkers,
             alongside = lspSettings.of(key).alongside,
-            initializationOptions = override?.initializationOptions,
+            initializationOptions = mergeJsonObjects(manifestInitOptions(server, pluginDir, pluginId), override?.initializationOptions),
             settings = override?.settings
         )
     }

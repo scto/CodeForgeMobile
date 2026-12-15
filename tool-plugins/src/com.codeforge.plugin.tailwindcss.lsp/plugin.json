@@ -1,0 +1,46 @@
+{
+  "id": "com.codeforge.plugin.tailwindcss.lsp",
+  "name": "Tailwind CSS IntelliSense (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet Tailwind CSS IntelliSense ein. Fehlende Programme installiert die App nach Bestätigung (sonst: npm install -g @tailwindcss/language-server).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "tailwindcss-language-server",
+        "label": "Tailwind CSS IntelliSense",
+        "languages": [
+          "html",
+          "css",
+          "scss",
+          "less",
+          "javascript",
+          "typescript",
+          "typescriptreact",
+          "vue",
+          "svelte",
+          "astro",
+          "markdown"
+        ],
+        "command": [
+          "tailwindcss-language-server",
+          "--stdio"
+        ]
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "@tailwindcss/language-server",
+        "check": "tailwindcss-language-server"
+      }
+    ]
+  }
+}
