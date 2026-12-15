@@ -67,8 +67,11 @@ class RequirementInstallCoordinator internal constructor(
      */
     fun installAll(plugins: List<Pair<String, String>>) {
         scope.launch {
+            // Läuft für ein Plugin schon eine Installation (z. B. Store: Formatierer, während der Nutzer im
+            // Auswahldialog den Sprachserver bestätigt), nicht überspringen: Die Sperre reiht den Lauf dahinter ein,
+            // und [run] bestimmt die dann noch fehlenden Programme neu.
             plugins.distinctBy { it.first }.forEach { (id, title) ->
-                if (id !in _active.value && runner.missingRequirements(id).isNotEmpty()) installNow(id, title)
+                if (runner.missingRequirements(id).isNotEmpty()) installNow(id, title)
             }
         }
     }
