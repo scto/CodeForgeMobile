@@ -176,6 +176,17 @@ repair_mangled_references() {
 }
 repair_mangled_references "${CLONE_DIR}"
 
+# downloads.apache.org führt nur die jeweils neuesten Versionen (ältere → 404, z. B. apr-util 1.6.5 für php);
+# archive.apache.org/dist hat alle. Gilt für alle Pakete des Forks; idempotent.
+fix_apache_downloads() {
+    local d="$1" f n=0
+    while IFS= read -r f; do
+        sed -i 's#https://downloads\.apache\.org/#https://archive.apache.org/dist/#g' "${f}"; n=$((n + 1))
+    done < <(grep -rlI 'https://downloads\.apache\.org/' --include=build.sh --include='*.subpackage.sh' "${d}/packages" "${d}/root-packages" "${d}/x11-packages" 2>/dev/null || true)
+    echo "Apache-Downloads auf archive.apache.org umgestellt: ${n} Datei(en)."
+}
+fix_apache_downloads "${CLONE_DIR}"
+
 # Ausführbar-Bits wiederherstellen: Der Fork hat bei Dateien das Bit +x verloren (z. B. packages/termux-core/build/scripts/
 # termux-replace-termux-core-src-scripts -> "Permission denied", make Error 126). Liste = Dateien, die im offiziellen
 # termux-packages ausführbar sind (ohne .patch). Nur vorhandene Dateien; idempotent.
