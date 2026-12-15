@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.13.2] - 2026-12-15
+
 ### Hinzugefügt / Added
 - **„Gradle-Cache reparieren“ im Build-Panel:** Scheitert ein Build an einem beschädigten Gradle-Cache (z. B. „Could not
   deserialize analysis from a file …/transforms/…/instrumentation-hierarchy.bin“, meist nachdem Android einen Build
