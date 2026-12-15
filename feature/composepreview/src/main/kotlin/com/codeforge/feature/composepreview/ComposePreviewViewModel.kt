@@ -36,8 +36,19 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import com.codeforge.core.navigation.OpenFileRequestBridge
 import com.codeforge.core.navigation.TestRunRequestBridge
+import com.codeforge.core.domain.model.DiagnosticSeverity
+import com.codeforge.core.domain.repository.LspClientRepository
+import com.codeforge.core.navigation.FileSyncBridge
 import com.codeforge.feature.composepreview.gradle.GradlePreviewInitScript
+import com.codeforge.feature.composepreview.gradle.GradlePreviewModule
 import com.codeforge.feature.composepreview.gradle.GradlePreviews
+import com.codeforge.feature.composepreview.gradle.daemon.DaemonCompileOutcome
+import com.codeforge.feature.composepreview.gradle.daemon.DaemonEvent
+import com.codeforge.feature.composepreview.gradle.daemon.DaemonLaunchDescriptor
+import com.codeforge.feature.composepreview.gradle.daemon.DaemonState
+import com.codeforge.feature.composepreview.gradle.daemon.PreviewDaemonManager
+import com.codeforge.feature.composepreview.gradle.daemon.compileSources
+import kotlinx.coroutines.flow.filter
 
 /** ViewModel der Compose-Vorschau. */
 @HiltViewModel
@@ -49,8 +60,17 @@ class ComposePreviewViewModel @Inject constructor(
     private val settingsRepository: com.codeforge.core.datastore.SettingsRepository,
     private val gradleInitScript: GradlePreviewInitScript,
     private val testRunBridge: TestRunRequestBridge,
-    private val openFileBridge: OpenFileRequestBridge
+    private val openFileBridge: OpenFileRequestBridge,
+    private val daemonManager: PreviewDaemonManager,
+    private val lspClient: LspClientRepository,
+    private val fileSyncBridge: FileSyncBridge
 ) : ViewModel() {
+
+    // Modul der genauen Vorschau (für den warmen Renderer).
+    private var gradleModule: GradlePreviewModule? = null
+
+    // Gradle kompiliert für den Daemon: Zeitstempel der Klassen vor dem Lauf (danach neu laden und rendern).
+    private var pendingGradleCompile: Long? = null
 
     // Beobachtet im Gradle-Modus das Manifest des Moduls.
     private var gradlePollJob: Job? = null
@@ -81,6 +101,45 @@ class ComposePreviewViewModel @Inject constructor(
             .drop(1)
             .onEach { _uiState.value.selectedFunctionName?.let(::renderSelected) }
             .launchIn(viewModelScope)
+        daemonManager.states
+            .onEach { states ->
+                val module = gradleModule ?: return@onEach
+                val state = states[PreviewDaemonManager.key(module)] ?: DaemonState.Stopped
+                if (state != _uiState.value.gradle.daemon) _uiState.update { it.copy(gradle = it.gradle.copy(daemon = state)) }
+            }
+            .launchIn(viewModelScope)
+        daemonManager.events
+            .filter { (key, _) -> gradleModule?.let(PreviewDaemonManager::key) == key }
+            .onEach { (_, event) -> onDaemonEvent(event) }
+            .launchIn(viewModelScope)
+        // Ergebnis der genauen Vorschau an die @Preview-Randsymbole im Editor melden.
+        _uiState
+            .map { state ->
+                state.filePath to state.gradle.previews.mapNotNull { p ->
+                    when {
+                        p.id in state.gradle.renderErrors -> p.functionName to com.codeforge.core.navigation.PreviewRenderStatus.FAILED
+                        p.image != null -> p.functionName to com.codeforge.core.navigation.PreviewRenderStatus.RENDERED
+                        else -> null
+                    }
+                }
+                    // Mehrere Varianten einer Funktion: ein Fehler überwiegt.
+                    .groupBy({ it.first }, { it.second })
+                    .mapValues { (_, list) ->
+                        if (com.codeforge.core.navigation.PreviewRenderStatus.FAILED in list) {
+                            com.codeforge.core.navigation.PreviewRenderStatus.FAILED
+                        } else {
+                            com.codeforge.core.navigation.PreviewRenderStatus.RENDERED
+                        }
+                    }
+            }
+            .distinctUntilChanged()
+            .onEach { (path, status) -> if (path.isNotEmpty()) previewBridge.publishRenderStatus(path, status) }
+            .launchIn(viewModelScope)
+        // Gespeichert: mit warmem Renderer sofort neu kompilieren und rendern (wie „Rendern beim Speichern“).
+        fileSyncBridge.savedFiles
+            .filter { path -> _uiState.value.mode == PreviewMode.GRADLE && path == lastActiveFile?.path }
+            .onEach { daemonRender(full = false, flush = false) }
+            .launchIn(viewModelScope)
         // Randsymbol neben @Preview im Editor: diese Funktion wählen.
         previewBridge.showRequests
             .onEach { name ->
@@ -102,6 +161,11 @@ class ComposePreviewViewModel @Inject constructor(
             is ComposePreviewUiEvent.ModeChanged -> changeMode(event.mode)
             is ComposePreviewUiEvent.GradleRender -> gradleRender(event.full)
             is ComposePreviewUiEvent.OpenImage -> viewModelScope.launch { openFileBridge.requestOpen(event.path) }
+            ComposePreviewUiEvent.PrepareDaemon -> prepareDaemon()
+            ComposePreviewUiEvent.StopDaemon -> gradleModule?.let { viewModelScope.launch { daemonManager.stop(it) } }
+            is ComposePreviewUiEvent.OpenProblem -> viewModelScope.launch {
+                openFileBridge.requestOpenAt(event.problem.file, event.problem.line.coerceAtLeast(1), 1)
+            }
 
             ComposePreviewUiEvent.Rerender -> when (_uiState.value.mode) {
                 PreviewMode.LIVE -> _uiState.value.selectedFunctionName?.let { renderSelected(it, forceRefresh = true) }
@@ -182,30 +246,51 @@ class ComposePreviewViewModel @Inject constructor(
             val packageName = GradlePreviews.packageOf(file.content)
             val multiplatform = withContext(Dispatchers.IO) { GradlePreviews.isMultiplatform(module) }
             if (multiplatform) {
+                gradleModule = null
                 _uiState.update { it.copy(gradle = GradlePreviewState(module = module.gradlePath, multiplatform = true)) }
                 return@launch
             }
+            gradleModule = module
+            pendingGradleCompile = null
+            // Neue Datei: Bilder, Fehler und laufende Renderings der alten nicht übernehmen.
+            _uiState.update { it.copy(gradle = GradlePreviewState(module = module.gradlePath, daemon = daemonManager.state(module))) }
             var seen = -1L
+            var descriptorSeen = -1L
             while (isActive) {
-                val stamp = withContext(Dispatchers.IO) { GradlePreviews.manifestFile(module).lastModified() }
-                if (stamp != seen) {
-                    seen = stamp
-                    val previews = withContext(Dispatchers.IO) { GradlePreviews.previewsFor(module, file.path, packageName) }
-                    _uiState.update {
-                        it.copy(
-                            gradle = GradlePreviewState(
-                                module = module.gradlePath,
-                                previews = previews,
-                                hasManifest = stamp > 0L,
-                                updatedAt = stamp,
-                                waiting = it.gradle.waiting && it.gradle.updatedAt == stamp
-                            )
-                        )
-                    }
-                }
+                seen = refreshManifest(module, file.path, packageName, seen)
+                descriptorSeen = startDaemonIfDescribed(module, descriptorSeen)
+                checkPendingGradleCompile(module)
                 delay(GRADLE_POLL_MS)
             }
         }
+    }
+
+    // Liest das Manifest neu, wenn es sich geändert hat; liefert den gesehenen Zeitstempel.
+    private suspend fun refreshManifest(module: GradlePreviewModule, path: String, packageName: String, seen: Long): Long {
+        val stamp = withContext(Dispatchers.IO) { GradlePreviews.manifestFile(module).lastModified() }
+        if (stamp == seen) return seen
+        val previews = withContext(Dispatchers.IO) { GradlePreviews.previewsFor(module, path, packageName) }
+        _uiState.update {
+            it.copy(
+                gradle = it.gradle.copy(
+                    module = module.gradlePath,
+                    previews = mergeDaemonImages(previews, it.gradle.previews),
+                    hasManifest = stamp > 0L,
+                    updatedAt = maxOf(stamp, it.gradle.updatedAt),
+                    waiting = it.gradle.waiting && it.gradle.updatedAt == stamp
+                )
+            )
+        }
+        return stamp
+    }
+
+    // Startbeschreibung neu (Vorbereitung im Build-Panel fertig) oder Daemon noch nicht gestartet: starten.
+    private suspend fun startDaemonIfDescribed(module: GradlePreviewModule, seen: Long): Long {
+        val stamp = withContext(Dispatchers.IO) { DaemonLaunchDescriptor.file(module).lastModified() }
+        val state = daemonManager.state(module)
+        val idle = state !is DaemonState.Ready && state !is DaemonState.Starting
+        if (stamp != seen && stamp > 0L && idle) viewModelScope.launch { daemonManager.ensure(module) }
+        return stamp
     }
 
     private fun gradleRender(full: Boolean) {
@@ -219,10 +304,157 @@ class ComposePreviewViewModel @Inject constructor(
                 _uiState.update { it.copy(gradle = GradlePreviewState(module = module.gradlePath, multiplatform = true)) }
                 return@launch
             }
+            if (daemonManager.ready(module) != null) {
+                daemonRender(full, flush = true)
+                return@launch
+            }
             _uiState.update { it.copy(gradle = it.gradle.copy(waiting = true)) }
             testRunBridge.requestRunTest(gradleCommand = GradlePreviews.renderCommand(module, full))
         }
     }
+
+    // Warmen Renderer vorbereiten: Gradle schreibt die Startbeschreibung, die Abfrage in watchGradle startet ihn dann.
+    private fun prepareDaemon() {
+        val file = lastActiveFile ?: return
+        viewModelScope.launch {
+            val module = withContext(Dispatchers.IO) {
+                GradlePreviews.locate(file.path)?.also { gradleInitScript.install(it.root) }
+            } ?: return@launch
+            daemonManager.stop(module)
+            _uiState.update { it.copy(gradle = it.gradle.copy(daemon = DaemonState.Starting("gradle", 0, 0))) }
+            testRunBridge.requestRunTest(gradleCommand = GradlePreviews.daemonBootstrapCommand(module))
+        }
+    }
+
+    // Rendern über den warmen Renderer: Fehler des Sprachservers sperren den Lauf (kein Kompilieren eines kaputten
+    // Stands), dann kompiliert der Daemon im Prozess (Build Tools API) oder – wo das nicht geht (KSP/KAPT) – Gradle.
+    private fun daemonRender(full: Boolean, flush: Boolean) {
+        val file = lastActiveFile ?: return
+        val module = gradleModule ?: return
+        viewModelScope.launch {
+            val daemon = daemonManager.ready(module) ?: return@launch
+            if (flush) fileSyncBridge.requestFlush(setOf(file.path))
+            val lspErrors = lspClient.diagnosticsFor(file.path)
+                .filter { it.severity == DiagnosticSeverity.ERROR }
+                .map { PreviewProblem(file.path, it.range.start.line + 1, it.message) }
+            if (lspErrors.isNotEmpty()) {
+                _uiState.update { it.copy(gradle = it.gradle.copy(compileErrors = lspErrors, compiling = false)) }
+                return@launch
+            }
+            _uiState.update { it.copy(gradle = it.gradle.copy(compileErrors = emptyList(), compiling = true)) }
+            val descriptor = daemon.descriptor
+            val outcome = if (descriptor.inProcessCompile) {
+                val sources = withContext(Dispatchers.IO) { descriptor.compileSources(listOf(file.path)) }
+                daemon.compileSources(sources, listOf(file.path))
+            } else {
+                DaemonCompileOutcome.Fallback
+            }
+            when (outcome) {
+                is DaemonCompileOutcome.Ok -> {
+                    _uiState.update { it.copy(gradle = it.gradle.copy(compiling = false)) }
+                    requestDaemonRender(full)
+                }
+                is DaemonCompileOutcome.Errors -> _uiState.update {
+                    it.copy(
+                        gradle = it.gradle.copy(
+                            compiling = false,
+                            compileErrors = outcome.errors.map { e -> PreviewProblem(e.file, e.line, e.message) }
+                        )
+                    )
+                }
+                DaemonCompileOutcome.Fallback -> {
+                    // Gradle kompiliert im Build-Panel; checkPendingGradleCompile lädt danach neu und rendert.
+                    pendingGradleCompile = withContext(Dispatchers.IO) { classesStamp(descriptor) }
+                    testRunBridge.requestRunTest(gradleCommand = GradlePreviews.compileCommand(module))
+                }
+            }
+        }
+    }
+
+    private suspend fun requestDaemonRender(full: Boolean) {
+        val module = gradleModule ?: return
+        val daemon = daemonManager.ready(module) ?: return
+        val ids = _uiState.value.gradle.previews.map { it.id }
+        val selected = _uiState.value.selectedFunctionName?.substringBefore('#')
+        val focused = _uiState.value.gradle.previews.filter { it.functionName == selected }.map { it.id }
+        runCatching {
+            daemon.setFocus(ids, focused.ifEmpty { ids })
+            val queued = daemon.renderNow(ids, full, reason = "codeforge")
+            _uiState.update {
+                it.copy(
+                    gradle = it.gradle.copy(
+                        renderingIds = it.gradle.renderingIds + queued.queued,
+                        renderErrors = it.gradle.renderErrors - queued.queued.toSet() + queued.rejected
+                    )
+                )
+            }
+        }.onFailure { e -> logger.w(LOG_TAG, "renderNow: ${e.message}", e) }
+    }
+
+    private suspend fun checkPendingGradleCompile(module: GradlePreviewModule) {
+        val before = pendingGradleCompile ?: return
+        val daemon = daemonManager.ready(module) ?: run { pendingGradleCompile = null; return }
+        val now = withContext(Dispatchers.IO) { classesStamp(daemon.descriptor) }
+        if (now <= before) return
+        pendingGradleCompile = null
+        lastActiveFile?.path?.let { daemon.fileChanged(it) }
+        _uiState.update { it.copy(gradle = it.gradle.copy(compiling = false)) }
+        requestDaemonRender(full = false)
+    }
+
+    // Jüngste Änderung der kompilierten Klassen des Moduls (Klassenverzeichnisse aus der Startbeschreibung).
+    private fun classesStamp(descriptor: DaemonLaunchDescriptor): Long {
+        val dirs = descriptor.systemProperties["composeai.daemon.userClassDirs"]
+            ?.split(java.io.File.pathSeparatorChar)
+            ?.filter { it.isNotBlank() }
+            .orEmpty()
+        return dirs.asSequence()
+            .map { java.io.File(it) }
+            .filter { dir -> dir.isDirectory }
+            .flatMap { dir -> dir.walkTopDown().filter { f -> f.isFile } }
+            .maxOfOrNull { it.lastModified() }
+            ?: 0L
+    }
+
+    private fun onDaemonEvent(event: DaemonEvent) {
+        when (event) {
+            is DaemonEvent.RenderStarted -> _uiState.update {
+                it.copy(gradle = it.gradle.copy(renderingIds = it.gradle.renderingIds + event.id))
+            }
+            is DaemonEvent.RenderFinished -> _uiState.update { state ->
+                val g = state.gradle
+                state.copy(
+                    gradle = g.copy(
+                        previews = g.previews.map { p -> if (p.id == event.id) p.copy(image = event.pngPath) else p },
+                        renderingIds = g.renderingIds - event.id,
+                        renderErrors = g.renderErrors - event.id,
+                        hasManifest = true,
+                        updatedAt = System.currentTimeMillis(),
+                        lastRenderMs = event.tookMs
+                    )
+                )
+            }
+            is DaemonEvent.RenderFailed -> _uiState.update { state ->
+                val text = listOfNotNull(event.message.ifBlank { event.kind }, event.suggestion).joinToString("\n")
+                state.copy(
+                    gradle = state.gradle.copy(
+                        renderingIds = state.gradle.renderingIds - event.id,
+                        renderErrors = state.gradle.renderErrors + (event.id to text)
+                    )
+                )
+            }
+            is DaemonEvent.Exited -> _uiState.update {
+                it.copy(gradle = it.gradle.copy(renderingIds = emptySet(), compiling = false))
+            }
+            else -> Unit
+        }
+    }
+
+    // Bilder, die der Daemon schon geliefert hat, beim Neuladen des Manifests behalten.
+    private fun mergeDaemonImages(
+        fresh: List<com.codeforge.feature.composepreview.gradle.GradlePreviewImage>,
+        old: List<com.codeforge.feature.composepreview.gradle.GradlePreviewImage>
+    ) = fresh.map { p -> if (p.image == null) old.firstOrNull { it.id == p.id }?.image?.let { p.copy(image = it) } ?: p else p }
 
     private fun markRendering(keepImage: Boolean) = _uiState.update {
         if (keepImage) it.copy(isRefreshing = true) else it.copy(renderState = PreviewRenderState.PreparingRuntime(0), isRefreshing = false)

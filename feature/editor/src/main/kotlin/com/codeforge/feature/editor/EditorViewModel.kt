@@ -205,6 +205,19 @@ class EditorViewModel @Inject constructor(
     }
 
     init {
+        // Ergebnis der genauen Vorschau (gerendert/fehlgeschlagen) an den @Preview-Randsymbolen zeigen.
+        viewModelScope.launch {
+            previewBridge.renderStatus.collect { all ->
+                _uiState.update { state ->
+                    val status = state.activeFile?.path?.let(all::get).orEmpty()
+                    val gutter = state.previewGutter.map { it.copy(status = status[it.functionName]) }
+                    if (gutter == state.previewGutter) state else state.copy(previewGutter = gutter)
+                }
+            }
+        }
+    }
+
+    init {
         // Plugin-API 5: Zustand an die Brücke, Aufträge bearbeiten, Statusleiste der Plugins zeigen.
         ideConnector?.let { connector ->
             connector.start()
@@ -2387,7 +2400,13 @@ class EditorViewModel @Inject constructor(
 
         val composables = composeSourceAnalyzer.findComposables(active.content)
         val gutter = composables.filter { it.hasPreviewAnnotation && it.variant == 0 }
-            .map { com.codeforge.feature.editor.overlay.PreviewGutterTarget(it.startLine, it.functionName) }
+            .map {
+                com.codeforge.feature.editor.overlay.PreviewGutterTarget(
+                    it.startLine,
+                    it.functionName,
+                    previewBridge.renderStatus.value[active.path]?.get(it.functionName)
+                )
+            }
         _uiState.update { if (it.previewGutter == gutter) it else it.copy(previewGutter = gutter) }
         previewBridge.publish(
             if (composables.isEmpty()) {

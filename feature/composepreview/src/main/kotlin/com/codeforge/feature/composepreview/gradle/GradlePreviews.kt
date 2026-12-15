@@ -76,10 +76,23 @@ object GradlePreviews {
 
     /** Gradle-Aufruf: alle Vorschauen des Moduls rendern ([full] auch teure Aufnahmen wie GIFs). */
     fun renderCommand(module: GradlePreviewModule, full: Boolean = false): String {
-        val task = if (module.gradlePath == ":") "composePreviewRenderAll" else "${module.gradlePath}:composePreviewRenderAll"
         val tier = if (full) "full" else "fast"
-        return "$task -PcomposePreview.tier=$tier --init-script $INIT_SCRIPT"
+        return "${task(module, "composePreviewRenderAll")} -PcomposePreview.tier=$tier --init-script $INIT_SCRIPT"
     }
+
+    /**
+     * Gradle-Aufruf, der den warmen Renderer vorbereitet: schreibt die Startbeschreibung des Daemons
+     * (`composePreviewDaemonStart`) und das Manifest (`composePreviewDiscover`, kompiliert dabei das Modul).
+     */
+    fun daemonBootstrapCommand(module: GradlePreviewModule): String =
+        "${task(module, "composePreviewDaemonStart")} ${task(module, "composePreviewDiscover")} --init-script $INIT_SCRIPT"
+
+    /** Gradle-Aufruf, der nur das Modul kompiliert (wenn der Daemon nicht selbst kompilieren kann). */
+    fun compileCommand(module: GradlePreviewModule): String =
+        "${task(module, "composePreviewCompile")} --init-script $INIT_SCRIPT"
+
+    private fun task(module: GradlePreviewModule, name: String): String =
+        if (module.gradlePath == ":") name else "${module.gradlePath}:$name"
 
     /** `previews.json` des Moduls. */
     fun manifestFile(module: GradlePreviewModule): File = File(module.dir, "$OUTPUT_DIR/previews.json")

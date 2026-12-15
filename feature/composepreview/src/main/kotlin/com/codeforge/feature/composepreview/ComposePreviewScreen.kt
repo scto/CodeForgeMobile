@@ -108,7 +108,10 @@ private fun ComposePreviewScreen(modifier: Modifier = Modifier, uiState: Compose
                     selectedFunction = uiState.selectedFunctionName,
                     onRender = { onEvent(ComposePreviewUiEvent.GradleRender(it)) },
                     onOpenImage = { onEvent(ComposePreviewUiEvent.OpenImage(it)) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    onPrepareDaemon = { onEvent(ComposePreviewUiEvent.PrepareDaemon) },
+                    onStopDaemon = { onEvent(ComposePreviewUiEvent.StopDaemon) },
+                    onOpenProblem = { onEvent(ComposePreviewUiEvent.OpenProblem(it)) }
                 )
                 return@Scaffold
             }

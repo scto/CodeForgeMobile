@@ -14,7 +14,12 @@ import io.github.rosemoe.sora.widget.subscribeAlways
 
 /** Compose-Vorschau (`@Preview`-Funktion) in Zeile [line] (0-basiert). */
 @androidx.compose.runtime.Immutable
-data class PreviewGutterTarget(val line: Int, val functionName: String)
+data class PreviewGutterTarget(
+    val line: Int,
+    val functionName: String,
+    /** Ergebnis der genauen Vorschau (gerendert/fehlgeschlagen), `null` = noch keins. */
+    val status: com.codeforge.core.navigation.PreviewRenderStatus? = null
+)
 
 /** Welches Symbol ein Test in der Randspalte bekommt. */
 enum class TestIconKind { RUN, PASSED, FAILED, SCREENSHOT, SCREENSHOT_FAILED }
@@ -40,6 +45,12 @@ class TestGutterIcons(
 ) : ExtraStylesProvider {
 
     private val previewDrawable: Drawable? = ContextCompat.getDrawable(context, R.drawable.cf_gutter_preview)
+    private val previewDrawables: Map<com.codeforge.core.navigation.PreviewRenderStatus, Drawable?> = mapOf(
+        com.codeforge.core.navigation.PreviewRenderStatus.RENDERED to
+            ContextCompat.getDrawable(context, R.drawable.cf_gutter_preview_rendered),
+        com.codeforge.core.navigation.PreviewRenderStatus.FAILED to
+            ContextCompat.getDrawable(context, R.drawable.cf_gutter_preview_failed)
+    )
 
     private val drawables: Map<TestIconKind, Drawable?> = mapOf(
         TestIconKind.RUN to ContextCompat.getDrawable(context, R.drawable.cf_gutter_run),
@@ -87,12 +98,10 @@ class TestGutterIcons(
             drawables[iconKind(target)]?.let { line to (LineSideIcon(line, it) to target) }
         }.toMap()
         // Ein Test-Symbol (z. B. @PreviewTest) hat in derselben Zeile Vorrang.
-        val drawable = previewDrawable
-        previewIcons = if (drawable == null) {
-            emptyMap()
-        } else {
-            previewList.filter { it.line !in icons }.associate { it.line to (LineSideIcon(it.line, drawable) to it.functionName) }
-        }
+        previewIcons = previewList.filter { it.line !in icons }.mapNotNull { target ->
+            val drawable = target.status?.let(previewDrawables::get) ?: previewDrawable
+            drawable?.let { target.line to (LineSideIcon(target.line, it) to target.functionName) }
+        }.toMap()
         editor.invalidate()
     }
 

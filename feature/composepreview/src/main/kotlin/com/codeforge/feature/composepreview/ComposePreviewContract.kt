@@ -54,8 +54,25 @@ data class GradlePreviewState(
     /** Ein Lauf wurde angestoßen, das Ergebnis steht noch aus. */
     val waiting: Boolean = false,
     /** Compose-Multiplatform-Modul: genaue Vorschau nicht möglich (Skiko lädt unter Android nicht). */
-    val multiplatform: Boolean = false
+    val multiplatform: Boolean = false,
+    /** Warmer Renderer (Vorschau-Daemon) des Moduls. */
+    val daemon: com.codeforge.feature.composepreview.gradle.daemon.DaemonState =
+        com.codeforge.feature.composepreview.gradle.daemon.DaemonState.Stopped,
+    /** Vorschau-IDs, die der Daemon gerade rendert. */
+    val renderingIds: Set<String> = emptySet(),
+    /** Fehler je Vorschau-ID aus dem letzten Daemon-Lauf. */
+    val renderErrors: Map<String, String> = emptyMap(),
+    /** Fehler im Quelltext (Sprachserver oder Kompilieren): kein Rendern, bis sie behoben sind. */
+    val compileErrors: List<PreviewProblem> = emptyList(),
+    /** Das Modul wird gerade kompiliert (im Daemon oder über Gradle). */
+    val compiling: Boolean = false,
+    /** Dauer des letzten Daemon-Renderns (ms); 0 = noch keins. */
+    val lastRenderMs: Long = 0L
 )
+
+/** Fehler im Quelltext ([line] 1-basiert, 0 = unbekannt). */
+@Immutable
+data class PreviewProblem(val file: String, val line: Int, val message: String)
 
 /** Zustand der Compose-Vorschau. */
 @Immutable
@@ -103,4 +120,10 @@ sealed interface ComposePreviewUiEvent {
     data class GradleRender(val full: Boolean) : ComposePreviewUiEvent
     /** Gerendertes Bild im Bildbetrachter öffnen. */
     data class OpenImage(val path: String) : ComposePreviewUiEvent
+    /** Warmen Renderer vorbereiten (`composePreviewDaemonStart` über Gradle) bzw. neu starten. */
+    data object PrepareDaemon : ComposePreviewUiEvent
+    /** Warmen Renderer beenden (Speicher freigeben). */
+    data object StopDaemon : ComposePreviewUiEvent
+    /** Zur Fehlerstelle im Quelltext springen. */
+    data class OpenProblem(val problem: PreviewProblem) : ComposePreviewUiEvent
 }

@@ -58,6 +58,9 @@ interface LspClientRepository {
      */
     fun setActiveDocument(path: String?) {}
 
+    /** Aktuelle Diagnosen einer Datei (alle Sitzungen zusammengeführt); leer, wenn keine bekannt sind. */
+    fun diagnosticsFor(path: String): List<LspDiagnostic> = emptyList()
+
     /**
      * Startet eine gezielte LSP-Sitzung für die gegebene [sessionId] und den [workspaceRootPath].
      */

@@ -585,6 +585,8 @@ class LspClientRepositoryImpl(
 
     // Mehrere Server je Datei: Hauptserver zuerst, Auflösungsfehler zusätzlicher Server nur mit Bestätigung durch
     // den Hauptserver (sonst „unresolved“-Flut eines Servers ohne Android-Classpath); Doppelte nur einmal.
+    override fun diagnosticsFor(path: String): List<LspDiagnostic> = mergedDiagnostics(path)
+
     private fun mergedDiagnostics(path: String): List<LspDiagnostic> {
         val order = documentSessions[path].orEmpty()
         val reporting = diagnosticsBySession.filterValues { it.containsKey(path) }.keys

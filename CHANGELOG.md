@@ -11,6 +11,24 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Warmer Renderer für die genaue Compose-Vorschau:** Die App startet den Vorschau-Daemon von compose-ai-tools
+  (compose-preview-daemon, Protokoll v2) direkt aus `build/compose-previews/daemon-launch.json` und hält die
+  Robolectric-JVM warm. „Vorbereiten“ führt einmal `composePreviewDaemonStart` + `composePreviewDiscover` im Build-Panel
+  aus; danach kompiliert der Daemon im Prozess (Build Tools API, bei KSP/KAPT über `composePreviewCompile`) und rendert
+  ohne Gradle-Lauf. Speichern rendert automatisch neu; Startfortschritt, Renderzeit und Fehler je Vorschau stehen im
+  Bereich, nach 10 Minuten ohne Nutzung beendet sich der Daemon. / Warm preview daemon: one Gradle bootstrap, then
+  in-process compile and render without Gradle, re-render on save.
+- **Compile-Sperre vor dem Rendern:** Meldet der Sprachserver Fehler in der Datei (oder schlägt das Kompilieren im
+  Daemon fehl), rendert die Vorschau nicht, sondern listet die Fehler mit Sprung zur Zeile. Neu:
+  `LspClientRepository.diagnosticsFor(path)`. / Compile-error gate using LSP diagnostics, with jump-to-line.
+- **Vorschau-Status an den `@Preview`-Randsymbolen:** Das Auge neben einer `@Preview`-Funktion wird grün, wenn die
+  genaue Vorschau gerendert ist, und rot bei einem Fehler. / Gutter icons show rendered/failed state of exact previews.
+
+### Geändert / Changed
+- Bereich der genauen Vorschau auf UI3 umgestellt (`CfCard`, `CfPrimaryButton`, `CfListRow`, `CfEmptyState`). /
+  Exact preview pane migrated to UI3.
+
 ## [3.13.3] - 2026-12-15
 
 ### Geändert / Changed
