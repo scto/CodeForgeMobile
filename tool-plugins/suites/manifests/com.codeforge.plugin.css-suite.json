@@ -1,0 +1,299 @@
+{
+  "id": "com.codeforge.plugin.css-suite",
+  "name": "CSS Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "CSS, SCSS und Less komplett: der CSS-Sprachserver aus VS Code (vscode-langservers-extracted), Tree-sitter-Parser für CSS und SCSS, TextMate-Grammatik, Snippets, Prettier als Formatierer, Befehle für Sass und Stylelint sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "vscode-css-language-server",
+        "label": "VS Code CSS Language Server",
+        "languages": [
+          "css",
+          "scss",
+          "less"
+        ],
+        "command": [
+          "vscode-css-language-server",
+          "--stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "css",
+        "name": "css",
+        "extensions": [
+          "css"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-css.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-css.so",
+          "x86_64": "native/x86_64/libtree-sitter-css.so",
+          "x86": "native/x86/libtree-sitter-css.so"
+        },
+        "highlights": "queries/css/highlights.scm"
+      },
+      {
+        "languageId": "scss",
+        "name": "scss",
+        "extensions": [
+          "scss",
+          "sass"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-scss.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-scss.so",
+          "x86_64": "native/x86_64/libtree-sitter-scss.so",
+          "x86": "native/x86/libtree-sitter-scss.so"
+        },
+        "highlights": "queries/scss/highlights.scm"
+      },
+      {
+        "languageId": "less",
+        "name": "css",
+        "extensions": [
+          "less"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-css.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-css.so",
+          "x86_64": "native/x86_64/libtree-sitter-css.so",
+          "x86": "native/x86/libtree-sitter-css.so"
+        },
+        "highlights": "queries/css/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "css",
+        "scopeName": "source.css.suite",
+        "path": "textmate/css.tmLanguage.json",
+        "extensions": [
+          "css"
+        ]
+      },
+      {
+        "languageId": "scss",
+        "scopeName": "source.css.scss.suite",
+        "path": "textmate/scss.tmLanguage.json",
+        "extensions": [
+          "scss",
+          "sass"
+        ]
+      },
+      {
+        "languageId": "less",
+        "scopeName": "source.css.less.suite",
+        "path": "textmate/less.tmLanguage.json",
+        "extensions": [
+          "less"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "css",
+        "path": "snippets/css.json"
+      },
+      {
+        "languageId": "scss",
+        "path": "snippets/scss.json"
+      },
+      {
+        "languageId": "less",
+        "path": "snippets/less.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "prettier-css",
+        "label": "Prettier",
+        "extensions": [
+          "css",
+          "scss",
+          "less"
+        ],
+        "command": [
+          "prettier",
+          "--stdin-filepath",
+          "${file}",
+          "--tab-width",
+          "${setting:tabWidth}",
+          "--print-width",
+          "${setting:printWidth}",
+          "${setting:singleQuote?--single-quote}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "css.suite.format",
+        "title": "CSS: Datei formatieren (Prettier)",
+        "category": "CSS",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "css.suite.sass",
+        "title": "SCSS: In CSS übersetzen (sass)",
+        "category": "SCSS",
+        "keywords": [
+          "sass",
+          "scss",
+          "compile"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes sass \"${file}\" \"${file}.css\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "css.suite.lint",
+        "title": "CSS: Datei prüfen (stylelint)",
+        "category": "CSS",
+        "keywords": [
+          "stylelint",
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes -p stylelint -p stylelint-config-standard stylelint --config '{\"extends\":\"stylelint-config-standard\"}' \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "css.suite.lsp",
+        "title": "CSS: Sprachserver konfigurieren (lsp.json)",
+        "category": "CSS",
+        "keywords": [
+          "vscode-css-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "CSS",
+      "group": "languages",
+      "icon": "code",
+      "order": 73,
+      "items": [
+        {
+          "key": "tabWidth",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Prettier --tab-width.",
+          "default": "2",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "printWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Prettier --print-width (CSS).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "singleQuote",
+          "type": "boolean",
+          "title": "Einfache Anführungszeichen",
+          "description": "Prettier --single-quote.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "vscode-langservers-extracted",
+        "check": "vscode-html-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "prettier"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.css.grammar",
+      "com.codeforge.plugin.prettier.formatter",
+      "com.codeforge.plugin.web-langservers.lsp"
+    ]
+  },
+  "categories": [
+    "languages/web/css",
+    "bundles"
+  ],
+  "tags": [
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "web",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "vscode-css-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "codeActions",
+        "formatting",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "prettier-css",
+      "settings": [
+        "tabWidth",
+        "printWidth",
+        "singleQuote"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

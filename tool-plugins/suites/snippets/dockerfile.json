@@ -1,0 +1,36 @@
+{
+  "Gerüst": {
+    "prefix": "dockerfile",
+    "body": [
+      "FROM ${1:eclipse-temurin:21-jre}",
+      "WORKDIR /app",
+      "COPY ${2:build/libs/app.jar} app.jar",
+      "EXPOSE ${3:8080}",
+      "ENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]"
+    ],
+    "description": "Dockerfile"
+  },
+  "Mehrstufig": {
+    "prefix": "multistage",
+    "body": [
+      "FROM ${1:gradle:8-jdk21} AS build",
+      "WORKDIR /src",
+      "COPY . .",
+      "RUN ${2:gradle build --no-daemon}",
+      "",
+      "FROM ${3:eclipse-temurin:21-jre}",
+      "COPY --from=build /src/${4:build/libs/app.jar} /app.jar",
+      "ENTRYPOINT [\"java\", \"-jar\", \"/app.jar\"]"
+    ],
+    "description": "Mehrstufiger Build"
+  },
+  "RUN apt": {
+    "prefix": "apt",
+    "body": [
+      "RUN apt-get update \\\\",
+      "    && apt-get install -y --no-install-recommends ${1:paket} \\\\",
+      "    && rm -rf /var/lib/apt/lists/*"
+    ],
+    "description": "Pakete installieren"
+  }
+}

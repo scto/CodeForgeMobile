@@ -1,0 +1,116 @@
+{
+  "Klasse": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "    ${2:String name}",
+      "",
+      "    ${3:String toString() { \"$1(\\$name)\" }}",
+      "}"
+    ],
+    "description": "Groovy-Klasse"
+  },
+  "Skript-main": {
+    "prefix": "main",
+    "body": [
+      "static void main(String[] args) {",
+      "    $0",
+      "}"
+    ],
+    "description": "main-Methode"
+  },
+  "Closure": {
+    "prefix": "closure",
+    "body": [
+      "def ${1:fn} = { ${2:it} ->",
+      "    $0",
+      "}"
+    ],
+    "description": "Closure"
+  },
+  "each": {
+    "prefix": "each",
+    "body": [
+      "${1:list}.each { ${2:item} ->",
+      "    $0",
+      "}"
+    ],
+    "description": "Schleife mit each"
+  },
+  "collect": {
+    "prefix": "collect",
+    "body": [
+      "${1:list}.collect { ${2:it} -> $0 }"
+    ],
+    "description": "Abbilden mit collect"
+  },
+  "Map": {
+    "prefix": "map",
+    "body": [
+      "def ${1:map} = [${2:key}: ${3:value}]"
+    ],
+    "description": "Map-Literal"
+  },
+  "Gradle-Plugins": {
+    "prefix": "plugins",
+    "body": [
+      "plugins {",
+      "    id '${1:java}'",
+      "}"
+    ],
+    "description": "Gradle (Groovy DSL): plugins"
+  },
+  "Gradle-Abhängigkeiten": {
+    "prefix": "dependencies",
+    "body": [
+      "dependencies {",
+      "    implementation '${1:group:artifact:version}'",
+      "    testImplementation 'junit:junit:4.13.2'",
+      "}"
+    ],
+    "description": "Gradle (Groovy DSL): dependencies"
+  },
+  "Gradle-Task": {
+    "prefix": "task",
+    "body": [
+      "tasks.register('${1:hello}') {",
+      "    doLast {",
+      "        println '${2:Hallo}'",
+      "    }",
+      "}"
+    ],
+    "description": "Gradle-Task (lazy)"
+  },
+  "Jenkins-Pipeline": {
+    "prefix": "pipeline",
+    "body": [
+      "pipeline {",
+      "    agent any",
+      "    stages {",
+      "        stage('${1:Build}') {",
+      "            steps {",
+      "                sh '${2:./gradlew build}'",
+      "            }",
+      "        }",
+      "    }",
+      "}"
+    ],
+    "description": "Jenkinsfile (deklarativ)"
+  },
+  "Spock-Test": {
+    "prefix": "spock",
+    "body": [
+      "def \"${1:beschreibung}\"() {",
+      "    given:",
+      "    $2",
+      "",
+      "    when:",
+      "    $3",
+      "",
+      "    then:",
+      "    $0",
+      "}"
+    ],
+    "description": "Spock-Feature-Methode"
+  }
+}

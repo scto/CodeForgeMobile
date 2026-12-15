@@ -1,0 +1,69 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": [
+      "package main",
+      "",
+      "import \"fmt\"",
+      "",
+      "func main() {",
+      "\tfmt.Println(\"${1:Hallo}\")",
+      "}"
+    ],
+    "description": "Programm"
+  },
+  "Funktion": {
+    "prefix": "func",
+    "body": [
+      "func ${1:name}(${2}) ${3:error} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Funktion"
+  },
+  "Fehler": {
+    "prefix": "iferr",
+    "body": [
+      "if err != nil {",
+      "\treturn ${1:err}",
+      "}"
+    ],
+    "description": "Fehler prüfen"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": [
+      "type ${1:Name} struct {",
+      "\t${2:Feld} ${3:string}",
+      "}"
+    ],
+    "description": "Struktur"
+  },
+  "Test": {
+    "prefix": "test",
+    "body": [
+      "func Test${1:Name}(t *testing.T) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Testfunktion"
+  },
+  "for range": {
+    "prefix": "forr",
+    "body": [
+      "for ${1:_}, ${2:v} := range ${3:liste} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Schleife"
+  },
+  "Goroutine": {
+    "prefix": "go",
+    "body": [
+      "go func() {",
+      "\t$0",
+      "}()"
+    ],
+    "description": "Goroutine"
+  }
+}

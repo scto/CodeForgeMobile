@@ -1,0 +1,242 @@
+{
+  "id": "com.codeforge.plugin.html-suite",
+  "name": "HTML Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "HTML komplett: der HTML-Sprachserver aus VS Code (vscode-langservers-extracted, mit CSS und JavaScript in <style>/<script>), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer, Befehle für einen lokalen Server und die Prüfung sowie Einstellungen.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "vscode-html-language-server",
+        "label": "VS Code HTML Language Server",
+        "languages": [
+          "html"
+        ],
+        "command": [
+          "vscode-html-language-server",
+          "--stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "html",
+        "name": "html",
+        "extensions": [
+          "html",
+          "htm",
+          "xhtml"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-html.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-html.so",
+          "x86_64": "native/x86_64/libtree-sitter-html.so",
+          "x86": "native/x86/libtree-sitter-html.so"
+        },
+        "highlights": "queries/html/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "html",
+        "scopeName": "text.html.basic.suite",
+        "path": "textmate/html.tmLanguage.json",
+        "extensions": [
+          "html",
+          "htm",
+          "xhtml"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "html",
+        "path": "snippets/html.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "prettier-html",
+        "label": "Prettier",
+        "extensions": [
+          "html",
+          "htm",
+          "xhtml"
+        ],
+        "command": [
+          "prettier",
+          "--stdin-filepath",
+          "${file}",
+          "--tab-width",
+          "${setting:tabWidth}",
+          "--print-width",
+          "${setting:printWidth}",
+          "${setting:singleQuote?--single-quote}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "html.suite.format",
+        "title": "HTML: Datei formatieren (Prettier)",
+        "category": "HTML",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "html.suite.serve",
+        "title": "HTML: Ordner im Browser bereitstellen (http-server)",
+        "category": "HTML",
+        "keywords": [
+          "server",
+          "browser",
+          "vorschau",
+          "live"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes http-server -c-1 -p 8080 ."
+          }
+        }
+      },
+      {
+        "id": "html.suite.validate",
+        "title": "HTML: Datei prüfen (html-validate)",
+        "category": "HTML",
+        "keywords": [
+          "validate",
+          "prüfen",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes html-validate \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "html.suite.lsp",
+        "title": "HTML: Sprachserver konfigurieren (lsp.json)",
+        "category": "HTML",
+        "keywords": [
+          "vscode-html-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "HTML",
+      "group": "languages",
+      "icon": "code",
+      "order": 72,
+      "items": [
+        {
+          "key": "tabWidth",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Prettier --tab-width.",
+          "default": "2",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "printWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Prettier --print-width (HTML).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "singleQuote",
+          "type": "boolean",
+          "title": "Einfache Anführungszeichen",
+          "description": "Prettier --single-quote.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "vscode-langservers-extracted",
+        "check": "vscode-html-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "prettier"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.html.grammar",
+      "com.codeforge.plugin.prettier.formatter",
+      "com.codeforge.plugin.web-langservers.lsp"
+    ]
+  },
+  "categories": [
+    "languages/web/html",
+    "bundles"
+  ],
+  "tags": [
+    "html",
+    "web",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "vscode-html-language-server",
+      "features": [
+        "completion",
+        "hover",
+        "formatting",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "prettier-html",
+      "settings": [
+        "tabWidth",
+        "printWidth",
+        "singleQuote"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

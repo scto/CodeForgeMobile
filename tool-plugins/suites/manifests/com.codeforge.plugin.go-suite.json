@@ -1,0 +1,279 @@
+{
+  "id": "com.codeforge.plugin.go-suite",
+  "name": "Go Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Go komplett: gopls (wie in VS Code), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, gofmt als Formatierer, Befehle für go run/build/test/vet/mod sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "gopls",
+        "label": "gopls (Go)",
+        "languages": [
+          "go"
+        ],
+        "command": [
+          "gopls"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "go",
+        "name": "go",
+        "extensions": [
+          "go"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-go.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-go.so",
+          "x86_64": "native/x86_64/libtree-sitter-go.so",
+          "x86": "native/x86/libtree-sitter-go.so"
+        },
+        "highlights": "queries/go/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "go",
+        "scopeName": "source.go.suite",
+        "path": "textmate/go.tmLanguage.json",
+        "extensions": [
+          "go"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "go",
+        "path": "snippets/go.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "gofmt",
+        "label": "gofmt",
+        "extensions": [
+          "go"
+        ],
+        "command": [
+          "gofmt",
+          "${setting:simplify?-s}"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "go.suite.format",
+        "title": "Go: Datei formatieren (gofmt)",
+        "category": "Go",
+        "keywords": [
+          "gofmt",
+          "format"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "go.suite.run",
+        "title": "Go: Ausführen (go run .)",
+        "category": "Go",
+        "keywords": [
+          "run",
+          "ausführen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go run ."
+          }
+        }
+      },
+      {
+        "id": "go.suite.runFile",
+        "title": "Go: Datei ausführen",
+        "category": "Go",
+        "keywords": [
+          "run",
+          "datei"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go run \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "go.suite.build",
+        "title": "Go: Bauen (go build ./...)",
+        "category": "Go",
+        "keywords": [
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go build ./..."
+          }
+        }
+      },
+      {
+        "id": "go.suite.test",
+        "title": "Go: Tests (go test ./...)",
+        "category": "Go",
+        "keywords": [
+          "test"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go test ./..."
+          }
+        }
+      },
+      {
+        "id": "go.suite.vet",
+        "title": "Go: Prüfen (go vet ./...)",
+        "category": "Go",
+        "keywords": [
+          "vet",
+          "prüfen",
+          "lint"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go vet ./..."
+          }
+        }
+      },
+      {
+        "id": "go.suite.tidy",
+        "title": "Go: Module aufräumen (go mod tidy)",
+        "category": "Go",
+        "keywords": [
+          "mod",
+          "tidy",
+          "abhängigkeiten"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go mod tidy"
+          }
+        }
+      },
+      {
+        "id": "go.suite.init",
+        "title": "Go: Modul anlegen (go mod init)",
+        "category": "Go",
+        "keywords": [
+          "mod",
+          "init",
+          "neu"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "go mod init example.com/app"
+          }
+        }
+      },
+      {
+        "id": "go.suite.lsp",
+        "title": "Go: Sprachserver konfigurieren (lsp.json)",
+        "category": "Go",
+        "keywords": [
+          "gopls",
+          "lsp"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Go",
+      "group": "languages",
+      "icon": "code",
+      "order": 82,
+      "items": [
+        {
+          "key": "simplify",
+          "type": "boolean",
+          "title": "Vereinfachen",
+          "description": "gofmt -s: Ausdrücke vereinfachen.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "gopls"
+      },
+      {
+        "manager": "pkg",
+        "name": "golang",
+        "check": "go"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.go-pack.bundle",
+      "com.codeforge.plugin.go.grammar",
+      "com.codeforge.plugin.gofmt.formatter",
+      "com.codeforge.plugin.gopls.lsp"
+    ]
+  },
+  "categories": [
+    "languages/native/go",
+    "bundles"
+  ],
+  "tags": [
+    "go",
+    "golang",
+    "gopls",
+    "gofmt",
+    "lsp",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "gopls",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "gofmt",
+      "settings": [
+        "simplify"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

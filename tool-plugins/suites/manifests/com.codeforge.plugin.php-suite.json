@@ -1,0 +1,214 @@
+{
+  "id": "com.codeforge.plugin.php-suite",
+  "name": "PHP Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "PHP komplett: Intelephense (der verbreitete PHP-Sprachserver aus VS Code), PHP aus den Paketen, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets sowie Befehle zum Ausführen, Prüfen, für den eingebauten Server und Composer.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "intelephense",
+        "label": "Intelephense (PHP)",
+        "languages": [
+          "php"
+        ],
+        "command": [
+          "intelephense",
+          "--stdio"
+        ],
+        "env": {
+          "NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "php",
+        "name": "php",
+        "extensions": [
+          "php",
+          "phtml"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-php.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-php.so",
+          "x86_64": "native/x86_64/libtree-sitter-php.so",
+          "x86": "native/x86/libtree-sitter-php.so"
+        },
+        "highlights": "queries/php/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "php",
+        "scopeName": "source.php.suite",
+        "path": "textmate/php.tmLanguage.json",
+        "extensions": [
+          "php",
+          "phtml"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "php",
+        "path": "snippets/php.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "php.suite.run",
+        "title": "PHP: Datei ausführen",
+        "category": "PHP",
+        "keywords": [
+          "run",
+          "ausführen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "php \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "php.suite.lint",
+        "title": "PHP: Syntax prüfen (php -l)",
+        "category": "PHP",
+        "keywords": [
+          "lint",
+          "prüfen",
+          "syntax"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "php -l \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "php.suite.serve",
+        "title": "PHP: Entwicklungsserver (php -S)",
+        "category": "PHP",
+        "keywords": [
+          "server",
+          "browser",
+          "start"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "php -S 127.0.0.1:8080"
+          }
+        }
+      },
+      {
+        "id": "php.suite.composer",
+        "title": "Composer: Abhängigkeiten installieren",
+        "category": "Composer",
+        "keywords": [
+          "composer",
+          "install"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "composer install"
+          }
+        }
+      },
+      {
+        "id": "php.suite.lsp",
+        "title": "PHP: Sprachserver konfigurieren (lsp.json)",
+        "category": "PHP",
+        "keywords": [
+          "intelephense",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "PHP",
+      "group": "languages",
+      "icon": "code",
+      "order": 74,
+      "items": [
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "Speicher für Intelephense (MB)",
+          "description": "Node-Heap des Sprachservers (NODE_OPTIONS).",
+          "default": "512",
+          "min": 256,
+          "max": 4096,
+          "step": 128
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "intelephense"
+      },
+      {
+        "manager": "pkg",
+        "name": "php"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.php.grammar"
+    ]
+  },
+  "categories": [
+    "languages/web/php",
+    "bundles"
+  ],
+  "tags": [
+    "php",
+    "intelephense",
+    "composer",
+    "web",
+    "lsp",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "intelephense",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "formatting",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

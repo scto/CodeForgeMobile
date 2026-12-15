@@ -1,0 +1,75 @@
+{
+  "HTML5-Gerüst": {
+    "prefix": "html5",
+    "body": [
+      "<!DOCTYPE html>",
+      "<html lang=\"${1:de}\">",
+      "<head>",
+      "    <meta charset=\"UTF-8\">",
+      "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "    <title>${2:Titel}</title>",
+      "    <link rel=\"stylesheet\" href=\"${3:style.css}\">",
+      "</head>",
+      "<body>",
+      "    $0",
+      "    <script src=\"${4:main.js}\"></script>",
+      "</body>",
+      "</html>"
+    ],
+    "description": "HTML5-Dokument"
+  },
+  "Link": {
+    "prefix": "a",
+    "body": [
+      "<a href=\"${1:#}\">${2:Text}</a>"
+    ],
+    "description": "Link"
+  },
+  "Bild": {
+    "prefix": "img",
+    "body": [
+      "<img src=\"${1:bild.png}\" alt=\"${2:Beschreibung}\">"
+    ],
+    "description": "Bild"
+  },
+  "Formular": {
+    "prefix": "form",
+    "body": [
+      "<form action=\"${1:/senden}\" method=\"${2:post}\">",
+      "    <label for=\"${3:name}\">${4:Name}</label>",
+      "    <input id=\"$3\" name=\"$3\" type=\"text\" required>",
+      "    <button type=\"submit\">${5:Senden}</button>",
+      "</form>"
+    ],
+    "description": "Formular"
+  },
+  "Liste": {
+    "prefix": "ul",
+    "body": [
+      "<ul>",
+      "    <li>$1</li>",
+      "    <li>$0</li>",
+      "</ul>"
+    ],
+    "description": "Liste"
+  },
+  "Tabelle": {
+    "prefix": "table",
+    "body": [
+      "<table>",
+      "    <thead><tr><th>${1:Spalte}</th></tr></thead>",
+      "    <tbody><tr><td>$0</td></tr></tbody>",
+      "</table>"
+    ],
+    "description": "Tabelle"
+  },
+  "Skript": {
+    "prefix": "script",
+    "body": [
+      "<script type=\"module\">",
+      "    $0",
+      "</script>"
+    ],
+    "description": "Skript-Block"
+  }
+}

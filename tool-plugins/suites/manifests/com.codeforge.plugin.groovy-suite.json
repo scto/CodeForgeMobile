@@ -1,0 +1,268 @@
+{
+  "id": "com.codeforge.plugin.groovy-suite",
+  "name": "Groovy Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy, .gradle und Jenkinsfile, Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "groovy-language-server",
+        "label": "Groovy Language Server",
+        "languages": [
+          "groovy"
+        ],
+        "command": [
+          "java",
+          "-Xmx${setting:heapMb}m",
+          "-jar",
+          "${deps}/groovy-language-server/groovy-language-server.jar"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "groovy",
+        "name": "groovy",
+        "extensions": [
+          "groovy",
+          "gvy",
+          "gy",
+          "gsh",
+          "gradle",
+          "jenkinsfile"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-groovy.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-groovy.so",
+          "x86_64": "native/x86_64/libtree-sitter-groovy.so",
+          "x86": "native/x86/libtree-sitter-groovy.so"
+        },
+        "highlights": "queries/groovy/highlights.scm",
+        "locals": "queries/groovy/locals.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "groovy",
+        "scopeName": "source.groovy.suite",
+        "path": "textmate/groovy.tmLanguage.json",
+        "extensions": [
+          "groovy",
+          "gvy",
+          "gy",
+          "gsh",
+          "gradle",
+          "jenkinsfile"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "groovy",
+        "path": "snippets/groovy.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "groovy.suite.run",
+        "title": "Groovy: Skript ausführen",
+        "category": "Groovy",
+        "keywords": [
+          "run",
+          "ausführen",
+          "skript",
+          "script"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "java -cp \"${deps}/groovy-language-server/groovy-language-server.jar\" groovy.ui.GroovyMain \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "groovy.suite.check",
+        "title": "Groovy: Syntax prüfen",
+        "category": "Groovy",
+        "keywords": [
+          "groovyc",
+          "compile",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "java -cp \"${deps}/groovy-language-server/groovy-language-server.jar\" org.codehaus.groovy.tools.FileSystemCompiler -d \"$TMPDIR/groovyc\" \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "groovy.suite.console",
+        "title": "Groovy: Ausdruck auswerten (groovy -e)",
+        "category": "Groovy",
+        "keywords": [
+          "eval",
+          "version"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "java -cp \"${deps}/groovy-language-server/groovy-language-server.jar\" groovy.ui.GroovyMain -e \"println GroovySystem.version\""
+          }
+        }
+      },
+      {
+        "id": "groovy.suite.build",
+        "title": "Gradle: Bauen (build)",
+        "category": "Gradle",
+        "keywords": [
+          "gradle",
+          "build",
+          "bauen"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "build"
+          }
+        }
+      },
+      {
+        "id": "groovy.suite.test",
+        "title": "Gradle: Tests (test)",
+        "category": "Gradle",
+        "keywords": [
+          "gradle",
+          "test"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "test"
+          }
+        }
+      },
+      {
+        "id": "groovy.suite.tasks",
+        "title": "Gradle: Aufgaben anzeigen (tasks)",
+        "category": "Gradle",
+        "keywords": [
+          "gradle",
+          "tasks",
+          "aufgaben"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "tasks"
+          }
+        }
+      },
+      {
+        "id": "groovy.suite.clean",
+        "title": "Gradle: Aufräumen (clean)",
+        "category": "Gradle",
+        "keywords": [
+          "gradle",
+          "clean"
+        ],
+        "run": {
+          "command": "cfm.build.run",
+          "args": {
+            "task": "clean"
+          }
+        }
+      },
+      {
+        "id": "groovy.suite.lsp",
+        "title": "Groovy: Sprachserver konfigurieren (lsp.json)",
+        "category": "Groovy",
+        "keywords": [
+          "groovy-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Groovy",
+      "group": "languages",
+      "icon": "code",
+      "order": 25,
+      "items": [
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "Sprachserver-Heap (MB)",
+          "description": "Obergrenze für den Speicher des Groovy Language Servers (-Xmx).",
+          "default": "384",
+          "min": 128,
+          "max": 2048,
+          "step": 64
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java"
+      },
+      {
+        "manager": "download",
+        "name": "groovy-language-server",
+        "url": "https://github.com/scto/codeforge-tools/raw/main/dist/groovy-language-server-347d098-r1.jar",
+        "sha256": "4aca90a6ed1d924fd7d7ff95bf03dec1d53ad1923ec03fdfcd86aa1d78ed8701",
+        "archive": "file",
+        "check": "groovy-language-server.jar"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.groovy.grammar"
+    ]
+  },
+  "categories": [
+    "languages/jvm/groovy",
+    "bundles"
+  ],
+  "tags": [
+    "groovy",
+    "gradle",
+    "jenkins",
+    "lsp",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "groovy-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "signatureHelp",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

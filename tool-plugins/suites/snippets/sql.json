@@ -1,0 +1,47 @@
+{
+  "SELECT": {
+    "prefix": "select",
+    "body": [
+      "SELECT ${1:*}",
+      "FROM ${2:tabelle}",
+      "WHERE ${3:bedingung};"
+    ],
+    "description": "Abfrage"
+  },
+  "INSERT": {
+    "prefix": "insert",
+    "body": [
+      "INSERT INTO ${1:tabelle} (${2:spalten})",
+      "VALUES (${3:werte});"
+    ],
+    "description": "Einfügen"
+  },
+  "UPDATE": {
+    "prefix": "update",
+    "body": [
+      "UPDATE ${1:tabelle}",
+      "SET ${2:spalte} = ${3:wert}",
+      "WHERE ${4:bedingung};"
+    ],
+    "description": "Ändern"
+  },
+  "CREATE TABLE": {
+    "prefix": "create",
+    "body": [
+      "CREATE TABLE ${1:tabelle} (",
+      "    id INTEGER PRIMARY KEY,",
+      "    ${2:name} TEXT NOT NULL",
+      ");"
+    ],
+    "description": "Tabelle anlegen"
+  },
+  "JOIN": {
+    "prefix": "join",
+    "body": [
+      "SELECT ${1:a.*}",
+      "FROM ${2:a}",
+      "JOIN ${3:b} ON ${3}.${4:a_id} = ${2}.id;"
+    ],
+    "description": "Verknüpfung"
+  }
+}

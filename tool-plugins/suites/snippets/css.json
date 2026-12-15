@@ -1,0 +1,59 @@
+{
+  "Flex-Zentrum": {
+    "prefix": "flexcenter",
+    "body": [
+      "display: flex;",
+      "align-items: center;",
+      "justify-content: center;"
+    ],
+    "description": "Flexbox zentrieren"
+  },
+  "Grid": {
+    "prefix": "grid",
+    "body": [
+      "display: grid;",
+      "grid-template-columns: repeat(${1:auto-fill}, minmax(${2:200px}, 1fr));",
+      "gap: ${3:1rem};"
+    ],
+    "description": "Raster"
+  },
+  "Media-Query": {
+    "prefix": "media",
+    "body": [
+      "@media (max-width: ${1:600px}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Media Query"
+  },
+  "Dunkelmodus": {
+    "prefix": "dark",
+    "body": [
+      "@media (prefers-color-scheme: dark) {",
+      "    :root {",
+      "        $0",
+      "    }",
+      "}"
+    ],
+    "description": "Dunkles Farbschema"
+  },
+  "Variablen": {
+    "prefix": "root",
+    "body": [
+      ":root {",
+      "    --${1:farbe}: ${2:#6366f1};",
+      "}"
+    ],
+    "description": "CSS-Variablen"
+  },
+  "Keyframes": {
+    "prefix": "keyframes",
+    "body": [
+      "@keyframes ${1:name} {",
+      "    from { $2 }",
+      "    to { $0 }",
+      "}"
+    ],
+    "description": "Animation"
+  }
+}

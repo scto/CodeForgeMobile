@@ -1,0 +1,239 @@
+{
+  "id": "com.codeforge.plugin.sql-suite",
+  "name": "SQL Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "SQL komplett: sql-language-server (Vervollständigung, SQLite/MySQL/PostgreSQL über .sqllsrc.json), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, sql-formatter mit Dialekt-Wahl sowie Befehle für SQLite.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "sql-language-server",
+        "label": "SQL Language Server",
+        "languages": [
+          "sql"
+        ],
+        "command": [
+          "sql-language-server",
+          "up",
+          "--method",
+          "stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "sql",
+        "name": "sql",
+        "extensions": [
+          "sql"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-sql.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-sql.so",
+          "x86_64": "native/x86_64/libtree-sitter-sql.so",
+          "x86": "native/x86/libtree-sitter-sql.so"
+        },
+        "highlights": "queries/sql/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "sql",
+        "scopeName": "source.sql.suite",
+        "path": "textmate/sql.tmLanguage.json",
+        "extensions": [
+          "sql"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "sql",
+        "path": "snippets/sql.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "sql-formatter",
+        "label": "sql-formatter",
+        "extensions": [
+          "sql"
+        ],
+        "command": [
+          "sql-formatter",
+          "--language",
+          "${setting:dialect}"
+        ],
+        "timeoutSeconds": 30
+      }
+    ],
+    "commands": [
+      {
+        "id": "sql.suite.format",
+        "title": "SQL: Datei formatieren (sql-formatter)",
+        "category": "SQL",
+        "keywords": [
+          "sql-formatter",
+          "format"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "sql.suite.sqlite",
+        "title": "SQLite: Datei in test.db ausführen",
+        "category": "SQLite",
+        "keywords": [
+          "sqlite",
+          "ausführen",
+          "run"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "sqlite3 test.db < \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "sql.suite.shell",
+        "title": "SQLite: Konsole öffnen",
+        "category": "SQLite",
+        "keywords": [
+          "sqlite",
+          "konsole",
+          "shell"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "sqlite3 test.db"
+          }
+        }
+      },
+      {
+        "id": "sql.suite.lsp",
+        "title": "SQL: Sprachserver konfigurieren (lsp.json)",
+        "category": "SQL",
+        "keywords": [
+          "sql-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "SQL",
+      "group": "languages",
+      "icon": "code",
+      "order": 57,
+      "items": [
+        {
+          "key": "dialect",
+          "type": "choice",
+          "title": "SQL-Dialekt",
+          "description": "sql-formatter --language.",
+          "default": "sql",
+          "options": [
+            {
+              "value": "sql",
+              "label": "Standard-SQL"
+            },
+            {
+              "value": "sqlite",
+              "label": "SQLite"
+            },
+            {
+              "value": "mysql",
+              "label": "MySQL"
+            },
+            {
+              "value": "mariadb",
+              "label": "MariaDB"
+            },
+            {
+              "value": "postgresql",
+              "label": "PostgreSQL"
+            },
+            {
+              "value": "tsql",
+              "label": "SQL Server (T-SQL)"
+            },
+            {
+              "value": "plsql",
+              "label": "Oracle PL/SQL"
+            }
+          ]
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "sql-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "sql-formatter"
+      },
+      {
+        "manager": "pkg",
+        "name": "sqlite",
+        "check": "sqlite3"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.sql.grammar"
+    ]
+  },
+  "categories": [
+    "languages/data/sql",
+    "bundles"
+  ],
+  "tags": [
+    "sql",
+    "sqlite",
+    "mysql",
+    "postgresql",
+    "lsp",
+    "tree-sitter"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "sql-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "codeActions"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "sql-formatter",
+      "settings": [
+        "dialect"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

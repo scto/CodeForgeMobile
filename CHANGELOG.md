@@ -18,6 +18,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Fixed a crash when selecting text in the message bar while an install finished.
 
 ### Hinzugefügt / Added
+- **Neue Sprach-Suiten (8) mit VS-Code-Sprachservern:** Groovy (groovy-language-server, als JAR in codeforge-tools
+  gebaut; Skripte ausführen, Syntax prüfen, Gradle-Befehle), HTML, CSS/SCSS/Less und Markdown (vscode-langservers-extracted,
+  Prettier), Go (gopls, gofmt), PHP (Intelephense), SQL (sql-language-server, sql-formatter mit Dialektwahl, SQLite) und
+  Dockerfile (dockerfile-language-server-nodejs). Jede Suite bringt Tree-sitter-Bibliothek und Queries (ABI 14, vier ABIs),
+  TextMate-Grammatik, Snippets, Befehle für die Befehlspalette und eine Einstellungsseite mit. Die JSON-Suite bietet
+  zusätzlich den VS-Code-JSON-Server zur Wahl neben light-json-lsp. Die Store-Freigabeliste kennt dafür die Pakete
+  `php`, `sqlite`, `intelephense`, `sql-language-server`, `sql-formatter` und `dockerfile-language-server-nodejs`.
+  / 8 new language suites (Groovy, HTML, CSS/SCSS/Less, Markdown, Go, PHP, SQL, Dockerfile) with VS Code language servers.
 - **Projektvorlage „Compose · Leere Activity“** (`compose-empty`): wie „Empty Activity“ in Android Studio – ein Modul,
   Compose-BOM (Compose 1.12), Material 3, Edge-to-Edge, `Scaffold`, `AppTheme` mit dynamischen Farben, Version Catalog,
   AGP 9, Unit- und Compose-UI-Test. Lokal gebaut (APK, Tests, Lint). / New "Compose · Empty Activity" project template.

@@ -1,0 +1,51 @@
+{
+  "PHP-Tag": {
+    "prefix": "php",
+    "body": [
+      "<?php",
+      "",
+      "declare(strict_types=1);",
+      "",
+      "$0"
+    ],
+    "description": "PHP-Datei"
+  },
+  "Klasse": {
+    "prefix": "class",
+    "body": [
+      "final class ${1:Name}",
+      "{",
+      "    public function __construct(",
+      "        private ${2:string} \\$${3:wert},",
+      "    ) {}",
+      "}"
+    ],
+    "description": "Klasse"
+  },
+  "Funktion": {
+    "prefix": "function",
+    "body": [
+      "function ${1:name}(${2}): ${3:void}",
+      "{",
+      "    $0",
+      "}"
+    ],
+    "description": "Funktion"
+  },
+  "foreach": {
+    "prefix": "foreach",
+    "body": [
+      "foreach (\\$${1:liste} as \\$${2:eintrag}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Schleife"
+  },
+  "echo": {
+    "prefix": "echo",
+    "body": [
+      "echo ${1:'Hallo'}, PHP_EOL;"
+    ],
+    "description": "Ausgabe"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "Überschrift": {
+    "prefix": "h2",
+    "body": [
+      "## ${1:Überschrift}",
+      "",
+      "$0"
+    ],
+    "description": "Überschrift 2"
+  },
+  "Codeblock": {
+    "prefix": "code",
+    "body": [
+      "```${1:kotlin}",
+      "$0",
+      "```"
+    ],
+    "description": "Codeblock"
+  },
+  "Link": {
+    "prefix": "link",
+    "body": [
+      "[${1:Text}](${2:https://})"
+    ],
+    "description": "Link"
+  },
+  "Bild": {
+    "prefix": "img",
+    "body": [
+      "![${1:Beschreibung}](${2:bild.png})"
+    ],
+    "description": "Bild"
+  },
+  "Tabelle": {
+    "prefix": "table",
+    "body": [
+      "| ${1:Spalte} | ${2:Spalte} |",
+      "|---|---|",
+      "| $3 | $0 |"
+    ],
+    "description": "Tabelle"
+  },
+  "Aufgabe": {
+    "prefix": "todo",
+    "body": [
+      "- [ ] ${1:Aufgabe}"
+    ],
+    "description": "Aufgabenliste"
+  },
+  "Hinweis": {
+    "prefix": "note",
+    "body": [
+      "> [!${1|NOTE,TIP,IMPORTANT,WARNING,CAUTION|}]",
+      "> $0"
+    ],
+    "description": "GitHub-Hinweisblock"
+  },
+  "Front Matter": {
+    "prefix": "frontmatter",
+    "body": [
+      "---",
+      "title: ${1:Titel}",
+      "date: ${2:2026-01-01}",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "YAML-Kopf"
+  }
+}

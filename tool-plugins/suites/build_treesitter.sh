@@ -8,6 +8,7 @@
 #   <ordner>: eigene Grammatik (grammar.js) aus dem Repo; <commit> dient dann nur als Cache-Schlüssel
 #   [unterordner]: Grammatik liegt in einem Unterordner (z. B. tree-sitter-typescript: typescript, tsx)
 #   Ergebnis: <ausgabe>/native/<abi>/libtree-sitter-<sprache>.so, <ausgabe>/queries/*.scm, <ausgabe>/LICENSE
+# Speicher: große Grammatiken (tree-sitter-sql) brauchen beim Erzeugen über 8 GB RAM (notfalls Swap anlegen).
 # Braucht: git, node/npm, ein Android-NDK (ANDROID_NDK_HOME oder $ANDROID_HOME/ndk/<neueste>).
 set -euo pipefail
 

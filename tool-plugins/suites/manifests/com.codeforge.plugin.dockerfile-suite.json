@@ -1,0 +1,193 @@
+{
+  "id": "com.codeforge.plugin.dockerfile-suite",
+  "name": "Dockerfile Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Dockerfile komplett: der Dockerfile-Sprachserver aus VS Code (dockerfile-language-server-nodejs: Vervollständigung, Prüfung, Formatierung), Tree-sitter-Parser und Queries, TextMate-Grammatik und Snippets. Docker selbst läuft auf Android nicht – die Suite dient zum Schreiben und Prüfen.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "dockerfile-language-server",
+        "label": "Dockerfile Language Server",
+        "languages": [
+          "dockerfile"
+        ],
+        "command": [
+          "docker-langserver",
+          "--stdio"
+        ],
+        "env": {
+          "NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"
+        }
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "dockerfile",
+        "name": "dockerfile",
+        "extensions": [
+          "dockerfile",
+          "containerfile"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-dockerfile.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-dockerfile.so",
+          "x86_64": "native/x86_64/libtree-sitter-dockerfile.so",
+          "x86": "native/x86/libtree-sitter-dockerfile.so"
+        },
+        "highlights": "queries/dockerfile/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "dockerfile",
+        "scopeName": "source.dockerfile.suite",
+        "path": "textmate/dockerfile.tmLanguage.json",
+        "extensions": [
+          "dockerfile",
+          "containerfile"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "dockerfile",
+        "path": "snippets/dockerfile.json"
+      }
+    ],
+    "formatters": [],
+    "commands": [
+      {
+        "id": "dockerfile.suite.format",
+        "title": "Dockerfile: Datei formatieren (Sprachserver)",
+        "category": "Dockerfile",
+        "keywords": [
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "dockerfile.suite.from",
+        "title": "Dockerfile: Basis-Images anzeigen (FROM)",
+        "category": "Dockerfile",
+        "keywords": [
+          "from",
+          "image",
+          "basis"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "grep -nEi \"^[[:space:]]*FROM\" \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "dockerfile.suite.lint",
+        "title": "Dockerfile: Prüfen (dockerfilelint)",
+        "category": "Dockerfile",
+        "keywords": [
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes dockerfilelint \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "dockerfile.suite.lsp",
+        "title": "Dockerfile: Sprachserver konfigurieren (lsp.json)",
+        "category": "Dockerfile",
+        "keywords": [
+          "docker-langserver",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Dockerfile",
+      "group": "languages",
+      "icon": "code",
+      "order": 59,
+      "items": [
+        {
+          "key": "heapMb",
+          "type": "number",
+          "title": "Speicher für den Sprachserver (MB)",
+          "description": "Node-Heap von docker-langserver (NODE_OPTIONS).",
+          "default": "256",
+          "min": 128,
+          "max": 1024,
+          "step": 64
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "dockerfile-language-server-nodejs",
+        "check": "docker-langserver"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.dockerfile.grammar"
+    ]
+  },
+  "categories": [
+    "languages/config/docker",
+    "bundles"
+  ],
+  "tags": [
+    "docker",
+    "dockerfile",
+    "container",
+    "lsp",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "dockerfile-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "codeActions",
+        "formatting",
+        "navigation",
+        "rename"
+      ],
+      "settings": [
+        "heapMb"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

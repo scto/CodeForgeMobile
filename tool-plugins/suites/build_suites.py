@@ -5,7 +5,10 @@ TextMate-Grammatik, Snippets, Formatierer, Befehlen für die Befehlspalette und 
 Sprachen: Kotlin (kmp-lsp, ktfmt), Java (JDT LS, google-java-format), XML (LemMinX, xmllint), Dart (Dart Analysis
 Server, dart format), JSON (light-json-lsp, jq), Bash (bash-language-server, shfmt), Python (Pyright, Ruff Format),
 C/C++ (clangd, clang-format), Lua (emmylua_ls und luafmt, im Plugin mitgeliefert), Zig (ZLS, zig fmt) sowie
-AIDL, Properties, Log und Smali mit eigenen Sprachservern aus lsp-servers/ (Rust, im Plugin mitgeliefert, nur TextMate).
+AIDL, Properties, Log und Smali mit eigenen Sprachservern aus lsp-servers/ (Rust, im Plugin mitgeliefert, nur TextMate),
+Groovy (groovy-language-server aus codeforge-tools), die VS-Code-Sprachserver aus vscode-langservers-extracted für HTML,
+CSS/SCSS/Less, Markdown und JSON (zur Wahl neben light-json-lsp) sowie Go (gopls, gofmt), PHP (Intelephense),
+SQL (sql-language-server, sql-formatter) und Dockerfile (dockerfile-language-server-nodejs).
 
 ID: com.codeforge.plugin.<sprache>-suite   Publisher: codeforge   apiVersion 6, Berechtigungen `native` (+ `shell` für Dart)
 
@@ -15,7 +18,7 @@ Quellen der Bausteine
 * Tree-sitter Kotlin/Java/JSON/XML/C/C++: native Bibliotheken aus android-tree-sitter 4.3.2 (Maven Central, LGPL-2.1,
   die Grammatiken selbst MIT) – dieselben Versionen wie im Editor, passend zu den Queries aus
   feature/editor/src/main/assets/treesitter/.
-* Tree-sitter Dart/Bash/Python: build_treesitter.sh (Grammatik und Queries aus dem gepinnten Commit, für ABI-Version 14
+* Tree-sitter Dart/Bash/Python/Groovy/HTML/CSS/SCSS/Markdown/Go/PHP/SQL/Dockerfile: build_treesitter.sh (Grammatik und Queries aus dem gepinnten Commit, für ABI-Version 14
   neu erzeugt, mit dem NDK gebaut).
 * TextMate: Grammatiken der App (feature/editor/src/main/assets/textmate/) mit eigenem Scope `<scope>.suite`, damit sie
   neben der eingebauten Registrierung bestehen (Plugin-Grammatiken haben im Editor Vorrang).
@@ -78,6 +81,17 @@ TS_SOURCES = {
                    "6310671b24d4e04b803577b1c675d765cbd5773b"),
     "smali": ("https://github.com/tree-sitter-grammars/tree-sitter-smali.git", "cdf4fd71a6e24cc1da5b1061420f2489fc9e8ff3"),
     "aidl": ("https://github.com/amaanq/tree-sitter-aidl.git", "cd47fab6e1240d5b93e64e91953b9a5985e50b85"),
+    # Groovy und die Sprachen der VS-Code-Sprachserver (MIT)
+    "groovy": ("https://github.com/murtaza64/tree-sitter-groovy.git", "2a6ddd558b6aa39c5b77d8db9fe9baf817486b2c"),
+    "html": ("https://github.com/tree-sitter/tree-sitter-html.git", "73a3947324f6efddf9e17c0ea58d454843590cc0"),
+    "css": ("https://github.com/tree-sitter/tree-sitter-css.git", "dda5cfc5722c429eaba1c910ca32c2c0c5bb1a3f"),
+    "scss": ("https://github.com/serenadeai/tree-sitter-scss.git", "c478c6868648eff49eb04a4df90d703dc45b312a"),
+    "markdown": ("https://github.com/tree-sitter-grammars/tree-sitter-markdown.git", "41ff24a6c775492c543b09228aeb98d1cd2b3a0f",
+                 "tree-sitter-markdown"),
+    "go": ("https://github.com/tree-sitter/tree-sitter-go.git", "2346a3ab1bb3857b48b29d779a1ef9799a248cd7"),
+    "php": ("https://github.com/tree-sitter/tree-sitter-php.git", "c1e13490bd656b8869cd47e6f74997ed46750a08", "php"),
+    "sql": ("https://github.com/DerekStride/tree-sitter-sql.git", "4cd7224bfcf1fee23227c4d626760341c9b26772"),
+    "dockerfile": ("https://github.com/camdencheek/tree-sitter-dockerfile.git", "971acdd908568b4531b0ba28a445bf0bb720aba5"),
     # Eigene Grammatik (tool-plugins/suites/treesitter/log); Cache-Schlüssel = Hash von grammar.js
     "log": (str(Path(__file__).resolve().parent / "treesitter" / "log"),
             hashlib.sha1((Path(__file__).resolve().parent / "treesitter" / "log" / "grammar.js").read_bytes()).hexdigest()),
@@ -133,9 +147,19 @@ FEATURES = {
     "properties": ["completion", "diagnostics", "codeActions"],
     "log": ["diagnostics", "hover", "navigation"],
     "smali": ["diagnostics", "hover", "navigation", "rename"],
+    # Groovy und VS-Code-Sprachserver
+    "groovy": ["completion", "diagnostics", "hover", "signatureHelp", "navigation", "rename"],
+    "html": ["completion", "hover", "formatting", "navigation", "rename"],
+    "css": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
+    "markdown": ["completion", "diagnostics", "hover", "navigation", "rename"],
+    "go": ALL_FEATURES,
+    "php": ["completion", "diagnostics", "hover", "signatureHelp", "formatting", "navigation", "rename"],
+    "sql": ["completion", "diagnostics", "codeActions"],
+    "dockerfile": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
 }
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
+LSP_SETTINGS = {"groovy": ["heapMb"], "json": ["lspServer"], "html": [], "css": [], "markdown": [], "go": [], "php": ["heapMb"],
+                "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
                 "kotlin": ["lspServer"], "java": ["lspServer"]}
 
 
@@ -365,20 +389,28 @@ def dart():
 
 
 def json_suite():
-    lsp, lsp_req = _lsp("light-json-lsp")
+    light, light_req = _lsp("light-json-lsp")
+    vsc = _vscode_lsp("json", "VS Code JSON Language Server", ["json"])
+    servers, server_req, choice = _lsp_choice(
+        "lspServer", "JSON-Sprachserver",
+        "light-json-lsp: klein, ohne Node.js. VS Code JSON Language Server: Schemas aus dem Schema Store, wie in VS Code "
+        "(braucht Node.js).",
+        [("light-json-lsp", "light-json-lsp (klein)", light, light_req),
+         ("vscode-json-language-server", "VS Code JSON Language Server", vsc, VSCODE_LS_REQ)], "light-json-lsp")
     return {
-        "lang": "json", "name": "JSON Suite",
+        "lang": "json", "version": "1.5.1", "name": "JSON Suite",
         "languages": [_language("json", "json", "aar", "source.json", "grammars/json.tmLanguage.json",
                                 ["json", "jsonc", "json5"])],
-        "lsp": lsp,
+        "lsps": servers, "lspDefault": "light-json-lsp",
         "formatter": {"id": "jq", "label": "jq", "extensions": ["json"],
                       "command": ["jq", "--indent", "${setting:indent}", "${setting:sortKeys?-S}", "."], "timeoutSeconds": 30},
         "settings": [
+            choice,
             _num("indent", "Einrückung", "Leerzeichen je Ebene (jq --indent, 0–7).", 2, 0, 7, 1),
             gen._bool("sortKeys", "Schlüssel sortieren", "jq -S: Schlüssel beim Formatieren alphabetisch ordnen.", False),
         ],
-        "requires": lsp_req + [gen._r("pkg", "jq")], "permissions": [NATIVE],
-        "provides": _store("light-json-lsp.lsp", "json.grammar", "json.snippets"),
+        "requires": server_req + [gen._r("pkg", "jq")], "permissions": [NATIVE],
+        "provides": _store("light-json-lsp.lsp", "web-langservers.lsp", "json.grammar", "json.snippets"),
         "commands": [
             _cmd("json.suite.format", "JSON: Datei formatieren (jq)", "cfm.editor.format",
                  keywords=["jq", "format", "einrücken", "pretty"], file=True),
@@ -941,10 +973,280 @@ def smali():
     }
 
 
+
+# ---- Groovy und VS-Code-Sprachserver ---------------------------------------------------------------------------
+
+# groovy-language-server (GroovyLanguageServer/groovy-language-server, Apache-2.0), gebaut in scto/codeforge-tools
+# (scripts/build-groovy-language-server.sh, Commit 347d098). Das Shadow-JAR enthält Groovy 4 – damit laufen auch Skripte.
+GROOVY_LS_JAR = "${deps}/groovy-language-server/groovy-language-server.jar"
+GROOVY_LS_REQ = [gen.JDK, gen._dl(
+    "groovy-language-server", "https://github.com/scto/codeforge-tools/raw/main/dist/groovy-language-server-347d098-r1.jar",
+    "4aca90a6ed1d924fd7d7ff95bf03dec1d53ad1923ec03fdfcd86aa1d78ed8701", "file", "groovy-language-server.jar")]
+# vscode-langservers-extracted: die Sprachserver aus VS Code (HTML, CSS/SCSS/Less, JSON, Markdown, ESLint), MIT.
+VSCODE_LS_REQ = [gen.NODE, gen._r("npm", "vscode-langservers-extracted", "vscode-html-language-server")]
+
+
+def _vscode_lsp(server, label, languages):
+    return {"id": f"vscode-{server}-language-server", "label": label, "languages": languages,
+            "command": [f"vscode-{server}-language-server", "--stdio"]}
+
+
+def _term(cid, title, command, keywords, file=False):
+    return _cmd(cid, title, "cfm.terminal.run", {"command": command}, keywords, file)
+
+
+def groovy():
+    lsp = {"id": "groovy-language-server", "label": "Groovy Language Server", "languages": ["groovy"],
+           "command": ["java", "-Xmx${setting:heapMb}m", "-jar", GROOVY_LS_JAR]}
+    gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
+    return {
+        "lang": "groovy", "name": "Groovy Suite",
+        "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
+                                ["groovy", "gvy", "gy", "gsh", "gradle", "jenkinsfile"], ["highlights", "locals"])],
+        "lsp": lsp,
+        "settings": [_num("heapMb", "Sprachserver-Heap (MB)", "Obergrenze für den Speicher des Groovy Language Servers (-Xmx).",
+                          384, 128, 2048, 64)],
+        "requires": GROOVY_LS_REQ, "permissions": [NATIVE, SHELL],
+        "provides": _store("groovy.grammar"),
+        "commands": [
+            _term("groovy.suite.run", "Groovy: Skript ausführen", f'java -cp "{GROOVY_LS_JAR}" groovy.ui.GroovyMain "${{file}}"',
+                  ["run", "ausführen", "skript", "script"], file=True),
+            _term("groovy.suite.check", "Groovy: Syntax prüfen", f'java -cp "{GROOVY_LS_JAR}" org.codehaus.groovy.tools.FileSystemCompiler -d "$TMPDIR/groovyc" "${{file}}"',
+                  ["groovyc", "compile", "prüfen"], file=True),
+            _term("groovy.suite.console", "Groovy: Ausdruck auswerten (groovy -e)",
+                  f'java -cp "{GROOVY_LS_JAR}" groovy.ui.GroovyMain -e "println GroovySystem.version"', ["eval", "version"]),
+            gradle("groovy.suite.build", "Gradle: Bauen (build)", "build", ["gradle", "build", "bauen"]),
+            gradle("groovy.suite.test", "Gradle: Tests (test)", "test", ["gradle", "test"]),
+            gradle("groovy.suite.tasks", "Gradle: Aufgaben anzeigen (tasks)", "tasks", ["gradle", "tasks", "aufgaben"]),
+            gradle("groovy.suite.clean", "Gradle: Aufräumen (clean)", "clean", ["gradle", "clean"]),
+            _cmd("groovy.suite.lsp", "Groovy: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["groovy-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), "
+                       "Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy, .gradle und Jenkinsfile, "
+                       "Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
+        "tags": ["groovy", "gradle", "jenkins", "lsp", "tree-sitter", "vscode"], "categories": ["languages/jvm/groovy", "bundles"],
+    }
+
+
+def _prettier_suite(exts, note):
+    fmt, settings, req = _prettier(exts, note)
+    return fmt, settings, req
+
+
+def html():
+    fmt, settings, fmt_req = _prettier_suite(["html", "htm", "xhtml"], "HTML")
+    fmt["id"] = "prettier-html"
+    return {
+        "lang": "html", "name": "HTML Suite",
+        "languages": [_language("html", "html", "src", "text.html.basic", "html/syntaxes/html.tmLanguage.json",
+                                ["html", "htm", "xhtml"], ["highlights"])],
+        "lsp": _vscode_lsp("html", "VS Code HTML Language Server", ["html"]),
+        "formatter": fmt, "settings": settings, "requires": VSCODE_LS_REQ + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("web-langservers.lsp", "html.grammar", "prettier.formatter"),
+        "commands": [
+            _cmd("html.suite.format", "HTML: Datei formatieren (Prettier)", "cfm.editor.format",
+                 keywords=["prettier", "format", "formatieren"], file=True),
+            _term("html.suite.serve", "HTML: Ordner im Browser bereitstellen (http-server)",
+                  "npx --yes http-server -c-1 -p 8080 .", ["server", "browser", "vorschau", "live"]),
+            _term("html.suite.validate", "HTML: Datei prüfen (html-validate)", 'npx --yes html-validate "${file}"',
+                  ["validate", "prüfen", "lint"], file=True),
+            _cmd("html.suite.lsp", "HTML: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["vscode-html-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "HTML komplett: der HTML-Sprachserver aus VS Code (vscode-langservers-extracted, mit CSS und "
+                       "JavaScript in <style>/<script>), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, "
+                       "Prettier als Formatierer, Befehle für einen lokalen Server und die Prüfung sowie Einstellungen.",
+        "tags": ["html", "web", "lsp", "prettier", "tree-sitter", "vscode"], "categories": ["languages/web/html", "bundles"],
+    }
+
+
+def css():
+    fmt, settings, fmt_req = _prettier_suite(["css", "scss", "less"], "CSS")
+    fmt["id"] = "prettier-css"
+    return {
+        "lang": "css", "name": "CSS Suite",
+        "languages": [
+            _language("css", "css", "src", "source.css", "css/syntaxes/css.tmLanguage.json", ["css"], ["highlights"]),
+            # SCSS/Less: CSS-Grammatik unter eigenem Scope (eingebettete Bezüge bleiben bei source.css)
+            _language("scss", "scss", "src", "source.css.scss", "css/syntaxes/css.tmLanguage.json", ["scss", "sass"],
+                      ["highlights"]),
+            _language("less", "css", "src", "source.css.less", "css/syntaxes/css.tmLanguage.json", ["less"],
+                      ["highlights"]),
+        ],
+        "lsp": _vscode_lsp("css", "VS Code CSS Language Server", ["css", "scss", "less"]),
+        "formatter": fmt, "settings": settings, "requires": VSCODE_LS_REQ + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("web-langservers.lsp", "css.grammar", "prettier.formatter"),
+        "commands": [
+            _cmd("css.suite.format", "CSS: Datei formatieren (Prettier)", "cfm.editor.format",
+                 keywords=["prettier", "format", "formatieren"], file=True),
+            _term("css.suite.sass", "SCSS: In CSS übersetzen (sass)", 'npx --yes sass "${file}" "${file}.css"',
+                  ["sass", "scss", "compile"], file=True),
+            _term("css.suite.lint", "CSS: Datei prüfen (stylelint)",
+                  'npx --yes -p stylelint -p stylelint-config-standard stylelint --config \'{"extends":"stylelint-config-standard"}\' "${file}"',
+                  ["stylelint", "lint", "prüfen"], file=True),
+            _cmd("css.suite.lsp", "CSS: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["vscode-css-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "CSS, SCSS und Less komplett: der CSS-Sprachserver aus VS Code (vscode-langservers-extracted), "
+                       "Tree-sitter-Parser für CSS und SCSS, TextMate-Grammatik, Snippets, Prettier als Formatierer, "
+                       "Befehle für Sass und Stylelint sowie Einstellungen unter „Sprachen“.",
+        "tags": ["css", "scss", "sass", "less", "web", "lsp", "prettier", "tree-sitter", "vscode"],
+        "categories": ["languages/web/css", "bundles"],
+    }
+
+
+def markdown():
+    fmt, settings, fmt_req = _prettier_suite(["md", "markdown", "mdx"], "Markdown")
+    fmt["id"] = "prettier-md"
+    return {
+        "lang": "markdown", "name": "Markdown Suite",
+        "languages": [_language("markdown", "markdown", "src", "text.html.markdown", "markdown/syntaxes/markdown.tmLanguage.json",
+                                ["md", "markdown", "mdx"], ["highlights"])],
+        "lsp": _vscode_lsp("markdown", "VS Code Markdown Language Server", ["markdown"]),
+        "formatter": fmt, "settings": settings, "requires": VSCODE_LS_REQ + fmt_req, "permissions": [NATIVE, SHELL],
+        "provides": _store("markdown.grammar", "prettier.formatter"),
+        "commands": [
+            _cmd("markdown.suite.format", "Markdown: Datei formatieren (Prettier)", "cfm.editor.format",
+                 keywords=["prettier", "format", "formatieren"], file=True),
+            _term("markdown.suite.lint", "Markdown: Datei prüfen (markdownlint)", 'npx --yes markdownlint-cli2 "${file}"',
+                  ["markdownlint", "lint", "prüfen"], file=True),
+            _term("markdown.suite.toc", "Markdown: Inhaltsverzeichnis einfügen (markdown-toc)", 'npx --yes markdown-toc -i "${file}"',
+                  ["toc", "inhaltsverzeichnis"], file=True),
+            _cmd("markdown.suite.lsp", "Markdown: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["vscode-markdown", "markdown-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "Markdown komplett: der Markdown-Sprachserver aus VS Code (Links, Überschriften, Verweise prüfen und "
+                       "umbenennen), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als "
+                       "Formatierer sowie Befehle für markdownlint und Inhaltsverzeichnisse.",
+        "tags": ["markdown", "md", "docs", "lsp", "prettier", "tree-sitter", "vscode"], "categories": ["languages/markup/markdown", "bundles"],
+    }
+
+
+def go():
+    lsp, lsp_req = _lsp("gopls")
+    go_ = lambda cid, title, cmd, kw, file=False: _term(cid, title, cmd, kw, file)
+    return {
+        "lang": "go", "name": "Go Suite",
+        "languages": [_language("go", "go", "src", "source.go", "go/syntaxes/go.tmLanguage.json", ["go"], ["highlights"])],
+        "lsp": lsp,
+        "formatter": {"id": "gofmt", "label": "gofmt", "extensions": ["go"], "command": ["gofmt", "${setting:simplify?-s}"],
+                      "timeoutSeconds": 30},
+        "settings": [gen._bool("simplify", "Vereinfachen", "gofmt -s: Ausdrücke vereinfachen.", False)],
+        "requires": lsp_req + [gen._r("pkg", "golang", "go")], "permissions": [NATIVE, SHELL],
+        "provides": _store("gopls.lsp", "gofmt.formatter", "go-pack.bundle", "go.grammar"),
+        "commands": [
+            _cmd("go.suite.format", "Go: Datei formatieren (gofmt)", "cfm.editor.format", keywords=["gofmt", "format"], file=True),
+            go_("go.suite.run", "Go: Ausführen (go run .)", "go run .", ["run", "ausführen"]),
+            go_("go.suite.runFile", "Go: Datei ausführen", 'go run "${file}"', ["run", "datei"], file=True),
+            go_("go.suite.build", "Go: Bauen (go build ./...)", "go build ./...", ["build", "bauen"]),
+            go_("go.suite.test", "Go: Tests (go test ./...)", "go test ./...", ["test"]),
+            go_("go.suite.vet", "Go: Prüfen (go vet ./...)", "go vet ./...", ["vet", "prüfen", "lint"]),
+            go_("go.suite.tidy", "Go: Module aufräumen (go mod tidy)", "go mod tidy", ["mod", "tidy", "abhängigkeiten"]),
+            go_("go.suite.init", "Go: Modul anlegen (go mod init)", "go mod init example.com/app", ["mod", "init", "neu"]),
+            _cmd("go.suite.lsp", "Go: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp", keywords=["gopls", "lsp"]),
+        ],
+        "description": "Go komplett: gopls (wie in VS Code), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, "
+                       "gofmt als Formatierer, Befehle für go run/build/test/vet/mod sowie Einstellungen unter „Sprachen“.",
+        "tags": ["go", "golang", "gopls", "gofmt", "lsp", "tree-sitter"], "categories": ["languages/native/go", "bundles"],
+    }
+
+
+def php():
+    return {
+        "lang": "php", "name": "PHP Suite",
+        "languages": [_language("php", "php", "src", "source.php", "php/syntaxes/php.tmLanguage.json", ["php", "phtml"],
+                                ["highlights"])],
+        # Formatieren übernimmt Intelephense (textDocument/formatting); kein eigener Formatierer
+        "lsp": {"id": "intelephense", "label": "Intelephense (PHP)", "languages": ["php"], "command": ["intelephense", "--stdio"],
+                "env": {"NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"}},
+        "settings": [_num("heapMb", "Speicher für Intelephense (MB)", "Node-Heap des Sprachservers (NODE_OPTIONS).",
+                          512, 256, 4096, 128)],
+        "requires": [gen.NODE, gen._r("npm", "intelephense"), gen._r("pkg", "php")], "permissions": [NATIVE, SHELL],
+        "provides": _store("php.grammar"),
+        "commands": [
+            _term("php.suite.run", "PHP: Datei ausführen", 'php "${file}"', ["run", "ausführen"], file=True),
+            _term("php.suite.lint", "PHP: Syntax prüfen (php -l)", 'php -l "${file}"', ["lint", "prüfen", "syntax"], file=True),
+            _term("php.suite.serve", "PHP: Entwicklungsserver (php -S)", "php -S 127.0.0.1:8080", ["server", "browser", "start"]),
+            _term("php.suite.composer", "Composer: Abhängigkeiten installieren", "composer install", ["composer", "install"]),
+            _cmd("php.suite.lsp", "PHP: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["intelephense", "lsp", "sprachserver"]),
+        ],
+        "description": "PHP komplett: Intelephense (der verbreitete PHP-Sprachserver aus VS Code), PHP aus den Paketen, "
+                       "Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets sowie Befehle zum Ausführen, Prüfen, "
+                       "für den eingebauten Server und Composer.",
+        "tags": ["php", "intelephense", "composer", "web", "lsp", "tree-sitter", "vscode"], "categories": ["languages/web/php", "bundles"],
+    }
+
+
+def sql():
+    return {
+        "lang": "sql", "name": "SQL Suite",
+        "languages": [_language("sql", "sql", "src", "source.sql", "sql/syntaxes/sql.tmLanguage.json", ["sql"], ["highlights"])],
+        "lsp": {"id": "sql-language-server", "label": "SQL Language Server", "languages": ["sql"],
+                "command": ["sql-language-server", "up", "--method", "stdio"]},
+        "formatter": {"id": "sql-formatter", "label": "sql-formatter", "extensions": ["sql"],
+                      "command": ["sql-formatter", "--language", "${setting:dialect}"], "timeoutSeconds": 30},
+        "settings": [_choice("dialect", "SQL-Dialekt", "sql-formatter --language.", "sql",
+                             [("sql", "Standard-SQL"), ("sqlite", "SQLite"), ("mysql", "MySQL"), ("mariadb", "MariaDB"),
+                              ("postgresql", "PostgreSQL"), ("tsql", "SQL Server (T-SQL)"), ("plsql", "Oracle PL/SQL")])],
+        "requires": [gen.NODE, gen._r("npm", "sql-language-server"), gen._r("npm", "sql-formatter"), gen._r("pkg", "sqlite", "sqlite3")],
+        "permissions": [NATIVE, SHELL],
+        "provides": _store("sql.grammar"),
+        "commands": [
+            _cmd("sql.suite.format", "SQL: Datei formatieren (sql-formatter)", "cfm.editor.format",
+                 keywords=["sql-formatter", "format"], file=True),
+            _term("sql.suite.sqlite", "SQLite: Datei in test.db ausführen", 'sqlite3 test.db < "${file}"',
+                  ["sqlite", "ausführen", "run"], file=True),
+            _term("sql.suite.shell", "SQLite: Konsole öffnen", "sqlite3 test.db", ["sqlite", "konsole", "shell"]),
+            _cmd("sql.suite.lsp", "SQL: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["sql-language-server", "lsp", "sprachserver"]),
+        ],
+        "description": "SQL komplett: sql-language-server (Vervollständigung, SQLite/MySQL/PostgreSQL über "
+                       ".sqllsrc.json), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, sql-formatter mit "
+                       "Dialekt-Wahl sowie Befehle für SQLite.",
+        "tags": ["sql", "sqlite", "mysql", "postgresql", "lsp", "tree-sitter"], "categories": ["languages/data/sql", "bundles"],
+    }
+
+
+def dockerfile():
+    return {
+        "lang": "dockerfile", "name": "Dockerfile Suite",
+        "textmate_notice": "* TextMate-Grammatik (Dockerfile): microsoft/vscode, extensions/docker/syntaxes/docker.tmLanguage.json "
+                           "(https://github.com/microsoft/vscode) – MIT-Lizenz.",
+        "languages": [_language("dockerfile", "dockerfile", "src", "source.dockerfile", "suite:dockerfile.tmLanguage.json",
+                                ["dockerfile", "containerfile"], ["highlights"])],
+        "lsp": {"id": "dockerfile-language-server", "label": "Dockerfile Language Server", "languages": ["dockerfile"],
+                "command": ["docker-langserver", "--stdio"],
+                "env": {"NODE_OPTIONS": "--max-old-space-size=${setting:heapMb}"}},
+        # Formatieren übernimmt der Sprachserver (textDocument/formatting); kein eigener Formatierer
+        "settings": [_num("heapMb", "Speicher für den Sprachserver (MB)", "Node-Heap von docker-langserver (NODE_OPTIONS).",
+                          256, 128, 1024, 64)],
+        "requires": [gen.NODE, gen._r("npm", "dockerfile-language-server-nodejs", "docker-langserver")],
+        "permissions": [NATIVE, SHELL],
+        "provides": _store("dockerfile.grammar"),
+        "commands": [
+            _cmd("dockerfile.suite.format", "Dockerfile: Datei formatieren (Sprachserver)", "cfm.editor.format",
+                 keywords=["format", "formatieren"], file=True),
+            _term("dockerfile.suite.from", "Dockerfile: Basis-Images anzeigen (FROM)", 'grep -nEi "^[[:space:]]*FROM" "${file}"',
+                  ["from", "image", "basis"], file=True),
+            _term("dockerfile.suite.lint", "Dockerfile: Prüfen (dockerfilelint)", 'npx --yes dockerfilelint "${file}"',
+                  ["lint", "prüfen"], file=True),
+            _cmd("dockerfile.suite.lsp", "Dockerfile: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["docker-langserver", "lsp", "sprachserver"]),
+        ],
+        "description": "Dockerfile komplett: der Dockerfile-Sprachserver aus VS Code (dockerfile-language-server-nodejs: "
+                       "Vervollständigung, Prüfung, Formatierung), Tree-sitter-Parser und Queries, TextMate-Grammatik und "
+                       "Snippets. Docker selbst läuft auf Android nicht – die Suite dient zum Schreiben und Prüfen.",
+        "tags": ["docker", "dockerfile", "container", "lsp", "tree-sitter", "vscode"], "categories": ["languages/config/docker", "bundles"],
+    }
+
+
 SUITES = [kotlin, java, xml, dart, json_suite, bash, python, cpp, lua, zig, flutter, yaml, toml, typescript, rust,
-          aidl, properties, log, smali]
+          aidl, properties, log, smali, groovy, html, css, markdown, go, php, sql, dockerfile]
 ORDER = {"aidl": 32, "properties": 56, "log": 110, "smali": 112, "kotlin": 10, "java": 20, "xml": 30, "dart": 40, "flutter": 45, "json": 50, "yaml": 52, "toml": 54, "bash": 60,
-         "python": 70, "typescript": 75, "cpp": 80, "rust": 85, "lua": 90, "zig": 100}
+         "python": 70, "typescript": 75, "cpp": 80, "rust": 85, "lua": 90, "zig": 100, "groovy": 25, "html": 72,
+         "css": 73, "markdown": 58, "go": 82, "php": 74, "sql": 57, "dockerfile": 59}
 
 
 def _bundle_emmylua(folder):
@@ -1110,6 +1412,15 @@ GRAMMAR_SRC = {
     "properties": "https://github.com/tree-sitter-grammars/tree-sitter-properties",
     "smali": "https://github.com/tree-sitter-grammars/tree-sitter-smali",
     "aidl": "https://github.com/amaanq/tree-sitter-aidl",
+    "groovy": "https://github.com/murtaza64/tree-sitter-groovy",
+    "html": "https://github.com/tree-sitter/tree-sitter-html",
+    "css": "https://github.com/tree-sitter/tree-sitter-css",
+    "scss": "https://github.com/serenadeai/tree-sitter-scss",
+    "markdown": "https://github.com/tree-sitter-grammars/tree-sitter-markdown",
+    "go": "https://github.com/tree-sitter/tree-sitter-go",
+    "php": "https://github.com/tree-sitter/tree-sitter-php",
+    "sql": "https://github.com/DerekStride/tree-sitter-sql",
+    "dockerfile": "https://github.com/camdencheek/tree-sitter-dockerfile",
 }
 
 
@@ -1154,6 +1465,8 @@ def build(spec, out):
             shutil.copy2(HERE / "snippets" / f"{lid}.json", folder / "snippets" / f"{lid}.json")
             snippets.append({"languageId": lid, "path": f"snippets/{lid}.json"})
     notices = [_notice_line(lng) for lng in spec["languages"]]
+    if spec.get("textmate_notice"):
+        notices.append(spec["textmate_notice"])
     if spec.get("bundle") == "emmylua":
         notices.append(_bundle_emmylua(folder))
     elif spec.get("bundle") == "rust-lsp":
@@ -1180,7 +1493,7 @@ def build(spec, out):
     }
     if spec.get("templates"):
         contributes["projectTemplates"] = _copy_templates(spec["templates"], folder)
-    m = pluginkit.manifest(pid, spec["name"], spec["description"], contributes, version=VERSION, api_version=6,
+    m = pluginkit.manifest(pid, spec["name"], spec["description"], contributes, version=spec.get("version", VERSION), api_version=6,
                            permissions=spec["permissions"], categories=spec["categories"], tags=spec["tags"])
     if spec.get("minHost"):
         m["minHostVersion"] = spec["minHost"]

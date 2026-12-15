@@ -1,0 +1,242 @@
+{
+  "id": "com.codeforge.plugin.markdown-suite",
+  "name": "Markdown Suite",
+  "version": "1.5.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Markdown komplett: der Markdown-Sprachserver aus VS Code (Links, Überschriften, Verweise prüfen und umbenennen), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer sowie Befehle für markdownlint und Inhaltsverzeichnisse.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "vscode-markdown-language-server",
+        "label": "VS Code Markdown Language Server",
+        "languages": [
+          "markdown"
+        ],
+        "command": [
+          "vscode-markdown-language-server",
+          "--stdio"
+        ]
+      }
+    ],
+    "treeSitterGrammars": [
+      {
+        "languageId": "markdown",
+        "name": "markdown",
+        "extensions": [
+          "md",
+          "markdown",
+          "mdx"
+        ],
+        "libraries": {
+          "arm64-v8a": "native/arm64-v8a/libtree-sitter-markdown.so",
+          "armeabi-v7a": "native/armeabi-v7a/libtree-sitter-markdown.so",
+          "x86_64": "native/x86_64/libtree-sitter-markdown.so",
+          "x86": "native/x86/libtree-sitter-markdown.so"
+        },
+        "highlights": "queries/markdown/highlights.scm"
+      }
+    ],
+    "grammars": [
+      {
+        "languageId": "markdown",
+        "scopeName": "text.html.markdown.suite",
+        "path": "textmate/markdown.tmLanguage.json",
+        "extensions": [
+          "md",
+          "markdown",
+          "mdx"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "languageId": "markdown",
+        "path": "snippets/markdown.json"
+      }
+    ],
+    "formatters": [
+      {
+        "id": "prettier-md",
+        "label": "Prettier",
+        "extensions": [
+          "md",
+          "markdown",
+          "mdx"
+        ],
+        "command": [
+          "prettier",
+          "--stdin-filepath",
+          "${file}",
+          "--tab-width",
+          "${setting:tabWidth}",
+          "--print-width",
+          "${setting:printWidth}",
+          "${setting:singleQuote?--single-quote}"
+        ],
+        "timeoutSeconds": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "markdown.suite.format",
+        "title": "Markdown: Datei formatieren (Prettier)",
+        "category": "Markdown",
+        "keywords": [
+          "prettier",
+          "format",
+          "formatieren"
+        ],
+        "run": {
+          "command": "cfm.editor.format",
+          "args": {}
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "markdown.suite.lint",
+        "title": "Markdown: Datei prüfen (markdownlint)",
+        "category": "Markdown",
+        "keywords": [
+          "markdownlint",
+          "lint",
+          "prüfen"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes markdownlint-cli2 \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "markdown.suite.toc",
+        "title": "Markdown: Inhaltsverzeichnis einfügen (markdown-toc)",
+        "category": "Markdown",
+        "keywords": [
+          "toc",
+          "inhaltsverzeichnis"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "npx --yes markdown-toc -i \"${file}\""
+          }
+        },
+        "requiresActiveFile": true
+      },
+      {
+        "id": "markdown.suite.lsp",
+        "title": "Markdown: Sprachserver konfigurieren (lsp.json)",
+        "category": "Markdown",
+        "keywords": [
+          "vscode-markdown",
+          "markdown-language-server",
+          "lsp",
+          "sprachserver"
+        ],
+        "run": {
+          "command": "cfm.config.openLsp",
+          "args": {}
+        }
+      }
+    ],
+    "settings": {
+      "title": "Markdown",
+      "group": "languages",
+      "icon": "code",
+      "order": 58,
+      "items": [
+        {
+          "key": "tabWidth",
+          "type": "number",
+          "title": "Einrückung",
+          "description": "Prettier --tab-width.",
+          "default": "2",
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "printWidth",
+          "type": "number",
+          "title": "Zeilenlänge",
+          "description": "Prettier --print-width (Markdown).",
+          "default": "80",
+          "min": 40,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "key": "singleQuote",
+          "type": "boolean",
+          "title": "Einfache Anführungszeichen",
+          "description": "Prettier --single-quote.",
+          "default": "false"
+        }
+      ]
+    },
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "vscode-langservers-extracted",
+        "check": "vscode-html-language-server"
+      },
+      {
+        "manager": "npm",
+        "name": "prettier"
+      }
+    ],
+    "provides": [
+      "com.codeforge.plugin.markdown.grammar",
+      "com.codeforge.plugin.prettier.formatter"
+    ]
+  },
+  "categories": [
+    "languages/markup/markdown",
+    "bundles"
+  ],
+  "tags": [
+    "markdown",
+    "md",
+    "docs",
+    "lsp",
+    "prettier",
+    "tree-sitter",
+    "vscode"
+  ],
+  "hasSettings": {
+    "type": "languageSuite",
+    "lsp": {
+      "server": "vscode-markdown-language-server",
+      "features": [
+        "completion",
+        "diagnostics",
+        "hover",
+        "navigation",
+        "rename"
+      ],
+      "settings": []
+    },
+    "formatter": {
+      "id": "prettier-md",
+      "settings": [
+        "tabWidth",
+        "printWidth",
+        "singleQuote"
+      ]
+    },
+    "languageFiles": true,
+    "commands": true
+  }
+}

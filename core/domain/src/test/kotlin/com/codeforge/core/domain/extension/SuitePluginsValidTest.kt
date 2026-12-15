@@ -20,8 +20,8 @@ class SuitePluginsValidTest {
     fun allSuitesComplete() {
         assertEquals(
             listOf(
-                "aidl", "bash", "cpp", "dart", "flutter", "java", "json", "kotlin", "log", "lua", "properties", "python", "rust",
-                "smali", "toml", "typescript", "xml", "yaml", "zig",
+                "aidl", "bash", "cpp", "css", "dart", "dockerfile", "flutter", "go", "groovy", "html", "java", "json", "kotlin", "log",
+                "lua", "markdown", "php", "properties", "python", "rust", "smali", "sql", "toml", "typescript", "xml", "yaml", "zig",
             ),
             suites.map { it.id.removePrefix("com.codeforge.plugin.").removeSuffix("-suite") }
         )
@@ -43,7 +43,7 @@ class SuitePluginsValidTest {
             assertEquals(m.id, languages, c.grammars.map { it.languageId })
             assertTrue(m.id, c.grammars.all { it.scopeName.endsWith(".suite") })
             assertEquals(m.id, languages - "typescriptreact", c.snippets.map { it.languageId })
-            assertEquals(m.id, 1, c.formatters.size)
+            assertEquals(m.id, if (m.id in NO_FORMATTER_SUITES) 0 else 1, c.formatters.size)
             assertTrue(m.id, c.commands.size >= 3 && c.commands.all { it.run != null && it.keywords.isNotEmpty() })
             assertEquals(m.id, PluginSettingsGroup.LANGUAGES, c.settings?.group)
             // Lua bringt Sprachserver, Formatierer und Interpreter selbst mit – nichts nachzuladen.
@@ -51,7 +51,7 @@ class SuitePluginsValidTest {
             val layout = m.hasSettings
             assertEquals(m.id, SettingsLayoutType.LANGUAGE_SUITE, layout?.type)
             assertTrue(m.id, c.lspServers.any { it.id == layout?.lsp?.server })
-            assertEquals(m.id, c.formatters.single().id, layout?.formatter?.id)
+            assertEquals(m.id, c.formatters.singleOrNull()?.id, layout?.formatter?.id)
             assertEquals(m.id, c.settings?.items.orEmpty().map { it.key }.toSet(), layout?.assignedSettings)
         }
     }
@@ -118,5 +118,9 @@ class SuitePluginsValidTest {
         assertNotNull(suites.firstOrNull { it.id.contains("dart") }?.contributes?.commands?.firstOrNull { it.run?.command == CommandRun.TERMINAL })
     }
 }
+
+// Ohne eigenen Formatierer: Dockerfile und PHP formatieren über den Sprachserver (textDocument/formatting); für Groovy
+// gibt es keinen Formatierer, der über stdin/stdout arbeitet.
+private val NO_FORMATTER_SUITES = listOf("dockerfile", "groovy", "php").map { "com.codeforge.plugin.$it-suite" }.toSet()
 
 private val OWN_SERVER_SUITES = listOf("aidl", "log", "properties", "smali").map { "com.codeforge.plugin.$it-suite" }.toSet()

@@ -31,7 +31,7 @@ class FirstPartySuitePolicyTest {
 
     @Test
     fun allSuitesPassStorePolicy() {
-        assertEquals(19, manifests.size)
+        assertEquals(27, manifests.size)
         manifests.forEach { m ->
             assertTrue(m.id, FirstPartySuitePolicy.matches(m))
             assertNull(m.id, SandboxPolicy.storeInstallViolation(filesOf(m), m, allowTools = true))
