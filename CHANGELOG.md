@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-15
+
 ### Hinzugefügt / Added
 - **Code-Plugin Hex-Editor** (`code-plugins/hex-editor`, API 5) nach dem Vorbild von VS Code Hex Editor: Hex- und
   Textspalte (4/8/16 Bytes pro Zeile), Daten-Inspektor (binär, oktal, (u)int8–64, uint24, float32/64, UTF-8/16,
