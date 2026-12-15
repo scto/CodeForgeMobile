@@ -6,6 +6,7 @@ Bekannte Einschränkungen: [Deutsch](limitations.md) · [English](limitations.en
 
 | Version | Deutsch | English |
 |---|---|---|
+| 3.13.1 | [Notizen](3.13.1.md) | [Notes](3.13.1.en.md) |
 | 3.13.0 | [Notizen](3.13.0.md) | [Notes](3.13.0.en.md) |
 | 3.12.1 | [Notizen](3.12.1.md) | [Notes](3.12.1.en.md) |
 | 3.12.0 | [Notizen](3.12.0.md) | [Notes](3.12.0.en.md) |

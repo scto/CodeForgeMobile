@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.13.1] - 2026-12-15
+
 ### Behoben
 - **Suiten installierten ihre Programme nicht automatisch:** Bestätigte man im Auswahldialog den vorgegebenen
   Sprachserver (z. B. kmp-lsp), änderten sich die aktiven Beiträge nicht und die automatische Installation lief nie an
