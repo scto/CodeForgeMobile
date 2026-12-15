@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.core.domain.build.GradleCacheRepair
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.model.BuildProblem
 import com.codeforge.core.domain.model.BuildSession
@@ -74,7 +75,13 @@ data class BuildUiState(
     val selectedTestCase: TestCaseResult? = null,
     val selectedModuleGradlePath: String? = null,
     val availableModules: List<String> = emptyList(),
-    val didBuildFailBeforeTests: Boolean = false
+    val didBuildFailBeforeTests: Boolean = false,
+
+    // Beschädigter Gradle-Cache (nach einem fehlgeschlagenen Build erkannt): Angebot „Gradle-Cache reparieren“.
+    val cacheRepair: GradleCacheRepair.Diagnosis? = null,
+    /** Task, der nach der Reparatur erneut läuft. */
+    val cacheRepairTask: String? = null,
+    val isRepairingCache: Boolean = false
 ) {
     /** Probleme nach Filter und Suchtext. */
     val filteredProblems: List<BuildProblem> by lazy {
@@ -164,6 +171,10 @@ data class BuildUiState(
 
 /** Aktionen im Build-Panel. */
 sealed interface BuildUiIntent {
+    /** Beschädigten Gradle-Cache reparieren (Daemons beenden, Cache-Ordner löschen) und den Build wiederholen. */
+    data object RepairGradleCache : BuildUiIntent
+    /** Hinweis auf den beschädigten Cache ausblenden. */
+    data object DismissCacheRepair : BuildUiIntent
     /** Reiter wählen. */
     data class SelectTab(val tab: BuildTab) : BuildUiIntent
     /** Build mit dem Gradle-Task starten. */

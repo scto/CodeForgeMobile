@@ -28,6 +28,7 @@ import com.codeforge.core.domain.runtime.OutputLink
 import com.codeforge.core.domain.runtime.OutputLinks
 import com.codeforge.core.navigation.OpenFileRequestBridge
 import com.codeforge.core.navigation.TestRunRequestBridge
+import com.codeforge.core.domain.build.GradleCacheRepair
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.libs.indexing_api.ProjectIndexer
@@ -227,6 +228,8 @@ class BuildViewModel internal constructor(
     /** Verarbeitet eine Aktion des Nutzers. */
     fun handleIntent(intent: BuildUiIntent) {
         when (intent) {
+            BuildUiIntent.RepairGradleCache -> repairGradleCache()
+            BuildUiIntent.DismissCacheRepair -> _uiState.update { it.copy(cacheRepair = null, cacheRepairTask = null) }
             is BuildUiIntent.SelectTab -> {
                 _uiState.update { it.copy(activeTab = intent.tab) }
             }
@@ -433,7 +436,9 @@ class BuildViewModel internal constructor(
                 selectedTask = if (isSync) it.selectedTask else taskName,
                 problems = emptyList(),
                 outputLines = emptyList(),
-                installStatus = if (autoRunOnSuccess) ApkInstallStatus.Building else ApkInstallStatus.Idle
+                installStatus = if (autoRunOnSuccess) ApkInstallStatus.Building else ApkInstallStatus.Idle,
+                cacheRepair = null,
+                cacheRepairTask = null
             )
         }
 
@@ -480,6 +485,7 @@ class BuildViewModel internal constructor(
                             } else {
                                 _effects.send(BuildUiEffect.ShowSnackbar(Res.string(if (isSync) R.string.build_sync_fehlgeschlagen else R.string.build_fehlgeschlagen)))
                                 _uiState.update { it.copy(installStatus = ApkInstallStatus.Idle) }
+                                offerCacheRepair(taskName)
                             }
                         }
                         is BuildEvent.BuildFailed -> {
@@ -492,6 +498,7 @@ class BuildViewModel internal constructor(
                             }
                             _effects.send(BuildUiEffect.ShowSnackbar(event.message))
                             pluginEvents.publish(HostEvent.BuildFinished(taskName, success = false))
+                            offerCacheRepair(taskName)
                         }
                         else -> {
                             // Andere Events
@@ -504,6 +511,38 @@ class BuildViewModel internal constructor(
                 _uiState.update { it.copy(isBuilding = false) }
             }
         }
+    }
+
+    // Beschädigter Gradle-Cache in der Ausgabe → Reparatur anbieten (Hinweis über der Ausgabe).
+    private fun offerCacheRepair(taskName: String) {
+        val home = gradleBuildRepository.gradleUserHome() ?: return
+        val diagnosis = GradleCacheRepair.diagnose(_uiState.value.outputLines, home) ?: return
+        _uiState.update { it.copy(cacheRepair = diagnosis, cacheRepairTask = taskName, activeTab = BuildTab.OUTPUT) }
+    }
+
+    private fun repairGradleCache() {
+        val state = _uiState.value
+        val diagnosis = state.cacheRepair ?: return
+        if (state.isBuilding || state.isRepairingCache) return
+        val task = state.cacheRepairTask
+        _uiState.update { it.copy(isRepairingCache = true) }
+        scope.launch {
+            appendLine(Res.string(R.string.build_cache_repair_running, diagnosis.dirs.joinToString()))
+            val ok = runCatching { gradleBuildRepository.repairCaches(diagnosis.dirs) }.getOrDefault(false)
+            _uiState.update { it.copy(isRepairingCache = false, cacheRepair = if (ok) null else it.cacheRepair) }
+            if (!ok) {
+                _effects.send(BuildUiEffect.ShowSnackbar(Res.string(R.string.build_cache_repair_failed)))
+                return@launch
+            }
+            appendLine(Res.string(R.string.build_cache_repair_done))
+            _effects.send(BuildUiEffect.ShowSnackbar(Res.string(R.string.build_cache_repair_done)))
+            if (task != null) startBuild(task, autoRunOnSuccess = false, isSync = isTaskListing(task))
+        }
+    }
+
+    private fun appendLine(line: String) {
+        synchronized(lineBufferLock) { pendingLines.add(line) }
+        flushPendingLines()
     }
 
     private fun onBuildSucceeded(taskName: String, autoRun: Boolean) {

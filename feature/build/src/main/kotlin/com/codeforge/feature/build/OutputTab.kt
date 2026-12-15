@@ -40,7 +40,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.codeforge.core.domain.build.GradleCacheRepair
 import com.codeforge.core.domain.runtime.OutputLinks
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfPrimaryButton
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfSpace
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 
@@ -60,6 +65,9 @@ fun OutputTab(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
+        state.cacheRepair?.let { diagnosis ->
+            CacheRepairBanner(diagnosis, state.isRepairingCache, onIntent)
+        }
         // Such- und Aktionsleiste
         Row(
             modifier = Modifier
@@ -185,5 +193,30 @@ private fun OutputLineItem(
             textDecoration = if (hasLink) TextDecoration.Underline else null,
             color = textColor
         )
+    }
+}
+
+// Hinweis: Gradle-Cache beschädigt – mit „Gradle-Cache reparieren“ (Daemons beenden, Ordner löschen, Build wiederholen).
+@Composable
+private fun CacheRepairBanner(diagnosis: GradleCacheRepair.Diagnosis, repairing: Boolean, onIntent: (BuildUiIntent) -> Unit) {
+    CfCard(modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.S, vertical = CfSpace.Xs)) {
+        Text(stringRes(R.string.build_cache_repair_title), style = MaterialTheme.typography.titleSmall, color = CfColors.error)
+        Text(
+            stringRes(R.string.build_cache_repair_message, diagnosis.dirs.joinToString { it.substringAfter("/.gradle/") }),
+            style = MaterialTheme.typography.bodySmall,
+            color = CfColors.textSecondary,
+            modifier = Modifier.padding(top = CfSpace.Xs)
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+            modifier = Modifier.padding(top = CfSpace.S)
+        ) {
+            CfPrimaryButton(
+                stringRes(if (repairing) R.string.build_cache_repair_busy else R.string.build_cache_repair_action),
+                { onIntent(BuildUiIntent.RepairGradleCache) },
+                enabled = !repairing
+            )
+            CfSecondaryButton(stringRes(R.string.common_schliessen), { onIntent(BuildUiIntent.DismissCacheRepair) }, enabled = !repairing)
+        }
     }
 }

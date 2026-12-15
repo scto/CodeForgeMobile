@@ -52,4 +52,11 @@ interface GradleBuildRepository {
     fun setExtraEnvironment(env: Map<String, String>) {}
     /** Liefert die zusätzlichen Umgebungsvariablen. */
     fun getExtraEnvironment(): Map<String, String> = emptyMap()
+    /** `GRADLE_USER_HOME` der Builds (`null` = unbekannt). */
+    fun gradleUserHome(): String? = null
+    /**
+     * Repariert einen beschädigten Gradle-Cache: beendet die Daemons des Projekts und löscht [dirs] (nur Ordner unter
+     * [gradleUserHome]`/caches`). Liefert `true`, wenn alle Ordner entfernt sind. Nicht während eines Builds.
+     */
+    suspend fun repairCaches(dirs: List<String>): Boolean = false
 }

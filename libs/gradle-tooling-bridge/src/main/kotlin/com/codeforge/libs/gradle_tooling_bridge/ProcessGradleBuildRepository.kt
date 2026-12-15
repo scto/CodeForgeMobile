@@ -308,6 +308,19 @@ class ProcessGradleBuildRepository(
         }
     }
 
+    override fun gradleUserHome(): String =
+        extraEnvironment["GRADLE_USER_HOME"] ?: TermuxEnvironment.environment()["GRADLE_USER_HOME"] ?: TermuxEnvironment.gradleUserHome
+
+    override suspend fun repairCaches(dirs: List<String>): Boolean = withContext(Dispatchers.IO) {
+        if (isBuilding.get()) return@withContext false
+        val caches = File(gradleUserHome(), "caches").canonicalFile
+        // Nur echte Unterordner des Caches löschen (Pfade stammen aus der Build-Ausgabe).
+        val targets = dirs.map { File(it).canonicalFile }.filter { it.toPath().startsWith(caches.toPath()) && it != caches }
+        if (targets.isEmpty()) return@withContext false
+        stopDaemons()
+        targets.all { !it.exists() || it.deleteRecursively() }
+    }
+
     override suspend fun cancelBuild() {
         if (isBuilding.get()) {
             isCancelled.set(true)

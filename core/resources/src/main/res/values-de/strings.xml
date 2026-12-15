@@ -75,6 +75,13 @@
     <string name="build_datei_ohne_position">Allgemeines Build-Problem</string>
     <string name="build_dauer">%1$d s</string>
     <string name="build_erfolgreich">Build erfolgreich.</string>
+    <string name="build_cache_repair_title">Gradle-Cache beschädigt</string>
+    <string name="build_cache_repair_message">Der Build ist gescheitert, weil Gradle seinen eigenen Cache nicht lesen konnte (%1$s) – meist, nachdem Android einen Build beendet hat. Die Reparatur beendet die Gradle-Daemons, löscht diese Ordner und startet den Build neu. Geladene Abhängigkeiten bleiben erhalten.</string>
+    <string name="build_cache_repair_action">Gradle-Cache reparieren</string>
+    <string name="build_cache_repair_busy">Repariere …</string>
+    <string name="build_cache_repair_running">Gradle-Cache wird repariert: Daemons beenden, %1$s löschen</string>
+    <string name="build_cache_repair_done">Gradle-Cache repariert – der Build läuft erneut.</string>
+    <string name="build_cache_repair_failed">Gradle-Cache konnte nicht repariert werden (läuft noch ein Build?).</string>
     <string name="build_fehlgeschlagen">Build fehlgeschlagen.</string>
     <string name="build_filter_alle">Alle (%1$d)</string>
     <string name="build_filter_fehler">Fehler (%1$d)</string>
