@@ -1,0 +1,33 @@
+{
+  "id": "com.codeforge.plugin.compose-empty.template",
+  "name": "Compose · Leere Activity (Projektvorlage)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Projektvorlage wie „Empty Activity“ in Android Studio: ein Modul :app mit Jetpack Compose (BOM 2026.09, Compose 1.12), Material 3, Edge-to-Edge, Scaffold, Theme mit dynamischen Farben, Version Catalog, AGP 9 mit eingebautem Kotlin, Unit- und Compose-UI-Test.",
+  "permissions": [],
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "compose-empty",
+        "label": "Compose · Leere Activity",
+        "description": "Ein Modul, Compose mit Material 3, Edge-to-Edge, Theme mit dynamischen Farben – wie „Empty Activity“ in Android Studio",
+        "l10n": {
+          "en": {
+            "label": "Compose · Empty Activity",
+            "description": "Single module, Compose with Material 3, edge-to-edge, theme with dynamic color – like Android Studio's Empty Activity"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "kotlin"
+        ],
+        "gradleDsl": [
+          "kts"
+        ],
+        "minSdk": 24,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

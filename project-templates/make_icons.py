@@ -128,6 +128,14 @@ def compose_podcast():
     save(img, "com.codeforge.plugin.compose-podcast.template")
 
 
+def compose_empty():
+    img, d = canvas()
+    box(d, 40, 16, 240, 168, (238, 240, 255, 255), 22)          # Telefon-Rahmen
+    box(d, 56, 36, 208, 24, (99, 102, 241, 255), 8)             # Kopfzeile
+    box(d, 104, 92, 112, 18, (148, 163, 184, 255), 9)           # „Hello Android!“
+    save(img, "com.codeforge.plugin.compose-empty.template")
+
+
 def kmp_compose_app():
     img, d = canvas()
     box(d, 20, 16, 280, 168, (238, 240, 255, 255), 22)           # Hintergrund
@@ -148,3 +156,4 @@ if __name__ == "__main__":
     compose_notes()
     compose_podcast()
     kmp_compose_app()
+    compose_empty()

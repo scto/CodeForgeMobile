@@ -57,9 +57,9 @@ class PluginTemplateGeneratorTest {
     @Test
     fun everyCombinationIsComplete() {
         val projects = generateAll()
-        // 5 Compose-Vorlagen + KMP (je Kotlin, KTS) + jvm-cli (2 × 2) + mitgeliefert: 8 × (2 Sprachen × 2 DSL) + Compose (Kotlin × 2 DSL)
+        // 6 Compose-Vorlagen + KMP (je Kotlin, KTS) + jvm-cli (2 × 2) + mitgeliefert: 8 × (2 Sprachen × 2 DSL) + Compose (Kotlin × 2 DSL)
         // + 14 Plugin-Autoren-Vorlagen (je Kotlin, KTS)
-        assertEquals(10 + 34 + 14, projects.size)
+        assertEquals(11 + 34 + 14, projects.size)
         projects.forEach { p ->
             assertTrue(p.name, File(p, "gradlew").canExecute())
             assertTrue(p.name, File(p, "gradle/wrapper/gradle-wrapper.properties").isFile)

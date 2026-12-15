@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nur für Fenster und Startbildschirm; die Oberfläche nutzt das Compose-Theme (ui/theme/Theme.kt). -->
+    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

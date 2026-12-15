@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Projektvorlage „Compose · Leere Activity“** (`compose-empty`): wie „Empty Activity“ in Android Studio – ein Modul,
+  Compose-BOM (Compose 1.12), Material 3, Edge-to-Edge, `Scaffold`, `AppTheme` mit dynamischen Farben, Version Catalog,
+  AGP 9, Unit- und Compose-UI-Test. Lokal gebaut (APK, Tests, Lint). / New "Compose · Empty Activity" project template.
+
 ## [3.12.0] - 2026-12-13
 
 ### Hinzugefügt / Added
