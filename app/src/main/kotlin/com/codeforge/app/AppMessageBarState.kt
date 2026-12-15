@@ -91,6 +91,14 @@ class AppMessageBarState {
     fun isOpen(section: OutputSection): Boolean = sectionOpen[section.sourceId]
         ?: (section.status == SectionStatus.RUNNING || section.status == SectionStatus.FAILED)
 
+    /**
+     * Hält die Gruppe [section] offen (Berührung ihrer Ausgabe): Sonst klappt sie beim Wechsel von „läuft“ zu „fertig“
+     * mitten im Markieren zu, und der SelectionManager stürzt ab (NoSuchElementException: Cannot find value for key).
+     */
+    fun keepOpen(section: OutputSection) {
+        if (sectionOpen[section.sourceId] == null) sectionOpen[section.sourceId] = true
+    }
+
     /** Klappt die Gruppe [section] auf bzw. zu. */
     fun toggle(section: OutputSection) {
         sectionOpen[section.sourceId] = !isOpen(section)

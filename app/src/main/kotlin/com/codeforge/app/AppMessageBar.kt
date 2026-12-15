@@ -3,6 +3,10 @@ package com.codeforge.app
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -245,7 +249,9 @@ private fun SectionList(state: AppMessageBarState, sections: List<OutputSection>
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = EXPANDED_MAX_HEIGHT.dp)) {
         items(sections, key = { it.sourceId }) { section ->
             SectionHeader(section, state.isOpen(section)) { state.toggle(section) }
-            if (state.isOpen(section)) SectionBody(section, open) { state.viewerOpen = true }
+            if (state.isOpen(section)) {
+                SectionBody(section, open, onTouch = { state.keepOpen(section) }) { state.viewerOpen = true }
+            }
             HorizontalDivider(color = CfColors.border.copy(alpha = DIVIDER_ALPHA))
         }
     }
@@ -291,7 +297,7 @@ internal fun SectionHeader(section: OutputSection, open: Boolean, onToggle: () -
 
 // Ausgabe einer Gruppe: die letzten Zeilen, markierbar; frühere über „Alles anzeigen“. Folgt laufender Ausgabe.
 @Composable
-private fun SectionBody(section: OutputSection, open: (OutputLink) -> Unit, onShowAll: () -> Unit) {
+private fun SectionBody(section: OutputSection, open: (OutputLink) -> Unit, onTouch: () -> Unit, onShowAll: () -> Unit) {
     val scroll = rememberScrollState()
     val lines = section.lines.takeLast(SECTION_LINES)
     LaunchedEffect(lines.lastOrNull()?.seq) {
@@ -303,6 +309,7 @@ private fun SectionBody(section: OutputSection, open: (OutputLink) -> Unit, onSh
             .heightIn(max = SECTION_MAX_HEIGHT.dp)
             .background(CfColors.canvas)
             .verticalScroll(scroll)
+            .onAnyTouch(onTouch)
             .padding(start = 30.dp, end = 8.dp, top = 2.dp, bottom = 4.dp),
     ) {
         val earlier = section.lines.size - lines.size
@@ -315,6 +322,14 @@ private fun SectionBody(section: OutputSection, open: (OutputLink) -> Unit, onSh
             )
         }
         SelectionContainer { OutputBlock(lines, open) }
+    }
+}
+
+// Meldet jede Berührung (vor den Kindern, ohne sie zu verbrauchen) – z. B. Beginn des Markierens.
+private fun Modifier.onAnyTouch(onTouch: () -> Unit): Modifier = pointerInput(onTouch) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onTouch()
     }
 }
 

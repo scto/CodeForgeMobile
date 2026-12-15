@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Absturz beim Markieren in der Meldungsleiste:** Wechselte eine Gruppe während des Markierens von „läuft“ zu
+  „fertig“ (z. B. beim Update auf platform-tools 37.0.2), klappte sie automatisch zu und die App stürzte ab
+  (`NoSuchElementException: Cannot find value for key` im SelectionManager). Eine berührte Gruppe bleibt jetzt offen.
+  / Fixed a crash when selecting text in the message bar while an install finished.
+
 ### Hinzugefügt / Added
 - **Projektvorlage „Compose · Leere Activity“** (`compose-empty`): wie „Empty Activity“ in Android Studio – ein Modul,
   Compose-BOM (Compose 1.12), Material 3, Edge-to-Edge, `Scaffold`, `AppTheme` mit dynamischen Farben, Version Catalog,
