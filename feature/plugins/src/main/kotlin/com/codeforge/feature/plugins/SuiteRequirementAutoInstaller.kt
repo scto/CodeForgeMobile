@@ -8,6 +8,11 @@ import com.codeforge.core.domain.extension.SettingsLayoutType
 import com.codeforge.core.domain.extension.pendingInstallChoices
 import com.codeforge.core.domain.repository.PluginRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
@@ -34,7 +39,10 @@ class SuiteRequirementAutoInstaller @Inject constructor(
     /** Beobachtet die aktiven Plugins in [scope] und stößt die Installation fehlender Programme an. */
     fun start(scope: CoroutineScope) {
         this.scope = scope
-        scope.launch { contributions.contributions.collect { autoInstall(it) } }
+        // Auch auf Einstellungen der Suiten reagieren: Bestätigt der Nutzer im Auswahldialog den vorgegebenen
+        // Sprachserver, ändern sich die aktiven Beiträge nicht – ohne diesen Auslöser bliebe die Installation aus.
+        // Ebenso, wenn die gespeicherten Einstellungen erst nach den Beiträgen geladen sind.
+        scope.launch { triggers().collect { autoInstall(it) } }
         scope.launch {
             installer.outcomes.collect { outcome ->
                 if (outcome.success) failedAt.remove(outcome.pluginId) else failedAt[outcome.pluginId] = now()
@@ -62,6 +70,12 @@ class SuiteRequirementAutoInstaller @Inject constructor(
         if (suites.isEmpty()) return
         val names = pluginRepository.installedPlugins.first().associate { it.id to it.name }
         installer.installAll(suites.map { it to (names[it] ?: it) })
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun triggers(): Flow<ActiveContributions> = contributions.contributions.flatMapLatest { active ->
+        val ids = suitePluginIds(active)
+        if (ids.isEmpty()) flowOf(active) else combine(ids.map { pluginSettings.observe(it) }) { active }
     }
 
     private fun settingItems(active: ActiveContributions, pluginId: String) =
