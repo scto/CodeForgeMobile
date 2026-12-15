@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **Logcat im Build-Panel nach UI3-Vorgabe:** statt einer Karte je Eintrag kompakte Monospace-Zeilen (11 sp) mit
+  3-dp-Streifen in Level-Farbe, Kopf „Zeit Level Tag pid-tid“ und umbrechender Nachricht; Warnungen/Fehler farbig,
+  Abstürze getönt mit anklickbaren Stack-Frames. Werkzeugleiste als `CfToolbar`, Level-Chips V D I W E, Paket-,
+  Absturz- und Quell-Chip statt Material-FilterChips; keine Schrift unter 11 sp mehr.
+  / Logcat panel redone per UI3 spec: compact monospace rows with level stripe instead of cards.
+
 ## [3.13.2] - 2026-12-15
 
 ### Hinzugefügt / Added

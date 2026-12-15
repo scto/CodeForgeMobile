@@ -4,20 +4,16 @@
  */
 package com.codeforge.feature.build
 
-import com.codeforge.ui3.CfColors
-import com.codeforge.ui3.CfSearchField
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,18 +21,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Launch
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonChecked
@@ -47,17 +40,11 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,9 +56,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codeforge.core.domain.model.LogEntry
@@ -80,6 +71,20 @@ import com.codeforge.core.domain.model.LogcatSource
 import com.codeforge.core.domain.model.StackFrame
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSpace
+import com.codeforge.ui3.CfToolbar
+
+// UI3-Logcat (docs/design/screens/build-debug.md): CfToolbar, Level-Chips V D I W E, Suchfelder; Zeilen Mono 11 sp mit
+// 3-dp-Streifen in Level-Farbe links – kompakt wie in Android Studio, keine Karten je Eintrag.
+private val LOG_TEXT = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp)
+private val LEVEL_BAR = 3.dp
+private const val CRASH_ALPHA = 0.10f
+private val FILTER_LEVELS = listOf(LogLevel.VERBOSE, LogLevel.DEBUG, LogLevel.INFO, LogLevel.WARN, LogLevel.ERROR)
 
 /** Reiter mit Logcat. */
 @Composable
@@ -90,7 +95,7 @@ fun LogcatTab(
 ) {
     val listState = rememberLazyListState()
 
-    // Automatisches Scrollen ans Ende, wenn nicht pausiert und autoScroll aktiv ist
+    // Automatisch ans Ende scrollen, solange nicht pausiert und Auto-Scroll aktiv ist.
     LaunchedEffect(state.filteredLogcatEntries.size, state.autoScroll, state.isLogcatPaused) {
         if (state.autoScroll && !state.isLogcatPaused && state.filteredLogcatEntries.isNotEmpty()) {
             listState.scrollToItem(state.filteredLogcatEntries.size - 1)
@@ -98,32 +103,12 @@ fun LogcatTab(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        // Filter- und Steuerleiste
-        LogcatFilterBar(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier.fillMaxWidth()
-        )
+        LogcatToolbar(state, onIntent)
+        LogcatFilters(state, onIntent)
+        HorizontalDivider(thickness = 1.dp, color = CfColors.border)
 
-        HorizontalDivider(thickness = 0.5.dp, color = CfColors.border)
-
-        // Aktionsleiste (Pause, Clear, Source, Share, Count)
-        LogcatActionBar(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        HorizontalDivider(thickness = 0.5.dp, color = CfColors.border)
-
-        // Log-Liste
         if (state.filteredLogcatEntries.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(Modifier.fillMaxSize().padding(CfSpace.L), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringRes(R.string.logcat_keine_eintraege),
                     style = MaterialTheme.typography.bodyMedium,
@@ -134,17 +119,10 @@ fun LogcatTab(
             SelectionContainer {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(CfColors.elevated.copy(alpha = 0.2f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.fillMaxSize().background(CfColors.canvas)
                 ) {
-                    items(
-                        items = state.filteredLogcatEntries,
-                        key = { it.id }
-                    ) { entry ->
-                        LogcatEntryItem(
+                    items(items = state.filteredLogcatEntries, key = { it.id }) { entry ->
+                        LogcatLine(
                             entry = entry,
                             onCopy = { onIntent(BuildUiIntent.CopyLogcatEntry(entry)) },
                             onStackFrameClick = { onIntent(BuildUiIntent.ClickStackFrame(it)) }
@@ -167,487 +145,169 @@ fun LogcatTab(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+// Werkzeugleiste: Pause/Fortsetzen, Auto-Scroll, Leeren · Anzahl, Alles kopieren, Teilen.
 @Composable
-private fun LogcatFilterBar(
-    state: BuildUiState,
-    onIntent: (BuildUiIntent) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var isPackageMenuExpanded by remember { mutableStateOf(false) }
-    var isLevelMenuExpanded by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = modifier
-            .background(CfColors.panel)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+private fun LogcatToolbar(state: BuildUiState, onIntent: (BuildUiIntent) -> Unit) {
+    CfToolbar(
+        trailing = {
+            Text(
+                text = stringRes(R.string.logcat_eintraege_anzahl, state.filteredLogcatEntries.size),
+                style = MaterialTheme.typography.labelSmall,
+                color = CfColors.textSecondary,
+                maxLines = 1,
+                modifier = Modifier.padding(end = CfSpace.Xs)
+            )
+            CfIconButton(Icons.Default.ContentCopy, stringRes(R.string.logcat_aktion_copy_all), { onIntent(BuildUiIntent.CopyAllLogcat) })
+            CfIconButton(Icons.Default.Share, stringRes(R.string.logcat_aktion_share), { onIntent(BuildUiIntent.ShareLogcat) })
+        }
     ) {
-        // Obere Zeile: Suchfeld und Tag-Filter
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // UI3-Suchfelder: feste Höhe ohne innere Material-Polster – Platzhalter werden auch bei
-            // großer Systemschrift nicht mehr abgeschnitten.
+        CfIconButton(
+            icon = if (state.isLogcatPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+            contentDescription = stringRes(if (state.isLogcatPaused) R.string.logcat_aktion_resume else R.string.logcat_aktion_pause),
+            onClick = { onIntent(BuildUiIntent.ToggleLogcatPause) },
+            active = state.isLogcatPaused
+        )
+        CfIconButton(
+            icon = Icons.Default.VerticalAlignBottom,
+            contentDescription = stringRes(R.string.logcat_auto_scroll),
+            onClick = { onIntent(BuildUiIntent.ToggleAutoScroll) },
+            active = state.autoScroll
+        )
+        CfIconButton(Icons.Default.Delete, stringRes(R.string.logcat_aktion_clear), { onIntent(BuildUiIntent.ClearLogcat) })
+    }
+}
+
+// Filter: Suche und Tag, darunter Level-Chips V D I W E, Paket, „Nur Abstürze“ und Quelle.
+@Composable
+private fun LogcatFilters(state: BuildUiState, onIntent: (BuildUiIntent) -> Unit) {
+    val filter = state.logcatFilter
+    var packageMenu by remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().background(CfColors.panel).padding(horizontal = CfSpace.S, vertical = CfSpace.Xs),
+        verticalArrangement = Arrangement.spacedBy(CfSpace.Xs)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), verticalAlignment = Alignment.CenterVertically) {
             CfSearchField(
-                query = state.logcatFilter.textQuery,
-                onQuery = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(textQuery = it))) },
+                query = filter.textQuery,
+                onQuery = { onIntent(BuildUiIntent.UpdateLogcatFilter(filter.copy(textQuery = it))) },
                 placeholder = stringRes(R.string.logcat_filter_search),
                 leadingIcon = Icons.Default.Search,
                 modifier = Modifier.weight(1f)
             )
             CfSearchField(
-                query = state.logcatFilter.tagQuery,
-                onQuery = { onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(tagQuery = it))) },
+                query = filter.tagQuery,
+                onQuery = { onIntent(BuildUiIntent.UpdateLogcatFilter(filter.copy(tagQuery = it))) },
                 placeholder = stringRes(R.string.logcat_filter_tag),
                 leadingIcon = Icons.Default.Tune,
-                modifier = Modifier.width(120.dp)
+                modifier = Modifier.width(128.dp)
             )
         }
-
-        // Untere Zeile: Paket-Wähler, Level-Wähler, Abstürze-Toggle-Chip
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(CfSpace.Xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Paket-Dropdown
+            FILTER_LEVELS.forEach { level ->
+                CfChip(level.letter.toString(), filter.minLevel == level, {
+                    onIntent(BuildUiIntent.UpdateLogcatFilter(filter.copy(minLevel = level)))
+                })
+            }
             Box {
-                FilterChip(
-                    selected = state.logcatFilter.packageName.isNotBlank(),
-                    onClick = { isPackageMenuExpanded = true },
-                    label = {
-                        val pkgLabel = if (state.logcatFilter.packageName.isBlank()) {
-                            stringRes(R.string.logcat_filter_all_packages)
-                        } else {
-                            state.logcatFilter.packageName.substringAfterLast('.')
-                        }
-                        Text(
-                            text = pkgLabel,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
-
-                DropdownMenu(
-                    expanded = isPackageMenuExpanded,
-                    onDismissRequest = { isPackageMenuExpanded = false }
-                ) {
+                val label = filter.packageName.ifBlank { stringRes(R.string.logcat_filter_all_packages) }
+                CfChip("$label ▾", filter.packageName.isNotBlank(), { packageMenu = true })
+                DropdownMenu(expanded = packageMenu, onDismissRequest = { packageMenu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringRes(R.string.logcat_filter_all_packages)) },
                         onClick = {
-                            onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(packageName = "", targetPid = null)))
-                            isPackageMenuExpanded = false
+                            onIntent(BuildUiIntent.UpdateLogcatFilter(filter.copy(packageName = "", targetPid = null)))
+                            packageMenu = false
                         }
                     )
                     state.recentPackages.forEach { pkg ->
                         DropdownMenuItem(
                             text = { Text(pkg) },
                             onClick = {
-                                onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(packageName = pkg, targetPid = null)))
-                                isPackageMenuExpanded = false
+                                onIntent(BuildUiIntent.UpdateLogcatFilter(filter.copy(packageName = pkg, targetPid = null)))
+                                packageMenu = false
                             }
                         )
                     }
                 }
             }
-
-            // LogLevel-Dropdown
-            Box {
-                FilterChip(
-                    selected = state.logcatFilter.minLevel != LogLevel.VERBOSE,
-                    onClick = { isLevelMenuExpanded = true },
-                    label = {
-                        Text(
-                            text = "${stringRes(R.string.logcat_filter_level)}: ${state.logcatFilter.minLevel.letter}",
-                            fontSize = 11.sp
-                        )
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
-
-                DropdownMenu(
-                    expanded = isLevelMenuExpanded,
-                    onDismissRequest = { isLevelMenuExpanded = false }
-                ) {
-                    LogLevel.entries.forEach { level ->
-                        DropdownMenuItem(
-                            text = {
-                                Text("${level.letter} - ${level.name}")
-                            },
-                            onClick = {
-                                onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(minLevel = level)))
-                                isLevelMenuExpanded = false
-                            }
-                        )
-                    }
-                }
-            }
-
-            // Nur Abstürze FilterChip
-            FilterChip(
-                selected = state.logcatFilter.crashesOnly,
-                onClick = {
-                    onIntent(BuildUiIntent.UpdateLogcatFilter(state.logcatFilter.copy(crashesOnly = !state.logcatFilter.crashesOnly)))
-                },
-                label = {
-                    Text(
-                        text = stringRes(R.string.logcat_filter_crashes_only),
-                        fontSize = 11.sp,
-                        color = if (state.logcatFilter.crashesOnly) CfColors.error else CfColors.text
-                    )
-                },
-                leadingIcon = {
-                    if (state.logcatFilter.crashesOnly) {
-                        Icon(
-                             imageVector = Icons.Default.Error,
-                             contentDescription = null,
-                             tint = CfColors.error,
-                             modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-            )
+            CfChip(stringRes(R.string.logcat_filter_crashes_only), filter.crashesOnly, {
+                onIntent(BuildUiIntent.UpdateLogcatFilter(filter.copy(crashesOnly = !filter.crashesOnly)))
+            })
+            CfChip("${sourceLabel(state.logcatSource)} ▾", false, { onIntent(BuildUiIntent.ShowLogcatSourceDialog(true)) })
         }
     }
 }
 
 @Composable
-private fun LogcatActionBar(
-    state: BuildUiState,
-    onIntent: (BuildUiIntent) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun sourceLabel(source: LogcatSource): String = stringRes(
+    when (source) {
+        LogcatSource.OWN_PROCESS -> R.string.logcat_quelle_own_process
+        LogcatSource.READ_LOGS_PERMISSION -> R.string.logcat_quelle_read_logs
+        LogcatSource.ADB_LOOPBACK -> R.string.logcat_quelle_adb
+    }
+)
+
+@Composable
+private fun levelColor(level: LogLevel): Color = when (level) {
+    LogLevel.VERBOSE -> CfColors.textSecondary
+    LogLevel.DEBUG -> CfColors.brand
+    LogLevel.INFO -> CfColors.success
+    LogLevel.WARN -> CfColors.rating
+    LogLevel.ERROR, LogLevel.FATAL -> CfColors.error
+}
+
+// Eine Logzeile: Streifen in Level-Farbe, Kopf „Zeit Level Tag (pid-tid)“ und Nachricht (umbrechend), bei Abstürzen
+// getönt mit anklickbaren Stack-Frames und Kopier-Knopf.
+@Composable
+private fun LogcatLine(entry: LogEntry, onCopy: () -> Unit, onStackFrameClick: (StackFrame) -> Unit) {
+    val color = levelColor(entry.level)
+    val textColor = if (entry.level.priority >= LogLevel.WARN.priority) color else CfColors.text
+    val secondary = CfColors.textSecondary
     Row(
-        modifier = modifier
-            .background(CfColors.panel)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(if (entry.isCrash) CfColors.error.copy(alpha = CRASH_ALPHA) else Color.Transparent)
     ) {
-        // Linke Steuerung: Pause, Clear, AutoScroll, Quelle-Badge
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            // Pause / Resume
-            IconButton(
-                onClick = { onIntent(BuildUiIntent.ToggleLogcatPause) },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = if (state.isLogcatPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                    contentDescription = if (state.isLogcatPaused) stringRes(R.string.logcat_aktion_resume) else stringRes(R.string.logcat_aktion_pause),
-                    tint = if (state.isLogcatPaused) CfColors.rating else CfColors.brand,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            // Clear
-            IconButton(
-                onClick = { onIntent(BuildUiIntent.ClearLogcat) },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = stringRes(R.string.logcat_aktion_clear),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            // Auto-Scroll Toggle
-            IconToggleButton(
-                checked = state.autoScroll,
-                onCheckedChange = { onIntent(BuildUiIntent.ToggleAutoScroll) },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.VerticalAlignBottom,
-                    contentDescription = stringRes(R.string.logcat_auto_scroll),
-                    tint = if (state.autoScroll) CfColors.brand else CfColors.textSecondary.copy(alpha = 0.5f),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            // Quell-Button / Badge
-            val sourceText = when (state.logcatSource) {
-                LogcatSource.OWN_PROCESS -> stringRes(R.string.logcat_quelle_own_process)
-                LogcatSource.READ_LOGS_PERMISSION -> stringRes(R.string.logcat_quelle_read_logs)
-                LogcatSource.ADB_LOOPBACK -> stringRes(R.string.logcat_quelle_adb)
-            }
-            Surface(
-                onClick = { onIntent(BuildUiIntent.ShowLogcatSourceDialog(true)) },
-                shape = RoundedCornerShape(12.dp),
-                color = CfColors.elevated,
-                modifier = Modifier.height(26.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Tune,
-                        contentDescription = null,
-                        modifier = Modifier.size(12.dp),
-                        tint = CfColors.text
-                    )
-                    Text(
-                        text = sourceText,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = CfColors.text,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        }
-
-        // Rechte Steuerung: Anzahl, Copy All, Share
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
+        Box(Modifier.width(LEVEL_BAR).fillMaxHeight().background(color))
+        Column(Modifier.weight(1f).padding(start = CfSpace.S, end = CfSpace.S, top = 2.dp, bottom = 2.dp)) {
             Text(
-                text = stringRes(R.string.logcat_eintraege_anzahl, state.filteredLogcatEntries.size),
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
-                color = CfColors.textSecondary,
-                modifier = Modifier.padding(end = 4.dp)
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = secondary)) { append(entry.timestamp.substringAfter(' ')) }
+                    append(' ')
+                    withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) { append(entry.level.letter) }
+                    append(' ')
+                    withStyle(SpanStyle(color = CfColors.text, fontWeight = FontWeight.SemiBold)) { append(entry.tag) }
+                    withStyle(SpanStyle(color = secondary)) { append("  ${entry.pid}-${entry.tid}") }
+                },
+                style = LOG_TEXT,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-
-            IconButton(
-                onClick = { onIntent(BuildUiIntent.CopyAllLogcat) },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ContentCopy,
-                    contentDescription = stringRes(R.string.logcat_aktion_copy_all),
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            IconButton(
-                onClick = { onIntent(BuildUiIntent.ShareLogcat) },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Share,
-                    contentDescription = stringRes(R.string.logcat_aktion_share),
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            Text(text = entry.message, style = LOG_TEXT, color = textColor)
+            entry.stackFrames.forEach { frame -> StackFrameRow(frame) { onStackFrameClick(frame) } }
+        }
+        if (entry.isCrash) {
+            CfIconButton(Icons.Default.ContentCopy, stringRes(R.string.logcat_aktion_copy_entry), onCopy)
         }
     }
+    HorizontalDivider(thickness = 1.dp, color = CfColors.border.copy(alpha = 0.4f))
 }
 
 @Composable
-private fun LogcatEntryItem(
-    entry: LogEntry,
-    onCopy: () -> Unit,
-    onStackFrameClick: (StackFrame) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val levelColor = when (entry.level) {
-        LogLevel.VERBOSE -> CfColors.textSecondary
-        LogLevel.DEBUG -> CfColors.brand
-        LogLevel.INFO -> CfColors.success
-        LogLevel.WARN -> CfColors.rating
-        LogLevel.ERROR -> CfColors.error
-        LogLevel.FATAL -> CfColors.blueprint
-    }
-
-    val cardColor = if (entry.isCrash) {
-        CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.35f)
-    } else {
-        CfColors.panel
-    }
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (entry.isCrash) Modifier.border(1.dp, CfColors.error, RoundedCornerShape(8.dp))
-                else Modifier
-            ),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = cardColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
-    ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            // Header-Zeile: Level-Badge, Tag, PID/TID, Timestamp, Copy-Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    // Level-Badge
-                    // Getönte Fläche + Text in Level-Farbe: lesbar in hell und dunkel (vorher weiß auf hellem Brand).
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = levelColor.copy(alpha = 0.18f)
-                    ) {
-                        Text(
-                            text = "${entry.level.letter}",
-                            color = levelColor,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                        )
-                    }
-
-                    // Tag
-                    Text(
-                        text = entry.tag,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    // PID / TID & Timestamp
-                    Text(
-                        text = "${entry.pid}/${entry.tid}  ${entry.timestamp}",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp),
-                        color = CfColors.textSecondary
-                    )
-                }
-
-                IconButton(
-                    onClick = onCopy,
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = stringRes(R.string.logcat_aktion_copy_entry),
-                        modifier = Modifier.size(13.dp),
-                        tint = CfColors.textSecondary
-                    )
-                }
-            }
-
-            // Crash-Banner falls vorhanden
-            if (entry.isCrash) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Error,
-                        contentDescription = null,
-                        tint = CfColors.error,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = stringRes(R.string.logcat_absturz_erkannt, entry.tag),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = CfColors.error,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            // Message-Text
-            Text(
-                text = entry.message,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.5.sp,
-                lineHeight = 14.sp,
-                color = if (entry.isCrash) CfColors.error else CfColors.text,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-
-            // Clickable Stack Trace Frames
-            if (entry.stackFrames.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(CfColors.elevated.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    entry.stackFrames.forEach { frame ->
-                        StackFrameRow(
-                            frame = frame,
-                            onClick = { onStackFrameClick(frame) }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StackFrameRow(
-    frame: StackFrame,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        val frameText = stringRes(
-            R.string.logcat_stacktrace_zeile,
-            "${frame.className}.${frame.methodName}",
-            frame.fileName,
-            frame.lineNumber
-        )
-
-        Text(
-            text = frameText,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 9.5.sp,
-            color = CfColors.brand,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.Launch,
-            contentDescription = null,
-            tint = CfColors.brand,
-            modifier = Modifier
-                .size(13.dp)
-                .padding(start = 2.dp)
-        )
-    }
+private fun StackFrameRow(frame: StackFrame, onClick: () -> Unit) {
+    Text(
+        text = stringRes(R.string.logcat_stacktrace_zeile, "${frame.className}.${frame.methodName}", frame.fileName, frame.lineNumber),
+        style = LOG_TEXT,
+        color = CfColors.brand,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = CfSpace.L, top = 2.dp, bottom = 2.dp)
+    )
 }
 
 @Composable
@@ -674,19 +334,16 @@ private fun LogcatSourceDialog(
                         LogcatSource.ADB_LOOPBACK -> stringRes(R.string.logcat_quelle_adb)
                     }
 
-                    Card(
+                    // Ausgewählte Quelle: Brand-Tönung; nicht verfügbare Quellen sind nicht wählbar.
+                    CfCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(enabled = item.isAvailable) { onSelectSource(item.source) },
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) {
-                                CfColors.brand.copy(alpha = 0.12f).copy(alpha = 0.5f)
-                            } else {
-                                CfColors.panel
-                            }
-                        ),
-                        shape = RoundedCornerShape(8.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            .background(
+                                if (isSelected) CfColors.brand.copy(alpha = 0.14f) else Color.Transparent,
+                                RoundedCornerShape(8.dp)
+                            ),
+                        onClick = { onSelectSource(item.source) }.takeIf { item.isAvailable },
+                        contentPadding = PaddingValues(0.dp)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
                             Row(
