@@ -56,6 +56,22 @@ def build(name, scope, line=(), block=None, strings=("dq", "sq"), control=(), st
     return {"name": name, "scopeName": scope, "patterns": pats}
 
 
+
+# Rainbow CSV (nach mechatroner.rainbow-csv, MIT): jede der ersten zehn Spalten bekommt einen eigenen Scope, den jedes
+# Farbschema anders färbt; danach beginnt der Zyklus in der nächsten Zeile von vorn. Felder in Anführungszeichen dürfen
+# das Trennzeichen enthalten ("a,b"), verdoppelte Anführungszeichen sind Escapes.
+RAINBOW_SCOPES = ["keyword.rainbow1", "string.rainbow2", "constant.numeric.rainbow3", "entity.name.function.rainbow4",
+                  "storage.type.rainbow5", "variable.other.rainbow6", "support.type.rainbow7", "entity.name.type.rainbow8",
+                  "constant.language.rainbow9", "markup.heading.rainbow10"]
+
+
+def rainbow(name, scope, sep):
+    s = "\\t" if sep == "\t" else sep
+    field = f'((?:[ ]*"(?:[^"]|"")*"[ ]*|[^{s}]*)(?:{s}|$))'
+    match = "^" + field + "".join(f"{field}?" for _ in RAINBOW_SCOPES[1:])
+    captures = {str(i + 1): {"name": n} for i, n in enumerate(RAINBOW_SCOPES)}
+    return {"name": name, "scopeName": scope, "patterns": [{"match": match, "captures": captures}]}
+
 HASH = ["#"]
 SLASH = ["//"]
 CBLOCK = (r"/\*", r"\*/")
@@ -220,4 +236,6 @@ LANGS = [
         control=["syntax", "package", "import", "option", "message", "enum", "service", "rpc", "returns", "oneof", "map", "reserved", "extend", "stream"],
         modifier=["repeated", "optional", "required", "public", "weak"], constants=["true", "false"],
         builtin=["double", "float", "int32", "int64", "uint32", "uint64", "sint32", "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64", "bool", "string", "bytes"], calls=False)),
+    ("rainbow-csv", "CSV (Rainbow)", "csv", "text.csv", ["csv"], [], rainbow("CSV", "text.csv", ",")),
+    ("rainbow-tsv", "TSV (Rainbow)", "tsv", "text.tsv", ["tsv", "tab"], [], rainbow("TSV", "text.tsv", "\t")),
 ]

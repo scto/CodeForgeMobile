@@ -8,7 +8,7 @@ Aufruf: python3 icon-plugins/generate.py [ausgabeordner]   (Standard: icon-plugi
 Schreibt Quellordner nach <ausgabe>/src/<id>/ und ZIPs nach <ausgabe>/<id>.zip.
 Benötigt Pillow und DejaVu Sans Bold. Es werden keine Dateien im Repo erzeugt (build/ ist ignoriert).
 """
-import json, os, sys
+import json, os, sys, zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import pluginkit  # noqa: E402
@@ -245,18 +245,66 @@ def build_pack(theme, out_dir):
     pluginkit.pack(folder, out_dir / f"{pid}.zip", "icon-plugins/generate.py", source=Path(__file__).resolve().parent)
 
 
+# Material Icon Theme (PKief/material-extensions, MIT) von Open VSX: über den VS-Code-Import (SVG → PNG mit
+# rsvg-convert) in ein Icon-Paket umgewandelt. Feste Version mit SHA-256; ohne Netz oder rsvg-convert wird es übersprungen.
+MATERIAL_VSIX = ("https://open-vsx.org/api/PKief/material-icon-theme/5.41.0/file/PKief.material-icon-theme-5.41.0.vsix",
+                 "80dde1f393b9be78f372eab9056ade2333c675dee3f48d43d1dbd081236a97d2", "5.41.0")
+MATERIAL_ID = "com.codeforge.plugin.material-icon-theme.icons"
+
+
+def build_material(out):
+    import hashlib, shutil, subprocess, tempfile, urllib.request
+    if shutil.which("rsvg-convert") is None:
+        print("icon-plugins: rsvg-convert fehlt – Material Icon Theme übersprungen", file=sys.stderr)
+        return None
+    url, sha, version = MATERIAL_VSIX
+    with tempfile.TemporaryDirectory() as tmp:
+        vsix = Path(tmp) / "material.vsix"
+        try:
+            vsix.write_bytes(urllib.request.urlopen(url, timeout=120).read())
+        except OSError as e:
+            print(f"icon-plugins: Download fehlgeschlagen ({e}) – Material Icon Theme übersprungen", file=sys.stderr)
+            return None
+        if hashlib.sha256(vsix.read_bytes()).hexdigest() != sha:
+            raise SystemExit("icon-plugins: SHA-256 des Material Icon Theme stimmt nicht")
+        work = Path(tmp) / "out"
+        work.mkdir()
+        script = ROOT.parent / "tool-plugins" / "scripts" / "vscode_import.py"
+        run = subprocess.run([sys.executable, str(script), str(work), str(vsix)], capture_output=True, text=True)
+        if run.returncode != 0:
+            raise SystemExit("icon-plugins: Import fehlgeschlagen:\n" + run.stdout + run.stderr)
+        src = next((work / "cf-plugin-out").glob("imported.*/plugin.json")).parent
+        folder = out / "src" / MATERIAL_ID
+        shutil.rmtree(folder, ignore_errors=True)
+        shutil.copytree(src, folder)
+        with zipfile.ZipFile(vsix) as z:
+            (folder / "LICENSE.txt").write_bytes(z.read("extension/LICENSE.txt"))
+    m = json.loads((folder / "plugin.json").read_text(encoding="utf-8"))
+    m.update({
+        "id": MATERIAL_ID, "name": "Material Icon Theme", "version": version, "publisher": "codeforge",
+        "description": "Material Icon Theme (Material Extensions, MIT) für den Dateibaum: über 1100 Datei- und "
+                       "Ordnersymbole nach Dateiname, Endung und Ordnername. Übernommen aus der VS-Code-Extension "
+                       "PKief.material-icon-theme " + version + " (Open VSX), SVG in PNG umgewandelt; Lizenz in LICENSE.txt.",
+        "tags": ["icons", "material", "vscode"],
+    })
+    (folder / "plugin.json").write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    pluginkit.pack(folder, out / f"{MATERIAL_ID}.zip", "icon-plugins/generate.py", source=Path(__file__).resolve().parent)
+    return MATERIAL_ID
+
+
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     for theme in THEMES:
         build_pack(theme, out)
+    material = build_material(out)
     pid = "com.codeforge.plugin.all-icons.bundle"
     folder = out / "src" / pid
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "plugin.json").write_text(json.dumps({
-        "id": pid, "name": "Alle Icon-Pakete (Bundle)", "version": "1.0.0", "apiVersion": 2, "publisher": "codeforge",
-        "description": "Alle 11 Icon-Pakete von CodeForge als Bundle (3 klassisch hell, 3 klassisch dunkel, 3 modern hell, 2 modern dunkel).",
+        "id": pid, "name": "Alle Icon-Pakete (Bundle)", "version": "1.1.0", "apiVersion": 2, "publisher": "codeforge",
+        "description": "Alle Icon-Pakete von CodeForge als Bundle (3 klassisch hell, 3 klassisch dunkel, 3 modern hell, 2 modern dunkel) und das Material Icon Theme.",
         "permissions": [],
-        "contributes": {"extensionPack": [f"com.codeforge.plugin.{t[0]}.icons" for t in THEMES]},
+        "contributes": {"extensionPack": [f"com.codeforge.plugin.{t[0]}.icons" for t in THEMES] + ([material] if material else [])},
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     pluginkit.pack(folder, out / f"{pid}.zip", "icon-plugins/generate.py", source=Path(__file__).resolve().parent)
 

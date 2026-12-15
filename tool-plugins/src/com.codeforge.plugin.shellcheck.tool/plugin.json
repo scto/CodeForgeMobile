@@ -1,0 +1,45 @@
+{
+  "id": "com.codeforge.plugin.shellcheck.tool",
+  "name": "ShellCheck",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Prüft alle Shell-Skripte des Projekts (*.sh, *.bash, *.ksh, gradlew) mit ShellCheck und meldet Fehler und Warnungen mit Zeile und Code (SC1234). Der Bash Language Server nutzt ShellCheck automatisch für Diagnosen im Editor, sobald es installiert ist. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "ShellCheck: Projekt prüfen",
+        "description": "Alle Shell-Skripte prüfen (Stil, Warnungen, Fehler)",
+        "command": [
+          "bash",
+          "-c",
+          "find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f \\( -name '*.sh' -o -name '*.bash' -o -name '*.ksh' -o -name gradlew \\) -print0 | xargs -0 -r shellcheck -f gcc && echo 'ShellCheck: keine Befunde.'"
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "check-errors",
+        "label": "ShellCheck: nur Fehler",
+        "description": "Nur Fehler melden (-S error)",
+        "command": [
+          "bash",
+          "-c",
+          "find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f \\( -name '*.sh' -o -name '*.bash' -o -name '*.ksh' -o -name gradlew \\) -print0 | xargs -0 -r shellcheck -S error -f gcc && echo 'ShellCheck: keine Befunde.'"
+        ],
+        "timeoutSeconds": 300
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "shellcheck",
+        "check": "shellcheck"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

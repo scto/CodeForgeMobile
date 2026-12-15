@@ -325,7 +325,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.2.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.2.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):
@@ -457,6 +457,9 @@ def _t(tid, label, desc, cmd, timeout=600, prompt=None, confirm=None):
 
 RUST_HELLO = ("set -e; d=\"${TMPDIR:-/tmp}/cf-rust-check\"; rm -rf \"$d\"; cargo new --vcs none \"$d\" >/dev/null 2>&1; "
               "cd \"$d\"; rustc --version; cargo --version; cargo run 2>&1; rm -rf \"$d\"")
+SHELLCHECK_ALL = ("find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f "
+                  "\\( -name '*.sh' -o -name '*.bash' -o -name '*.ksh' -o -name gradlew \\) -print0 "
+                  "| xargs -0 -r shellcheck -f gcc && echo 'ShellCheck: keine Befunde.'")
 TOOLCHAIN_PLUGINS = [
     ("flutter-sdk", "Flutter SDK",
      "Installiert Flutter 3.47.8 mit Dart für Android-arm64 (nullij/flutter-sdk-android-arm64, gespiegelt in "
@@ -487,6 +490,26 @@ TOOLCHAIN_PLUGINS = [
       _t("new", "cargo new", "Neues Cargo-Projekt im Projektordner anlegen",
          ["cargo", "new", "${input}"], 300, {"label": "Name", "hint": "hallo"}),
       _t("clean", "cargo clean", "target/ löschen", ["cargo", "clean"], 300)]),
+    # Nach VS-Code-Extensions (Open VSX): timonwong.shellcheck, DavidAnson.vscode-markdownlint (beide MIT).
+    # Ausgabe im Format datei:zeile:spalte – das Build-Panel macht daraus Sprünge in den Editor.
+    ("shellcheck", "ShellCheck",
+     "Prüft alle Shell-Skripte des Projekts (*.sh, *.bash, *.ksh, gradlew) mit ShellCheck und meldet Fehler und "
+     "Warnungen mit Zeile und Code (SC1234). Der Bash Language Server nutzt ShellCheck automatisch für Diagnosen im "
+     "Editor, sobald es installiert ist.",
+     [_r("pkg", "shellcheck", "shellcheck")],
+     [_t("check", "ShellCheck: Projekt prüfen", "Alle Shell-Skripte prüfen (Stil, Warnungen, Fehler)",
+         ["bash", "-c", SHELLCHECK_ALL], 300),
+      _t("check-errors", "ShellCheck: nur Fehler", "Nur Fehler melden (-S error)",
+         ["bash", "-c", SHELLCHECK_ALL.replace("shellcheck -f gcc", "shellcheck -S error -f gcc")], 300)]),
+    ("markdownlint", "markdownlint",
+     "Prüft alle Markdown-Dateien des Projekts mit markdownlint-cli2 (Regeln MD001–MD059, Konfiguration aus "
+     ".markdownlint.json/.markdownlint-cli2.yaml) und korrigiert auf Wunsch automatisch behebbare Verstöße.",
+     [_r("npm", "markdownlint-cli2", "markdownlint-cli2")],
+     [_t("check", "markdownlint: Projekt prüfen", "Alle .md-Dateien prüfen",
+         ["markdownlint-cli2", "**/*.md", "#node_modules", "#**/build", "#.git"], 300),
+      _t("fix", "markdownlint: automatisch korrigieren", "Behebbare Verstöße in allen .md-Dateien korrigieren",
+         ["markdownlint-cli2", "--fix", "**/*.md", "#node_modules", "#**/build", "#.git"], 300,
+         confirm="Ändert Markdown-Dateien im Projekt. Vorher committen.")]),
 ]
 FLUTTER_TEMPLATES = [f"com.codeforge.plugin.flutter-{n}.template" for n in
                      ("counter", "auth-flow", "banking-wallet", "food-delivery", "retail-pos", "team-chat", "widget-catalog")]
@@ -514,8 +537,9 @@ LANGUAGE_PACKS = [
      ["com.codeforge.plugin.typescript-language-server.lsp", "com.codeforge.plugin.web-langservers.lsp", "com.codeforge.plugin.prettier.formatter"]),
     ("cpp-pack", "C/C++", "C/C++-Unterstützung: clangd und neocmakelsp für CMake.",
      ["com.codeforge.plugin.clangd.lsp", "com.codeforge.plugin.neocmakelsp.lsp"]),
-    ("shell-pack", "Shell", "Shell-Skripte: Bash Language Server und shfmt.",
-     ["com.codeforge.plugin.bash-language-server.lsp", "com.codeforge.plugin.shfmt.formatter"]),
+    ("shell-pack", "Shell", "Shell-Skripte: Bash Language Server, shfmt und ShellCheck.",
+     ["com.codeforge.plugin.bash-language-server.lsp", "com.codeforge.plugin.shfmt.formatter",
+      "com.codeforge.plugin.shellcheck.tool"]),
     ("config-pack", "Konfigurationsdateien (YAML, TOML, XML)", "YAML-, TOML- (Taplo) und XML-Server (LemMinX) samt Taplo-Formatierer.",
      ["com.codeforge.plugin.yaml-language-server.lsp", "com.codeforge.plugin.taplo.lsp", "com.codeforge.plugin.lemminx.lsp", "com.codeforge.plugin.taplo-format.formatter"]),
     ("jvm-pack", "Kotlin und Java", "Kotlin- und Java-Unterstützung mit ktfmt und google-java-format. Bei der Installation "

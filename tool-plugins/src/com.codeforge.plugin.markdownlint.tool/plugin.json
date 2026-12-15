@@ -1,0 +1,51 @@
+{
+  "id": "com.codeforge.plugin.markdownlint.tool",
+  "name": "markdownlint",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Prüft alle Markdown-Dateien des Projekts mit markdownlint-cli2 (Regeln MD001–MD059, Konfiguration aus .markdownlint.json/.markdownlint-cli2.yaml) und korrigiert auf Wunsch automatisch behebbare Verstöße. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "markdownlint: Projekt prüfen",
+        "description": "Alle .md-Dateien prüfen",
+        "command": [
+          "markdownlint-cli2",
+          "**/*.md",
+          "#node_modules",
+          "#**/build",
+          "#.git"
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "fix",
+        "label": "markdownlint: automatisch korrigieren",
+        "description": "Behebbare Verstöße in allen .md-Dateien korrigieren",
+        "command": [
+          "markdownlint-cli2",
+          "--fix",
+          "**/*.md",
+          "#node_modules",
+          "#**/build",
+          "#.git"
+        ],
+        "timeoutSeconds": 300,
+        "confirm": "Ändert Markdown-Dateien im Projekt. Vorher committen."
+      }
+    ],
+    "requires": [
+      {
+        "manager": "npm",
+        "name": "markdownlint-cli2",
+        "check": "markdownlint-cli2"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

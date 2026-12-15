@@ -1,15 +1,17 @@
 {
   "id": "com.codeforge.plugin.shell-pack.bundle",
   "name": "Shell (Bundle)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Shell-Skripte: Bash Language Server und shfmt.",
+  "description": "Shell-Skripte: Bash Language Server, shfmt und ShellCheck.",
   "permissions": [],
   "contributes": {
     "extensionPack": [
       "com.codeforge.plugin.bash-language-server.lsp",
-      "com.codeforge.plugin.shfmt.formatter"
+      "com.codeforge.plugin.shfmt.formatter",
+      "com.codeforge.plugin.shellcheck.tool"
     ]
-  }
+  },
+  "minHostVersion": "3.6.3"
 }
