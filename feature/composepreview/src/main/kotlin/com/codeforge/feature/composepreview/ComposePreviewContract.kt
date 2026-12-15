@@ -52,7 +52,9 @@ data class GradlePreviewState(
     /** Zeitpunkt des letzten Manifests (ms). */
     val updatedAt: Long = 0L,
     /** Ein Lauf wurde angestoßen, das Ergebnis steht noch aus. */
-    val waiting: Boolean = false
+    val waiting: Boolean = false,
+    /** Compose-Multiplatform-Modul: genaue Vorschau nicht möglich (Skiko lädt unter Android nicht). */
+    val multiplatform: Boolean = false
 )
 
 /** Zustand der Compose-Vorschau. */

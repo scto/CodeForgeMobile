@@ -3205,6 +3205,7 @@
     <string name="composepreview_gradle_first_run">Module %1$s: not rendered yet. Rendering runs in the build panel with the compose-ai-tools Gradle plugin (Robolectric). The first run downloads the plugin and Android libraries and needs network, JDK 17 and Gradle 9.4.1 or newer.</string>
     <string name="composepreview_gradle_none_in_file">No rendered previews for this file – render again after saving.</string>
     <string name="composepreview_gradle_not_rendered">Not rendered</string>
+    <string name="composepreview_gradle_multiplatform">Module %1$s is a Compose Multiplatform module. The exact preview (compose-ai-tools) renders such modules with Skiko, the desktop graphics library, whose native code does not run on Android. Use the quick preview instead.</string>
     <string name="composepreview_gradle_no_project">This file is not part of a Gradle project.</string>
     <string name="palette_cat_ide">Commands</string>
     <string name="plugin_ui_missing_title">Plugin</string>

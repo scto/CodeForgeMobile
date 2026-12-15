@@ -46,6 +46,9 @@ object GradlePreviews {
     private val SETTINGS = listOf("settings.gradle.kts", "settings.gradle")
     private val BUILD = listOf("build.gradle.kts", "build.gradle")
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val MULTIPLATFORM = Regex(
+        """kotlin\(\s*"multiplatform"\s*\)|org\.jetbrains\.kotlin\.multiplatform|libs\.plugins\.[\w.]*[mM]ultiplatform"""
+    )
 
     /** Modul der Datei [filePath]; `null` außerhalb eines Gradle-Projekts. */
     fun locate(filePath: String): GradlePreviewModule? {
@@ -55,6 +58,21 @@ object GradlePreviews {
         val rel = dir.relativeTo(root).invariantSeparatorsPath
         return GradlePreviewModule(root, dir, if (rel.isEmpty()) ":" else ":" + rel.replace('/', ':'))
     }
+
+    /**
+     * Compose-Multiplatform-Modul (Kotlin-Multiplatform-Plugin im Build-Skript)? compose-ai-tools rendert solche Module
+     * immer über die Desktop-Pipeline mit Skiko – dessen native Bibliothek (glibc) lädt unter Android/Termux nicht
+     * („Cannot find libskiko-linux-arm64.so“). Die genaue Vorschau steht dort deshalb nicht zur Verfügung.
+     */
+    fun isMultiplatform(module: GradlePreviewModule): Boolean =
+        BUILD.map { File(module.dir, it) }.firstOrNull { it.isFile }
+            ?.let { runCatching { it.readText() }.getOrNull() }
+            ?.let(::isMultiplatformBuildScript)
+            ?: false
+
+    /** Build-Skript wendet das Kotlin-Multiplatform-Plugin an (direkt oder per Katalog-Alias). */
+    fun isMultiplatformBuildScript(text: String): Boolean =
+        MULTIPLATFORM.containsMatchIn(text.lineSequence().filterNot { it.trimStart().startsWith("//") }.joinToString("\n"))
 
     /** Gradle-Aufruf: alle Vorschauen des Moduls rendern ([full] auch teure Aufnahmen wie GIFs). */
     fun renderCommand(module: GradlePreviewModule, full: Boolean = false): String {

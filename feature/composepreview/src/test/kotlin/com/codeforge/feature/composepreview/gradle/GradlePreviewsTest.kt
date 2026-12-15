@@ -3,6 +3,8 @@ package com.codeforge.feature.composepreview.gradle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
@@ -73,5 +75,14 @@ class GradlePreviewsTest {
             """.trimIndent()
         ))
         assertEquals(emptyList<GradlePreviewImage>(), GradlePreviews.parse("{kaputt", File("."), "A.kt", ""))
+    }
+
+    @Test
+    fun detectsMultiplatform() {
+        assertTrue(GradlePreviews.isMultiplatformBuildScript("plugins {\n    alias(libs.plugins.kotlinMultiplatform)\n}"))
+        assertTrue(GradlePreviews.isMultiplatformBuildScript("plugins { kotlin(\"multiplatform\") }"))
+        assertTrue(GradlePreviews.isMultiplatformBuildScript("plugins { id(\"org.jetbrains.kotlin.multiplatform\") }"))
+        assertFalse(GradlePreviews.isMultiplatformBuildScript("plugins { alias(libs.plugins.android.application) }"))
+        assertFalse(GradlePreviews.isMultiplatformBuildScript("// alias(libs.plugins.kotlinMultiplatform)\nplugins { }"))
     }
 }

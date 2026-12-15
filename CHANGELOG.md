@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
+- **Genaue Compose-Vorschau bei Compose-Multiplatform-Modulen:** compose-ai-tools rendert KMP-Module (z. B. `:shared` der
+  KMP-Vorlage) immer mit Skiko (Desktop), dessen native Bibliothek unter Android nicht lädt – der Lauf scheiterte mit
+  „Cannot find libskiko-linux-arm64.so“. Die Vorschau erkennt solche Module jetzt, startet keinen aussichtslosen
+  Gradle-Lauf mehr und verweist auf die schnelle Vorschau. / Exact preview explains that Compose Multiplatform modules
+  cannot be rendered on Android (Skiko) instead of running a failing Gradle build.
 - **Logcat im Build-Panel nach UI3-Vorgabe:** statt einer Karte je Eintrag kompakte Monospace-Zeilen (11 sp) mit
   3-dp-Streifen in Level-Farbe, Kopf „Zeit Level Tag pid-tid“ und umbrechender Nachricht; Warnungen/Fehler farbig,
   Abstürze getönt mit anklickbaren Stack-Frames. Werkzeugleiste als `CfToolbar`, Level-Chips V D I W E, Paket-,

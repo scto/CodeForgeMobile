@@ -180,6 +180,11 @@ class ComposePreviewViewModel @Inject constructor(
                 return@launch
             }
             val packageName = GradlePreviews.packageOf(file.content)
+            val multiplatform = withContext(Dispatchers.IO) { GradlePreviews.isMultiplatform(module) }
+            if (multiplatform) {
+                _uiState.update { it.copy(gradle = GradlePreviewState(module = module.gradlePath, multiplatform = true)) }
+                return@launch
+            }
             var seen = -1L
             while (isActive) {
                 val stamp = withContext(Dispatchers.IO) { GradlePreviews.manifestFile(module).lastModified() }
@@ -209,6 +214,11 @@ class ComposePreviewViewModel @Inject constructor(
             val module = withContext(Dispatchers.IO) {
                 GradlePreviews.locate(file.path)?.also { gradleInitScript.install(it.root) }
             } ?: return@launch
+            // Compose Multiplatform: compose-ai-tools nutzt Skiko (Desktop), das hier nicht lädt – kein Lauf.
+            if (withContext(Dispatchers.IO) { GradlePreviews.isMultiplatform(module) }) {
+                _uiState.update { it.copy(gradle = GradlePreviewState(module = module.gradlePath, multiplatform = true)) }
+                return@launch
+            }
             _uiState.update { it.copy(gradle = it.gradle.copy(waiting = true)) }
             testRunBridge.requestRunTest(gradleCommand = GradlePreviews.renderCommand(module, full))
         }

@@ -61,6 +61,10 @@ fun GradlePreviewPane(
             Hint(stringRes(R.string.composepreview_gradle_no_project))
             return@Column
         }
+        if (state.multiplatform) {
+            Hint(stringRes(R.string.composepreview_gradle_multiplatform, state.module))
+            return@Column
+        }
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
