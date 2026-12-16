@@ -23,6 +23,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **apksigner startete aus der App nicht** („Cannot run program …/apksigner: error=2“ in APK-Analyse und Signieren):
+  `apksigner` ist ein Skript mit `#!/bin/bash`, das es unter Android nicht gibt; termux-exec greift nur im Terminal.
+  Neuer `ScriptLauncher` (`:libs:terminal-engine`) stellt den Interpreter aus `$PREFIX/bin` voran. / apksigner now
+  starts from the app (shebang interpreter mapped to `$PREFIX/bin`).
 - **Release-Build: „baselineProfiles: open failed: EISDIR“:** Die APK-Suche nach `output-metadata.json` nahm wegen
   fehlender Klammern jeden Pfad unter `build/outputs/apk` – auch den Ordner `release/baselineProfiles` (AGP legt ihn
   beim Release an) – und versuchte ihn als Datei zu lesen. / Release builds: APK lookup no longer tries to read the

@@ -17,6 +17,7 @@ import com.codeforge.core.domain.repository.SigningRepository
 import com.codeforge.core.domain.security.SecretStorage
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
+import com.codeforge.libs.terminal_engine.ScriptLauncher
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import com.codeforge.shared.termux.shell.command.environment.TermuxDevEnvironment
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -398,7 +399,7 @@ open class SigningRepositoryImpl internal constructor(
         outputFile.parentFile?.mkdirs()
 
         val command = buildList {
-            add(apksigner.absolutePath)
+            addAll(ScriptLauncher.command(apksigner, emptyList()))
             add("sign")
             add("--ks")
             add(keystoreFile.absolutePath)
@@ -471,13 +472,7 @@ open class SigningRepositoryImpl internal constructor(
             return@withContext Result.failure(IllegalArgumentException(Res.string(R.string.signing_apk_nicht_gefunden, apkFile.absolutePath)))
         }
 
-        val command = listOf(
-            apksigner.absolutePath,
-            "verify",
-            "--verbose",
-            "--print-certs",
-            apkFile.absolutePath
-        )
+        val command = ScriptLauncher.command(apksigner, listOf("verify", "--verbose", "--print-certs", apkFile.absolutePath))
 
         val env = TermuxEnvironment.environment()
         val runResult = runProcess(command, env, apkFile.parentFile ?: keystoresDir, timeoutSeconds = 60)

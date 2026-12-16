@@ -19,6 +19,7 @@ import com.codeforge.core.domain.parser.AaptPermissionsParser
 import com.codeforge.core.domain.parser.ApksignerOutputParser
 import com.codeforge.core.domain.parser.AxmlManifestParser
 import com.codeforge.core.domain.repository.ApkAnalyzerRepository
+import com.codeforge.libs.terminal_engine.ScriptLauncher
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -116,7 +117,7 @@ class ApkAnalyzerRepositoryImpl @Inject constructor(
         val apksignerBinary = resolveApksignerBinary()
         return if (apksignerBinary != null) {
             val sigRun = runCommand(
-                listOf(apksignerBinary.absolutePath, "verify", "--verbose", "--print-certs", apkFile.absolutePath),
+                ScriptLauncher.command(apksignerBinary, listOf("verify", "--verbose", "--print-certs", apkFile.absolutePath)),
                 SIGNATURE_TIMEOUT_S
             )
             val verificationResult = ApksignerOutputParser.parse(sigRun.output)
