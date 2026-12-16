@@ -1,0 +1,66 @@
+{
+  "id": "com.codeforge.plugin.actionlint.tool",
+  "name": "actionlint (GitHub-Actions-Workflows prüfen)",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "codeforge",
+  "description": "Nach der VS-Code-Extension actionlint (arahata.linter-actionlint, MIT): prüft die GitHub-Actions-Workflows des Projekts – Syntax, Ausdrücke ${{ }}, Kontexte und Typen, Eingaben und Ausgaben bekannter Actions, needs, Matrix, Cron-Zeilen, permissions und Runner-Labels; Shell-Skripte in run: zusätzlich mit ShellCheck, wenn das Paket installiert ist. Meldungen als Datei:Zeile:Spalte im Build-Panel. Programm (Go) für arm64-v8a, armeabi-v7a und x86_64 im Plugin, ohne Netz. Passt zum Plugin GitHub Actions.",
+  "permissions": [
+    "native",
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "actionlint: Workflows prüfen",
+        "description": "Alle Workflows unter .github/workflows prüfen (mit ShellCheck, falls installiert)",
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "actionlint",
+          "-no-color"
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "check-no-shell",
+        "label": "actionlint: ohne ShellCheck",
+        "description": "Workflows prüfen, Shell-Skripte in run: nicht mit ShellCheck untersuchen",
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "actionlint",
+          "-no-color",
+          "-shellcheck="
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "version",
+        "label": "actionlint: Version",
+        "description": "Version und Build-Angaben zeigen",
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "actionlint",
+          "-version"
+        ],
+        "timeoutSeconds": 30
+      }
+    ]
+  },
+  "categories": [
+    "tools/quality",
+    "tools/ci"
+  ],
+  "tags": [
+    "github-actions",
+    "workflow",
+    "ci",
+    "yaml",
+    "lint",
+    "actionlint"
+  ],
+  "minHostVersion": "3.14.1"
+}

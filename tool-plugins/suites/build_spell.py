@@ -45,7 +45,7 @@ CODE_LANGUAGES = ["kotlin", "java", "xml", "groovy", "gradle", "markdown", "plai
 
 PLUGINS = [
     {
-        "id": "com.codeforge.plugin.typos.lsp", "name": "typos (Rechtschreibung im Code)", "version": "1.0.0",
+        "id": "com.codeforge.plugin.typos.lsp", "name": "typos (Rechtschreibung im Code)", "version": "1.0.1",
         "crate": ("typos-lsp", "0.1.59", "typos-lsp"),
         "server": {"id": "typos-lsp", "label": "typos-lsp", "languages": CODE_LANGUAGES,
                    "command": ["/system/bin/sh", "${pluginDir}/bin/run.sh", "typos-lsp"]},
@@ -59,7 +59,7 @@ PLUGINS = [
     },
     {
         "id": "com.codeforge.plugin.harper.lsp", "name": "Harper (Englisch: Grammatik und Rechtschreibung)",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "crate": ("harper-ls", "3.2.0", "harper-ls"),
         "server": {"id": "harper-ls", "label": "Harper", "languages": ["markdown", "plaintext", "gitcommit"],
                    "command": ["/system/bin/sh", "${pluginDir}/bin/run.sh", "harper-ls", "--stdio"]},
@@ -113,6 +113,8 @@ def build(spec, out):
     m = pluginkit.manifest(pid, spec["name"], spec["description"], {"lspServers": [spec["server"]]},
                            version=spec["version"], api_version=6, permissions=["native", "shell"],
                            categories=spec["categories"], tags=spec["tags"])
+    # Store-Installation mit eingebautem Programm erlaubt erst FirstPartySuitePolicy der App 3.14.1.
+    m["minHostVersion"] = "3.14.1"
     pluginkit.dump_json(folder / "plugin.json", m)
     # Manifest ohne Binärdateien im Repo, damit Tests es gegen den Parser prüfen können.
     pluginkit.dump_json(HERE / "manifests-lsp" / f"{pid}.json", m)

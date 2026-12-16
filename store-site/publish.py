@@ -77,8 +77,8 @@ def collect(tmp):
         found += [z for z in sorted(out.glob("*.zip")) if not z.name.startswith("codeforge-")]
     # Sprach-Suiten: vorgebaut mit tool-plugins/suites/build_suites.py (braucht NDK, Cargo und Netz – daher nicht hier)
     zips = REPO / "tool-plugins" / "suites" / "build" / "zips"
-    # Dazu Sprachserver mit eingebautem Programm (build_spell.py: typos, Harper).
-    suites = sorted(zips.glob("*-suite.zip")) + sorted(zips.glob("*.lsp.zip"))
+    # Dazu Plugins mit eingebautem Programm (build_spell.py: typos, Harper; build_bintools.py: actionlint).
+    suites = sorted(zips.glob("*-suite.zip")) + sorted(zips.glob("*.lsp.zip")) + sorted(zips.glob("*.tool.zip"))
     if not suites:
         print("Hinweis: keine Sprach-Suiten gefunden (vorher python3 tool-plugins/suites/build_suites.py) – sie fehlen im Katalog.")
     found += suites
