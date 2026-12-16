@@ -120,6 +120,7 @@ private fun RenderControls(
         CfSecondaryButton(stringRes(R.string.composepreview_gradle_render_full), onClick = { onRender(true) }, enabled = !busy)
     }
     DaemonRow(state.daemon, state.lastRenderMs, onPrepareDaemon, onStopDaemon)
+    state.runError?.let { RunErrorText(it) }
     if (busy || state.renderingIds.isNotEmpty()) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     if (state.compiling) StatusText(stringRes(R.string.composepreview_compiling))
     StatusText(
@@ -149,7 +150,27 @@ private fun daemonText(daemon: DaemonState, lastRenderMs: Long): String = when (
     } else {
         stringRes(R.string.composepreview_daemon_ready)
     }
-    is DaemonState.Failed -> stringRes(R.string.composepreview_daemon_failed, daemon.message)
+    is DaemonState.Failed -> if (GradleRunError.isNativeRuntimeUnavailable(daemon.message)) {
+        stringRes(R.string.composepreview_native_runtime_unavailable)
+    } else {
+        stringRes(R.string.composepreview_daemon_failed, daemon.message)
+    }
+}
+
+@Composable
+private fun RunErrorText(error: GradleRunError) {
+    val text = when (error) {
+        GradleRunError.Busy -> stringRes(R.string.composepreview_run_busy)
+        GradleRunError.NativeRuntimeUnavailable -> stringRes(R.string.composepreview_native_runtime_unavailable)
+        GradleRunError.NoDescriptor -> stringRes(R.string.composepreview_run_no_descriptor)
+        is GradleRunError.Message -> stringRes(R.string.composepreview_run_failed, error.text)
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = CfColors.error,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)
+    )
 }
 
 @Composable
@@ -176,7 +197,7 @@ private fun DaemonRow(daemon: DaemonState, lastRenderMs: Long, onPrepare: () -> 
 private fun DaemonAction(daemon: DaemonState, onPrepare: () -> Unit, onStop: () -> Unit) {
     when (daemon) {
         is DaemonState.Ready -> CfSecondaryButton(stringRes(R.string.composepreview_daemon_stop), onClick = onStop)
-        is DaemonState.Starting -> Unit
+        is DaemonState.Starting -> CfSecondaryButton(stringRes(R.string.composepreview_daemon_cancel), onClick = onStop)
         DaemonState.NeedsBootstrap -> CfPrimaryButton(stringRes(R.string.composepreview_daemon_prepare), onClick = onPrepare)
         else -> CfSecondaryButton(stringRes(R.string.composepreview_daemon_restart), onClick = onPrepare)
     }

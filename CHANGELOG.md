@@ -14,6 +14,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **Genaue Compose-Vorschau hing bei „Warmer Renderer – Startet … (gradle)“:** Das Build-Panel meldet den Ausgang
+  angeforderter Läufe jetzt zurück (`TestRunRequestBridge.outcomes`). Scheitert oder startet die Vorbereitung bzw. das
+  Rendern nicht (Build-Panel beschäftigt), zeigt die Vorschau den Grund; „Abbrechen“ beendet einen hängenden Start.
+  Der Robolectric-Fehler `libdl.so.2 not found` wird erkannt und erklärt: Robolectrics native Laufzeit ist für
+  glibc-Linux gebaut und lädt unter Android nicht – auf dem Gerät bleibt „Live“. / Exact Compose preview no longer
+  hangs on "Starting … (gradle)"; build-panel outcomes are reported back and the Robolectric glibc error is explained.
 - **Plugins mit UI3-Oberfläche stürzten im Release-Build ab** (`NoClassDefFoundError: com.codeforge.ui3.CfComponentsKt`,
   z. B. Project Manager): R8 hatte `:libs:ui3-kit` umbenannt/entfernt. Keep-Regel in `libs/plugin-ui-api/consumer-rules.pro`
   ergänzt; neue CI-Prüfung `scripts/check_plugin_keep_rules.py` stellt sicher, dass jedes von Code-Plugins genutzte

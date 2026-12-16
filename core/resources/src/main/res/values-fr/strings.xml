@@ -3503,4 +3503,9 @@
     <string name="assetstudio_platform_windows">Windows (.ico)</string>
     <string name="assetstudio_platform_web">Web / PWA</string>
     <string name="assetstudio_platforms_hint">À partir des mêmes calques : AppIcon.appiconset iOS avec Contents.json, .icns macOS (et appiconset sous Flutter), .ico Windows ainsi que favicons web, icônes PWA et manifeste. Les dossiers Flutter et KMP (ios/Runner, iosApp, macos/Runner, windows/runner, web) sont détectés ; sinon les fichiers vont dans app-icons/.</string>
+    <string name="composepreview_daemon_cancel">Annuler</string>
+    <string name="composepreview_run_busy">Non démarré : un build ou un test est déjà en cours dans le panneau de build. Réessayez ensuite.</string>
+    <string name="composepreview_run_no_descriptor">La préparation s’est terminée sans fichier de lancement du moteur de rendu. Vérifiez la sortie dans le panneau de build.</string>
+    <string name="composepreview_run_failed">Échec de l’exécution Gradle : %1$s</string>
+    <string name="composepreview_native_runtime_unavailable">L’aperçu exact ne peut pas s’afficher sur l’appareil : le runtime natif de Robolectric est compilé pour Linux de bureau (glibc) et ne se charge pas dans l’environnement Java d’Android (libdl.so.2 manquant). Utilisez « Live (sur l’appareil) ».</string>
 </resources>

@@ -27,6 +27,7 @@ import com.codeforge.core.domain.runtime.IdeOutputLog
 import com.codeforge.core.domain.runtime.OutputLink
 import com.codeforge.core.domain.runtime.OutputLinks
 import com.codeforge.core.navigation.OpenFileRequestBridge
+import com.codeforge.core.navigation.TestRunOutcome
 import com.codeforge.core.navigation.TestRunRequestBridge
 import com.codeforge.core.domain.build.GradleCacheRepair
 import com.codeforge.core.resources.R
@@ -53,6 +54,9 @@ import kotlinx.coroutines.launch
 // Task für den Gradle-Sync: konfiguriert alle Module (prüft damit settings/build-Dateien und build-logic) und liefert
 // die Tasks mit Gruppe. Die vollständige Liste (`tasks --all`) ist deutlich langsamer und bleibt ein eigener Eintrag.
 private const val SYNC_TASK = GradleTaskListParser.LIST_GROUPED_TASK
+private const val OUTCOME_RESULTS_DELAY_MS = 1_500L
+private const val OUTCOME_MAX_LINES = 20
+private val OUTCOME_ERROR_MARKERS = listOf("Error", "Exception", "FAILED", "error:")
 
 private fun isTaskListing(taskName: String): Boolean =
     taskName.trim().let { it == SYNC_TASK || it == GradleTaskListParser.LIST_ALL_TASK }
@@ -149,7 +153,7 @@ class BuildViewModel internal constructor(
                 bridge.runRequests.collect { req ->
                     _uiState.update { it.copy(activeTab = BuildTab.TESTS) }
                     _effects.send(BuildUiEffect.ShowPanel)
-                    runTests(req.moduleGradlePath, req.testFilter, req.gradleCommand)
+                    runTests(req.moduleGradlePath, req.testFilter, req.gradleCommand, report = true)
                 }
             }
         }
@@ -698,10 +702,21 @@ class BuildViewModel internal constructor(
     }
 
     /** Führt Tests aus. */
-    fun runTests(moduleGradlePath: String? = null, testFilter: String? = null, gradleCommand: String? = null) {
-        val root = currentProjectRoot ?: return
-        val runner = testRunnerRepository ?: return
+    fun runTests(
+        moduleGradlePath: String? = null,
+        testFilter: String? = null,
+        gradleCommand: String? = null,
+        report: Boolean = false
+    ) {
+        val reportTo = testRunRequestBridge?.takeIf { report }
+        val root = currentProjectRoot
+        val runner = testRunnerRepository
+        if (root == null || runner == null) {
+            reportTo?.reportOutcome(TestRunOutcome(gradleCommand, TestRunOutcome.Status.REJECTED))
+            return
+        }
         if (_uiState.value.isBuilding || _uiState.value.isTesting) {
+            reportTo?.reportOutcome(TestRunOutcome(gradleCommand, TestRunOutcome.Status.REJECTED))
             scope.launch {
                 _effects.send(BuildUiEffect.ShowSnackbar(Res.string(R.string.build_bereits_aktiv)))
             }
@@ -746,6 +761,7 @@ class BuildViewModel internal constructor(
                         is BuildEvent.BuildFinished -> {
                             flushPendingLines()
                             _uiState.update { it.copy(isTesting = false) }
+                            reportTo?.let { reportOutcome(it, gradleCommand, event.success) }
                             if (!event.success) {
                                 val hasTestResults = (_uiState.value.testRunResult?.totalCount ?: 0) > 0
                                 if (!hasTestResults) {
@@ -755,6 +771,9 @@ class BuildViewModel internal constructor(
                         }
                         is BuildEvent.BuildFailed -> {
                             flushPendingLines()
+                            reportTo?.reportOutcome(
+                                TestRunOutcome(gradleCommand, TestRunOutcome.Status.FAILED, listOf(event.message))
+                            )
                             _uiState.update {
                                 it.copy(
                                     isTesting = false,
@@ -771,6 +790,21 @@ class BuildViewModel internal constructor(
                 flushJob.cancel()
                 _uiState.update { it.copy(isTesting = false) }
             }
+        }
+    }
+
+    // Ausgang an den Anfragenden: Testergebnisse kommen etwas nach dem Build-Ende an, daher kurz warten.
+    private fun reportOutcome(bridge: TestRunRequestBridge, gradleCommand: String?, success: Boolean) {
+        scope.launch {
+            if (!success) delay(OUTCOME_RESULTS_DELAY_MS)
+            val failures = _uiState.value.testRunResult?.allFailedCases.orEmpty().mapNotNull { c ->
+                c.failureDetail?.let { d -> listOfNotNull(d.message, d.stackTrace.lineSequence().firstOrNull()).joinToString("\n") }
+            }
+            val errorLines = _uiState.value.outputLines
+                .filter { line -> OUTCOME_ERROR_MARKERS.any { it in line } }
+                .takeLast(OUTCOME_MAX_LINES)
+            val status = if (success) TestRunOutcome.Status.SUCCEEDED else TestRunOutcome.Status.FAILED
+            bridge.reportOutcome(TestRunOutcome(gradleCommand, status, if (success) emptyList() else failures + errorLines))
         }
     }
 

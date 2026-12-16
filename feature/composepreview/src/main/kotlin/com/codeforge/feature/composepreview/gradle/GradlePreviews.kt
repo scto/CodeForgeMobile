@@ -134,3 +134,34 @@ object GradlePreviews {
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 }
+
+/** Warum ein Gradle-Lauf der genauen Vorschau kein Ergebnis brachte. */
+sealed interface GradleRunError {
+    /** Nicht gestartet: Im Build-Panel läuft schon ein Build oder Test. */
+    data object Busy : GradleRunError
+    /**
+     * Robolectrics native Laufzeit (`libandroid_runtime.so`, für glibc-Linux gebaut) lädt in der Java-Umgebung des
+     * Telefons (Android/bionic) nicht – `libdl.so.2` fehlt. Die genaue Vorschau kann auf dem Gerät nicht rendern.
+     */
+    data object NativeRuntimeUnavailable : GradleRunError
+    /** Vorbereitung lief durch, schrieb aber keine Startbeschreibung des warmen Renderers. */
+    data object NoDescriptor : GradleRunError
+    /** Sonstiger Fehler mit der ersten Meldung. */
+    data class Message(val text: String) : GradleRunError
+
+    companion object {
+        private const val MAX_MESSAGE = 300
+
+        /** Ordnet die Fehlermeldungen eines Laufs ein (`null`, wenn es keine gibt). */
+        fun classify(messages: List<String>): GradleRunError? = when {
+            messages.any(::isNativeRuntimeUnavailable) -> NativeRuntimeUnavailable
+            messages.isEmpty() -> null
+            else -> Message(messages.first().lineSequence().first().take(MAX_MESSAGE))
+        }
+
+        /** Ob [text] das Scheitern von Robolectrics nativer Laufzeit unter Android zeigt. */
+        fun isNativeRuntimeUnavailable(text: String): Boolean =
+            "libdl.so.2" in text ||
+                ("UnsatisfiedLinkError" in text && ("robolectric-native" in text || "libandroid_runtime" in text))
+    }
+}

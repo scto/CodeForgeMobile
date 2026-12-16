@@ -3497,4 +3497,9 @@
     <string name="assetstudio_platform_windows">Windows (.ico)</string>
     <string name="assetstudio_platform_web">Web / PWA</string>
     <string name="assetstudio_platforms_hint">基于相同图层：iOS AppIcon.appiconset（含 Contents.json）、macOS .icns（Flutter 中另含 appiconset）、Windows .ico 以及网页 favicon、PWA 图标和清单。可识别 Flutter 和 KMP 目录（ios/Runner、iosApp、macos/Runner、windows/runner、web），否则文件写入 app-icons/。</string>
+    <string name="composepreview_daemon_cancel">取消</string>
+    <string name="composepreview_run_busy">未启动：构建面板中已有构建或测试在运行。完成后再试。</string>
+    <string name="composepreview_run_no_descriptor">准备已完成，但未生成渲染器启动描述。请查看构建面板中的输出。</string>
+    <string name="composepreview_run_failed">Gradle 运行失败：%1$s</string>
+    <string name="composepreview_native_runtime_unavailable">精确预览无法在本设备上渲染：Robolectric 的原生运行时为桌面 Linux（glibc）构建，无法在 Android 的 Java 环境中加载（缺少 libdl.so.2）。请改用“实时（设备上）”。</string>
 </resources>

@@ -67,7 +67,9 @@ data class GradlePreviewState(
     /** Das Modul wird gerade kompiliert (im Daemon oder über Gradle). */
     val compiling: Boolean = false,
     /** Dauer des letzten Daemon-Renderns (ms); 0 = noch keins. */
-    val lastRenderMs: Long = 0L
+    val lastRenderMs: Long = 0L,
+    /** Letzter Gradle-Lauf (Rendern/Vorbereiten) gescheitert oder nicht gestartet; `null` = kein Fehler. */
+    val runError: com.codeforge.feature.composepreview.gradle.GradleRunError? = null
 )
 
 /** Fehler im Quelltext ([line] 1-basiert, 0 = unbekannt). */

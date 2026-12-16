@@ -11,6 +11,7 @@ import com.codeforge.core.domain.repository.ComposePreviewRenderer
 import com.codeforge.core.domain.repository.ComposeSourceAnalyzer
 import com.codeforge.core.navigation.ActiveComposableFile
 import com.codeforge.core.navigation.ActiveComposablePreviewBridge
+import com.codeforge.core.navigation.TestRunOutcome
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.domain.model.PreviewOptions
@@ -42,6 +43,7 @@ import com.codeforge.core.navigation.FileSyncBridge
 import com.codeforge.feature.composepreview.gradle.GradlePreviewInitScript
 import com.codeforge.feature.composepreview.gradle.GradlePreviewModule
 import com.codeforge.feature.composepreview.gradle.GradlePreviews
+import com.codeforge.feature.composepreview.gradle.GradleRunError
 import com.codeforge.feature.composepreview.gradle.daemon.DaemonCompileOutcome
 import com.codeforge.feature.composepreview.gradle.daemon.DaemonEvent
 import com.codeforge.feature.composepreview.gradle.daemon.DaemonLaunchDescriptor
@@ -71,6 +73,9 @@ class ComposePreviewViewModel @Inject constructor(
 
     // Gradle kompiliert für den Daemon: Zeitstempel der Klassen vor dem Lauf (danach neu laden und rendern).
     private var pendingGradleCompile: Long? = null
+    // Befehle der angeforderten Gradle-Läufe, deren Ausgang noch aussteht.
+    private var pendingRender: String? = null
+    private var pendingBootstrap: String? = null
 
     // Beobachtet im Gradle-Modus das Manifest des Moduls.
     private var gradlePollJob: Job? = null
@@ -107,6 +112,9 @@ class ComposePreviewViewModel @Inject constructor(
                 val state = states[PreviewDaemonManager.key(module)] ?: DaemonState.Stopped
                 if (state != _uiState.value.gradle.daemon) _uiState.update { it.copy(gradle = it.gradle.copy(daemon = state)) }
             }
+            .launchIn(viewModelScope)
+        testRunBridge.outcomes
+            .onEach(::onRunOutcome)
             .launchIn(viewModelScope)
         daemonManager.events
             .filter { (key, _) -> gradleModule?.let(PreviewDaemonManager::key) == key }
@@ -162,7 +170,13 @@ class ComposePreviewViewModel @Inject constructor(
             is ComposePreviewUiEvent.GradleRender -> gradleRender(event.full)
             is ComposePreviewUiEvent.OpenImage -> viewModelScope.launch { openFileBridge.requestOpen(event.path) }
             ComposePreviewUiEvent.PrepareDaemon -> prepareDaemon()
-            ComposePreviewUiEvent.StopDaemon -> gradleModule?.let { viewModelScope.launch { daemonManager.stop(it) } }
+            ComposePreviewUiEvent.StopDaemon -> gradleModule?.let { module ->
+                pendingBootstrap = null
+                viewModelScope.launch {
+                    daemonManager.stop(module)
+                    _uiState.update { it.copy(gradle = it.gradle.copy(daemon = daemonManager.state(module))) }
+                }
+            }
             is ComposePreviewUiEvent.OpenProblem -> viewModelScope.launch {
                 openFileBridge.requestOpenAt(event.problem.file, event.problem.line.coerceAtLeast(1), 1)
             }
@@ -308,8 +322,10 @@ class ComposePreviewViewModel @Inject constructor(
                 daemonRender(full, flush = true)
                 return@launch
             }
-            _uiState.update { it.copy(gradle = it.gradle.copy(waiting = true)) }
-            testRunBridge.requestRunTest(gradleCommand = GradlePreviews.renderCommand(module, full))
+            val command = GradlePreviews.renderCommand(module, full)
+            pendingRender = command
+            _uiState.update { it.copy(gradle = it.gradle.copy(waiting = true, runError = null)) }
+            testRunBridge.requestRunTest(gradleCommand = command)
         }
     }
 
@@ -321,8 +337,44 @@ class ComposePreviewViewModel @Inject constructor(
                 GradlePreviews.locate(file.path)?.also { gradleInitScript.install(it.root) }
             } ?: return@launch
             daemonManager.stop(module)
-            _uiState.update { it.copy(gradle = it.gradle.copy(daemon = DaemonState.Starting("gradle", 0, 0))) }
-            testRunBridge.requestRunTest(gradleCommand = GradlePreviews.daemonBootstrapCommand(module))
+            val command = GradlePreviews.daemonBootstrapCommand(module)
+            pendingBootstrap = command
+            _uiState.update { it.copy(gradle = it.gradle.copy(daemon = DaemonState.Starting("gradle", 0, 0), runError = null)) }
+            testRunBridge.requestRunTest(gradleCommand = command)
+        }
+    }
+
+    // Ausgang eines angeforderten Gradle-Laufs: Fehler anzeigen statt endlos „Startet …“ bzw. „läuft“.
+    private fun onRunOutcome(outcome: TestRunOutcome) {
+        val error = when (outcome.status) {
+            TestRunOutcome.Status.REJECTED -> GradleRunError.Busy
+            TestRunOutcome.Status.FAILED -> GradleRunError.classify(outcome.messages) ?: GradleRunError.Message("Gradle")
+            TestRunOutcome.Status.SUCCEEDED -> null
+        }
+        when (outcome.gradleCommand) {
+            null -> Unit
+            pendingRender -> {
+                pendingRender = null
+                _uiState.update { it.copy(gradle = it.gradle.copy(waiting = it.gradle.waiting && error == null, runError = error)) }
+            }
+            pendingBootstrap -> {
+                pendingBootstrap = null
+                val module = gradleModule ?: return
+                if (error != null) {
+                    _uiState.update { it.copy(gradle = it.gradle.copy(daemon = daemonManager.state(module), runError = error)) }
+                } else {
+                    // Erfolg: Die Abfrage in watchGradle startet den Daemon, sobald die Startbeschreibung neu ist.
+                    viewModelScope.launch {
+                        delay(GRADLE_POLL_MS * DESCRIPTOR_WAIT_POLLS)
+                        val shown = _uiState.value.gradle.daemon
+                        if (shown is DaemonState.Starting && shown.phase == "gradle" && daemonManager.state(module) !is DaemonState.Starting) {
+                            _uiState.update {
+                                it.copy(gradle = it.gradle.copy(daemon = daemonManager.state(module), runError = GradleRunError.NoDescriptor))
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -526,6 +578,7 @@ class ComposePreviewViewModel @Inject constructor(
         /** Wartezeit nach der letzten Tippänderung, bevor neu gerendert wird. */
         const val TYPING_DEBOUNCE_MS = 250L
         const val GRADLE_POLL_MS = 2_000L
+        const val DESCRIPTOR_WAIT_POLLS = 3
         const val LOG_TAG = "ComposePreview"
     }
 }
