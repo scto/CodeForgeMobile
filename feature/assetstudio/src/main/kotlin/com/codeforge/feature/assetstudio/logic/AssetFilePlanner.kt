@@ -63,12 +63,14 @@ object AssetFilePlanner {
     ): List<PlannedFile> {
         val inset = insetPercent(scale)
         val files = ArrayList<PlannedFile>()
-        val fgName = "${name}_fg"
+        // Ohne Rand (vollflächige 108-dp-Ebenen, z. B. importierte foreground.xml) direkt, sonst Motiv + Inset-Wrapper.
+        val direct = inset == 0
+        val fgName = if (direct) "${name}_foreground" else "${name}_fg"
         when (source) {
             is ForegroundSource.VectorXml -> files += PlannedFile("drawable/$fgName.xml", source.xml)
             is ForegroundSource.Png -> files += PlannedFile("drawable-nodpi/$fgName.png", source.bytes)
         }
-        files += PlannedFile("drawable/${name}_foreground.xml", insetXml(fgName, inset))
+        if (!direct) files += PlannedFile("drawable/${name}_foreground.xml", insetXml(fgName, inset))
         val bgRef = when (background) {
             is BackgroundSource.Solid -> {
                 files += PlannedFile(
@@ -92,8 +94,12 @@ object AssetFilePlanner {
             }
         }
         val monoRef = if (monochromeXml != null) {
-            files += PlannedFile("drawable/${name}_mono.xml", monochromeXml)
-            files += PlannedFile("drawable/${name}_monochrome.xml", insetXml("${name}_mono", inset))
+            if (direct) {
+                files += PlannedFile("drawable/${name}_monochrome.xml", monochromeXml)
+            } else {
+                files += PlannedFile("drawable/${name}_mono.xml", monochromeXml)
+                files += PlannedFile("drawable/${name}_monochrome.xml", insetXml("${name}_mono", inset))
+            }
             "@drawable/${name}_monochrome"
         } else {
             "@drawable/${name}_foreground"

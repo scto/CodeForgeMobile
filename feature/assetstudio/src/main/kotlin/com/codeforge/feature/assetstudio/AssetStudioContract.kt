@@ -88,6 +88,10 @@ sealed interface AssetStudioIntent {
     data class M3Chosen(val className: String) : AssetStudioIntent
     /** Symbolauswahl ein-/ausblenden. */
     data class ShowM3Picker(val show: Boolean) : AssetStudioIntent
+    /** Vektor-XML/SVG als vollflächige Vordergrund-Ebene (108 dp, ohne Rand) gewählt. */
+    data class ForegroundXmlChosen(val uriString: String) : AssetStudioIntent
+    /** Vordergrund entfernen. */
+    data object ClearForeground : AssetStudioIntent
     /** Bild als Hintergrund-Ebene gewählt. */
     data class BackgroundImageChosen(val uriString: String) : AssetStudioIntent
     /** Vektor-XML als Hintergrund-Ebene gewählt. */

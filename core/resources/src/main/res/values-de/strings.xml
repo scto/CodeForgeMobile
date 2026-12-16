@@ -3631,4 +3631,11 @@
     <string name="themebuilder_demo_help">Hilfe</string>
     <string name="themebuilder_demo_filter">Filter</string>
     <string name="themebuilder_demo_name">Name</string>
+    <string name="assetstudio_layers_hint_v2">Wie in Android Studio: Jede Ebene ist eine volle 108-dp-Fläche. Vordergrund, Hintergrund und Monochrom als Vektor-XML (oder SVG) laden – daraus entsteht das Launcher-Icon unverändert (Adaptive-XML, Themed Icon und PNGs für ältere Android-Versionen). Eine vorhandene Adaptive-XML lässt sich ebenfalls laden; ihre Ebenen werden im Projekt aufgelöst.</string>
+    <string name="assetstudio_layer_foreground">Vordergrund</string>
+    <string name="assetstudio_layer_foreground_motif">Motiv aus „Quelle“: %1$s (skaliert)</string>
+    <string name="assetstudio_layer_none">keine</string>
+    <string name="assetstudio_layer_adaptive">Adaptive-XML (adaptive-icon)</string>
+    <string name="assetstudio_layer_adaptive_hint">Übernimmt Vordergrund, Hintergrund und Monochrom aus einer vorhandenen ic_launcher.xml.</string>
+    <string name="assetstudio_layer_vector_svg">Vektor-XML / SVG</string>
 </resources>

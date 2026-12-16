@@ -130,6 +130,7 @@ private fun rememberLayerPicker(onIntent: (AssetStudioIntent) -> Unit): (LayerPi
         val u = uri?.toString() ?: return@rememberLauncherForActivityResult
         onIntent(
             when (pickTarget) {
+                LayerPick.FOREGROUND_XML -> AssetStudioIntent.ForegroundXmlChosen(u)
                 LayerPick.BACKGROUND_IMAGE -> AssetStudioIntent.BackgroundImageChosen(u)
                 LayerPick.BACKGROUND_XML -> AssetStudioIntent.BackgroundXmlChosen(u)
                 LayerPick.MONOCHROME_XML -> AssetStudioIntent.MonochromeXmlChosen(u)
@@ -395,28 +396,23 @@ private fun OutputCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) 
 }
 
 /** Ziel eines Dateiwählers für Ebenen. */
-enum class LayerPick { BACKGROUND_IMAGE, BACKGROUND_XML, MONOCHROME_XML, ADAPTIVE_XML, SET }
+enum class LayerPick { FOREGROUND_XML, BACKGROUND_IMAGE, BACKGROUND_XML, MONOCHROME_XML, ADAPTIVE_XML, SET }
 
 @Composable
 private fun LayersCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) -> Unit, onPickLayer: (LayerPick) -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringRes(R.string.assetstudio_layers), style = MaterialTheme.typography.titleLarge)
-            Text(stringRes(R.string.assetstudio_layers_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { onIntent(AssetStudioIntent.ImportProjectLauncher) }, modifier = Modifier.weight(1f)) {
-                    Text(stringRes(R.string.assetstudio_import_project), textAlign = TextAlign.Center)
-                }
-                OutlinedButton(onClick = { onPickLayer(LayerPick.ADAPTIVE_XML) }, modifier = Modifier.weight(1f)) {
-                    Text(stringRes(R.string.assetstudio_import_adaptive), textAlign = TextAlign.Center)
-                }
-            }
-            CfPrimaryButton(
-                text = stringRes(R.string.assetstudio_import_set),
-                onClick = { onPickLayer(LayerPick.SET) },
-                modifier = Modifier.fillMaxWidth(),
+            Text(stringRes(R.string.assetstudio_layers_hint_v2), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+            LayerRow(
+                title = stringRes(R.string.assetstudio_layer_foreground),
+                current = state.source?.takeIf { state.fullBleed }?.label
+                    ?: state.source?.let { stringRes(R.string.assetstudio_layer_foreground_motif, it.label) }
+                    ?: stringRes(R.string.assetstudio_layer_none),
+                onImage = null,
+                onXml = { onPickLayer(LayerPick.FOREGROUND_XML) },
+                onClear = state.source?.let { { onIntent(AssetStudioIntent.ClearForeground) } },
             )
-            Text(stringRes(R.string.assetstudio_import_set_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             LayerRow(
                 title = stringRes(R.string.assetstudio_layer_background),
                 current = state.backgroundLayer?.label ?: stringRes(R.string.assetstudio_layer_color),
@@ -431,6 +427,24 @@ private fun LayersCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) 
                 onXml = { onPickLayer(LayerPick.MONOCHROME_XML) },
                 onClear = state.monochrome?.let { { onIntent(AssetStudioIntent.ClearMonochrome) } },
             )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringRes(R.string.assetstudio_layer_adaptive), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringRes(R.string.assetstudio_layer_adaptive_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CfColors.textSecondary,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CfChip(label = stringRes(R.string.assetstudio_import_adaptive), selected = false, onClick = { onPickLayer(LayerPick.ADAPTIVE_XML) })
+                    CfChip(label = stringRes(R.string.assetstudio_import_project), selected = false, onClick = { onIntent(AssetStudioIntent.ImportProjectLauncher) })
+                }
+            }
+            CfPrimaryButton(
+                text = stringRes(R.string.assetstudio_import_set),
+                onClick = { onPickLayer(LayerPick.SET) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(stringRes(R.string.assetstudio_import_set_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
     }
 }
@@ -442,7 +456,7 @@ private fun LayerRow(title: String, current: String, onImage: (() -> Unit)?, onX
         Text(current, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 1)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (onImage != null) CfChip(label = stringRes(R.string.assetstudio_layer_image), selected = false, onClick = onImage)
-            CfChip(label = stringRes(R.string.assetstudio_layer_vector), selected = false, onClick = onXml)
+            CfChip(label = stringRes(R.string.assetstudio_layer_vector_svg), selected = false, onClick = onXml)
             if (onClear != null) CfChip(label = stringRes(R.string.assetstudio_layer_clear), selected = false, onClick = onClear)
         }
     }

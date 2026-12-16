@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import com.codeforge.feature.assetstudio.logic.AssetFilePlanner
+import com.codeforge.feature.assetstudio.logic.BackgroundSource
 import com.codeforge.feature.assetstudio.logic.ForegroundSource
 import com.codeforge.feature.assetstudio.logic.IconNames
 import com.codeforge.feature.assetstudio.logic.VectorXmlWriter
@@ -73,7 +74,20 @@ class AssetStudioLogicTest {
         assertTrue(String(files[1].bytes).contains("""android:insetLeft="20%""""))
         assertTrue(String(files[2].bytes).contains("#112233"))
         val png = AssetFilePlanner.planAdaptiveIcon("ic_x", ForegroundSource.Png(byteArrayOf(1)), 0, 1f)
-        assertEquals("drawable-nodpi/ic_x_fg.png", png.first().relativePath)
+        // Ohne Rand (Skalierung 100 %) direkt als Ebene, ohne Inset-Wrapper.
+        assertEquals("drawable-nodpi/ic_x_foreground.png", png.first().relativePath)
+        assertTrue(png.none { it.relativePath == "drawable/ic_x_foreground.xml" })
+        val full = AssetFilePlanner.planAdaptiveIcon(
+            "ic_x", ForegroundSource.VectorXml("<vector/>"), BackgroundSource.VectorXml("<vector/>"), 1f, "<vector m/>",
+        )
+        assertEquals(
+            listOf(
+                "drawable/ic_x_foreground.xml", "drawable/ic_x_background.xml", "drawable/ic_x_monochrome.xml",
+                "mipmap-anydpi-v26/ic_x.xml", "mipmap-anydpi-v26/ic_x_round.xml",
+            ),
+            full.map { it.relativePath },
+        )
+        assertEquals("<vector m/>", String(full[2].bytes))
     }
 
     @Test

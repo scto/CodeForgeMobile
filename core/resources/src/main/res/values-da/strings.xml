@@ -3491,4 +3491,11 @@
     <string name="themebuilder_demo_help">Hjælp</string>
     <string name="themebuilder_demo_filter">Filter</string>
     <string name="themebuilder_demo_name">Navn</string>
+    <string name="assetstudio_layers_hint_v2">Som i Android Studio: hvert lag er en fuld flade på 108 dp. Indlæs forgrund, baggrund og monokrom som vektor-XML (eller SVG) – launcher-ikonet (adaptiv XML, temaikon og PNG\'er til ældre Android-versioner) bygges uændret ud fra dem. En eksisterende adaptiv XML kan også indlæses; dens lag findes i projektet.</string>
+    <string name="assetstudio_layer_foreground">Forgrund</string>
+    <string name="assetstudio_layer_foreground_motif">Motiv fra kilde: %1$s (skaleret)</string>
+    <string name="assetstudio_layer_none">ingen</string>
+    <string name="assetstudio_layer_adaptive">Adaptiv XML (adaptive-icon)</string>
+    <string name="assetstudio_layer_adaptive_hint">Overtager forgrund, baggrund og monokrom fra en eksisterende ic_launcher.xml.</string>
+    <string name="assetstudio_layer_vector_svg">Vektor-XML / SVG</string>
 </resources>

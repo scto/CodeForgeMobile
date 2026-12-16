@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **Asset Studio – Launcher-Icon aus Ebenen:** eigener Import für Vordergrund-, Hintergrund- und Monochrom-XML (auch
+  SVG) neben der Adaptive-XML; die Ebenen gelten wie in Android Studio als volle 108-dp-Flächen und werden ohne
+  Skalierung und ohne Inset-Wrapper als `<name>_foreground/_background/_monochrome` geschrieben; PNGs entstehen
+  daraus. SVG-`currentColor` wird als Schwarz übernommen. / Asset Studio builds the launcher icon from imported
+  foreground, background and monochrome layers (full 108 dp, written unchanged).
+
 ### Hinzugefügt / Added
 - **Plugins, Runde 3:** / Plugins, round 3:
   - *Lesezeichen* (`bookmarks.code`, nach alefragnani.Bookmarks): Zeilen markieren (🔖 am Zeilenende), springen

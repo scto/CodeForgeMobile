@@ -3465,4 +3465,11 @@
     <string name="themebuilder_demo_help">Aiuto</string>
     <string name="themebuilder_demo_filter">Filtro</string>
     <string name="themebuilder_demo_name">Nome</string>
+    <string name="assetstudio_layers_hint_v2">Come in Android Studio: ogni livello è una superficie completa di 108 dp. Carica primo piano, sfondo e monocromo come XML vettoriale (o SVG) – l\'icona del launcher (XML adattivo, icona a tema e PNG per le versioni Android precedenti) viene creata da essi senza modifiche. Si può caricare anche un XML adattivo esistente; i suoi livelli vengono risolti nel progetto.</string>
+    <string name="assetstudio_layer_foreground">Primo piano</string>
+    <string name="assetstudio_layer_foreground_motif">Motivo dalla sorgente: %1$s (scalato)</string>
+    <string name="assetstudio_layer_none">nessuno</string>
+    <string name="assetstudio_layer_adaptive">XML adattivo (adaptive-icon)</string>
+    <string name="assetstudio_layer_adaptive_hint">Riprende primo piano, sfondo e monocromo da un ic_launcher.xml esistente.</string>
+    <string name="assetstudio_layer_vector_svg">XML vettoriale / SVG</string>
 </resources>

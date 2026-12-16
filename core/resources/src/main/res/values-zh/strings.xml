@@ -3473,4 +3473,11 @@
     <string name="themebuilder_demo_help">帮助帮助帮助帮助帮助帮助帮助</string>
     <string name="themebuilder_demo_filter">过滤过滤器</string>
     <string name="themebuilder_demo_name">名称名称名称名称名称</string>
+    <string name="assetstudio_layers_hint_v2">与 Android Studio 相同：每个图层都是完整的 108 dp 区域。以矢量 XML（或 SVG）加载前景、背景和单色图层——启动器图标（自适应 XML、主题图标以及旧版 Android 的 PNG）将据此原样生成。也可以加载现有的自适应 XML，其图层会在项目中解析。</string>
+    <string name="assetstudio_layer_foreground">前景</string>
+    <string name="assetstudio_layer_foreground_motif">来自来源的图案：%1$s（已缩放）</string>
+    <string name="assetstudio_layer_none">无</string>
+    <string name="assetstudio_layer_adaptive">自适应 XML（adaptive-icon）</string>
+    <string name="assetstudio_layer_adaptive_hint">从现有的 ic_launcher.xml 中获取前景、背景和单色图层。</string>
+    <string name="assetstudio_layer_vector_svg">矢量 XML / SVG</string>
 </resources>

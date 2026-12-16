@@ -3479,4 +3479,11 @@
     <string name="themebuilder_demo_help">Aide</string>
     <string name="themebuilder_demo_filter">Filtre</string>
     <string name="themebuilder_demo_name">Dénomination</string>
+    <string name="assetstudio_layers_hint_v2">Comme dans Android Studio : chaque calque est une surface complète de 108 dp. Chargez le premier plan, l\'arrière-plan et le monochrome en XML vectoriel (ou SVG) – l\'icône de lanceur (XML adaptatif, icône thématique et PNG pour les anciennes versions d\'Android) en est générée telle quelle. Un XML adaptatif existant peut aussi être chargé ; ses calques sont résolus dans le projet.</string>
+    <string name="assetstudio_layer_foreground">Premier plan</string>
+    <string name="assetstudio_layer_foreground_motif">Motif de la source : %1$s (mis à l\'échelle)</string>
+    <string name="assetstudio_layer_none">aucun</string>
+    <string name="assetstudio_layer_adaptive">XML adaptatif (adaptive-icon)</string>
+    <string name="assetstudio_layer_adaptive_hint">Reprend le premier plan, l\'arrière-plan et le monochrome d\'un ic_launcher.xml existant.</string>
+    <string name="assetstudio_layer_vector_svg">XML vectoriel / SVG</string>
 </resources>

@@ -104,6 +104,12 @@ class AssetStudioViewModel @Inject constructor(
 
     private fun onLayerIntent(intent: AssetStudioIntent) {
         when (intent) {
+            is AssetStudioIntent.ForegroundXmlChosen ->
+                loadInBackground({ readUri(intent.uriString).let { (n, b) -> vector(n, b.toString(Charsets.UTF_8)) } }) { src ->
+                    // Ebene wie in Android Studio: volle 108 dp, keine Skalierung, Originalfarben.
+                    _state.update { it.copy(mode = StudioMode.ICON, source = src, tintArgb = null, fullBleed = true, scale = 1f) }
+                }
+            AssetStudioIntent.ClearForeground -> _state.update { it.copy(source = null, fullBleed = false) }
             is AssetStudioIntent.BackgroundImageChosen ->
                 loadInBackground({ readUri(intent.uriString).let { (n, b) -> raster(n, b) } }) { src -> _state.update { it.copy(backgroundLayer = src) } }
             is AssetStudioIntent.BackgroundXmlChosen ->

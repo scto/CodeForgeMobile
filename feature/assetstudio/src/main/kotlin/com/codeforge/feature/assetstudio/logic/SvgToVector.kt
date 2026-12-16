@@ -59,7 +59,7 @@ object SvgToVector {
     private val WHITESPACE = Regex("""\s+""")
 
     private val NAMED = mapOf(
-        "black" to 0xFF000000.toInt(), "white" to 0xFFFFFFFF.toInt(), "red" to 0xFFFF0000.toInt(),
+        "black" to 0xFF000000.toInt(), "currentcolor" to 0xFF000000.toInt(), "white" to 0xFFFFFFFF.toInt(), "red" to 0xFFFF0000.toInt(),
         "green" to 0xFF008000.toInt(), "lime" to 0xFF00FF00.toInt(), "blue" to 0xFF0000FF.toInt(),
         "yellow" to 0xFFFFFF00.toInt(), "cyan" to 0xFF00FFFF.toInt(), "aqua" to 0xFF00FFFF.toInt(),
         "magenta" to 0xFFFF00FF.toInt(), "fuchsia" to 0xFFFF00FF.toInt(), "gray" to 0xFF808080.toInt(),

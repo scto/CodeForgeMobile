@@ -3631,4 +3631,11 @@
     <string name="themebuilder_demo_help">Help</string>
     <string name="themebuilder_demo_filter">Filter</string>
     <string name="themebuilder_demo_name">Name</string>
+    <string name="assetstudio_layers_hint_v2">Like in Android Studio: every layer is a full 108 dp area. Load foreground, background and monochrome as vector XML (or SVG) – the launcher icon (adaptive XML, themed icon and PNGs for older Android versions) is built from them unchanged. An existing adaptive XML can be loaded as well; its layers are resolved in the project.</string>
+    <string name="assetstudio_layer_foreground">Foreground</string>
+    <string name="assetstudio_layer_foreground_motif">Motif from source: %1$s (scaled)</string>
+    <string name="assetstudio_layer_none">none</string>
+    <string name="assetstudio_layer_adaptive">Adaptive XML (adaptive-icon)</string>
+    <string name="assetstudio_layer_adaptive_hint">Takes over foreground, background and monochrome from an existing ic_launcher.xml.</string>
+    <string name="assetstudio_layer_vector_svg">Vector XML / SVG</string>
 </resources>
