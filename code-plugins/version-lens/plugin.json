@@ -1,0 +1,22 @@
+{
+  "id": "com.codeforge.plugin.version-lens.code",
+  "name": "Version Lens",
+  "version": "1.0.0",
+  "apiVersion": 7,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Version Lens (pflannery.vscode-versionlens): zeigt an jeder Abhängigkeit, ob es eine neuere Version gibt – in Gradle-Versionskatalogen (libs.versions.toml, auch version.ref und Plugins), build.gradle(.kts), pubspec.yaml, Cargo.toml und package.json. Quellen: Google Maven, Maven Central, Gradle-Plugin-Portal, pub.dev, crates.io und npm; Vorabversionen nur, wenn schon eine benutzt wird. Aktualisieren per Schnellkorrektur für die Cursorzeile oder für die ganze Datei. Ergebnisse werden 6 Stunden zwischengespeichert.",
+  "entryPointClass": "com.codeforge.plugin.versionlens.VersionLensPlugin",
+  "permissions": ["editor", "network"],
+  "minHostVersion": "3.14.0",
+  "categories": ["tools/dependencies", "editors/annotations"],
+  "tags": ["dependencies", "versions", "gradle", "version-catalog", "pubspec", "cargo", "npm", "updates"],
+  "contributes": {
+    "settings": {
+      "title": "Version Lens",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Neuere Versionen anzeigen", "default": "true" },
+        { "key": "showUpToDate", "type": "boolean", "title": "Aktuelle Abhängigkeiten mit ✓ markieren", "default": "false" }
+      ]
+    }
+  }
+}

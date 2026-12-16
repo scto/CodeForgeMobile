@@ -1,0 +1,28 @@
+{
+  "id": "com.codeforge.plugin.coverage-gutters.code",
+  "name": "Coverage Gutters",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Coverage Gutters (ryanluker.vscode-coverage-gutters): färbt nach einem Testlauf jede Zeile nach ihrer Testabdeckung – grün getestet, gelb teilweise (nicht alle Zweige), rot nicht getestet. Liest Kover- und JaCoCo-Berichte (XML unter build/reports, z. B. koverXmlReport, jacocoTestReport) sowie LCOV (lcov.info von flutter test --coverage, Jest, cargo-llvm-cov). An der Cursorzeile steht die Abdeckung der Datei in Prozent. Lädt nach jedem Build neu; ein-/ausblenden per Befehl. Benötigt CodeForge ab 3.15.0 (Plugin-API 8).",
+  "entryPointClass": "com.codeforge.plugin.coveragegutters.CoverageGuttersPlugin",
+  "permissions": ["editor", "files.read", "commands", "project-events"],
+  "minHostVersion": "3.15.0",
+  "categories": ["tools/testing", "editors/annotations"],
+  "tags": ["coverage", "kover", "jacoco", "lcov", "tests", "gutter"],
+  "contributes": {
+    "commands": [
+      { "id": "toggle", "title": "Abdeckung ein-/ausblenden", "category": "Coverage" },
+      { "id": "reload", "title": "Abdeckung neu laden", "category": "Coverage" }
+    ],
+    "menus": { "commandPalette": [{ "command": "toggle", "when": "editorOpen" }, { "command": "reload", "when": "projectOpen" }] },
+    "settings": {
+      "title": "Coverage Gutters",
+      "items": [
+        { "key": "visible", "type": "boolean", "title": "Beim Start anzeigen", "default": "true" },
+        { "key": "showCovered", "type": "boolean", "title": "Getestete Zeilen grün färben", "default": "true" },
+        { "key": "opacity", "type": "text", "title": "Deckkraft in Prozent (4–50)", "default": "14" }
+      ]
+    }
+  }
+}

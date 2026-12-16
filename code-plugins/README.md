@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Vierundvierzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Fünfzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -51,6 +51,12 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `indent-rainbow` | `com.codeforge.plugin.indent-rainbow.code` | Einrückungsstufen abwechselnd gefärbt, falsche Einrückung rot (API 8) | `editor` | Start |
 | `blockman` | `com.codeforge.plugin.blockman.code` | Mehrzeilige Blöcke als Kästen hinterlegt, Block am Cursor kräftiger (API 8) | `editor` | Start |
 | `drawio-editor` | `com.codeforge.plugin.drawio-editor.code` | .drawio/.dio im eingebetteten draw.io-Editor bearbeiten und speichern (embed.diagrams.net) | `ui`, `network`, `files.read`, `files.write`, `commands` | Start |
+| `version-lens` | `com.codeforge.plugin.version-lens.code` | Neuere Versionen an Abhängigkeiten (Katalog, Gradle, pubspec, Cargo, npm), Aktualisieren per Schnellkorrektur | `editor`, `network` | Start |
+| `lint-reports` | `com.codeforge.plugin.lint-reports.code` | Funde aus Android Lint, Detekt, ktlint und SARIF als Zeilenhinweise und Seitenleiste | `ui`, `editor`, `files.read`, `commands`, `project-events` | Start |
+| `coverage-gutters` | `com.codeforge.plugin.coverage-gutters.code` | Testabdeckung je Zeile aus Kover, JaCoCo und LCOV (API 8) | `editor`, `files.read`, `commands`, `project-events` | Start |
+| `json-to-code` | `com.codeforge.plugin.json-to-code.code` | JSON → Kotlin (kotlinx/Moshi/Gson), Dart, TypeScript | `ui`, `editor`, `commands` | Start |
+| `git-file-history` | `com.codeforge.plugin.git-file-history.code` | Commits der aktiven Datei mit Diff, Vergleich und Wiederherstellen | `ui`, `shell`, `editor`, `project-events` | Start |
+| `log-helper` | `com.codeforge.plugin.log-helper.code` | Log-Zeile für die Variable am Cursor einfügen, alle wieder entfernen | `editor` | Start |
 
 ## Bauen
 

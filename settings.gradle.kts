@@ -150,6 +150,12 @@ include(
     ":code-plugins:blockman",
     ":code-plugins:project-manager",
     ":code-plugins:drawio-editor",
+    ":code-plugins:version-lens",
+    ":code-plugins:lint-reports",
+    ":code-plugins:coverage-gutters",
+    ":code-plugins:json-to-code",
+    ":code-plugins:git-file-history",
+    ":code-plugins:log-helper",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

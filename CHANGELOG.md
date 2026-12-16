@@ -67,6 +67,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   foreground, background and monochrome layers (full 108 dp, written unchanged).
 
 ### Hinzugefügt / Added
+- **Sechs Code-Plugins (Runde 5):** Version Lens (neuere Versionen in libs.versions.toml, Gradle-Skripten,
+  pubspec.yaml, Cargo.toml, package.json; Aktualisieren per Schnellkorrektur), Lint-Berichte (Android Lint, Detekt,
+  ktlint, SARIF als Zeilenhinweise und Seitenleiste), Coverage Gutters (Kover/JaCoCo/LCOV je Zeile, API 8),
+  JSON → Code (Kotlin kotlinx/Moshi/Gson, Dart, TypeScript), Dateiverlauf (git log --follow, Diff, Vergleich,
+  Wiederherstellen) und Log-Helfer (Log-Zeile für die Variable am Cursor, alle entfernen/auskommentieren).
+  / Six new code plugins: Version Lens, lint reports, Coverage Gutters, JSON to code, file history, log helper.
 - **Genaue Compose-Vorschau auf dem Gerät (Prototyp):** Optionale Linux-Laufzeit `codeforge-env install preview-glibc`
   (Termux-glibc 2.44 + gcc-libs, Temurin-JRE 21 aarch64, ca. 85 MB, SHA-256 geprüft) unter `$PREFIX/opt/preview-glibc`.
   `bin/java` startet das JRE über den glibc-Lader; das Init-Skript der Vorschau stellt `composePreview*`-Tasks darauf um

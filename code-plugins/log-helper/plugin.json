@@ -1,0 +1,27 @@
+{
+  "id": "com.codeforge.plugin.log-helper.code",
+  "name": "Log-Helfer",
+  "version": "1.0.0",
+  "apiVersion": 4,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Turbo Console Log: fügt für die Variable am Cursor oder die Auswahl eine Log-Zeile mit Datei, Zeile und Wert unter der aktuellen Zeile ein – Kotlin und Java mit println, Log.d oder Timber (Import wird ergänzt), Dart debugPrint, JavaScript/TypeScript console.log, Python print, Rust println!, Go fmt.Println und Swift print. Jede Zeile trägt eine Kennung (Standard CFLOG); damit lassen sich alle eingefügten Zeilen einer Datei auf einmal entfernen oder auskommentieren.",
+  "entryPointClass": "com.codeforge.plugin.loghelper.LogHelperPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.6.1",
+  "categories": ["editors/productivity", "tools/debugging"],
+  "tags": ["log", "debug", "println", "timber", "console.log", "debugPrint"],
+  "contributes": {
+    "settings": {
+      "title": "Log-Helfer",
+      "items": [
+        { "key": "androidStyle", "type": "choice", "title": "Kotlin/Java", "default": "PRINTLN",
+          "options": [
+            { "value": "PRINTLN", "label": "println / System.out.println" },
+            { "value": "LOG", "label": "android.util.Log.d" },
+            { "value": "TIMBER", "label": "Timber.d" }
+          ] },
+        { "key": "marker", "type": "text", "title": "Kennung in jeder Log-Zeile", "default": "CFLOG" }
+      ]
+    }
+  }
+}

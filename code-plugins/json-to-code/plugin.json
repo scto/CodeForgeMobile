@@ -1,0 +1,29 @@
+{
+  "id": "com.codeforge.plugin.json-to-code.code",
+  "name": "JSON → Code",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von „Paste JSON as Code“ (quicktype): macht aus JSON fertige Datenklassen – Kotlin mit kotlinx.serialization, Moshi, Gson oder ohne Bibliothek, Dart mit fromJson/toJson oder json_serializable, TypeScript-Interfaces. Verschachtelte Objekte werden eigene Klassen, Listen-Elemente zusammengeführt, fehlende oder null-Felder nullbar, Schlüssel wie first_name zu firstName mit @SerialName/@Json/@SerializedName/@JsonKey. Als Bildschirm mit Vorschau (Einfügen an der Cursorposition oder Kopieren) und als Aktion für markiertes JSON im Editor.",
+  "entryPointClass": "com.codeforge.plugin.jsontocode.JsonToCodePlugin",
+  "permissions": ["ui", "editor", "commands"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/generators", "languages/kotlin"],
+  "tags": ["json", "kotlin", "dart", "typescript", "data-class", "serialization", "moshi", "gson", "quicktype"],
+  "contributes": {
+    "commands": [{ "id": "open", "title": "JSON in Code umwandeln …", "category": "JSON → Code" }],
+    "menus": { "commandPalette": [{ "command": "open" }] },
+    "settings": {
+      "title": "JSON → Code",
+      "items": [
+        { "key": "target", "type": "choice", "title": "Standard für Kotlin-Dateien", "default": "KOTLINX",
+          "options": [
+            { "value": "KOTLINX", "label": "kotlinx.serialization" },
+            { "value": "MOSHI", "label": "Moshi" },
+            { "value": "GSON", "label": "Gson" },
+            { "value": "KOTLIN_PLAIN", "label": "Ohne Bibliothek" }
+          ] }
+      ]
+    }
+  }
+}
