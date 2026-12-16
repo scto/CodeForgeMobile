@@ -33,7 +33,7 @@ FORMATTERS = [
 
 ZIG_VERSION, ZLS_VERSION = "0.17.1", "0.17.0"
 # Server, die neue Host-Funktionen brauchen (zls: tar.xz-Downloads, ziglang.org, PATH-Voranstellung).
-LSP_MIN_HOST = {"zls": "3.6.4"}
+LSP_MIN_HOST = {"zls": "3.6.4", "graphql-lsp": "3.15.0"}
 LIGHT_JSON_COMMIT = "5b6eb9a3f082c467eb080f9e47ea2ba0df80518a"
 
 # (name, label, languages, command, install) – `languages` = Sprach-IDs des Editors; mehrere Server je Plugin möglich
@@ -58,6 +58,8 @@ LSP = [
      "npm install -g vscode-langservers-extracted"),
     ("yaml-language-server", "YAML Language Server", [("yaml-language-server", ["yaml"], ["yaml-language-server", "--stdio"])],
      "npm install -g yaml-language-server"),
+    ("graphql-lsp", "GraphQL Language Server", [("graphql-lsp", ["graphql"], ["graphql-lsp", "server", "-m", "stream"])],
+     "npm install -g graphql-language-service-cli graphql"),
     # Zusatzserver für Web-Projekte („Zusätzlich starten“ neben HTML/CSS/TS bzw. den Framework-Suiten).
     ("tailwindcss", "Tailwind CSS IntelliSense",
      [("tailwindcss-language-server",
@@ -149,6 +151,7 @@ REQUIRES = {
     "pyright": [_r("pkg", "python", "python3"), NODE, _r("npm", "pyright", "pyright-langserver")],
     "web-langservers": [NODE, _r("npm", "vscode-langservers-extracted", "vscode-html-language-server")],
     "yaml-language-server": [NODE, _r("npm", "yaml-language-server")],
+    "graphql-lsp": [NODE, _r("npm", "graphql-language-service-cli", "graphql-lsp"), _r("npm", "graphql")],
     "tailwindcss": [NODE, _r("npm", "@tailwindcss/language-server", "tailwindcss-language-server")],
     "angular": [NODE, _r("npm", "typescript", "tsc"), _r("npm", "@angular/language-server", "ngserver")],
     "marksman": [_r("pkg", "marksman")],
@@ -325,7 +328,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.2.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.3.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):

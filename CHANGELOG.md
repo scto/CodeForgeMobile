@@ -33,6 +33,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Textbereiche im Editor farbig (Hintergrund und Rahmen, über `HighlightTextContainer` des Sora-Editors; Schriftfarbe
   bleibt beim Theme) und `IdeNavTarget.OpenProject(path)` wechselt das Projekt. Doku: `docs/plugins/api-referenz.md`
   Abschnitt 5b. / Plugin API 8: text decorations (background/border ranges) and opening a project.
+- **Zehn weitere Sprachen (Grammatik + Snippets, Store):** GraphQL, Terraform/HCL, Nix, Gleam, Elixir, Haskell,
+  OCaml, Julia, Solidity und C# als TextMate-Grammatik und Snippet-Paket; dazu das LSP-Plugin „GraphQL Language
+  Server“ (npm `graphql-language-service-cli`, ab App 3.15.0 auf der Freigabeliste). / Ten more languages (grammar +
+  snippets) and a GraphQL language server plugin.
+- **draw.io-Editor (Code-Plugin):** .drawio/.dio im eingebetteten draw.io-Editor (embed.diagrams.net, JSON-Protokoll)
+  bearbeiten, Speichern zurück in die Datei, optional automatisch; neue Diagramme per Befehl. / draw.io editor plugin.
 - **Sechs Code-Plugins für API 8:** Project Manager (Favoriten, zuletzt geöffnet, gefundene Projekte nach Typ), Better
   Comments, TODO Highlight, Rainbow Brackets, Indent Rainbow und Blockman; alle mit Einstellungen für Farben und
   Deckkraft, Klammern/Kommentare über einen gemeinsamen fehlertoleranten Scanner. Benötigen App 3.15.0. / Six new

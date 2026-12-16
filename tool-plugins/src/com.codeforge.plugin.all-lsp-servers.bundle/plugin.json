@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.all-lsp-servers.bundle",
   "name": "Alle Language Server (Bundle)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "apiVersion": 2,
   "publisher": "codeforge",
   "description": "Alle Language Server von CodeForge als Bundle. Die Programme selbst müssen installiert werden.",
@@ -20,6 +20,7 @@
       "com.codeforge.plugin.pyright.lsp",
       "com.codeforge.plugin.web-langservers.lsp",
       "com.codeforge.plugin.yaml-language-server.lsp",
+      "com.codeforge.plugin.graphql-lsp.lsp",
       "com.codeforge.plugin.tailwindcss.lsp",
       "com.codeforge.plugin.angular.lsp",
       "com.codeforge.plugin.marksman.lsp",

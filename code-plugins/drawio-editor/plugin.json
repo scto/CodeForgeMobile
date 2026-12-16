@@ -1,0 +1,33 @@
+{
+  "id": "com.codeforge.plugin.drawio-editor.code",
+  "name": "draw.io-Editor",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio- und .dio-Dateien im eingebetteten draw.io-Editor (embed.diagrams.net) bearbeiten – Formen, Bibliotheken, Seiten, Ebenen und Export wie in draw.io. Speichern schreibt das Diagramm-XML zurück in die Datei, auf Wunsch automatisch. Neue Diagramme per Befehl, Öffnen aus dem Dateibaum. Braucht eine Internetverbindung; die Ansicht lässt nur diagrams.net zu, Diagramme verlassen das Gerät nicht.",
+  "entryPointClass": "com.codeforge.plugin.drawioeditor.DrawioEditorPlugin",
+  "permissions": ["ui", "network", "files.read", "files.write", "commands"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/diagrams", "editors/visual"],
+  "tags": ["drawio", "diagrams.net", "diagram", "flowchart", "uml", "architecture"],
+  "contributes": {
+    "commands": [
+      { "id": "open", "title": "Im draw.io-Editor öffnen", "category": "draw.io" },
+      { "id": "new", "title": "Neues draw.io-Diagramm", "category": "draw.io" }
+    ],
+    "menus": {
+      "fileTree/context": [
+        { "command": "open", "when": "resourceExtname == .drawio || resourceExtname == .dio" },
+        { "command": "new" }
+      ],
+      "editor/context": [{ "command": "open", "when": "resourceExtname == .drawio || resourceExtname == .dio" }],
+      "commandPalette": [{ "command": "new", "when": "projectOpen" }, { "command": "open", "when": "editorOpen" }]
+    },
+    "settings": {
+      "title": "draw.io",
+      "items": [
+        { "key": "autosave", "type": "boolean", "title": "Automatisch speichern", "default": "false" }
+      ]
+    }
+  }
+}

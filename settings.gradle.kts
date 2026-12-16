@@ -149,6 +149,7 @@ include(
     ":code-plugins:indent-rainbow",
     ":code-plugins:blockman",
     ":code-plugins:project-manager",
+    ":code-plugins:drawio-editor",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

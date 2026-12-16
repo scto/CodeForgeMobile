@@ -17,7 +17,7 @@ class ToolPluginsValidTest {
 
     @Test
     fun `alle Tool-Plugins sind gueltig, deklarativ und haben Publisher codeforge`() {
-        assertEquals(59, manifests.size) // 42 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server, light-json-lsp, zls, Tailwind, Angular, marksman
+        assertEquals(60, manifests.size) // 43 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server, light-json-lsp, zls, Tailwind, Angular, marksman, graphql-lsp
         manifests.forEach { (dirName, m) ->
             assertEquals(dirName, m.id)
             assertEquals("codeforge", m.publisher)
@@ -39,7 +39,7 @@ class ToolPluginsValidTest {
         val lsp = manifests.values.flatMap { it.contributes.lspServers }
         val fmt = manifests.values.flatMap { it.contributes.formatters }
         assertEquals(8, fmt.size)
-        assertEquals(24, lsp.size)
+        assertEquals(25, lsp.size)
         (lsp.map { it.command } + fmt.map { it.command }).forEach { c ->
             assertTrue(c.toString(), !c.first().startsWith("/") && !c.first().contains("sh -c"))
         }
@@ -69,7 +69,7 @@ class ToolPluginsValidTest {
     @Test
     fun `Formatierer und Language Server deklarieren erlaubte Voraussetzungen`() {
         val withRequires = manifests.values.filter { it.id.endsWith(".formatter") || it.id.endsWith(".lsp") }
-        assertEquals(30, withRequires.size)
+        assertEquals(31, withRequires.size)
         withRequires.forEach { m ->
             assertTrue(m.id, m.contributes.requires.isNotEmpty())
             m.contributes.requires.forEach { assertTrue("${m.id}: ${it.name}", RequirementPolicy.isStoreAllowed(it)) }

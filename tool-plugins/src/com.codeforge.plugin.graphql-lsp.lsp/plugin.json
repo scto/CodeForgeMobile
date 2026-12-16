@@ -1,0 +1,43 @@
+{
+  "id": "com.codeforge.plugin.graphql-lsp.lsp",
+  "name": "GraphQL Language Server (Language Server)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Bindet GraphQL Language Server ein. Fehlende Programme installiert die App nach Bestätigung (sonst: npm install -g graphql-language-service-cli graphql).",
+  "permissions": [],
+  "contributes": {
+    "lspServers": [
+      {
+        "id": "graphql-lsp",
+        "label": "GraphQL Language Server",
+        "languages": [
+          "graphql"
+        ],
+        "command": [
+          "graphql-lsp",
+          "server",
+          "-m",
+          "stream"
+        ]
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "nodejs",
+        "check": "node"
+      },
+      {
+        "manager": "npm",
+        "name": "graphql-language-service-cli",
+        "check": "graphql-lsp"
+      },
+      {
+        "manager": "npm",
+        "name": "graphql"
+      }
+    ]
+  },
+  "minHostVersion": "3.15.0"
+}

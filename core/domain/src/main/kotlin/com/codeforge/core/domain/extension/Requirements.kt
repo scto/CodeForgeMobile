@@ -28,7 +28,7 @@ object RequirementPolicy {
             "vscode-langservers-extracted", "yaml-language-server", "intelephense", "sql-language-server", "sql-formatter",
             "dockerfile-language-server-nodejs", "@vue/language-server@2", "svelte-language-server", "@astrojs/language-server",
             "@tailwindcss/language-server", "@angular/language-server", "markdownlint-cli2",
-            "cspell", "@cspell/dict-de-de", "@cspell/dict-de-ch"
+            "cspell", "@cspell/dict-de-de", "@cspell/dict-de-ch", "graphql-language-service-cli", "graphql"
         ),
         RequirementManager.PIP to setOf("yamllint")
     )
