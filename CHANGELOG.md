@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Genaue Vorschau mit glibc-Java: „Couldn't create repository directory /data/data/com.termux/files/home/.m2“** –
+  die glibc von Termux setzt Termux-Pfade ein; Render-Tests und Vorschau-Daemon bekommen jetzt `user.home`, Temp-Ordner
+  und eine Hosts-Datei (DNS ohne `resolv.conf`) der App. / glibc Java now gets the app's home, temp dir and a hosts
+  file, so Robolectric no longer tries the Termux home and can download android-all.
+
 ## [3.15.5] - 2026-12-16
 
 ### Geändert

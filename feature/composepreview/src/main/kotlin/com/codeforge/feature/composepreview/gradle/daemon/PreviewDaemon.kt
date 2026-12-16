@@ -242,17 +242,19 @@ class PreviewDaemon private constructor(
         /**
          * Startet den Daemon mit [java] und Umgebung [env] und führt `initialize`/`initialized` aus. Antwortet der
          * Daemon vor dem Hochfahren (`booting`), folgen [DaemonEvent.Boot]-Meldungen bis `ready`.
+         * [extraProperties] kommen als `-D` dazu (z. B. Pfade für das Linux-JRE).
          */
         suspend fun start(
             descriptor: DaemonLaunchDescriptor,
             java: String,
             env: Map<String, String>,
             workspaceRoot: String,
-            tmpDir: File
+            tmpDir: File,
+            extraProperties: Map<String, String> = emptyMap()
         ): Pair<PreviewDaemon, Handshake> {
             val argDir = File(tmpDir, "cf-preview-daemon-${System.nanoTime()}").apply { mkdirs() }
             val argfile = File(argDir, "classpath.argfile").apply { writeText(descriptor.argfileContent()) }
-            val command = listOf(java) + descriptor.javaArguments(argfile, EDITOR_DEFAULTS)
+            val command = listOf(java) + descriptor.javaArguments(argfile, EDITOR_DEFAULTS + extraProperties)
             val process = withContext(Dispatchers.IO) {
                 ProcessBuilder(command)
                     .directory(File(descriptor.workingDirectory).takeIf { it.isDirectory })

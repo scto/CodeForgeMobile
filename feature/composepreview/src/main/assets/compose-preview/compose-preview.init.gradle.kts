@@ -458,7 +458,33 @@ if (codeforgePreviewGlibcJava != null && !composeAiPreviewIsIncludedBuild) {
                     // Schon festgelegt (von einem anderen Plugin gelesen)? Dann nicht den ganzen Build abbrechen.
                     runCatching { javaLauncher.set(launcher) }
                         .onFailure { logger.warn("CodeForge: glibc-Java für $path nicht gesetzt: ${it.message}") }
-                    doFirst { logger.lifecycle("CodeForge: $path läuft mit glibc-Java (${codeforgePreviewGlibcJava.absolutePath})") }
+                    // glibc von Termux hat feste Termux-Pfade: user.home wäre /data/data/com.termux/files/home (Robolectric
+                    // legt dort ~/.m2 an → „Couldn't create repository directory“), DNS sucht resolv.conf im Termux-Präfix.
+                    val cfHome = System.getenv("HOME") ?: gradle.gradleUserHomeDir.parentFile.absolutePath
+                    systemProperty("user.home", cfHome)
+                    environment("HOME", cfHome)
+                    doFirst {
+                        val tmp = temporaryDir.absolutePath
+                        systemProperty("java.io.tmpdir", tmp)
+                        environment("TMPDIR", tmp)
+                        val repoHosts = listOf("repo1.maven.org", "repo.maven.apache.org", "maven.google.com", "dl.google.com") +
+                            listOfNotNull(
+                                (systemProperties["robolectric.dependency.repo.url"] as? String)
+                                    ?.let { runCatching { java.net.URI(it).host }.getOrNull() }
+                            )
+                        val lines = repoHosts.distinct().flatMap { host ->
+                            runCatching { java.net.InetAddress.getAllByName(host).map { "${it.hostAddress} $host" } }
+                                .getOrDefault(emptyList())
+                        }
+                        if (lines.isNotEmpty()) {
+                            val hosts = java.io.File(temporaryDir, "hosts")
+                            hosts.writeText((listOf("127.0.0.1 localhost", "::1 localhost") + lines).joinToString("\n", postfix = "\n"))
+                            systemProperty("jdk.net.hosts.file", hosts.absolutePath)
+                        } else {
+                            logger.warn("CodeForge: keine Namensauflösung – Robolectric findet android-all nur in ~/.m2")
+                        }
+                        logger.lifecycle("CodeForge: $path läuft mit glibc-Java (${codeforgePreviewGlibcJava.absolutePath}), Home $cfHome")
+                    }
                 }
         }
     }

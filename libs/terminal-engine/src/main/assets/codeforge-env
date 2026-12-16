@@ -904,7 +904,9 @@ install_preview_glibc() {
 # CodeForge: Linux-JRE über den glibc-Lader (genaue Compose-Vorschau). termux-exec (bionic) darf nicht mitgeladen werden.
 D="$PG_DIR"
 unset LD_PRELOAD LD_LIBRARY_PATH
-exec "\$D/glibc/lib/ld-linux-aarch64.so.1" --library-path "\$D/glibc/lib" --argv0 "\$D/jre/bin/java" "\$D/jre/bin/java" "\$@"
+# Feste Termux-Pfade der glibc umgehen: Home und Temp der App (Aufrufer-Argumente danach überschreiben sie).
+T="\${TMPDIR:-\$HOME/.cache/tmp}"; mkdir -p "\$T" 2>/dev/null
+exec "\$D/glibc/lib/ld-linux-aarch64.so.1" --library-path "\$D/glibc/lib" --argv0 "\$D/jre/bin/java" "\$D/jre/bin/java" -Duser.home="\$HOME" -Djava.io.tmpdir="\$T" "\$@"
 PGEOF
   chmod 755 "$PG_DIR.new/bin/java"
   rm -rf "$PG_DIR"; mv "$PG_DIR.new" "$PG_DIR"; rm -rf "$work"

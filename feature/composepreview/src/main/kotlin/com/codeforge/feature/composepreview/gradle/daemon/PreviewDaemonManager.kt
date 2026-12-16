@@ -120,13 +120,17 @@ class PreviewDaemonManager @Inject constructor(private val logger: CfmLogger) {
     ): DaemonState {
         val java = resolveJava(descriptor) ?: return setState(k, DaemonState.Failed("java not found (JAVA_HOME)"))
         setState(k, DaemonState.Starting("starting", 0, 0))
+        val tmpDir = File(System.getProperty("java.io.tmpdir") ?: module.dir.absolutePath)
+        val env = TermuxEnvironment.environment()
         return runCatching {
+            val extra = if (java == PreviewGlibc.java().absolutePath) glibcProperties(env, tmpDir) else emptyMap()
             PreviewDaemon.start(
                 descriptor = descriptor,
                 java = java,
-                env = TermuxEnvironment.environment(),
+                env = env,
                 workspaceRoot = module.root.absolutePath,
-                tmpDir = File(System.getProperty("java.io.tmpdir") ?: module.dir.absolutePath)
+                tmpDir = tmpDir,
+                extraProperties = extra
             )
         }.fold(
             onSuccess = { (daemon, handshake) ->
@@ -200,6 +204,14 @@ class PreviewDaemonManager @Inject constructor(private val logger: CfmLogger) {
         _states.update { it + (k to state) }
         return state
     }
+
+    // Linux-JRE: Home/Temp der App und Hosts-Datei (glibc von Termux kennt nur Termux-Pfade, kein resolv.conf).
+    private suspend fun glibcProperties(env: Map<String, String>, tmpDir: File): Map<String, String> =
+        withContext(Dispatchers.IO) {
+            val dir = File(tmpDir, "cf-preview-glibc").apply { mkdirs() }
+            val hosts = PreviewGlibc.hostsFileContent()?.let { content -> File(dir, "hosts").apply { writeText(content) } }
+            PreviewGlibc.systemProperties(env["HOME"] ?: System.getProperty("user.home").orEmpty(), dir, hosts)
+        }
 
     private fun resolveJava(descriptor: DaemonLaunchDescriptor): String? {
         val candidates = listOfNotNull(
