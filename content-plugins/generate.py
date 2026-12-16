@@ -29,7 +29,7 @@ def pack(out, pid, folder):
 
 
 # Neue Mitglieder → neue Version, damit installierte Bundles das Update sehen.
-BUNDLE_VERSIONS = {"languages": "1.1.0"}  # 1.1.0: da, sv, nb, fi, cs, hu, uk, ko
+BUNDLE_VERSIONS = {"languages": "1.1.0", "grammars": "1.1.0", "snippets": "1.1.0"}  # languages 1.1.0: da, sv, nb, fi, cs, hu, uk, ko; grammars/snippets 1.1.0: zehn Sprachen (Runde 4d)
 
 
 def bundle(out, kind, title, ids):
