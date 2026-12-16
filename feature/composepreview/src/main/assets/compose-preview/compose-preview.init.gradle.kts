@@ -435,10 +435,29 @@ val codeforgePreviewGlibcJava: java.io.File? = listOfNotNull(
 if (codeforgePreviewGlibcJava != null && !composeAiPreviewIsIncludedBuild) {
     gradle.projectsEvaluated {
         allprojects {
+            // Eigener JavaLauncher statt `executable`: Mit Toolchain (z. B. jvmToolchain(17)) lehnt Gradle ein abweichendes
+            // `executable` ab („Toolchain from executable property does not match …“). Das Linux-JRE ist Java 21 und
+            // führt Klassen bis Version 21 aus.
+            val home = layout.projectDirectory.dir(codeforgePreviewGlibcJava.parentFile.parentFile.absolutePath)
+            val exe = layout.projectDirectory.file(codeforgePreviewGlibcJava.absolutePath)
+            val meta = object : org.gradle.jvm.toolchain.JavaInstallationMetadata {
+                override fun getLanguageVersion() = org.gradle.jvm.toolchain.JavaLanguageVersion.of(21)
+                override fun getJavaRuntimeVersion() = "21"
+                override fun getJvmVersion() = "21"
+                override fun getVendor() = "Eclipse Adoptium (CodeForge glibc)"
+                override fun getInstallationPath(): org.gradle.api.file.Directory = home
+                override fun isCurrentJvm() = false
+            }
+            val launcher = object : org.gradle.jvm.toolchain.JavaLauncher {
+                override fun getMetadata() = meta
+                override fun getExecutablePath(): org.gradle.api.file.RegularFile = exe
+            }
             tasks.withType(org.gradle.api.tasks.testing.Test::class.java)
                 .matching { it.name.startsWith("composePreview") }
                 .configureEach {
-                    executable = codeforgePreviewGlibcJava.absolutePath
+                    // Schon festgelegt (von einem anderen Plugin gelesen)? Dann nicht den ganzen Build abbrechen.
+                    runCatching { javaLauncher.set(launcher) }
+                        .onFailure { logger.warn("CodeForge: glibc-Java für $path nicht gesetzt: ${it.message}") }
                     doFirst { logger.lifecycle("CodeForge: $path läuft mit glibc-Java (${codeforgePreviewGlibcJava.absolutePath})") }
                 }
         }

@@ -35,6 +35,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **Genaue Vorschau mit glibc-Java: „Toolchain from `executable` property does not match toolchain from
+  `javaLauncher` property“** bei Projekten mit Toolchain (z. B. `jvmToolchain(17)`): Das Init-Skript setzt jetzt einen
+  eigenen `JavaLauncher` (Linux-JRE 21) statt `executable`. / glibc Java now set as JavaLauncher, so projects with a
+  Java toolchain no longer fail.
 - **apksigner startete aus der App nicht** („Cannot run program …/apksigner: error=2“ in APK-Analyse und Signieren):
   `apksigner` ist ein Skript mit `#!/bin/bash`, das es unter Android nicht gibt; termux-exec greift nur im Terminal.
   Neuer `ScriptLauncher` (`:libs:terminal-engine`) stellt den Interpreter aus `$PREFIX/bin` voran. / apksigner now
