@@ -11,6 +11,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.3] - 2026-12-16
+
+### Hinzugefügt
+- plugins: Runde 5 – Version Lens, Lint-Berichte, Coverage Gutters, JSON → Code, Dateiverlauf, Log-Helfer
+- composepreview: Prototyp Linux-Laufzeit (glibc + JRE 21) für die genaue Vorschau
+
+### Geändert
+- update.json: 3.15.2 (31502)
+
+### Behoben
+- build,signing: apksigner-Skript aus der App starten (Shebang /bin/bash)
+
 ## [3.15.2] - 2026-12-16
 
 ### Geändert
