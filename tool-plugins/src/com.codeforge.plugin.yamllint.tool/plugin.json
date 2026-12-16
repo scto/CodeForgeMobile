@@ -1,0 +1,50 @@
+{
+  "id": "com.codeforge.plugin.yamllint.tool",
+  "name": "yamllint",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Prüft alle YAML-Dateien des Projekts (*.yml, *.yaml – Workflows, docker-compose, Konfigurationen) mit yamllint: Syntax, doppelte Schlüssel, Einrückung, Zeilenlänge, Wahrheitswerte. Konfiguration aus .yamllint im Projekt. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "yamllint: Projekt prüfen",
+        "description": "Alle YAML-Dateien prüfen",
+        "command": [
+          "bash",
+          "-c",
+          "find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f \\( -name '*.yml' -o -name '*.yaml' \\) -print0 | xargs -0 -r yamllint -f parsable && echo 'yamllint: keine Befunde.'"
+        ],
+        "timeoutSeconds": 300
+      },
+      {
+        "id": "check-strict",
+        "label": "yamllint: streng",
+        "description": "Warnungen wie Fehler behandeln (--strict)",
+        "command": [
+          "bash",
+          "-c",
+          "find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f \\( -name '*.yml' -o -name '*.yaml' \\) -print0 | xargs -0 -r yamllint --strict -f parsable && echo 'yamllint: keine Befunde.'"
+        ],
+        "timeoutSeconds": 300
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "python",
+        "check": "python3"
+      },
+      {
+        "manager": "pip",
+        "name": "yamllint",
+        "check": "yamllint"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

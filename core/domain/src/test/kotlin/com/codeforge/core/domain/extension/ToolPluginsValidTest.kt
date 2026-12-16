@@ -17,7 +17,7 @@ class ToolPluginsValidTest {
 
     @Test
     fun `alle Tool-Plugins sind gueltig, deklarativ und haben Publisher codeforge`() {
-        assertEquals(56, manifests.size) // 39 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server, light-json-lsp, zls, Tailwind, Angular, marksman
+        assertEquals(58, manifests.size) // 41 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server, light-json-lsp, zls, Tailwind, Angular, marksman
         manifests.forEach { (dirName, m) ->
             assertEquals(dirName, m.id)
             assertEquals("codeforge", m.publisher)
@@ -50,7 +50,7 @@ class ToolPluginsValidTest {
     @Test
     fun `Werkzeug-Plugins haben shell-Berechtigung, Skript und python als Voraussetzung`() {
         // Werkzeugketten aus TOOLCHAIN_PLUGINS (generate.py): Befehle direkt, Programm als Paket-Voraussetzung.
-        val toolchains = setOf("flutter-sdk", "rust-toolchain", "shellcheck", "markdownlint")
+        val toolchains = setOf("flutter-sdk", "rust-toolchain", "shellcheck", "markdownlint", "yamllint", "ktlint")
             .mapTo(HashSet()) { "com.codeforge.plugin.$it.tool" }
         val tools = manifests.values.filter { it.id.endsWith(".tool") && it.id !in toolchains }
         assertEquals(10, tools.size)

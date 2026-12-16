@@ -1,0 +1,53 @@
+{
+  "id": "com.codeforge.plugin.ktlint.tool",
+  "name": "ktlint",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Prüft Kotlin-Quellen und Gradle-Skripte (*.kt, *.kts) des Projekts mit ktlint (offizieller Kotlin-Stil, Einstellungen aus .editorconfig) und formatiert auf Wunsch automatisch. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "ktlint: Projekt prüfen",
+        "description": "Alle .kt- und .kts-Dateien prüfen",
+        "command": [
+          "ktlint",
+          "--relative",
+          "**/*.kt",
+          "**/*.kts",
+          "!**/build/**",
+          "!**/.gradle/**"
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "format",
+        "label": "ktlint: formatieren",
+        "description": "Automatisch behebbare Verstöße korrigieren (-F)",
+        "command": [
+          "ktlint",
+          "--relative",
+          "-F",
+          "**/*.kt",
+          "**/*.kts",
+          "!**/build/**",
+          "!**/.gradle/**"
+        ],
+        "timeoutSeconds": 600,
+        "confirm": "Ändert Kotlin-Dateien im Projekt. Vorher committen."
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "ktlint",
+        "check": "ktlint"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

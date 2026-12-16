@@ -29,7 +29,7 @@ object RequirementPolicy {
             "dockerfile-language-server-nodejs", "@vue/language-server@2", "svelte-language-server", "@astrojs/language-server",
             "@tailwindcss/language-server", "@angular/language-server", "markdownlint-cli2"
         ),
-        RequirementManager.PIP to emptySet()
+        RequirementManager.PIP to setOf("yamllint")
     )
 
     private const val AARCH64 = "aarch64"

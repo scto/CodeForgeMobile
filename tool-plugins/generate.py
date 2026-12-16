@@ -460,6 +460,10 @@ RUST_HELLO = ("set -e; d=\"${TMPDIR:-/tmp}/cf-rust-check\"; rm -rf \"$d\"; cargo
 SHELLCHECK_ALL = ("find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f "
                   "\\( -name '*.sh' -o -name '*.bash' -o -name '*.ksh' -o -name gradlew \\) -print0 "
                   "| xargs -0 -r shellcheck -f gcc && echo 'ShellCheck: keine Befunde.'")
+YAMLLINT_ALL = ("find . \\( -name node_modules -o -name build -o -name .git -o -name .gradle \\) -prune -o -type f "
+                "\\( -name '*.yml' -o -name '*.yaml' \\) -print0 | xargs -0 -r yamllint -f parsable "
+                "&& echo 'yamllint: keine Befunde.'")
+KTLINT_GLOBS = ["**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**"]
 TOOLCHAIN_PLUGINS = [
     ("flutter-sdk", "Flutter SDK",
      "Installiert Flutter 3.47.8 mit Dart für Android-arm64 (nullij/flutter-sdk-android-arm64, gespiegelt in "
@@ -510,6 +514,22 @@ TOOLCHAIN_PLUGINS = [
       _t("fix", "markdownlint: automatisch korrigieren", "Behebbare Verstöße in allen .md-Dateien korrigieren",
          ["markdownlint-cli2", "--fix", "**/*.md", "#node_modules", "#**/build", "#.git"], 300,
          confirm="Ändert Markdown-Dateien im Projekt. Vorher committen.")]),
+    # Nach redhat.vscode-yaml-Begleitern (yamllint, GPL-3.0 – nur als externes Programm über pip) und
+    # ktlint (pinterest/ktlint, MIT; VS-Code: esafirm.kotlin-formatter).
+    ("yamllint", "yamllint",
+     "Prüft alle YAML-Dateien des Projekts (*.yml, *.yaml – Workflows, docker-compose, Konfigurationen) mit yamllint: "
+     "Syntax, doppelte Schlüssel, Einrückung, Zeilenlänge, Wahrheitswerte. Konfiguration aus .yamllint im Projekt.",
+     [_r("pkg", "python", "python3"), _r("pip", "yamllint", "yamllint")],
+     [_t("check", "yamllint: Projekt prüfen", "Alle YAML-Dateien prüfen", ["bash", "-c", YAMLLINT_ALL], 300),
+      _t("check-strict", "yamllint: streng", "Warnungen wie Fehler behandeln (--strict)",
+         ["bash", "-c", YAMLLINT_ALL.replace("yamllint -f parsable", "yamllint --strict -f parsable")], 300)]),
+    ("ktlint", "ktlint",
+     "Prüft Kotlin-Quellen und Gradle-Skripte (*.kt, *.kts) des Projekts mit ktlint (offizieller Kotlin-Stil, "
+     "Einstellungen aus .editorconfig) und formatiert auf Wunsch automatisch.",
+     [_r("pkg", "ktlint", "ktlint")],
+     [_t("check", "ktlint: Projekt prüfen", "Alle .kt- und .kts-Dateien prüfen", ["ktlint", "--relative", *KTLINT_GLOBS], 600),
+      _t("format", "ktlint: formatieren", "Automatisch behebbare Verstöße korrigieren (-F)",
+         ["ktlint", "--relative", "-F", *KTLINT_GLOBS], 600, confirm="Ändert Kotlin-Dateien im Projekt. Vorher committen.")]),
 ]
 FLUTTER_TEMPLATES = [f"com.codeforge.plugin.flutter-{n}.template" for n in
                      ("counter", "auth-flow", "banking-wallet", "food-delivery", "retail-pos", "team-chat", "widget-catalog")]

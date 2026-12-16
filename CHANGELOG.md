@@ -11,6 +11,23 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Plugins, Runde 2:** / Plugins, round 2:
+  - *EditorConfig* (`editorconfig.code`, nach EditorConfig.EditorConfig): liest `.editorconfig` (Glob-Muster, `root`,
+    `unset`), stellt Tabulatorbreite und echte Tabulatoren je Datei ein (und zurück), korrigiert beim Speichern
+    Zeilenenden, Leerraum am Zeilenende und die letzte Zeile; Statusleiste, Vorlage per Befehl. / Reads `.editorconfig`,
+    applies indentation per file and fixes line endings, trailing whitespace and final newline on save.
+  - *Lokale Historie* (`local-history.code`, nach xyz.local-history): Stand bei jedem Speichern (außerhalb des Projekts),
+    Seitenleiste „Historie“ mit Diff und Wiederherstellen. / Snapshot on every save, sidebar with diff and restore.
+  - *actionlint* (`actionlint.tool`): prüft GitHub-Actions-Workflows; Programm (Go, 1.7.12) für arm64-v8a,
+    armeabi-v7a und x86_64 im Plugin (`build_bintools.py`). / Lints GitHub Actions workflows, binary bundled.
+  - *yamllint* (über pip) und *ktlint* als Werkzeug-Plugins. / yamllint (pip) and ktlint as tool plugins.
+
+### Behoben / Fixed
+- Store: Plugins mit eingebautem Programm außerhalb der Sprach-Suiten (Harper, typos, actionlint) ließen sich nicht aus
+  dem Store installieren (`FirstPartySuitePolicy` erlaubte `bin/` nur für `*-suite`); Harper und typos 1.0.1 setzen
+  App 3.14.1 voraus. / Store installs of first-party plugins with bundled binaries failed; now allowed.
+
 ## [3.14.0] - 2026-12-16
 
 ### Hinzugefügt / Added
