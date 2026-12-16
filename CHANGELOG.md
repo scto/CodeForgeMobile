@@ -45,6 +45,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **Absturz im Tests-Tab beim Scrollen** („Key … was already used“): Dieselbe Testmethode kann mehrfach im Ergebnis
+  stehen (mehrere Varianten, Wiederholungen); die Zeilenschlüssel enthalten jetzt die Position. / Tests tab no longer
+  crashes when the same test appears more than once.
 - **KI-Agent zeigte Markdown roh** (`### Ursache`, ```` ```kotlin ````): Antworten werden jetzt dargestellt – Überschriften,
   Listen, Zitate, Trennlinien, Codeblöcke mit Sprache und „Kopieren“, Inline-Code, fett/kursiv und Links; auch während
   des Streamens (offener Codeblock). / Agent replies are now rendered as Markdown.

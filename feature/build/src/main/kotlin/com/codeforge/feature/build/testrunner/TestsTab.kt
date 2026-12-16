@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -157,10 +158,13 @@ fun TestsTab(
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    for (moduleSuite in state.filteredModuleSuites) {
+                    // Schlüssel mit Position: Dieselbe Testmethode kann mehrfach vorkommen (mehrere Varianten wie
+                    // testDebugUnitTest/testReleaseUnitTest, Wiederholungen, parametrisierte Tests) – doppelte Schlüssel
+                    // lassen LazyColumn abstürzen.
+                    state.filteredModuleSuites.forEachIndexed { moduleIndex, moduleSuite ->
                         val isModuleExpanded = expandedModules.getOrPut(moduleSuite.moduleGradlePath) { true }
 
-                        item(key = "module_${moduleSuite.moduleGradlePath}") {
+                        item(key = "module_${moduleIndex}_${moduleSuite.moduleGradlePath}") {
                             ModuleTreeRow(
                                 moduleSuite = moduleSuite,
                                 isExpanded = isModuleExpanded,
@@ -174,11 +178,12 @@ fun TestsTab(
                         }
 
                         if (isModuleExpanded) {
-                            for (classSuite in moduleSuite.classes) {
+                            moduleSuite.classes.forEachIndexed { classIndex, classSuite ->
                                 val classKey = "${moduleSuite.moduleGradlePath}:${classSuite.className}"
                                 val isClassExpanded = expandedClasses.getOrPut(classKey) { true }
+                                val rowKey = "${moduleIndex}_${classIndex}_$classKey"
 
-                                item(key = "class_$classKey") {
+                                item(key = "class_$rowKey") {
                                     ClassTreeRow(
                                         classSuite = classSuite,
                                         isExpanded = isClassExpanded,
@@ -197,10 +202,10 @@ fun TestsTab(
                                 }
 
                                 if (isClassExpanded) {
-                                    items(
+                                    itemsIndexed(
                                         items = classSuite.cases,
-                                        key = { case -> "$classKey:${case.name}" }
-                                    ) { testCase ->
+                                        key = { caseIndex, case -> "$rowKey:$caseIndex:${case.name}" }
+                                    ) { _, testCase ->
                                         MethodTreeRow(
                                             testCase = testCase,
                                             onClick = { onIntent(BuildUiIntent.SelectTestCase(testCase)) },
