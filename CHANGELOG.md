@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.5] - 2026-12-16
+
+### Geändert
+- update.json: 3.15.4 (31504)
+
+### Behoben
+- build: eindeutige Zeilenschlüssel im Tests-Tab (Absturz bei doppelten Testmethoden)
+
 ## [3.15.4] - 2026-12-16
 
 ### Geändert
