@@ -59,6 +59,8 @@ data class AssetStudioUiState(
     val output: IconOutput = IconOutput.ADAPTIVE_AND_PNG,
     /** Zusätzlich `<name>-playstore.png` (512 px) neben `res` erzeugen. */
     val playStore: Boolean = true,
+    /** Zusätzlich Icons für weitere Plattformen (iOS, macOS, Windows, Web/PWA). */
+    val platforms: Set<com.codeforge.feature.assetstudio.logic.IconPlatform> = emptySet(),
     /** Gesetzt nach dem Erzeugen, wenn das Manifest noch auf ein anderes Symbol zeigt. */
     val manifestOffer: ManifestOffer? = null,
 ) {
@@ -113,6 +115,8 @@ sealed interface AssetStudioIntent {
     data class AdaptiveSetChosen(val uriStrings: List<String>) : AssetStudioIntent
     /** Ausgabe wählen. */
     data class SetOutput(val output: IconOutput) : AssetStudioIntent
+    /** Weitere Plattform ein-/ausschalten. */
+    data class TogglePlatform(val platform: com.codeforge.feature.assetstudio.logic.IconPlatform) : AssetStudioIntent
     /** Play-Store-Symbol ein-/ausschalten. */
     data class SetPlayStore(val enabled: Boolean) : AssetStudioIntent
     /** Manifest wie angeboten anpassen. */

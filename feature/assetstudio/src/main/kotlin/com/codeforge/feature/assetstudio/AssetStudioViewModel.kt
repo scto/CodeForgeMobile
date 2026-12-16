@@ -15,6 +15,8 @@ import com.codeforge.feature.assetstudio.logic.IconRepos
 import com.codeforge.feature.assetstudio.logic.M3IconCatalog
 import com.codeforge.feature.assetstudio.logic.ManifestIconPatcher
 import com.codeforge.feature.assetstudio.logic.PlannedFile
+import com.codeforge.feature.assetstudio.logic.PlatformIcons
+import com.codeforge.feature.assetstudio.logic.PlatformTargets
 import com.codeforge.feature.assetstudio.logic.VectorXmlWriter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -74,6 +76,9 @@ class AssetStudioViewModel @Inject constructor(
             is AssetStudioIntent.SetScale -> _state.update { it.copy(scale = intent.scale.coerceIn(0.3f, 1f)) }
             is AssetStudioIntent.SetOutput -> _state.update { it.copy(output = intent.output) }
             is AssetStudioIntent.SetPlayStore -> _state.update { it.copy(playStore = intent.enabled) }
+            is AssetStudioIntent.TogglePlatform -> _state.update {
+                it.copy(platforms = if (intent.platform in it.platforms) it.platforms - intent.platform else it.platforms + intent.platform)
+            }
             AssetStudioIntent.ApplyManifest -> applyManifest()
             AssetStudioIntent.DismissManifest -> _state.update { it.copy(manifestOffer = null) }
             is AssetStudioIntent.ShowM3Picker -> _state.update { it.copy(showM3Picker = intent.show) }
@@ -221,7 +226,9 @@ class AssetStudioViewModel @Inject constructor(
                         StudioMode.DRAWABLE -> AssetFilePlanner.planDrawable(s.name, foreground)
                         StudioMode.ICON -> planIcon(s, source, foreground)
                     }
-                    AssetFilePlanner.write(resDir, files).size to resDir
+                    val written = AssetFilePlanner.write(resDir, files).size
+                    val extra = if (s.mode == StudioMode.ICON && s.platforms.isNotEmpty()) planPlatforms(s, source) else emptyList()
+                    written + AssetFilePlanner.write(File(rootPath), extra).size to resDir
                 }
             }
             _state.update { it.copy(isWorking = false) }
@@ -244,6 +251,17 @@ class AssetStudioViewModel @Inject constructor(
         if (s.output == IconOutput.PNG_ONLY) return pngs
         val mono = s.monochrome?.let { it.originalXml ?: VectorXmlWriter.toXml(it.vector, null) }
         return AssetFilePlanner.planAdaptiveIcon(s.name, foreground, StudioLayerLoader.backgroundSource(s), s.scale, mono) + pngs
+    }
+
+    private fun planPlatforms(s: AssetStudioUiState, source: StudioSource): List<PlannedFile> {
+        val motif = when (source) {
+            is StudioSource.Raster -> IconRenderer.Motif.Raster(source.image)
+            is StudioSource.Vector -> IconRenderer.Motif.Vector(source.vector, s.tintArgb?.let { Color(it) })
+        }
+        val zoom = if (s.fullBleed) IconRenderer.ADAPTIVE_ZOOM else 1f
+        val raster = PlatformRasterizer(motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale, zoom)
+        val root = File(rootPath)
+        return PlatformIcons.plan(s.platforms, PlatformTargets.detect(root), raster, PlatformIcons.appName(root))
     }
 
     private fun offerManifest(name: String, resDir: File) {

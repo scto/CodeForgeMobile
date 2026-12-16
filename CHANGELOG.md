@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
+- **Asset Studio – weitere Plattformen:** aus denselben Ebenen zusätzlich iOS (`AppIcon.appiconset` mit
+  `Contents.json`, deckend), macOS (`.icns`, in Flutter auch `appiconset`, Raster 824/1024), Windows (`.ico` mit
+  PNG-Einträgen) und Web/PWA (Favicons, `favicon.ico`, apple-touch-icon, maskierbare Icons, `site.webmanifest`,
+  HTML-Ausschnitt); Flutter- und KMP-Ordner werden erkannt, sonst `app-icons/`. / Generates iOS, macOS, Windows and
+  web/PWA icons from the same layers.
 - **Asset Studio – Icon-Sammlungen von GitHub:** im Symbolkatalog neben den Material-Icons eigene Sammlungen
   hinzufügen (`owner/repo[/ordner]` oder GitHub-Link) oder aus Vorlagen wählen (Lucide, Tabler, Phosphor, Heroicons,
   Feather, Bootstrap, Ionicons, Fluent UI, Simple Icons); Liste per Tree-API einmal geladen und zwischengespeichert,

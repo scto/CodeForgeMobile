@@ -3649,4 +3649,10 @@
     <string name="assetstudio_repo_error">Sammlung konnte nicht geladen werden</string>
     <string name="assetstudio_repo_empty">Keine Icons gefunden</string>
     <string name="assetstudio_repo_license">Lizenz: %1$s · %2$d Icons</string>
+    <string name="assetstudio_platforms">Weitere Plattformen</string>
+    <string name="assetstudio_platform_ios">iOS</string>
+    <string name="assetstudio_platform_macos">macOS</string>
+    <string name="assetstudio_platform_windows">Windows (.ico)</string>
+    <string name="assetstudio_platform_web">Web / PWA</string>
+    <string name="assetstudio_platforms_hint">Aus denselben Ebenen: iOS AppIcon.appiconset mit Contents.json, macOS .icns (in Flutter auch appiconset), Windows .ico sowie Web-Favicons, PWA-Icons und Manifest. Flutter- und KMP-Ordner (ios/Runner, iosApp, macos/Runner, windows/runner, web) werden erkannt, sonst landen die Dateien in app-icons/.</string>
 </resources>

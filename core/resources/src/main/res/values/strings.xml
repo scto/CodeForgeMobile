@@ -3649,4 +3649,10 @@
     <string name="assetstudio_repo_error">Collection could not be loaded</string>
     <string name="assetstudio_repo_empty">No icons found</string>
     <string name="assetstudio_repo_license">License: %1$s · %2$d icons</string>
+    <string name="assetstudio_platforms">More platforms</string>
+    <string name="assetstudio_platform_ios">iOS</string>
+    <string name="assetstudio_platform_macos">macOS</string>
+    <string name="assetstudio_platform_windows">Windows (.ico)</string>
+    <string name="assetstudio_platform_web">Web / PWA</string>
+    <string name="assetstudio_platforms_hint">From the same layers: iOS AppIcon.appiconset with Contents.json, macOS .icns (and appiconset in Flutter), Windows .ico and web favicons, PWA icons and manifest. Flutter and KMP folders (ios/Runner, iosApp, macos/Runner, windows/runner, web) are detected; otherwise the files go to app-icons/.</string>
 </resources>

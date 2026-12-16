@@ -3491,4 +3491,10 @@
     <string name="assetstudio_repo_error">无法加载图标集</string>
     <string name="assetstudio_repo_empty">未找到图标</string>
     <string name="assetstudio_repo_license">许可证：%1$s · %2$d 个图标</string>
+    <string name="assetstudio_platforms">更多平台</string>
+    <string name="assetstudio_platform_ios">iOS</string>
+    <string name="assetstudio_platform_macos">macOS</string>
+    <string name="assetstudio_platform_windows">Windows (.ico)</string>
+    <string name="assetstudio_platform_web">Web / PWA</string>
+    <string name="assetstudio_platforms_hint">基于相同图层：iOS AppIcon.appiconset（含 Contents.json）、macOS .icns（Flutter 中另含 appiconset）、Windows .ico 以及网页 favicon、PWA 图标和清单。可识别 Flutter 和 KMP 目录（ios/Runner、iosApp、macos/Runner、windows/runner、web），否则文件写入 app-icons/。</string>
 </resources>

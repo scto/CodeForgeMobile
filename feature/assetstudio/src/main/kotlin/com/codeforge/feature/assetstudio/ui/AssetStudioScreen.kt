@@ -1,5 +1,8 @@
 package com.codeforge.feature.assetstudio.ui
 
+import com.codeforge.feature.assetstudio.logic.IconPlatform
+import androidx.compose.foundation.horizontalScroll
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material3.Card
 import androidx.compose.foundation.BorderStroke
@@ -298,6 +301,13 @@ fun AssetStudioScreen(
     }
 }
 
+private fun platformLabel(platform: IconPlatform): Int = when (platform) {
+    IconPlatform.IOS -> R.string.assetstudio_platform_ios
+    IconPlatform.MACOS -> R.string.assetstudio_platform_macos
+    IconPlatform.WINDOWS -> R.string.assetstudio_platform_windows
+    IconPlatform.WEB -> R.string.assetstudio_platform_web
+}
+
 private fun shapeLabel(shape: IconShape): Int = when (shape) {
     IconShape.CIRCLE -> R.string.assetstudio_shape_circle
     IconShape.SQUARE -> R.string.assetstudio_shape_square
@@ -392,6 +402,17 @@ private fun OutputCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) 
                 onCheckedChange = { onIntent(AssetStudioIntent.SetPlayStore(it)) },
             )
             Text(stringRes(R.string.assetstudio_output_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+            Text(stringRes(R.string.assetstudio_platforms), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                IconPlatform.entries.forEach { p ->
+                    CfChip(
+                        label = stringRes(platformLabel(p)),
+                        selected = p in state.platforms,
+                        onClick = { onIntent(AssetStudioIntent.TogglePlatform(p)) },
+                    )
+                }
+            }
+            Text(stringRes(R.string.assetstudio_platforms_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
     }
 }
