@@ -1,0 +1,73 @@
+{
+  "id": "com.codeforge.plugin.svg-tools.code",
+  "name": "SVG-Werkzeuge",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von SVG (jock.svg): Vorschau der aktiven SVG-Datei (auch ungespeichert, mit Schachbrett und Zoom), Verkleinern (Kommentare, Metadaten, Editor-Attribute von Inkscape/Sodipodi/Illustrator entfernen, Zahlen runden, Leerraum kürzen) und Formatieren (sauber eingerückt).",
+  "entryPointClass": "com.codeforge.plugin.svgtools.SvgToolsPlugin",
+  "permissions": [
+    "ui",
+    "editor",
+    "commands"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "languages/svg",
+    "tools/assets"
+  ],
+  "tags": [
+    "svg",
+    "minify",
+    "pretty",
+    "preview",
+    "vector"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "minify",
+        "title": "SVG verkleinern",
+        "category": "SVG"
+      },
+      {
+        "id": "pretty",
+        "title": "SVG formatieren",
+        "category": "SVG"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "minify"
+        },
+        {
+          "command": "pretty"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "minify",
+          "when": "editorOpen"
+        },
+        {
+          "command": "pretty",
+          "when": "editorOpen"
+        }
+      ]
+    },
+    "settings": {
+      "title": "SVG-Werkzeuge",
+      "items": [
+        {
+          "key": "precision",
+          "type": "number",
+          "title": "Nachkommastellen beim Verkleinern",
+          "default": "3",
+          "min": 0,
+          "max": 8
+        }
+      ]
+    }
+  }
+}

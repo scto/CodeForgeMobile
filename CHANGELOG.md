@@ -29,6 +29,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   foreground, background and monochrome layers (full 108 dp, written unchanged).
 
 ### Hinzugefügt / Added
+- **Plugins, Runde 4a:** / Plugins, round 4a:
+  - *Git Graph* (nach mhutchie.git-graph): Commit-Graph mit Spuren und Ref-Schildchen, Details, Auschecken,
+    Branch/Tag, Cherry-Pick, Revert, Reset. / Commit graph with actions.
+  - *Code Runner* (nach formulahendry.code-runner): aktive Datei im Terminal ausführen (35 Sprachen, eigene Befehle).
+  - *Conventional Commits*: Commit-Nachricht per Formular mit Prüfung, direkt committen.
+  - *Archiv-Browser*: ZIP/JAR/APK/AAR/AAB/VSIX/TAR/TGZ/GZ durchsuchen, Texte ansehen, entpacken (Zip-Slip-sicher).
+  - *PDF-Viewer* (PdfRenderer), *Office-Viewer* (DOCX/XLSX/PPTX), *Medien-Viewer* (Audio/Video mit Metadaten).
+  - *SVG-Werkzeuge*: Vorschau, Verkleinern, Formatieren. *PlantUML-Vorschau* über PlantUML-Server (einstellbar).
 - **Plugin Bilder-Galerie** (`image-gallery.code`, nach Image Asset Manager / Flutter Asset Viewer): alle Bilder des
   Projekts als Raster in der Seitenleiste, Suche, Format-Filter, große Vorschau mit Abmessungen, Pfad kopieren und
   Referenz (`R.drawable.x`, `@drawable/x`, Asset-Pfad) einfügen. / Image gallery sidebar plugin.

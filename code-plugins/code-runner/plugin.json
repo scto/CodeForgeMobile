@@ -1,0 +1,69 @@
+{
+  "id": "com.codeforge.plugin.code-runner.code",
+  "name": "Code Runner",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Code Runner (formulahendry.code-runner): führt die aktive Datei mit einem Tipp im Terminal aus – Python, JavaScript, TypeScript, Kotlin-Skript, Kotlin, Java, C, C++, Go, Rust, Dart, Bash, Lua, PHP, Ruby, Perl, R, Swift und mehr. Vorher wird gespeichert; Befehle je Endung lassen sich in den Einstellungen überschreiben (Platzhalter $file, $dir, $name, $nameNoExt).",
+  "entryPointClass": "com.codeforge.plugin.coderunner.CodeRunnerPlugin",
+  "permissions": [
+    "editor",
+    "commands"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "tools/run"
+  ],
+  "tags": [
+    "run",
+    "runner",
+    "execute",
+    "script",
+    "terminal"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "run",
+        "title": "Code ausführen",
+        "category": "Code Runner"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "run"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "run",
+          "when": "editorOpen"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "run",
+        "key": "ctrl+alt+n"
+      }
+    ],
+    "settings": {
+      "title": "Code Runner",
+      "items": [
+        {
+          "key": "saveFirst",
+          "type": "boolean",
+          "title": "Vor dem Ausführen speichern",
+          "default": "true"
+        },
+        {
+          "key": "overrides",
+          "type": "text",
+          "title": "Eigene Befehle (endung=befehl; …)",
+          "default": ""
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "com.codeforge.plugin.conventional-commits.code",
+  "name": "Conventional Commits",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Conventional Commits (vivaxy.vscode-conventional-commits): Commit-Nachrichten per Formular – Typ (feat, fix, docs, refactor …), Bereich, Breaking Change, Zusammenfassung, Text und Fußzeilen (Closes #12). Vorschau mit Längenprüfung, Commit direkt (wahlweise mit allen Änderungen) oder Nachricht kopieren.",
+  "entryPointClass": "com.codeforge.plugin.conventionalcommits.ConventionalCommitsPlugin",
+  "permissions": [
+    "ui",
+    "shell",
+    "commands",
+    "files.read"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "tools/vcs"
+  ],
+  "tags": [
+    "git",
+    "commit",
+    "conventional-commits",
+    "changelog",
+    "semver"
+  ],
+  "contributes": {
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "git",
+        "check": "git"
+      }
+    ],
+    "commands": [
+      {
+        "id": "open",
+        "title": "Conventional Commit erstellen",
+        "category": "Git"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "projectOpen"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "com.codeforge.plugin.media-viewer.code",
+  "name": "Medien-Viewer",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von omni-viewer: spielt Audio (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS) und Video (MP4, WEBM, MKV, 3GP, MOV) direkt in der App ab und zeigt Dauer, Auflösung, Bitrate, Codec und Titel.",
+  "entryPointClass": "com.codeforge.plugin.mediaviewer.MediaViewerPlugin",
+  "permissions": [
+    "ui",
+    "commands",
+    "files.read"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "viewers/media"
+  ],
+  "tags": [
+    "audio",
+    "video",
+    "mp3",
+    "mp4",
+    "player",
+    "media"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Im Medien-Viewer öffnen",
+        "category": "Medien"
+      }
+    ],
+    "menus": {
+      "fileTree/context": [
+        {
+          "command": "open"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "open"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "editorOpen"
+        }
+      ]
+    }
+  }
+}

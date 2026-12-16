@@ -131,6 +131,15 @@ include(
     ":code-plugins:adb-wireless",
     ":code-plugins:github-actions",
     ":code-plugins:mermaid-preview",
+    ":code-plugins:git-graph",
+    ":code-plugins:code-runner",
+    ":code-plugins:conventional-commits",
+    ":code-plugins:archive-viewer",
+    ":code-plugins:pdf-viewer",
+    ":code-plugins:office-viewer",
+    ":code-plugins:media-viewer",
+    ":code-plugins:svg-tools",
+    ":code-plugins:plantuml-preview",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

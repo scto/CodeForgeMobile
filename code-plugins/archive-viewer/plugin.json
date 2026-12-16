@@ -1,0 +1,57 @@
+{
+  "id": "com.codeforge.plugin.archive-viewer.code",
+  "name": "Archiv-Browser",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von ZipFS und VSCode Archive: ZIP, JAR, APK, AAR, AAB, VSIX, WAR, TAR, TAR.GZ/TGZ und GZ durchsuchen – Einträge mit Größe und Datum, Suche, Textdateien direkt ansehen, einzelne Einträge oder alles entpacken (neben das Archiv).",
+  "entryPointClass": "com.codeforge.plugin.archiveviewer.ArchiveViewerPlugin",
+  "permissions": [
+    "ui",
+    "commands",
+    "files.read",
+    "files.write",
+    "editor"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "viewers/archives",
+    "tools/files"
+  ],
+  "tags": [
+    "zip",
+    "jar",
+    "apk",
+    "aar",
+    "tar",
+    "archive",
+    "extract"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Im Archiv-Browser öffnen",
+        "category": "Archiv"
+      }
+    ],
+    "menus": {
+      "fileTree/context": [
+        {
+          "command": "open"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "open"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "editorOpen"
+        }
+      ]
+    }
+  }
+}

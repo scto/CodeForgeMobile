@@ -1,0 +1,38 @@
+{
+  "id": "com.codeforge.plugin.plantuml-preview.code",
+  "name": "PlantUML-Vorschau",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von PlantUML (jebbs.plantuml): Vorschau von .puml/.plantuml/.pu und von @startuml-Blöcken in Markdown – gerendert als SVG über einen PlantUML-Server (Standard: plantuml.com, eigener Server einstellbar). Nur der Diagrammtext wird gesendet; mehrere Diagramme je Datei.",
+  "entryPointClass": "com.codeforge.plugin.plantumlpreview.PlantUmlPreviewPlugin",
+  "permissions": [
+    "ui",
+    "network"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "languages/diagrams",
+    "viewers/diagrams"
+  ],
+  "tags": [
+    "plantuml",
+    "uml",
+    "diagram",
+    "preview",
+    "sequence"
+  ],
+  "contributes": {
+    "settings": {
+      "title": "PlantUML",
+      "items": [
+        {
+          "key": "server",
+          "type": "text",
+          "title": "PlantUML-Server",
+          "default": "https://www.plantuml.com/plantuml"
+        }
+      ]
+    }
+  }
+}

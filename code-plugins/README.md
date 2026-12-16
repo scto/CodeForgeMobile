@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Fünfundzwanzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Vierunddreißig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -29,6 +29,15 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `path-intellisense` | `com.codeforge.plugin.path-intellisense.code` | Pfad-Vervollständigung in Strings, Hover mit Typ und Größe | `editor`, `files.read` | Start |
 | `auto-rename-tag` | `com.codeforge.plugin.auto-rename-tag.code` | Partner-Tag beim Umbenennen nachziehen (HTML, XML, Vue, Svelte, JSX) | `editor` | Start |
 | `image-gallery` | `com.codeforge.plugin.image-gallery.code` | Bilder des Projekts als Raster, Suche, Format-Filter, Vorschau, Referenz einfügen | `ui`, `editor`, `files.read`, `commands`, `project-events` | Start |
+| `git-graph` | `com.codeforge.plugin.git-graph.code` | Commit-Graph mit Spuren, Details und Aktionen | `ui`, `shell`, `files.read`, `commands`, `project-events` | Start |
+| `code-runner` | `com.codeforge.plugin.code-runner.code` | Aktive Datei im Terminal ausführen | `editor`, `commands` | Start |
+| `conventional-commits` | `com.codeforge.plugin.conventional-commits.code` | Commit-Nachricht per Formular | `ui`, `shell`, `commands`, `files.read` | Start |
+| `archive-viewer` | `com.codeforge.plugin.archive-viewer.code` | ZIP/TAR durchsuchen und entpacken | `ui`, `commands`, `files.read`, `files.write`, `editor` | Start |
+| `pdf-viewer` | `com.codeforge.plugin.pdf-viewer.code` | PDF ansehen (PdfRenderer) | `ui`, `commands`, `files.read` | Start |
+| `office-viewer` | `com.codeforge.plugin.office-viewer.code` | DOCX, XLSX, PPTX lesen | `ui`, `commands`, `files.read` | Start |
+| `media-viewer` | `com.codeforge.plugin.media-viewer.code` | Audio und Video abspielen | `ui`, `commands`, `files.read` | Start |
+| `svg-tools` | `com.codeforge.plugin.svg-tools.code` | SVG-Vorschau, Verkleinern, Formatieren | `ui`, `editor`, `commands` | Start |
+| `plantuml-preview` | `com.codeforge.plugin.plantuml-preview.code` | PlantUML-Vorschau über Server | `ui`, `network` | Start |
 | `adb-wireless` | `com.codeforge.plugin.adb-wireless.code` | ADB über WLAN: Koppeln (Code), Verbinden, Geräte, APK installieren und starten, Logcat | `ui`, `shell`, `commands`, `files.read` | Start |
 | `github-actions` | `com.codeforge.plugin.github-actions.code` | Workflow-Läufe, Jobs, Schritte, Logs; Neustart und Abbruch (Token) | `ui`, `network`, `files.read`, `commands` | Start |
 | `mermaid-preview` | `com.codeforge.plugin.mermaid-preview.code` | Mermaid-Diagramme aus Markdown und .mmd (Mermaid 12.4.1, einmal geladen, SHA-256) | `ui`, `network` | `onLanguage:markdown`, `onFileOpen:*.{mmd,mermaid}` |

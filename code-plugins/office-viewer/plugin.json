@@ -1,0 +1,54 @@
+{
+  "id": "com.codeforge.plugin.office-viewer.code",
+  "name": "Office-Viewer",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Office Viewer (cweijan.vscode-office): DOCX (Absätze, Überschriften, Listen, Tabellen als Text), XLSX (Tabellenblätter als Raster mit gemeinsamen Zeichenketten, Zahlen und Formeln als Werte) und PPTX (Texte je Folie) lesen – ohne Netz und ohne Office-App.",
+  "entryPointClass": "com.codeforge.plugin.officeviewer.OfficeViewerPlugin",
+  "permissions": [
+    "ui",
+    "commands",
+    "files.read"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "viewers/documents"
+  ],
+  "tags": [
+    "docx",
+    "xlsx",
+    "pptx",
+    "office",
+    "word",
+    "excel",
+    "viewer"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Im Office-Viewer öffnen",
+        "category": "Office"
+      }
+    ],
+    "menus": {
+      "fileTree/context": [
+        {
+          "command": "open"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "open"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "editorOpen"
+        }
+      ]
+    }
+  }
+}
