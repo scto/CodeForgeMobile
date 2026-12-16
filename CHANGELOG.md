@@ -35,6 +35,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **„Neu starten“ des warmen Renderers meldete „keine Startbeschreibung“**, obwohl die Vorbereitung durchlief: War
+  der Gradle-Task UP-TO-DATE, blieb die Startbeschreibung unverändert und der Renderer startete nicht. Nach erfolgreicher
+  Vorbereitung startet er jetzt direkt aus der vorhandenen Beschreibung. / Warm renderer now starts right after a
+  successful preparation, even when the Gradle task was up to date.
 - **Genaue Vorschau mit glibc-Java: „Toolchain from `executable` property does not match toolchain from
   `javaLauncher` property“** bei Projekten mit Toolchain (z. B. `jvmToolchain(17)`): Das Init-Skript setzt jetzt einen
   eigenen `JavaLauncher` (Linux-JRE 21) statt `executable`. / glibc Java now set as JavaLauncher, so projects with a

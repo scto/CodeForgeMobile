@@ -407,14 +407,17 @@ class ComposePreviewViewModel @Inject constructor(
                 if (error != null) {
                     _uiState.update { it.copy(gradle = it.gradle.copy(daemon = daemonManager.state(module), runError = error)) }
                 } else {
-                    // Erfolg: Die Abfrage in watchGradle startet den Daemon, sobald die Startbeschreibung neu ist.
+                    // Erfolg: Daemon direkt aus der Startbeschreibung starten. Nicht auf eine neue Datei warten – war der
+                    // Task UP-TO-DATE, bleibt sie unverändert und die Abfrage in watchGradle merkt nichts.
                     viewModelScope.launch {
-                        delay(GRADLE_POLL_MS * DESCRIPTOR_WAIT_POLLS)
-                        val shown = _uiState.value.gradle.daemon
-                        if (shown is DaemonState.Starting && shown.phase == "gradle" && daemonManager.state(module) !is DaemonState.Starting) {
-                            _uiState.update {
-                                it.copy(gradle = it.gradle.copy(daemon = daemonManager.state(module), runError = GradleRunError.NoDescriptor))
-                            }
+                        val state = daemonManager.ensure(module)
+                        _uiState.update {
+                            it.copy(
+                                gradle = it.gradle.copy(
+                                    daemon = state,
+                                    runError = if (state is DaemonState.NeedsBootstrap) GradleRunError.NoDescriptor else null
+                                )
+                            )
                         }
                     }
                 }
@@ -622,7 +625,6 @@ class ComposePreviewViewModel @Inject constructor(
         /** Wartezeit nach der letzten Tippänderung, bevor neu gerendert wird. */
         const val TYPING_DEBOUNCE_MS = 250L
         const val GRADLE_POLL_MS = 2_000L
-        const val DESCRIPTOR_WAIT_POLLS = 3
         const val LOG_TAG = "ComposePreview"
     }
 }
