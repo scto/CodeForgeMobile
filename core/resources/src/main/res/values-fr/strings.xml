@@ -3508,4 +3508,5 @@
     <string name="composepreview_run_no_descriptor">La préparation s’est terminée sans fichier de lancement du moteur de rendu. Vérifiez la sortie dans le panneau de build.</string>
     <string name="composepreview_run_failed">Échec de l’exécution Gradle : %1$s</string>
     <string name="composepreview_native_runtime_unavailable">L’aperçu exact ne peut pas s’afficher sur l’appareil : le runtime natif de Robolectric est compilé pour Linux de bureau (glibc) et ne se charge pas dans l’environnement Java d’Android (libdl.so.2 manquant). Utilisez « Live (sur l’appareil) ».</string>
+    <string name="apk_analyzer_signatur_unklar">Impossible de vérifier la signature (apksigner n’a renvoyé aucun résultat)</string>
 </resources>

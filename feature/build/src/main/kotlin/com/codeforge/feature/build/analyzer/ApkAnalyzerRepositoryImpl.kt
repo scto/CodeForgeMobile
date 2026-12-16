@@ -31,6 +31,10 @@ import java.util.zip.ZipFile
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// apksigner startet eine JVM und hasht die ganze APK – auf dem Telefon bei großen APKs deutlich über 15 s.
+private const val SIGNATURE_TIMEOUT_S = 180L
+private const val PUMP_JOIN_MS = 2_000L
+
 /** Analysiert APKs mit `aapt2` und `apksigner` (Manifest, Dateien, Berechtigungen, Signatur, Vergleich). */
 @Singleton
 class ApkAnalyzerRepositoryImpl @Inject constructor(
@@ -113,7 +117,7 @@ class ApkAnalyzerRepositoryImpl @Inject constructor(
         return if (apksignerBinary != null) {
             val sigRun = runCommand(
                 listOf(apksignerBinary.absolutePath, "verify", "--verbose", "--print-certs", apkFile.absolutePath),
-                15
+                SIGNATURE_TIMEOUT_S
             )
             val verificationResult = ApksignerOutputParser.parse(sigRun.output)
             baseMeta.copy(
@@ -283,17 +287,20 @@ class ApkAnalyzerRepositoryImpl @Inject constructor(
 
     private data class ProcessRunResult(val exitCode: Int, val output: String)
 
-    private fun runCommand(command: List<String>, timeoutSeconds: Long): ProcessRunResult {
-        return try {
+    private fun runCommand(command: List<String>, timeoutSeconds: Long): ProcessRunResult =
+        try {
             val env = try { TermuxEnvironment.environment() } catch (_: Exception) { emptyMap() }
             val process = processLauncher(command, env, File("."))
-            val reader = BufferedReader(InputStreamReader(process.inputStream, Charsets.UTF_8))
-            val output = StringBuilder()
+            val output = StringBuffer()
+            // Ausgabe parallel lesen: Wartet man erst auf das Prozessende, blockiert ein voller Pipe-Puffer den Prozess.
+            val pump = Thread {
+                runCatching {
+                    BufferedReader(InputStreamReader(process.inputStream, Charsets.UTF_8)).forEachLine { output.appendLine(it) }
+                }
+            }.apply { isDaemon = true; start() }
             val completed = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
             if (completed) {
-                reader.forEachLine { line ->
-                    output.appendLine(line)
-                }
+                pump.join(PUMP_JOIN_MS)
                 ProcessRunResult(process.exitValue(), output.toString())
             } else {
                 process.destroyForcibly()
@@ -302,5 +309,4 @@ class ApkAnalyzerRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             ProcessRunResult(-1, e.message ?: "Ausführungsfehler")
         }
-    }
 }

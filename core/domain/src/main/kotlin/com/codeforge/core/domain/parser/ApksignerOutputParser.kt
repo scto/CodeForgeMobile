@@ -111,6 +111,8 @@ object ApksignerOutputParser {
         }
 
         flushCert()
+        val schemeLine = lines.any { l -> listOf(V1_REGEX, V2_REGEX, V3_REGEX, V4_REGEX).any { it.containsMatchIn(l.trim()) } }
+        val conclusive = isVerified || schemeLine || lines.any { it.contains("DOES NOT VERIFY", ignoreCase = true) }
 
         return ApkVerificationResult(
             isVerified = isVerified,
@@ -121,7 +123,8 @@ object ApksignerOutputParser {
             signerCount = if (signerCount > 0) signerCount else certificates.size,
             certificates = certificates,
             warnings = warnings,
-            rawOutput = output
+            rawOutput = output,
+            conclusive = conclusive
         )
     }
 

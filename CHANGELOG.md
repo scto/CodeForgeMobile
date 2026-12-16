@@ -14,6 +14,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **Release-Build: „baselineProfiles: open failed: EISDIR“:** Die APK-Suche nach `output-metadata.json` nahm wegen
+  fehlender Klammern jeden Pfad unter `build/outputs/apk` – auch den Ordner `release/baselineProfiles` (AGP legt ihn
+  beim Release an) – und versuchte ihn als Datei zu lesen. / Release builds: APK lookup no longer tries to read the
+  `baselineProfiles` directory.
+- **APK-Analyse meldete „Signatur ungültig“ ohne Prüfergebnis:** `apksigner` hatte nur 15 s (zu kurz für große APKs auf
+  dem Telefon) und die Ausgabe wurde erst nach Prozessende gelesen. Jetzt 180 s, paralleles Lesen; liefert apksigner kein
+  Ergebnis, zeigt die Analyse „konnte nicht geprüft werden“ samt Ausgabe statt „ungültig“. / APK analyzer no longer
+  reports an invalid signature when apksigner produced no result.
 - **Genaue Compose-Vorschau hing bei „Warmer Renderer – Startet … (gradle)“:** Das Build-Panel meldet den Ausgang
   angeforderter Läufe jetzt zurück (`TestRunRequestBridge.outcomes`). Scheitert oder startet die Vorbereitung bzw. das
   Rendern nicht (Build-Panel beschäftigt), zeigt die Vorschau den Grund; „Abbrechen“ beendet einen hängenden Start.

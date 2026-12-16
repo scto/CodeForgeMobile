@@ -7,6 +7,7 @@ import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfTab
 import com.codeforge.ui3.CfTabs
 import com.codeforge.ui3.CfChip
+import com.codeforge.ui3.CfCard
 import com.codeforge.ui3.CfColors
 import android.content.ClipboardManager
 import android.content.Context
@@ -1116,9 +1117,31 @@ private fun SignatureTab(
         }
 
         val sig = meta.signatureResult
-        if (sig != null) {
-            SignatureStatusCard(sig = sig, context = context)
+        when {
+            sig == null -> Unit
+            !sig.conclusive -> SignatureInconclusiveCard(sig)
+            else -> SignatureStatusCard(sig = sig, context = context)
         }
+    }
+}
+
+// apksigner lieferte kein Prüfergebnis (Zeitlimit, Java fehlt …): nichts über die Signatur bekannt.
+@Composable
+private fun SignatureInconclusiveCard(sig: ApkVerificationResult, modifier: Modifier = Modifier) {
+    CfCard(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = stringRes(R.string.apk_analyzer_signatur_unklar),
+            style = MaterialTheme.typography.titleSmall,
+            color = CfColors.rating,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = sig.rawOutput.trim().lines().takeLast(INCONCLUSIVE_LINES).joinToString("\n").ifBlank { "–" },
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            color = CfColors.textSecondary
+        )
     }
 }
 
@@ -1426,3 +1449,5 @@ private fun getSectionLabel(section: ApkSection): String = when (section) {
     ApkSection.MANIFEST -> stringRes(R.string.apk_analyzer_abschnitt_manifest)
     ApkSection.OTHER -> stringRes(R.string.apk_analyzer_abschnitt_sonstiges)
 }
+
+private const val INCONCLUSIVE_LINES = 6

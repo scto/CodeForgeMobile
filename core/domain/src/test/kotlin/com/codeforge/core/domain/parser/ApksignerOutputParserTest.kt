@@ -97,4 +97,15 @@ class ApksignerOutputParserTest {
         assertFalse(result.v2SchemeVerified)
         assertEquals(0, result.certificates.size)
     }
+
+    @Test
+    fun noResultIsInconclusive() {
+        val timeout = ApksignerOutputParser.parse("Timeout nach 15 s")
+        org.junit.Assert.assertFalse(timeout.conclusive)
+        org.junit.Assert.assertFalse(timeout.isVerified)
+        val unsigned = ApksignerOutputParser.parse("DOES NOT VERIFY\nERROR: JAR_SIG_NO_SIGNATURES: No JAR signatures")
+        org.junit.Assert.assertTrue(unsigned.conclusive)
+        val ok = ApksignerOutputParser.parse("Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true")
+        org.junit.Assert.assertTrue(ok.conclusive && ok.isVerified && ok.v2SchemeVerified)
+    }
 }

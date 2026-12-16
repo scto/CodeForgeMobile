@@ -64,18 +64,8 @@ class ApkInstallerRepositoryImpl @Inject constructor(
                 }
             }
 
-            for (metaFile in sortedMetadata) {
-                val parentDir = metaFile.parentFile ?: projectRoot
-                val parsed = apkMetadataParser.parse(
-                    jsonContent = metaFile.readText(),
-                    metadataDirectory = parentDir,
-                    supportedAbis = effectiveAbis
-                ).getOrNull()
-
-                if (parsed != null && parsed.file.exists()) {
-                    return@runCatching parsed
-                }
-            }
+            sortedMetadata.firstNotNullOfOrNull { parseMetadata(it, projectRoot, effectiveAbis) }
+                ?.let { return@runCatching it }
         }
 
         // 2. Fallback: Suche nach neuester *.apk unter build/outputs/apk
@@ -94,6 +84,12 @@ class ApkInstallerRepositoryImpl @Inject constructor(
             abiFilter = null,
             isSigned = isSigned
         )
+    }
+
+    // Liest eine output-metadata.json; `null`, wenn sie unlesbar ist oder die APK fehlt.
+    private fun parseMetadata(metaFile: File, projectRoot: File, abis: List<String>): ApkMetadata? {
+        val json = runCatching { metaFile.readText() }.getOrNull() ?: return null
+        return apkMetadataParser.parse(json, metaFile.parentFile ?: projectRoot, abis).getOrNull()?.takeIf { it.file.exists() }
     }
 
     override fun getApkPackageInfo(apkFile: File): Result<ApkPackageInfo> = runCatching {
@@ -282,11 +278,11 @@ class ApkInstallerRepositoryImpl @Inject constructor(
         dir.walkTopDown()
             .maxDepth(8)
             .filter { file ->
+                // Klammern wichtig: Früher passte jeder Pfad unter build/outputs/apk – auch Ordner wie
+                // `release/baselineProfiles` – und readText() scheiterte mit EISDIR.
                 file.isFile &&
                     file.name == "output-metadata.json" &&
-                    file.parentFile?.parentFile?.name == "outputs" ||
-                    file.absolutePath.contains("build/outputs/apk") ||
-                    file.absolutePath.contains("build\\outputs\\apk")
+                    (file.absolutePath.contains("build/outputs/apk") || file.absolutePath.contains("build\\outputs\\apk"))
             }
             .forEach { results.add(it) }
         return results

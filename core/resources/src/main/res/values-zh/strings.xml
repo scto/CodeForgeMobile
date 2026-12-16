@@ -3502,4 +3502,5 @@
     <string name="composepreview_run_no_descriptor">准备已完成，但未生成渲染器启动描述。请查看构建面板中的输出。</string>
     <string name="composepreview_run_failed">Gradle 运行失败：%1$s</string>
     <string name="composepreview_native_runtime_unavailable">精确预览无法在本设备上渲染：Robolectric 的原生运行时为桌面 Linux（glibc）构建，无法在 Android 的 Java 环境中加载（缺少 libdl.so.2）。请改用“实时（设备上）”。</string>
+    <string name="apk_analyzer_signatur_unklar">无法检查签名（apksigner 未返回结果）</string>
 </resources>

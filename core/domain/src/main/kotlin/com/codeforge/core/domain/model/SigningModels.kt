@@ -179,7 +179,12 @@ data class ApkVerificationResult(
     val signerCount: Int = 0,
     val certificates: List<KeystoreCertificateInfo> = emptyList(),
     val warnings: List<String> = emptyList(),
-    val rawOutput: String = ""
+    val rawOutput: String = "",
+    /**
+     * `false`, wenn die Ausgabe kein Prüfergebnis enthält (apksigner nicht gelaufen, Zeitlimit, Java fehlt) –
+     * dann ist über die Signatur nichts bekannt, sie ist nicht „ungültig“.
+     */
+    val conclusive: Boolean = true
 ) {
     /** Ob die APK mit einem Debug-Zertifikat signiert ist. */
     val isSignedWithDebugKey: Boolean

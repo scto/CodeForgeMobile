@@ -3660,4 +3660,5 @@
     <string name="composepreview_run_no_descriptor">Die Vorbereitung lief durch, schrieb aber keine Startbeschreibung des Renderers. Ausgabe im Build-Panel prüfen.</string>
     <string name="composepreview_run_failed">Gradle-Lauf fehlgeschlagen: %1$s</string>
     <string name="composepreview_native_runtime_unavailable">Die genaue Vorschau kann auf dem Gerät nicht rendern: Robolectrics native Laufzeit ist für Desktop-Linux (glibc) gebaut und lädt in der Java-Umgebung von Android nicht (libdl.so.2 fehlt). Bitte „Live (auf dem Gerät)“ verwenden.</string>
+    <string name="apk_analyzer_signatur_unklar">Signatur konnte nicht geprüft werden (apksigner lieferte kein Ergebnis)</string>
 </resources>

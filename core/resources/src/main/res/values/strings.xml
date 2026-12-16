@@ -3660,4 +3660,5 @@
     <string name="composepreview_run_no_descriptor">Preparation finished without a renderer launch file. Check the output in the build panel.</string>
     <string name="composepreview_run_failed">Gradle run failed: %1$s</string>
     <string name="composepreview_native_runtime_unavailable">Exact preview cannot render on this device: Robolectric’s native runtime is built for desktop Linux (glibc) and does not load in Android’s Java environment (libdl.so.2 missing). Use “Live (on device)” instead.</string>
+    <string name="apk_analyzer_signatur_unklar">Signature could not be checked (apksigner returned no result)</string>
 </resources>
