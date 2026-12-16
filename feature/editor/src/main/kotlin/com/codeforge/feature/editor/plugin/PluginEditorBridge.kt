@@ -15,6 +15,7 @@ import com.codeforge.libs.command_palette_api.PaletteItem
 import com.codeforge.libs.plugin_api.EditorAction
 import com.codeforge.libs.plugin_api.EditorContext
 import com.codeforge.libs.plugin_api.LineAnnotation
+import com.codeforge.libs.plugin_api.TextDecoration
 import com.codeforge.libs.plugin_api.PluginAnnotationPoints
 import com.codeforge.libs.plugin_api.EditorEffect
 import com.codeforge.libs.plugin_api.PluginDiagnostic
@@ -35,6 +36,7 @@ import java.util.concurrent.atomic.AtomicLong
  * Palette, Refactoring-Menü und Schnellkorrekturen. Plugin-Code läuft abgesichert: Zeitlimit, Ausnahmen werden im
  * Plugin-Protokoll vermerkt und als Fehlschlag gemeldet, nie an die App durchgereicht.
  */
+@Suppress("TooManyFunctions")
 class PluginEditorBridge(
     internal val registry: ExtensionRegistry,
     private val logs: PluginLogRepository?
@@ -42,6 +44,10 @@ class PluginEditorBridge(
     // Aktionen aus Schnellkorrektur-Quellen gibt es nur für den Moment der Anzeige; Zugriff über ein Token.
     private val transient = ConcurrentHashMap<String, Contribution<EditorAction>>()
     private val tokens = AtomicLong()
+
+    /** Ob ein Plugin Textfärbungen liefert (API 8). */
+    val hasTextDecorationProviders: Boolean
+        get() = registry.contributions(PluginAnnotationPoints.TEXT_DECORATION_PROVIDER).isNotEmpty()
 
     /** Ob ein Plugin Zeilenhinweise liefert (sonst spart der Editor die Abfrage). */
     val hasLineAnnotationProviders: Boolean
@@ -91,6 +97,17 @@ class PluginEditorBridge(
         registry.contributions(PluginLanguagePoints.HOVER_PROVIDER).firstNotNullOfOrNull { provider ->
             guarded(provider.pluginId, "hover", FAST_TIMEOUT_MS) { provider.value.hover(context) }.getOrNull()?.takeIf { it.isNotBlank() }
         }
+
+    /** Textfärbungen aller Quellen (API 8): gültige Bereiche, höchstens 5 000 je Plugin. */
+    suspend fun textDecorations(context: EditorContext): List<TextDecoration> {
+        val length = context.text.length
+        return registry.contributions(PluginAnnotationPoints.TEXT_DECORATION_PROVIDER).flatMap { provider ->
+            guarded(provider.pluginId, "textDecorations", ANNOTATION_TIMEOUT_MS) { provider.value.decorations(context) }
+                .getOrDefault(emptyList())
+                .filter { it.start in 0 until it.end && it.end <= length && (it.background != 0 || it.border != 0) }
+                .take(MAX_DECORATIONS)
+        }
+    }
 
     /** Zeilenhinweise aller Quellen (API 7): je Plugin und Zeile höchstens einer, Text auf eine Zeile gekürzt. */
     suspend fun lineAnnotations(context: EditorContext, diagnostics: List<PluginDiagnostic>): List<LineAnnotation> {
@@ -192,6 +209,7 @@ class PluginEditorBridge(
         private const val MAX_COMPLETIONS = 200
         private const val ANNOTATION_TIMEOUT_MS = 1_500L
         private const val MAX_ANNOTATIONS = 2_000
+        private const val MAX_DECORATIONS = 5_000
         private const val MAX_ANNOTATION_CHARS = 160
 
         // Erste nichtleere Zeile, gekürzt (Zeilenhinweise stehen in einer Zeile hinter dem Code).

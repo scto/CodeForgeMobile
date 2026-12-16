@@ -1,0 +1,25 @@
+{
+  "id": "com.codeforge.plugin.blockman.code",
+  "name": "Blockman",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Blockman (leodevbro.blockman, MIT): mehrzeilige Code-Blöcke werden als zart hinterlegte Kästen ab der Einrückung der öffnenden Zeile dargestellt. Verschachtelte Blöcke überlagern sich und werden zur Tiefe hin kräftiger, der Block um den Cursor samt Eltern ist hervorgehoben. Standardmäßig geschweifte Klammern, wahlweise auch runde und eckige; Klammern in Zeichenketten und Kommentaren zählen nicht. Bei sehr großen Dateien werden die Blöcke nahe am Cursor bevorzugt. Rahmen je Kasten sind in dieser Version nicht möglich. Benötigt CodeForge ab 3.15.0 (Plugin-API 8).",
+  "entryPointClass": "com.codeforge.plugin.blockman.BlockmanPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.15.0",
+  "categories": ["editors/appearance"],
+  "tags": ["blocks", "scope", "nesting", "highlight", "colors"],
+  "contributes": {
+    "settings": {
+      "title": "Blockman",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Blöcke hinterlegen", "default": "true" },
+        { "key": "parentheses", "type": "boolean", "title": "Auch runde Klammern ( … )", "default": "false" },
+        { "key": "squareBrackets", "type": "boolean", "title": "Auch eckige Klammern [ … ]", "default": "false" },
+        { "key": "colors", "type": "text", "title": "Farben je Tiefe, durch Komma getrennt", "default": "#4FC3F7,#81C784,#FFB74D,#BA68C8" },
+        { "key": "opacity", "type": "text", "title": "Deckkraft je Ebene in Prozent (1–30)", "default": "6" }
+      ]
+    }
+  }
+}

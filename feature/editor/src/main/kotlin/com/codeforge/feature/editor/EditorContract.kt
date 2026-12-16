@@ -116,6 +116,8 @@ data class EditorUiState(
     /** Zeilenhinweise aus Plugins (API 7, z. B. Error Lens, Git Blame) für [lineAnnotationsPath]. */
     val lineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation> = emptyList(),
     val lineAnnotationsPath: String? = null,
+    /** Textfärbungen aus Plugins (API 8, z. B. Better Comments, Indent Rainbow) für [lineAnnotationsPath]. */
+    val textDecorations: List<com.codeforge.libs.plugin_api.TextDecoration> = emptyList(),
     /** Geöffnete Befehlspalette, sonst `null`. */
     val commandPalette: com.codeforge.libs.command_palette_api.CommandPaletteState? = null,
     /** Geöffnetes „Datei schnell öffnen“, sonst `null`. */
@@ -217,6 +219,9 @@ data class EditorUiState(
         get() = if (inlayHintsPath != null && inlayHintsPath == activeFile?.path) inlayHints else emptyList()
 
     /** Zeilenhinweise der aktiven Datei. */
+    val activeTextDecorations: List<com.codeforge.libs.plugin_api.TextDecoration>
+        get() = if (lineAnnotationsPath != null && lineAnnotationsPath == activeFile?.path) textDecorations else emptyList()
+
     val activeLineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation>
         get() = if (lineAnnotationsPath != null && lineAnnotationsPath == activeFile?.path) lineAnnotations else emptyList()
 

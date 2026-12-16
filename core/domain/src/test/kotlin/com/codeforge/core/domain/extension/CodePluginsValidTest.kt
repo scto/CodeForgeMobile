@@ -16,7 +16,7 @@ class CodePluginsValidTest {
 
     @Test
     fun `alle Manifeste sind gültig`() {
-        assertEquals(37, manifests.size)
+        assertEquals(43, manifests.size)
         manifests.forEach { (name, m) ->
             assertTrue(name, m.apiVersion in 4..PluginApiVersion.CURRENT)
             assertNotNull(name, m.entryPointClass)
@@ -45,6 +45,6 @@ class CodePluginsValidTest {
         assertEquals(listOf("languages/jvm/kotlin"), ok.categories)
         assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","categories":["Sprachen"]}""").isFailure)
         assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","activationEvents":["onBoot"]}""").isFailure)
-        assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","apiVersion":8}""").isFailure)
+        assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","apiVersion":9}""").isFailure)
     }
 }

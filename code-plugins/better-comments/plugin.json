@@ -1,0 +1,23 @@
+{
+  "id": "com.codeforge.plugin.better-comments.code",
+  "name": "Better Comments",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Better Comments (aaron-bond.better-comments, MIT): Kommentare werden nach ihrem Kennzeichen farbig hinterlegt – `!` Warnung (rot), `?` Frage (blau), `//` auskommentierter Code (grau), `TODO` (orange) und `*` Hervorhebung (grün). Funktioniert in Zeilen- und Blockkommentaren (auch Javadoc/KDoc) für C-artige Sprachen, Kotlin, Python, Shell, YAML, SQL, Lua, Haskell, XML/HTML und mehr. Kennzeichen, Farben und Deckkraft einstellbar. Benötigt CodeForge ab 3.15.0 (Plugin-API 8); gefärbt wird der Hintergrund, die Schriftfarbe bleibt die des Themes.",
+  "entryPointClass": "com.codeforge.plugin.bettercomments.BetterCommentsPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.15.0",
+  "categories": ["editors/appearance"],
+  "tags": ["comments", "highlight", "todo", "annotations", "colors"],
+  "contributes": {
+    "settings": {
+      "title": "Better Comments",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Kommentare hervorheben", "default": "true" },
+        { "key": "tags", "type": "text", "title": "Kennzeichen=Farbe, durch Komma getrennt", "default": "!=#FF2D00,?=#3498DB,//=#9E9E9E,todo=#FF8C00,*=#98C379" },
+        { "key": "opacity", "type": "text", "title": "Deckkraft in Prozent (5–80)", "default": "22" }
+      ]
+    }
+  }
+}

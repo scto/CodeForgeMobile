@@ -241,6 +241,8 @@ sealed interface IdeNavTarget {
     data class PluginScreen(val pluginId: String, val screenId: String) : IdeNavTarget
     /** Werkzeugfenster eines Plugins (UI-API) öffnen. */
     data class PluginToolWindow(val pluginId: String, val toolWindowId: String) : IdeNavTarget
+    /** Seit API 8: Projektordner [path] öffnen (wie aus der Projektliste). */
+    data class OpenProject(val path: String) : IdeNavTarget
 }
 
 /** Seitennamen für [IdeNavTarget.Settings]. */

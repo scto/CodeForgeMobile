@@ -8,11 +8,12 @@ package com.codeforge.core.domain.extension
  * Versionen des Manifest-/SDK-Vertrags. v1 = nur id/name/version/entryPointClass, v2 = + contributes/permissions,
  * v3 = Editor/UI/Run, v4 = Projekt-/Build-Dienst, Plugin-Dienste, Vorschauen, Aktivierungsereignisse, Katalogangaben,
  * v5 = IDE-Zugriff (`PluginContext.ide()`: Befehle, Ereignisbus, App-Einstellungen, Editor, Dateien, Git, Navigation,
- * Statusleiste) und Compose-Oberflächen (`:libs:plugin-ui-api`: Werkzeugfenster, Bildschirme, Einstellungsseiten).
+ * Statusleiste) und Compose-Oberflächen (`:libs:plugin-ui-api`: Werkzeugfenster, Bildschirme, Einstellungsseiten),
+ * v6 = UI3-Bausteine, v7 = Zeilenhinweise, v8 = Textfärbung (TextDecorationProvider) und Projekt öffnen.
  */
 object PluginApiVersion {
     /** Aktuelle Version des Plugin-API-Vertrags. */
-    const val CURRENT: Int = 7
+    const val CURRENT: Int = 8
 
     /**
      * Kleinste API-Version für Code-Plugins. API 1 (`shell` und `lsp` ohne Berechtigung im Manifest) wurde in 3.3

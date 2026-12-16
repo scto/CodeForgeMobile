@@ -1672,14 +1672,19 @@ class EditorViewModel @Inject constructor(
         text: String?,
         diagnostics: List<com.codeforge.core.domain.model.LspDiagnostic>
     ) {
-        val annotations = if (path == null || text == null || !bridge.hasLineAnnotationProviders) {
+        val context = if (path == null || text == null) null else editorContext(lastCaret)
+        val annotations = if (context == null || !bridge.hasLineAnnotationProviders) {
             emptyList()
         } else {
-            editorContext(lastCaret)?.let { bridge.lineAnnotations(it, pluginDiagnostics(it.text, diagnostics)) }.orEmpty()
+            bridge.lineAnnotations(context, pluginDiagnostics(context.text, diagnostics))
         }
+        val decorations = if (context == null || !bridge.hasTextDecorationProviders) emptyList() else bridge.textDecorations(context)
         _uiState.update {
-            if (it.lineAnnotations == annotations && it.lineAnnotationsPath == path) it
-            else it.copy(lineAnnotations = annotations, lineAnnotationsPath = path)
+            if (it.lineAnnotations == annotations && it.textDecorations == decorations && it.lineAnnotationsPath == path) {
+                it
+            } else {
+                it.copy(lineAnnotations = annotations, textDecorations = decorations, lineAnnotationsPath = path)
+            }
         }
     }
 

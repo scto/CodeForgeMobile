@@ -1,0 +1,24 @@
+{
+  "id": "com.codeforge.plugin.todo-highlight.code",
+  "name": "TODO Highlight",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von TODO Highlight (wayou.vscode-todo-highlight, MIT): TODO, FIXME, BUG, HACK, XXX, NOTE und REVIEW werden im Editor farbig hinterlegt und umrahmt, samt Doppelpunkt und optionalem Namen in Klammern (TODO(anna):). Standardmäßig nur in Kommentaren; Schlüsselwörter, Farben und Groß-/Kleinschreibung einstellbar. Passt zum Plugin „TODO Tree“. Benötigt CodeForge ab 3.15.0 (Plugin-API 8).",
+  "entryPointClass": "com.codeforge.plugin.todohighlight.TodoHighlightPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.15.0",
+  "categories": ["editors/appearance"],
+  "tags": ["todo", "fixme", "highlight", "comments", "annotations"],
+  "contributes": {
+    "settings": {
+      "title": "TODO Highlight",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Schlüsselwörter hervorheben", "default": "true" },
+        { "key": "keywords", "type": "text", "title": "Wort=Farbe, durch Komma getrennt", "default": "TODO=#FFBD2A,FIXME=#F06292,BUG=#E53935,HACK=#FF7043,XXX=#AB47BC,NOTE=#42A5F5,REVIEW=#26A69A" },
+        { "key": "onlyComments", "type": "boolean", "title": "Nur in Kommentaren", "default": "true" },
+        { "key": "caseSensitive", "type": "boolean", "title": "Groß-/Kleinschreibung beachten", "default": "true" }
+      ]
+    }
+  }
+}

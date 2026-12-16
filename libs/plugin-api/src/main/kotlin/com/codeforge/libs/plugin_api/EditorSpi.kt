@@ -287,6 +287,23 @@ object PluginAnnotationPoints {
     /** Zeilenhinweise im Editor. Berechtigung `editor`. */
     val LINE_ANNOTATION_PROVIDER: ExtensionPoint<LineAnnotationProvider> =
         ExtensionPoint("editor.lineAnnotationProvider", PluginPermissions.EDITOR)
+
+    /** Seit API 8: farbig hinterlegte Textbereiche. Berechtigung `editor`. */
+    val TEXT_DECORATION_PROVIDER: ExtensionPoint<TextDecorationProvider> =
+        ExtensionPoint("editor.textDecorationProvider", PluginPermissions.EDITOR)
+}
+
+/**
+ * Seit API 8: farbig hinterlegter Bereich von [start] bis [end] (Zeichen-Offsets im Text, [end] exklusiv, auch über
+ * Zeilen). [background] und [border] sind ARGB-Farben (`0` = keine); halbtransparente Farben (Alpha 0x20–0x50) wirken
+ * in hellem und dunklem Editor-Theme. Die Textfarbe bleibt die des Themes.
+ */
+data class TextDecoration(val start: Int, val end: Int, val background: Int, val border: Int = 0)
+
+/** Seit API 8: liefert Textbereiche zum Hinterlegen (z. B. Better Comments, Indent Rainbow) – schnell halten. */
+fun interface TextDecorationProvider {
+    /** Bereiche für den Text von [context]; die App übernimmt höchstens 5 000 je Plugin. */
+    suspend fun decorations(context: EditorContext): List<TextDecoration>
 }
 
 /** Seit API 3: weitere Andockstellen für Sprachen und Ausführen. */

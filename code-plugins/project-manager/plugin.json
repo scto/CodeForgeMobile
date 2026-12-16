@@ -1,0 +1,24 @@
+{
+  "id": "com.codeforge.plugin.project-manager.code",
+  "name": "Project Manager",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Project Manager (alefragnani.project-manager, MIT): Seitenleiste und Bildschirm „Projekte“ mit angehefteten Favoriten, zuletzt geöffneten Projekten und automatisch gefundenen Projekten in den Suchordnern (Gradle/Android, Flutter, Rust, Go, Node, Python, CMake, Maven, Elixir, Git). Filterfeld, Projekttyp und Pfad je Eintrag; Antippen wechselt direkt ins Projekt. Suchordner (Standard: Elternordner bekannter Projekte) und Suchtiefe einstellbar. Benötigt CodeForge ab 3.15.0 (Plugin-API 8: Projekt öffnen).",
+  "entryPointClass": "com.codeforge.plugin.projectmanager.ProjectManagerPlugin",
+  "permissions": ["ui", "files.read", "commands", "project-events"],
+  "minHostVersion": "3.15.0",
+  "categories": ["tools/project"],
+  "tags": ["projects", "favorites", "recent", "workspace", "switch"],
+  "contributes": {
+    "commands": [{ "id": "open", "title": "Projekte anzeigen", "category": "Project Manager" }],
+    "menus": { "commandPalette": [{ "command": "open" }] },
+    "settings": {
+      "title": "Project Manager",
+      "items": [
+        { "key": "roots", "type": "text", "title": "Suchordner, durch Komma getrennt (leer = Elternordner bekannter Projekte)", "default": "" },
+        { "key": "depth", "type": "text", "title": "Suchtiefe (1–4)", "default": "2" }
+      ]
+    }
+  }
+}

@@ -156,6 +156,7 @@ fun SoraCodeEditor(
     diagnostics: List<LspDiagnostic> = emptyList(),
     inlayHints: List<com.codeforge.core.domain.model.LspInlayHint> = emptyList(),
     lineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation> = emptyList(),
+    textDecorations: List<com.codeforge.libs.plugin_api.TextDecoration> = emptyList(),
     completionProvider: LspCompletionProvider? = null,
     updateAnnotations: List<FileUpdateAnnotation> = emptyList(),
     breakpointsEnabled: Boolean = false,
@@ -261,6 +262,7 @@ fun SoraCodeEditor(
         buildLineOverlays(emptyList(), updateAnnotations.map { it.line to it.update })
     }
     val inlaySource = remember(path) { SoraInlayHintSource() }
+    val decorationSource = remember(path) { SoraTextDecorationSource() }
     val currentTabSize by androidx.compose.runtime.rememberUpdatedState(settings.tabSize)
 
     DisposableEffect(Unit) {
@@ -400,6 +402,7 @@ fun SoraCodeEditor(
                 overlayEditor = this
 
                 inlaySource.attach(this)
+                decorationSource.attach(this)
                 gutterIcons.attach(this)
                 setFormatterProvider(PasteReindentFormatter.provider { currentTabSize })
                 subscribeEvent<io.github.rosemoe.sora.event.CreateContextMenuEvent> { event, _ ->
@@ -420,6 +423,7 @@ fun SoraCodeEditor(
                 appliedDiagnostics.set(diagnostics)
             }
             inlaySource.update(editor, if (settings.inlayHints) inlayHints else emptyList(), colorMatches, lineAnnotations)
+            decorationSource.update(editor, textDecorations)
             gutterIcons.update(editor, testTargets, previewTargets)
         }
     )

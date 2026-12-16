@@ -4,6 +4,8 @@
 > Befehle). Siehe [Plugin-System](plugin-system.md#api-versionen) und [Manifest-Referenz](manifest-referenz.md).
 >
 > API 7 (App 3.14) ergänzt Zeilenhinweise im Editor: [Abschnitt 5a](#5a-zeilenhinweise-api-7).
+>
+> API 8 (App 3.15) ergänzt Textfärbungen und „Projekt öffnen“: [Abschnitt 5b](#5b-textfärbungen-und-projekt-öffnen-api-8).
 
 Stand: 2026-11-27 · Status: Etappen 1–5 umgesetzt (siehe Abschnitt 9)
 
@@ -225,6 +227,33 @@ context.register(
 - Je Plugin und Zeile zählt ein Hinweis; der Text wird auf die erste Zeile und 160 Zeichen gekürzt. Hinweise mehrerer
   Plugins in derselben Zeile stehen hintereinander.
 - Beispiele: `code-plugins/error-lens` (Diagnosen) und `code-plugins/git-blame` (Prozess mit `git`).
+
+## 5b. Textfärbungen und Projekt öffnen (API 8)
+
+Farbig hinterlegte Textbereiche wie bei Better Comments, TODO Highlight, Rainbow Brackets, Indent Rainbow oder
+Blockman. Berechtigung `editor`, `"apiVersion": 8`, `"minHostVersion": "3.15.0"`:
+
+```kotlin
+context.register(
+    PluginAnnotationPoints.TEXT_DECORATION_PROVIDER,
+    TextDecorationProvider { editor ->
+        val i = editor.text.indexOf("TODO")
+        if (i < 0) emptyList() else listOf(TextDecoration(i, i + 4, background = 0x66FFBD2A, border = 0xFFFFBD2A.toInt()))
+    }
+)
+```
+
+- `start`/`end` sind Zeichen-Offsets im Editortext (`end` exklusiv), auch über mehrere Zeilen. `background` und
+  `border` sind ARGB (`0` = keine). Halbtransparente Hintergründe (Alpha `0x20`–`0x50`) wirken in hellen und dunklen
+  Themes; mehrere Bereiche an derselben Stelle überlagern sich.
+- Die **Schriftfarbe** lässt sich nicht ändern (bleibt beim TextMate-Theme); auch Unterstreichen/Durchstreichen gibt es
+  nicht.
+- Aufruf wie bei Zeilenhinweisen: nach Text- und Cursoränderungen gebündelt (300 ms), Zeitlimit 1,5 s, höchstens
+  5 000 Bereiche je Plugin; ungültige Bereiche werden verworfen. Schnell halten (kein Parser je Aufruf).
+- Beispiele: `code-plugins/better-comments`, `todo-highlight`, `rainbow-brackets`, `indent-rainbow`, `blockman`.
+
+Projekt wechseln: `ide.navigation.navigate(IdeNavTarget.OpenProject("/pfad/zum/projekt"))` öffnet den Ordner wie aus
+der Projektliste (nicht vorhandene Ordner werden ignoriert). Beispiel: `code-plugins/project-manager`.
 
 ## 6. Menüs, Tastenkürzel, Bedingungen (`plugin.json` → `contributes`)
 

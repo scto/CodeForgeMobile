@@ -574,6 +574,7 @@ fun EditorRoute(
                                 diagnostics = uiState.activeDiagnostics,
                                 inlayHints = uiState.activeInlayHints,
                                 lineAnnotations = uiState.activeLineAnnotations,
+                                textDecorations = uiState.activeTextDecorations,
                                 completionProvider = viewModel.completionProvider,
                                 updateAnnotations = uiState.activeUpdateAnnotations,
                                 breakpointsEnabled = debuggerEnabled,

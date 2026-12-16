@@ -58,6 +58,9 @@ internal fun IdeNavigationEffect(
                     is IdeNavTarget.Terminal -> openTerminal(navController, useCompactTerminal, launchTermux, target.command)
                     is IdeNavTarget.Git -> target.repoPath?.let { navController.navigate(Routes.git(it)) }
                     is IdeNavTarget.PluginScreen -> navController.navigate(PluginRoutes.screen(target.pluginId, target.screenId))
+                    is IdeNavTarget.OpenProject -> if (java.io.File(target.path).isDirectory) {
+                        navController.navigate(Routes.projectWorkspace(target.path)) { launchSingleTop = true }
+                    }
                     else -> Unit
                 }
             }

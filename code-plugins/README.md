@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Siebenunddreißig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Dreiundvierzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -44,6 +44,12 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `adb-wireless` | `com.codeforge.plugin.adb-wireless.code` | ADB über WLAN: Koppeln (Code), Verbinden, Geräte, APK installieren und starten, Logcat | `ui`, `shell`, `commands`, `files.read` | Start |
 | `github-actions` | `com.codeforge.plugin.github-actions.code` | Workflow-Läufe, Jobs, Schritte, Logs; Neustart und Abbruch (Token) | `ui`, `network`, `files.read`, `commands` | Start |
 | `mermaid-preview` | `com.codeforge.plugin.mermaid-preview.code` | Mermaid-Diagramme aus Markdown und .mmd (Mermaid 12.4.1, einmal geladen, SHA-256) | `ui`, `network` | `onLanguage:markdown`, `onFileOpen:*.{mmd,mermaid}` |
+| `project-manager` | `com.codeforge.plugin.project-manager.code` | Favoriten, zuletzt geöffnete und gefundene Projekte; Antippen wechselt das Projekt (API 8) | `ui`, `files.read`, `commands`, `project-events` | Start |
+| `better-comments` | `com.codeforge.plugin.better-comments.code` | Kommentare mit `!`, `?`, `//`, `TODO`, `*` farbig hinterlegt (API 8) | `editor` | Start |
+| `todo-highlight` | `com.codeforge.plugin.todo-highlight.code` | TODO, FIXME, BUG, HACK, XXX, NOTE, REVIEW hinterlegt und umrahmt (API 8) | `editor` | Start |
+| `rainbow-brackets` | `com.codeforge.plugin.rainbow-brackets.code` | Klammern je Tiefe gefärbt, Klammern ohne Partner rot (API 8) | `editor` | Start |
+| `indent-rainbow` | `com.codeforge.plugin.indent-rainbow.code` | Einrückungsstufen abwechselnd gefärbt, falsche Einrückung rot (API 8) | `editor` | Start |
+| `blockman` | `com.codeforge.plugin.blockman.code` | Mehrzeilige Blöcke als Kästen hinterlegt, Block am Cursor kräftiger (API 8) | `editor` | Start |
 
 ## Bauen
 

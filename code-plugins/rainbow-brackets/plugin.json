@@ -1,0 +1,23 @@
+{
+  "id": "com.codeforge.plugin.rainbow-brackets.code",
+  "name": "Rainbow Brackets",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Bracket Pair Colorizer / Rainbow Brackets: runde, eckige und geschweifte Klammern werden je Verschachtelungstiefe in einer eigenen Farbe hinterlegt und umrahmt (Gold, Orchidee, Blau – einstellbar), Klammern ohne Partner rot. Klammern in Zeichenketten und Kommentaren werden übersprungen. Gefärbt werden Hintergrund und Rahmen, die Schriftfarbe bleibt die des Themes. Benötigt CodeForge ab 3.15.0 (Plugin-API 8).",
+  "entryPointClass": "com.codeforge.plugin.rainbowbrackets.RainbowBracketsPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.15.0",
+  "categories": ["editors/appearance"],
+  "tags": ["brackets", "rainbow", "colors", "pairs", "nesting"],
+  "contributes": {
+    "settings": {
+      "title": "Rainbow Brackets",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Klammern färben", "default": "true" },
+        { "key": "colors", "type": "text", "title": "Farben je Tiefe, durch Komma getrennt", "default": "#FFD700,#DA70D6,#179FFF" },
+        { "key": "opacity", "type": "text", "title": "Deckkraft des Hintergrunds in Prozent (0–80)", "default": "25" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "com.codeforge.plugin.indent-rainbow.code",
+  "name": "Indent Rainbow",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von indent-rainbow (oderwat.indent-rainbow, MIT): jede Einrückungsstufe am Zeilenanfang erhält eine eigene, zarte Hintergrundfarbe – praktisch für Python, YAML, Dart und tief verschachtelten Kotlin-Code. Einrückungen, die nicht zur Breite passen oder Tabs und Leerzeichen mischen, werden rot markiert. Einrückungsbreite automatisch erkannt (2/4/8) oder fest; Farben und Deckkraft einstellbar. Benötigt CodeForge ab 3.15.0 (Plugin-API 8).",
+  "entryPointClass": "com.codeforge.plugin.indentrainbow.IndentRainbowPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.15.0",
+  "categories": ["editors/appearance"],
+  "tags": ["indent", "indentation", "rainbow", "colors", "python", "yaml"],
+  "contributes": {
+    "settings": {
+      "title": "Indent Rainbow",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Einrückung färben", "default": "true" },
+        { "key": "tabSize", "type": "text", "title": "Einrückungsbreite (leer = automatisch)", "default": "" },
+        { "key": "colors", "type": "text", "title": "Farben je Stufe, durch Komma getrennt", "default": "#FFFF40,#7FFF7F,#FF7FFF,#4FECEC" },
+        { "key": "opacity", "type": "text", "title": "Deckkraft in Prozent (0–60)", "default": "10" },
+        { "key": "showErrors", "type": "boolean", "title": "Falsche Einrückung rot markieren", "default": "true" }
+      ]
+    }
+  }
+}

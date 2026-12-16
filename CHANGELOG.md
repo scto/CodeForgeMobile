@@ -29,6 +29,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   foreground, background and monochrome layers (full 108 dp, written unchanged).
 
 ### Hinzugefügt / Added
+- **Plugin-API 8:** `TextDecorationProvider` (`PluginAnnotationPoints.TEXT_DECORATION_PROVIDER`) hinterlegt
+  Textbereiche im Editor farbig (Hintergrund und Rahmen, über `HighlightTextContainer` des Sora-Editors; Schriftfarbe
+  bleibt beim Theme) und `IdeNavTarget.OpenProject(path)` wechselt das Projekt. Doku: `docs/plugins/api-referenz.md`
+  Abschnitt 5b. / Plugin API 8: text decorations (background/border ranges) and opening a project.
+- **Sechs Code-Plugins für API 8:** Project Manager (Favoriten, zuletzt geöffnet, gefundene Projekte nach Typ), Better
+  Comments, TODO Highlight, Rainbow Brackets, Indent Rainbow und Blockman; alle mit Einstellungen für Farben und
+  Deckkraft, Klammern/Kommentare über einen gemeinsamen fehlertoleranten Scanner. Benötigen App 3.15.0. / Six new
+  API 8 code plugins: Project Manager, Better Comments, TODO Highlight, Rainbow Brackets, Indent Rainbow, Blockman.
 - **Plugins, Runde 4b:** / Plugins, round 4b:
   - *Flutter-Generatoren*: Bloc, Cubit, Riverpod (Notifier, AsyncNotifier, Provider, optional @riverpod) und
     Feature-Gerüst mit Vorschau; vorhandene Dateien bleiben unangetastet. / Bloc, Cubit, Riverpod generators.
