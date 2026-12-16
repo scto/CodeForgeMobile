@@ -1,0 +1,25 @@
+{
+  "id": "com.codeforge.plugin.image-gallery.code",
+  "name": "Bilder-Galerie",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Image Asset Manager (svg-icon-manager) und Flutter Asset Viewer: zeigt alle Bilder des Projekts (PNG, JPG, WebP, GIF, BMP, ICO, SVG und Vector-Drawables) als Raster in der Seitenleiste „Bilder“ – mit Suche, Format-Filter und großer Vorschau samt Abmessungen und Größe. Pfad kopieren oder die passende Referenz (R.drawable.x, @drawable/x, Asset- oder Projektpfad) an der Cursorposition einfügen. Build-, Git- und Abhängigkeitsordner werden übersprungen.",
+  "entryPointClass": "com.codeforge.plugin.imagegallery.ImageGalleryPlugin",
+  "permissions": ["ui", "editor", "files.read", "commands", "project-events"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/assets", "viewers/images"],
+  "tags": ["images", "gallery", "assets", "drawable", "svg", "png", "viewer"],
+  "contributes": {
+    "commands": [
+      { "id": "open", "title": "Bilder-Galerie öffnen", "category": "Bilder-Galerie" },
+      { "id": "rescan", "title": "Bilder-Galerie: neu durchsuchen", "category": "Bilder-Galerie" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "open", "when": "projectOpen" },
+        { "command": "rescan", "when": "projectOpen" }
+      ]
+    }
+  }
+}

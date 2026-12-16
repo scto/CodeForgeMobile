@@ -29,6 +29,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   foreground, background and monochrome layers (full 108 dp, written unchanged).
 
 ### Hinzugefügt / Added
+- **Plugin Bilder-Galerie** (`image-gallery.code`, nach Image Asset Manager / Flutter Asset Viewer): alle Bilder des
+  Projekts als Raster in der Seitenleiste, Suche, Format-Filter, große Vorschau mit Abmessungen, Pfad kopieren und
+  Referenz (`R.drawable.x`, `@drawable/x`, Asset-Pfad) einfügen. / Image gallery sidebar plugin.
 - **Plugins, Runde 3:** / Plugins, round 3:
   - *Lesezeichen* (`bookmarks.code`, nach alefragnani.Bookmarks): Zeilen markieren (🔖 am Zeilenende), springen
     (nächstes/vorheriges, über Dateien), Seitenleiste nach Datei; verschobene Zeilen werden nachgeführt. / Bookmarks

@@ -127,6 +127,7 @@ include(
     ":code-plugins:bookmarks",
     ":code-plugins:path-intellisense",
     ":code-plugins:auto-rename-tag",
+    ":code-plugins:image-gallery",
     ":code-plugins:adb-wireless",
     ":code-plugins:github-actions",
     ":code-plugins:mermaid-preview",
