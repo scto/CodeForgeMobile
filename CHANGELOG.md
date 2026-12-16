@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-16
+
 ### Geändert / Changed
 - **Asset Studio – weitere Plattformen:** aus denselben Ebenen zusätzlich iOS (`AppIcon.appiconset` mit
   `Contents.json`, deckend), macOS (`.icns`, in Flutter auch `appiconset`, Raster 824/1024), Windows (`.ico` mit
