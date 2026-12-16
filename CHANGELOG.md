@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.1] - 2026-12-16
+
 ### Behoben / Fixed
 - **Plugins mit UI3-Oberfläche stürzten im Release-Build ab** (`NoClassDefFoundError: com.codeforge.ui3.CfComponentsKt`,
   z. B. Project Manager): R8 hatte `:libs:ui3-kit` umbenannt/entfernt. Keep-Regel in `libs/plugin-ui-api/consumer-rules.pro`
