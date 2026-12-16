@@ -69,7 +69,19 @@ data class GradlePreviewState(
     /** Dauer des letzten Daemon-Renderns (ms); 0 = noch keins. */
     val lastRenderMs: Long = 0L,
     /** Letzter Gradle-Lauf (Rendern/Vorbereiten) gescheitert oder nicht gestartet; `null` = kein Fehler. */
-    val runError: com.codeforge.feature.composepreview.gradle.GradleRunError? = null
+    val runError: com.codeforge.feature.composepreview.gradle.GradleRunError? = null,
+    /** Linux-Laufzeit (glibc-Java) für die genaue Vorschau auf dem Gerät (Prototyp). */
+    val glibc: GlibcRuntimeState = GlibcRuntimeState()
+)
+
+/** Stand der Linux-Laufzeit: [supported] nur auf arm64; [progress] während der Installation (0–100), sonst `null`. */
+@Immutable
+data class GlibcRuntimeState(
+    val supported: Boolean = false,
+    val installed: Boolean = false,
+    val progress: Int? = null,
+    val message: String? = null,
+    val error: String? = null
 )
 
 /** Fehler im Quelltext ([line] 1-basiert, 0 = unbekannt). */
@@ -126,6 +138,10 @@ sealed interface ComposePreviewUiEvent {
     data object PrepareDaemon : ComposePreviewUiEvent
     /** Warmen Renderer beenden (Speicher freigeben). */
     data object StopDaemon : ComposePreviewUiEvent
+    /** Linux-Laufzeit für die genaue Vorschau installieren (Prototyp). */
+    data object InstallGlibcRuntime : ComposePreviewUiEvent
+    /** Linux-Laufzeit wieder entfernen. */
+    data object RemoveGlibcRuntime : ComposePreviewUiEvent
     /** Zur Fehlerstelle im Quelltext springen. */
     data class OpenProblem(val problem: PreviewProblem) : ComposePreviewUiEvent
 }

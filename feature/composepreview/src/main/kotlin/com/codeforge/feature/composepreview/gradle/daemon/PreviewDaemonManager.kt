@@ -3,6 +3,7 @@ package com.codeforge.feature.composepreview.gradle.daemon
 
 import com.codeforge.core.common.log.CfmLogger
 import com.codeforge.feature.composepreview.gradle.GradlePreviewModule
+import com.codeforge.libs.terminal_engine.PreviewGlibc
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -202,6 +203,8 @@ class PreviewDaemonManager @Inject constructor(private val logger: CfmLogger) {
 
     private fun resolveJava(descriptor: DaemonLaunchDescriptor): String? {
         val candidates = listOfNotNull(
+            // Linux-Laufzeit (Prototyp): Nur dort lädt Robolectrics native Bibliothek (glibc).
+            PreviewGlibc.java().takeIf { PreviewGlibc.isInstalled() && System.getenv("CODEFORGE_PREVIEW_GLIBC") != "0" },
             descriptor.javaLauncher?.let(::File),
             TermuxEnvironment.environment()["JAVA_HOME"]?.let { File(it, "bin/java") }
         )

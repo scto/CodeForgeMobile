@@ -1,6 +1,7 @@
 // Modul: :feature:composepreview
 package com.codeforge.feature.composepreview.gradle
 
+import com.codeforge.libs.terminal_engine.PreviewGlibc
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,9 @@ fun GradlePreviewPane(
     modifier: Modifier = Modifier,
     onPrepareDaemon: () -> Unit = {},
     onStopDaemon: () -> Unit = {},
-    onOpenProblem: (PreviewProblem) -> Unit = {}
+    onOpenProblem: (PreviewProblem) -> Unit = {},
+    onInstallGlibc: () -> Unit = {},
+    onRemoveGlibc: () -> Unit = {}
 ) {
     val shown = remember(state.previews, selectedFunction) {
         state.previews.filter { it.functionName == selectedFunction }.ifEmpty { state.previews }
@@ -79,6 +82,7 @@ fun GradlePreviewPane(
             return@Column
         }
         RenderControls(state, onRender, onPrepareDaemon, onStopDaemon)
+        GlibcCard(state, onInstallGlibc, onRemoveGlibc)
         if (state.compileErrors.isNotEmpty()) {
             Problems(state.compileErrors, onOpenProblem, Modifier.weight(1f, fill = false))
         }
@@ -156,6 +160,34 @@ private fun daemonText(daemon: DaemonState, lastRenderMs: Long): String = when (
         stringRes(R.string.composepreview_daemon_failed, daemon.message)
     }
 }
+
+// Linux-Laufzeit (Prototyp): angeboten, sobald der glibc-Fehler auftritt; zeigt Fortschritt und Stand.
+@Composable
+private fun GlibcCard(state: GradlePreviewState, onInstall: () -> Unit, onRemove: () -> Unit) {
+    val g = state.glibc
+    val nativeError = state.runError == GradleRunError.NativeRuntimeUnavailable ||
+        (state.daemon as? DaemonState.Failed)?.message?.let(GradleRunError::isNativeRuntimeUnavailable) == true
+    val active = g.installed || g.progress != null || g.error != null
+    if (!g.supported || !(nativeError || active)) return
+    CfCard(modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.M, vertical = CfSpace.Xs)) {
+        Text(stringRes(R.string.composepreview_glibc_title), style = MaterialTheme.typography.titleSmall)
+        val text = when {
+            g.progress != null -> stringRes(R.string.composepreview_glibc_installing, g.progress, g.message.orEmpty())
+            g.error != null -> stringRes(R.string.composepreview_glibc_failed, g.error)
+            g.installed && nativeError -> stringRes(R.string.composepreview_glibc_installed_still_failing)
+            g.installed -> stringRes(R.string.composepreview_glibc_installed)
+            else -> stringRes(R.string.composepreview_glibc_offer, PreviewGlibc.DOWNLOAD_MB)
+        }
+        Text(text, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+        when {
+            g.progress != null -> LinearProgressIndicator(progress = { g.progress / PERCENT }, modifier = Modifier.fillMaxWidth().padding(top = CfSpace.S))
+            g.installed -> CfSecondaryButton(stringRes(R.string.composepreview_glibc_remove), onClick = onRemove)
+            else -> CfPrimaryButton(stringRes(R.string.composepreview_glibc_install), onClick = onInstall)
+        }
+    }
+}
+
+private const val PERCENT = 100f
 
 @Composable
 private fun RunErrorText(error: GradleRunError) {

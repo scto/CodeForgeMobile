@@ -3509,4 +3509,12 @@
     <string name="composepreview_run_failed">Échec de l’exécution Gradle : %1$s</string>
     <string name="composepreview_native_runtime_unavailable">L’aperçu exact ne peut pas s’afficher sur l’appareil : le runtime natif de Robolectric est compilé pour Linux de bureau (glibc) et ne se charge pas dans l’environnement Java d’Android (libdl.so.2 manquant). Utilisez « Live (sur l’appareil) ».</string>
     <string name="apk_analyzer_signatur_unklar">Impossible de vérifier la signature (apksigner n’a renvoyé aucun résultat)</string>
+    <string name="composepreview_glibc_title">Runtime Linux pour l’aperçu exact (prototype)</string>
+    <string name="composepreview_glibc_offer">Installe glibc et un Java 21 Linux (environ %1$d Mo) pour que Robolectric puisse charger son runtime natif. Les tâches de rendu utilisent ensuite ce Java. Expérimental.</string>
+    <string name="composepreview_glibc_install">Installer</string>
+    <string name="composepreview_glibc_remove">Supprimer</string>
+    <string name="composepreview_glibc_installing">Installation … %1$d %% – %2$s</string>
+    <string name="composepreview_glibc_failed">Échec de l’installation : %1$s</string>
+    <string name="composepreview_glibc_installed">Installé – les tâches de rendu et le moteur chaud utilisent le Java Linux.</string>
+    <string name="composepreview_glibc_installed_still_failing">Installé, mais l’erreur persiste. Relancez le rendu ; en cas d’échec, la sortie du panneau de build en indique la raison.</string>
 </resources>

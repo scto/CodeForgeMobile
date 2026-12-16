@@ -67,6 +67,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   foreground, background and monochrome layers (full 108 dp, written unchanged).
 
 ### Hinzugefügt / Added
+- **Genaue Compose-Vorschau auf dem Gerät (Prototyp):** Optionale Linux-Laufzeit `codeforge-env install preview-glibc`
+  (Termux-glibc 2.44 + gcc-libs, Temurin-JRE 21 aarch64, ca. 85 MB, SHA-256 geprüft) unter `$PREFIX/opt/preview-glibc`.
+  `bin/java` startet das JRE über den glibc-Lader; das Init-Skript der Vorschau stellt `composePreview*`-Tasks darauf um
+  (`CODEFORGE_PREVIEW_GLIBC=0` schaltet ab), der warme Renderer nutzt es ebenfalls. Bei „libdl.so.2 not found“ bietet
+  die Vorschau die Installation an. Robolectrics native Bibliothek lädt damit (unter qemu geprüft); auf dem Gerät
+  noch zu bestätigen. / Exact Compose preview on device (prototype): optional glibc + Linux JRE runtime.
 - **Plugin-API 8:** `TextDecorationProvider` (`PluginAnnotationPoints.TEXT_DECORATION_PROVIDER`) hinterlegt
   Textbereiche im Editor farbig (Hintergrund und Rahmen, über `HighlightTextContainer` des Sora-Editors; Schriftfarbe
   bleibt beim Theme) und `IdeNavTarget.OpenProject(path)` wechselt das Projekt. Doku: `docs/plugins/api-referenz.md`

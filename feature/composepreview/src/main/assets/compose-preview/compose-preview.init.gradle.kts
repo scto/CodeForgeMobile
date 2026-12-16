@@ -421,3 +421,26 @@ allprojects {
     pluginManager.withPlugin("com.android.library") { applyComposeAiPreview() }
     pluginManager.withPlugin("org.jetbrains.compose") { applyComposeAiPreview() }
 }
+
+// ---- CodeForge-Ergänzung: genaue Vorschau mit glibc-Java (Prototyp) --------------------------------------------
+// Robolectrics native Laufzeit (libandroid_runtime.so) ist für glibc-Linux gebaut; das Java von Termux (bionic) lädt
+// sie nicht („libdl.so.2 not found“). Ist die Linux-Laufzeit installiert (`codeforge-env install preview-glibc`),
+// laufen die Render-Tasks mit deren Java. Abschalten: Umgebungsvariable CODEFORGE_PREVIEW_GLIBC=0.
+val codeforgePreviewGlibcJava: java.io.File? = listOfNotNull(
+    System.getenv("PREFIX")?.let { java.io.File(it) },
+    gradle.gradleUserHomeDir.parentFile?.parentFile?.resolve("usr"),
+).map { it.resolve("opt/preview-glibc/bin/java") }
+    .firstOrNull { it.canExecute() }
+    ?.takeIf { System.getenv("CODEFORGE_PREVIEW_GLIBC") != "0" }
+if (codeforgePreviewGlibcJava != null && !composeAiPreviewIsIncludedBuild) {
+    gradle.projectsEvaluated {
+        allprojects {
+            tasks.withType(org.gradle.api.tasks.testing.Test::class.java)
+                .matching { it.name.startsWith("composePreview") }
+                .configureEach {
+                    executable = codeforgePreviewGlibcJava.absolutePath
+                    doFirst { logger.lifecycle("CodeForge: $path läuft mit glibc-Java (${codeforgePreviewGlibcJava.absolutePath})") }
+                }
+        }
+    }
+}

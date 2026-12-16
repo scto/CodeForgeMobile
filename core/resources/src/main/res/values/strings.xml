@@ -3661,4 +3661,12 @@
     <string name="composepreview_run_failed">Gradle run failed: %1$s</string>
     <string name="composepreview_native_runtime_unavailable">Exact preview cannot render on this device: Robolectric’s native runtime is built for desktop Linux (glibc) and does not load in Android’s Java environment (libdl.so.2 missing). Use “Live (on device)” instead.</string>
     <string name="apk_analyzer_signatur_unklar">Signature could not be checked (apksigner returned no result)</string>
+    <string name="composepreview_glibc_title">Linux runtime for exact preview (prototype)</string>
+    <string name="composepreview_glibc_offer">Installs glibc and a Linux Java 21 (about %1$d MB) so Robolectric can load its native runtime. The render tasks then run with this Java. Experimental.</string>
+    <string name="composepreview_glibc_install">Install</string>
+    <string name="composepreview_glibc_remove">Remove</string>
+    <string name="composepreview_glibc_installing">Installing … %1$d %% – %2$s</string>
+    <string name="composepreview_glibc_failed">Installation failed: %1$s</string>
+    <string name="composepreview_glibc_installed">Installed – render tasks and the warm renderer use the Linux Java.</string>
+    <string name="composepreview_glibc_installed_still_failing">Installed, but the error persists. Render again; if it still fails, the output in the build panel shows why (please send it).</string>
 </resources>

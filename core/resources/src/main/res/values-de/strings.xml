@@ -3661,4 +3661,12 @@
     <string name="composepreview_run_failed">Gradle-Lauf fehlgeschlagen: %1$s</string>
     <string name="composepreview_native_runtime_unavailable">Die genaue Vorschau kann auf dem Gerät nicht rendern: Robolectrics native Laufzeit ist für Desktop-Linux (glibc) gebaut und lädt in der Java-Umgebung von Android nicht (libdl.so.2 fehlt). Bitte „Live (auf dem Gerät)“ verwenden.</string>
     <string name="apk_analyzer_signatur_unklar">Signatur konnte nicht geprüft werden (apksigner lieferte kein Ergebnis)</string>
+    <string name="composepreview_glibc_title">Linux-Laufzeit für die genaue Vorschau (Prototyp)</string>
+    <string name="composepreview_glibc_offer">Installiert glibc und ein Linux-Java 21 (ca. %1$d MB), damit Robolectric seine native Laufzeit laden kann. Die Render-Tasks laufen dann mit diesem Java. Experimentell.</string>
+    <string name="composepreview_glibc_install">Installieren</string>
+    <string name="composepreview_glibc_remove">Entfernen</string>
+    <string name="composepreview_glibc_installing">Wird installiert … %1$d %% – %2$s</string>
+    <string name="composepreview_glibc_failed">Installation fehlgeschlagen: %1$s</string>
+    <string name="composepreview_glibc_installed">Installiert – Render-Tasks und warmer Renderer nutzen das Linux-Java.</string>
+    <string name="composepreview_glibc_installed_still_failing">Installiert, der Fehler besteht aber noch. Erneut rendern; scheitert es weiter, zeigt die Ausgabe im Build-Panel den Grund (bitte schicken).</string>
 </resources>

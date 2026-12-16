@@ -3503,4 +3503,12 @@
     <string name="composepreview_run_failed">Gradle 运行失败：%1$s</string>
     <string name="composepreview_native_runtime_unavailable">精确预览无法在本设备上渲染：Robolectric 的原生运行时为桌面 Linux（glibc）构建，无法在 Android 的 Java 环境中加载（缺少 libdl.so.2）。请改用“实时（设备上）”。</string>
     <string name="apk_analyzer_signatur_unklar">无法检查签名（apksigner 未返回结果）</string>
+    <string name="composepreview_glibc_title">精确预览的 Linux 运行时（原型）</string>
+    <string name="composepreview_glibc_offer">安装 glibc 和 Linux 版 Java 21（约 %1$d MB），以便 Robolectric 加载其原生运行时。渲染任务随后使用此 Java。实验性功能。</string>
+    <string name="composepreview_glibc_install">安装</string>
+    <string name="composepreview_glibc_remove">移除</string>
+    <string name="composepreview_glibc_installing">正在安装… %1$d %% – %2$s</string>
+    <string name="composepreview_glibc_failed">安装失败：%1$s</string>
+    <string name="composepreview_glibc_installed">已安装——渲染任务和预热渲染器使用 Linux Java。</string>
+    <string name="composepreview_glibc_installed_still_failing">已安装，但错误仍在。请重新渲染；若仍失败，构建面板中的输出会显示原因。</string>
 </resources>

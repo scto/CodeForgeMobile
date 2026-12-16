@@ -111,6 +111,8 @@ private fun ComposePreviewScreen(modifier: Modifier = Modifier, uiState: Compose
                     modifier = Modifier.weight(1f),
                     onPrepareDaemon = { onEvent(ComposePreviewUiEvent.PrepareDaemon) },
                     onStopDaemon = { onEvent(ComposePreviewUiEvent.StopDaemon) },
+                    onInstallGlibc = { onEvent(ComposePreviewUiEvent.InstallGlibcRuntime) },
+                    onRemoveGlibc = { onEvent(ComposePreviewUiEvent.RemoveGlibcRuntime) },
                     onOpenProblem = { onEvent(ComposePreviewUiEvent.OpenProblem(it)) }
                 )
                 return@Scaffold

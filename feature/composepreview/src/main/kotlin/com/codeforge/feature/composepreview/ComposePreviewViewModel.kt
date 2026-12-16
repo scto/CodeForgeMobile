@@ -12,6 +12,9 @@ import com.codeforge.core.domain.repository.ComposeSourceAnalyzer
 import com.codeforge.core.navigation.ActiveComposableFile
 import com.codeforge.core.navigation.ActiveComposablePreviewBridge
 import com.codeforge.core.navigation.TestRunOutcome
+import com.codeforge.core.domain.model.SdkInstallEvent
+import com.codeforge.core.domain.repository.SdkRepository
+import com.codeforge.libs.terminal_engine.PreviewGlibc
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.domain.model.PreviewOptions
@@ -65,7 +68,8 @@ class ComposePreviewViewModel @Inject constructor(
     private val openFileBridge: OpenFileRequestBridge,
     private val daemonManager: PreviewDaemonManager,
     private val lspClient: LspClientRepository,
-    private val fileSyncBridge: FileSyncBridge
+    private val fileSyncBridge: FileSyncBridge,
+    private val sdkRepository: SdkRepository
 ) : ViewModel() {
 
     // Modul der genauen Vorschau (für den warmen Renderer).
@@ -116,6 +120,7 @@ class ComposePreviewViewModel @Inject constructor(
         testRunBridge.outcomes
             .onEach(::onRunOutcome)
             .launchIn(viewModelScope)
+        refreshGlibc()
         daemonManager.events
             .filter { (key, _) -> gradleModule?.let(PreviewDaemonManager::key) == key }
             .onEach { (_, event) -> onDaemonEvent(event) }
@@ -170,6 +175,8 @@ class ComposePreviewViewModel @Inject constructor(
             is ComposePreviewUiEvent.GradleRender -> gradleRender(event.full)
             is ComposePreviewUiEvent.OpenImage -> viewModelScope.launch { openFileBridge.requestOpen(event.path) }
             ComposePreviewUiEvent.PrepareDaemon -> prepareDaemon()
+            ComposePreviewUiEvent.InstallGlibcRuntime -> installGlibc()
+            ComposePreviewUiEvent.RemoveGlibcRuntime -> removeGlibc()
             ComposePreviewUiEvent.StopDaemon -> gradleModule?.let { module ->
                 pendingBootstrap = null
                 viewModelScope.launch {
@@ -341,6 +348,43 @@ class ComposePreviewViewModel @Inject constructor(
             pendingBootstrap = command
             _uiState.update { it.copy(gradle = it.gradle.copy(daemon = DaemonState.Starting("gradle", 0, 0), runError = null)) }
             testRunBridge.requestRunTest(gradleCommand = command)
+        }
+    }
+
+    private fun refreshGlibc() {
+        _uiState.update {
+            it.copy(gradle = it.gradle.copy(glibc = it.gradle.glibc.copy(supported = PreviewGlibc.isSupported(), installed = PreviewGlibc.isInstalled())))
+        }
+    }
+
+    private fun updateGlibc(transform: (GlibcRuntimeState) -> GlibcRuntimeState) =
+        _uiState.update { it.copy(gradle = it.gradle.copy(glibc = transform(it.gradle.glibc))) }
+
+    // Linux-Laufzeit (Prototyp) über codeforge-env installieren; danach läuft der Renderer mit glibc-Java.
+    private fun installGlibc() {
+        if (_uiState.value.gradle.glibc.progress != null) return
+        updateGlibc { it.copy(progress = 0, message = null, error = null) }
+        viewModelScope.launch {
+            sdkRepository.installSdkTool(PreviewGlibc.INSTALL_ID).collect { event ->
+                when (event) {
+                    is SdkInstallEvent.Progress -> updateGlibc { it.copy(progress = event.percent, message = event.message) }
+                    is SdkInstallEvent.Success -> {
+                        updateGlibc { it.copy(progress = null, message = null) }
+                        refreshGlibc()
+                        _uiState.update { it.copy(gradle = it.gradle.copy(runError = null)) }
+                        gradleModule?.let { daemonManager.stop(it) }
+                    }
+                    is SdkInstallEvent.Error -> updateGlibc { it.copy(progress = null, error = event.exception.message ?: "Fehler") }
+                }
+            }
+        }
+    }
+
+    private fun removeGlibc() {
+        viewModelScope.launch {
+            gradleModule?.let { daemonManager.stop(it) }
+            sdkRepository.uninstallSdkTool(PreviewGlibc.INSTALL_ID)
+            refreshGlibc()
         }
     }
 
