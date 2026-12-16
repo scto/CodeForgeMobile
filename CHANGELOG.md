@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.6] - 2026-12-16
+
 ### Behoben
 - **Genaue Vorschau mit glibc-Java: „Couldn't create repository directory /data/data/com.termux/files/home/.m2“** –
   die glibc von Termux setzt Termux-Pfade ein; Render-Tests und Vorschau-Daemon bekommen jetzt `user.home`, Temp-Ordner
