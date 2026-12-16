@@ -105,6 +105,7 @@ fun AssetStudioRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewMode
     if (state.showM3Picker) {
         M3IconPicker(
             onPick = { viewModel.onIntent(AssetStudioIntent.M3Chosen(it)) },
+            onPickRepo = { repo, icon -> viewModel.onIntent(AssetStudioIntent.RepoIconChosen(repo, icon)) },
             onBack = { viewModel.onIntent(AssetStudioIntent.ShowM3Picker(false)) },
             modifier = modifier,
         )

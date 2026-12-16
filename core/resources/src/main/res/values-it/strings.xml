@@ -3472,4 +3472,15 @@
     <string name="assetstudio_layer_adaptive">XML adattivo (adaptive-icon)</string>
     <string name="assetstudio_layer_adaptive_hint">Riprende primo piano, sfondo e monocromo da un ic_launcher.xml esistente.</string>
     <string name="assetstudio_layer_vector_svg">XML vettoriale / SVG</string>
+    <string name="assetstudio_repo_material">Material (integrato)</string>
+    <string name="assetstudio_repo_add">Aggiungi raccolta</string>
+    <string name="assetstudio_repo_add_title">Raccolta di icone da GitHub</string>
+    <string name="assetstudio_repo_presets">Raccolte note</string>
+    <string name="assetstudio_repo_input">Repository e cartella</string>
+    <string name="assetstudio_repo_input_hint">owner/repo, owner/repo/cartella o un link GitHub (…/tree/branch/cartella). Vengono elencati i file SVG e XML vettoriali; l\'elenco viene caricato una volta e memorizzato.</string>
+    <string name="assetstudio_repo_refresh">Ricarica elenco</string>
+    <string name="assetstudio_repo_remove">Rimuovi raccolta</string>
+    <string name="assetstudio_repo_error">Impossibile caricare la raccolta</string>
+    <string name="assetstudio_repo_empty">Nessuna icona trovata</string>
+    <string name="assetstudio_repo_license">Licenza: %1$s · %2$d icone</string>
 </resources>

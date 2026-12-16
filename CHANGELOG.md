@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
+- **Asset Studio – Icon-Sammlungen von GitHub:** im Symbolkatalog neben den Material-Icons eigene Sammlungen
+  hinzufügen (`owner/repo[/ordner]` oder GitHub-Link) oder aus Vorlagen wählen (Lucide, Tabler, Phosphor, Heroicons,
+  Feather, Bootstrap, Ionicons, Fluent UI, Simple Icons); Liste per Tree-API einmal geladen und zwischengespeichert,
+  SVGs über raw.githubusercontent.com (Ersatz jsDelivr), Vorschau im Raster, Übernahme als Vektor. / Icon catalog
+  can add GitHub icon collections (SVG/vector XML) next to Material icons.
 - **Asset Studio – Launcher-Icon aus Ebenen:** eigener Import für Vordergrund-, Hintergrund- und Monochrom-XML (auch
   SVG) neben der Adaptive-XML; die Ebenen gelten wie in Android Studio als volle 108-dp-Flächen und werden ohne
   Skalierung und ohne Inset-Wrapper als `<name>_foreground/_background/_monochrome` geschrieben; PNGs entstehen

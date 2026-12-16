@@ -3480,4 +3480,15 @@
     <string name="assetstudio_layer_adaptive">自适应 XML（adaptive-icon）</string>
     <string name="assetstudio_layer_adaptive_hint">从现有的 ic_launcher.xml 中获取前景、背景和单色图层。</string>
     <string name="assetstudio_layer_vector_svg">矢量 XML / SVG</string>
+    <string name="assetstudio_repo_material">Material（内置）</string>
+    <string name="assetstudio_repo_add">添加图标集</string>
+    <string name="assetstudio_repo_add_title">来自 GitHub 的图标集</string>
+    <string name="assetstudio_repo_presets">常用图标集</string>
+    <string name="assetstudio_repo_input">仓库和文件夹</string>
+    <string name="assetstudio_repo_input_hint">owner/repo、owner/repo/文件夹 或 GitHub 链接（…/tree/分支/文件夹）。将列出 SVG 和矢量 XML 文件；列表只加载一次并缓存。</string>
+    <string name="assetstudio_repo_refresh">重新加载列表</string>
+    <string name="assetstudio_repo_remove">移除图标集</string>
+    <string name="assetstudio_repo_error">无法加载图标集</string>
+    <string name="assetstudio_repo_empty">未找到图标</string>
+    <string name="assetstudio_repo_license">许可证：%1$s · %2$d 个图标</string>
 </resources>

@@ -11,6 +11,7 @@ import com.codeforge.feature.assetstudio.logic.AssetFilePlanner
 import com.codeforge.feature.assetstudio.logic.ForegroundSource
 import com.codeforge.feature.assetstudio.logic.IconNames
 import com.codeforge.feature.assetstudio.logic.IconRenderer
+import com.codeforge.feature.assetstudio.logic.IconRepos
 import com.codeforge.feature.assetstudio.logic.M3IconCatalog
 import com.codeforge.feature.assetstudio.logic.ManifestIconPatcher
 import com.codeforge.feature.assetstudio.logic.PlannedFile
@@ -34,6 +35,7 @@ import javax.inject.Inject
 class AssetStudioViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     savedState: SavedStateHandle,
+    private val iconRepos: IconRepoStore,
 ) : ViewModel() {
 
     private val rootPath: String = savedState.get<String>("rootPath").orEmpty()
@@ -78,6 +80,7 @@ class AssetStudioViewModel @Inject constructor(
             is AssetStudioIntent.ImageChosen -> loadImage(intent.uriString)
             is AssetStudioIntent.XmlChosen -> loadXml(intent.uriString)
             is AssetStudioIntent.M3Chosen -> chooseM3(intent.className)
+            is AssetStudioIntent.RepoIconChosen -> chooseRepoIcon(intent)
             AssetStudioIntent.Generate -> generate()
             else -> onLayerIntent(intent)
         }
@@ -173,6 +176,23 @@ class AssetStudioViewModel @Inject constructor(
         }
     }
 
+    private fun chooseRepoIcon(intent: AssetStudioIntent.RepoIconChosen) = loadInBackground({
+        val xml = iconRepos.vectorXml(intent.repo, intent.icon) ?: error(Res.string(R.string.assetstudio_xml_unsupported))
+        vector(intent.icon.name, xml)
+    }) { src ->
+        _state.update {
+            val tint = if (it.mode == StudioMode.ICON) Color.White else Color.Black
+            it.copy(
+                source = src,
+                tintArgb = tint.toArgb(),
+                name = if (nameEdited) it.name else IconRepos.resourceName(intent.icon),
+                showM3Picker = false,
+                fullBleed = false,
+                scale = if (it.fullBleed) DEFAULT_SCALE else it.scale,
+            )
+        }
+    }
+
     private fun Color.toArgb(): Int =
         ((alpha * 255f + 0.5f).toInt() shl 24) or ((red * 255f + 0.5f).toInt() shl 16) or
             ((green * 255f + 0.5f).toInt() shl 8) or (blue * 255f + 0.5f).toInt()
@@ -250,5 +270,9 @@ class AssetStudioViewModel @Inject constructor(
             ok.onSuccess { message(Res.string(R.string.assetstudio_manifest_done)) }
                 .onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: "error")) }
         }
+    }
+
+    private companion object {
+        const val DEFAULT_SCALE = 0.6f
     }
 }

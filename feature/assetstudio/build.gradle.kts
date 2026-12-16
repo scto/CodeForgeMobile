@@ -24,6 +24,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.org.json)
 
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)

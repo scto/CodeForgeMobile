@@ -3498,4 +3498,15 @@
     <string name="assetstudio_layer_adaptive">Adaptiv XML (adaptive-icon)</string>
     <string name="assetstudio_layer_adaptive_hint">Overtager forgrund, baggrund og monokrom fra en eksisterende ic_launcher.xml.</string>
     <string name="assetstudio_layer_vector_svg">Vektor-XML / SVG</string>
+    <string name="assetstudio_repo_material">Material (indbygget)</string>
+    <string name="assetstudio_repo_add">Tilføj samling</string>
+    <string name="assetstudio_repo_add_title">Ikonsamling fra GitHub</string>
+    <string name="assetstudio_repo_presets">Kendte samlinger</string>
+    <string name="assetstudio_repo_input">Repository og mappe</string>
+    <string name="assetstudio_repo_input_hint">owner/repo, owner/repo/mappe eller et GitHub-link (…/tree/branch/mappe). SVG- og vektor-XML-filer vises; listen hentes én gang og gemmes.</string>
+    <string name="assetstudio_repo_refresh">Genindlæs liste</string>
+    <string name="assetstudio_repo_remove">Fjern samling</string>
+    <string name="assetstudio_repo_error">Samlingen kunne ikke indlæses</string>
+    <string name="assetstudio_repo_empty">Ingen ikoner fundet</string>
+    <string name="assetstudio_repo_license">Licens: %1$s · %2$d ikoner</string>
 </resources>

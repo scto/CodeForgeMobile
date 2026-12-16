@@ -86,6 +86,9 @@ sealed interface AssetStudioIntent {
     data class XmlChosen(val uriString: String) : AssetStudioIntent
     /** Material-Symbol gewählt. */
     data class M3Chosen(val className: String) : AssetStudioIntent
+    /** Icon aus einer GitHub-Sammlung gewählt. */
+    data class RepoIconChosen(val repo: com.codeforge.feature.assetstudio.logic.IconRepo, val icon: com.codeforge.feature.assetstudio.logic.RepoIcon) :
+        AssetStudioIntent
     /** Symbolauswahl ein-/ausblenden. */
     data class ShowM3Picker(val show: Boolean) : AssetStudioIntent
     /** Vektor-XML/SVG als vollflächige Vordergrund-Ebene (108 dp, ohne Rand) gewählt. */
