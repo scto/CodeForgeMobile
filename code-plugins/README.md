@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Einundzwanzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Vierundzwanzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -25,6 +25,9 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `todo-tree` | `com.codeforge.plugin.todo-tree.code` | TODO/FIXME/HACK/BUG/XXX/NOTE des Projekts in der Seitenleiste, Filter, Suche, Sprung | `ui`, `editor`, `files.read`, `commands`, `file-events`, `project-events` | Start |
 | `editorconfig` | `com.codeforge.plugin.editorconfig.code` | `.editorconfig` anwenden: Einrückung je Datei, Zeilenenden/Leerraum/letzte Zeile beim Speichern, Statusleiste | `ui`, `editor`, `files.read`, `files.write`, `settings.read`, `settings.write`, `commands`, `file-events`, `project-events` | Start |
 | `local-history` | `com.codeforge.plugin.local-history.code` | Stand bei jedem Speichern, Seitenleiste „Historie“ mit Diff und Wiederherstellen | `ui`, `editor`, `files.read`, `files.write`, `commands`, `file-events` | Start |
+| `bookmarks` | `com.codeforge.plugin.bookmarks.code` | Lesezeichen in Zeilen (🔖), Sprung vor/zurück über Dateien, Seitenleiste | `ui`, `editor`, `commands`, `project-events` | Start |
+| `path-intellisense` | `com.codeforge.plugin.path-intellisense.code` | Pfad-Vervollständigung in Strings, Hover mit Typ und Größe | `editor`, `files.read` | Start |
+| `auto-rename-tag` | `com.codeforge.plugin.auto-rename-tag.code` | Partner-Tag beim Umbenennen nachziehen (HTML, XML, Vue, Svelte, JSX) | `editor` | Start |
 | `adb-wireless` | `com.codeforge.plugin.adb-wireless.code` | ADB über WLAN: Koppeln (Code), Verbinden, Geräte, APK installieren und starten, Logcat | `ui`, `shell`, `commands`, `files.read` | Start |
 | `github-actions` | `com.codeforge.plugin.github-actions.code` | Workflow-Läufe, Jobs, Schritte, Logs; Neustart und Abbruch (Token) | `ui`, `network`, `files.read`, `commands` | Start |
 | `mermaid-preview` | `com.codeforge.plugin.mermaid-preview.code` | Mermaid-Diagramme aus Markdown und .mmd (Mermaid 12.4.1, einmal geladen, SHA-256) | `ui`, `network` | `onLanguage:markdown`, `onFileOpen:*.{mmd,mermaid}` |

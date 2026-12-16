@@ -1,0 +1,22 @@
+{
+  "id": "com.codeforge.plugin.path-intellisense.code",
+  "name": "Path Intellisense",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Path Intellisense (christian-kohler.path-intellisense, MIT): ergänzt Datei- und Ordnernamen beim Tippen in Strings – relativ zur Datei (./, ../), ab der Projektwurzel (/) oder ab beidem (src/main/assets/…). Ordner zuerst, mit Größe; Hover über einem vorhandenen Pfad zeigt Typ und Größe. Versteckte Dateien und abgeschnittene Endungen (z. B. js,ts für Imports) einstellbar.",
+  "entryPointClass": "com.codeforge.plugin.pathintellisense.PathIntellisensePlugin",
+  "permissions": ["editor", "files.read"],
+  "minHostVersion": "3.6.1",
+  "categories": ["editors/completion", "tools/navigation"],
+  "tags": ["path", "completion", "autocomplete", "files", "imports", "intellisense"],
+  "contributes": {
+    "settings": {
+      "title": "Path Intellisense",
+      "items": [
+        { "key": "showHidden", "type": "boolean", "title": "Versteckte Dateien (.name) vorschlagen", "default": "false" },
+        { "key": "stripExtensions", "type": "text", "title": "Endungen weglassen (z. B. js,ts,tsx für Imports)", "default": "" }
+      ]
+    }
+  }
+}

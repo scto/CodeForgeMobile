@@ -1,0 +1,22 @@
+{
+  "id": "com.codeforge.plugin.auto-rename-tag.code",
+  "name": "Auto Rename Tag",
+  "version": "1.0.0",
+  "apiVersion": 7,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Auto Rename Tag (formulahendry.auto-rename-tag, MIT): ändert man den Namen eines öffnenden oder schließenden Tags, zieht der Partner automatisch nach – in HTML, XML (Android-Layouts, Manifest), Vue, Svelte, JSX/TSX, PHP, Markdown und Astro. Selbstschließende Tags, void-Elemente (br, img …), Kommentare und CDATA werden übersprungen. Sprachen einstellbar.",
+  "entryPointClass": "com.codeforge.plugin.autorenametag.AutoRenameTagPlugin",
+  "permissions": ["editor"],
+  "minHostVersion": "3.14.0",
+  "categories": ["editors/refactoring", "languages/markup"],
+  "tags": ["html", "xml", "tag", "rename", "jsx", "layout"],
+  "contributes": {
+    "settings": {
+      "title": "Auto Rename Tag",
+      "items": [
+        { "key": "enabled", "type": "boolean", "title": "Partner-Tag automatisch umbenennen", "default": "true" },
+        { "key": "languages", "type": "text", "title": "Sprachen (Sprach-IDs, durch Komma getrennt)", "default": "html,xml,vue,svelte,javascriptreact,typescriptreact,php,markdown,astro" }
+      ]
+    }
+  }
+}

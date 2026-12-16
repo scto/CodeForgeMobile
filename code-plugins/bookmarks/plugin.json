@@ -1,0 +1,31 @@
+{
+  "id": "com.codeforge.plugin.bookmarks.code",
+  "name": "Lesezeichen",
+  "version": "1.0.0",
+  "apiVersion": 7,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Bookmarks (alefragnani.Bookmarks): Zeilen markieren und zwischen den Markierungen springen – auch über Dateien hinweg. Markierte Zeilen zeigen am Ende ein 🔖, die Seitenleiste „Lesezeichen“ listet alle nach Datei mit Zeilentext. Verschobene Zeilen werden über ihren Inhalt nachgeführt; gespeichert je Projekt außerhalb des Projektordners.",
+  "entryPointClass": "com.codeforge.plugin.bookmarks.BookmarksPlugin",
+  "permissions": ["ui", "editor", "commands", "project-events"],
+  "minHostVersion": "3.14.0",
+  "categories": ["tools/navigation", "editors/annotations"],
+  "tags": ["bookmarks", "navigation", "marks", "jump", "lines"],
+  "contributes": {
+    "commands": [
+      { "id": "toggle", "title": "Lesezeichen setzen/entfernen", "category": "Lesezeichen" },
+      { "id": "next", "title": "Nächstes Lesezeichen", "category": "Lesezeichen" },
+      { "id": "previous", "title": "Vorheriges Lesezeichen", "category": "Lesezeichen" },
+      { "id": "clearFile", "title": "Lesezeichen der Datei entfernen", "category": "Lesezeichen" },
+      { "id": "clearAll", "title": "Alle Lesezeichen entfernen", "category": "Lesezeichen" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "toggle", "when": "editorOpen" },
+        { "command": "next", "when": "projectOpen" },
+        { "command": "previous", "when": "projectOpen" },
+        { "command": "clearFile", "when": "editorOpen" },
+        { "command": "clearAll", "when": "projectOpen" }
+      ]
+    }
+  }
+}
