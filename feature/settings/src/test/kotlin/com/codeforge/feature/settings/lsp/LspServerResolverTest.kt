@@ -94,7 +94,7 @@ class LspServerResolverTest {
 
         File(tempFolder.root, "lemminx").apply { mkdirs() }.resolve("org.eclipse.lemminx-uber.jar").writeText("jar")
         val default = resolver(repo, settings).resolve("xml")!!.command
-        assertEquals("java", default.first())
+        assertEquals("java", default.first().substringAfterLast('/'))
         assertTrue(default.indexOf("-Xmx256m") in 1 until default.indexOf("-jar"))
 
         settings.update("lemminx") { it.copy(jvm = JvmOptions(xmx = "512m", extraFlags = "-Dx=1 ;bad")) }
@@ -111,7 +111,7 @@ class LspServerResolverTest {
     fun jdtlsGetsJvmArgFlags() = runBlocking {
         File(tempFolder.root, "jdtls/bin").apply { mkdirs() }.resolve("jdtls").writeText("#!/usr/bin/env python3")
         val command = resolver(toolPluginRepo("jdtls")).resolve("java")!!.command
-        assertEquals("python3", command.first())
+        assertEquals("python3", command.first().substringAfterLast('/'))
         assertTrue(command.contains("--jvm-arg=-XX:+UseSerialGC"))
     }
 

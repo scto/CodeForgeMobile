@@ -127,7 +127,7 @@ class LspServerResolverImpl internal constructor(
             }
         }
         return LspServerLaunch(
-            command = command,
+            command = LspCommandPath.resolve(command, merged),
             env = merged,
             serverId = server.id,
             rootMarkers = server.rootMarkers,
