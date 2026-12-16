@@ -11,6 +11,16 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.4] - 2026-12-16
+
+### Geändert
+- update.json: 3.15.3 (31503)
+
+### Behoben
+- agent: Antworten als Markdown darstellen (Überschriften, Listen, Codeblöcke mit Kopieren)
+- composepreview: warmen Renderer nach erfolgreicher Vorbereitung direkt starten
+- composepreview: glibc-Java als JavaLauncher statt executable (Toolchain-Konflikt)
+
 ## [3.15.3] - 2026-12-16
 
 ### Hinzugefügt
