@@ -34,9 +34,10 @@ object HttpFile {
     private val PLACEHOLDER = Regex("\\{\\{\\s*([A-Za-z_][A-Za-z0-9_.-]*)\\s*\\}\\}")
     private val HEADER = Regex("^([A-Za-z0-9-]+)\\s*:\\s*(.*)$")
 
-    fun parse(text: String): List<HttpRequest> {
+    /** Anfragen aus [text]; [env] = Variablen der gewählten Umgebung (Dateivariablen haben Vorrang). */
+    fun parse(text: String, env: Map<String, String> = emptyMap()): List<HttpRequest> {
         val lines = text.replace("\r\n", "\n").split('\n')
-        val vars = HashMap<String, String>()
+        val vars = HashMap<String, String>(env)
         lines.forEach { l -> VARIABLE.find(l.trim())?.let { vars[it.groupValues[1]] = it.groupValues[2].trim() } }
         // Variablen dürfen auf frühere verweisen.
         repeat(3) { vars.replaceAll { _, v -> substitute(v, vars) } }
@@ -78,7 +79,50 @@ object HttpFile {
     }
 
     fun substitute(s: String, vars: Map<String, String>): String =
-        PLACEHOLDER.replace(s) { m -> vars[m.groupValues[1]] ?: m.value }
+        SYSTEM.replace(PLACEHOLDER.replace(s) { m -> vars[m.groupValues[1]] ?: m.value }) { m -> system(m.groupValues[1], m.groupValues[2]) ?: m.value }
+
+    private val SYSTEM = Regex("""\{\{\s*\$(guid|uuid|timestamp|randomInt|datetime|isoTimestamp)\s*([^}]*)\}\}""")
+
+    // Systemvariablen wie im REST Client: guid, timestamp, randomInt min max, datetime iso8601/rfc1123.
+    private fun system(name: String, args: String): String? = when (name) {
+        "guid", "uuid" -> java.util.UUID.randomUUID().toString()
+        "timestamp" -> (System.currentTimeMillis() / 1000).toString()
+        "isoTimestamp" -> java.time.Instant.now().toString()
+        "datetime" -> if (args.trim().startsWith("rfc1123")) {
+            java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC))
+        } else {
+            java.time.Instant.now().toString()
+        }
+        "randomInt" -> args.trim().split(Regex("\\s+")).mapNotNull { it.toIntOrNull() }.let { r ->
+            if (r.size == 2 && r[1] > r[0]) (r[0] until r[1]).random().toString() else null
+        }
+        else -> null
+    }
+
+    /** Umgebungen aus `http-client.env.json` (JetBrains-Format: {"dev": {"host": "…"}}); private Datei ergänzt. */
+    fun parseEnvironments(vararg jsons: String): Map<String, Map<String, String>> {
+        val out = LinkedHashMap<String, MutableMap<String, String>>()
+        jsons.forEach { json ->
+            runCatching {
+                val root = org.json.JSONObject(json)
+                root.keys().forEach { env ->
+                    val vars = root.optJSONObject(env) ?: return@forEach
+                    val target = out.getOrPut(env) { LinkedHashMap() }
+                    vars.keys().forEach { k -> target[k] = vars.opt(k)?.toString().orEmpty() }
+                }
+            }
+        }
+        return out
+    }
+
+    /** Die Anfrage als cURL-Befehl (zum Kopieren). */
+    fun toCurl(r: HttpRequest): String = buildString {
+        append("curl -X ").append(r.method).append(' ').append(quote(r.url))
+        r.headers.forEach { (k, v) -> append(" \\\n  -H ").append(quote("$k: $v")) }
+        r.body?.let { append(" \\\n  --data-raw ").append(quote(it)) }
+    }
+
+    private fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
     /** JSON lesbar einrücken (ohne Bibliothek); bei ungültigem JSON unverändert. */
     fun prettyJson(s: String): String {

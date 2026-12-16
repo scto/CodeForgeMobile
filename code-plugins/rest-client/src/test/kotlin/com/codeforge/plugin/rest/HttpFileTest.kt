@@ -44,3 +44,20 @@ class HttpFileTest {
         assertEquals("kein json", HttpFile.prettyJson("kein json"))
     }
 }
+
+class HttpEnvTest {
+    @org.junit.Test
+    fun environmentsSystemVarsAndCurl() {
+        val envs = HttpFile.parseEnvironments("""{"dev":{"host":"http://localhost"},"prod":{"host":"https://api"}}""", """{"dev":{"token":"geheim"}}""")
+        org.junit.Assert.assertEquals(mapOf("host" to "http://localhost", "token" to "geheim"), envs["dev"])
+        val text = "@path = /v1\nGET {{host}}{{path}}?id={{\$randomInt 5 6}}\nAuthorization: Bearer {{token}}\n"
+        val r = HttpFile.parse(text, envs.getValue("dev")).single()
+        org.junit.Assert.assertEquals("http://localhost/v1?id=5", r.url)
+        org.junit.Assert.assertEquals("Authorization" to "Bearer geheim", r.headers.single())
+        org.junit.Assert.assertTrue(HttpFile.substitute("{{\$guid}}", emptyMap()).length == 36)
+        org.junit.Assert.assertEquals(
+            "curl -X GET 'http://localhost/v1?id=5' \\\n  -H 'Authorization: Bearer geheim'",
+            HttpFile.toCurl(r),
+        )
+    }
+}

@@ -29,6 +29,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   foreground, background and monochrome layers (full 108 dp, written unchanged).
 
 ### Hinzugefügt / Added
+- **Plugins, Runde 4b:** / Plugins, round 4b:
+  - *Flutter-Generatoren*: Bloc, Cubit, Riverpod (Notifier, AsyncNotifier, Provider, optional @riverpod) und
+    Feature-Gerüst mit Vorschau; vorhandene Dateien bleiben unangetastet. / Bloc, Cubit, Riverpod generators.
+  - *ARB-Editor*: Übersetzungen als Tabelle, fehlende/leere/abweichende Platzhalter markiert, Bearbeiten,
+    Hinzufügen, Umbenennen; Reihenfolge und @-Metadaten bleiben. / ARB translation table editor.
+  - *Pubspec Assist*: pub.dev durchsuchen (Version, Likes, Punkte, Downloads) und in pubspec.yaml eintragen,
+    danach `pub get`. / Search pub.dev and add dependencies.
+  - *REST-Client 1.1.0*: Umgebungen aus `http-client.env.json`, Systemvariablen, cURL kopieren.
+  - *ADB über WLAN 1.1.0*: gespeicherte Logcat-Filter (App per PID, Tag, Stufe, RegEx).
 - **Plugins, Runde 4a:** / Plugins, round 4a:
   - *Git Graph* (nach mhutchie.git-graph): Commit-Graph mit Spuren und Ref-Schildchen, Details, Auschecken,
     Branch/Tag, Cherry-Pick, Revert, Reset. / Commit graph with actions.

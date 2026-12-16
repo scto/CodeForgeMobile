@@ -10,6 +10,7 @@ dependencies {
     compileOnly(project(":libs:plugin-api"))
     compileOnly(project(":libs:plugin-ui-api"))
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }
 
 apply(from = rootProject.file("gradle/code-plugin.gradle.kts"))

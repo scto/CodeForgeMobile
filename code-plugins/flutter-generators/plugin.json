@@ -1,0 +1,52 @@
+{
+  "id": "com.codeforge.plugin.flutter-generators.code",
+  "name": "Flutter-Generatoren (Bloc, Cubit, Riverpod)",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von bloc (FelixAngelov.bloc) und Flutter Riverpod Snippets: erzeugt Dateien für Bloc (bloc/event/state, wahlweise mit Equatable oder sealed classes), Cubit (cubit/state), Riverpod (Notifier, AsyncNotifier, Provider, mit oder ohne riverpod_generator) und ein Feature-Gerüst (data/domain/presentation). Name und Zielordner im Formular, Vorschau vor dem Schreiben, vorhandene Dateien werden nie überschrieben.",
+  "entryPointClass": "com.codeforge.plugin.fluttergen.FlutterGeneratorsPlugin",
+  "permissions": [
+    "ui",
+    "files.read",
+    "files.write",
+    "editor",
+    "commands"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "languages/dart",
+    "tools/generators"
+  ],
+  "tags": [
+    "flutter",
+    "dart",
+    "bloc",
+    "cubit",
+    "riverpod",
+    "generator",
+    "scaffold"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Flutter: Bloc/Cubit/Riverpod erzeugen",
+        "category": "Flutter"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "projectOpen"
+        }
+      ],
+      "fileTree/context": [
+        {
+          "command": "open"
+        }
+      ]
+    }
+  }
+}

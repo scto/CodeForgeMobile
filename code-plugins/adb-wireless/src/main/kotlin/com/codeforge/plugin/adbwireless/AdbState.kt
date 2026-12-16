@@ -21,7 +21,8 @@ data class AdbUiState(
     val selectedSerial: String? = null,
     val busy: Boolean = false,
     val log: List<String> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
+    val filters: List<LogcatFilter> = emptyList(),
 )
 
 /** Führt adb-Befehle in der Termux-Umgebung aus (Dispatchers.IO) und hält das Ergebnis. */
@@ -33,6 +34,28 @@ class AdbState(
     private val _ui = MutableStateFlow(AdbUiState())
     /** Aktueller Zustand. */
     val ui: StateFlow<AdbUiState> = _ui.asStateFlow()
+
+    private val filterFile = java.io.File(context.hostServices.homeDir, ".local/share/codeforge/logcat-filters.tsv")
+
+    init {
+        scope.launch {
+            val list = withContext(Dispatchers.IO) { runCatching { Logcat.decode(filterFile.readText()) }.getOrDefault(emptyList()) }
+            _ui.update { it.copy(filters = list) }
+        }
+    }
+
+    /** Filter speichern (gleicher Name ersetzt). */
+    fun saveFilter(filter: LogcatFilter) = storeFilters(_ui.value.filters.filterNot { it.name == filter.name } + filter)
+
+    /** Filter löschen. */
+    fun removeFilter(filter: LogcatFilter) = storeFilters(_ui.value.filters - filter)
+
+    private fun storeFilters(list: List<LogcatFilter>) {
+        _ui.update { it.copy(filters = list) }
+        scope.launch(Dispatchers.IO) {
+            runCatching { filterFile.apply { parentFile?.mkdirs() }.writeText(Logcat.encode(list)) }
+        }
+    }
 
     /** Host für Kopplung/Verbindung (Einstellung, Standard 127.0.0.1). */
     val host: String get() = context.settings().getString("host").trim().ifEmpty { DEFAULT_HOST }

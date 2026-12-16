@@ -31,6 +31,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.codeforge.ui3.CfSecondaryButton
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,6 +103,23 @@ private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
     return out.toByteArray()
 }
 
+/** Sucht `http-client.env.json` (und `http-client.private.env.json`) vom Ordner der Datei aufwärts (höchstens 6 Ebenen). */
+private fun loadEnvironments(file: File): Map<String, Map<String, String>> {
+    var dir: File? = file.absoluteFile.parentFile
+    repeat(ENV_LEVELS) {
+        val d = dir ?: return emptyMap()
+        val public = File(d, "http-client.env.json")
+        if (public.isFile) {
+            val private = File(d, "http-client.private.env.json").takeIf { it.isFile }?.readText()
+            return HttpFile.parseEnvironments(*listOfNotNull(public.readText(), private).toTypedArray())
+        }
+        dir = d.parentFile
+    }
+    return emptyMap()
+}
+
+private const val ENV_LEVELS = 6
+
 private object HttpPreview : PluginPreview {
     override val id = "http"
     override val title = "REST-Client"
@@ -107,7 +128,9 @@ private object HttpPreview : PluginPreview {
     @Composable
     override fun Content(file: PreviewFile, host: PanelHost, modifier: Modifier) {
         val text = file.text ?: remember(file.path) { runCatching { File(file.path).readText() }.getOrDefault("") }
-        val requests = remember(text) { HttpFile.parse(text) }
+        val envs = remember(file.path) { loadEnvironments(File(file.path)) }
+        var env by rememberSaveable(file.path) { mutableStateOf(envs.keys.firstOrNull()) }
+        val requests = remember(text, env) { HttpFile.parse(text, env?.let { envs[it] }.orEmpty()) }
         if (requests.isEmpty()) {
             CfEmptyState(
                 title = "Keine Anfrage gefunden",
@@ -117,6 +140,12 @@ private object HttpPreview : PluginPreview {
             return
         }
         Column(modifier.heightIn(max = 680.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (envs.isNotEmpty()) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Umgebung:", style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
+                    envs.keys.forEach { name -> CfChip(label = name, selected = env == name, onClick = { env = name }) }
+                }
+            }
             requests.forEach { RequestCard(it) }
         }
     }
@@ -128,6 +157,7 @@ private fun RequestCard(r: HttpRequest) {
     var running by remember(r) { mutableStateOf(false) }
     var response by remember(r) { mutableStateOf<HttpResponse?>(null) }
     var showHeaders by remember(r) { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
     CfCard(Modifier.fillMaxWidth()) {
       Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.S)) {
@@ -136,7 +166,8 @@ private fun RequestCard(r: HttpRequest) {
                 Text("${r.method} ${r.url}", style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = CfColors.textSecondary, maxLines = 2)
             }
             if (running) CircularProgressIndicator(Modifier.padding(CfSpace.S).size(CfSize.Control), color = CfColors.brand)
-            else CfPrimaryButton(text = "Senden", onClick = {
+            else CfSecondaryButton(text = "cURL", onClick = { clipboard.setText(AnnotatedString(HttpFile.toCurl(r))) })
+            if (!running) CfPrimaryButton(text = "Senden", onClick = {
                 running = true
                 scope.launch { response = withContext(Dispatchers.IO) { send(r) }; running = false }
             })

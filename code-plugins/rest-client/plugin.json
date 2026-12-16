@@ -1,13 +1,27 @@
 {
   "id": "com.codeforge.plugin.rest-client.code",
   "name": "REST-Client (.http)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 4,
   "publisher": "codeforge",
-  "description": "Sendet HTTP-Anfragen aus .http/.rest-Dateien (Format wie REST Client für VS Code: ### als Trenner, @variable = wert, {{variable}}) und zeigt Status, Zeit, Header und Antwort (JSON formatiert).",
+  "description": "Sendet HTTP-Anfragen aus .http/.rest-Dateien (Format wie REST Client für VS Code: ### als Trenner, @variable = wert, {{variable}}) und zeigt Status, Zeit, Header und Antwort (JSON formatiert). Umgebungen aus http-client.env.json (JetBrains-Format, private Datei ergänzt) als Auswahl, Systemvariablen ({{$guid}}, {{$timestamp}}, {{$randomInt 1 10}}, {{$datetime iso8601}}) und Anfrage als cURL kopieren.",
   "entryPointClass": "com.codeforge.plugin.rest.RestClientPlugin",
-  "permissions": ["ui", "network"],
-  "activationEvents": ["onFileOpen:*.{http,rest}"],
-  "categories": ["tools/http", "languages/web"],
-  "tags": ["http", "rest", "api", "curl", "json"]
+  "permissions": [
+    "ui",
+    "network"
+  ],
+  "activationEvents": [
+    "onFileOpen:*.{http,rest}"
+  ],
+  "categories": [
+    "tools/http",
+    "languages/web"
+  ],
+  "tags": [
+    "http",
+    "rest",
+    "api",
+    "curl",
+    "json"
+  ]
 }

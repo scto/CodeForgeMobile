@@ -140,6 +140,9 @@ include(
     ":code-plugins:media-viewer",
     ":code-plugins:svg-tools",
     ":code-plugins:plantuml-preview",
+    ":code-plugins:flutter-generators",
+    ":code-plugins:arb-editor",
+    ":code-plugins:pubspec-assist",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

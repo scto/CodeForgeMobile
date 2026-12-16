@@ -1,0 +1,46 @@
+{
+  "id": "com.codeforge.plugin.pubspec-assist.code",
+  "name": "Pubspec Assist",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Pubspec Assist (jeroen-meijer.pubspec-assist): Pakete auf pub.dev suchen (Beliebtheit, Likes, neueste Version, Beschreibung) und mit einem Tipp als ^Version unter dependencies oder dev_dependencies in pubspec.yaml eintragen – Einrückung und Reihenfolge bleiben erhalten; danach optional flutter/dart pub get im Terminal.",
+  "entryPointClass": "com.codeforge.plugin.pubspecassist.PubspecAssistPlugin",
+  "permissions": [
+    "ui",
+    "network",
+    "files.read",
+    "files.write",
+    "commands"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "languages/dart",
+    "tools/dependencies"
+  ],
+  "tags": [
+    "flutter",
+    "dart",
+    "pub",
+    "pubspec",
+    "dependencies",
+    "packages"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Pubspec Assist: Paket hinzufügen",
+        "category": "Flutter"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "projectOpen"
+        }
+      ]
+    }
+  }
+}

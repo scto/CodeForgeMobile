@@ -1,0 +1,45 @@
+{
+  "id": "com.codeforge.plugin.arb-editor.code",
+  "name": "ARB-Editor (Flutter-Übersetzungen)",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Flutter Intl / ARB Editor: alle .arb-Dateien des Projekts (arb-dir aus l10n.yaml, sonst lib/l10n) als Tabelle Schlüssel × Sprache – fehlende und leere Übersetzungen markiert, Platzhalter-Prüfung ({name} in allen Sprachen), Zellen bearbeiten, Schlüssel hinzufügen und umbenennen, Speichern mit erhaltener Reihenfolge und @-Metadaten.",
+  "entryPointClass": "com.codeforge.plugin.arbeditor.ArbEditorPlugin",
+  "permissions": [
+    "ui",
+    "files.read",
+    "files.write",
+    "commands"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "languages/dart",
+    "tools/i18n"
+  ],
+  "tags": [
+    "flutter",
+    "arb",
+    "l10n",
+    "i18n",
+    "translation",
+    "intl"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "ARB-Editor öffnen",
+        "category": "Flutter"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "open",
+          "when": "projectOpen"
+        }
+      ]
+    }
+  }
+}

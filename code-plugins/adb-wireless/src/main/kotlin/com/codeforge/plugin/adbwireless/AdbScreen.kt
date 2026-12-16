@@ -21,6 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -92,6 +94,7 @@ class AdbScreen(private val state: AdbState, private val ide: IdeApi) : PluginSc
             PairGroup(ui, state)
             CfGroup(title = "Geräte") { Devices(ui, state, ide) }
             ApkGroup(ui, state)
+            LogcatGroup(ui, state, ide)
             LogGroup(ui)
         }
     }
@@ -228,3 +231,50 @@ private fun stateLabel(state: String) = when (state) {
 private const val MAX_DIGITS = 6
 private const val LOG_LINES = 60
 private const val LOG_SP = 11
+
+@Composable
+private fun LogcatGroup(ui: AdbUiState, state: AdbState, ide: IdeApi) {
+    var draft by remember { mutableStateOf(LogcatFilter(name = "")) }
+    val problems = Logcat.problems(draft)
+    CfGroup(title = "Logcat-Filter") {
+        ui.filters.forEach { f ->
+            CfListRow(
+                title = f.name,
+                subtitle = listOfNotNull(f.packageName.ifBlank { null }, f.tag.ifBlank { null }?.let { "Tag $it" }, "ab ${f.level}", f.grep.ifBlank { null })
+                    .joinToString(" · "),
+                onClick = { draft = f },
+            ) {
+                val serial = ui.selectedSerial
+                CfSecondaryButton("Start", onClick = {
+                    if (serial != null) ide.navigation.navigate(IdeNavTarget.Terminal(Logcat.command(serial, f)))
+                }, enabled = serial != null)
+            }
+        }
+        Column(Modifier.padding(CfSpace.L), verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+            FilterField("Name", draft.name) { draft = draft.copy(name = it) }
+            FilterField("App (Paketname, optional)", draft.packageName) { draft = draft.copy(packageName = it) }
+            FilterField("Tag (optional)", draft.tag) { draft = draft.copy(tag = it) }
+            FilterField("Suchtext / RegEx (optional)", draft.grep) { draft = draft.copy(grep = it) }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Logcat.LEVELS.forEach { (c, label) -> CfChip(label, selected = draft.level == c, onClick = { draft = draft.copy(level = c) }) }
+            }
+            problems.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = CfColors.error) }
+            Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+                CfPrimaryButton("Speichern", onClick = { state.saveFilter(draft) }, enabled = problems.isEmpty())
+                if (ui.filters.any { it.name == draft.name }) CfSecondaryButton("Löschen", onClick = { state.removeFilter(draft); draft = LogcatFilter("") })
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterField(label: String, value: String, onValue: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValue,
+        label = { Text(label) },
+        singleLine = true,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}

@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Vierunddreißig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Siebenunddreißig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -38,6 +38,9 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `media-viewer` | `com.codeforge.plugin.media-viewer.code` | Audio und Video abspielen | `ui`, `commands`, `files.read` | Start |
 | `svg-tools` | `com.codeforge.plugin.svg-tools.code` | SVG-Vorschau, Verkleinern, Formatieren | `ui`, `editor`, `commands` | Start |
 | `plantuml-preview` | `com.codeforge.plugin.plantuml-preview.code` | PlantUML-Vorschau über Server | `ui`, `network` | Start |
+| `flutter-generators` | `com.codeforge.plugin.flutter-generators.code` | Bloc, Cubit, Riverpod und Feature-Gerüst erzeugen | `ui`, `files.read`, `files.write`, `editor`, `commands` | Start |
+| `arb-editor` | `com.codeforge.plugin.arb-editor.code` | Flutter-Übersetzungen (.arb) als Tabelle | `ui`, `files.read`, `files.write`, `commands` | Start |
+| `pubspec-assist` | `com.codeforge.plugin.pubspec-assist.code` | pub.dev durchsuchen, Abhängigkeit eintragen | `ui`, `network`, `files.read`, `files.write`, `commands` | Start |
 | `adb-wireless` | `com.codeforge.plugin.adb-wireless.code` | ADB über WLAN: Koppeln (Code), Verbinden, Geräte, APK installieren und starten, Logcat | `ui`, `shell`, `commands`, `files.read` | Start |
 | `github-actions` | `com.codeforge.plugin.github-actions.code` | Workflow-Läufe, Jobs, Schritte, Logs; Neustart und Abbruch (Token) | `ui`, `network`, `files.read`, `commands` | Start |
 | `mermaid-preview` | `com.codeforge.plugin.mermaid-preview.code` | Mermaid-Diagramme aus Markdown und .mmd (Mermaid 12.4.1, einmal geladen, SHA-256) | `ui`, `network` | `onLanguage:markdown`, `onFileOpen:*.{mmd,mermaid}` |
