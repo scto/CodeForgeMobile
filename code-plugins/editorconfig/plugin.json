@@ -1,0 +1,34 @@
+{
+  "id": "com.codeforge.plugin.editorconfig.code",
+  "name": "EditorConfig",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von EditorConfig for VS Code (EditorConfig.EditorConfig, MIT): liest die .editorconfig-Dateien des Projekts (Glob-Muster, root, unset). Beim Öffnen einer Datei stellt es Tabulatorbreite und echte Tabulatoren des Editors passend ein und danach wieder zurück; beim Speichern korrigiert es Zeilenenden (LF/CRLF), Leerraum am Zeilenende und die letzte Zeile. Statusleiste zeigt die wirksamen Regeln, Befehl legt eine Vorlage an.",
+  "entryPointClass": "com.codeforge.plugin.editorconfig.EditorConfigPlugin",
+  "permissions": ["ui", "editor", "files.read", "files.write", "settings.read", "settings.write", "commands", "file-events", "project-events"],
+  "minHostVersion": "3.6.1",
+  "categories": ["editors/formatting", "tools/quality"],
+  "tags": ["editorconfig", "indentation", "whitespace", "line-endings", "formatting"],
+  "contributes": {
+    "commands": [
+      { "id": "fix", "title": "EditorConfig auf aktuelle Datei anwenden", "category": "EditorConfig" },
+      { "id": "show", "title": "EditorConfig: wirksame Regeln anzeigen", "category": "EditorConfig" },
+      { "id": "create", "title": "EditorConfig: .editorconfig anlegen", "category": "EditorConfig" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "fix", "when": "editorOpen" },
+        { "command": "show", "when": "editorOpen" },
+        { "command": "create", "when": "projectOpen" }
+      ]
+    },
+    "settings": {
+      "title": "EditorConfig",
+      "items": [
+        { "key": "applyIndent", "type": "boolean", "title": "Einrückung (indent_style, indent_size) in den Editor übernehmen", "default": "true" },
+        { "key": "fixOnSave", "type": "boolean", "title": "Beim Speichern korrigieren (Zeilenenden, Leerraum, letzte Zeile)", "default": "true" }
+      ]
+    }
+  }
+}

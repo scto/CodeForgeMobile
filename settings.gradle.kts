@@ -122,6 +122,8 @@ include(
     ":code-plugins:error-lens",
     ":code-plugins:git-blame",
     ":code-plugins:todo-tree",
+    ":code-plugins:editorconfig",
+    ":code-plugins:local-history",
     ":code-plugins:adb-wireless",
     ":code-plugins:github-actions",
     ":code-plugins:mermaid-preview",
