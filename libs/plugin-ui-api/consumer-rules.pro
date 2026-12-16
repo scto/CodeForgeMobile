@@ -4,6 +4,9 @@
 # (siehe libs/plugin-api/consumer-rules.pro). Ohne diese Regeln laden sie im Release-Build nicht.
 -keep class com.codeforge.libs.plugin_ui_api.** { *; }
 -keep interface com.codeforge.libs.plugin_ui_api.** { *; }
+# UI3-Bausteine (:libs:ui3-kit, per api mitgeliefert; seit Plugin-API 6): CfPanelHeader, CfListRow, CfColors …
+-keep class com.codeforge.ui3.** { *; }
+-keep interface com.codeforge.ui3.** { *; }
 -keep class androidx.compose.runtime.** { *; }
 -keep class androidx.compose.ui.** { *; }
 -keep class androidx.compose.foundation.** { *; }

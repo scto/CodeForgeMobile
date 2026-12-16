@@ -100,6 +100,10 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
 
+      - name: R8-Regeln decken Plugin-Importe ab
+        # Code-Plugins linken zur Laufzeit gegen App-Klassen; fehlt eine Keep-Regel, laden sie nur im Release nicht.
+        run: python3 scripts/check_plugin_keep_rules.py
+
       - name: Plugin-SDK der Code-Vorlagen aktuell
         # Code-Vorlagen (project-templates/src/*code*) bringen die Plugin-API als compileOnly-JAR mit.
         run: |
