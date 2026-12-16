@@ -11,6 +11,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt / Added
+- **Plugins, Runde 3:** / Plugins, round 3:
+  - *Lesezeichen* (`bookmarks.code`, nach alefragnani.Bookmarks): Zeilen markieren (🔖 am Zeilenende), springen
+    (nächstes/vorheriges, über Dateien), Seitenleiste nach Datei; verschobene Zeilen werden nachgeführt. / Bookmarks
+    with line markers, jumping and a sidebar.
+  - *Path Intellisense* (`path-intellisense.code`, nach christian-kohler.path-intellisense): Pfad-Vervollständigung in
+    Strings (`./`, `../`, `/`, Projektpfade), Hover mit Typ und Größe. / Path completion in strings, hover info.
+  - *Auto Rename Tag* (`auto-rename-tag.code`, nach formulahendry.auto-rename-tag): Partner-Tag zieht beim Umbenennen
+    mit (HTML, XML/Android-Layouts, Vue, Svelte, JSX/TSX, PHP). / Renames the paired tag automatically.
+  - *Rechtschreibung Deutsch (cspell)* (`cspell-de.tool`, nach streetsidesoftware.code-spell-checker): Englisch plus
+    Deutsch (DE oder CH), Projekt-`cspell.json` wird übernommen. / German + English spell checking with cspell.
+
 ## [3.14.1] - 2026-12-16
 
 ### Hinzugefügt / Added

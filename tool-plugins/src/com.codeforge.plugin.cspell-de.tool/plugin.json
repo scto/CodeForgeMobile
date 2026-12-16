@@ -1,0 +1,66 @@
+{
+  "id": "com.codeforge.plugin.cspell-de.tool",
+  "name": "Rechtschreibung Deutsch (cspell)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Prüft Rechtschreibung in Code, Kommentaren und Texten mit cspell – Englisch plus Deutsch (Deutschland oder Schweiz, ohne ß). Erkennt camelCase und snake_case, übergeht Build-Ordner; eigene Wörter und Ausnahmen aus cspell.json im Projekt werden übernommen. Meldungen als Datei:Zeile:Spalte im Build-Panel. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "check",
+        "label": "Rechtschreibung prüfen (Deutsch DE + Englisch)",
+        "description": "Code und Texte des Projekts prüfen",
+        "command": [
+          "bash",
+          "-c",
+          "R=$(npm root -g); C=\"${TMPDIR:-/tmp}/codeforge-cspell-$$.json\"; I=\"\\\"$R/@cspell/dict-de-de/cspell-ext.json\\\"\"; for f in cspell.json .cspell.json cspell.config.json .cspellrc.json; do [ -f \"$f\" ] && I=\"$I,\\\"$PWD/$f\\\"\"; done; printf '{\"version\":\"0.2\",\"language\":\"en,de-DE\",\"import\":[%s],\"ignorePaths\":[\"**/build/**\",\"**/node_modules/**\",\"**/.git/**\",\"**/.gradle/**\",\"**/*.min.*\",\"**/*.lock\",\"**/package-lock.json\"]}' \"$I\" > \"$C\"; cspell lint --no-progress --relative --config \"$C\" '**/*.{md,txt,kt,kts,java,xml,json,yml,yaml,py,js,ts,tsx,dart,go,rs,html,css,gradle,properties}'; r=$?; rm -f \"$C\"; [ $r -eq 0 ] && echo \"cspell: keine unbekannten Wörter.\"; exit $r"
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "check-ch",
+        "label": "Rechtschreibung prüfen (Deutsch CH + Englisch)",
+        "description": "Wie oben, Schweizer Rechtschreibung (ss statt ß)",
+        "command": [
+          "bash",
+          "-c",
+          "R=$(npm root -g); C=\"${TMPDIR:-/tmp}/codeforge-cspell-$$.json\"; I=\"\\\"$R/@cspell/dict-de-ch/cspell-ext.json\\\"\"; for f in cspell.json .cspell.json cspell.config.json .cspellrc.json; do [ -f \"$f\" ] && I=\"$I,\\\"$PWD/$f\\\"\"; done; printf '{\"version\":\"0.2\",\"language\":\"en,de-CH\",\"import\":[%s],\"ignorePaths\":[\"**/build/**\",\"**/node_modules/**\",\"**/.git/**\",\"**/.gradle/**\",\"**/*.min.*\",\"**/*.lock\",\"**/package-lock.json\"]}' \"$I\" > \"$C\"; cspell lint --no-progress --relative --config \"$C\" '**/*.{md,txt,kt,kts,java,xml,json,yml,yaml,py,js,ts,tsx,dart,go,rs,html,css,gradle,properties}'; r=$?; rm -f \"$C\"; [ $r -eq 0 ] && echo \"cspell: keine unbekannten Wörter.\"; exit $r"
+        ],
+        "timeoutSeconds": 600
+      },
+      {
+        "id": "check-docs",
+        "label": "Rechtschreibung nur in Texten (DE + EN)",
+        "description": "Nur Markdown, Text, reStructuredText, AsciiDoc",
+        "command": [
+          "bash",
+          "-c",
+          "R=$(npm root -g); C=\"${TMPDIR:-/tmp}/codeforge-cspell-$$.json\"; I=\"\\\"$R/@cspell/dict-de-de/cspell-ext.json\\\"\"; for f in cspell.json .cspell.json cspell.config.json .cspellrc.json; do [ -f \"$f\" ] && I=\"$I,\\\"$PWD/$f\\\"\"; done; printf '{\"version\":\"0.2\",\"language\":\"en,de-DE\",\"import\":[%s],\"ignorePaths\":[\"**/build/**\",\"**/node_modules/**\",\"**/.git/**\",\"**/.gradle/**\",\"**/*.min.*\",\"**/*.lock\",\"**/package-lock.json\"]}' \"$I\" > \"$C\"; cspell lint --no-progress --relative --config \"$C\" '**/*.{md,txt,rst,adoc}'; r=$?; rm -f \"$C\"; [ $r -eq 0 ] && echo \"cspell: keine unbekannten Wörter.\"; exit $r"
+        ],
+        "timeoutSeconds": 600
+      }
+    ],
+    "requires": [
+      {
+        "manager": "npm",
+        "name": "cspell",
+        "check": "cspell"
+      },
+      {
+        "manager": "npm",
+        "name": "@cspell/dict-de-de",
+        "check": "cspell"
+      },
+      {
+        "manager": "npm",
+        "name": "@cspell/dict-de-ch",
+        "check": "cspell"
+      }
+    ]
+  },
+  "minHostVersion": "3.6.3"
+}

@@ -27,7 +27,8 @@ object RequirementPolicy {
             "prettier", "typescript", "typescript-language-server", "pyright", "bash-language-server",
             "vscode-langservers-extracted", "yaml-language-server", "intelephense", "sql-language-server", "sql-formatter",
             "dockerfile-language-server-nodejs", "@vue/language-server@2", "svelte-language-server", "@astrojs/language-server",
-            "@tailwindcss/language-server", "@angular/language-server", "markdownlint-cli2"
+            "@tailwindcss/language-server", "@angular/language-server", "markdownlint-cli2",
+            "cspell", "@cspell/dict-de-de", "@cspell/dict-de-ch"
         ),
         RequirementManager.PIP to setOf("yamllint")
     )

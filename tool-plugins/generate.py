@@ -464,6 +464,18 @@ YAMLLINT_ALL = ("find . \\( -name node_modules -o -name build -o -name .git -o -
                 "\\( -name '*.yml' -o -name '*.yaml' \\) -print0 | xargs -0 -r yamllint -f parsable "
                 "&& echo 'yamllint: keine Befunde.'")
 KTLINT_GLOBS = ["**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**"]
+# cspell mit deutschem Wörterbuch: Konfiguration zur Laufzeit (Wörterbücher liegen im globalen npm-Ordner),
+# eine vorhandene Projekt-Konfiguration wird mit importiert. Ausgabe datei:zeile:spalte → Sprünge im Build-Panel.
+CSPELL_RUN = (
+    'R=$(npm root -g); C="${TMPDIR:-/tmp}/codeforge-cspell-$$.json"; I="\\"$R/@cspell/dict-%(dict)s/cspell-ext.json\\""; '
+    'for f in cspell.json .cspell.json cspell.config.json .cspellrc.json; do [ -f "$f" ] && I="$I,\\"$PWD/$f\\""; done; '
+    'printf \'{"version":"0.2","language":"en,%(lang)s","import":[%%s],"ignorePaths":["**/build/**","**/node_modules/**",'
+    '"**/.git/**","**/.gradle/**","**/*.min.*","**/*.lock","**/package-lock.json"]}\' "$I" > "$C"; '
+    'cspell lint --no-progress --relative --config "$C" %(globs)s; r=$?; rm -f "$C"; '
+    '[ $r -eq 0 ] && echo "cspell: keine unbekannten Wörter."; exit $r'
+)
+CSPELL_CODE = "'**/*.{md,txt,kt,kts,java,xml,json,yml,yaml,py,js,ts,tsx,dart,go,rs,html,css,gradle,properties}'"
+CSPELL_DOCS = "'**/*.{md,txt,rst,adoc}'"
 TOOLCHAIN_PLUGINS = [
     ("flutter-sdk", "Flutter SDK",
      "Installiert Flutter 3.47.8 mit Dart für Android-arm64 (nullij/flutter-sdk-android-arm64, gespiegelt in "
@@ -516,6 +528,18 @@ TOOLCHAIN_PLUGINS = [
          confirm="Ändert Markdown-Dateien im Projekt. Vorher committen.")]),
     # Nach redhat.vscode-yaml-Begleitern (yamllint, GPL-3.0 – nur als externes Programm über pip) und
     # ktlint (pinterest/ktlint, MIT; VS-Code: esafirm.kotlin-formatter).
+    # Nach streetsidesoftware.code-spell-checker (cspell, MIT) mit den Wörterbüchern @cspell/dict-de-de und -de-ch.
+    ("cspell-de", "Rechtschreibung Deutsch (cspell)",
+     "Prüft Rechtschreibung in Code, Kommentaren und Texten mit cspell – Englisch plus Deutsch (Deutschland oder "
+     "Schweiz, ohne ß). Erkennt camelCase und snake_case, übergeht Build-Ordner; eigene Wörter und Ausnahmen aus "
+     "cspell.json im Projekt werden übernommen. Meldungen als Datei:Zeile:Spalte im Build-Panel.",
+     [_r("npm", "cspell", "cspell"), _r("npm", "@cspell/dict-de-de", "cspell"), _r("npm", "@cspell/dict-de-ch", "cspell")],
+     [_t("check", "Rechtschreibung prüfen (Deutsch DE + Englisch)", "Code und Texte des Projekts prüfen",
+         ["bash", "-c", CSPELL_RUN % {"dict": "de-de", "lang": "de-DE", "globs": CSPELL_CODE}], 600),
+      _t("check-ch", "Rechtschreibung prüfen (Deutsch CH + Englisch)", "Wie oben, Schweizer Rechtschreibung (ss statt ß)",
+         ["bash", "-c", CSPELL_RUN % {"dict": "de-ch", "lang": "de-CH", "globs": CSPELL_CODE}], 600),
+      _t("check-docs", "Rechtschreibung nur in Texten (DE + EN)", "Nur Markdown, Text, reStructuredText, AsciiDoc",
+         ["bash", "-c", CSPELL_RUN % {"dict": "de-de", "lang": "de-DE", "globs": CSPELL_DOCS}], 600)]),
     ("yamllint", "yamllint",
      "Prüft alle YAML-Dateien des Projekts (*.yml, *.yaml – Workflows, docker-compose, Konfigurationen) mit yamllint: "
      "Syntax, doppelte Schlüssel, Einrückung, Zeilenlänge, Wahrheitswerte. Konfiguration aus .yamllint im Projekt.",
