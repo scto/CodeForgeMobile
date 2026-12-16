@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-16
+
 ### Hinzugefügt / Added
 - **Neue Plugins nach VS-Code-Extensions (Open VSX):** / New plugins modelled on Open VSX extensions:
   - *Error Lens* (`error-lens.code`, nach usernamehw.errorlens): Meldungen der Sprachserver am Zeilenende, farbig nach
