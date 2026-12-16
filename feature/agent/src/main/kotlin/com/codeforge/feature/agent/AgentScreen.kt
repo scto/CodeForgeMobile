@@ -222,7 +222,7 @@ private fun ChatItem(item: AgentChatItem, running: Boolean, onEvent: (AgentUiEve
                 .padding(CfSpace.M),
         )
 
-        is AgentChatItem.Assistant -> Text(item.text, style = MaterialTheme.typography.bodyMedium, color = CfColors.text, modifier = Modifier.fillMaxWidth())
+        is AgentChatItem.Assistant -> AgentMarkdownText(item.text, modifier = Modifier.fillMaxWidth())
 
         is AgentChatItem.ToolCall -> CfCard(contentPadding = PaddingValues(CfSpace.M)) {
             Column {

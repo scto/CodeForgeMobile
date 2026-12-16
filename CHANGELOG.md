@@ -35,6 +35,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **KI-Agent zeigte Markdown roh** (`### Ursache`, ```` ```kotlin ````): Antworten werden jetzt dargestellt – Überschriften,
+  Listen, Zitate, Trennlinien, Codeblöcke mit Sprache und „Kopieren“, Inline-Code, fett/kursiv und Links; auch während
+  des Streamens (offener Codeblock). / Agent replies are now rendered as Markdown.
 - **„Neu starten“ des warmen Renderers meldete „keine Startbeschreibung“**, obwohl die Vorbereitung durchlief: War
   der Gradle-Task UP-TO-DATE, blieb die Startbeschreibung unverändert und der Renderer startete nicht. Nach erfolgreicher
   Vorbereitung startet er jetzt direkt aus der vorhandenen Beschreibung. / Warm renderer now starts right after a
