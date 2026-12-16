@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.2] - 2026-12-16
+
+### Geändert
+- update.json: 3.15.1 (31501)
+
+### Behoben
+- build: EISDIR durch baselineProfiles, APK-Analyse meldet Signatur nicht mehr fälschlich ungültig
+- composepreview: kein endloses „Startet … (gradle)“, Robolectric-glibc-Fehler erklärt
+
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
