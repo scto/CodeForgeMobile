@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.14.1] - 2026-12-16
+
 ### Hinzugefügt / Added
 - **Plugins, Runde 2:** / Plugins, round 2:
   - *EditorConfig* (`editorconfig.code`, nach EditorConfig.EditorConfig): liest `.editorconfig` (Glob-Muster, `root`,
