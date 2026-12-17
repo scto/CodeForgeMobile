@@ -22,10 +22,11 @@ class FirstPartySuitePolicyTest {
     // Dateien, wie sie build_suites.py in das Archiv legt
     private fun filesOf(m: PluginManifest): List<String> {
         val libs = m.contributes.treeSitterGrammars.flatMap { it.libraries.values }
-        val servers = m.contributes.lspServers.map { it.command }.filter { cmd -> cmd.any { it.endsWith("/bin/run.sh") } }
-            .map { it.last() }
+        val launched = m.contributes.lspServers.map { it.command }.filter { cmd -> cmd.any { it.endsWith("/bin/run.sh") } }
+        // Letztes Argument ist ein mitgeliefertes Programm (bin/<abi>/<name>) – außer bei Downloads (Kotlin LSP: ${'$'}{deps}/…).
+        val servers = launched.map { it.last() }.filterNot { it.contains('/') }
             .flatMap { name -> listOf("arm64-v8a", "armeabi-v7a", "x86_64").map { "bin/$it/$name" } }
-        val launcher = if (servers.isNotEmpty() || m.id.endsWith("lua-suite")) listOf("bin/run.sh") else emptyList()
+        val launcher = if (launched.isNotEmpty() || m.id.endsWith("lua-suite")) listOf("bin/run.sh") else emptyList()
         return listOf("plugin.json", "build-info.json", "licenses/NOTICE.md") + libs + servers + launcher
     }
 

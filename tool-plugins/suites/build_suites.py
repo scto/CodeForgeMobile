@@ -282,7 +282,7 @@ def kotlin():
         "formatter": {"id": "ktfmt", "label": label, "extensions": exts, "command": command, "timeoutSeconds": 60},
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
-        "version": "1.6.0", "minHost": kotlin_lsp.MIN_HOST, "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
+        "version": "1.6.1", "minHost": kotlin_lsp.MIN_HOST, "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),

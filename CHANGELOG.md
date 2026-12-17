@@ -37,6 +37,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   preview opens, so the first real preview is much faster; it also uses a CDS archive on JDK 19+ and lives longer.
 
 ### Behoben
+- **Kotlin Suite 1.6.1: Installation scheiterte mit „Unerlaubter Pfad in einer Sprach-Suite: bin/kotlin-lsp.sh“** – der
+  Starter des JetBrains Kotlin LSP heißt jetzt `bin/run.sh`, den einzigen in Sprach-Suiten erlaubten Starter. / Kotlin
+  Suite 1.6.1 installs again: the Kotlin LSP launcher is now the permitted `bin/run.sh`.
 - **ktlint-Plugin 1.1.0: „Paket fehlt im APT-Repo (ktlint)“** – ktlint 1.8.0 kommt jetzt als JAR von Maven Central
   (SHA-256 geprüft) und läuft mit OpenJDK 21. / The ktlint plugin now downloads ktlint 1.8.0 from Maven Central
   instead of requiring a missing APT package.

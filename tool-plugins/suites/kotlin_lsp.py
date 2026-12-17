@@ -23,7 +23,8 @@ VERSION = "271.3588.0"
 URL = f"https://download.jetbrains.com/language-server/kotlin-server/{VERSION}/kotlin-server-{VERSION}-aarch64.tar.gz"
 SHA256 = "a31835754904fb6286a974bb415edbde971a19fb81646fd431601f57cf33ff52"
 DEPS_NAME = "kotlin-lsp-jb"
-SCRIPT = "bin/kotlin-lsp.sh"
+# Einziger erlaubter Starter in Sprach-Suiten (FirstPartySuitePolicy).
+SCRIPT = "bin/run.sh"
 # Erste App-Version, die download.jetbrains.com zulässt und preview-glibc mit zlib einrichtet.
 MIN_HOST = "3.15.11"
 
