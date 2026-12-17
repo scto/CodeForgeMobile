@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Fünfzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Siebenundfünfzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -57,6 +57,13 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `json-to-code` | `com.codeforge.plugin.json-to-code.code` | JSON → Kotlin (kotlinx/Moshi/Gson), Dart, TypeScript | `ui`, `editor`, `commands` | Start |
 | `git-file-history` | `com.codeforge.plugin.git-file-history.code` | Commits der aktiven Datei mit Diff, Vergleich und Wiederherstellen | `ui`, `shell`, `editor`, `project-events` | Start |
 | `log-helper` | `com.codeforge.plugin.log-helper.code` | Log-Zeile für die Variable am Cursor einfügen, alle wieder entfernen | `editor` | Start |
+| `partial-diff` | `com.codeforge.plugin.partial-diff.code` | Zwei Auswahlen, Auswahl und Zwischenablage oder zwei Texte zeilenweise vergleichen | `ui`, `editor`, `commands` | Start |
+| `regex-tester` | `com.codeforge.plugin.regex-tester.code` | Regulären Ausdruck live testen: Treffer, Gruppen, Ersetzen, Code für Kotlin/Java/Dart/JS | `ui`, `editor`, `commands` | Start |
+| `markdown-tools` | `com.codeforge.plugin.markdown-tools.code` | Inhaltsverzeichnis, Tabellen ausrichten, Listen nummerieren, Aufgaben umschalten | `editor`, `commands`, `file-events` | Start |
+| `project-colors` | `com.codeforge.plugin.project-colors.code` | Farbmarke je Projekt in der Statusleiste, gemerktes Farbschema je Projekt (Peacock) | `ui`, `commands`, `files.*`, `settings.*`, `project-events` | Start |
+| `paste-image` | `com.codeforge.plugin.paste-image.code` | Bild aus Zwischenablage oder Auswahl im Projekt speichern und verlinken | `ui`, `editor`, `files.*`, `commands` | Start |
+| `sftp-sync` | `com.codeforge.plugin.sftp-sync.code` | Datei, Ordner oder Projekt per SSH hoch- und herunterladen (rsync/scp) | `ui`, `commands`, `editor`, `files.read`, `shell`, `file-events`, `project-events` | Start |
+| `github-prs` | `com.codeforge.plugin.github-prs.code` | Pull Requests und Issues: Liste, Details, Kommentare, Dateien, Auschecken | `ui`, `network`, `files.read`, `shell`, `commands`, `project-events` | Start |
 
 ## Bauen
 

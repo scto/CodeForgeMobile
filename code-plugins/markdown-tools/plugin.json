@@ -1,0 +1,28 @@
+{
+  "id": "com.codeforge.plugin.markdown-tools.code",
+  "name": "Markdown-Werkzeuge",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Markdown All in One: erzeugt und aktualisiert ein Inhaltsverzeichnis mit GitHub-Ankern zwischen <!-- toc --> und <!-- tocstop -->, richtet Tabellen spaltenweise aus (auch mit :--- / :---: / ---:), nummeriert geordnete Listen neu, schaltet Aufgaben (- [ ] / - [x]) und Listenpunkte um und setzt Fett, Kursiv, Code oder Links um die Auswahl. Alles als Aktionen im Editor für .md-Dateien und über die Befehlspalette.",
+  "entryPointClass": "com.codeforge.plugin.markdowntools.MarkdownToolsPlugin",
+  "permissions": ["editor", "commands", "file-events"],
+  "minHostVersion": "3.6.1",
+  "categories": ["languages/markdown", "editors/productivity"],
+  "tags": ["markdown", "toc", "table", "format", "checklist", "all-in-one"],
+  "contributes": {
+    "commands": [
+      { "id": "toc", "title": "Inhaltsverzeichnis erzeugen/aktualisieren", "category": "Markdown" },
+      { "id": "tables", "title": "Alle Tabellen ausrichten", "category": "Markdown" },
+      { "id": "renumber", "title": "Geordnete Listen neu nummerieren", "category": "Markdown" }
+    ],
+    "menus": { "commandPalette": [{ "command": "toc" }, { "command": "tables" }, { "command": "renumber" }] },
+    "settings": {
+      "title": "Markdown-Werkzeuge",
+      "items": [
+        { "key": "tocLevels", "type": "text", "title": "Überschriften-Ebenen im Inhaltsverzeichnis (z. B. 2-3)", "default": "2-3" },
+        { "key": "tocOnSave", "type": "boolean", "title": "Vorhandenes Inhaltsverzeichnis beim Speichern aktualisieren", "default": "false" }
+      ]
+    }
+  }
+}

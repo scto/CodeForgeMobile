@@ -1,0 +1,22 @@
+{
+  "id": "com.codeforge.plugin.partial-diff.code",
+  "name": "Teilvergleich",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Partial Diff: vergleicht zwei Textstellen statt ganzer Dateien – eine gemerkte Auswahl mit der aktuellen Auswahl (auch aus einer anderen Datei), eine Auswahl mit der Zwischenablage oder zwei frei eingefügte Texte. Zeigt einen zeilenweisen Diff mit Zeilennummern, Zählern für hinzugefügte und entfernte Zeilen und wahlweise ohne Leerzeichen-Unterschiede. Über die Befehlspalette und als Aktionen auf markiertem Text.",
+  "entryPointClass": "com.codeforge.plugin.partialdiff.PartialDiffPlugin",
+  "permissions": ["ui", "editor", "commands"],
+  "minHostVersion": "3.6.1",
+  "categories": ["editors/compare"],
+  "tags": ["diff", "compare", "selection", "clipboard", "partial-diff"],
+  "contributes": {
+    "commands": [
+      { "id": "mark", "title": "Auswahl für Vergleich merken", "category": "Teilvergleich" },
+      { "id": "compareMarked", "title": "Auswahl mit gemerkter Auswahl vergleichen", "category": "Teilvergleich" },
+      { "id": "compareClipboard", "title": "Auswahl mit Zwischenablage vergleichen", "category": "Teilvergleich" },
+      { "id": "open", "title": "Teilvergleich öffnen", "category": "Teilvergleich" }
+    ],
+    "menus": { "commandPalette": [{ "command": "mark" }, { "command": "compareMarked" }, { "command": "compareClipboard" }, { "command": "open" }] }
+  }
+}

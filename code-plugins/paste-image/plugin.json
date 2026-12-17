@@ -1,0 +1,24 @@
+{
+  "id": "com.codeforge.plugin.paste-image.code",
+  "name": "Bild einfügen",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Paste Image: speichert ein Bild aus der Zwischenablage oder aus der Galerie/Dateiauswahl im Projekt (Standard: docs/images bzw. assets/images neben der Datei) und fügt an der Cursorposition den passenden Verweis ein – Markdown ![alt](pfad), HTML <img>, AsciiDoc image:: oder reStructuredText .. image::, je nach Dateityp. Dateiname aus Vorlage mit Datum und Uhrzeit, relativer Pfad zur aktuellen Datei.",
+  "entryPointClass": "com.codeforge.plugin.pasteimage.PasteImagePlugin",
+  "permissions": ["ui", "editor", "files.read", "files.write", "commands"],
+  "minHostVersion": "3.15.9",
+  "categories": ["languages/markdown", "editors/productivity"],
+  "tags": ["image", "paste", "clipboard", "markdown", "screenshot", "assets"],
+  "contributes": {
+    "commands": [{ "id": "open", "title": "Bild einfügen …", "category": "Bild einfügen" }],
+    "menus": { "commandPalette": [{ "command": "open" }] },
+    "settings": {
+      "title": "Bild einfügen",
+      "items": [
+        { "key": "folder", "type": "text", "title": "Zielordner relativ zur Projektwurzel (leer = docs/images)", "default": "docs/images" },
+        { "key": "nameTemplate", "type": "text", "title": "Dateiname ({date}, {time}, {file})", "default": "{file}-{date}-{time}" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "com.codeforge.plugin.regex-tester.code",
+  "name": "Regex-Tester",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Regex Previewer und regex101: testet einen regulären Ausdruck live an Beispieltext (vorbelegt mit der Auswahl im Editor). Zeigt alle Treffer hervorgehoben, jede Gruppe mit Nummer, Name und Position, eine Vorschau für Ersetzen mit $1/${name} und den fertigen Code für Kotlin, Java, Dart und JavaScript zum Kopieren oder Einfügen. Optionen: Groß-/Kleinschreibung ignorieren, mehrzeilig (^/$ je Zeile), Punkt passt auf Zeilenumbruch, Kommentare.",
+  "entryPointClass": "com.codeforge.plugin.regextester.RegexTesterPlugin",
+  "permissions": ["ui", "editor", "commands"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/text"],
+  "tags": ["regex", "regexp", "regular-expression", "test", "replace", "kotlin"],
+  "contributes": {
+    "commands": [{ "id": "open", "title": "Regex-Tester öffnen", "category": "Regex-Tester" }],
+    "menus": { "commandPalette": [{ "command": "open" }] }
+  }
+}

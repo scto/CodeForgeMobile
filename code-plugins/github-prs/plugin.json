@@ -1,0 +1,29 @@
+{
+  "id": "com.codeforge.plugin.github-prs.code",
+  "name": "GitHub Pull Requests und Issues",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von GitHub Pull Requests and Issues: Seitenleiste mit den offenen oder geschlossenen Pull Requests und Issues des Repositorys (aus dem Git-Remote erkannt). Antippen zeigt Beschreibung, Labels, Status der Prüfungen, Kommentare und bei Pull Requests die geänderten Dateien als Diff. Kommentieren, Issues anlegen und schließen, Pull-Request-Branch auschecken (git fetch origin pull/N/head). Braucht ein GitHub-Token (Fine-grained, Lesen/Schreiben für Issues und Pull Requests); funktioniert auch mit GitHub Enterprise über eine eigene API-Adresse.",
+  "entryPointClass": "com.codeforge.plugin.githubprs.GitHubPrsPlugin",
+  "permissions": ["ui", "network", "files.read", "shell", "commands", "project-events"],
+  "minHostVersion": "3.6.1",
+  "categories": ["git/github"],
+  "tags": ["github", "pull-request", "issues", "review", "pr", "checkout"],
+  "contributes": {
+    "requires": [{ "manager": "pkg", "name": "git", "check": "git" }],
+    "commands": [
+      { "id": "refresh", "title": "Pull Requests und Issues neu laden", "category": "GitHub" },
+      { "id": "newIssue", "title": "Neues Issue …", "category": "GitHub" }
+    ],
+    "menus": { "commandPalette": [{ "command": "refresh" }, { "command": "newIssue" }] },
+    "settings": {
+      "title": "GitHub Pull Requests und Issues",
+      "items": [
+        { "key": "token", "type": "text", "title": "GitHub-Token", "default": "", "required": true },
+        { "key": "apiUrl", "type": "text", "title": "API-Adresse (GitHub Enterprise)", "default": "https://api.github.com" },
+        { "key": "repo", "type": "text", "title": "Repository owner/name (leer = aus Git-Remote „origin“)", "default": "" }
+      ]
+    }
+  }
+}

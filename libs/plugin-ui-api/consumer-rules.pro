@@ -17,4 +17,7 @@
 -keep class androidx.compose.material.icons.Icons** { *; }
 -keep class androidx.compose.material.icons.filled.** { *; }
 -keep class androidx.compose.material.icons.automirrored.filled.** { *; }
+# Activity-Result-API (Bild einfügen: Galerie/Dateiauswahl aus einem Plugin-Bildschirm)
+-keep class androidx.activity.compose.** { *; }
+-keep class androidx.activity.result.** { *; }
 -dontwarn androidx.compose.**

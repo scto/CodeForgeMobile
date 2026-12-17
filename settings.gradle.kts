@@ -156,6 +156,13 @@ include(
     ":code-plugins:json-to-code",
     ":code-plugins:git-file-history",
     ":code-plugins:log-helper",
+    ":code-plugins:partial-diff",
+    ":code-plugins:regex-tester",
+    ":code-plugins:markdown-tools",
+    ":code-plugins:project-colors",
+    ":code-plugins:paste-image",
+    ":code-plugins:sftp-sync",
+    ":code-plugins:github-prs",
 )
 
 // Beispiel-Plugin aus dem Plugin-Leitfaden (docs/plugins/beispiele.md) liegt unter examples/guide/

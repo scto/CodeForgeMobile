@@ -1,0 +1,73 @@
+{
+  "id": "com.codeforge.plugin.project-colors.code",
+  "name": "Projektfarben",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von Peacock: jedes Projekt bekommt eine eigene Farbe, damit man mehrere offene Projekte nicht verwechselt. Die Statusleiste zeigt Farbmarke und Projektnamen (Antippen wählt die Farbe neu); auf Wunsch merkt sich das Plugin je Projekt ein Farbschema der App und schaltet beim Öffnen des Projekts darauf um. Die Zuordnung liegt in .codeforge/project-color.json im Projekt und lässt sich mit Git teilen.",
+  "entryPointClass": "com.codeforge.plugin.projectcolors.ProjectColorsPlugin",
+  "permissions": [
+    "ui",
+    "commands",
+    "files.read",
+    "files.write",
+    "settings.read",
+    "settings.write",
+    "project-events"
+  ],
+  "minHostVersion": "3.6.1",
+  "categories": [
+    "themes/workbench"
+  ],
+  "tags": [
+    "peacock",
+    "color",
+    "project",
+    "workspace",
+    "theme",
+    "status-bar"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "pick",
+        "title": "Projektfarbe wählen …",
+        "category": "Projektfarben"
+      },
+      {
+        "id": "rememberScheme",
+        "title": "Aktuelles Farbschema für dieses Projekt merken",
+        "category": "Projektfarben"
+      },
+      {
+        "id": "clear",
+        "title": "Projektfarbe entfernen",
+        "category": "Projektfarben"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "pick"
+        },
+        {
+          "command": "rememberScheme"
+        },
+        {
+          "command": "clear"
+        }
+      ]
+    },
+    "settings": {
+      "title": "Projektfarben",
+      "items": [
+        {
+          "key": "switchScheme",
+          "type": "boolean",
+          "title": "Gemerktes Farbschema beim Öffnen eines Projekts setzen",
+          "default": "true"
+        }
+      ]
+    }
+  }
+}

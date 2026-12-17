@@ -1,0 +1,38 @@
+{
+  "id": "com.codeforge.plugin.sftp-sync.code",
+  "name": "SFTP-Sync",
+  "version": "1.0.0",
+  "apiVersion": 5,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von SFTP (Natizyskunk): lädt die aktuelle Datei, ihren Ordner oder das ganze Projekt per SSH auf einen Server hoch und holt sie zurück – mit rsync (nur Änderungen, Ausschlüsse wie build/ und .git/) oder scp, wenn rsync fehlt. Ziel, Benutzer, Port und Schlüssel stehen in den Einstellungen oder je Projekt in .codeforge/sftp.json. Die Übertragung läuft im Terminal, damit Fortschritt, Host-Bestätigung und Schlüssel-Passphrase sichtbar sind. Optional automatisch hochladen beim Speichern.",
+  "entryPointClass": "com.codeforge.plugin.sftpsync.SftpSyncPlugin",
+  "permissions": ["ui", "commands", "editor", "files.read", "shell", "file-events", "project-events"],
+  "minHostVersion": "3.6.1",
+  "categories": ["tools/deployment"],
+  "tags": ["sftp", "ssh", "scp", "rsync", "upload", "deploy", "remote"],
+  "contributes": {
+    "requires": [{ "manager": "pkg", "name": "openssh", "check": "ssh" }],
+    "commands": [
+      { "id": "uploadFile", "title": "Aktuelle Datei hochladen", "category": "SFTP" },
+      { "id": "uploadFolder", "title": "Ordner der aktuellen Datei hochladen", "category": "SFTP" },
+      { "id": "uploadProject", "title": "Projekt hochladen (synchronisieren)", "category": "SFTP" },
+      { "id": "downloadFile", "title": "Aktuelle Datei vom Server holen", "category": "SFTP" },
+      { "id": "downloadProject", "title": "Projekt vom Server holen", "category": "SFTP" },
+      { "id": "test", "title": "Verbindung testen", "category": "SFTP" }
+    ],
+    "menus": { "commandPalette": [{ "command": "uploadFile" }, { "command": "uploadFolder" }, { "command": "uploadProject" }, { "command": "downloadFile" }, { "command": "downloadProject" }, { "command": "test" }] },
+    "settings": {
+      "title": "SFTP-Sync",
+      "items": [
+        { "key": "host", "type": "text", "title": "Server (Host oder IP)", "default": "" },
+        { "key": "user", "type": "text", "title": "Benutzer", "default": "" },
+        { "key": "port", "type": "text", "title": "Port", "default": "22" },
+        { "key": "remotePath", "type": "text", "title": "Zielordner auf dem Server (absolut)", "default": "" },
+        { "key": "identity", "type": "text", "title": "Privater Schlüssel (leer = ~/.ssh/id_ed25519 bzw. Standard von ssh)", "default": "" },
+        { "key": "exclude", "type": "text", "title": "Ausschlüsse, durch Komma getrennt", "default": ".git,build,.gradle,.idea,node_modules,.dart_tool" },
+        { "key": "deleteRemote", "type": "boolean", "title": "Beim Projekt-Upload auf dem Server gelöschte Dateien entfernen (rsync --delete)", "default": "false" },
+        { "key": "uploadOnSave", "type": "boolean", "title": "Beim Speichern automatisch hochladen", "default": "false" }
+      ]
+    }
+  }
+}

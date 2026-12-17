@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Sieben weitere Code-Plugins nach Open-VSX-Vorbildern** (Store): Teilvergleich (Partial Diff), Regex-Tester,
+  Markdown-Werkzeuge (Markdown All in One), Projektfarben (Peacock), Bild einfügen (Paste Image), SFTP-Sync und
+  GitHub Pull Requests und Issues. / Seven more code plugins modelled on Open VSX extensions: Partial Diff, Regex
+  Tester, Markdown tools, Project colors (Peacock), Paste Image, SFTP sync and GitHub Pull Requests and Issues.
+
 ### Behoben
 - **Absturz der App in der Live-Vorschau** (`NoSuchMethodError` … `androidx.compose.runtime.Updater`), wenn das Projekt mit
   einer anderen Compose-Version gebaut wurde: Fehler des Projektcodes beim Messen, Zeichnen und Neuzusammensetzen werden
