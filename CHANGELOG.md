@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.9] - 2026-12-17
+
 ### Geändert
 - **Compose BOM 2026.08.00** (Compose 1.12, Material3 Adaptive 1.3); dafür `compileSdk` 37 (targetSdk bleibt 28). /
   Compose BOM 2026.08.00 (Compose 1.12, Material3 Adaptive 1.3); compileSdk raised to 37 (targetSdk stays 28).
