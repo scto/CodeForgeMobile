@@ -179,6 +179,10 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
         add(kotlincBin.absolutePath)
         add("-no-stdlib")
         add("-no-reflect")
+        // Compose ab 1.12 (BOM 2026.08) ist mit JVM-Ziel 11 gebaut; kotlinc nimmt sonst 1.8 und kann Inline-Funktionen
+        // daraus nicht einbetten („cannot inline bytecode built with JVM target 11 …“).
+        add("-jvm-target")
+        add(JVM_TARGET)
         // Vorschau braucht keine Laufzeitprüfungen und keine Warnungen: weniger Bytecode, weniger Ausgabe.
         add("-nowarn")
         add("-Xno-call-assertions")
@@ -283,4 +287,7 @@ internal object KotlincOutputParser {
  * Kurzläufer-Profil für die JVM von `kotlinc`/`d8`: nur C1 (schnellerer Start), Serial-GC (keine GC-Threads),
  * kein Perf-Data-Mapping, Class-Data-Sharing wo vorhanden.
  */
+/** JVM-Ziel für Vorschau-Code (muss ≥ dem der Compose-Bibliotheken sein). */
+internal const val JVM_TARGET = "11"
+
 internal const val SHORT_RUN_JVM_FLAGS = "-XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:-UsePerfData -Xshare:auto"

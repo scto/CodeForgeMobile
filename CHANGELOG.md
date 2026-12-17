@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Live-Vorschau: „cannot inline bytecode built with JVM target 11 into bytecode … 1.8“** – der Vorschau-Compiler
+  übersetzt jetzt mit `-jvm-target 11`, passend zu Compose 1.12. / The live preview compiler now targets JVM 11 to
+  match Compose 1.12.
+
 ## [3.15.9] - 2026-12-17
 
 ### Geändert
