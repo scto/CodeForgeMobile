@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.8] - 2026-12-17
+
 ### Behoben
 - **Absturz beim Beenden des Vorschau-Daemons** (`InterruptedIOException` im Thread `cf-preview-daemon-err`) – der
   Leser für die Fehlerausgabe fängt das Schließen des Stroms jetzt ab. / Fixed a crash when the preview daemon was
