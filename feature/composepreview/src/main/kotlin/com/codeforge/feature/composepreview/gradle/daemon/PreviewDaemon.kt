@@ -70,11 +70,15 @@ class PreviewDaemon private constructor(
             argfileDir.deleteRecursively()
         }, "cf-preview-daemon-out").apply { isDaemon = true; start() }
         Thread({
-            process.errorStream.bufferedReader().useLines { lines ->
-                lines.forEach { line ->
-                    synchronized(stderrTail) {
-                        stderrTail.addLast(line)
-                        while (stderrTail.size > STDERR_LINES) stderrTail.removeFirst()
+            // kill()/stop() schließt den Strom aus einem anderen Thread → InterruptedIOException; ohne runCatching
+            // beendet die ungefangene Ausnahme die ganze App.
+            runCatching {
+                process.errorStream.bufferedReader().useLines { lines ->
+                    lines.forEach { line ->
+                        synchronized(stderrTail) {
+                            stderrTail.addLast(line)
+                            while (stderrTail.size > STDERR_LINES) stderrTail.removeFirst()
+                        }
                     }
                 }
             }
