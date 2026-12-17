@@ -52,7 +52,8 @@
           "${deps}/kotlin-lsp-jb"
         ],
         "env": {
-          "KOTLIN_LSP_OPTS": "${jvmArgs}"
+          "KOTLIN_LSP_OPTS": "${jvmArgs}",
+          "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
         },
         "whenSetting": "lspServer=kotlin-lsp"
       }
