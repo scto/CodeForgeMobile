@@ -215,6 +215,10 @@ def _heap(default):
 # JVM-Formatierer mit Einstellungsseite: Schalter über bedingte Platzhalter `${setting:key=WERT?--flag}` (Element entfällt,
 # wenn die Bedingung nicht zutrifft). JARs kommen als geprüfter Download aus Maven Central nach ${deps}/<name>.
 JVM_FAST = ["-Xmx${setting:heapMb}m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1"]
+# ktlint gibt es nicht im APT-Repo: JAR von Maven Central (Prüfsumme aus ktlint-cli-…-all.jar.sha256).
+KTLINT_VERSION = "1.8.0"
+KTLINT_SHA256 = "369ad2b789f95a011f807e1fcb690ccef80bd7cd014fd139e73ae82dcc0baeab"
+KTLINT_CMD = ["java", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", f"${{deps}}/ktlint/ktlint-cli-{KTLINT_VERSION}-all.jar"]
 GJF_EXPORTS = [f"--add-exports=jdk.compiler/com.sun.tools.javac.{p}=ALL-UNNAMED" for p in ("api", "code", "file", "parser", "tree", "util")]
 # (name, label, extensions, command, settings, requires, beschreibung)
 JVM_FORMATTERS = [
@@ -328,7 +332,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.3.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.3.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0", "com.codeforge.plugin.ktlint.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
 
 
 def manifest(pid, name, desc, contributes):
@@ -552,11 +556,13 @@ TOOLCHAIN_PLUGINS = [
          ["bash", "-c", YAMLLINT_ALL.replace("yamllint -f parsable", "yamllint --strict -f parsable")], 300)]),
     ("ktlint", "ktlint",
      "Prüft Kotlin-Quellen und Gradle-Skripte (*.kt, *.kts) des Projekts mit ktlint (offizieller Kotlin-Stil, "
-     "Einstellungen aus .editorconfig) und formatiert auf Wunsch automatisch.",
-     [_r("pkg", "ktlint", "ktlint")],
-     [_t("check", "ktlint: Projekt prüfen", "Alle .kt- und .kts-Dateien prüfen", ["ktlint", "--relative", *KTLINT_GLOBS], 600),
+     "Einstellungen aus .editorconfig) und formatiert auf Wunsch automatisch. ktlint kommt als JAR von Maven Central "
+     "(SHA-256 geprüft) und läuft mit OpenJDK 21.",
+     [JDK, _dl("ktlint", f"{MAVEN}/com/pinterest/ktlint/ktlint-cli/{KTLINT_VERSION}/ktlint-cli-{KTLINT_VERSION}-all.jar",
+               KTLINT_SHA256, "file", f"ktlint-cli-{KTLINT_VERSION}-all.jar")],
+     [_t("check", "ktlint: Projekt prüfen", "Alle .kt- und .kts-Dateien prüfen", [*KTLINT_CMD, "--relative", *KTLINT_GLOBS], 600),
       _t("format", "ktlint: formatieren", "Automatisch behebbare Verstöße korrigieren (-F)",
-         ["ktlint", "--relative", "-F", *KTLINT_GLOBS], 600, confirm="Ändert Kotlin-Dateien im Projekt. Vorher committen.")]),
+         [*KTLINT_CMD, "--relative", "-F", *KTLINT_GLOBS], 600, confirm="Ändert Kotlin-Dateien im Projekt. Vorher committen.")]),
 ]
 FLUTTER_TEMPLATES = [f"com.codeforge.plugin.flutter-{n}.template" for n in
                      ("counter", "auth-flow", "banking-wallet", "food-delivery", "retail-pos", "team-chat", "widget-catalog")]

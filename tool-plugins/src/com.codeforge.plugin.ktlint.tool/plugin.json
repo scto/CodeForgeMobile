@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Prüft Kotlin-Quellen und Gradle-Skripte (*.kt, *.kts) des Projekts mit ktlint (offizieller Kotlin-Stil, Einstellungen aus .editorconfig) und formatiert auf Wunsch automatisch. Befehle im PT-Menü des Dateibaums (Berechtigung shell). ktlint 1.8.0 kommt als JAR von Maven Central (SHA-256 geprüft) und läuft mit OpenJDK 21.",
+  "description": "Prüft Kotlin-Quellen und Gradle-Skripte (*.kt, *.kts) des Projekts mit ktlint (offizieller Kotlin-Stil, Einstellungen aus .editorconfig) und formatiert auf Wunsch automatisch. ktlint kommt als JAR von Maven Central (SHA-256 geprüft) und läuft mit OpenJDK 21. Befehle im PT-Menü des Dateibaums (Berechtigung shell).",
   "permissions": [
     "shell"
   ],
@@ -58,9 +58,9 @@
       {
         "manager": "download",
         "name": "ktlint",
-        "archive": "file",
         "url": "https://repo1.maven.org/maven2/com/pinterest/ktlint/ktlint-cli/1.8.0/ktlint-cli-1.8.0-all.jar",
         "sha256": "369ad2b789f95a011f807e1fcb690ccef80bd7cd014fd139e73ae82dcc0baeab",
+        "archive": "file",
         "check": "ktlint-cli-1.8.0-all.jar"
       }
     ]
