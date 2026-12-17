@@ -8,6 +8,7 @@ android {
 
 // Plugin im App-Prozess (API 5): SDK, UI-API und Domain-Typen kommen zur Laufzeit aus der App.
 dependencies {
+    compileOnly(libs.androidx.compose.material.icons.extended)
     compileOnly(project(":libs:plugin-api"))
     compileOnly(project(":libs:plugin-ui-api"))
     compileOnly(project(":core:domain"))

@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    compileOnly(libs.androidx.compose.material.icons.extended)
     compileOnly(project(":libs:plugin-api"))
     compileOnly(project(":libs:plugin-ui-api"))
     testImplementation(libs.junit)

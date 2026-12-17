@@ -7,7 +7,7 @@
   "description": "Nach dem Vorbild von GitHub Pull Requests and Issues: Seitenleiste mit den offenen oder geschlossenen Pull Requests und Issues des Repositorys (aus dem Git-Remote erkannt). Antippen zeigt Beschreibung, Labels, Status der Prüfungen, Kommentare und bei Pull Requests die geänderten Dateien als Diff. Kommentieren, Issues anlegen und schließen, Pull-Request-Branch auschecken (git fetch origin pull/N/head). Braucht ein GitHub-Token (Fine-grained, Lesen/Schreiben für Issues und Pull Requests); funktioniert auch mit GitHub Enterprise über eine eigene API-Adresse.",
   "entryPointClass": "com.codeforge.plugin.githubprs.GitHubPrsPlugin",
   "permissions": ["ui", "network", "files.read", "shell", "commands", "project-events"],
-  "minHostVersion": "3.6.1",
+  "minHostVersion": "3.15.9",
   "categories": ["git/github"],
   "tags": ["github", "pull-request", "issues", "review", "pr", "checkout"],
   "contributes": {

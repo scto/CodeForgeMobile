@@ -7,7 +7,7 @@
   "description": "Nach dem Vorbild von Partial Diff: vergleicht zwei Textstellen statt ganzer Dateien – eine gemerkte Auswahl mit der aktuellen Auswahl (auch aus einer anderen Datei), eine Auswahl mit der Zwischenablage oder zwei frei eingefügte Texte. Zeigt einen zeilenweisen Diff mit Zeilennummern, Zählern für hinzugefügte und entfernte Zeilen und wahlweise ohne Leerzeichen-Unterschiede. Über die Befehlspalette und als Aktionen auf markiertem Text.",
   "entryPointClass": "com.codeforge.plugin.partialdiff.PartialDiffPlugin",
   "permissions": ["ui", "editor", "commands"],
-  "minHostVersion": "3.6.1",
+  "minHostVersion": "3.15.9",
   "categories": ["editors/compare"],
   "tags": ["diff", "compare", "selection", "clipboard", "partial-diff"],
   "contributes": {

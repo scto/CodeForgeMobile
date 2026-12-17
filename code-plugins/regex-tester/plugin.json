@@ -7,7 +7,7 @@
   "description": "Nach dem Vorbild von Regex Previewer und regex101: testet einen regulären Ausdruck live an Beispieltext (vorbelegt mit der Auswahl im Editor). Zeigt alle Treffer hervorgehoben, jede Gruppe mit Nummer, Name und Position, eine Vorschau für Ersetzen mit $1/${name} und den fertigen Code für Kotlin, Java, Dart und JavaScript zum Kopieren oder Einfügen. Optionen: Groß-/Kleinschreibung ignorieren, mehrzeilig (^/$ je Zeile), Punkt passt auf Zeilenumbruch, Kommentare.",
   "entryPointClass": "com.codeforge.plugin.regextester.RegexTesterPlugin",
   "permissions": ["ui", "editor", "commands"],
-  "minHostVersion": "3.6.1",
+  "minHostVersion": "3.15.9",
   "categories": ["tools/text"],
   "tags": ["regex", "regexp", "regular-expression", "test", "replace", "kotlin"],
   "contributes": {
