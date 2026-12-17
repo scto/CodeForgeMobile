@@ -154,6 +154,8 @@ data class EditorUiState(
     val conflictDetectionEnabled: Boolean = true,
     /** Hover-Dokumentation des Symbols unter dem Cursor (null = Sheet geschlossen). */
     val hoverText: String? = null,
+    /** Hervorhebungen, Code-Lens, Links und verknüpfte Bereiche des Sprachservers (je Datei). */
+    val lspExtras: com.codeforge.feature.editor.overlay.LspExtrasState = com.codeforge.feature.editor.overlay.LspExtrasState(),
     /** Hover-Karte direkt im Editor nach Tippen auf ein Symbol (null = keine). */
     val hoverPopup: com.codeforge.feature.editor.overlay.HoverPopupState? = null,
     /** Aktive Signaturhilfe (Parameter-Hinweis) oder null. */
@@ -215,6 +217,11 @@ data class EditorUiState(
     /** Update-Hinweise der aktiven Datei. */
     val activeUpdateAnnotations: List<FileUpdateAnnotation>
         get() = if (updateAnnotationsPath != null && updateAnnotationsPath == activeFile?.path) updateAnnotations else emptyList()
+
+    /** Zusatzfunktionen des Sprachservers für die aktive Datei (leer bei anderer Datei). */
+    val activeLspExtras: com.codeforge.feature.editor.overlay.LspExtrasState
+        get() = if (lspExtras.path != null && lspExtras.path == activeFile?.path) lspExtras
+        else com.codeforge.feature.editor.overlay.LspExtrasState()
 
     /** Inlay-Hints der aktiven Datei. */
     val activeInlayHints: List<com.codeforge.core.domain.model.LspInlayHint>
@@ -390,6 +397,8 @@ sealed interface EditorUiEvent {
     data class TapAt(val line: Int, val col: Int) : EditorUiEvent
     /** Hover-Karte schließen. */
     data object DismissHoverPopup : EditorUiEvent
+    /** Code-Lens angetippt. */
+    data class CodeLensClicked(val lens: com.codeforge.core.domain.model.LspCodeLens) : EditorUiEvent
     /** Hover-Karte als vollständige Ansicht (Sheet) öffnen. */
     data object ExpandHoverPopup : EditorUiEvent
     /** Hover-Info schließen. */
@@ -500,6 +509,8 @@ sealed interface EditorUiEvent {
 
 /** Einmalige Effekte des Editors. */
 sealed interface EditorUiEffect {
+    /** Web-Adresse aus einem Dokument-Link im Browser öffnen. */
+    data class OpenUrl(val url: String) : EditorUiEffect
     /** Meldung anzeigen. */
     data class ShowSnackbar(
         val message: String,

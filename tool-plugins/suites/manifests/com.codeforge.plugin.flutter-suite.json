@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.flutter-suite",
   "name": "Flutter Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Alles für Flutter in einem Schritt: Flutter SDK (Flutter 3.47.8 + Dart), Dart Analysis Server, Tree-sitter-Bibliothek und Queries, TextMate-Grammatik, Dart- und Flutter-Snippets, dart format sowie 7 Flutter-Projektvorlagen (Zähler, Login, Banking, Essenslieferung, Kasse, Team-Chat, Widget-Katalog mit rund 250 Screens) und Befehle für pub, Analyse, Tests und Builds.",
@@ -480,7 +480,7 @@
     "tree-sitter",
     "android"
   ],
-  "minHostVersion": "3.6.3",
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -494,7 +494,8 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights"
       ],
       "settings": []
     },

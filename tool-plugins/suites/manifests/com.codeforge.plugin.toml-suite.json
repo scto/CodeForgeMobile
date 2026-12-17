@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.toml-suite",
   "name": "TOML Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "TOML komplett: Taplo als Sprachserver (Schemas z. B. für Cargo.toml und pyproject.toml) und Formatierer, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets sowie Befehle und Einstellungen unter „Sprachen“.",
@@ -212,6 +212,7 @@
     "cargo",
     "tree-sitter"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -222,7 +223,8 @@
         "hover",
         "formatting",
         "navigation",
-        "rename"
+        "rename",
+        "documentLinks"
       ],
       "settings": []
     },

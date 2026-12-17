@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.smali-suite",
   "name": "Smali Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Smali komplett: eigener Sprachserver smali-lsp (Rust, im Plugin enthalten) mit statischer Prüfung des Dalvik-Registermodells (.registers/.locals, Parameterregister, Wide-Paare), Labels und Formatgrenzen, Hover, Sprung zu Klassen und Membern über Dateien und Umbenennen von Labels; TextMate-Grammatik, Snippets und Befehle.",
@@ -156,15 +156,18 @@
     "reverse-engineering",
     "lsp"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
       "server": "smali-lsp",
       "features": [
+        "completion",
         "diagnostics",
         "hover",
         "navigation",
-        "rename"
+        "rename",
+        "highlights"
       ],
       "settings": [
         "logLevel"

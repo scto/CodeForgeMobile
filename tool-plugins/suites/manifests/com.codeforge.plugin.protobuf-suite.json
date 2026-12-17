@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.protobuf-suite",
   "name": "Protobuf Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Protocol Buffers komplett: Sprachserver protols (Rust, im Plugin für arm64-v8a, armeabi-v7a und x86_64 enthalten) mit Vervollständigung, Diagnosen, Hover, Sprung zur Definition über Imports und Umbenennen; Formatieren mit clang-format, TextMate-Grammatik und 36 Snippets aus vscode-proto3 sowie Befehle (protoc-Prüfung, Übersicht).",

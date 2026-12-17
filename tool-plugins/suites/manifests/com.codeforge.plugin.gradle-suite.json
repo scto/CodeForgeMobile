@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.gradle-suite",
   "name": "Gradle Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Gradle-Build-Skripte (.gradle) komplett: der Gradle Language Server aus VS Code (Vervollständigung von Plugins, Abhängigkeiten und DSL, Diagnosen, Gliederung, semantische Hervorhebung), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets und Befehle für die üblichen Gradle-Aufgaben.",

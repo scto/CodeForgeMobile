@@ -12,6 +12,16 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Editor: weitere Sprachserver-Fähigkeiten** – gleiche Symbole werden beim Antippen hervorgehoben (schreibende
+  Zugriffe kräftiger), Start- und End-Tag ändern sich gemeinsam (verknüpftes Bearbeiten, z. B. HTML/XML/Vue),
+  Code-Lens-Hinweise erscheinen als antippbare Chips über der Zeile (z. B. „3 references“ öffnet die Verweise) und
+  Dokument-Links sind antippbar (Datei oder URL öffnen). Jede Fähigkeit lässt sich je Sprachserver abschalten. /
+  Editor: document highlights, linked editing, code lens and document links from language servers.
+- **AIDL-Sprachserver: Umbenennen** – Typen und Methoden lassen sich projektweit umbenennen (offene und indizierte
+  Dateien). / AIDL language server: rename across the workspace.
+- **Sprach-Suites 1.6.0 (Kotlin 1.6.2)** – Fähigkeiten-Listen je Server korrigiert und um die neuen Funktionen
+  ergänzt; Suites mit neuen Funktionen setzen CodeForgeMobile 3.15.12 voraus. / Language suites: corrected capability
+  lists, new editor features (require app 3.15.12).
 - **Editor: Hover-Dokumentation beim Antippen** – tippt man auf eine Funktion, Klasse oder Variable, erscheint nach
   kurzer Pause die Dokumentation des Sprachservers als kleine Karte direkt über der Zeile (darunter, wenn oben kein
   Platz ist); sie wandert beim Scrollen mit. Tippen auf die Karte öffnet die volle Ansicht, Schreiben oder Tippen

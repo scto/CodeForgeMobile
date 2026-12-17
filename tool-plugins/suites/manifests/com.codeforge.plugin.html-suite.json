@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.html-suite",
   "name": "HTML Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "HTML komplett: der HTML-Sprachserver aus VS Code (vscode-langservers-extracted, mit CSS und JavaScript in <style>/<script>), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer, Befehle für einen lokalen Server und die Prüfung sowie Einstellungen.",
@@ -215,6 +215,7 @@
     "tree-sitter",
     "vscode"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -224,7 +225,10 @@
         "hover",
         "formatting",
         "navigation",
-        "rename"
+        "rename",
+        "highlights",
+        "linkedEditing",
+        "documentLinks"
       ],
       "settings": []
     },

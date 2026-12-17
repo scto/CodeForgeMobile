@@ -104,6 +104,10 @@ impl LanguageServer for Backend {
                 document_formatting_provider: Some(OneOf::Left(true)),
                 document_highlight_provider: Some(OneOf::Left(true)),
                 references_provider: Some(OneOf::Left(true)),
+                rename_provider: Some(OneOf::Right(RenameOptions {
+                    prepare_provider: Some(true),
+                    work_done_progress_options: WorkDoneProgressOptions::default(),
+                })),
                 completion_provider: Some(CompletionOptions {
                     trigger_characters: Some(vec![".".into(), "@".into(), "(".into(), " ".into()]),
                     ..Default::default()
@@ -258,6 +262,55 @@ impl LanguageServer for Backend {
         Ok(Some(out))
     }
 
+    async fn prepare_rename(&self, params: TextDocumentPositionParams) -> Result<Option<PrepareRenameResponse>> {
+        Ok(self
+            .with_doc(&params.text_document.uri, |doc| {
+                let offset = position_to_offset(&doc.rope, params.position);
+                features::rename_target(&doc.parse().syntax(), offset)
+                    .map(|(_, r)| PrepareRenameResponse::Range(crate::line_index::range_to_lsp(&doc.rope, r)))
+            })
+            .flatten())
+    }
+
+    /// Renames a user-defined name in all open documents and all indexed `.aidl` files (read from disk when closed).
+    async fn rename(&self, params: RenameParams) -> Result<Option<WorkspaceEdit>> {
+        let pos = params.text_document_position;
+        if !features::is_valid_identifier(&params.new_name) {
+            return Err(tower_lsp_server::jsonrpc::Error::invalid_params(format!(
+                "'{}' ist kein gültiger AIDL-Name",
+                params.new_name
+            )));
+        }
+        let name = self
+            .with_doc(&pos.text_document.uri, |doc| {
+                features::rename_target(&doc.parse().syntax(), position_to_offset(&doc.rope, pos.position)).map(|(n, _)| n)
+            })
+            .flatten();
+        let Some(name) = name else { return Ok(None) };
+        let mut uris: Vec<Uri> = self.docs.iter().map(|e| e.key().clone()).collect();
+        for uri in self.index.uris() {
+            if !uris.contains(&uri) {
+                uris.push(uri);
+            }
+        }
+        let mut changes = std::collections::HashMap::new();
+        for uri in uris {
+            let edits = match self.docs.get(&uri) {
+                Some(doc) => rename_edits(&doc.rope, &doc.parse().syntax(), &name, &params.new_name),
+                None => {
+                    let Some(path) = uri.to_file_path() else { continue };
+                    let Ok(text) = tokio::fs::read_to_string(&path).await else { continue };
+                    let doc = crate::document::Document::new(&text, 0);
+                    rename_edits(&doc.rope, &doc.parse().syntax(), &name, &params.new_name)
+                }
+            };
+            if !edits.is_empty() {
+                changes.insert(uri, edits);
+            }
+        }
+        Ok(Some(WorkspaceEdit { changes: Some(changes), ..Default::default() }))
+    }
+
     async fn goto_definition(&self, params: GotoDefinitionParams) -> Result<Option<GotoDefinitionResponse>> {
         let pos = params.text_document_position_params;
         let qualified = match self.docs.get(&pos.text_document.uri) {
@@ -304,4 +357,11 @@ pub fn qualified_name_at(
         }
     }
     None
+}
+
+fn rename_edits(rope: &ropey::Rope, root: &crate::syntax::SyntaxNode, name: &str, new_name: &str) -> Vec<TextEdit> {
+    features::ident_ranges(root, name)
+        .into_iter()
+        .map(|r| TextEdit { range: crate::line_index::range_to_lsp(rope, r), new_text: new_name.to_string() })
+        .collect()
 }

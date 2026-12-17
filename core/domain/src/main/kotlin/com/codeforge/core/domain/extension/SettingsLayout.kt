@@ -67,7 +67,11 @@ object LspFeatureNames {
         "formatting" to LspFeature.FORMATTING,
         "inlayHints" to LspFeature.INLAY_HINTS,
         "navigation" to LspFeature.NAVIGATION,
-        "rename" to LspFeature.RENAME
+        "rename" to LspFeature.RENAME,
+        "highlights" to LspFeature.HIGHLIGHTS,
+        "linkedEditing" to LspFeature.LINKED_EDITING,
+        "codeLens" to LspFeature.CODE_LENS,
+        "documentLinks" to LspFeature.DOCUMENT_LINKS,
     )
 }
 

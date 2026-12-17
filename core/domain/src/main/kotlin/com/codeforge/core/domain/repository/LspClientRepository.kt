@@ -2,6 +2,10 @@
 package com.codeforge.core.domain.repository
 
 import com.codeforge.core.domain.model.LspCodeAction
+import com.codeforge.core.domain.model.LspCodeLens
+import com.codeforge.core.domain.model.LspDocumentHighlight
+import com.codeforge.core.domain.model.LspDocumentLink
+import com.codeforge.core.domain.model.LspLinkedEditing
 import com.codeforge.core.domain.model.LspCompletionItem
 import com.codeforge.core.domain.model.LspDiagnostic
 import com.codeforge.core.domain.model.LspDocumentSymbol
@@ -205,6 +209,24 @@ interface LspClientRepository {
 
     /** `textDocument/signatureHelp` — Standard: nicht unterstützt (null). */
     suspend fun requestSignatureHelp(path: String, position: LspPosition): Result<LspSignatureHelp?> =
+        Result.success(null)
+
+    /** `textDocument/documentHighlight` an [position] — Standard: nicht unterstützt (leere Liste). */
+    suspend fun requestDocumentHighlights(path: String, position: LspPosition): Result<List<LspDocumentHighlight>> =
+        Result.success(emptyList())
+
+    /** `textDocument/codeLens` (inkl. `codeLens/resolve`) — Standard: nicht unterstützt (leere Liste). */
+    suspend fun requestCodeLenses(path: String): Result<List<LspCodeLens>> = Result.success(emptyList())
+
+    /** Führt den Befehl einer Code-Lens aus (Argumente unverändert vom Server). Standard: ohne Argumente. */
+    suspend fun executeCodeLens(lens: LspCodeLens): Result<Unit> =
+        lens.command?.let { executeCommand(it) } ?: Result.success(Unit)
+
+    /** `textDocument/documentLink` — Standard: nicht unterstützt (leere Liste). */
+    suspend fun requestDocumentLinks(path: String): Result<List<LspDocumentLink>> = Result.success(emptyList())
+
+    /** `textDocument/linkedEditingRange` an [position] — Standard: nicht unterstützt (`null`). */
+    suspend fun requestLinkedEditingRanges(path: String, position: LspPosition): Result<LspLinkedEditing?> =
         Result.success(null)
 
     /** `textDocument/foldingRange` — Standard: nicht unterstützt (leere Liste). */

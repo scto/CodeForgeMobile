@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.vue-suite",
   "name": "Vue Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Vue komplett: der Vue Language Server aus den Vue Language Tools (Volar; Vorlagen, Skript und Stil in Single-File-Components, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Prettier als Formatierer und Befehle für create-vue, Vite und vue-tsc.",
@@ -270,6 +270,7 @@
     "tree-sitter",
     "vscode"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -283,7 +284,9 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights",
+        "linkedEditing"
       ],
       "settings": []
     },

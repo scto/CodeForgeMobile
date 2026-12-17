@@ -3540,4 +3540,12 @@
     <string name="store_code_confirm">Dette er et kode-plugin. Det kører i CodeForge med alle appens rettigheder og kan læse og ændre projekter, filer og indstillinger. Installer det kun, hvis du stoler på udgiveren. Nødvendige programmer installeres bagefter.</string>
     <string name="settings_hover_on_tap">Dokumentation ved tryk</string>
     <string name="settings_hover_on_tap_desc">Tryk på et symbol (funktion, klasse, variabel) for at se dets dokumentation fra sprogserveren som et lille kort over linjen. Tryk på kortet for den fulde visning; skrivning eller tryk andetsteds lukker det.</string>
+    <string name="lspfeat_highlights">Fremhæv forekomster</string>
+    <string name="lspfeat_highlights_sum">Markér hver brug af symbolet under markøren</string>
+    <string name="lspfeat_linked">Sammenkædet redigering</string>
+    <string name="lspfeat_linked_sum">Omdøb start- og sluttag sammen (XML, HTML)</string>
+    <string name="lspfeat_codelens">Code lens</string>
+    <string name="lspfeat_codelens_sum">Hint ved linjer, der kan trykkes på, f.eks. antal referencer eller kør test</string>
+    <string name="lspfeat_links">Dokumentlinks</string>
+    <string name="lspfeat_links_sum">Åbn filer og webadresser nævnt i teksten ved at trykke</string>
 </resources>

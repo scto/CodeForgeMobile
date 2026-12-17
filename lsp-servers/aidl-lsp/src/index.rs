@@ -134,6 +134,11 @@ impl WorkspaceIndex {
         v
     }
 
+    /// All indexed files (open documents and files from the workspace scan).
+    pub fn uris(&self) -> Vec<Uri> {
+        self.by_uri.iter().map(|e| e.key().clone()).collect()
+    }
+
     pub fn len(&self) -> usize {
         self.by_name.len()
     }

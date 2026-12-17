@@ -43,7 +43,7 @@ import androidx.compose.ui.semantics.semantics
 
 /** Hover-Karte an Zeile [line], Spalte [col] mit dem Text des Sprachservers. */
 @Immutable
-data class HoverPopupState(val line: Int, val col: Int, val text: String)
+data class HoverPopupState(val line: Int, val col: Int, val text: String, val linkTarget: String? = null)
 
 /** Reine Logik: wann die Hover-Karte angefragt wird und wo sie steht (testbar ohne Android). */
 object HoverPopupRules {

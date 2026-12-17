@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.sql-suite",
   "name": "SQL Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "SQL komplett: sql-language-server (Vervollständigung, SQLite/MySQL/PostgreSQL über .sqllsrc.json), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, sql-formatter mit Dialekt-Wahl sowie Befehle für SQLite.",

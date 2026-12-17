@@ -3680,4 +3680,12 @@
     <string name="store_code_confirm">This is a code plugin. It runs inside CodeForge with all of the app’s permissions and can read and change your projects, files and settings. Only install it if you trust the author. Programs it needs are installed afterwards.</string>
     <string name="settings_hover_on_tap">Documentation on tap</string>
     <string name="settings_hover_on_tap_desc">Tap a symbol (function, class, variable) to show its documentation from the language server as a small card above the line. Tap the card for the full view; typing or tapping elsewhere closes it.</string>
+    <string name="lspfeat_highlights">Highlight occurrences</string>
+    <string name="lspfeat_highlights_sum">Mark every use of the symbol under the cursor</string>
+    <string name="lspfeat_linked">Linked editing</string>
+    <string name="lspfeat_linked_sum">Rename start and end tag together (XML, HTML)</string>
+    <string name="lspfeat_codelens">Code lens</string>
+    <string name="lspfeat_codelens_sum">Tappable hints next to lines, e.g. reference counts or run test</string>
+    <string name="lspfeat_links">Document links</string>
+    <string name="lspfeat_links_sum">Open files and web addresses referenced in the text by tapping</string>
 </resources>

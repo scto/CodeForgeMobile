@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.properties-suite",
   "name": "Properties Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Java-/Android-Properties komplett: eigener Sprachserver properties-lsp (Rust, im Plugin enthalten) mit Fehlerprüfung nach java.util.Properties (Escapes, \\uXXXX, Fortsetzungszeilen, doppelte Schlüssel), Profilen für gradle.properties und local.properties mit Vervollständigung (org.gradle.*, android.*, kotlin.*) und Schnellkorrekturen; TextMate-Grammatik, Snippets und Befehle.",
@@ -163,7 +163,10 @@
       "features": [
         "completion",
         "diagnostics",
-        "codeActions"
+        "hover",
+        "codeActions",
+        "formatting",
+        "navigation"
       ],
       "settings": [
         "logLevel"

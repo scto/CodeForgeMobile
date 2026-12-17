@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.astro-suite",
   "name": "Astro Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Astro komplett: der Astro Language Server aus den Astro Language Tools (Frontmatter, Komponenten, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Formatieren über den Sprachserver (mit Prettier im Projekt) und Befehle für create-astro, Dev-Server und astro check.",
@@ -228,6 +228,7 @@
     "tree-sitter",
     "vscode"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -241,7 +242,9 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights",
+        "linkedEditing"
       ],
       "settings": [
         "heapMb"

@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.kotlin-suite",
   "name": "Kotlin Suite",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp, Kotlin Language Server oder Kotlin LSP von JetBrains – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen unter „Sprachen“.",
@@ -406,7 +406,7 @@
     "tree-sitter",
     "compose"
   ],
-  "minHostVersion": "3.15.11",
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -420,7 +420,8 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights"
       ],
       "settings": [
         "lspServer"

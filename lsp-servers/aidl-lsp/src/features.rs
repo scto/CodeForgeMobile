@@ -572,6 +572,34 @@ pub fn same_ident_ranges(root: &SyntaxNode, offset: TextSize) -> Option<(String,
     Some((name, ranges))
 }
 
+/// Identifier at `offset` that may be renamed: user-defined names only (no built-in types like `String`, `List`).
+pub fn rename_target(root: &SyntaxNode, offset: TextSize) -> Option<(String, TextRange)> {
+    let tok = root.token_at_offset(offset).find(|t| t.kind() == IDENT)?;
+    let name = tok.text().to_string();
+    if BUILTINS.iter().any(|(b, _)| *b == name) || KEYWORDS.iter().any(|(k, _)| *k == name) {
+        return None;
+    }
+    Some((name, tok.text_range()))
+}
+
+/// `true` for a valid AIDL identifier (`[A-Za-z_][A-Za-z0-9_]*`, not a keyword or built-in type).
+pub fn is_valid_identifier(name: &str) -> bool {
+    let mut chars = name.chars();
+    let first_ok = chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_');
+    first_ok
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+        && !KEYWORDS.iter().chain(BUILTINS).any(|(k, _)| *k == name)
+}
+
+/// Ranges of every identifier token named `name` in `root`.
+pub fn ident_ranges(root: &SyntaxNode, name: &str) -> Vec<TextRange> {
+    root.descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| t.kind() == IDENT && t.text() == name)
+        .map(|t| t.text_range())
+        .collect()
+}
+
 pub fn highlights(root: &SyntaxNode, rope: &Rope, offset: TextSize) -> Vec<DocumentHighlight> {
     let Some((_, ranges)) = same_ident_ranges(root, offset) else { return Vec::new() };
     ranges

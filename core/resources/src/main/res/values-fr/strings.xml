@@ -3528,4 +3528,12 @@
     <string name="store_code_confirm">Ceci est un plugin de code. Il s’exécute dans CodeForge avec toutes les autorisations de l’application et peut lire et modifier vos projets, fichiers et réglages. Ne l’installez que si vous faites confiance à l’éditeur. Les programmes nécessaires sont installés ensuite.</string>
     <string name="settings_hover_on_tap">Documentation au toucher</string>
     <string name="settings_hover_on_tap_desc">Touchez un symbole (fonction, classe, variable) pour afficher sa documentation du serveur de langage dans une petite carte au-dessus de la ligne. Touchez la carte pour la vue complète ; saisir du texte ou toucher ailleurs la ferme.</string>
+    <string name="lspfeat_highlights">Surligner les occurrences</string>
+    <string name="lspfeat_highlights_sum">Marquer chaque utilisation du symbole sous le curseur</string>
+    <string name="lspfeat_linked">Édition liée</string>
+    <string name="lspfeat_linked_sum">Renommer ensemble la balise ouvrante et fermante (XML, HTML)</string>
+    <string name="lspfeat_codelens">Code lens</string>
+    <string name="lspfeat_codelens_sum">Indications cliquables à côté des lignes, p. ex. nombre de références ou lancer un test</string>
+    <string name="lspfeat_links">Liens du document</string>
+    <string name="lspfeat_links_sum">Ouvrir d’un toucher les fichiers et adresses web cités dans le texte</string>
 </resources>

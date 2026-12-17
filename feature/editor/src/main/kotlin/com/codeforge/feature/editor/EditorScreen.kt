@@ -381,9 +381,11 @@ fun EditorRoute(
         }
     }
 
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
+                is EditorUiEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
                 is EditorUiEffect.ShowSnackbar -> {
                     val result = snackbarHostState.showSnackbar(
                         message = effect.message,
@@ -590,6 +592,8 @@ fun EditorRoute(
                                 onPreviewGutterClick = { viewModel.onEvent(EditorUiEvent.ShowComposePreview(it)) },
                                 onCaretChanged = { viewModel.onEvent(EditorUiEvent.CaretChanged(it)) },
                                 hoverPopup = uiState.hoverPopup,
+                                lspExtras = uiState.activeLspExtras,
+                                onCodeLensClick = { viewModel.onEvent(EditorUiEvent.CodeLensClicked(it)) },
                                 onTapAt = { line, col -> viewModel.onEvent(EditorUiEvent.TapAt(line, col)) },
                                 onExpandHover = { viewModel.onEvent(EditorUiEvent.ExpandHoverPopup) },
                                 pluginTests = uiState.activePluginTests,

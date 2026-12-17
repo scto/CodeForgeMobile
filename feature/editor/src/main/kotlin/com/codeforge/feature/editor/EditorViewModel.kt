@@ -327,6 +327,7 @@ class EditorViewModel @Inject constructor(
         observeUpdateAnnotations()
         observePluginTests()
         observeInlayHints()
+        observeLspExtras()
         observeServerCapabilities()
         setupApplyEditHandler()
         observeBreakpoints()
@@ -936,7 +937,8 @@ class EditorViewModel @Inject constructor(
             EditorUiEvent.DismissHover -> _uiState.update { it.copy(hoverText = null) }
             is EditorUiEvent.TapAt -> requestHoverPopup(event.line, event.col)
             EditorUiEvent.DismissHoverPopup -> dismissHoverPopup()
-            EditorUiEvent.ExpandHoverPopup -> _uiState.update { s -> s.copy(hoverText = s.hoverPopup?.text, hoverPopup = null) }
+            is EditorUiEvent.CodeLensClicked -> onCodeLens(event.lens)
+            EditorUiEvent.ExpandHoverPopup -> expandHoverPopup()
             is EditorUiEvent.GoToTypeDefinition -> goToLocations(event.line, event.col, null, R.string.lsp_type_definition_not_found) { path, pos ->
                 lspClient.requestTypeDefinition(path, pos)
             }
@@ -1550,6 +1552,67 @@ class EditorViewModel @Inject constructor(
 
     // Fragt nach Änderungen (entprellt) die Inlay-Hints der aktiven Datei beim Sprachserver ab.
     @OptIn(FlowPreview::class)
+    // Code-Lens und Links je Datei (nach Textänderungen entprellt); Hervorhebung und verknüpfte Bereiche je Cursor.
+    private fun observeLspExtras() {
+        viewModelScope.launch {
+            _uiState.map { s -> s.activeFile?.let { it.path to it.content } }
+                .distinctUntilChanged()
+                .debounce(com.codeforge.feature.editor.overlay.LspExtrasRules.DOCUMENT_DEBOUNCE_MS)
+                .collectLatest { active ->
+                    val path = active?.first ?: return@collectLatest
+                    val lenses = lspClient.requestCodeLenses(path).getOrDefault(emptyList())
+                    val links = lspClient.requestDocumentLinks(path).getOrDefault(emptyList())
+                    _uiState.update { s -> s.copy(lspExtras = s.lspExtrasFor(path).copy(lenses = lenses, links = links)) }
+                }
+        }
+        viewModelScope.launch {
+            caretFlow.debounce(com.codeforge.feature.editor.overlay.LspExtrasRules.CARET_DEBOUNCE_MS)
+                .collectLatest { caret ->
+                    val file = _uiState.value.activeFile ?: return@collectLatest
+                    val noSelection = caret != null && caret.selectionStart == caret.selectionEnd
+                    val pos = caret?.takeIf { noSelection }
+                        ?.let { com.codeforge.feature.editor.overlay.LspExtrasRules.positionOf(file.content, it.cursor) }
+                    val highlights = pos?.let { lspClient.requestDocumentHighlights(file.path, it).getOrNull() }.orEmpty()
+                    val linked = pos?.let { lspClient.requestLinkedEditingRanges(file.path, it).getOrNull() }
+                    _uiState.update { s ->
+                        s.copy(lspExtras = s.lspExtrasFor(file.path).copy(highlights = highlights, linked = linked))
+                    }
+                }
+        }
+    }
+
+    private fun EditorUiState.lspExtrasFor(path: String) =
+        if (lspExtras.path == path) lspExtras else com.codeforge.feature.editor.overlay.LspExtrasState(path = path)
+
+    // Verwendungen zeigt der Editor selbst (Liste wie bei „Verwendungen suchen“); andere Befehle führt der Server aus.
+    private fun onCodeLens(lens: com.codeforge.core.domain.model.LspCodeLens) {
+        if (com.codeforge.feature.editor.overlay.LspExtrasRules.isReferencesCommand(lens.command)) {
+            findReferences(lens.range.start.line, lens.range.start.character, lens.title)
+            return
+        }
+        viewModelScope.launch {
+            lspClient.executeCodeLens(lens).onFailure { e ->
+                _effect.emit(EditorUiEffect.ShowSnackbar(e.message ?: lens.title))
+            }
+        }
+    }
+
+    // Karte für einen Dokument-Link öffnet das Ziel (Datei im Editor, Web-Adresse im Browser) statt des Sheets.
+    private fun expandHoverPopup() {
+        val popup = _uiState.value.hoverPopup ?: return
+        val link = popup.linkTarget
+        if (link == null) {
+            _uiState.update { s -> s.copy(hoverText = popup.text, hoverPopup = null) }
+            return
+        }
+        dismissHoverPopup()
+        if (link.startsWith("file://")) {
+            openFile(java.net.URI(link.substringBefore('#')).path ?: link.removePrefix("file://"))
+        } else {
+            viewModelScope.launch { _effect.emit(EditorUiEffect.OpenUrl(link)) }
+        }
+    }
+
     private fun observeInlayHints() = viewModelScope.launch {
         _uiState.map { s -> s.activeFile?.let { Triple(it.path, it.content, s.displaySettings.inlayHints) } }
             .distinctUntilChanged()
@@ -2111,6 +2174,10 @@ class EditorViewModel @Inject constructor(
     // neuer Tipp oder eine Textänderung bricht ab; Antworten für eine überholte Position werden verworfen.
     private fun requestHoverPopup(line: Int, col: Int) {
         dismissHoverPopup()
+        linkPopup(line, col)?.let { popup ->
+            _uiState.update { it.copy(hoverPopup = popup) }
+            return
+        }
         val active = hoverTarget(line, col) ?: return
         hoverPopupJob = viewModelScope.launch {
             delay(com.codeforge.feature.editor.overlay.HoverPopupRules.DELAY_MS)
@@ -2121,6 +2188,15 @@ class EditorViewModel @Inject constructor(
             if (_uiState.value.activeFile?.path != active.path) return@launch
             _uiState.update { it.copy(hoverPopup = com.codeforge.feature.editor.overlay.HoverPopupState(line, col, text)) }
         }
+    }
+
+    // Tipp auf einen Dokument-Link: Karte mit dem Ziel (Antippen öffnet es).
+    private fun linkPopup(line: Int, col: Int): com.codeforge.feature.editor.overlay.HoverPopupState? {
+        val links = _uiState.value.activeLspExtras.links
+        val link = com.codeforge.feature.editor.overlay.LspExtrasRules.linkAt(links, LspPosition(line, col))
+        val target = link?.target ?: return null
+        val text = listOfNotNull(link.tooltip, "🔗 ${target.removePrefix("file://")}").joinToString("\n\n")
+        return com.codeforge.feature.editor.overlay.HoverPopupState(line, col, text, linkTarget = target)
     }
 
     // Aktive Datei, wenn die Karte eingeschaltet ist und an Zeile/Spalte ein Bezeichner steht; sonst null.

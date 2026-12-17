@@ -3522,4 +3522,12 @@
     <string name="store_code_confirm">这是一个代码插件。它以 CodeForge 的全部权限运行，可读取和修改你的项目、文件和设置。仅在信任发布者时安装。所需程序将在之后安装。</string>
     <string name="settings_hover_on_tap">点按显示文档</string>
     <string name="settings_hover_on_tap_desc">点按符号（函数、类、变量）即可在该行上方以小卡片显示语言服务器提供的文档。点按卡片查看完整内容；输入或点按其他位置即可关闭。</string>
+    <string name="lspfeat_highlights">高亮所有出现位置</string>
+    <string name="lspfeat_highlights_sum">标记光标处符号的每次使用</string>
+    <string name="lspfeat_linked">联动编辑</string>
+    <string name="lspfeat_linked_sum">同时重命名开始和结束标签（XML、HTML）</string>
+    <string name="lspfeat_codelens">代码透镜</string>
+    <string name="lspfeat_codelens_sum">行旁可点按的提示，例如引用次数或运行测试</string>
+    <string name="lspfeat_links">文档链接</string>
+    <string name="lspfeat_links_sum">点按即可打开文本中引用的文件和网址</string>
 </resources>

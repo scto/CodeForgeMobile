@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.aidl-suite",
   "name": "AIDL Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "AIDL komplett: eigener Sprachserver aidl-lsp (Rust, im Plugin für arm64-v8a, armeabi-v7a und x86_64 enthalten) mit Fehlerprüfung (Richtungsangaben in/out/inout, oneway-Regeln, doppelte Methoden, fehlende Imports), Schnellkorrekturen und Sprung zur Definition über Dateigrenzen; TextMate-Grammatik, Snippets (Interface, Callback, Parcelable, Enum, Union) und Befehle.",
@@ -156,14 +156,20 @@
     "lsp",
     "ipc"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
       "server": "aidl-lsp",
       "features": [
+        "completion",
         "diagnostics",
+        "hover",
         "codeActions",
-        "navigation"
+        "formatting",
+        "navigation",
+        "rename",
+        "highlights"
       ],
       "settings": [
         "logLevel"

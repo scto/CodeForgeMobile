@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.php-suite",
   "name": "PHP Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "PHP komplett: Intelephense (der verbreitete PHP-Sprachserver aus VS Code), PHP aus den Paketen, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets sowie Befehle zum Ausführen, Prüfen, für den eingebauten Server und Composer.",
@@ -191,6 +191,7 @@
     "tree-sitter",
     "vscode"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -202,7 +203,8 @@
         "signatureHelp",
         "formatting",
         "navigation",
-        "rename"
+        "rename",
+        "highlights"
       ],
       "settings": [
         "heapMb"

@@ -12,6 +12,10 @@ import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Highlight
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.codeforge.core.domain.model.LspFeature
 import com.codeforge.core.resources.R
@@ -30,4 +34,8 @@ internal val FEATURE_ROWS = listOf(
     FeatureRow(LspFeature.INLAY_HINTS, R.string.lspfeat_inlay, R.string.lspfeat_inlay_sum, Icons.Filled.Visibility),
     FeatureRow(LspFeature.NAVIGATION, R.string.lspfeat_navigation, R.string.lspfeat_navigation_sum, Icons.Filled.Explore),
     FeatureRow(LspFeature.RENAME, R.string.lspfeat_rename, R.string.lspfeat_rename_sum, Icons.Filled.DriveFileRenameOutline),
+    FeatureRow(LspFeature.HIGHLIGHTS, R.string.lspfeat_highlights, R.string.lspfeat_highlights_sum, Icons.Filled.Highlight),
+    FeatureRow(LspFeature.LINKED_EDITING, R.string.lspfeat_linked, R.string.lspfeat_linked_sum, Icons.Filled.Link),
+    FeatureRow(LspFeature.CODE_LENS, R.string.lspfeat_codelens, R.string.lspfeat_codelens_sum, Icons.Filled.Insights),
+    FeatureRow(LspFeature.DOCUMENT_LINKS, R.string.lspfeat_links, R.string.lspfeat_links_sum, Icons.Filled.OpenInNew),
 )

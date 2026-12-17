@@ -27,6 +27,8 @@ import com.codeforge.core.domain.extension.grammarForPath
 import com.codeforge.ui3.CfColors
 import android.graphics.Typeface
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -174,6 +176,8 @@ fun SoraCodeEditor(
     previewTargets: List<com.codeforge.feature.editor.overlay.PreviewGutterTarget> = emptyList(),
     onCaretChanged: (CaretSnapshot) -> Unit = {},
     hoverPopup: com.codeforge.feature.editor.overlay.HoverPopupState? = null,
+    lspExtras: com.codeforge.feature.editor.overlay.LspExtrasState = com.codeforge.feature.editor.overlay.LspExtrasState(),
+    onCodeLensClick: (com.codeforge.core.domain.model.LspCodeLens) -> Unit = {},
     onTapAt: (line: Int, col: Int) -> Unit = { _, _ -> },
     onExpandHover: () -> Unit = {},
     onPreviewGutterClick: (String) -> Unit = {},
@@ -264,11 +268,17 @@ fun SoraCodeEditor(
         )
     }
     // Farbmarken zeichnet sora selbst (ColorInlayHint), Tests stehen in der Randspalte; das Overlay trägt Update-Chips.
-    val lineOverlays = remember(updateAnnotations) {
-        buildLineOverlays(emptyList(), updateAnnotations.map { it.line to it.update })
+    val lineOverlays = remember(updateAnnotations, lspExtras.lenses) {
+        buildLineOverlays(emptyList(), updateAnnotations.map { it.line to it.update }, lspExtras.lenses)
     }
     val inlaySource = remember(path) { SoraInlayHintSource() }
     val decorationSource = remember(path) { SoraTextDecorationSource() }
+    val symbolHighlightSource = remember(path) { SoraSymbolHighlightSource() }
+    // Verknüpftes Bearbeiten: aktuelle Sitzung und Schutz gegen das Spiegeln der eigenen Ersetzungen.
+    val linkedMirror = remember(path) { arrayOfNulls<com.codeforge.feature.editor.overlay.LinkedEditMirror>(1) }
+    val applyingMirror = remember(path) { booleanArrayOf(false) }
+    val highlightRead = CfColors.brand.copy(alpha = 0.16f).toArgb()
+    val highlightWrite = CfColors.brand.copy(alpha = 0.30f).toArgb()
     val currentTabSize by androidx.compose.runtime.rememberUpdatedState(settings.tabSize)
 
     DisposableEffect(Unit) {
@@ -336,6 +346,7 @@ fun SoraCodeEditor(
                 com.codeforge.feature.editor.folding.CodeFolding.providersFor(path).forEach(::registerFoldingProvider)
 
                 subscribeEvent<ContentChangeEvent> { event, _ ->
+                    mirrorLinkedEdit(event, linkedMirror, applyingMirror)
                     onContentChanged(event.editor.text.toString())
                     controller.refreshUndoRedo()
                     overlayTick++
@@ -413,6 +424,7 @@ fun SoraCodeEditor(
 
                 inlaySource.attach(this)
                 decorationSource.attach(this)
+                symbolHighlightSource.attach(this)
                 gutterIcons.attach(this)
                 setFormatterProvider(PasteReindentFormatter.provider { currentTabSize })
                 subscribeEvent<io.github.rosemoe.sora.event.CreateContextMenuEvent> { event, _ ->
@@ -434,6 +446,7 @@ fun SoraCodeEditor(
             }
             inlaySource.update(editor, if (settings.inlayHints) inlayHints else emptyList(), colorMatches, lineAnnotations)
             decorationSource.update(editor, textDecorations)
+            symbolHighlightSource.update(editor, lspExtras.highlights, highlightRead, highlightWrite)
             gutterIcons.update(editor, testTargets, previewTargets)
         }
     )
@@ -443,8 +456,16 @@ fun SoraCodeEditor(
         editor = overlayEditor,
         tick = overlayTick,
         overlays = lineOverlays,
-        onUpdateChipClick = onUpdateChipClick
+        onUpdateChipClick = onUpdateChipClick,
+        onCodeLensClick = onCodeLensClick,
     )
+
+    // Neue verknüpfte Bereiche vom Server: nur übernehmen, wenn alle Bereiche im aktuellen Text gleich lauten
+    // (sonst passt die Antwort nicht mehr zum Text, z. B. nach schnellem Weitertippen).
+    LaunchedEffect(overlayEditor, lspExtras.linked) {
+        val editor = overlayEditor ?: return@LaunchedEffect
+        linkedMirror[0] = lspExtras.linked?.let { linked -> linkedMirrorFor(editor, linked) }
+    }
 
     com.codeforge.feature.editor.overlay.ConflictOverlayLayer(
         modifier = Modifier.fillMaxSize(),
@@ -764,5 +785,54 @@ private fun addIdeContextMenu(menu: android.view.Menu, actions: List<EditorTextA
                 onAction(action.id)
                 true
             }
+    }
+}
+
+// Bereiche des Servers (Zeile/Spalte) als Offsets im Editor-Text; null, wenn sie nicht (mehr) zusammenpassen.
+private fun linkedMirrorFor(
+    editor: io.github.rosemoe.sora.widget.CodeEditor,
+    linked: com.codeforge.core.domain.model.LspLinkedEditing,
+): com.codeforge.feature.editor.overlay.LinkedEditMirror? {
+    val text = editor.text.toString()
+    val ranges = linked.ranges.map { r ->
+        val a = com.codeforge.feature.editor.overlay.LspExtrasRules.offsetOf(text, r.start)
+        val b = com.codeforge.feature.editor.overlay.LspExtrasRules.offsetOf(text, r.end)
+        a until b
+    }
+    val words = ranges.map { text.substring(it.first, (it.last + 1).coerceAtLeast(it.first)) }.distinct()
+    return if (words.size == 1) com.codeforge.feature.editor.overlay.LinkedEditMirror(ranges) else null
+}
+
+// Tippen in einem verknüpften Bereich: den neuen Text in die anderen Bereiche übernehmen (eigene Ersetzungen nicht).
+private fun mirrorLinkedEdit(
+    event: ContentChangeEvent,
+    mirror: Array<com.codeforge.feature.editor.overlay.LinkedEditMirror?>,
+    applying: BooleanArray,
+) {
+    val session = mirror[0] ?: return
+    if (applying[0]) return
+    if (event.action == ContentChangeEvent.ACTION_SET_NEW_TEXT) {
+        mirror[0] = null
+        return
+    }
+    val length = event.changedText.length
+    val inserted = if (event.action == ContentChangeEvent.ACTION_INSERT) length else 0
+    val removed = if (event.action == ContentChangeEvent.ACTION_DELETE) length else 0
+    val content = event.editor.text
+    val edits = session.onChange(event.changeStart.index, removed, inserted) { a, b -> content.subSequence(a, b).toString() }
+    if (!session.active) mirror[0] = null
+    if (edits.isEmpty()) return
+    // Nach dem laufenden Ereignis anwenden (Änderungen während der Ereignisverteilung sind nicht erlaubt).
+    event.editor.post {
+        applying[0] = true
+        try {
+            edits.forEach { e ->
+                val a = content.indexer.getCharPosition(e.start)
+                val b = content.indexer.getCharPosition(e.end)
+                content.replace(a.line, a.column, b.line, b.column, e.text)
+            }
+        } finally {
+            applying[0] = false
+        }
     }
 }

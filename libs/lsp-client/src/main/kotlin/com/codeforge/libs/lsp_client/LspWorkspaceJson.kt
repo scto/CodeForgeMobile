@@ -85,6 +85,13 @@ internal fun clientCapabilities(): JsonObject = buildJsonObject {
             put("dynamicRegistration", true)
             put("prepareSupport", true)
         })
+        put("documentHighlight", buildJsonObject { put("dynamicRegistration", false) })
+        put("codeLens", buildJsonObject { put("dynamicRegistration", false) })
+        put("documentLink", buildJsonObject {
+            put("dynamicRegistration", false)
+            put("tooltipSupport", true)
+        })
+        put("linkedEditingRange", buildJsonObject { put("dynamicRegistration", false) })
         put("documentSymbol", buildJsonObject {
             put("hierarchicalDocumentSymbolSupport", true)
         })

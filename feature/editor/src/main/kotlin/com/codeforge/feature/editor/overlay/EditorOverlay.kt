@@ -53,6 +53,8 @@ import kotlin.math.roundToInt
 sealed interface OverlayItem {
     @Immutable data class Swatch(val argb: Int) : OverlayItem
     @Immutable data class UpdateChip(val update: DependencyUpdate) : OverlayItem
+    /** Code-Lens des Sprachservers (antippbarer Hinweis über der Zeile). */
+    @Immutable data class CodeLens(val lens: com.codeforge.core.domain.model.LspCodeLens) : OverlayItem
 }
 
 /** Overlay-Elemente einer Zeile. */
@@ -62,9 +64,11 @@ data class LineOverlay(val line: Int, val items: List<OverlayItem>)
 /** Gruppiert Farben und Update-Hinweise je Zeile (Tests stehen als Symbol in der Randspalte). */
 fun buildLineOverlays(
     colors: List<ColorMatch>,
-    updates: List<Pair<Int, DependencyUpdate>>
+    updates: List<Pair<Int, DependencyUpdate>>,
+    lenses: List<com.codeforge.core.domain.model.LspCodeLens> = emptyList(),
 ): List<LineOverlay> {
     val byLine = sortedMapOf<Int, MutableList<OverlayItem>>()
+    lenses.forEach { l -> byLine.getOrPut(l.range.start.line) { ArrayList() } += OverlayItem.CodeLens(l) }
     updates.forEach { (line, u) -> byLine.getOrPut(line) { ArrayList() } += OverlayItem.UpdateChip(u) }
     colors.forEach { c -> byLine.getOrPut(c.line) { ArrayList() } += OverlayItem.Swatch(c.argb) }
     return byLine.map { (line, items) -> LineOverlay(line, items) }
@@ -96,7 +100,8 @@ internal fun EditorOverlayLayer(
     /** Zusätzlicher Anstoß (Scroll/Textänderung); die Positionen werden zusätzlich pro Frame abgeglichen. */
     tick: Int,
     overlays: List<LineOverlay>,
-    onUpdateChipClick: (DependencyUpdate) -> Unit
+    onUpdateChipClick: (DependencyUpdate) -> Unit,
+    onCodeLensClick: (com.codeforge.core.domain.model.LspCodeLens) -> Unit = {},
 ) {
     if (editor == null || overlays.isEmpty()) return
     val geometry = remember(editor) { EditorOverlayGeometry(editor) }
@@ -160,12 +165,29 @@ internal fun EditorOverlayLayer(
                 for (item in overlay.items) {
                     when (item) {
                         is OverlayItem.UpdateChip -> UpdateChipView(item.update, onUpdateChipClick)
+                        is OverlayItem.CodeLens -> CodeLensView(item.lens, onCodeLensClick)
                         is OverlayItem.Swatch -> ColorSwatch(item.argb, swatchSizeDp)
                     }
                 }
             }
         }
     }
+}
+
+// Code-Lens als leiser Hinweis neben der Zeile (antippbar, 48-dp-Ziel über das Padding des Chips hinaus nicht möglich).
+@Composable
+private fun CodeLensView(lens: com.codeforge.core.domain.model.LspCodeLens, onClick: (com.codeforge.core.domain.model.LspCodeLens) -> Unit) {
+    Text(
+        text = lens.title,
+        style = MaterialTheme.typography.labelSmall,
+        color = CfColors.textSecondary,
+        maxLines = 1,
+        modifier = Modifier
+            .padding(end = 6.dp)
+            .background(CfColors.elevated, RoundedCornerShape(8.dp))
+            .clickable { onClick(lens) }
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    )
 }
 
 @Composable

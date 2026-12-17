@@ -524,7 +524,13 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
         codeActionKinds = stringList((capabilities["codeActionProvider"] as? JsonObject)?.get("codeActionKinds")),
         willRenameFiles = fileOperations?.get("willRename") is JsonObject,
         didRenameFiles = fileOperations?.get("didRename") is JsonObject,
-        diagnosticProvider = capabilities["diagnosticProvider"] is JsonObject
+        diagnosticProvider = capabilities["diagnosticProvider"] is JsonObject,
+        documentHighlightProvider = isEnabled("documentHighlightProvider"),
+        codeLensProvider = capabilities["codeLensProvider"] is JsonObject,
+        codeLensResolve = ((capabilities["codeLensProvider"] as? JsonObject)?.get("resolveProvider") as? JsonPrimitive)
+            ?.booleanOrNull == true,
+        documentLinkProvider = capabilities["documentLinkProvider"] is JsonObject,
+        linkedEditingRangeProvider = isEnabled("linkedEditingRangeProvider"),
     )
 }
 

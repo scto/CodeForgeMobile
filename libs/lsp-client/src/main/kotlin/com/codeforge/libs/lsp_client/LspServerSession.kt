@@ -612,6 +612,38 @@ class LspServerSession(
         parseFoldingRanges(response["result"])
     }
 
+    /** Anfrage mit Dokument und Position; liefert `result`. */
+    internal suspend fun positionRequest(method: String, path: String, position: LspPosition): JsonElement? {
+        touch()
+        val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
+        return activeConnection.sendRequest(
+            method,
+            buildJsonObject {
+                put("textDocument", buildJsonObject { put("uri", "file://$path") })
+                put("position", buildJsonObject {
+                    put("line", position.line)
+                    put("character", position.character)
+                })
+            }
+        )["result"]
+    }
+
+    /** Anfrage nur mit Dokument; liefert `result`. */
+    internal suspend fun documentRequest(method: String, path: String): JsonElement? {
+        touch()
+        val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
+        return activeConnection.sendRequest(
+            method,
+            buildJsonObject { put("textDocument", buildJsonObject { put("uri", "file://$path") }) }
+        )["result"]
+    }
+
+    /** Beliebige Anfrage mit fertigen Parametern; liefert `result`. */
+    internal suspend fun rawRequest(method: String, params: JsonObject): JsonElement? {
+        val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
+        return activeConnection.sendRequest(method, params)["result"]
+    }
+
     /**
      * Fordert Inlay-Hints für einen Bereich an (`textDocument/inlayHint`); ohne Serverunterstützung eine leere Liste.
      *
@@ -667,6 +699,8 @@ class LspServerSession(
             put("arguments", buildJsonArray {
                 arguments.forEach { arg ->
                     when (arg) {
+                        // JSON aus dem Server (z. B. Code-Lens-Argumente) unverändert zurückgeben.
+                        is JsonElement -> add(arg)
                         is Number -> add(JsonPrimitive(arg))
                         is Boolean -> add(JsonPrimitive(arg))
                         is String -> add(JsonPrimitive(arg))

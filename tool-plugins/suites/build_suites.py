@@ -137,46 +137,48 @@ shift
 [ -x "$b" ] || chmod 755 "$b"
 exec "$b" "$@"
 """
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 NATIVE, SHELL = "native", "shell"
 # Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
+# Zusätzliche Fähigkeiten ab App 3.15.12 (Hervorhebung, verknüpftes Bearbeiten, Code-Lens, Dokument-Links).
+HL, LINKED, LENS, LINKS = "highlights", "linkedEditing", "codeLens", "documentLinks"
+EXTRA_FEATURES_MIN_HOST = "3.15.12"
 ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
                 "navigation", "rename"]
 FEATURES = {
-    "kotlin": ALL_FEATURES,
-    "java": ALL_FEATURES,
-    "xml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
-    "dart": ALL_FEATURES,
-    "json": ["completion", "diagnostics", "hover", "formatting", "navigation"],
-    "bash": ["completion", "diagnostics", "hover", "codeActions", "navigation", "rename"],
-    "python": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "inlayHints", "navigation", "rename"],
-    "cpp": ALL_FEATURES,
-    "lua": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
-            "navigation", "rename"],
-    "zig": ALL_FEATURES,
-    "flutter": ALL_FEATURES,
-    "yaml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation"],
-    "toml": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename"],
-    "typescript": ALL_FEATURES,
-    "rust": ALL_FEATURES,
-    # Eigene Sprachserver (lsp-servers/, Rust).
-    "aidl": ["diagnostics", "codeActions", "navigation"],
-    "properties": ["completion", "diagnostics", "codeActions"],
-    "log": ["diagnostics", "hover", "navigation"],
-    "smali": ["diagnostics", "hover", "navigation", "rename"],
+    "kotlin": ALL_FEATURES + [HL],
+    "java": ALL_FEATURES + [HL, LENS],
+    "xml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL, LINKED, LENS, LINKS],
+    "dart": ALL_FEATURES + [HL],
+    "json": ["completion", "diagnostics", "hover", "formatting", "navigation", LINKS],
+    "bash": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL],
+    "python": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "inlayHints", "navigation", "rename", HL],
+    "cpp": ALL_FEATURES + [HL, LINKS],
+    "lua": ALL_FEATURES + [HL],
+    "zig": ALL_FEATURES + [HL],
+    "flutter": ALL_FEATURES + [HL],
+    "yaml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", LENS, LINKS],
+    "toml": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename", LINKS],
+    "typescript": ALL_FEATURES + [HL],
+    "rust": ALL_FEATURES + [HL, LENS],
+    # Eigene Sprachserver (lsp-servers/, Rust) – wie sie ihre Fähigkeiten melden.
+    "aidl": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL],
+    "properties": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation"],
+    "log": ["diagnostics", "hover", "navigation", HL, LINKS],
+    "smali": ["completion", "diagnostics", "hover", "navigation", "rename", HL],
     # Groovy und VS-Code-Sprachserver
     "groovy": ["completion", "diagnostics", "hover", "signatureHelp", "navigation", "rename"],
-    "html": ["completion", "hover", "formatting", "navigation", "rename"],
-    "css": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
-    "markdown": ["completion", "diagnostics", "hover", "navigation", "rename"],
-    "go": ALL_FEATURES,
-    "php": ["completion", "diagnostics", "hover", "signatureHelp", "formatting", "navigation", "rename"],
+    "html": ["completion", "hover", "formatting", "navigation", "rename", HL, LINKED, LINKS],
+    "css": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL, LINKS],
+    "markdown": ["completion", "diagnostics", "hover", "codeActions", "navigation", "rename", LENS],
+    "go": ALL_FEATURES + [HL, LENS, LINKS],
+    "php": ["completion", "diagnostics", "hover", "signatureHelp", "formatting", "navigation", "rename", HL],
     "sql": ["completion", "diagnostics", "codeActions"],
-    "dockerfile": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename"],
+    "dockerfile": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "navigation", "rename", HL, LINKS],
     # Web-Frameworks
-    "vue": ALL_FEATURES,
-    "svelte": ALL_FEATURES,
-    "astro": ALL_FEATURES,
+    "vue": ALL_FEATURES + [HL, LINKED],
+    "svelte": ALL_FEATURES + [HL, LINKED],
+    "astro": ALL_FEATURES + [HL, LINKED],
     "gradle": ["completion", "diagnostics", "navigation"],
     "protobuf": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename"],
 }
@@ -282,7 +284,7 @@ def kotlin():
         "formatter": {"id": "ktfmt", "label": label, "extensions": exts, "command": command, "timeoutSeconds": 60},
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
-        "version": "1.6.1", "minHost": kotlin_lsp.MIN_HOST, "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
+        "version": "1.6.2", "minHost": kotlin_lsp.MIN_HOST, "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),
@@ -425,7 +427,7 @@ def json_suite():
         [("light-json-lsp", "light-json-lsp (klein)", light, light_req),
          ("vscode-json-language-server", "VS Code JSON Language Server", vsc, VSCODE_LS_REQ)], "light-json-lsp")
     return {
-        "lang": "json", "version": "1.5.1", "name": "JSON Suite",
+        "lang": "json", "version": "1.6.0", "name": "JSON Suite",
         "languages": [_language("json", "json", "aar", "source.json", "grammars/json.tmLanguage.json",
                                 ["json", "jsonc", "json5"])],
         "lsps": servers, "lspDefault": "light-json-lsp",
@@ -1027,7 +1029,7 @@ def groovy():
            "command": ["java", "-Xmx${setting:heapMb}m", "-jar", GROOVY_LS_JAR]}
     gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
     return {
-        "lang": "groovy", "version": "1.5.1", "name": "Groovy Suite",
+        "lang": "groovy", "version": "1.6.0", "name": "Groovy Suite",
         # .gradle gehört seit 1.5.1 zur Gradle-Suite (eigener Sprachserver für Build-Skripte).
         "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
                                 ["groovy", "gvy", "gy", "gsh", "jenkinsfile"], ["highlights", "locals"])],
@@ -1141,7 +1143,7 @@ def markdown():
         [("marksman", "marksman (empfohlen)", marksman, marksman_req),
          ("vscode-markdown-language-server", "VS Code Markdown Language Server", vsc, VSCODE_LS_REQ)], "marksman")
     return {
-        "lang": "markdown", "version": "1.5.1", "name": "Markdown Suite",
+        "lang": "markdown", "version": "1.6.0", "name": "Markdown Suite",
         "languages": [_language("markdown", "markdown", "src", "text.html.markdown", "markdown/syntaxes/markdown.tmLanguage.json",
                                 ["md", "markdown", "mdx"], ["highlights"])],
         "lsps": servers, "lspDefault": "marksman",
@@ -1780,8 +1782,12 @@ def build(spec, out):
         contributes["projectTemplates"] = _copy_templates(spec["templates"], folder)
     m = pluginkit.manifest(pid, spec["name"], spec["description"], contributes, version=spec.get("version", VERSION), api_version=6,
                            permissions=spec["permissions"], categories=spec["categories"], tags=spec["tags"])
-    if spec.get("minHost"):
-        m["minHostVersion"] = spec["minHost"]
+    min_host = spec.get("minHost")
+    # Neue Fähigkeiten-Namen versteht erst App 3.15.12; ältere Apps lehnten das Manifest sonst ab.
+    if any(f in FEATURES[lang] for f in (HL, LINKED, LENS, LINKS)):
+        min_host = max([min_host, EXTRA_FEATURES_MIN_HOST], key=lambda v: tuple(int(x) for x in (v or "0").split(".")))
+    if min_host:
+        m["minHostVersion"] = min_host
     # Aufbau des Einstellungsbildschirms, den die App aus Compose-Bausteinen baut (Plugin-API 6).
     lsp_keys = LSP_SETTINGS.get(lang, [])
     m["hasSettings"] = {

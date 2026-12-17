@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.java-suite",
   "name": "Java Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Java komplett: Sprachserver nach Wahl (Eclipse JDT LS oder java-language-server – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Android, JUnit), google-java-format, Befehle für Build, Tests und Einzeldateien sowie Einstellungen unter „Sprachen“.",
@@ -385,6 +385,7 @@
     "tree-sitter",
     "android"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -398,7 +399,9 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights",
+        "codeLens"
       ],
       "settings": [
         "lspServer"

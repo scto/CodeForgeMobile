@@ -95,6 +95,22 @@ data class LspDocumentSymbol(
 /** Ort in einer Datei (URI und Bereich). */
 data class LspLocation(val uri: String, val range: LspRange)
 
+/** Vorkommen eines Symbols im Dokument (`textDocument/documentHighlight`); [write] = schreibender Zugriff. */
+data class LspDocumentHighlight(val range: LspRange, val write: Boolean = false)
+
+/**
+ * Code-Lens (`textDocument/codeLens`): antippbarer Hinweis an [range], z. B. „3 references“. [command] und
+ * [argumentsJson] (JSON-Array als Text) gehen beim Antippen an `workspace/executeCommand`, sofern der Editor den
+ * Befehl nicht selbst kennt (Verwendungen anzeigen).
+ */
+data class LspCodeLens(val range: LspRange, val title: String, val command: String?, val argumentsJson: String? = null)
+
+/** Link im Dokument (`textDocument/documentLink`), [target] = URI (Datei oder Web) bzw. `null`, wenn unbekannt. */
+data class LspDocumentLink(val range: LspRange, val target: String?, val tooltip: String? = null)
+
+/** Bereiche, die gemeinsam bearbeitet werden (`textDocument/linkedEditingRange`), z. B. Start- und End-Tag. */
+data class LspLinkedEditing(val ranges: List<LspRange>, val wordPattern: String? = null)
+
 /** Textänderung: [range] wird durch [newText] ersetzt. */
 data class LspTextEdit(val range: LspRange, val newText: String)
 
@@ -245,7 +261,17 @@ data class LspServerCapabilities(
     /** `workspace.fileOperations.didRename`: Server möchte über erfolgte Umbenennungen informiert werden. */
     val didRenameFiles: Boolean = false,
     /** `diagnosticProvider` (LSP 3.17): Server liefert Diagnosen nur auf Anfrage (`textDocument/diagnostic`). */
-    val diagnosticProvider: Boolean = false
+    val diagnosticProvider: Boolean = false,
+    /** `documentHighlightProvider`: Vorkommen des Symbols unter dem Cursor. */
+    val documentHighlightProvider: Boolean = false,
+    /** `codeLensProvider`: antippbare Hinweise an Zeilen (Verwendungen, Tests ausführen …). */
+    val codeLensProvider: Boolean = false,
+    /** `codeLensProvider.resolveProvider`: Titel/Befehl kommen erst über `codeLens/resolve`. */
+    val codeLensResolve: Boolean = false,
+    /** `documentLinkProvider`: Links im Dokument (Dateien, URLs, Schemata). */
+    val documentLinkProvider: Boolean = false,
+    /** `linkedEditingRangeProvider`: Start- und End-Tag gemeinsam bearbeiten. */
+    val linkedEditingRangeProvider: Boolean = false
 )
 
 /** `true`, wenn der Server Code-Actions der Art [kind] (oder einer Unter-/Oberart) anbietet bzw. keine Arten meldet. */

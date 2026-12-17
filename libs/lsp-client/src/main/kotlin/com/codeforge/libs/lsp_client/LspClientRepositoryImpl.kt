@@ -2,6 +2,10 @@
 package com.codeforge.libs.lsp_client
 
 import com.codeforge.core.domain.model.LspCodeAction
+import com.codeforge.core.domain.model.LspCodeLens
+import com.codeforge.core.domain.model.LspDocumentHighlight
+import com.codeforge.core.domain.model.LspDocumentLink
+import com.codeforge.core.domain.model.LspLinkedEditing
 import com.codeforge.core.domain.model.LspCompletionItem
 import com.codeforge.core.domain.model.LspDiagnostic
 import com.codeforge.core.domain.model.LspDocumentSymbol
@@ -336,6 +340,34 @@ class LspClientRepositoryImpl(
     override suspend fun requestSignatureHelp(path: String, position: LspPosition): Result<LspSignatureHelp?> =
         firstUseful(path, LspFeature.SIGNATURE_HELP, { it.signatureHelpProvider }, null, memo = "signature:$position", cacheable = false, useful = { it != null }) {
             it.requestSignatureHelp(path, position)
+        }
+
+    override suspend fun requestDocumentHighlights(path: String, position: LspPosition): Result<List<LspDocumentHighlight>> =
+        first(path, LspFeature.HIGHLIGHTS, { it.documentHighlightProvider }, emptyList(), memo = "highlight:$position") {
+            it.requestDocumentHighlights(path, position)
+        }
+
+    override suspend fun requestCodeLenses(path: String): Result<List<LspCodeLens>> =
+        first(path, LspFeature.CODE_LENS, { it.codeLensProvider }, emptyList(), memo = "codeLens") { session ->
+            session.requestCodeLenses(path, resolve = session.serverCapabilities.value?.codeLensResolve == true)
+        }
+
+    override suspend fun executeCodeLens(lens: LspCodeLens): Result<Unit> {
+        val command = lens.command ?: return Result.success(Unit)
+        val args = lens.argumentsJson
+            ?.let { runCatching { kotlinx.serialization.json.Json.parseToJsonElement(it) }.getOrNull() }
+            as? kotlinx.serialization.json.JsonArray
+        return executeCommand(command, args.orEmpty().toList())
+    }
+
+    override suspend fun requestDocumentLinks(path: String): Result<List<LspDocumentLink>> =
+        first(path, LspFeature.DOCUMENT_LINKS, { it.documentLinkProvider }, emptyList(), memo = "links") {
+            it.requestDocumentLinks(path)
+        }
+
+    override suspend fun requestLinkedEditingRanges(path: String, position: LspPosition): Result<LspLinkedEditing?> =
+        first(path, LspFeature.LINKED_EDITING, { it.linkedEditingRangeProvider }, null, memo = "linked:$position") {
+            it.requestLinkedEditingRanges(path, position)
         }
 
     override suspend fun requestFoldingRanges(path: String): Result<List<LspFoldingRange>> =

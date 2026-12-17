@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.typescript-suite",
   "name": "TypeScript Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "TypeScript und JavaScript komplett: typescript-language-server, Tree-sitter für TypeScript und TSX/JSX, TextMate-Grammatiken, Snippets, Prettier als Formatierer, Befehle für tsc, npm und Node sowie Einstellungen unter „Sprachen“.",
@@ -363,6 +363,7 @@
     "prettier",
     "tree-sitter"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -376,7 +377,8 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights"
       ],
       "settings": []
     },

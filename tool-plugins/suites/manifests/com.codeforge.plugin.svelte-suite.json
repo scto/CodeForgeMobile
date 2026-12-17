@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.svelte-suite",
   "name": "Svelte Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Svelte komplett: der Svelte Language Server aus den Svelte Language Tools (Markup, Skript und Stil, TypeScript inklusive), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, Formatieren über den Sprachserver (Prettier mit prettier-plugin-svelte) und Befehle für sv create, Vite und svelte-check.",
@@ -219,6 +219,7 @@
     "tree-sitter",
     "vscode"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -232,7 +233,9 @@
         "formatting",
         "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights",
+        "linkedEditing"
       ],
       "settings": [
         "heapMb"

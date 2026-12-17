@@ -1,7 +1,17 @@
 package com.codeforge.core.domain.model
 
 /** Einzeln abschaltbare Fähigkeiten eines Language-Servers. */
-enum class LspFeature { COMPLETION, DIAGNOSTICS, HOVER, SIGNATURE_HELP, CODE_ACTIONS, FORMATTING, INLAY_HINTS, NAVIGATION, RENAME }
+enum class LspFeature {
+    COMPLETION, DIAGNOSTICS, HOVER, SIGNATURE_HELP, CODE_ACTIONS, FORMATTING, INLAY_HINTS, NAVIGATION, RENAME,
+    /** Vorkommen des Symbols unter dem Cursor hervorheben. */
+    HIGHLIGHTS,
+    /** Zusammengehörige Bereiche gemeinsam bearbeiten (Start-/End-Tag). */
+    LINKED_EDITING,
+    /** Code-Lens-Hinweise an Zeilen. */
+    CODE_LENS,
+    /** Links im Dokument. */
+    DOCUMENT_LINKS,
+}
 
 /**
  * JVM-Optionen eines Java-basierten Servers oder Dienstes. Leere Felder bedeuten „JVM-Standard“.
