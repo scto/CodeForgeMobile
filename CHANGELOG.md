@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **ktlint-Plugin 1.1.0: „Paket fehlt im APT-Repo (ktlint)“** – ktlint 1.8.0 kommt jetzt als JAR von Maven Central
+  (SHA-256 geprüft) und läuft mit OpenJDK 21. / The ktlint plugin now downloads ktlint 1.8.0 from Maven Central
+  instead of requiring a missing APT package.
+
 ## [3.15.10] - 2026-12-17
 
 ### Behoben
