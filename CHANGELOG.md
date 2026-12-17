@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.11] - 2026-12-17
+
 ### Neu
 - **Kotlin Suite 1.6.0: Kotlin LSP von JetBrains als dritte Wahl** – neben kmp-lsp und dem Kotlin Language Server
   bietet die Suite bei der Installation jetzt den offiziellen JetBrains-Server (IntelliJ-Analyse) an. Nur arm64; die App
