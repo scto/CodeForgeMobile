@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.7] - 2026-12-17
+
 ### Behoben
 - **Sprachserver mit `java` (lemminx, Gradle-/Groovy-LS, java-language-server): „Cannot run program "java": error=2“** –
   das Programm wird jetzt im PATH der Server-Umgebung bzw. unter `JAVA_HOME/bin` gesucht und absolut gestartet. /
