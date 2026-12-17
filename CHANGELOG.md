@@ -37,6 +37,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   preview opens, so the first real preview is much faster; it also uses a CDS archive on JDK 19+ and lives longer.
 
 ### Behoben
+- **Absturz bei der Zurück-Geste: „IndexOutOfBoundsException: Index -1 out of bounds for length 1“** – bekannter
+  Fehler im Predictive-Back-Handler von Navigation Compose; Navigation Compose 2.8.1 → 2.9.8. / Crash during the
+  back gesture (Navigation Compose predictive back race) fixed by updating Navigation Compose to 2.9.8.
 - **Eigener App-Build: „Could not find incbin file …/bootstrap-aarch64.zip“** – `embedTerminalBootstrap` kennt jetzt
   auch die Bootstrap-ZIPs als Ausgabe und lädt sie neu, wenn der build-Ordner fehlt (vorher UP-TO-DATE ohne ZIPs).
   / The bootstrap task now re-downloads the ZIPs when they are missing.
