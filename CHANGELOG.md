@@ -11,6 +11,30 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Editor: Hover-Dokumentation beim Antippen** – tippt man auf eine Funktion, Klasse oder Variable, erscheint nach
+  kurzer Pause die Dokumentation des Sprachservers als kleine Karte direkt über der Zeile (darunter, wenn oben kein
+  Platz ist); sie wandert beim Scrollen mit. Tippen auf die Karte öffnet die volle Ansicht, Schreiben oder Tippen
+  woanders schließt sie. Abschaltbar unter Einstellungen → Editor → „Dokumentation beim Antippen“. / Editor: tapping a
+  symbol shows its hover documentation as a small card above the line (can be turned off in the editor settings).
+- **Einstellungen → Debug: „Code-Plugins aus dem Store“** – eingeschaltet (nach Rückfrage) lassen sich Code-Plugins
+  direkt aus dem Store installieren: Download mit SHA-256-Prüfung, VirusTotal falls aktiv, Rückfrage vor jeder
+  Installation, danach wie beim Sideload. Ausgeschaltet (Standard) bleibt es beim Sideload über „+“. / New debug
+  switch to install code plugins directly from the store (off by default: sideload only).
+
+### Behoben
+- **Absturz bei der Zurück-Geste: „IndexOutOfBoundsException: Index -1 out of bounds for length 1“** – bekannter
+  Fehler im Predictive-Back-Handler von Navigation Compose; Navigation Compose 2.8.1 → 2.9.8. / Crash during the
+  back gesture (Navigation Compose predictive back race) fixed by updating Navigation Compose to 2.9.8.
+- **Eigener App-Build: „Could not find incbin file …/bootstrap-aarch64.zip“** – `embedTerminalBootstrap` kennt jetzt
+  auch die Bootstrap-ZIPs als Ausgabe und lädt sie neu, wenn der build-Ordner fehlt (vorher UP-TO-DATE ohne ZIPs).
+  / The bootstrap task now re-downloads the ZIPs when they are missing.
+- **Systeminfo zeigte Compose BOM 2025.09.00** statt der verwendeten 2026.08.00. / System info shows the correct
+  Compose BOM.
+- **Kotlin Suite 1.6.1: Installation scheiterte mit „Unerlaubter Pfad in einer Sprach-Suite: bin/kotlin-lsp.sh“** – der
+  Starter des JetBrains Kotlin LSP heißt jetzt `bin/run.sh`, den einzigen in Sprach-Suiten erlaubten Starter. / Kotlin
+  Suite 1.6.1 installs again: the Kotlin LSP launcher is now the permitted `bin/run.sh`.
+
 ## [3.15.11] - 2026-12-17
 
 ### Neu
@@ -37,17 +61,6 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   preview opens, so the first real preview is much faster; it also uses a CDS archive on JDK 19+ and lives longer.
 
 ### Behoben
-- **Absturz bei der Zurück-Geste: „IndexOutOfBoundsException: Index -1 out of bounds for length 1“** – bekannter
-  Fehler im Predictive-Back-Handler von Navigation Compose; Navigation Compose 2.8.1 → 2.9.8. / Crash during the
-  back gesture (Navigation Compose predictive back race) fixed by updating Navigation Compose to 2.9.8.
-- **Eigener App-Build: „Could not find incbin file …/bootstrap-aarch64.zip“** – `embedTerminalBootstrap` kennt jetzt
-  auch die Bootstrap-ZIPs als Ausgabe und lädt sie neu, wenn der build-Ordner fehlt (vorher UP-TO-DATE ohne ZIPs).
-  / The bootstrap task now re-downloads the ZIPs when they are missing.
-- **Systeminfo zeigte Compose BOM 2025.09.00** statt der verwendeten 2026.08.00. / System info shows the correct
-  Compose BOM.
-- **Kotlin Suite 1.6.1: Installation scheiterte mit „Unerlaubter Pfad in einer Sprach-Suite: bin/kotlin-lsp.sh“** – der
-  Starter des JetBrains Kotlin LSP heißt jetzt `bin/run.sh`, den einzigen in Sprach-Suiten erlaubten Starter. / Kotlin
-  Suite 1.6.1 installs again: the Kotlin LSP launcher is now the permitted `bin/run.sh`.
 - **ktlint-Plugin 1.1.0: „Paket fehlt im APT-Repo (ktlint)“** – ktlint 1.8.0 kommt jetzt als JAR von Maven Central
   (SHA-256 geprüft) und läuft mit OpenJDK 21. / The ktlint plugin now downloads ktlint 1.8.0 from Maven Central
   instead of requiring a missing APT package.
