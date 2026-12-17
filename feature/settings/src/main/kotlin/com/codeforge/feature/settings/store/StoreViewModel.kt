@@ -4,6 +4,7 @@ package com.codeforge.feature.settings.store
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
+import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.domain.extension.ContributionRepository
 import com.codeforge.core.domain.extension.PluginToolRunner
 import com.codeforge.core.domain.repository.PluginRepository
@@ -14,7 +15,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -29,12 +32,16 @@ class StoreViewModel @Inject constructor(
     private val toolRunner: PluginToolRunner,
     private val contributions: ContributionRepository,
     private val requirements: RequirementInstallCoordinator,
+    private val settings: SettingsRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StoreUiState())
     /** UI-Zustand. */
     val uiState: StateFlow<StoreUiState> = _uiState.asStateFlow()
+
+    // Debug-Einstellung „Code-Plugins aus dem Store“: markiert Code-Plugins im Katalog als direkt installierbar.
+    @Volatile private var codeFromStore = false
 
     // Sortierung bleibt über App-Starts erhalten (Standard A–Z).
     private val sortPrefs = context.getSharedPreferences("store", android.content.Context.MODE_PRIVATE)
@@ -44,6 +51,12 @@ class StoreViewModel @Inject constructor(
             StoreSort.entries.firstOrNull { it.name == saved }?.let { s -> _uiState.update { it.copy(sort = s) } }
         }
         load()
+        viewModelScope.launch {
+            settings.appSettings.map { it.debug.storeCodePlugins }.distinctUntilChanged().collect { allow ->
+                codeFromStore = allow
+                _uiState.update { it.copy(catalog = it.catalog?.withCodeFromStore(allow)) }
+            }
+        }
         viewModelScope.launch {
             plugins.installedPlugins.collect { list ->
                 val own = list.map { p -> p.id }.toSet()
@@ -191,7 +204,7 @@ class StoreViewModel @Inject constructor(
 
     private suspend fun showCachedCatalog(lang: String) {
         repository.cached(lang)?.let { cached ->
-            _uiState.update { it.copy(isLoading = false, catalog = cached.catalog) }
+            _uiState.update { it.copy(isLoading = false, catalog = cached.catalog.withCodeFromStore(codeFromStore)) }
             refreshServerStates()
         }
         val stats = repository.cachedStats()
@@ -200,11 +213,13 @@ class StoreViewModel @Inject constructor(
 
     private fun applyLoadResult(result: StoreLoadResult) = _uiState.update { state ->
         when (result) {
-            is StoreLoadResult.Online -> state.copy(isLoading = false, refreshing = false, catalog = result.catalog, cachedAt = null)
+            is StoreLoadResult.Online -> state.copy(
+                isLoading = false, refreshing = false, catalog = result.catalog.withCodeFromStore(codeFromStore), cachedAt = null,
+            )
             is StoreLoadResult.Cached -> state.copy(
                 isLoading = false,
                 refreshing = false,
-                catalog = result.catalog,
+                catalog = result.catalog.withCodeFromStore(codeFromStore),
                 cachedAt = result.cachedAt.takeUnless { result.bundled },
             )
             is StoreLoadResult.Failed -> state.copy(

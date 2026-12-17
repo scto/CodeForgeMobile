@@ -22,6 +22,8 @@ data class DebugSettingsUiState(
     val lastMessage: DebugMessage? = null,
     /** Onboarding wurde zurückgesetzt – die UI startet die App neu. */
     val restartPending: Boolean = false,
+    /** Code-Plugins direkt aus dem Store installierbar (aus = nur Sideload). */
+    val storeCodePlugins: Boolean = false,
 )
 
 /** Einmalige Hinweise. */
@@ -52,4 +54,6 @@ sealed interface DebugSettingsUiEvent {
     data object MessageShown : DebugSettingsUiEvent
     /** Onboarding zurücksetzen (danach Neustart der App). */
     data object ResetOnboarding : DebugSettingsUiEvent
+    /** Code-Plugins aus dem Store erlauben oder nur per Sideload. */
+    data class StoreCodePluginsChanged(val enabled: Boolean) : DebugSettingsUiEvent
 }

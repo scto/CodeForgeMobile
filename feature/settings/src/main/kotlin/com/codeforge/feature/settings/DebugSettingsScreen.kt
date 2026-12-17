@@ -232,6 +232,11 @@ internal fun DebugSettingsScreen(
                 }
             }
 
+            StoreCodePluginsCard(
+                enabled = uiState.storeCodePlugins,
+                onChange = { onEvent(DebugSettingsUiEvent.StoreCodePluginsChanged(it)) },
+            )
+
             CfCard {
                 Text(stringRes(R.string.debug_onboarding_reset_title), style = MaterialTheme.typography.titleSmall)
                 Text(
@@ -248,6 +253,40 @@ internal fun DebugSettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = CfColors.textSecondary
             )
+        }
+    }
+}
+
+// Schalter „Code-Plugins aus dem Store“: Einschalten nur nach Rückfrage (Code-Plugins laufen mit allen Rechten der
+// App), Ausschalten sofort.
+@Composable
+private fun StoreCodePluginsCard(enabled: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    var confirm by remember { mutableStateOf(false) }
+    if (confirm) {
+        CfDialog(
+            title = stringRes(R.string.debug_store_code_confirm_title),
+            confirmLabel = stringRes(R.string.debug_store_code_enable),
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+            onConfirm = {
+                confirm = false
+                onChange(true)
+            },
+            onDismiss = { confirm = false },
+        ) { Text(stringRes(R.string.debug_store_code_confirm_text)) }
+    }
+    CfCard(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringRes(R.string.debug_store_code_title), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringRes(R.string.debug_store_code_sum),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CfColors.textSecondary,
+                    modifier = Modifier.padding(top = CfSpace.Xs),
+                )
+            }
+            Switch(checked = enabled, onCheckedChange = { on -> if (on) confirm = true else onChange(false) })
         }
     }
 }

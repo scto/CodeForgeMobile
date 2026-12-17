@@ -26,11 +26,13 @@ class StoreInstallerTest {
 
     private class FakePlugins(val result: List<PluginInstallEvent>) : PluginRepository {
         var installedFrom: String? = null
+        var declarativeOnlyFlag: Boolean? = null
         var existedAtInstall = false
         override val installedPlugins: Flow<List<InstalledPlugin>> = flowOf(emptyList())
         override val loadedPluginIds: StateFlow<Set<String>> = MutableStateFlow(emptySet())
         override fun installFromFile(archivePath: String, declarativeOnly: Boolean, allowTools: Boolean): Flow<PluginInstallEvent> {
             installedFrom = archivePath
+            declarativeOnlyFlag = declarativeOnly
             existedAtInstall = File(archivePath).isFile
             return flowOf(*result.toTypedArray())
         }
@@ -77,6 +79,34 @@ class StoreInstallerTest {
         assertFalse(item(goodHash, category = "theme").needsConfirmation)
         val r = StoreInstaller(downloader, FakePlugins(emptyList()), tmp.newFolder("t3")).install(item(null))
         assertTrue(r is StoreInstallResult.Failed)
+    }
+
+    @Test
+    fun codePluginsNeedDebugSwitch() = runTest {
+        val code = item(goodHash, category = "plugin")
+        assertTrue(code.needsSideload)
+        assertFalse(code.isInstallablePlugin)
+        val allowed = StoreCatalog(1, "", emptyList(), listOf(code, item(goodHash))).withCodeFromStore(true).items
+        assertTrue(allowed[0].isInstallablePlugin)
+        assertTrue(allowed[0].needsConfirmation)
+        assertFalse(allowed[0].needsSideload)
+        assertFalse(allowed[1].isStoreCodePlugin) // Themes bleiben unverändert deklarativ
+        val back = StoreCatalog(1, "", emptyList(), allowed).withCodeFromStore(false).items
+        assertFalse(back[0].isInstallablePlugin)
+        // Sandbox-Plugins brauchen den Schalter nicht.
+        assertTrue(item(goodHash, category = "plugin").copy(kind = StoreItem.KIND_SANDBOX).isInstallablePlugin)
+    }
+
+    @Test
+    fun storeCodeInstallsLikeSideload() = runTest {
+        val ok = listOf(PluginInstallEvent.Success(InstalledPlugin("p1", "P", "1", "", true)))
+        val code = FakePlugins(ok)
+        val r = StoreInstaller(downloader, code, tmp.newFolder("t5")).install(item(goodHash, category = "plugin").copy(codeFromStore = true))
+        assertEquals(StoreInstallResult.Installed("P"), r)
+        assertEquals(false, code.declarativeOnlyFlag)
+        val theme = FakePlugins(ok)
+        StoreInstaller(downloader, theme, tmp.newFolder("t6")).install(item(goodHash).copy(codeFromStore = true))
+        assertEquals(true, theme.declarativeOnlyFlag)
     }
 
     @Test

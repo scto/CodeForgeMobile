@@ -3504,4 +3504,12 @@
     <string name="composepreview_glibc_installed">Installato – le attività di rendering e il renderer caldo usano il Java Linux.</string>
     <string name="composepreview_glibc_installed_still_failing">Installato, ma l’errore persiste. Esegui di nuovo il rendering; se fallisce ancora, l’output nel pannello di build mostra il motivo.</string>
     <string name="composepreview_live_linkage">Il progetto è stato compilato con una versione di Compose diversa da quella di CodeForge; l’anteprima live non può eseguirne il codice (%1$s). Usa “Esatta (Gradle)”.</string>
+    <string name="debug_store_code_title">Plugin di codice dallo store</string>
+    <string name="debug_store_code_sum">Attivo: i plugin di codice si installano direttamente dallo store (download con verifica SHA-256, VirusTotal se attivo, conferma prima di ogni installazione). Disattivo: solo tramite sideload dello ZIP (Plugin → “+”).</string>
+    <string name="debug_store_code_confirm_title">Consentire i plugin di codice dallo store?</string>
+    <string name="debug_store_code_confirm_text">I plugin di codice girano in CodeForge con tutti i permessi dell’app: possono leggere e modificare progetti, file e impostazioni e avviare programmi. Installa solo plugin di autori di cui ti fidi. Puoi disattivare l’opzione in qualsiasi momento; i plugin installati restano installati.</string>
+    <string name="debug_store_code_enable">Consenti</string>
+    <string name="store_code_badge">Codice</string>
+    <string name="store_code_hint">Plugin di codice: gira con tutti i permessi dell’app. L’installazione dallo store è consentita in Impostazioni → Debug.</string>
+    <string name="store_code_confirm">Questo è un plugin di codice. Gira in CodeForge con tutti i permessi dell’app e può leggere e modificare progetti, file e impostazioni. Installalo solo se ti fidi dell’autore. I programmi necessari vengono installati dopo.</string>
 </resources>

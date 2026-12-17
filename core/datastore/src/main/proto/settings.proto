@@ -207,4 +207,6 @@ message DebugConfig {
   int32 log_max_files = 2;
   // Abgeschlossene Log-Dateien als .zip ablegen.
   bool log_compress = 3;
+  // Code-Plugins (ohne Sandbox) direkt aus dem Store installieren; aus = nur per Sideload („+“).
+  bool store_code_plugins = 4;
 }

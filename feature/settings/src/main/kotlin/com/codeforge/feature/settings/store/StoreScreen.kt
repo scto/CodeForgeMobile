@@ -599,7 +599,8 @@ private fun StoreRatingLine(item: StoreItem, stats: StoreItemStats, modifier: Mo
     val parts = listOfNotNull(
         if (stats.ratings > 0) "${stars(stats.rating)} ${String.format(Locale.ROOT, "%.1f", stats.rating)} (${stats.ratings})" else null,
         "⤓ ${stats.downloads}",
-        stringRes(R.string.store_sideload_badge).takeIf { item.isCodePlugin },
+        stringRes(R.string.store_sideload_badge).takeIf { item.needsSideload },
+        stringRes(R.string.store_code_badge).takeIf { item.isStoreCodePlugin },
         stringRes(R.string.store_sandbox_badge).takeIf { item.isSandboxPlugin },
     )
     Text(parts.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary, modifier = modifier)
@@ -660,7 +661,8 @@ internal fun StoreDetailSheet(
                 Text(stringRes(R.string.store_sandbox_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             }
             if (item.isCodePlugin) {
-                Text(stringRes(R.string.store_sideload_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+                val hint = if (item.isStoreCodePlugin) R.string.store_code_hint else R.string.store_sideload_hint
+                Text(stringRes(hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
             }
             if (stats.ratings > 0) {
                 Text(stringRes(R.string.store_ratings_title, stats.ratings), style = MaterialTheme.typography.titleSmall)
@@ -706,7 +708,7 @@ internal fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDi
         containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = { Text(tool.name) },
-        text = { Text(stringRes(R.string.store_tool_confirm)) },
+        text = { Text(stringRes(if (tool.isStoreCodePlugin) R.string.store_code_confirm else R.string.store_tool_confirm)) },
         confirmButton = { androidx.compose.material3.TextButton(onClick = onConfirm) { Text(stringRes(R.string.store_install)) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringRes(R.string.common_abbrechen)) } },
     )

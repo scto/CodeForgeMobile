@@ -3518,4 +3518,12 @@
     <string name="composepreview_glibc_installed">Installé – les tâches de rendu et le moteur chaud utilisent le Java Linux.</string>
     <string name="composepreview_glibc_installed_still_failing">Installé, mais l’erreur persiste. Relancez le rendu ; en cas d’échec, la sortie du panneau de build en indique la raison.</string>
     <string name="composepreview_live_linkage">Le projet a été compilé avec une autre version de Compose que celle de CodeForge ; l’aperçu en direct ne peut pas exécuter son code (%1$s). Utilisez « Exact (Gradle) ».</string>
+    <string name="debug_store_code_title">Plugins de code depuis la boutique</string>
+    <string name="debug_store_code_sum">Activé : les plugins de code s’installent directement depuis la boutique (téléchargement vérifié par SHA-256, VirusTotal si activé, confirmation avant chaque installation). Désactivé : uniquement par sideload du ZIP (Plugins → « + »).</string>
+    <string name="debug_store_code_confirm_title">Autoriser les plugins de code de la boutique ?</string>
+    <string name="debug_store_code_confirm_text">Les plugins de code s’exécutent dans CodeForge avec toutes les autorisations de l’application : ils peuvent lire et modifier vos projets, fichiers et réglages et lancer des programmes. N’installez que des plugins d’éditeurs de confiance. Vous pouvez désactiver cette option à tout moment ; les plugins installés restent installés.</string>
+    <string name="debug_store_code_enable">Autoriser</string>
+    <string name="store_code_badge">Code</string>
+    <string name="store_code_hint">Plugin de code : s’exécute avec toutes les autorisations de l’application. L’installation depuis la boutique est autorisée dans Réglages → Débogage.</string>
+    <string name="store_code_confirm">Ceci est un plugin de code. Il s’exécute dans CodeForge avec toutes les autorisations de l’application et peut lire et modifier vos projets, fichiers et réglages. Ne l’installez que si vous faites confiance à l’éditeur. Les programmes nécessaires sont installés ensuite.</string>
 </resources>

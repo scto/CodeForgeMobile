@@ -37,6 +37,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   preview opens, so the first real preview is much faster; it also uses a CDS archive on JDK 19+ and lives longer.
 
 ### Behoben
+- **Eigener App-Build: „Could not find incbin file …/bootstrap-aarch64.zip“** – `embedTerminalBootstrap` kennt jetzt
+  auch die Bootstrap-ZIPs als Ausgabe und lädt sie neu, wenn der build-Ordner fehlt (vorher UP-TO-DATE ohne ZIPs).
+  / The bootstrap task now re-downloads the ZIPs when they are missing.
+- **Systeminfo zeigte Compose BOM 2025.09.00** statt der verwendeten 2026.08.00. / System info shows the correct
+  Compose BOM.
 - **Kotlin Suite 1.6.1: Installation scheiterte mit „Unerlaubter Pfad in einer Sprach-Suite: bin/kotlin-lsp.sh“** – der
   Starter des JetBrains Kotlin LSP heißt jetzt `bin/run.sh`, den einzigen in Sprach-Suiten erlaubten Starter. / Kotlin
   Suite 1.6.1 installs again: the Kotlin LSP launcher is now the permitted `bin/run.sh`.

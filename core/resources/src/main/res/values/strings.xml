@@ -3670,4 +3670,12 @@
     <string name="composepreview_glibc_installed">Installed – render tasks and the warm renderer use the Linux Java.</string>
     <string name="composepreview_glibc_installed_still_failing">Installed, but the error persists. Render again; if it still fails, the output in the build panel shows why (please send it).</string>
     <string name="composepreview_live_linkage">The project was built with a different Compose version than the one CodeForge ships, so the live preview cannot run its code (%1$s). Use “Exact (Gradle)”, or align the project\'s Compose version with the app.</string>
+    <string name="debug_store_code_title">Code plugins from the store</string>
+    <string name="debug_store_code_sum">On: code plugins can be installed directly from the store (download with SHA-256 check, VirusTotal if enabled, confirmation before each install). Off: only by sideloading the ZIP (Plugins → “+”).</string>
+    <string name="debug_store_code_confirm_title">Allow code plugins from the store?</string>
+    <string name="debug_store_code_confirm_text">Code plugins run inside CodeForge with all of the app’s permissions: they can read and change your projects, files and settings and start programs. Only install plugins whose author you trust. You can turn this off again at any time; installed plugins stay installed.</string>
+    <string name="debug_store_code_enable">Allow</string>
+    <string name="store_code_badge">Code</string>
+    <string name="store_code_hint">Code plugin: runs with all of the app’s permissions. Installing from the store is allowed in Settings → Debug.</string>
+    <string name="store_code_confirm">This is a code plugin. It runs inside CodeForge with all of the app’s permissions and can read and change your projects, files and settings. Only install it if you trust the author. Programs it needs are installed afterwards.</string>
 </resources>

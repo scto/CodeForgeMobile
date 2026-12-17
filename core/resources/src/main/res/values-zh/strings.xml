@@ -3512,4 +3512,12 @@
     <string name="composepreview_glibc_installed">已安装——渲染任务和预热渲染器使用 Linux Java。</string>
     <string name="composepreview_glibc_installed_still_failing">已安装，但错误仍在。请重新渲染；若仍失败，构建面板中的输出会显示原因。</string>
     <string name="composepreview_live_linkage">该项目使用的 Compose 版本与 CodeForge 自带的不同，实时预览无法运行其代码（%1$s）。请使用“精确（Gradle）”。</string>
+    <string name="debug_store_code_title">从商店安装代码插件</string>
+    <string name="debug_store_code_sum">开：可直接从商店安装代码插件（下载经 SHA-256 校验，如已开启则进行 VirusTotal 检查，每次安装前确认）。关：仅能通过侧载 ZIP 安装（插件 → “+”）。</string>
+    <string name="debug_store_code_confirm_title">允许从商店安装代码插件？</string>
+    <string name="debug_store_code_confirm_text">代码插件以 CodeForge 的全部权限运行：可读取和修改你的项目、文件和设置，并启动程序。只安装你信任的发布者的插件。你可以随时关闭此选项；已安装的插件仍会保留。</string>
+    <string name="debug_store_code_enable">允许</string>
+    <string name="store_code_badge">代码</string>
+    <string name="store_code_hint">代码插件：以应用的全部权限运行。已在 设置 → 调试 中允许从商店安装。</string>
+    <string name="store_code_confirm">这是一个代码插件。它以 CodeForge 的全部权限运行，可读取和修改你的项目、文件和设置。仅在信任发布者时安装。所需程序将在之后安装。</string>
 </resources>

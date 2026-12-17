@@ -3530,4 +3530,12 @@
     <string name="composepreview_glibc_installed">Installeret – render-opgaver og den varme renderer bruger Linux-Java.</string>
     <string name="composepreview_glibc_installed_still_failing">Installeret, men fejlen består. Render igen; mislykkes det stadig, viser output i build-panelet hvorfor.</string>
     <string name="composepreview_live_linkage">Projektet er bygget med en anden Compose-version end den, CodeForge leverer, så live-forhåndsvisningen kan ikke køre koden (%1$s). Brug “Præcis (Gradle)”.</string>
+    <string name="debug_store_code_title">Kode-plugins fra butikken</string>
+    <string name="debug_store_code_sum">Til: kode-plugins kan installeres direkte fra butikken (download med SHA-256-kontrol, VirusTotal hvis slået til, bekræftelse før hver installation). Fra: kun via sideload af ZIP-filen (Plugins → “+”).</string>
+    <string name="debug_store_code_confirm_title">Tillad kode-plugins fra butikken?</string>
+    <string name="debug_store_code_confirm_text">Kode-plugins kører i CodeForge med alle appens rettigheder: de kan læse og ændre projekter, filer og indstillinger og starte programmer. Installer kun plugins fra udgivere, du stoler på. Du kan slå det fra igen når som helst; installerede plugins forbliver installeret.</string>
+    <string name="debug_store_code_enable">Tillad</string>
+    <string name="store_code_badge">Kode</string>
+    <string name="store_code_hint">Kode-plugin: kører med alle appens rettigheder. Installation fra butikken er tilladt under Indstillinger → Debug.</string>
+    <string name="store_code_confirm">Dette er et kode-plugin. Det kører i CodeForge med alle appens rettigheder og kan læse og ændre projekter, filer og indstillinger. Installer det kun, hvis du stoler på udgiveren. Nødvendige programmer installeres bagefter.</string>
 </resources>

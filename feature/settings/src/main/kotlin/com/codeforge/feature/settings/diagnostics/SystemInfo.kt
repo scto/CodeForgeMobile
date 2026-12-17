@@ -26,7 +26,7 @@ object LibraryVersions {
     /** android-tree-sitter (Version Catalog `treesitter`). */
     const val TREE_SITTER = "4.3.2"
     /** Compose BOM (Version Catalog `composeBom`). */
-    const val COMPOSE_BOM = "2025.09.00"
+    const val COMPOSE_BOM = "2026.08.00"
 }
 
 /** Formatierungshilfen ohne Android-Abhängigkeit (testbar). */

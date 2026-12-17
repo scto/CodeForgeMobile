@@ -3670,4 +3670,12 @@
     <string name="composepreview_glibc_installed">Installiert – Render-Tasks und warmer Renderer nutzen das Linux-Java.</string>
     <string name="composepreview_glibc_installed_still_failing">Installiert, der Fehler besteht aber noch. Erneut rendern; scheitert es weiter, zeigt die Ausgabe im Build-Panel den Grund (bitte schicken).</string>
     <string name="composepreview_live_linkage">Das Projekt wurde mit einer anderen Compose-Version gebaut, als CodeForge mitbringt; die Live-Vorschau kann seinen Code deshalb nicht ausführen (%1$s). Nutze „Genau (Gradle)“ oder gleiche die Compose-Version des Projekts an.</string>
+    <string name="debug_store_code_title">Code-Plugins aus dem Store</string>
+    <string name="debug_store_code_sum">An: Code-Plugins lassen sich direkt aus dem Store installieren (Download mit SHA-256-Prüfung, VirusTotal falls eingeschaltet, Rückfrage vor jeder Installation). Aus: nur per Sideload der ZIP-Datei (Plugins → „+“).</string>
+    <string name="debug_store_code_confirm_title">Code-Plugins aus dem Store erlauben?</string>
+    <string name="debug_store_code_confirm_text">Code-Plugins laufen in CodeForge mit allen Rechten der App: Sie können Projekte, Dateien und Einstellungen lesen und ändern und Programme starten. Installiere nur Plugins, deren Herausgeber du vertraust. Du kannst das jederzeit wieder ausschalten; installierte Plugins bleiben installiert.</string>
+    <string name="debug_store_code_enable">Erlauben</string>
+    <string name="store_code_badge">Code</string>
+    <string name="store_code_hint">Code-Plugin: läuft mit allen Rechten der App. Die Installation aus dem Store ist in Einstellungen → Debug erlaubt.</string>
+    <string name="store_code_confirm">Das ist ein Code-Plugin. Es läuft in CodeForge mit allen Rechten der App und kann Projekte, Dateien und Einstellungen lesen und ändern. Installiere es nur, wenn du dem Herausgeber vertraust. Benötigte Programme werden danach installiert.</string>
 </resources>

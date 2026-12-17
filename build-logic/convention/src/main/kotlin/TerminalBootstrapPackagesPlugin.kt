@@ -55,7 +55,14 @@ class TerminalBootstrapPackagesPlugin : Plugin<Project> {
             val embed = tasks.register("embedTerminalBootstrap") {
                 group = "codeforge"
                 description = "Lädt die Bootstrap-Pakete und bettet sie als .S-Blob ein (termux-bootstrap-zip.S)."
+                // Auch die ZIPs sind Ausgaben: Der .S-Blob verweist per .incbin auf sie. Fehlen sie (z. B. nach
+                // `clean` oder gelöschtem build-Ordner, während die .S in src/ bleibt), muss der Task neu laufen –
+                // sonst meldet er UP-TO-DATE und ndk-build findet bootstrap-<abi>.zip nicht.
                 outputs.file(asmFile)
+                outputs.files(checksums.keys.map { File(bootstrapOut, "bootstrap-$it.zip") })
+                inputs.property("version", version)
+                inputs.property("urlTemplate", urlTemplate)
+                inputs.property("checksums", checksums)
                 onlyIf { !skip }
 
                 doLast {

@@ -56,23 +56,35 @@ data class StoreItem(
     val kind: String = "",
     /** Auswahlgruppen eines Bundles (z. B. welcher Java-Sprachserver); vor der Installation abgefragt. */
     val packChoices: List<StorePackChoice> = emptyList(),
+    /**
+     * Code-Plugins dürfen direkt aus dem Store installiert werden (Debug-Einstellung „Code-Plugins aus dem Store“).
+     * Setzt der Store selbst, nicht der Katalog.
+     */
+    val codeFromStore: Boolean = false,
 ) {
     /** Sandbox-Plugin: Code läuft isoliert und darf aus dem Store installiert werden. */
     val isSandboxPlugin: Boolean get() = categoryId == PLUGIN_CATEGORY && kind == KIND_SANDBOX
 
-    /** Code-Plugin ohne Sandbox (nur Sideload). */
+    /** Code-Plugin ohne Sandbox (standardmäßig nur Sideload). */
     val isCodePlugin: Boolean get() = categoryId == PLUGIN_CATEGORY && !isSandboxPlugin
+
+    /** Code-Plugin, das wegen [codeFromStore] direkt aus dem Store installiert werden darf. */
+    val isStoreCodePlugin: Boolean get() = isCodePlugin && codeFromStore
+
+    /** Code-Plugin, das nur per Sideload installiert werden kann (Hinweis und Badge im Store). */
+    val needsSideload: Boolean get() = isCodePlugin && !codeFromStore
     /**
      * Direkt installierbar: deklarative Kategorie (Theme, Icons, Sprache, Grammatik, Snippets, LSP, Projektvorlage, Bundle),
      * HTTPS-Download und SHA-256. Die Item-ID ist die Plugin-ID. Code-Plugins (Kategorie „plugin“) gibt es
      * nur per manuellem Sideload; zusätzlich lehnt die Installation Archive mit ausführbarem Code ab.
      */
-    /** Code-Tools führen Skripte aus: die App fragt vor der Installation nach. */
-    val needsConfirmation: Boolean get() = categoryId == TOOL_CATEGORY
+    /** Code-Tools führen Skripte aus, Code-Plugins laufen mit allen Rechten der App: die App fragt vorher nach. */
+    val needsConfirmation: Boolean get() = categoryId == TOOL_CATEGORY || isStoreCodePlugin
 
     /** Ob der Eintrag direkt installierbar ist. */
     val isInstallablePlugin: Boolean
-        get() = (categoryId in DECLARATIVE_CATEGORIES || isSandboxPlugin) && sha256 != null && downloadUrl?.startsWith("https://") == true
+        get() = (categoryId in DECLARATIVE_CATEGORIES || isSandboxPlugin || isStoreCodePlugin) &&
+            sha256 != null && downloadUrl?.startsWith("https://") == true
 
     companion object {
         /** Kategorie der Sprachserver (Store-Plugins und lokale Server werden hier zusammengeführt). */
@@ -131,3 +143,7 @@ data class StoreStats(val updated: String = "", val items: Map<String, StoreItem
 
 /** Sortierung der Liste. */
 enum class StoreSort { RELEVANCE, DOWNLOADS, RATING, NAME, UPDATED, NEWEST }
+
+/** Markiert die Code-Plugins des Katalogs als direkt installierbar ([allow]) oder nimmt die Markierung zurück. */
+fun StoreCatalog.withCodeFromStore(allow: Boolean): StoreCatalog =
+    copy(items = items.map { if (it.codeFromStore == allow) it else it.copy(codeFromStore = allow) })
