@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+- **Live-Vorschau: vorgewärmter Compiler (Idee aus ZeroStudio)** – der warme Kotlin-Compiler-Daemon merkt sich
+  Klassenpfad, Compose-Plugin und `d8.jar` der letzten Vorschau und kompiliert beim Öffnen der Vorschau einmal eine
+  kleine Compose-Datei samt D8 im Hintergrund. Die erste echte Vorschau ist dadurch deutlich schneller (lokal gemessen
+  4,5 s → 0,9 s). Unter JDK 19+ legt der Daemon zusätzlich ein CDS-Archiv an (schnellerer Neustart), und er bleibt
+  länger am Leben (5 min statt 2 min, 150 statt 40 Läufe). / The live preview's warm compiler daemon now remembers the
+  last classpath, Compose plugin and d8.jar and pre-compiles a small Compose file plus D8 in the background when the
+  preview opens, so the first real preview is much faster; it also uses a CDS archive on JDK 19+ and lives longer.
+
 ### Behoben
 - **ktlint-Plugin 1.1.0: „Paket fehlt im APT-Repo (ktlint)“** – ktlint 1.8.0 kommt jetzt als JAR von Maven Central
   (SHA-256 geprüft) und läuft mit OpenJDK 21. / The ktlint plugin now downloads ktlint 1.8.0 from Maven Central

@@ -37,6 +37,7 @@ internal class PreviewDexer {
         val kotlinLib = File(TermuxEnvironment.prefix, "opt/kotlin/lib").takeIf { File(it, "kotlin-compiler.jar").isFile } ?: return null
         val args = listOf("--min-api", "26", "--debug", "--output", outputDir.absolutePath) + classFiles.map { it.absolutePath }
         val run = KotlincDaemon.shared.dex(kotlinLib, d8Jar, args, 120_000L) ?: return null
+        KotlincWarmupStore.shared.rememberD8(d8Jar)
         val dexFile = File(outputDir, "classes.dex").takeIf { it.isFile }
         return if (run.exitCode == 0 && dexFile != null) DexResult(true, dexFile, run.output) else null
     }

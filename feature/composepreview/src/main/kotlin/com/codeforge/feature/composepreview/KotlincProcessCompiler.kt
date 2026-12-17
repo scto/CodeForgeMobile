@@ -27,10 +27,38 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
     /** Maximaler Heap des Prozesses. */
     var maxHeapMemory: String = "768m"
 
+    /** Gespeicherte Compiler-Umgebung der letzten Vorschau (für das Vorwärmen). */
+    internal open val warmupStore: KotlincWarmupStore get() = KotlincWarmupStore.shared
+
+    /**
+     * Startet den Daemon und kompiliert einmal eine kleine Compose-Datei mit dem Klassenpfad der letzten Vorschau
+     * (plus D8). Die teure erste Kompilierung (Klassen laden, JIT, JARs indizieren) passiert so im Hintergrund statt
+     * beim ersten Tastendruck. Ohne gespeicherte Umgebung wird nur der Prozess gestartet.
+     */
     override suspend fun prewarm() {
         if (!useDaemon) return
-        val libDir = File(resolveKotlincBinary()?.parentFile?.parentFile, "lib")
-        if (File(libDir, "kotlin-compiler.jar").isFile) daemon.prewarm(libDir)
+        val kotlincBin = resolveKotlincBinary() ?: return
+        val libDir = File(kotlincBin.parentFile?.parentFile, "lib")
+        if (!File(libDir, KOTLIN_COMPILER_JAR).isFile || !daemon.prewarm(libDir) || daemon.isWarm) return
+        val profile = warmupStore.load()?.takeIf { p -> KotlincWarmup.isUsable(p) { File(it).exists() } } ?: return
+        withContext(Dispatchers.IO) {
+            val work = File(System.getProperty("java.io.tmpdir") ?: return@withContext, "cf-kotlinc-warmup")
+            runCatching {
+                work.deleteRecursively()
+                val stub = File(work, KotlincWarmup.STUB_FILE).apply { parentFile?.mkdirs(); writeText(KotlincWarmup.STUB_SOURCE) }
+                val classes = File(work, "classes")
+                val args = buildCommandLine(kotlincBin, File(profile.pluginJar), profile.classpath, listOf(stub), classes).drop(1)
+                val run = daemon.run(libDir, args, timeoutMillis)
+                val classFiles = classes.classFiles()
+                val d8 = profile.d8Jar?.let(::File)?.takeIf { it.isFile }
+                if (run?.exitCode == 0 && d8 != null && classFiles.isNotEmpty()) {
+                    val dexArgs = listOf("--min-api", "26", "--debug", "--output", File(work, "dex").apply { mkdirs() }.absolutePath) +
+                        classFiles.map { it.absolutePath }
+                    daemon.dex(libDir, d8, dexArgs, timeoutMillis)
+                }
+            }
+            work.deleteRecursively()
+        }
     }
 
     override suspend fun compile(
@@ -71,13 +99,14 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
 
         // Schneller Weg: warmer Daemon. Nur wenn die Compiler-JARs neben dem Binary liegen; sonst/bei Fehlern Einzelprozess.
         val libDir = File(kotlincBin.parentFile?.parentFile, "lib")
-        if (useDaemon && File(libDir, "kotlin-compiler.jar").isFile) {
+        if (useDaemon && File(libDir, KOTLIN_COMPILER_JAR).isFile) {
+            warmupStore.rememberCompile(fullClasspath, pluginJar.absolutePath)
             val daemonRun = daemon.run(libDir, command.drop(1), timeoutMillis)
             if (daemonRun == null) {
                 runCatching { android.util.Log.w("CFPreviewPerf", "kotlinc-Daemon nicht verfügbar, nutze Einzelprozess") }
             }
             daemonRun?.let { run ->
-                val classFiles = outputDir.walkTopDown().filter { it.extension == "class" }.toList()
+                val classFiles = outputDir.classFiles()
                 val ok = run.exitCode == 0 && classFiles.isNotEmpty()
                 return@withContext CompileResult(
                     success = ok,
@@ -140,7 +169,7 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
         val rawOutput = outputDeferred.await()
         val exitCode = process.exitValue()
 
-        val classFiles = outputDir.walkTopDown().filter { it.extension == "class" }.toList()
+        val classFiles = outputDir.classFiles()
         val success = exitCode == 0 && classFiles.isNotEmpty()
 
         val errorMessages = if (!success) {
@@ -289,5 +318,11 @@ internal object KotlincOutputParser {
  */
 /** JVM-Ziel für Vorschau-Code (muss ≥ dem der Compose-Bibliotheken sein). */
 internal const val JVM_TARGET = "11"
+
+/** Alle `.class`-Dateien unter diesem Verzeichnis. */
+internal fun File.classFiles(): List<File> = walkTopDown().filter { it.extension == "class" }.toList()
+
+/** Kennzeichen einer vollständigen Kotlin-Distribution im lib-Verzeichnis. */
+internal const val KOTLIN_COMPILER_JAR = "kotlin-compiler.jar"
 
 internal const val SHORT_RUN_JVM_FLAGS = "-XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:-UsePerfData -Xshare:auto"
