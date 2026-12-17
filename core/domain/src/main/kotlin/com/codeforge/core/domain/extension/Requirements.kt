@@ -44,7 +44,7 @@ object RequirementPolicy {
     // Hosts, von denen Store-Plugins Dateien laden dürfen (immer mit SHA-256-Prüfung).
     private val STORE_DOWNLOAD_HOSTS = setOf(
         "github.com", "download.eclipse.org", "registry.npmjs.org", "repo1.maven.org",
-        "ziglang.org",
+        "ziglang.org", "download.jetbrains.com",
     )
 
     /** Verhindert Optionen (`-g`, `--foo`) und Pfadtricks (`..`) als Paketnamen. */

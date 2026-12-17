@@ -213,7 +213,8 @@ class LspRpcConnection(
             "textDocument/formatting", "textDocument/rangeFormatting" -> 30_000L
             "textDocument/references", "textDocument/prepareRename", "textDocument/rename",
             "workspace/willRenameFiles" -> 60_000L
-            "workspace/executeCommand" -> 120_000L
+            // Pull-Diagnosen warten beim ersten Mal oft auf die Indizierung (JetBrains Kotlin LSP).
+            "workspace/executeCommand", "textDocument/diagnostic" -> 120_000L
             else -> 30_000L
         }
 

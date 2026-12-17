@@ -852,10 +852,11 @@ do_install() { # id
 # Robolectrics native Laufzeit (libandroid_runtime.so) ist für glibc-Linux gebaut und lädt in der Java-Umgebung von
 # Android (bionic) nicht (`libdl.so.2` fehlt). preview-glibc legt glibc (Termux-glibc-Pakete, für Android angepasst)
 # und ein Linux-JRE 21 (Temurin) nach $OPT_DIR/preview-glibc; bin/java startet das JRE über den glibc-Lader.
+# Der JetBrains Kotlin LSP (Kotlin Suite) nutzt glibc/lib ebenfalls, um seine mitgelieferte JetBrains Runtime zu starten.
 # Das Init-Skript der genauen Vorschau stellt die Render-Tasks darauf um, der warme Renderer nutzt es ebenfalls.
 PG_DIR="$OPT_DIR/preview-glibc"
 PG_GLIBC_REPO="https://packages-cf.termux.dev/apt/termux-glibc"
-PG_GLIBC_DEBS="pool/stable/g/glibc/glibc_2.44_aarch64.deb|5392d254e84c436e96783bcb6ffffe429d6b24c7ad00490f23f06f66c4769fb6 pool/stable/g/gcc-libs-glibc/gcc-libs-glibc_14.2.1-1_aarch64.deb|919c2e80a629d674dd450b0a0edd11378284f1ed9d2a8fd3c9c91d7ac72f041f"
+PG_GLIBC_DEBS="pool/stable/g/glibc/glibc_2.44_aarch64.deb|5392d254e84c436e96783bcb6ffffe429d6b24c7ad00490f23f06f66c4769fb6 pool/stable/g/gcc-libs-glibc/gcc-libs-glibc_14.2.1-1_aarch64.deb|919c2e80a629d674dd450b0a0edd11378284f1ed9d2a8fd3c9c91d7ac72f041f pool/stable/z/zlib-glibc/zlib-glibc_1.3.2_aarch64.deb|825d36673420387a31683deb93529bd8cb8fbd6328f061a9a26f779e016aef17"
 PG_JRE_URL="https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_aarch64_linux_hotspot_21.0.13.1_2.tar.gz"
 PG_JRE_SHA="52bc58323d9266538a6361a3cf8365fc1186dd9510d7f33f623681c4aabb7e72"
 
@@ -881,9 +882,9 @@ install_preview_glibc() {
   rm -rf "$work"; mkdir -p "$work"
   for entry in $PG_GLIBC_DEBS; do
     path=${entry%%|*}; sha=${entry##*|}; n=$((n + 1))
-    progress $((n * 10)) "Lade ${path##*/} …"
-    pg_fetch "$PG_GLIBC_REPO/$path" "$work/$n.deb" "$sha" $((n * 10)) 10
-    progress $((n * 10 + 8)) "Entpacke ${path##*/} …"
+    progress $((n * 8)) "Lade ${path##*/} …"
+    pg_fetch "$PG_GLIBC_REPO/$path" "$work/$n.deb" "$sha" $((n * 8)) 8
+    progress $((n * 8 + 6)) "Entpacke ${path##*/} …"
     pg_unpack_deb "$work/$n.deb" "$work/deb$n" || { rm -rf "$work"; die "Entpacken fehlgeschlagen: ${path##*/}"; }
   done
   progress 35 "Lade Linux-JRE 21 (ca. 50 MB) …"
@@ -894,7 +895,8 @@ install_preview_glibc() {
   mv "$PG_DIR.new"/jdk-* "$PG_DIR.new/jre" || { rm -rf "$work" "$PG_DIR.new"; die "JRE-Ordner fehlt im Archiv"; }
   progress 88 "Richte glibc ein …"
   mkdir -p "$PG_DIR.new/glibc/lib"
-  for n in 1 2; do
+  # glibc, gcc-libs (libstdc++) und zlib (libz.so.1; braucht die JetBrains Runtime des Kotlin LSP)
+  for n in $(seq 1 "$n"); do
     lib=$(find "$work/deb$n" -type d -path '*/usr/glibc/lib' | head -n1)
     [ -n "$lib" ] && cp -a "$lib/." "$PG_DIR.new/glibc/lib/"
   done

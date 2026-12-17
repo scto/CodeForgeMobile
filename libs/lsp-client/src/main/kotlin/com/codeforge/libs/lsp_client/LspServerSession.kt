@@ -53,6 +53,21 @@ class LspServerSession(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    // Pull-Diagnosen (LSP 3.17) für Server mit diagnosticProvider; Ergebnis läuft über onDiagnostics wie bei Push.
+    private val pullDiagnostics = LspPullDiagnostics(
+        scope = scope,
+        request = { path ->
+            connection?.sendRequest(
+                "textDocument/diagnostic",
+                buildJsonObject { put("textDocument", buildJsonObject { put("uri", "file://$path") }) }
+            )?.get("result")
+        },
+        publish = { path, list -> onDiagnostics(sessionId, path, list) },
+    )
+
+    private val pullsDiagnostics: Boolean
+        get() = _serverCapabilities.value?.diagnosticProvider == true && _serverState.value != LspServerState.FAILED
+
     // Einstellungen (JSON-Objekt) aus lsp.json/workspace.json für workspace/configuration.
     @Volatile private var configSettings: String? = null
 
@@ -241,6 +256,7 @@ class LspServerSession(
         connection = null
         process = null
         startedAtMillis = null
+        pullDiagnostics.clear()
         documentVersions.clear()
         _serverCapabilities.value = null
         _serverState.value = LspServerState.STOPPED
@@ -286,6 +302,7 @@ class LspServerSession(
                 )
             }
         )
+        if (pullsDiagnostics) pullDiagnostics.schedule(path, immediate = true, retryWhenEmpty = true)
     }
 
     /**
@@ -316,6 +333,7 @@ class LspServerSession(
                 )
             }
         )
+        if (pullsDiagnostics) pullDiagnostics.schedule(path)
     }
 
     /**
@@ -332,6 +350,7 @@ class LspServerSession(
     suspend fun didClose(path: String) {
         touch()
         documentVersions.remove(path)
+        pullDiagnostics.forget(path)
         notifySafely(
             "textDocument/didClose",
             buildJsonObject {
@@ -707,6 +726,11 @@ class LspServerSession(
             })
         }
         if (method == "workspace/workspaceFolders") return workspaceFoldersJson(workspaceRootPath)
+        // Server meldet neue Diagnosen (z. B. nach der Indizierung): alle offenen Dokumente neu abfragen.
+        if (method == "workspace/diagnostic/refresh") {
+            if (pullsDiagnostics) pullDiagnostics.refresh(documentVersions.keys)
+            return JsonNull
+        }
         if (method == "workspace/applyEdit" && params != null) {
             val edit = parseWorkspaceEdit(params["edit"])
             val applied = if (edit != null) {

@@ -30,6 +30,7 @@ Bibliotheken an).
 
 Aufruf: python3 tool-plugins/suites/build_suites.py [ausgabeordner]   (Standard: tool-plugins/suites/build)
 """
+import kotlin_lsp
 import hashlib
 import importlib.util
 import json
@@ -266,9 +267,12 @@ def kotlin():
     servers, server_req, choice = _lsp_choice(
         "lspServer", "Kotlin-Sprachserver",
         "kmp-lsp: schnell, in Rust, wenig Speicher. Kotlin Language Server: JVM-basiert, versteht Gradle-Abhängigkeiten "
-        "genauer, braucht mehr Speicher (JDK 21).",
+        "genauer, braucht mehr Speicher (JDK 21). Kotlin LSP (JetBrains): offizieller Server auf IntelliJ-Basis mit "
+        "den genauesten Analysen, nur arm64, lädt etwa 375 MB (entpackt 1,2 GB) und braucht viel Speicher (ab 3 GB RAM).",
         [("kmp-lsp", "kmp-lsp (empfohlen, schnell)", kmp, kmp_req),
-         ("kotlin-language-server", "Kotlin Language Server (JVM)", kls, kls_req)], "kmp-lsp")
+         ("kotlin-language-server", "Kotlin Language Server (JVM)", kls, kls_req),
+         ("kotlin-lsp", "Kotlin LSP von JetBrains (IntelliJ, groß)", kotlin_lsp.lsp_server(), kotlin_lsp.requires())],
+        "kmp-lsp")
     label, exts, command, settings, fmt_req = _jvm_formatter("ktfmt")
     return {
         "lang": "kotlin", "name": "Kotlin Suite",
@@ -278,6 +282,7 @@ def kotlin():
         "formatter": {"id": "ktfmt", "label": label, "extensions": exts, "command": command, "timeoutSeconds": 60},
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
+        "version": "1.6.0", "minHost": kotlin_lsp.MIN_HOST, "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),
@@ -293,10 +298,10 @@ def kotlin():
             _cmd("kotlin.suite.script", "Kotlin: Skript ausführen (kotlinc -script)", "cfm.terminal.run",
                  {"command": "kotlinc -script \"${file}\""}, ["kts", "skript", "run"], file=True),
             _cmd("kotlin.suite.lsp", "Kotlin: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
-                 keywords=["kmp-lsp", "kotlin-language-server", "lsp", "sprachserver"]),
+                 keywords=["kmp-lsp", "kotlin-language-server", "kotlin-lsp", "jetbrains", "lsp", "sprachserver"]),
         ],
-        "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp oder Kotlin Language Server – die App fragt nach "
-                       "der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, "
+        "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp, Kotlin Language Server oder Kotlin LSP von "
+                       "JetBrains – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, "
                        "Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen "
                        "unter „Sprachen“.",
         "tags": ["kotlin", "kmp", "lsp", "ktfmt", "tree-sitter", "compose"], "categories": ["languages/jvm/kotlin", "bundles"],
@@ -1748,6 +1753,9 @@ def build(spec, out):
         notices.append(_bundle_rust_lsp(lang, folder))
     elif str(spec.get("bundle", "")).startswith("crate:"):
         notices.append(_bundle_crate(spec["bundle"][len("crate:"):], folder))
+    for rel, text in spec.get("files", {}).items():
+        (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+        (folder / rel).write_text(text, encoding="utf-8")
     tools_note = ("* Sprachserver und Formatierer sind im Plugin enthalten (siehe oben)." if spec.get("bundle") else
                   "* Sprachserver und Formatierer werden nicht mitgeliefert; die App lädt sie nach Bestätigung "
                   "(contributes.requires).")

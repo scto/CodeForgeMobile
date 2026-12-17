@@ -243,7 +243,9 @@ data class LspServerCapabilities(
     /** `workspace.fileOperations.willRename`: Server liefert Folgeänderungen (z. B. `package`/`import`) vor dem Umbenennen. */
     val willRenameFiles: Boolean = false,
     /** `workspace.fileOperations.didRename`: Server möchte über erfolgte Umbenennungen informiert werden. */
-    val didRenameFiles: Boolean = false
+    val didRenameFiles: Boolean = false,
+    /** `diagnosticProvider` (LSP 3.17): Server liefert Diagnosen nur auf Anfrage (`textDocument/diagnostic`). */
+    val diagnosticProvider: Boolean = false
 )
 
 /** `true`, wenn der Server Code-Actions der Art [kind] (oder einer Unter-/Oberart) anbietet bzw. keine Arten meldet. */

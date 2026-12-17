@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.kotlin-suite",
   "name": "Kotlin Suite",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp oder Kotlin Language Server – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen unter „Sprachen“.",
+  "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp, Kotlin Language Server oder Kotlin LSP von JetBrains – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen unter „Sprachen“.",
   "permissions": [
     "native",
     "shell"
@@ -39,6 +39,22 @@
           "JAVA_HOME": "${home}/../usr/lib/jvm/java-21-openjdk"
         },
         "whenSetting": "lspServer=kotlin-language-server"
+      },
+      {
+        "id": "kotlin-lsp",
+        "label": "Kotlin LSP (JetBrains)",
+        "languages": [
+          "kotlin"
+        ],
+        "command": [
+          "/system/bin/sh",
+          "${pluginDir}/bin/kotlin-lsp.sh",
+          "${deps}/kotlin-lsp-jb"
+        ],
+        "env": {
+          "KOTLIN_LSP_OPTS": "${jvmArgs}"
+        },
+        "whenSetting": "lspServer=kotlin-lsp"
       }
     ],
     "treeSitterGrammars": [
@@ -221,6 +237,8 @@
         "keywords": [
           "kmp-lsp",
           "kotlin-language-server",
+          "kotlin-lsp",
+          "jetbrains",
           "lsp",
           "sprachserver"
         ],
@@ -240,7 +258,7 @@
           "key": "lspServer",
           "type": "choice",
           "title": "Kotlin-Sprachserver",
-          "description": "kmp-lsp: schnell, in Rust, wenig Speicher. Kotlin Language Server: JVM-basiert, versteht Gradle-Abhängigkeiten genauer, braucht mehr Speicher (JDK 21).",
+          "description": "kmp-lsp: schnell, in Rust, wenig Speicher. Kotlin Language Server: JVM-basiert, versteht Gradle-Abhängigkeiten genauer, braucht mehr Speicher (JDK 21). Kotlin LSP (JetBrains): offizieller Server auf IntelliJ-Basis mit den genauesten Analysen, nur arm64, lädt etwa 375 MB (entpackt 1,2 GB) und braucht viel Speicher (ab 3 GB RAM).",
           "default": "kmp-lsp",
           "askOnInstall": true,
           "options": [
@@ -251,6 +269,10 @@
             {
               "value": "kotlin-language-server",
               "label": "Kotlin Language Server (JVM)"
+            },
+            {
+              "value": "kotlin-lsp",
+              "label": "Kotlin LSP von JetBrains (IntelliJ, groß)"
             }
           ]
         },
@@ -339,6 +361,17 @@
         "whenSetting": "lspServer=kotlin-language-server"
       },
       {
+        "manager": "download",
+        "name": "kotlin-lsp-jb",
+        "url": "https://download.jetbrains.com/language-server/kotlin-server/271.3588.0/kotlin-server-271.3588.0-aarch64.tar.gz",
+        "sha256": "a31835754904fb6286a974bb415edbde971a19fb81646fd431601f57cf33ff52",
+        "archive": "tar.gz",
+        "check": "jbr/bin/java",
+        "arch": "aarch64",
+        "stripTopDir": true,
+        "whenSetting": "lspServer=kotlin-lsp"
+      },
+      {
         "manager": "pkg",
         "name": "openjdk-21",
         "check": "java"
@@ -372,6 +405,7 @@
     "tree-sitter",
     "compose"
   ],
+  "minHostVersion": "3.15.11",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {

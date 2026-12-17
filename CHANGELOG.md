@@ -11,7 +11,21 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Kotlin Suite 1.6.0: Kotlin LSP von JetBrains als dritte Wahl** – neben kmp-lsp und dem Kotlin Language Server
+  bietet die Suite bei der Installation jetzt den offiziellen JetBrains-Server (IntelliJ-Analyse) an. Nur arm64; die App
+  lädt das Archiv von download.jetbrains.com (ca. 375 MB, entpackt 1,2 GB, SHA-256 geprüft) und startet die mitgelieferte
+  JetBrains Runtime 25 über die Linux-Laufzeit (`preview-glibc`, richtet sich beim ersten Start selbst ein). Braucht
+  App 3.15.11. / Kotlin Suite 1.6.0 offers JetBrains' official Kotlin LSP as a third server choice at install time
+  (arm64 only, started through the glibc runtime).
+- **Sprachserver: Pull-Diagnosen (LSP 3.17, `textDocument/diagnostic`)** – Fehler von Servern, die Diagnosen nur auf
+  Anfrage liefern (z. B. JetBrains Kotlin LSP), erscheinen jetzt im Editor; nach dem Öffnen fragt die App bei leerem
+  Ergebnis einige Male nach, `workspace/diagnostic/refresh` wird beachtet. / The LSP client now supports pull
+  diagnostics.
+
 ### Geändert
+- **Linux-Laufzeit `preview-glibc` enthält zlib** (`libz.so.1`, für die JetBrains Runtime). / The glibc runtime now
+  includes zlib.
 - **Live-Vorschau: vorgewärmter Compiler (Idee aus ZeroStudio)** – der warme Kotlin-Compiler-Daemon merkt sich
   Klassenpfad, Compose-Plugin und `d8.jar` der letzten Vorschau und kompiliert beim Öffnen der Vorschau einmal eine
   kleine Compose-Datei samt D8 im Hintergrund. Die erste echte Vorschau ist dadurch deutlich schneller (lokal gemessen

@@ -89,7 +89,7 @@ class SuitePluginsValidTest {
 
     @Test
     fun jvmSuitesAskForServer() {
-        listOf("kotlin" to setOf("kmp-lsp", "kotlin-language-server"), "java" to setOf("jdtls", "java-language-server")).forEach { (lang, ids) ->
+        listOf("kotlin" to setOf("kmp-lsp", "kotlin-language-server", "kotlin-lsp"), "java" to setOf("jdtls", "java-language-server")).forEach { (lang, ids) ->
             val c = suites.single { it.id.endsWith(".$lang-suite") }.contributes
             assertEquals(ids, c.lspServers.map { it.id }.toSet())
             val choice = c.settings!!.items.single { it.askOnInstall }
@@ -99,6 +99,10 @@ class SuitePluginsValidTest {
             assertTrue(c.requires.filter { it.name in ids }.isNotEmpty())
             assertTrue(c.lspServers.all { SettingCondition.parse(it.whenSetting!!)!!.value in ids })
         }
+        // JetBrains Kotlin LSP: Download nur bei dieser Wahl und nur für arm64 (glibc-Laufzeit gibt es nur dort).
+        val jb = suites.single { it.id.endsWith(".kotlin-suite") }.contributes.requires.single { it.name == "kotlin-lsp-jb" }
+        assertEquals("lspServer=kotlin-lsp", jb.whenSetting)
+        assertEquals("aarch64", jb.arch)
     }
 
     @Test

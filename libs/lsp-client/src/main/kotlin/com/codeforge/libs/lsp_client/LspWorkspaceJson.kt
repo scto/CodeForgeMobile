@@ -53,6 +53,11 @@ internal fun clientCapabilities(): JsonObject = buildJsonObject {
                 put("snippetSupport", true)
             })
         })
+        // Pull-Diagnosen (LSP 3.17): z. B. JetBrains Kotlin LSP meldet Fehler nur auf Anfrage.
+        put("diagnostic", buildJsonObject {
+            put("dynamicRegistration", false)
+            put("relatedDocumentSupport", false)
+        })
         put("hover", buildJsonObject {
             put("contentFormat", buildJsonArray {
                 add(JsonPrimitive("markdown"))

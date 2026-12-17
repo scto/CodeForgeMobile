@@ -523,8 +523,19 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
         executeCommands = stringList((capabilities["executeCommandProvider"] as? JsonObject)?.get("commands")),
         codeActionKinds = stringList((capabilities["codeActionProvider"] as? JsonObject)?.get("codeActionKinds")),
         willRenameFiles = fileOperations?.get("willRename") is JsonObject,
-        didRenameFiles = fileOperations?.get("didRename") is JsonObject
+        didRenameFiles = fileOperations?.get("didRename") is JsonObject,
+        diagnosticProvider = capabilities["diagnosticProvider"] is JsonObject
     )
+}
+
+/**
+ * Antwort auf `textDocument/diagnostic` (LSP 3.17, Pull-Diagnosen). `kind = "full"` liefert die Liste [items];
+ * `"unchanged"` (Server-Ergebnis unverändert) und unbekannte Antworten liefern `null` – dann bleibt die bisherige Anzeige.
+ */
+internal fun parseDocumentDiagnosticReport(result: JsonElement?): List<LspDiagnostic>? {
+    val report = result as? JsonObject ?: return null
+    val kind = (report["kind"] as? JsonPrimitive)?.content
+    return if (kind == "full") parseDiagnostics(report["items"] as? JsonArray) else null
 }
 
 private fun stringList(element: JsonElement?): List<String> =
