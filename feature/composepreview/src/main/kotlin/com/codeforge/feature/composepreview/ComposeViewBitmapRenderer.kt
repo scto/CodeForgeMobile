@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Recomposer
+import androidx.compose.ui.platform.AndroidUiDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -241,15 +249,25 @@ internal class ComposeViewBitmapRenderer(private val context: Context) {
         }
 
         val resultDeferred = CompletableDeferred<Bitmap>()
+        // Code des Projekts läuft hier im App-Prozess. Wirft er (z. B. NoSuchMethodError bei anderer Compose-Version),
+        // fängt der Wächter das beim Messen/Zeichnen ab und ein eigener Recomposer beim Neuzusammensetzen – sonst
+        // beendet die Ausnahme auf dem Main-Thread die ganze App.
+        val fail: (Throwable) -> Unit = { t -> resultDeferred.completeExceptionally(PreviewFailure.wrap(t)) }
+        val guard = PreviewGuardLayout(context, fail)
+        val recomposeScope = CoroutineScope(
+            AndroidUiDispatcher.Main + SupervisorJob() + CoroutineExceptionHandler { _, t -> guard.fail(t) }
+        )
+        val recomposer = Recomposer(recomposeScope.coroutineContext)
+        recomposeScope.launch { recomposer.runRecomposeAndApplyChanges() }
+        composeView.setParentCompositionContext(recomposer)
+        guard.addView(composeView, FrameLayout.LayoutParams(targetWidth, targetHeight))
 
         composeView.setContent {
             val graphicsLayer = rememberGraphicsLayer()
             var hasRecorded by remember { mutableStateOf(false) }
 
             val styled: @Composable () -> Unit = {
-                content { throwable ->
-                    resultDeferred.completeExceptionally(throwable)
-                }
+                content { throwable -> fail(throwable) }
             }
             Box(
                 modifier = Modifier
@@ -281,14 +299,14 @@ internal class ComposeViewBitmapRenderer(private val context: Context) {
 
         if (decorView != null) {
             decorView.addView(
-                composeView,
+                guard,
                 ViewGroup.LayoutParams(targetWidth, targetHeight)
             )
         } else {
             // Fallback für Headless-Umgebungen: Manuelles Messen und Zeichnen triggert drawWithContent
             val widthSpec = View.MeasureSpec.makeMeasureSpec(targetWidth, View.MeasureSpec.AT_MOST)
             val heightSpec = View.MeasureSpec.makeMeasureSpec(targetHeight, View.MeasureSpec.AT_MOST)
-            composeView.measure(widthSpec, heightSpec)
+            runCatching { composeView.measure(widthSpec, heightSpec) }.onFailure { throw PreviewFailure.wrap(it) }
             val measuredW = if (composeView.measuredWidth > 0) composeView.measuredWidth else targetWidth
             val measuredH = if (composeView.measuredHeight > 0) composeView.measuredHeight else targetHeight
             composeView.layout(0, 0, measuredW, measuredH)
@@ -307,15 +325,52 @@ internal class ComposeViewBitmapRenderer(private val context: Context) {
                 e
             )
         } finally {
+            guard.failed = true
             if (decorView != null) {
-                decorView.removeView(composeView)
+                decorView.removeView(guard)
             }
             fallbackOwner?.destroy()
-            composeView.disposeComposition()
+            runCatching { composeView.disposeComposition() }
+            recomposer.cancel()
+            recomposeScope.cancel()
         }
     }
 
     companion object {
         private const val RENDER_TIMEOUT_MS = 5_000L
+    }
+}
+
+// Fängt Ausnahmen beim Messen, Anordnen und Zeichnen der Vorschau ab; danach bleibt die Ansicht leer.
+private class PreviewGuardLayout(context: Context, private val onError: (Throwable) -> Unit) : FrameLayout(context) {
+    var failed = false
+
+    init {
+        translationX = -50_000f
+        alpha = 0f
+    }
+
+    fun fail(t: Throwable) {
+        if (failed) return
+        failed = true
+        onError(t)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (failed) return setMeasuredDimension(0, 0)
+        runCatching { super.onMeasure(widthMeasureSpec, heightMeasureSpec) }.onFailure {
+            fail(it)
+            setMeasuredDimension(0, 0)
+        }
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        if (failed) return
+        runCatching { super.onLayout(changed, left, top, right, bottom) }.onFailure(::fail)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        if (failed) return
+        runCatching { super.dispatchDraw(canvas) }.onFailure(::fail)
     }
 }

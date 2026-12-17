@@ -3517,4 +3517,5 @@
     <string name="composepreview_glibc_failed">Échec de l’installation : %1$s</string>
     <string name="composepreview_glibc_installed">Installé – les tâches de rendu et le moteur chaud utilisent le Java Linux.</string>
     <string name="composepreview_glibc_installed_still_failing">Installé, mais l’erreur persiste. Relancez le rendu ; en cas d’échec, la sortie du panneau de build en indique la raison.</string>
+    <string name="composepreview_live_linkage">Le projet a été compilé avec une autre version de Compose que celle de CodeForge ; l’aperçu en direct ne peut pas exécuter son code (%1$s). Utilisez « Exact (Gradle) ».</string>
 </resources>

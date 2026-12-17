@@ -3503,4 +3503,5 @@
     <string name="composepreview_glibc_failed">Installazione non riuscita: %1$s</string>
     <string name="composepreview_glibc_installed">Installato – le attività di rendering e il renderer caldo usano il Java Linux.</string>
     <string name="composepreview_glibc_installed_still_failing">Installato, ma l’errore persiste. Esegui di nuovo il rendering; se fallisce ancora, l’output nel pannello di build mostra il motivo.</string>
+    <string name="composepreview_live_linkage">Il progetto è stato compilato con una versione di Compose diversa da quella di CodeForge; l’anteprima live non può eseguirne il codice (%1$s). Usa “Esatta (Gradle)”.</string>
 </resources>

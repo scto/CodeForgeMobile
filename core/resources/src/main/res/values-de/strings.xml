@@ -3669,4 +3669,5 @@
     <string name="composepreview_glibc_failed">Installation fehlgeschlagen: %1$s</string>
     <string name="composepreview_glibc_installed">Installiert – Render-Tasks und warmer Renderer nutzen das Linux-Java.</string>
     <string name="composepreview_glibc_installed_still_failing">Installiert, der Fehler besteht aber noch. Erneut rendern; scheitert es weiter, zeigt die Ausgabe im Build-Panel den Grund (bitte schicken).</string>
+    <string name="composepreview_live_linkage">Das Projekt wurde mit einer anderen Compose-Version gebaut, als CodeForge mitbringt; die Live-Vorschau kann seinen Code deshalb nicht ausführen (%1$s). Nutze „Genau (Gradle)“ oder gleiche die Compose-Version des Projekts an.</string>
 </resources>

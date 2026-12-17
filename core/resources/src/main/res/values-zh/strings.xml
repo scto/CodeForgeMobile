@@ -3511,4 +3511,5 @@
     <string name="composepreview_glibc_failed">安装失败：%1$s</string>
     <string name="composepreview_glibc_installed">已安装——渲染任务和预热渲染器使用 Linux Java。</string>
     <string name="composepreview_glibc_installed_still_failing">已安装，但错误仍在。请重新渲染；若仍失败，构建面板中的输出会显示原因。</string>
+    <string name="composepreview_live_linkage">该项目使用的 Compose 版本与 CodeForge 自带的不同，实时预览无法运行其代码（%1$s）。请使用“精确（Gradle）”。</string>
 </resources>

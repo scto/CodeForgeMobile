@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Absturz der App in der Live-Vorschau** (`NoSuchMethodError` … `androidx.compose.runtime.Updater`), wenn das Projekt mit
+  einer anderen Compose-Version gebaut wurde: Fehler des Projektcodes beim Messen, Zeichnen und Neuzusammensetzen werden
+  jetzt abgefangen; die Vorschau zeigt einen Hinweis auf „Genau (Gradle)“. / The live preview no longer crashes the app
+  when project code fails (e.g. a Compose version mismatch); it shows a hint to use “Exact (Gradle)”.
+
 ## [3.15.8] - 2026-12-17
 
 ### Behoben

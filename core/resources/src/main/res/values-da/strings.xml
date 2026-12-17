@@ -3529,4 +3529,5 @@
     <string name="composepreview_glibc_failed">Installationen mislykkedes: %1$s</string>
     <string name="composepreview_glibc_installed">Installeret – render-opgaver og den varme renderer bruger Linux-Java.</string>
     <string name="composepreview_glibc_installed_still_failing">Installeret, men fejlen består. Render igen; mislykkes det stadig, viser output i build-panelet hvorfor.</string>
+    <string name="composepreview_live_linkage">Projektet er bygget med en anden Compose-version end den, CodeForge leverer, så live-forhåndsvisningen kan ikke køre koden (%1$s). Brug “Præcis (Gradle)”.</string>
 </resources>

@@ -3669,4 +3669,5 @@
     <string name="composepreview_glibc_failed">Installation failed: %1$s</string>
     <string name="composepreview_glibc_installed">Installed – render tasks and the warm renderer use the Linux Java.</string>
     <string name="composepreview_glibc_installed_still_failing">Installed, but the error persists. Render again; if it still fails, the output in the build panel shows why (please send it).</string>
+    <string name="composepreview_live_linkage">The project was built with a different Compose version than the one CodeForge ships, so the live preview cannot run its code (%1$s). Use “Exact (Gradle)”, or align the project\'s Compose version with the app.</string>
 </resources>
