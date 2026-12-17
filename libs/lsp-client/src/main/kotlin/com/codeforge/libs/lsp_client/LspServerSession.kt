@@ -153,7 +153,10 @@ class LspServerSession(
             rpcConnection.start(scope, ::handleNotification, ::handleServerRequest)
 
             val initializeParams = buildJsonObject {
-                put("processId", android.os.Process.myPid())
+                // null statt PID: Server mit Elternprozess-Wächter (lemminx, JDT LS) prüfen die PID per ProcessHandle;
+                // im JVM auf Android ist der App-Prozess dort nicht sichtbar → Selbstbeendigung (Exit 1) nach ~60 s.
+                // Die Server enden trotzdem mit der App, weil stdin geschlossen wird.
+                put("processId", JsonNull)
                 put("rootUri", "file://$workspaceRootPath")
                 put("workspaceFolders", workspaceFoldersJson(workspaceRootPath))
                 // lsp.json / workspace.json → "initializationOptions"

@@ -15,6 +15,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Sprachserver mit `java` (lemminx, Gradle-/Groovy-LS, java-language-server): „Cannot run program "java": error=2“** –
   das Programm wird jetzt im PATH der Server-Umgebung bzw. unter `JAVA_HOME/bin` gesucht und absolut gestartet. /
   Language servers launched as a bare program (e.g. `java`) are now resolved against the server's PATH and `JAVA_HOME`.
+- **lemminx beendete sich nach ~60 s mit Exit 1** – `initialize` sendet `processId: null`; der Elternprozess-Wächter
+  des Servers hielt die App für beendet. / lemminx (and other servers with a parent-process watcher) no longer exit
+  after a minute: `initialize` now sends `processId: null`.
 
 ## [3.15.6] - 2026-12-16
 
