@@ -14,7 +14,7 @@ object BuildConfig {
   const val packageName = "com.codeforge"
 
   /** The compile SDK version. */
-  const val compileSdk = 36
+  const val compileSdk = 37
 
   /** The build tools version. */
   const val buildToolsVersion = "37.0.0"

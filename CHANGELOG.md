@@ -11,6 +11,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+- **Compose BOM 2026.08.00** (Compose 1.12, Material3 Adaptive 1.3); dafür `compileSdk` 37 (targetSdk bleibt 28). /
+  Compose BOM 2026.08.00 (Compose 1.12, Material3 Adaptive 1.3); compileSdk raised to 37 (targetSdk stays 28).
+
 ### Neu
 - **Sieben weitere Code-Plugins nach Open-VSX-Vorbildern** (Store): Teilvergleich (Partial Diff), Regex-Tester,
   Markdown-Werkzeuge (Markdown All in One), Projektfarben (Peacock), Bild einfügen (Paste Image), SFTP-Sync und
