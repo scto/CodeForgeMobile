@@ -154,6 +154,8 @@ data class EditorUiState(
     val conflictDetectionEnabled: Boolean = true,
     /** Hover-Dokumentation des Symbols unter dem Cursor (null = Sheet geschlossen). */
     val hoverText: String? = null,
+    /** Hover-Karte direkt im Editor nach Tippen auf ein Symbol (null = keine). */
+    val hoverPopup: com.codeforge.feature.editor.overlay.HoverPopupState? = null,
     /** Aktive Signaturhilfe (Parameter-Hinweis) oder null. */
     val signatureHelp: com.codeforge.core.domain.model.LspSignatureHelp? = null,
     val runningLspSessions: List<com.codeforge.core.domain.model.LspSessionInfo> = emptyList(),
@@ -384,6 +386,12 @@ sealed interface EditorUiEvent {
     data object DismissReferences : EditorUiEvent
     /** Hover-Info anzeigen. */
     data class ShowHover(val line: Int, val col: Int) : EditorUiEvent
+    /** Tipp ins Editorfeld ohne Auswahl: nach kurzer Pause Hover-Karte für das Symbol anfragen. */
+    data class TapAt(val line: Int, val col: Int) : EditorUiEvent
+    /** Hover-Karte schließen. */
+    data object DismissHoverPopup : EditorUiEvent
+    /** Hover-Karte als vollständige Ansicht (Sheet) öffnen. */
+    data object ExpandHoverPopup : EditorUiEvent
     /** Hover-Info schließen. */
     data object DismissHover : EditorUiEvent
     /** Zur Typdefinition springen. */

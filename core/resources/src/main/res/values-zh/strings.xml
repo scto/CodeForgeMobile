@@ -3520,4 +3520,6 @@
     <string name="store_code_badge">代码</string>
     <string name="store_code_hint">代码插件：以应用的全部权限运行。已在 设置 → 调试 中允许从商店安装。</string>
     <string name="store_code_confirm">这是一个代码插件。它以 CodeForge 的全部权限运行，可读取和修改你的项目、文件和设置。仅在信任发布者时安装。所需程序将在之后安装。</string>
+    <string name="settings_hover_on_tap">点按显示文档</string>
+    <string name="settings_hover_on_tap_desc">点按符号（函数、类、变量）即可在该行上方以小卡片显示语言服务器提供的文档。点按卡片查看完整内容；输入或点按其他位置即可关闭。</string>
 </resources>

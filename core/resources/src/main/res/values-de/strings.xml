@@ -3678,4 +3678,6 @@
     <string name="store_code_badge">Code</string>
     <string name="store_code_hint">Code-Plugin: läuft mit allen Rechten der App. Die Installation aus dem Store ist in Einstellungen → Debug erlaubt.</string>
     <string name="store_code_confirm">Das ist ein Code-Plugin. Es läuft in CodeForge mit allen Rechten der App und kann Projekte, Dateien und Einstellungen lesen und ändern. Installiere es nur, wenn du dem Herausgeber vertraust. Benötigte Programme werden danach installiert.</string>
+    <string name="settings_hover_on_tap">Dokumentation beim Antippen</string>
+    <string name="settings_hover_on_tap_desc">Tippe auf ein Symbol (Funktion, Klasse, Variable), um seine Dokumentation vom Sprachserver als kleine Karte über der Zeile zu sehen. Tippen auf die Karte öffnet die volle Ansicht; Schreiben oder Tippen woanders schließt sie.</string>
 </resources>

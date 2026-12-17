@@ -3526,4 +3526,6 @@
     <string name="store_code_badge">Code</string>
     <string name="store_code_hint">Plugin de code : s’exécute avec toutes les autorisations de l’application. L’installation depuis la boutique est autorisée dans Réglages → Débogage.</string>
     <string name="store_code_confirm">Ceci est un plugin de code. Il s’exécute dans CodeForge avec toutes les autorisations de l’application et peut lire et modifier vos projets, fichiers et réglages. Ne l’installez que si vous faites confiance à l’éditeur. Les programmes nécessaires sont installés ensuite.</string>
+    <string name="settings_hover_on_tap">Documentation au toucher</string>
+    <string name="settings_hover_on_tap_desc">Touchez un symbole (fonction, classe, variable) pour afficher sa documentation du serveur de langage dans une petite carte au-dessus de la ligne. Touchez la carte pour la vue complète ; saisir du texte ou toucher ailleurs la ferme.</string>
 </resources>

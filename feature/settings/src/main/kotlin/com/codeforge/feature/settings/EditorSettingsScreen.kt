@@ -270,6 +270,9 @@ private fun DisplayGroup(uiState: EditorSettingsUiState, onEvent: (EditorSetting
                 SwitchSpec(stringRes(R.string.settings_inlay_hints), stringRes(R.string.settings_inlay_hints_desc), uiState.inlayHints) {
                     onEvent(EditorSettingsUiEvent.InlayHintsToggled)
                 },
+                SwitchSpec(stringRes(R.string.settings_hover_on_tap), stringRes(R.string.settings_hover_on_tap_desc), uiState.hoverOnTap) {
+                    onEvent(EditorSettingsUiEvent.HoverOnTapToggled)
+                },
                 SwitchSpec(stringRes(R.string.settings_fast_scroll_tip), stringRes(R.string.settings_fast_scroll_tip_desc), uiState.fastScrollLineTip) {
                     onEvent(EditorSettingsUiEvent.FastScrollTipToggled)
                 },

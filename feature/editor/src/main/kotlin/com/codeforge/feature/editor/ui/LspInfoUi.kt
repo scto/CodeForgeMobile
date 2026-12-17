@@ -191,13 +191,6 @@ fun HoverSheet(
     palette: HoverPalette? = null,
     onDismiss: () -> Unit
 ) {
-    val colors = rememberPalette(palette)
-    val blocks = remember(text) { parseHoverBlocks(text) }
-    val pkg = remember(text) { KotlinSignatureParser.packageOf(text) }
-    // Erster parsebarer Codeblock → strukturierte Signaturkarte; übrige Blöcke wie bisher
-    val parsed = remember(blocks) {
-        blocks.withIndex().firstNotNullOfOrNull { (i, b) -> if (b.isCode) KotlinSignatureParser.parse(b.text)?.let { i to it } else null }
-    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),
@@ -212,33 +205,60 @@ fun HoverSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                blocks.forEachIndexed { index, block ->
-                    if (parsed != null && parsed.first == index) {
-                        HoverSignatureCard(parsed.second, pkg, colors)
-                    } else if (block.isCode) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = colors.background,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                        ) {
-                            Text(
-                                text = block.text,
-                                color = colors.text,
-                                fontFamily = FontFamily.Monospace,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = block.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                }
+                HoverContent(text = text, palette = palette)
             }
         }
+    }
+}
+
+/**
+ * Inhalt einer Hover-Antwort: erste parsebare Kotlin-Signatur als Karte, übrige Code-Blöcke in Monospace, Text als
+ * Absatz. [compact] (Karte im Editor) nutzt kleinere Schrift und Abstände.
+ */
+@Composable
+fun HoverContent(text: String, modifier: Modifier = Modifier, palette: HoverPalette? = null, compact: Boolean = false) {
+    val colors = rememberPalette(palette)
+    val blocks = remember(text) { parseHoverBlocks(text) }
+    val pkg = remember(text) { KotlinSignatureParser.packageOf(text) }
+    // Erster parsebarer Codeblock → strukturierte Signaturkarte; übrige Blöcke wie bisher
+    val parsed = remember(blocks) {
+        blocks.withIndex().firstNotNullOfOrNull { (i, b) -> if (b.isCode) KotlinSignatureParser.parse(b.text)?.let { i to it } else null }
+    }
+    Column(modifier) {
+        blocks.forEachIndexed { index, block ->
+            if (parsed != null && parsed.first == index) {
+                HoverSignatureCard(parsed.second, pkg, colors)
+            } else {
+                HoverBlockView(block, colors, compact)
+            }
+        }
+    }
+}
+
+// Ein Code- oder Textblock einer Hover-Antwort.
+@Composable
+private fun HoverBlockView(block: HoverBlock, colors: HoverPalette, compact: Boolean) {
+    val gap = if (compact) 6.dp else 8.dp
+    if (block.isCode) {
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = colors.background,
+            modifier = Modifier.fillMaxWidth().padding(bottom = gap)
+        ) {
+            Text(
+                text = block.text,
+                color = colors.text,
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(if (compact) 8.dp else 12.dp)
+            )
+        }
+    } else {
+        Text(
+            text = block.text,
+            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(bottom = gap)
+        )
     }
 }
 

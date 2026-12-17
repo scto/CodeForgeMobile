@@ -121,6 +121,8 @@ data class EditorDisplaySettings(
     val diagnosticStyle: Int = 0,
     /** Typ- und Parameterhinweise des Sprachservers im Text. */
     val inlayHints: Boolean = true,
+    /** Tipp auf ein Symbol zeigt nach kurzer Pause die Hover-Dokumentation als Karte im Editor. */
+    val hoverOnTap: Boolean = true,
     /** Maus/Touchpad-Modus: 0 = automatisch, 1 = immer, 2 = nie. */
     val mouseMode: Int = 0,
     /** Auswahlgriffe: 0 = Tropfen, 1 = seitlicher Tropfen. */
@@ -171,6 +173,9 @@ fun SoraCodeEditor(
     pluginTests: List<TestTarget> = emptyList(),
     previewTargets: List<com.codeforge.feature.editor.overlay.PreviewGutterTarget> = emptyList(),
     onCaretChanged: (CaretSnapshot) -> Unit = {},
+    hoverPopup: com.codeforge.feature.editor.overlay.HoverPopupState? = null,
+    onTapAt: (line: Int, col: Int) -> Unit = { _, _ -> },
+    onExpandHover: () -> Unit = {},
     onPreviewGutterClick: (String) -> Unit = {},
     textActions: List<EditorTextAction> = emptyList(),
     onTextAction: (String) -> Unit = {},
@@ -250,6 +255,7 @@ fun SoraCodeEditor(
     // Test-Symbole in der Randspalte (sora-Symbolspalte), Tipp öffnet die Test-Aktionen.
     val currentOnPreviewClick by androidx.compose.runtime.rememberUpdatedState(onPreviewGutterClick)
     val currentOnCaretChanged by androidx.compose.runtime.rememberUpdatedState(onCaretChanged)
+    val currentOnTapAt by androidx.compose.runtime.rememberUpdatedState(onTapAt)
     val gutterIcons = remember(path) {
         com.codeforge.feature.editor.overlay.TestGutterIcons(
             context,
@@ -338,6 +344,10 @@ fun SoraCodeEditor(
                 subscribeEvent<io.github.rosemoe.sora.event.SelectionChangeEvent> { event, _ ->
                     val cursor = event.editor.cursor
                     currentOnCaretChanged(CaretSnapshot(cursor.left, cursor.left, cursor.right))
+                    // Tipp ohne Auswahl: Hover-Karte anfragen (die App prüft, ob ein Symbol getroffen wurde).
+                    if (event.cause == io.github.rosemoe.sora.event.SelectionChangeEvent.CAUSE_TAP && !cursor.isSelected) {
+                        currentOnTapAt(cursor.leftLine, cursor.leftColumn)
+                    }
                 }
 
                 // --- Snippet-Variablen-Resolver ($TM_FILENAME, $PACKAGE, $CLASSNAME, $CURRENT_YEAR, $CLIPBOARD) ---
@@ -459,6 +469,13 @@ fun SoraCodeEditor(
             pausedLine = pausedLine
         )
     }
+
+    com.codeforge.feature.editor.overlay.HoverPopupLayer(
+        editor = overlayEditor,
+        state = hoverPopup,
+        palette = remember(overlayEditor, settings.textmateTheme) { controller.hoverPalette() },
+        onExpand = onExpandHover,
+    )
 
     com.codeforge.feature.editor.overlay.GutterTapLayer(
         editor = overlayEditor,

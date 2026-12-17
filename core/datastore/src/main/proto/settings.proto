@@ -165,6 +165,8 @@ message EditorConfig {
   int32 fold_icon_size_percent = 61;
   // Code-Faltung: Abstand um das Faltsymbol in % der Zeilenhöhe, gespeichert als Wert + 1 (0 = Standard 35).
   int32 fold_padding_stored = 62;
+  // Hover-Karte beim Antippen eines Symbols aus (Standard false = an).
+  bool hover_on_tap_disabled = 63;
 }
 
 

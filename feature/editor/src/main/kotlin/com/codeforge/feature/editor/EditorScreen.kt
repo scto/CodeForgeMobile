@@ -589,6 +589,9 @@ fun EditorRoute(
                                 previewTargets = uiState.previewGutter,
                                 onPreviewGutterClick = { viewModel.onEvent(EditorUiEvent.ShowComposePreview(it)) },
                                 onCaretChanged = { viewModel.onEvent(EditorUiEvent.CaretChanged(it)) },
+                                hoverPopup = uiState.hoverPopup,
+                                onTapAt = { line, col -> viewModel.onEvent(EditorUiEvent.TapAt(line, col)) },
+                                onExpandHover = { viewModel.onEvent(EditorUiEvent.ExpandHoverPopup) },
                                 pluginTests = uiState.activePluginTests,
                                 textActions = textActions,
                                 onTextAction = { id ->

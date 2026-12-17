@@ -80,6 +80,8 @@ data class EditorSettingsUiState(
     /** 0 = Wellenlinie, 1 = Linie, 2 = Doppellinie, 3 = keine. */
     val diagnosticStyle: Int = 0,
     val inlayHints: Boolean = true,
+    /** Hover-Dokumentation als Karte beim Antippen eines Symbols. */
+    val hoverOnTap: Boolean = true,
     /** 0 = automatisch, 1 = immer, 2 = nie. */
     val mouseMode: Int = 0,
     /** 0 = Tropfen, 1 = seitlicher Tropfen. */
@@ -207,6 +209,8 @@ sealed interface EditorSettingsUiEvent {
     data class DiagnosticStyleChanged(val style: Int) : EditorSettingsUiEvent
     /** Inlay-Hints umgeschaltet. */
     data object InlayHintsToggled : EditorSettingsUiEvent
+    /** Hover-Karte beim Antippen ein/aus. */
+    data object HoverOnTapToggled : EditorSettingsUiEvent
     /** Zeilennummer beim schnellen Scrollen umgeschaltet. */
     data object FastScrollTipToggled : EditorSettingsUiEvent
     /** Faltmarken als Linien umgeschaltet. */

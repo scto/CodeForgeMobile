@@ -89,6 +89,7 @@ class EditorSettingsViewModel internal constructor(
                 lineNumberSelectsLine = settings.editor.lineNumberClickSelectsLine,
                 diagnosticStyle = settings.editor.diagnosticStyle,
                 inlayHints = !settings.editor.inlayHintsDisabled,
+                hoverOnTap = !settings.editor.hoverOnTapDisabled,
                 mouseMode = settings.editor.mouseMode,
                 selectionHandleStyle = settings.editor.selectionHandleStyle,
                 fastScrollLineTip = !settings.editor.fastScrollTipHidden,
@@ -287,6 +288,9 @@ class EditorSettingsViewModel internal constructor(
                 }
                 EditorSettingsUiEvent.InlayHintsToggled -> settingsRepository.updateEditor {
                     it.toBuilder().setInlayHintsDisabled(!it.inlayHintsDisabled).build()
+                }
+                EditorSettingsUiEvent.HoverOnTapToggled -> settingsRepository.updateEditor {
+                    it.toBuilder().setHoverOnTapDisabled(!it.hoverOnTapDisabled).build()
                 }
                 EditorSettingsUiEvent.FastScrollTipToggled -> settingsRepository.updateEditor {
                     it.toBuilder().setFastScrollTipHidden(!it.fastScrollTipHidden).build()

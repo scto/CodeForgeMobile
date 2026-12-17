@@ -3538,4 +3538,6 @@
     <string name="store_code_badge">Kode</string>
     <string name="store_code_hint">Kode-plugin: kører med alle appens rettigheder. Installation fra butikken er tilladt under Indstillinger → Debug.</string>
     <string name="store_code_confirm">Dette er et kode-plugin. Det kører i CodeForge med alle appens rettigheder og kan læse og ændre projekter, filer og indstillinger. Installer det kun, hvis du stoler på udgiveren. Nødvendige programmer installeres bagefter.</string>
+    <string name="settings_hover_on_tap">Dokumentation ved tryk</string>
+    <string name="settings_hover_on_tap_desc">Tryk på et symbol (funktion, klasse, variabel) for at se dets dokumentation fra sprogserveren som et lille kort over linjen. Tryk på kortet for den fulde visning; skrivning eller tryk andetsteds lukker det.</string>
 </resources>

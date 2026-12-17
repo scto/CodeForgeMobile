@@ -141,6 +141,7 @@ class EditorViewModel @Inject constructor(
         _uiState.value.openFiles.firstOrNull { it.isDirty && File(it.path).absoluteFile.normalize().path == path }?.content
     }
     private var quickOpenJob: Job? = null
+    private var hoverPopupJob: Job? = null
 
     // Plugin-API 5: Editor-Zustand, Aufträge und Befehle `cfm.editor.*`; `null` ohne Plugin-System (Tests).
     private val ideConnector: com.codeforge.feature.editor.plugin.EditorIdeConnector? = ideEditor?.let {
@@ -666,6 +667,7 @@ class EditorViewModel @Inject constructor(
                         lineNumberSelectsLine = settings.editor.lineNumberClickSelectsLine,
                         diagnosticStyle = settings.editor.diagnosticStyle,
                         inlayHints = !settings.editor.inlayHintsDisabled,
+                        hoverOnTap = !settings.editor.hoverOnTapDisabled,
                         mouseMode = settings.editor.mouseMode,
                         selectionHandleStyle = settings.editor.selectionHandleStyle,
                         fastScrollLineTip = !settings.editor.fastScrollTipHidden,
@@ -754,7 +756,10 @@ class EditorViewModel @Inject constructor(
     /** Verarbeitet eine Aktion des Nutzers. */
     fun onEvent(event: EditorUiEvent) {
         when (event) {
-            is EditorUiEvent.OpenFile -> openFile(event.path)
+            is EditorUiEvent.OpenFile -> {
+                dismissHoverPopup()
+                openFile(event.path)
+            }
             is EditorUiEvent.RunPluginCommand -> viewModelScope.launch {
                 pluginUi?.runCommand(event.pluginId, event.commandId, _uiState.value.activeFile?.path)
                     ?.onFailure {
@@ -764,8 +769,14 @@ class EditorViewModel @Inject constructor(
             is EditorUiEvent.CloseTab -> closeTab(event.index)
             is EditorUiEvent.CloseOtherTabs -> closeTabs(keepIndex = event.keepIndex)
             EditorUiEvent.CloseAllTabs -> closeTabs(keepIndex = null)
-            is EditorUiEvent.SelectTab -> selectTab(event.index)
-            is EditorUiEvent.TextChanged -> updateBuffer(event.text)
+            is EditorUiEvent.SelectTab -> {
+                dismissHoverPopup()
+                selectTab(event.index)
+            }
+            is EditorUiEvent.TextChanged -> {
+                dismissHoverPopup()
+                updateBuffer(event.text)
+            }
             is EditorUiEvent.FormatCode -> formatCode(event.range)
             EditorUiEvent.RunLspFormat -> formatCode(null)
             EditorUiEvent.Save -> saveActive()
@@ -923,6 +934,9 @@ class EditorViewModel @Inject constructor(
             EditorUiEvent.DismissReferences -> _uiState.update { it.copy(isReferencesSheetVisible = false) }
             is EditorUiEvent.ShowHover -> showHover(event.line, event.col)
             EditorUiEvent.DismissHover -> _uiState.update { it.copy(hoverText = null) }
+            is EditorUiEvent.TapAt -> requestHoverPopup(event.line, event.col)
+            EditorUiEvent.DismissHoverPopup -> dismissHoverPopup()
+            EditorUiEvent.ExpandHoverPopup -> _uiState.update { s -> s.copy(hoverText = s.hoverPopup?.text, hoverPopup = null) }
             is EditorUiEvent.GoToTypeDefinition -> goToLocations(event.line, event.col, null, R.string.lsp_type_definition_not_found) { path, pos ->
                 lspClient.requestTypeDefinition(path, pos)
             }
@@ -2086,6 +2100,35 @@ class EditorViewModel @Inject constructor(
         val ctx = editorContextAt(path, line, col) ?: return emptyList()
         return query(bridge, ctx)
     }
+
+    private fun dismissHoverPopup() {
+        hoverPopupJob?.cancel()
+        hoverPopupJob = null
+        if (_uiState.value.hoverPopup != null) _uiState.update { it.copy(hoverPopup = null) }
+    }
+
+    // Tipp auf ein Symbol: nach kurzer Pause still nachfragen (kein Hinweis, wenn der Server nichts weiß). Ein
+    // neuer Tipp oder eine Textänderung bricht ab; Antworten für eine überholte Position werden verworfen.
+    private fun requestHoverPopup(line: Int, col: Int) {
+        dismissHoverPopup()
+        val active = hoverTarget(line, col) ?: return
+        hoverPopupJob = viewModelScope.launch {
+            delay(com.codeforge.feature.editor.overlay.HoverPopupRules.DELAY_MS)
+            val text = lspClient.requestHover(active.path, LspPosition(line, col)).getOrNull()?.contents?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: pluginHover(active.path, line, col)?.takeIf { it.isNotBlank() }
+                ?: return@launch
+            if (_uiState.value.activeFile?.path != active.path) return@launch
+            _uiState.update { it.copy(hoverPopup = com.codeforge.feature.editor.overlay.HoverPopupState(line, col, text)) }
+        }
+    }
+
+    // Aktive Datei, wenn die Karte eingeschaltet ist und an Zeile/Spalte ein Bezeichner steht; sonst null.
+    private fun hoverTarget(line: Int, col: Int) = _uiState.value.takeIf { it.displaySettings.hoverOnTap }?.activeFile
+        ?.takeIf { file ->
+            val lineText = file.content.lineSequence().drop(line).firstOrNull().orEmpty()
+            com.codeforge.feature.editor.overlay.HoverPopupRules.isOnIdentifier(lineText, col)
+        }
 
     private fun showHover(line: Int, col: Int) = viewModelScope.launch {
         val active = _uiState.value.activeFile ?: return@launch

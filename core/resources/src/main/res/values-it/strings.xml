@@ -3512,4 +3512,6 @@
     <string name="store_code_badge">Codice</string>
     <string name="store_code_hint">Plugin di codice: gira con tutti i permessi dell’app. L’installazione dallo store è consentita in Impostazioni → Debug.</string>
     <string name="store_code_confirm">Questo è un plugin di codice. Gira in CodeForge con tutti i permessi dell’app e può leggere e modificare progetti, file e impostazioni. Installalo solo se ti fidi dell’autore. I programmi necessari vengono installati dopo.</string>
+    <string name="settings_hover_on_tap">Documentazione al tocco</string>
+    <string name="settings_hover_on_tap_desc">Tocca un simbolo (funzione, classe, variabile) per vedere la sua documentazione dal server di linguaggio in una piccola scheda sopra la riga. Tocca la scheda per la vista completa; scrivere o toccare altrove la chiude.</string>
 </resources>
