@@ -117,6 +117,28 @@ while IFS= read -r -d '' f; do
     large_debs+=("$f")
 done < <(find "${REPO_DIR}/pool" -type f -name '*.deb' -size "+${THRESHOLD_MIB}M" -print0)
 
+# Pakete, von denen andere Pakete im Pool abhängen, bleiben im Index: apt löst Abhängigkeiten nur über den Index auf,
+# die App lädt ausgelagerte Pakete nur, wenn sie direkt verlangt werden (oder Abhängigkeit eines ausgelagerten Pakets sind).
+needed_file=$(mktemp)
+find "${REPO_DIR}/dists" -type f -name Packages -print0 2>/dev/null | xargs -0 -r cat | awk '
+    /^Package: /    { pkg = $2 }
+    /^(Pre-)?Depends: / {
+        line = $0; sub(/^(Pre-)?Depends: /, "", line); n = split(line, parts, /[,|]/)
+        for (i = 1; i <= n; i++) { d = parts[i]; sub(/\(.*/, "", d); gsub(/[[:space:]]/, "", d); sub(/:.*/, "", d)
+            if (d != "" && d != pkg) print d }
+    }' | sort -u > "${needed_file}"
+kept=()
+filtered=()
+for deb in "${large_debs[@]}"; do
+    name=$(dpkg-deb -f "${deb}" Package 2>/dev/null || basename "${deb}" | cut -d'_' -f1)
+    if grep -qxF "${name}" "${needed_file}"; then kept+=("$(basename "${deb}")"); else filtered+=("${deb}"); fi
+done
+rm -f "${needed_file}"
+if [ "${#kept[@]}" -gt 0 ]; then
+    echo "Bleiben im Pool (andere Pakete hängen davon ab): ${kept[*]}"
+fi
+large_debs=("${filtered[@]}")
+
 total_large_count=${#large_debs[@]}
 echo "Gefundene Pakete > ${THRESHOLD_MIB} MiB: ${total_large_count}"
 
