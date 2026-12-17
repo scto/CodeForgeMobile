@@ -11,7 +11,8 @@ ktlint = "14.2.0"
 detekt = "2.0.0-alpha.5"
 coreKtx = "1.13.1"
 lifecycle = "2.8.6"
-composeBom = "2025.09.00"
+# libs.versions.toml
+composeBom = "2026.08.00" # oder neuer
 material3Adaptive = "1.1.0"
 hilt = "2.59.2"
 hiltNavigationCompose = "1.2.0"
