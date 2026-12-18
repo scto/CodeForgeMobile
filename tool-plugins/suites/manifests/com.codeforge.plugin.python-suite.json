@@ -282,10 +282,14 @@
         "hover",
         "signatureHelp",
         "codeActions",
+        "formatting",
         "inlayHints",
         "navigation",
         "rename",
-        "highlights"
+        "highlights",
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": []
     },

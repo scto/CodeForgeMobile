@@ -188,6 +188,7 @@
     "lsp",
     "protols"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -196,9 +197,16 @@
         "completion",
         "diagnostics",
         "hover",
+        "signatureHelp",
+        "codeActions",
         "formatting",
+        "inlayHints",
         "navigation",
-        "rename"
+        "rename",
+        "highlights",
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": []
     },

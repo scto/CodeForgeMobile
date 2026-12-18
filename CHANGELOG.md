@@ -19,18 +19,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Editor: document highlights, linked editing, code lens and document links from language servers.
 - **AIDL-Sprachserver: Umbenennen** – Typen und Methoden lassen sich projektweit umbenennen (offene und indizierte
   Dateien). / AIDL language server: rename across the workspace.
-- **Sprach-Suites 1.6.0 (Kotlin 1.6.2)** – Fähigkeiten-Listen je Server korrigiert und um die neuen Funktionen
-  ergänzt; Suites mit neuen Funktionen setzen CodeForgeMobile 3.15.12 voraus. / Language suites: corrected capability
-  lists, new editor features (require app 3.15.12).
+- **Sprach-Suites 1.6.0 (Kotlin 1.6.2)** – jede Suite bietet jetzt alle 13 Sprachserver-Fähigkeiten an; genutzt wird,
+  was der laufende Server beim Start meldet. Die Suites setzen CodeForgeMobile 3.15.12 voraus. / Language suites:
+  every suite offers all 13 capabilities (used when the server supports them); requires app 3.15.12.
 - **Editor: Hover-Dokumentation beim Antippen** – tippt man auf eine Funktion, Klasse oder Variable, erscheint nach
   kurzer Pause die Dokumentation des Sprachservers als kleine Karte direkt über der Zeile (darunter, wenn oben kein
   Platz ist); sie wandert beim Scrollen mit. Tippen auf die Karte öffnet die volle Ansicht, Schreiben oder Tippen
   woanders schließt sie. Abschaltbar unter Einstellungen → Editor → „Dokumentation beim Antippen“. / Editor: tapping a
   symbol shows its hover documentation as a small card above the line (can be turned off in the editor settings).
-- **Einstellungen → Debug: „Code-Plugins aus dem Store“** – eingeschaltet (nach Rückfrage) lassen sich Code-Plugins
-  direkt aus dem Store installieren: Download mit SHA-256-Prüfung, VirusTotal falls aktiv, Rückfrage vor jeder
-  Installation, danach wie beim Sideload. Ausgeschaltet (Standard) bleibt es beim Sideload über „+“. / New debug
-  switch to install code plugins directly from the store (off by default: sideload only).
+- **Code-Plugins direkt aus dem Store** – Code-Plugins lassen sich jetzt standardmäßig direkt aus dem Store
+  installieren: Download mit SHA-256-Prüfung, VirusTotal falls aktiv, Rückfrage vor jeder Installation. Wer nur
+  Sideload über „+“ möchte, schaltet unter Einstellungen → Debug „Code-Plugins aus dem Store“ aus. / Code plugins
+  install directly from the store by default (sideload-only can be chosen in the debug settings).
 
 ### Behoben
 - **Absturz bei der Zurück-Geste: „IndexOutOfBoundsException: Index -1 out of bounds for length 1“** – bekannter

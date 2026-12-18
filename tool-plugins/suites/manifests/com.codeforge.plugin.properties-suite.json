@@ -156,6 +156,7 @@
     "lsp",
     "config"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -164,9 +165,16 @@
         "completion",
         "diagnostics",
         "hover",
+        "signatureHelp",
         "codeActions",
         "formatting",
-        "navigation"
+        "inlayHints",
+        "navigation",
+        "rename",
+        "highlights",
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": [
         "logLevel"

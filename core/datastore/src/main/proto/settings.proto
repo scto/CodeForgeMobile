@@ -209,6 +209,10 @@ message DebugConfig {
   int32 log_max_files = 2;
   // Abgeschlossene Log-Dateien als .zip ablegen.
   bool log_compress = 3;
-  // Code-Plugins (ohne Sandbox) direkt aus dem Store installieren; aus = nur per Sideload („+“).
-  bool store_code_plugins = 4;
+  // Feld 4 (store_code_plugins, nie veröffentlicht) ersetzt durch Feld 5 mit umgekehrter Bedeutung.
+  reserved 4;
+  reserved "store_code_plugins";
+  // Standard (false) = Code-Plugins (ohne Sandbox) direkt aus dem Store installierbar. true = nur per Sideload („+“).
+  // Negiert gespeichert, damit der Proto-Default ohne Migration „aus dem Store“ bedeutet.
+  bool sideload_code_plugins_only = 5;
 }

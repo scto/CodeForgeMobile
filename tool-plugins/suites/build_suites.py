@@ -139,49 +139,48 @@ exec "$b" "$@"
 """
 VERSION = "1.6.0"
 NATIVE, SHELL = "native", "shell"
-# Fähigkeiten, die der jeweilige Sprachserver bietet (je ein Schalter in den Suite-Einstellungen).
-# Zusätzliche Fähigkeiten ab App 3.15.12 (Hervorhebung, verknüpftes Bearbeiten, Code-Lens, Dokument-Links).
+# Fähigkeiten je Suite (je ein Schalter in den Suite-Einstellungen). Jede Suite meldet alle Fähigkeiten: Die App schickt
+# eine Anfrage ohnehin nur, wenn der laufende Sprachserver die Fähigkeit in `initialize` meldet. So nutzt jeder Server
+# alles, was er kann – auch Fähigkeiten, die erst eine neuere Server-Version mitbringt.
+# Hervorhebung, verknüpftes Bearbeiten, Code-Lens und Dokument-Links gibt es ab App 3.15.12.
 HL, LINKED, LENS, LINKS = "highlights", "linkedEditing", "codeLens", "documentLinks"
 EXTRA_FEATURES_MIN_HOST = "3.15.12"
 ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
-                "navigation", "rename"]
-FEATURES = {
-    "kotlin": ALL_FEATURES + [HL],
-    "java": ALL_FEATURES + [HL, LENS],
-    "xml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL, LINKED, LENS, LINKS],
-    "dart": ALL_FEATURES + [HL],
-    "json": ["completion", "diagnostics", "hover", "formatting", "navigation", LINKS],
-    "bash": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL],
-    "python": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "inlayHints", "navigation", "rename", HL],
-    "cpp": ALL_FEATURES + [HL, LINKS],
-    "lua": ALL_FEATURES + [HL],
-    "zig": ALL_FEATURES + [HL],
-    "flutter": ALL_FEATURES + [HL],
-    "yaml": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", LENS, LINKS],
-    "toml": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename", LINKS],
-    "typescript": ALL_FEATURES + [HL],
-    "rust": ALL_FEATURES + [HL, LENS],
-    # Eigene Sprachserver (lsp-servers/, Rust) – wie sie ihre Fähigkeiten melden.
-    "aidl": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL],
-    "properties": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation"],
-    "log": ["diagnostics", "hover", "navigation", HL, LINKS],
-    "smali": ["completion", "diagnostics", "hover", "navigation", "rename", HL],
-    # Groovy und VS-Code-Sprachserver
-    "groovy": ["completion", "diagnostics", "hover", "signatureHelp", "navigation", "rename"],
-    "html": ["completion", "hover", "formatting", "navigation", "rename", HL, LINKED, LINKS],
-    "css": ["completion", "diagnostics", "hover", "codeActions", "formatting", "navigation", "rename", HL, LINKS],
-    "markdown": ["completion", "diagnostics", "hover", "codeActions", "navigation", "rename", LENS],
-    "go": ALL_FEATURES + [HL, LENS, LINKS],
-    "php": ["completion", "diagnostics", "hover", "signatureHelp", "formatting", "navigation", "rename", HL],
-    "sql": ["completion", "diagnostics", "codeActions"],
-    "dockerfile": ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "navigation", "rename", HL, LINKS],
-    # Web-Frameworks
-    "vue": ALL_FEATURES + [HL, LINKED],
-    "svelte": ALL_FEATURES + [HL, LINKED],
-    "astro": ALL_FEATURES + [HL, LINKED],
-    "gradle": ["completion", "diagnostics", "navigation"],
-    "protobuf": ["completion", "diagnostics", "hover", "formatting", "navigation", "rename"],
-}
+                "navigation", "rename", HL, LINKED, LENS, LINKS]
+FEATURES = {lang: ALL_FEATURES for lang in (
+    "kotlin",
+    "java",
+    "xml",
+    "dart",
+    "json",
+    "bash",
+    "python",
+    "cpp",
+    "lua",
+    "zig",
+    "flutter",
+    "yaml",
+    "toml",
+    "typescript",
+    "rust",
+    "aidl",
+    "properties",
+    "log",
+    "smali",
+    "groovy",
+    "html",
+    "css",
+    "markdown",
+    "go",
+    "php",
+    "sql",
+    "dockerfile",
+    "vue",
+    "svelte",
+    "astro",
+    "gradle",
+    "protobuf",
+)}
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
 LSP_SETTINGS = {"groovy": ["heapMb"], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
                 "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],

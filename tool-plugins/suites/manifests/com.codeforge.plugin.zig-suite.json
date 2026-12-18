@@ -307,7 +307,10 @@
         "inlayHints",
         "navigation",
         "rename",
-        "highlights"
+        "highlights",
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": []
     },

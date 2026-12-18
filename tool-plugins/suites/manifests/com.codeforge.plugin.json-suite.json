@@ -250,8 +250,15 @@
         "completion",
         "diagnostics",
         "hover",
+        "signatureHelp",
+        "codeActions",
         "formatting",
+        "inlayHints",
         "navigation",
+        "rename",
+        "highlights",
+        "linkedEditing",
+        "codeLens",
         "documentLinks"
       ],
       "settings": [

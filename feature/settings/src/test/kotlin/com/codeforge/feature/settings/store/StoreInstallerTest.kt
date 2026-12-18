@@ -71,7 +71,7 @@ class StoreInstallerTest {
     fun onlyHttpsPluginsWithHashAreInstallable() = runTest {
         assertFalse(item(null).isInstallablePlugin)
         assertFalse(item(goodHash, url = "http://example.org/p.zip").isInstallablePlugin)
-        assertFalse(item(goodHash, category = "plugin").isInstallablePlugin) // Code-Plugins nur per Sideload
+        assertTrue(item(goodHash, category = "plugin").isInstallablePlugin) // Code-Plugins standardmäßig aus dem Store
         assertTrue(item(goodHash, category = "theme").isInstallablePlugin)
         assertTrue(item(goodHash, category = "bundle").isInstallablePlugin)
         assertTrue(item(goodHash, category = "tool").isInstallablePlugin)
@@ -82,8 +82,8 @@ class StoreInstallerTest {
     }
 
     @Test
-    fun codePluginsNeedDebugSwitch() = runTest {
-        val code = item(goodHash, category = "plugin")
+    fun codePluginsFollowDebugSwitch() = runTest {
+        val code = item(goodHash, category = "plugin").copy(codeFromStore = false)
         assertTrue(code.needsSideload)
         assertFalse(code.isInstallablePlugin)
         val allowed = StoreCatalog(1, "", emptyList(), listOf(code, item(goodHash))).withCodeFromStore(true).items

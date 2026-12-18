@@ -6,7 +6,6 @@ import com.codeforge.core.domain.model.LspFeature
 import com.codeforge.core.domain.model.LspServerSettings
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class SuiteSettingsMapperTest {
@@ -27,6 +26,7 @@ class SuiteSettingsMapperTest {
         assertEquals(listOf("noBlanks"), parts.formatter?.settings?.map { it.key })
         assertEquals(emptyList<String>(), parts.general.map { it.key })
         assertEquals(m.contributes.commands.size, parts.commands.size)
-        assertFalse(LspFeature.SIGNATURE_HELP in parts.lsp?.features.orEmpty())
+        // Jede Suite meldet alle Fähigkeiten; was der Server kann, entscheidet er in `initialize`.
+        assertEquals(LspFeature.entries.toSet(), parts.lsp?.features.orEmpty().toSet())
     }
 }

@@ -40,7 +40,7 @@ class DebugSettingsViewModel @Inject constructor(
                         logEnabled = !settings.debug.logDisabled,
                         maxLogFiles = settings.debug.logMaxFiles.takeIf { n -> n > 0 } ?: CfmLogger.DEFAULT_MAX_LOG_FILES,
                         compressLogs = settings.debug.logCompress,
-                        storeCodePlugins = settings.debug.storeCodePlugins,
+                        storeCodePlugins = !settings.debug.sideloadCodePluginsOnly,
                     )
                 }
             }
@@ -74,7 +74,7 @@ class DebugSettingsViewModel @Inject constructor(
                 _uiState.update { it.copy(lastMessage = DebugMessage.LogsCleared(count)) }
             }
             is DebugSettingsUiEvent.StoreCodePluginsChanged -> viewModelScope.launch {
-                settingsRepository.updateDebug { it.toBuilder().setStoreCodePlugins(event.enabled).build() }
+                settingsRepository.updateDebug { it.toBuilder().setSideloadCodePluginsOnly(!event.enabled).build() }
             }
             DebugSettingsUiEvent.RefreshStats -> refreshStats()
             DebugSettingsUiEvent.MessageShown -> _uiState.update { it.copy(lastMessage = null) }

@@ -216,6 +216,7 @@
     "lsp",
     "tree-sitter"
   ],
+  "minHostVersion": "3.15.12",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -223,7 +224,17 @@
       "features": [
         "completion",
         "diagnostics",
-        "codeActions"
+        "hover",
+        "signatureHelp",
+        "codeActions",
+        "formatting",
+        "inlayHints",
+        "navigation",
+        "rename",
+        "highlights",
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": []
     },

@@ -41,7 +41,7 @@ class StoreViewModel @Inject constructor(
     val uiState: StateFlow<StoreUiState> = _uiState.asStateFlow()
 
     // Debug-Einstellung „Code-Plugins aus dem Store“: markiert Code-Plugins im Katalog als direkt installierbar.
-    @Volatile private var codeFromStore = false
+    @Volatile private var codeFromStore = true
 
     // Sortierung bleibt über App-Starts erhalten (Standard A–Z).
     private val sortPrefs = context.getSharedPreferences("store", android.content.Context.MODE_PRIVATE)
@@ -52,7 +52,7 @@ class StoreViewModel @Inject constructor(
         }
         load()
         viewModelScope.launch {
-            settings.appSettings.map { it.debug.storeCodePlugins }.distinctUntilChanged().collect { allow ->
+            settings.appSettings.map { !it.debug.sideloadCodePluginsOnly }.distinctUntilChanged().collect { allow ->
                 codeFromStore = allow
                 _uiState.update { it.copy(catalog = it.catalog?.withCodeFromStore(allow)) }
             }

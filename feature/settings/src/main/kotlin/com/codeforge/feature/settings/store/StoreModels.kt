@@ -52,20 +52,20 @@ data class StoreItem(
     val permissions: List<String> = emptyList(),
     /** Zweite Download-Adresse (GitHub Pages), falls die erste nicht erreichbar ist. */
     val mirrorUrl: String? = null,
-    /** `declarative`, `code` (nur Sideload) oder `sandbox` (Code im isolierten Prozess, installierbar). */
+    /** `declarative`, `code` (Code-Plugin) oder `sandbox` (Code im isolierten Prozess). */
     val kind: String = "",
     /** Auswahlgruppen eines Bundles (z. B. welcher Java-Sprachserver); vor der Installation abgefragt. */
     val packChoices: List<StorePackChoice> = emptyList(),
     /**
-     * Code-Plugins dürfen direkt aus dem Store installiert werden (Debug-Einstellung „Code-Plugins aus dem Store“).
-     * Setzt der Store selbst, nicht der Katalog.
+     * Code-Plugins dürfen direkt aus dem Store installiert werden (Standard; abschaltbar unter Debug → „Code-Plugins aus
+     * dem Store“). Setzt der Store selbst, nicht der Katalog.
      */
-    val codeFromStore: Boolean = false,
+    val codeFromStore: Boolean = true,
 ) {
     /** Sandbox-Plugin: Code läuft isoliert und darf aus dem Store installiert werden. */
     val isSandboxPlugin: Boolean get() = categoryId == PLUGIN_CATEGORY && kind == KIND_SANDBOX
 
-    /** Code-Plugin ohne Sandbox (standardmäßig nur Sideload). */
+    /** Code-Plugin ohne Sandbox (läuft mit den Rechten der App). */
     val isCodePlugin: Boolean get() = categoryId == PLUGIN_CATEGORY && !isSandboxPlugin
 
     /** Code-Plugin, das wegen [codeFromStore] direkt aus dem Store installiert werden darf. */
@@ -75,8 +75,8 @@ data class StoreItem(
     val needsSideload: Boolean get() = isCodePlugin && !codeFromStore
     /**
      * Direkt installierbar: deklarative Kategorie (Theme, Icons, Sprache, Grammatik, Snippets, LSP, Projektvorlage, Bundle),
-     * HTTPS-Download und SHA-256. Die Item-ID ist die Plugin-ID. Code-Plugins (Kategorie „plugin“) gibt es
-     * nur per manuellem Sideload; zusätzlich lehnt die Installation Archive mit ausführbarem Code ab.
+     * HTTPS-Download und SHA-256. Die Item-ID ist die Plugin-ID. Code-Plugins (Kategorie „plugin“) nur, solange
+     * [codeFromStore] gilt; sonst per Sideload.
      */
     /** Code-Tools führen Skripte aus, Code-Plugins laufen mit allen Rechten der App: die App fragt vorher nach. */
     val needsConfirmation: Boolean get() = categoryId == TOOL_CATEGORY || isStoreCodePlugin

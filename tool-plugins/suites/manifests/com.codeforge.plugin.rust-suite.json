@@ -328,7 +328,9 @@
         "navigation",
         "rename",
         "highlights",
-        "codeLens"
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": []
     },

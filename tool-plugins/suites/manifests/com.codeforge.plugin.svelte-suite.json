@@ -235,7 +235,9 @@
         "navigation",
         "rename",
         "highlights",
-        "linkedEditing"
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": [
         "heapMb"

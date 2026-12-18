@@ -23,7 +23,7 @@ data class DebugSettingsUiState(
     /** Onboarding wurde zurückgesetzt – die UI startet die App neu. */
     val restartPending: Boolean = false,
     /** Code-Plugins direkt aus dem Store installierbar (aus = nur Sideload). */
-    val storeCodePlugins: Boolean = false,
+    val storeCodePlugins: Boolean = true,
 )
 
 /** Einmalige Hinweise. */

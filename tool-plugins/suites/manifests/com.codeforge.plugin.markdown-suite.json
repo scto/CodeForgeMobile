@@ -268,10 +268,16 @@
         "completion",
         "diagnostics",
         "hover",
+        "signatureHelp",
         "codeActions",
+        "formatting",
+        "inlayHints",
         "navigation",
         "rename",
-        "codeLens"
+        "highlights",
+        "linkedEditing",
+        "codeLens",
+        "documentLinks"
       ],
       "settings": [
         "lspServer"
