@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.13] - 2026-12-18
+
 ### Neu
 - **Konfiguration grafisch bearbeiten** – neue Seite Einstellungen → System → „Konfigurationsdateien“ (Befehl
   „Konfiguration: grafisch bearbeiten“): settings.json, lsp.json und workspace.json in Reitern wie in VS Code, mit Suche,
