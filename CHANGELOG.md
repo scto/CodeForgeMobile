@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.12] - 2026-12-18
+
 ### Neu
 - **Editor: weitere Sprachserver-Fähigkeiten** – gleiche Symbole werden beim Antippen hervorgehoben (schreibende
   Zugriffe kräftiger), Start- und End-Tag ändern sich gemeinsam (verknüpftes Bearbeiten, z. B. HTML/XML/Vue),
