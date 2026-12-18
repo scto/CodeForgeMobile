@@ -55,7 +55,7 @@ class ConfigEditorViewModel @Inject constructor(
     private var defs: List<ConfigSettingDef> = emptyList()
 
     init {
-        viewModelScope.launch { contributions.contributions.collect { load() } }
+        viewModelScope.launch { contributions.allContributions.collect { load() } }
         viewModelScope.launch { config.config.collect { reloadText() } }
     }
 
@@ -97,7 +97,7 @@ class ConfigEditorViewModel @Inject constructor(
 
     private fun load() = viewModelScope.launch {
         val kind = _uiState.value.file
-        defs = ConfigSchema.build(kind, input(contributions.contributions.value))
+        defs = ConfigSchema.build(kind, input(contributions.allContributions.value))
         reloadText()
     }
 
@@ -142,7 +142,7 @@ class ConfigEditorViewModel @Inject constructor(
         plugins = c.settings.map { s ->
             SuiteConfigSource(s.pluginId, s.item.title ?: s.pluginId, s.item.items, emptyList())
         }.sortedBy { it.name.lowercase() },
-        servers = c.lspServers.map { it.item }.sortedBy { it.label.lowercase() },
+        servers = c.lspServers.map { it.item }.distinctBy { it.id }.sortedBy { it.label.lowercase() },
     )
 
     private companion object {

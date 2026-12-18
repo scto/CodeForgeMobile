@@ -165,7 +165,7 @@ object ConfigSchema {
                 ConfigSettingDef(base + "args", g, ConfigValueType.JSON, JsonArray(emptyList())),
                 ConfigSettingDef(base + "env", g, ConfigValueType.JSON, JsonObject(emptyMap())),
                 ConfigSettingDef(base + "initializationOptions", g, ConfigValueType.JSON, JsonObject(emptyMap())),
-            ) + leaves(LspSettingsDefaults.forServer(s.id), base + SETTINGS, g)
+            ) + leaves(LspServerTemplates.settingsOf(s.id) ?: LspSettingsDefaults.forServer(s.id), base + SETTINGS, g)
         }
 
     // Blätter der bekannten `settings`: Wahrheitswerte, Zahlen, Text; Listen und Objekte als JSON.

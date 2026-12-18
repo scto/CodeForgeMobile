@@ -128,6 +128,12 @@ interface ContributionRepository {
     /** Aktuelle Gesamtsicht der Contributions aller aktivierten Plugins. */
     val contributions: StateFlow<ActiveContributions>
 
+    /**
+     * Wie [contributions], aber ohne `whenSetting`-Filter: alle Sprachserver und Voraussetzungen, auch die gerade nicht
+     * gewählten (für Konfigurationsdateien und den Konfig-Editor).
+     */
+    val allContributions: StateFlow<ActiveContributions> get() = contributions
+
     /** Wirksame Einstellungen von [pluginId] (Werte des Nutzers, sonst Vorgaben) für `${'$'}{setting:key}`. */
     fun settingValues(pluginId: String): Map<String, String> =
         contributions.value.settings.firstOrNull { it.pluginId == pluginId }?.item?.items?.effectiveValues(emptyMap()).orEmpty()

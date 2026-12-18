@@ -56,7 +56,7 @@ class SuiteConfigSync @Inject constructor(
                 }
             }.distinctUntilChanged()
             val installed = plugins.get().installedPlugins.map { list -> list.map { it.id }.toSet() }
-            combine(contributions.get().contributions, installed, projectRoot) { active, ids, root ->
+            combine(contributions.get().allContributions, installed, projectRoot) { active, ids, root ->
                 Triple(sources(active), ids, root)
             }
                 .distinctUntilChanged()

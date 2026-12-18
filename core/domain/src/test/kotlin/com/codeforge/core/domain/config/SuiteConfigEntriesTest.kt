@@ -58,4 +58,34 @@ class SuiteConfigEntriesTest {
         assertEquals(text, out)
         assertNull(SuiteConfigEntries.sync("{ kaputt", IdeConfigFileKind.LSP, listOf(java), emptySet()))
     }
+
+    @Test
+    fun `old block is replaced`() {
+        val old = listOf(
+            "{",
+            "  // >>> com.codeforge.plugin.java-suite · von der Suite eingetragen, wird beim Deinstallieren entfernt",
+            """  "jdtls": { "settings": {} },""",
+            "  // <<< com.codeforge.plugin.java-suite",
+            "}",
+        ).joinToString("\n")
+        val out = SuiteConfigEntries.sync(old, IdeConfigFileKind.LSP, listOf(java), setOf(java.pluginId))!!
+        assertTrue(out.contains("· v${SuiteConfigEntries.VERSION} ·"))
+        assertTrue(out.contains("referencesCodeLens"))
+        assertEquals(1, Regex("\"jdtls\"").findAll(out).count())
+    }
+
+    @Test
+    fun `all templates are valid`() {
+        LspServerTemplates.servers.forEach { id ->
+            val text = "{ \"x\": ${LspServerTemplates.forServer(id)!!.value} }"
+            assertTrue(id, IdeConfigParser.parseObject(text) != null)
+        }
+        assertTrue("intellij" in LspServerTemplates.settingsOf("kotlin-lsp")!!)
+    }
+
+    @Test
+    fun `plugin template has comments`() {
+        val out = SuiteConfigEntries.sync("{}", IdeConfigFileKind.SETTINGS, listOf(java), setOf(java.pluginId))!!
+        assertTrue(out.contains("// Stil"))
+    }
 }

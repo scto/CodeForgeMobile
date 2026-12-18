@@ -11,9 +11,7 @@ import com.codeforge.core.domain.extension.LspServerContribution
 import com.codeforge.core.domain.extension.PluginSettingItem
 import com.codeforge.core.domain.extension.PluginSettingType
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 
 /** Welche der drei Dateien. */
 enum class IdeConfigFileKind { SETTINGS, LSP, WORKSPACE }
@@ -26,26 +24,31 @@ data class SuiteConfigSource(
     val lspServers: List<LspServerContribution>,
 )
 
-/** Ein Block: Objekt unter [path], Mitglieder, als Vorlage (Kommentar) oder wirksam. */
-data class SuiteConfigBlock(val path: List<String>, val members: List<Pair<String, JsonElement>>, val commented: Boolean)
+/** Ein Block: Objekt unter [path], Mitglieder als JSONC-Text, als Vorlage (Kommentar) oder wirksam. */
+data class SuiteConfigBlock(val path: List<String>, val members: List<RawMember>, val commented: Boolean)
 
 /**
  * Regeln für die Einträge:
  *
- * - **lsp.json:** je Sprachserver der Suite ein wirksamer Eintrag mit den `settings`, die der Server versteht
- *   (Startwerte aus [LspSettingsDefaults]); so lassen sie sich direkt anpassen.
- * - **settings.json:** die Einstellungen der Suite mit Vorgabewerten unter `plugins` – als Kommentar, denn ein
- *   wirksamer Eintrag hätte Vorrang vor der Einstellungsseite der Suite. Auskommentieren macht ihn wirksam.
+ * - **lsp.json:** je Sprachserver der Suite (auch die zur Wahl stehenden) ein wirksamer Eintrag aus
+ *   [LspServerTemplates]: `settings` mit allen wichtigen Schlüsseln, `env`/`args`, mögliche Werte als Kommentar.
+ * - **settings.json:** die Einstellungen der Suite mit Vorgabewerten, Titel und möglichen Werten unter `plugins` –
+ *   als Kommentar, denn ein wirksamer Eintrag hätte Vorrang vor der Einstellungsseite der Suite. Entfernen der
+ *   Kommentarzeichen macht ihn wirksam.
  * - **workspace.json** (geöffnetes Projekt): dieselben Vorlagen unter `plugins` und `lsp` für Werte nur dieses Projekts.
  *
  * Alle Blöcke sind markiert (`// >>> <plugin-id>` … `// <<< <plugin-id>`) und verschwinden beim Deinstallieren.
  */
 object SuiteConfigEntries {
-    /** Hinweis in der Blockmarke. */
-    const val NOTE = "von der Suite eingetragen, wird beim Deinstallieren entfernt"
+    /** Stand der Vorlagen; ältere Blöcke werden beim Abgleich ersetzt. */
+    const val VERSION = 2
+
+    /** Hinweis in der Blockmarke (mit Stand). */
+    const val NOTE = "v$VERSION · von der Suite eingetragen, wird beim Deinstallieren entfernt"
     private const val PLUGINS = "plugins"
     private const val LSP = "lsp"
-    private const val SETTINGS = "settings"
+    private const val COMMENT_GAP = "   "
+    private const val EMPTY_ENTRY = """{ "args": [], "env": {} }"""
 
     /** Blöcke von [source] für die Datei [kind]. */
     fun blocks(source: SuiteConfigSource, kind: IdeConfigFileKind): List<SuiteConfigBlock> = when (kind) {
@@ -58,35 +61,47 @@ object SuiteConfigEntries {
     }.filter { it.members.isNotEmpty() }
 
     /**
-     * Gleicht [text] (Inhalt der Datei [kind]) ab: Blöcke von Plugins, die nicht mehr [installed] sind, werden entfernt;
-     * aktive [sources] ohne Block bekommen einen. `null`, wenn der Text kein gültiges JSONC ist (dann nichts ändern).
+     * Gleicht [text] (Inhalt der Datei [kind]) ab: Blöcke von Plugins, die nicht mehr [installed] sind, werden entfernt,
+     * Blöcke eines älteren Stands ersetzt; aktive [sources] ohne Block bekommen einen. `null`, wenn der Text kein
+     * gültiges JSONC ist (dann nichts ändern).
      */
     fun sync(text: String, kind: IdeConfigFileKind, sources: List<SuiteConfigSource>, installed: Set<String>): String? {
         if (JsoncEdit.parse(text) == null) return null
-        var out = text
-        JsoncEdit.blockOwners(out).filter { it !in installed }.forEach { out = JsoncEdit.removeBlock(out, it) }
-        for (source in sources) {
-            if (JsoncEdit.hasBlock(out, source.pluginId)) continue
-            for (block in blocks(source, kind)) {
-                out = JsoncEdit.insertBlock(out, block.path, source.pluginId, NOTE, block.members, block.commented) ?: return null
+        var out: String? = text
+        JsoncEdit.blockOwners(text).filter { owner -> owner !in installed || isOutdated(text, owner) }
+            .forEach { owner -> out = out?.let { JsoncEdit.removeBlock(it, owner) } }
+        return sources.fold(out) { acc, source ->
+            if (acc == null || JsoncEdit.hasBlock(acc, source.pluginId)) {
+                acc
+            } else {
+                blocks(source, kind).fold<SuiteConfigBlock, String?>(acc) { cur, b ->
+                    cur?.let { JsoncEdit.insertRawBlock(it, b.path, source.pluginId, NOTE, b.members, b.commented) }
+                }
             }
         }
-        return out
     }
 
-    private fun lspMembers(source: SuiteConfigSource): List<Pair<String, JsonElement>> =
-        source.lspServers.map { server ->
-            server.id to buildJsonObject {
-                put(SETTINGS, LspSettingsDefaults.forServer(server.id) ?: JsonObject(emptyMap()))
-            }
-        }
+    private fun isOutdated(text: String, owner: String): Boolean =
+        JsoncEdit.blockHeader(text, owner)?.contains("· v$VERSION ·") != true
 
-    private fun pluginMembers(source: SuiteConfigSource): List<Pair<String, JsonElement>> {
+    // Alle Server der Suite (auch die gerade nicht gewählten), mit Vorlage oder leerem Eintrag.
+    private fun lspMembers(source: SuiteConfigSource): List<RawMember> = source.lspServers.distinctBy { it.id }.map { server ->
+        val template = LspServerTemplates.forServer(server.id)
+        RawMember(
+            key = server.id,
+            value = template?.value ?: EMPTY_ENTRY,
+            comment = template?.comment ?: server.label.ifBlank { server.id },
+        )
+    }
+
+    // Einstellungen der Suite mit Vorgabe, je Zeile Titel und mögliche Werte als Kommentar.
+    private fun pluginMembers(source: SuiteConfigSource): List<RawMember> {
         if (source.settings.isEmpty()) return emptyList()
-        val values = buildJsonObject {
-            source.settings.forEach { item -> put(item.key, item.jsonDefault()) }
+        val lines = source.settings.map { item ->
+            val options = item.options.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.value }?.let { " – Werte: $it" }.orEmpty()
+            "  \"${item.key}\": ${item.jsonDefault()},$COMMENT_GAP// ${item.title}$options"
         }
-        return listOf(source.pluginId to values)
+        return listOf(RawMember(source.pluginId, (listOf("{") + lines + "}").joinToString("\n"), source.name))
     }
 
     private fun PluginSettingItem.jsonDefault(): JsonElement = when (type) {
@@ -94,5 +109,4 @@ object SuiteConfigEntries {
         PluginSettingType.NUMBER -> default.toIntOrNull()?.let(::JsonPrimitive) ?: JsonPrimitive(default)
         else -> JsonPrimitive(default)
     }
-
 }

@@ -10,6 +10,9 @@ package com.codeforge.core.domain.config
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
+/** Mitglied als fertiger JSONC-Text: [value] darf Kommentare enthalten, [comment] steht als Zeile darüber. */
+data class RawMember(val key: String, val value: String, val comment: String? = null)
+
 /** Bearbeitet JSONC-Text an Ort und Stelle; ungültiger Text bleibt unverändert (Rückgabe `null`). */
 object JsoncEdit {
 
@@ -136,18 +139,37 @@ object JsoncEdit {
         note: String,
         members: List<Pair<String, JsonElement>>,
         commented: Boolean,
+    ): String? = insertRawBlock(text, path, owner, note, members.map { (k, v) -> RawMember(k, render(v, "")) }, commented)
+
+    /** Wie [insertBlock], aber mit fertigem JSONC-Text je Wert (Kommentare erlaubt, letzte Zeile ohne Kommentar). */
+    fun insertRawBlock(
+        text: String,
+        path: List<String>,
+        owner: String,
+        note: String,
+        members: List<RawMember>,
+        commented: Boolean,
     ): String? {
-        if (parse(text) == null) return null
-        val withPath = ensureObject(text, path) ?: return null
-        val target = objectAt(withPath, path) ?: return null
-        val fresh = members.filter { (key, _) -> target.member(key) == null }
-        if (fresh.isEmpty() || hasBlockIn(withPath, target, owner)) return if (withPath == text) text else withPath
-        val lines = fresh.map { (key, value) ->
-            val m = memberText(key, value)
-            if (commented) m.lines().joinToString("\n") { "// $it" } else m
+        val withPath = parse(text)?.let { ensureObject(text, path) }
+        val target = withPath?.let { objectAt(it, path) } ?: return null
+        val fresh = members.filter { target.member(it.key) == null }
+        val lines = fresh.map { m ->
+            val member = "\"${escape(m.key)}\": ${m.value},"
+            val body = if (commented) member.lines().joinToString("\n") { "// $it" } else member
+            (m.comment?.let { "// $it\n" } ?: "") + body
         }
-        return insertMembers(withPath, target, lines, header = "$OPEN_MARK$owner · $note", footer = "$CLOSE_MARK$owner")
+        return if (fresh.isEmpty() || hasBlockIn(withPath, target, owner)) {
+            withPath
+        } else {
+            insertMembers(withPath, target, lines, header = "$OPEN_MARK$owner · $note", footer = "$CLOSE_MARK$owner")
+        }
     }
+
+    /** Kopfzeile des Blocks von [owner] (ohne Marke) oder `null`. */
+    fun blockHeader(text: String, owner: String): String? = text.lineSequence()
+        .map { it.trim() }
+        .firstOrNull { it.startsWith(OPEN_MARK) && it.removePrefix(OPEN_MARK).substringBefore(' ') == owner }
+        ?.removePrefix(OPEN_MARK)
 
     // Ob im Objekt [obj] schon ein Block von [owner] steht.
     private fun hasBlockIn(text: String, obj: Obj, owner: String): Boolean =

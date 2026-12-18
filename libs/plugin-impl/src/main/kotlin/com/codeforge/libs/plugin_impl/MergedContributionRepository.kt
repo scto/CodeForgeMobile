@@ -56,6 +56,10 @@ class MergedContributionRepository @Inject constructor(
         combine(plugins.contributions, user.tools, conditionSettings) { c, u, stored -> merge(c, u, stored) }
             .stateIn(scope, SharingStarted.Eagerly, merge(plugins.contributions.value, user.tools.value, emptyMap()))
 
+    override val allContributions: StateFlow<ActiveContributions> =
+        combine(plugins.contributions, user.tools) { c, u -> c.withUserTools(u) }
+            .stateIn(scope, SharingStarted.Eagerly, plugins.contributions.value.withUserTools(user.tools.value))
+
     private fun merge(c: ActiveContributions, u: UserTools, stored: Map<String, Map<String, String>>): ActiveContributions =
         c.applySettingConditions { id ->
             val items = c.settings.firstOrNull { it.pluginId == id }?.item?.items.orEmpty()

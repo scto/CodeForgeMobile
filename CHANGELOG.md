@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+- **Vollständige Suite-Einträge in lsp.json, settings.json und workspace.json** – jede Sprach-Suite trägt jetzt für
+  **alle** ihre Sprachserver (auch die zur Wahl stehenden, z. B. kmp-lsp, Kotlin Language Server und Kotlin LSP)
+  vollständige Vorlagen ein: `settings` mit allen wichtigen Schlüsseln, `env`/`args`/`initializationOptions` und die
+  möglichen Werte als Kommentar (statt leerem `"settings": {}`). Die Suite-Einstellungen in settings.json und
+  workspace.json stehen mit Titel und möglichen Werten je Zeile. Ältere Blöcke werden beim nächsten Start ersetzt;
+  der Konfig-Editor zeigt dieselben Schlüssel. / Language suites now add complete, commented templates for all
+  their language servers and settings; older blocks are replaced automatically.
+
 ## [3.15.13] - 2026-12-18
 
 ### Neu
