@@ -91,6 +91,7 @@ fun SettingsHubRoute(
     onNavigateToGit: () -> Unit,
     onNavigateToSigning: () -> Unit = {},
     onNavigateToDebug: () -> Unit = {},
+    onNavigateToConfig: () -> Unit = {},
     onNavigateToHelp: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
     onNavigateToBasti: () -> Unit = {},
@@ -155,6 +156,7 @@ fun SettingsHubRoute(
                 SettingsEntry(R.string.data_privacy_title, Icons.Filled.Shield, onNavigateToDataPrivacy, R.string.settings_hub_data_privacy_summary),
                 SettingsEntry(R.string.settings_hub_projects_root, Icons.Filled.Folder, onNavigateToProjectsRoot, R.string.settings_hub_projects_root_summary),
                 SettingsEntry(R.string.settings_hub_terminal, Icons.Filled.Terminal, onNavigateToTerminal, R.string.settings_hub_terminal_summary),
+                SettingsEntry(R.string.settings_hub_config, Icons.Filled.Settings, onNavigateToConfig, R.string.settings_hub_config_summary),
                 SettingsEntry(R.string.settings_hub_debug, Icons.Filled.BugReport, onNavigateToDebug, R.string.settings_hub_debug_summary)
             ),
             pluginGroup = "system"

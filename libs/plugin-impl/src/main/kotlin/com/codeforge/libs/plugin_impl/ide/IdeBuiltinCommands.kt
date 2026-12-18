@@ -33,6 +33,7 @@ class IdeBuiltinCommands @Inject constructor(
     private val testRuns: TestRunRequestBridge,
     private val config: IdeConfigRepository,
     private val editorSync: IdeConfigEditorSync,
+    private val suiteConfigSync: SuiteConfigSync,
 ) {
     private val installed = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -45,6 +46,7 @@ class IdeBuiltinCommands @Inject constructor(
         registerOther()
         registerConfig()
         editorSync.start(scope)
+        suiteConfigSync.start(scope)
         scope.launch {
             host.settings.changes.collect { key -> host.bus.publish(IdeEvent(IdeTopics.SETTINGS_CHANGED, mapOf("key" to key))) }
         }
@@ -106,6 +108,9 @@ class IdeBuiltinCommands @Inject constructor(
 
     // settings.json, lsp.json, workspace.json (wie VS Code/Zed) und die Übernahme einer VS-Code-settings.json.
     private fun registerConfig() {
+        add("cfm.config.edit", "Konfiguration: grafisch bearbeiten (settings.json, lsp.json, workspace.json)", CONFIG) {
+            host.navigator.navigate(IdeNavTarget.Settings("config")); null
+        }
         add("cfm.config.openSettings", "Konfiguration: settings.json öffnen (global)", CONFIG) { open(config.settingsFile) }
         add("cfm.config.openLsp", "Konfiguration: lsp.json öffnen (Sprachserver)", CONFIG) { open(config.lspFile) }
         add("cfm.config.openWorkspace", "Konfiguration: workspace.json öffnen (Projekt)", CONFIG) {

@@ -134,7 +134,12 @@ class EditorViewModel @Inject constructor(
         com.codeforge.libs.command_palette_api.CommandPalette.EMPTY,
     // Virtuelles Dateisystem: Projektindex für „Datei schnell öffnen“, ungespeicherte Puffer für Suche/Agent.
     private val projectVfs: ProjectVfs? = null,
+    // Fehlende Programme der Plugins: deren Befehle bleiben aus der Palette.
+    private val pluginToolRunner: com.codeforge.core.domain.extension.PluginToolRunner? = null,
 ) : ViewModel() {
+
+    // Plugins, deren Programme (`requires`) fehlen; neu berechnet bei geänderten Beiträgen und beim Öffnen der Palette.
+    private val pluginsMissingTools = MutableStateFlow<Set<String>>(emptySet())
 
     // Ungespeicherte Puffer offener Tabs für Suche, Agent und Scanner sichtbar machen (VFS-Überlagerung).
     private val bufferRegistration: AutoCloseable? = projectVfs?.registerBufferSource { path ->
@@ -207,6 +212,13 @@ class EditorViewModel @Inject constructor(
 
     init {
         editorActions?.let(::observeLineAnnotations)
+    }
+
+    init {
+        // Fehlende Programme neu bestimmen, sobald Plugins dazukommen oder wegfallen.
+        contributionRepository?.let { repo ->
+            viewModelScope.launch { repo.contributions.map { c -> c.requires.size }.distinctUntilChanged().collect { refreshMissingTools() } }
+        }
     }
 
     init {
@@ -1837,7 +1849,18 @@ class EditorViewModel @Inject constructor(
         )
     }
 
+    private fun refreshMissingTools() {
+        val runner = pluginToolRunner ?: return
+        val ids = contributionRepository?.contributions?.value?.requires.orEmpty().map { it.pluginId }.toSet()
+        viewModelScope.launch(Dispatchers.IO) {
+            pluginsMissingTools.value = ids.filterTo(HashSet()) { id ->
+                runCatching { runner.missingRequirements(id).isNotEmpty() }.getOrDefault(false)
+            }
+        }
+    }
+
     private fun openCommandPalette(pluginCommands: List<PalettePluginCommand>) {
+        refreshMissingTools()
         val state = _uiState.value
         val root = projectRoot.value ?: state.activeFile?.path?.let { File(it).parent }
         // Fertige Einträge des Editors; alles Weitere leiten die Anbieter der Palette aus dem Kontext ab.
@@ -1876,7 +1899,20 @@ class EditorViewModel @Inject constructor(
         val hasSelection = lastCaret?.let { it.selectionStart != it.selectionEnd } == true
         // API 6: `requiresActiveFile`/`requiresSelection` aus `contributes.commands`.
         val unavailable = c.commands.filterNot { it.item.availableIn(state.activeFile != null, hasSelection) }.map { it.item.id }
-        return items.map { it.commandId }.filterTo(HashSet()) { it !in visible } + unavailable
+        // Tatsächliche Lage: Datei/Sprache, Projekt, Git, installierte Programme der Plugins.
+        val scene = com.codeforge.core.domain.extension.ide.CommandScene(
+            filePath = state.activeFile?.path,
+            projectRoot = root,
+            gitRepo = root != null && File(root, ".git").exists(),
+            hasSelection = hasSelection,
+            lspConnected = state.isLspConnected,
+            canFormat = state.activeFile != null,
+            pluginsMissingTools = pluginsMissingTools.value,
+            projectHas = { name -> root != null && File(root, name).exists() },
+        )
+        val situational = com.codeforge.core.domain.extension.ide.CommandAvailability
+            .hidden(ideCommands?.commands?.value.orEmpty(), c, scene)
+        return items.map { it.commandId }.filterTo(HashSet()) { it !in visible } + unavailable + situational
     }
 
     private fun runIdeCommand(id: String) = viewModelScope.launch {

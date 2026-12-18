@@ -38,6 +38,7 @@ internal fun settingsRouteFor(page: String?): String = when (page) {
     "codeStyle" -> Routes.SETTINGS_CODE_STYLE
     "composePreview" -> Routes.SETTINGS_COMPOSE_PREVIEW
     "debug" -> Routes.SETTINGS_DEBUG
+    "config" -> Routes.SETTINGS_CONFIG
     "about" -> Routes.SETTINGS_ABOUT
     else -> Routes.SETTINGS
 }

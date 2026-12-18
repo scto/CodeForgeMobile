@@ -72,6 +72,7 @@ internal object Routes {
     const val SETTINGS_COMPOSE_PREVIEW = "settings_compose_preview"
     const val SETTINGS_DEBUG = "settings_debug"
     const val SETTINGS_SYSTEM_INFO = "settings_system_info"
+    const val SETTINGS_CONFIG = "settings_config"
     const val SETTINGS_AI = "settings_ai"
     const val SETTINGS_PLUGIN_SECURITY = "settings_plugin_security"
     const val SETTINGS_HELP = "settings_help"
@@ -243,6 +244,7 @@ fun CodeForgeNavHost(
                 onNavigateToGit = { navController.navigate(Routes.SETTINGS_GIT) },
                 onNavigateToSigning = { navController.navigate(Routes.SETTINGS_SIGNING) },
                 onNavigateToDebug = { navController.navigate(Routes.SETTINGS_DEBUG) },
+                onNavigateToConfig = { navController.navigate(Routes.SETTINGS_CONFIG) },
                 onNavigateToAi = { navController.navigate(Routes.SETTINGS_AI) },
                 onNavigateToPluginSecurity = { navController.navigate(Routes.SETTINGS_PLUGIN_SECURITY) },
                 onNavigateToHelp = { navController.navigate(Routes.SETTINGS_HELP) },
@@ -383,6 +385,9 @@ fun CodeForgeNavHost(
                 onBack = { navigateBackOrStart() },
                 onOpenSystemInfo = { navController.navigate(Routes.SETTINGS_SYSTEM_INFO) }
             )
+        }
+        composable(Routes.SETTINGS_CONFIG) {
+            com.codeforge.feature.settings.config.ConfigEditorRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_SYSTEM_INFO) {
             com.codeforge.feature.settings.diagnostics.SystemInfoRoute(onBack = { navigateBackOrStart() })

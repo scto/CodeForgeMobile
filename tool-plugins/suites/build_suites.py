@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Baut die Sprach-Suiten (Plugin-API 6): je Sprache ein Plugin mit Sprachserver, Tree-sitter-Bibliothek und Queries,
 TextMate-Grammatik, Snippets, Formatierer, Befehlen für die Befehlspalette und eingeordneter Einstellungsseite.
@@ -844,7 +845,7 @@ def rust():
     lsp, _ = _lsp("rust-analyzer")
     cargo = lambda cid, title, cmd, kw, file=False: _cmd(cid, title, "cfm.terminal.run", {"command": cmd}, kw, file)
     return {
-        "lang": "rust", "name": "Rust Suite",
+        "lang": "rust", "name": "Rust Suite", "version": "1.6.1",
         "languages": [_language("rust", "rust", "src", "source.rust", "rust/syntaxes/rust.tmLanguage.json", ["rs"],
                                 ["highlights"])],
         "lsp": lsp,
@@ -855,7 +856,7 @@ def rust():
                     [("2018", "2018"), ("2021", "2021"), ("2024", "2024")]),
         ],
         # Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer) und clang als Linker.
-        "requires": [gen._r("pkg", "rust", "cargo"), gen._r("pkg", "clang", "clang")], "permissions": [NATIVE, SHELL],
+        "requires": [gen._r("pkg", "rust", "cargo"), gen._r("pkg", "rust-analyzer", "rust-analyzer"), gen._r("pkg", "clang", "clang")], "permissions": [NATIVE, SHELL],
         "provides": _store("rust-analyzer.lsp", "rustfmt.formatter", "rust-toolchain.tool", "rust.grammar",
                            "rust.snippets", "rust-pack.bundle"),
         "commands": [
@@ -1798,6 +1799,7 @@ def build(spec, out):
                                          "settings": [s["key"] for s in spec["settings"] if s["key"] not in lsp_keys]}
     m["hasSettings"].update({"languageFiles": True, "commands": True})
     pluginkit.dump_json(folder / "plugin.json", m)
+    _audit_requires(m)
     # Manifest ohne Binärdateien im Repo, damit Tests (core/domain, SuitePluginsValidTest) es gegen den Parser prüfen.
     pluginkit.dump_json(HERE / "manifests" / f"{pid}.json", m)
     return pluginkit.pack(folder, out / f"{pid}.zip", "tool-plugins/suites/build_suites.py", source=HERE)
@@ -1823,6 +1825,41 @@ def main(out):
     out.mkdir(parents=True, exist_ok=True)
     for factory in SUITES:
         build(factory(), out)
+
+
+
+# Programme, die ein Paket bzw. die Toolchain mitbringt (Prüfname → weitere Programme).
+_PROVIDED_BY = {
+    "clangd": {"clang-format", "clang", "clangd"}, "clang": {"clang-format"}, "go": {"gofmt", "go"},
+    "cargo": {"rustfmt", "rustc", "cargo"}, "flutter": {"dart", "flutter"},
+    "vscode-html-language-server": {"vscode-css-language-server", "vscode-json-language-server",
+                                    "vscode-markdown-language-server", "vscode-html-language-server"},
+}
+
+
+def _audit_requires(m):
+    """Bricht ab, wenn ein Sprachserver oder Formatierer ein Programm braucht, das `requires` nicht installiert."""
+    c = m["contributes"]
+    req = c.get("requires", [])
+    have = set()
+    for r in req:
+        check = r.get("check") or r["name"]
+        have |= {check, r["name"]} | _PROVIDED_BY.get(check, set())
+    deps = {r["name"] for r in req if r["manager"] == "download"}
+    problems = []
+    for kind in ("lspServers", "formatters"):
+        for s in c.get(kind, []):
+            exe = s["command"][0]
+            for arg in s["command"] + list(s.get("env", {}).values()):
+                for d in re.findall(r"\$\{deps\}/([\w.\-]+)", arg):
+                    if d not in deps:
+                        problems.append(f"{kind}:{s['id']} braucht ${{deps}}/{d}")
+            if exe.startswith("$") or exe.startswith("/system/bin/"):
+                continue
+            if exe not in have:
+                problems.append(f"{kind}:{s['id']} braucht '{exe}'")
+    if problems:
+        raise SystemExit(f"{m['id']}: fehlende Voraussetzungen: " + "; ".join(problems))
 
 
 if __name__ == "__main__":
