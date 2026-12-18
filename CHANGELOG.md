@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.14] - 2026-12-18
+
 ### Geändert
 - **Vollständige Suite-Einträge in lsp.json, settings.json und workspace.json** – jede Sprach-Suite trägt jetzt für
   **alle** ihre Sprachserver (auch die zur Wahl stehenden, z. B. kmp-lsp, Kotlin Language Server und Kotlin LSP)
