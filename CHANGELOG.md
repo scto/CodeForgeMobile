@@ -11,6 +11,27 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Konfiguration grafisch bearbeiten** – neue Seite Einstellungen → System → „Konfigurationsdateien“ (Befehl
+  „Konfiguration: grafisch bearbeiten“): settings.json, lsp.json und workspace.json in Reitern wie in VS Code, mit Suche,
+  Filter „Nur geänderte“, Abschnitten für Editor, Programme, jedes Plugin und jeden Sprachserver (Schalter, Argumente,
+  Umgebung, bekannte `settings`). Geänderte Werte sind markiert und einzeln zurücksetzbar; Kommentare in den Dateien
+  bleiben erhalten. / Graphical editor for settings.json, lsp.json and workspace.json (VS Code style).
+- **Sprach-Suites tragen sich in die Konfiguration ein** – bei der Installation bekommt lsp.json je Sprachserver einen
+  Eintrag mit seinen `settings`, settings.json und die workspace.json des geöffneten Projekts eine kommentierte Vorlage
+  der Suite-Einstellungen. Die Blöcke sind markiert und verschwinden bei der Deinstallation wieder. / Language suites
+  add marked entries to settings.json, lsp.json and workspace.json on install and remove them on uninstall.
+- **Rust Suite 1.6.1** – installiert rust-analyzer ausdrücklich mit (Toolchain). Der Suite-Bau prüft jetzt, dass jedes
+  Programm eines Sprachservers oder Formatierers über `requires` automatisch installiert wird. / Rust suite installs
+  rust-analyzer; the suite build verifies every server/formatter program is installed automatically.
+
+### Geändert
+- **Befehlspalette zeigt nur, was gerade geht** – Befehle einer Sprach-Suite erscheinen nur bei passender Datei bzw.
+  passendem Projekt (z. B. „Java: formatieren“ nur in Java-Dateien, Gradle-Befehle nur mit Gradle-Projekt); Befehle von
+  Plugins, deren Programme fehlen, sind ausgeblendet; Git-Befehle nur in einem Git-Repository, Build-Befehle nur mit
+  Build-Datei, Editor-Befehle nur mit offener Datei. / The command palette only lists commands that work in the
+  current situation (file language, project, installed tools, Git).
+
 ## [3.15.12] - 2026-12-18
 
 ### Neu
