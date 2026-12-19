@@ -3583,4 +3583,16 @@
     <string name="plugin_info_license_id">Licence : %1$s</string>
     <string name="plugin_info_license_unknown">Le paquet n’indique aucune licence.</string>
     <string name="plugin_info_license_full">Texte complet de la licence</string>
+    <string name="welcome_workspace_umbenennen">Renommer</string>
+    <string name="welcome_workspace_duplizieren">Dupliquer</string>
+    <string name="welcome_workspace_umbenennen_titel">Renommer « %1$s »</string>
+    <string name="welcome_workspace_duplizieren_titel">Dupliquer « %1$s »</string>
+    <string name="welcome_workspace_name">Nom du dossier</string>
+    <string name="welcome_workspace_duplizieren_hinweis">Les sorties de build (build, .gradle) ne sont pas copiées ; l’historique Git et les réglages .codeforge le sont.</string>
+    <string name="welcome_workspace_umbenannt">Renommé en « %1$s »</string>
+    <string name="welcome_workspace_dupliziert">Copie « %1$s » créée</string>
+    <string name="welcome_workspace_name_fehler">« %1$s » impossible (invalide ou déjà pris).</string>
+    <string name="store_recommended_project">Recommandé pour ce projet</string>
+    <string name="plugins_project_recommend">Recommander pour ce projet</string>
+    <string name="plugins_project_unrecommend">Ne plus recommander pour ce projet</string>
 </resources>

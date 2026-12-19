@@ -3735,4 +3735,16 @@
     <string name="plugin_info_license_id">License: %1$s</string>
     <string name="plugin_info_license_unknown">The package does not state a license.</string>
     <string name="plugin_info_license_full">Full license text</string>
+    <string name="welcome_workspace_umbenennen">Rename</string>
+    <string name="welcome_workspace_duplizieren">Duplicate</string>
+    <string name="welcome_workspace_umbenennen_titel">Rename „%1$s“</string>
+    <string name="welcome_workspace_duplizieren_titel">Duplicate „%1$s“</string>
+    <string name="welcome_workspace_name">Folder name</string>
+    <string name="welcome_workspace_duplizieren_hinweis">Build outputs (build, .gradle) are not copied; Git history and .codeforge settings are.</string>
+    <string name="welcome_workspace_umbenannt">Renamed to „%1$s“</string>
+    <string name="welcome_workspace_dupliziert">Copy „%1$s“ created</string>
+    <string name="welcome_workspace_name_fehler">„%1$s“ is not possible (invalid or already taken).</string>
+    <string name="store_recommended_project">Recommended for this project</string>
+    <string name="plugins_project_recommend">Recommend for this project</string>
+    <string name="plugins_project_unrecommend">Stop recommending for this project</string>
 </resources>

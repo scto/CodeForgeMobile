@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import java.io.File
 import javax.inject.Inject
 
@@ -32,7 +33,8 @@ import javax.inject.Inject
 class WelcomeViewModel @Inject constructor(
     private val recentProjectsRepository: RecentProjectsRepository,
     private val projectsDirectoryProvider: ProjectsDirectoryProvider? = null,
-    private val legacyProjectMigrator: LegacyProjectMigrator? = null
+    private val legacyProjectMigrator: LegacyProjectMigrator? = null,
+    private val safeDirectory: GitSafeDirectoryRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WelcomeUiState())
@@ -118,6 +120,9 @@ class WelcomeViewModel @Inject constructor(
                 _uiState.update { s -> s.copy(pendingDelete = s.recentProjects.find { it.id == event.projectId }) }
             WelcomeUiEvent.DeleteProjectDismissed -> _uiState.update { it.copy(pendingDelete = null) }
             WelcomeUiEvent.DeleteProjectConfirmed -> deletePendingProject()
+            is WelcomeUiEvent.ProjectNameRequested -> requestName(event)
+            is WelcomeUiEvent.ProjectNameConfirmed -> confirmName(event.name)
+            WelcomeUiEvent.ProjectNameDismissed -> _uiState.update { it.copy(pendingName = null) }
             is WelcomeUiEvent.RecentProjectSettingsClicked -> openProjectSettings(event.projectId)
 
             // Task 55 Crash-Log Events
@@ -225,6 +230,48 @@ class WelcomeViewModel @Inject constructor(
             } else {
                 _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_projekt_loeschen_fehlgeschlagen)))
             }
+        }
+    }
+
+    private fun requestName(event: WelcomeUiEvent.ProjectNameRequested) {
+        val project = _uiState.value.recentProjects.find { it.id == event.projectId } ?: return
+        viewModelScope.launch {
+            val root = projectsDirectoryProvider?.getProjectsRoot()
+            val suggested = when (event.kind) {
+                ProjectNameKind.RENAME -> project.name
+                ProjectNameKind.DUPLICATE -> root?.let { ProjectOperations.copyName(it, project.name) } ?: "${project.name}-kopie"
+            }
+            _uiState.update { it.copy(pendingName = ProjectNameAction(project, event.kind, suggested)) }
+        }
+    }
+
+    // Benennt um oder dupliziert (nur im Projektstamm), trägt den neuen Pfad ein und pflegt `safe.directory`.
+    private fun confirmName(name: String) {
+        val action = _uiState.value.pendingName ?: return
+        _uiState.update { it.copy(pendingName = null) }
+        viewModelScope.launch {
+            val root = projectsDirectoryProvider?.getProjectsRoot()
+            val source = File(action.project.path)
+            val result = root?.takeIf { ProjectOperations.isValidName(name) }?.let {
+                withContext(Dispatchers.IO) {
+                    when (action.kind) {
+                        ProjectNameKind.RENAME -> ProjectOperations.rename(it, source, name)
+                        ProjectNameKind.DUPLICATE -> ProjectOperations.duplicate(it, source, name)
+                    }
+                }
+            }
+            if (result == null) {
+                _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_workspace_name_fehler, name)))
+                return@launch
+            }
+            if (action.kind == ProjectNameKind.RENAME) recentProjectsRepository.remove(action.project.id)
+            recentProjectsRepository.addOrUpdate(
+                action.project.copy(id = result.absolutePath, name = result.name, path = result.absolutePath, lastOpenedEpochMillis = System.currentTimeMillis()),
+            )
+            if (File(result, ".git").exists()) safeDirectory?.ensure(result.absolutePath)
+            refreshDiscoveredProjects()
+            val done = if (action.kind == ProjectNameKind.RENAME) R.string.welcome_workspace_umbenannt else R.string.welcome_workspace_dupliziert
+            _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(done, result.name)))
         }
     }
 

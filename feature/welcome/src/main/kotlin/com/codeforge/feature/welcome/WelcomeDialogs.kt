@@ -1,6 +1,12 @@
 // Modul: :feature:welcome
 package com.codeforge.feature.welcome
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +43,7 @@ internal fun WelcomeDialogs(uiState: WelcomeUiState, onEvent: (WelcomeUiEvent) -
             Text(stringRes(R.string.welcome_projekt_loeschen_text, project.path), style = MaterialTheme.typography.bodyMedium)
         }
     }
+    uiState.pendingName?.let { ProjectNameDialog(it, onEvent) }
     uiState.pendingCrashLog?.let { log -> CrashLogDialog(log.name, onEvent) }
     if (uiState.showCrashDetails) {
         CfDialog(
@@ -59,6 +66,34 @@ internal fun WelcomeDialogs(uiState: WelcomeUiState, onEvent: (WelcomeUiEvent) -
             dismissLabel = stringRes(R.string.migration_decline),
         ) {
             Text(stringRes(R.string.migration_dialog_message, uiState.legacyProjectsCount), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+// Namensdialog für Umbenennen und Duplizieren eines Workspace.
+@Composable
+private fun ProjectNameDialog(action: ProjectNameAction, onEvent: (WelcomeUiEvent) -> Unit) {
+    var name by rememberSaveable(action.project.id, action.kind) { mutableStateOf(action.suggestedName) }
+    val rename = action.kind == ProjectNameKind.RENAME
+    CfDialog(
+        title = stringRes(if (rename) R.string.welcome_workspace_umbenennen_titel else R.string.welcome_workspace_duplizieren_titel, action.project.name),
+        confirmLabel = stringRes(if (rename) R.string.welcome_workspace_umbenennen else R.string.welcome_workspace_duplizieren),
+        onConfirm = { onEvent(WelcomeUiEvent.ProjectNameConfirmed(name.trim())) },
+        onDismiss = { onEvent(WelcomeUiEvent.ProjectNameDismissed) },
+        dismissLabel = stringRes(R.string.common_abbrechen),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                singleLine = true,
+                label = { Text(stringRes(R.string.welcome_workspace_name)) },
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (!rename) {
+                Text(stringRes(R.string.welcome_workspace_duplizieren_hinweis), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+            }
         }
     }
 }

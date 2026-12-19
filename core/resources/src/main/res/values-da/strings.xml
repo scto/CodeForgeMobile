@@ -3595,4 +3595,16 @@
     <string name="plugin_info_license_id">Licens: %1$s</string>
     <string name="plugin_info_license_unknown">Pakken angiver ingen licens.</string>
     <string name="plugin_info_license_full">Fuld licenstekst</string>
+    <string name="welcome_workspace_umbenennen">Omdøb</string>
+    <string name="welcome_workspace_duplizieren">Dupliker</string>
+    <string name="welcome_workspace_umbenennen_titel">Omdøb „%1$s“</string>
+    <string name="welcome_workspace_duplizieren_titel">Dupliker „%1$s“</string>
+    <string name="welcome_workspace_name">Mappenavn</string>
+    <string name="welcome_workspace_duplizieren_hinweis">Build-output (build, .gradle) kopieres ikke; Git-historik og .codeforge-indstillinger kopieres.</string>
+    <string name="welcome_workspace_umbenannt">Omdøbt til „%1$s“</string>
+    <string name="welcome_workspace_dupliziert">Kopi „%1$s“ oprettet</string>
+    <string name="welcome_workspace_name_fehler">„%1$s“ er ikke muligt (ugyldigt eller optaget).</string>
+    <string name="store_recommended_project">Anbefalet til dette projekt</string>
+    <string name="plugins_project_recommend">Anbefal til dette projekt</string>
+    <string name="plugins_project_unrecommend">Anbefal ikke længere til dette projekt</string>
 </resources>

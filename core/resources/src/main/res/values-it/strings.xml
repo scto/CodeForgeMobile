@@ -3569,4 +3569,16 @@
     <string name="plugin_info_license_id">Licenza: %1$s</string>
     <string name="plugin_info_license_unknown">Il pacchetto non indica una licenza.</string>
     <string name="plugin_info_license_full">Testo completo della licenza</string>
+    <string name="welcome_workspace_umbenennen">Rinomina</string>
+    <string name="welcome_workspace_duplizieren">Duplica</string>
+    <string name="welcome_workspace_umbenennen_titel">Rinomina «%1$s»</string>
+    <string name="welcome_workspace_duplizieren_titel">Duplica «%1$s»</string>
+    <string name="welcome_workspace_name">Nome cartella</string>
+    <string name="welcome_workspace_duplizieren_hinweis">Gli output di build (build, .gradle) non vengono copiati; la cronologia Git e le impostazioni .codeforge sì.</string>
+    <string name="welcome_workspace_umbenannt">Rinominato in «%1$s»</string>
+    <string name="welcome_workspace_dupliziert">Copia «%1$s» creata</string>
+    <string name="welcome_workspace_name_fehler">«%1$s» non è possibile (non valido o già in uso).</string>
+    <string name="store_recommended_project">Consigliato per questo progetto</string>
+    <string name="plugins_project_recommend">Consiglia per questo progetto</string>
+    <string name="plugins_project_unrecommend">Non consigliare più per questo progetto</string>
 </resources>

@@ -368,6 +368,18 @@ private fun RecentProjectCard(
     }
 }
 
+// Einträge des Kontextmenüs: Öffnen, Einstellungen, Umbenennen, Duplizieren, Löschen, aus der Liste entfernen.
+private fun projectMenuEntries(project: RecentProject, canRemove: Boolean, canDelete: Boolean): List<Pair<Int, WelcomeUiEvent>> = buildList {
+    add(R.string.welcome_oeffnen to WelcomeUiEvent.RecentProjectOpened(project.id))
+    add(R.string.welcome_projekteinstellungen to WelcomeUiEvent.RecentProjectSettingsClicked(project.id))
+    if (canDelete) {
+        add(R.string.welcome_workspace_umbenennen to WelcomeUiEvent.ProjectNameRequested(project.id, ProjectNameKind.RENAME))
+        add(R.string.welcome_workspace_duplizieren to WelcomeUiEvent.ProjectNameRequested(project.id, ProjectNameKind.DUPLICATE))
+        add(R.string.welcome_projekt_loeschen to WelcomeUiEvent.RecentProjectDeleteRequested(project.id))
+    }
+    if (canRemove) add(R.string.welcome_aus_liste_entfernen to WelcomeUiEvent.RecentProjectRemoved(project.id))
+}
+
 // Kontextmenü einer Projektkarte.
 @Composable
 private fun ProjectMenu(project: RecentProject, canRemove: Boolean, canDelete: Boolean, onEvent: (WelcomeUiEvent) -> Unit) {
@@ -375,12 +387,7 @@ private fun ProjectMenu(project: RecentProject, canRemove: Boolean, canDelete: B
     Box {
         CfIconButton(Icons.Filled.MoreVert, stringRes(R.string.welcome_projekteinstellungen), { expanded = true })
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = CfColors.panel) {
-            val entries = buildList {
-                add(R.string.welcome_oeffnen to WelcomeUiEvent.RecentProjectOpened(project.id))
-                add(R.string.welcome_projekteinstellungen to WelcomeUiEvent.RecentProjectSettingsClicked(project.id))
-                if (canDelete) add(R.string.welcome_projekt_loeschen to WelcomeUiEvent.RecentProjectDeleteRequested(project.id))
-                if (canRemove) add(R.string.welcome_aus_liste_entfernen to WelcomeUiEvent.RecentProjectRemoved(project.id))
-            }
+            val entries = projectMenuEntries(project, canRemove, canDelete)
             entries.forEach { (label, event) ->
                 DropdownMenuItem(
                     text = { Text(stringRes(label), style = MaterialTheme.typography.bodyMedium) },
@@ -453,6 +460,16 @@ private fun RecentProjectDetailPane(
             )
         }
         if (canDelete) {
+            CfSecondaryButton(
+                stringRes(R.string.welcome_workspace_umbenennen),
+                { onEvent(WelcomeUiEvent.ProjectNameRequested(project.id, ProjectNameKind.RENAME)) },
+                Modifier.fillMaxWidth(),
+            )
+            CfSecondaryButton(
+                stringRes(R.string.welcome_workspace_duplizieren),
+                { onEvent(WelcomeUiEvent.ProjectNameRequested(project.id, ProjectNameKind.DUPLICATE)) },
+                Modifier.fillMaxWidth(),
+            )
             CfSecondaryButton(
                 stringRes(R.string.welcome_projekt_loeschen),
                 { onEvent(WelcomeUiEvent.RecentProjectDeleteRequested(project.id)) },

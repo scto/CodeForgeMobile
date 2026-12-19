@@ -15,6 +15,8 @@ data class WelcomeUiState(
     val isLoading: Boolean = true,
     /** Projekt, für das gerade die Löschbestätigung angezeigt wird. */
     val pendingDelete: RecentProject? = null,
+    /** Offener Namensdialog (Umbenennen oder Duplizieren). */
+    val pendingName: ProjectNameAction? = null,
 
     // Task 55: Crash-Bericht Dialog
     val pendingCrashLog: File? = null,
@@ -25,6 +27,19 @@ data class WelcomeUiState(
     val showMigrationDialog: Boolean = false,
     val legacyProjectsCount: Int = 0
 )
+
+/** Art eines Namensdialogs für einen Workspace. */
+enum class ProjectNameKind {
+    /** Projektordner umbenennen. */
+    RENAME,
+
+    /** Projektordner kopieren (ohne Build-Ausgaben). */
+    DUPLICATE,
+}
+
+/** Namensdialog für [project]; [suggestedName] ist der Startwert des Eingabefelds. */
+@Immutable
+data class ProjectNameAction(val project: RecentProject, val kind: ProjectNameKind, val suggestedName: String)
 
 /** Aktionen im Startbildschirm. */
 sealed interface WelcomeUiEvent {
@@ -52,6 +67,15 @@ sealed interface WelcomeUiEvent {
     data object DeleteProjectConfirmed : WelcomeUiEvent
     /** Löschen abgebrochen. */
     data object DeleteProjectDismissed : WelcomeUiEvent
+
+    /** Namensdialog (Umbenennen/Duplizieren) für ein Projekt öffnen. */
+    data class ProjectNameRequested(val projectId: String, val kind: ProjectNameKind) : WelcomeUiEvent
+
+    /** Namensdialog mit [name] bestätigt. */
+    data class ProjectNameConfirmed(val name: String) : WelcomeUiEvent
+
+    /** Namensdialog geschlossen. */
+    data object ProjectNameDismissed : WelcomeUiEvent
     /** Projekteinstellungen öffnen. */
     data class RecentProjectSettingsClicked(val projectId: String) : WelcomeUiEvent
 
