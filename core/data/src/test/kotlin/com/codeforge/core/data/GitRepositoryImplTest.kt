@@ -34,7 +34,7 @@ class GitRepositoryImplTest {
     }
 
     private val settings = FakeSettings()
-    private val repo = GitRepositoryImpl(settings)
+    private val repo = GitRepositoryImpl(settings, FakeGitSafeDirectoryRepository())
 
     private fun tmp(): File = File.createTempFile("cfgit", "").apply { delete(); mkdirs() }
     private fun <T> run(block: suspend () -> T): T = runBlocking { block() }

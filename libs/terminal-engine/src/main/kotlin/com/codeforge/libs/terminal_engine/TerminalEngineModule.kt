@@ -3,6 +3,7 @@ package com.codeforge.libs.terminal_engine
 
 import com.codeforge.core.domain.repository.TermuxEnvironmentRepository
 import com.codeforge.core.domain.repository.PackageRepository
+import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import com.codeforge.core.domain.repository.SdkRepository
 import com.codeforge.core.domain.repository.TerminalSessionRepository
 import dagger.Binds
@@ -42,4 +43,11 @@ abstract class TerminalEngineModule {
     abstract fun bindPackageRepository(
         impl: TermuxScriptPackageRepository
     ): PackageRepository
+
+    /** Bindet die Pflege von `safe.directory` in der Git-Konfiguration der Termux-Umgebung. */
+    @Binds
+    @Singleton
+    abstract fun bindGitSafeDirectoryRepository(
+        impl: GitSafeDirectoryRepositoryImpl
+    ): GitSafeDirectoryRepository
 }

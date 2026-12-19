@@ -9,6 +9,7 @@ import com.codeforge.core.domain.model.InstalledPlugin
 import com.codeforge.core.domain.repository.LspClientRepository
 import com.codeforge.core.domain.extension.PluginPermissionPolicy
 import com.codeforge.core.domain.extension.PluginPermissions
+import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import com.codeforge.core.domain.repository.GradleBuildRepository
 import com.codeforge.core.domain.extension.SandboxPolicy
 import com.codeforge.libs.plugin_sandbox.SandboxRuntime
@@ -69,7 +70,8 @@ internal class PluginRuntime(
     /** API 5 (`PluginContext.ide()`); `null` = nicht verfügbar (Tests). */
     private val ideHost: () -> com.codeforge.libs.plugin_impl.ide.IdeHost? = { null },
     /** Sandbox für Plugins mit `"sandbox": true` (isolierter Prozess); `null` = Sandbox-Plugins laden nicht. */
-    private val sandbox: SandboxRuntime? = null
+    private val sandbox: SandboxRuntime? = null,
+    private val safeDirectory: GitSafeDirectoryRepository? = null
 ) {
 
     private class LoadedPlugin(val instance: CodeForgePlugin, val context: PluginContext)
@@ -77,7 +79,6 @@ internal class PluginRuntime(
     private val loadedPlugins = mutableMapOf<String, LoadedPlugin>()
     private val notifier = PluginNotifier(hostContext)
 
-    /** Basisdienste ohne Berechtigungsprüfung; Plugins sehen nur die geprüfte Hülle [PermissionedHostServices]. */
     private val baseServices = object : BaseHostServices {
         override val lspClientRepository: LspClientRepository get() = this@PluginRuntime.lspClientRepository
         override val homeDir: String get() = TermuxEnvironment.home
@@ -90,6 +91,7 @@ internal class PluginRuntime(
             check(TermuxEnvironment.isBootstrapInstalled()) {
                 Res.string(R.string.common_termux_umgebung_ist_noch_nicht)
             }
+            gitRootOf(workingDirectory)?.let { safeDirectory?.ensure(it) }
             return ShellLaunchSpec(
                 command = listOf(TermuxEnvironment.bashPath, "-lc", script),
                 processEnv = TermuxEnvironment.environment(extraPathEntries),
@@ -101,6 +103,11 @@ internal class PluginRuntime(
         override val project: ProjectService = HostProjectService { hooks.activeProjectRoot }
         override val build: BuildService = HostBuildService(gradleBuild) { hooks.activeProjectRoot }
     }
+
+    private fun gitRootOf(workingDirectory: String): String? =
+        generateSequence(File(workingDirectory).absoluteFile) { it.parentFile }
+            .firstOrNull { File(it, ".git").exists() }
+            ?.absolutePath
 
     private fun contextFor(plugin: InstalledPlugin, pluginDir: File): HostPluginContext = HostPluginContext(
         plugin,

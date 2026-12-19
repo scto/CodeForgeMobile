@@ -26,6 +26,7 @@ import com.codeforge.core.domain.extension.kinds
 import com.codeforge.core.domain.extension.registry.ExtensionRegistry
 import com.codeforge.core.domain.model.InstalledPlugin
 import com.codeforge.core.domain.model.PluginInstallEvent
+import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import com.codeforge.core.domain.repository.LspClientRepository
 import com.codeforge.core.domain.repository.PluginRepository
 import com.codeforge.core.domain.runtime.IdeProgressKind
@@ -71,7 +72,8 @@ class PluginRepositoryImpl @Inject constructor(
     private val pluginSettings: PluginSettingsRepository,
     gradleBuild: javax.inject.Provider<com.codeforge.core.domain.repository.GradleBuildRepository>,
     private val ideHostProvider: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeHost>,
-    ideBuiltins: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeBuiltinCommands>
+    ideBuiltins: javax.inject.Provider<com.codeforge.libs.plugin_impl.ide.IdeBuiltinCommands>,
+    private val safeDirectory: GitSafeDirectoryRepository,
 ) : PluginRepository, ContributionRepository {
 
     // Debug-Builds (debuggable) melden keine Version: `minHostVersion` wird dann nicht geprüft, damit Store-Plugins für
@@ -93,7 +95,8 @@ class PluginRepositoryImpl @Inject constructor(
         sandbox = com.codeforge.libs.plugin_sandbox.SandboxRuntime(
             com.codeforge.libs.plugin_sandbox.ServiceSandboxTransport(context), extensionRegistry,
             ide = com.codeforge.libs.plugin_impl.ide.HostSandboxIdeSink { runCatching { ideHostProvider.get() }.getOrNull() }
-        )
+        ),
+        safeDirectory = safeDirectory
     )
 
     private val _installedPlugins = MutableStateFlow<List<InstalledPlugin>>(emptyList())

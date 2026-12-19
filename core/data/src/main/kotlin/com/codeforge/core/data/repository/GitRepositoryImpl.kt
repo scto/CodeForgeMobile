@@ -26,6 +26,7 @@ import com.codeforge.core.domain.model.GitTag
 import com.codeforge.core.domain.model.HunkPatcher
 import com.codeforge.core.domain.model.UnifiedDiffParser
 import com.codeforge.core.domain.repository.GitRepository
+import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import com.codeforge.core.domain.repository.GitSettingsRepository
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
@@ -78,6 +79,7 @@ import javax.inject.Singleton
 @Singleton
 class GitRepositoryImpl @Inject constructor(
     private val settings: GitSettingsRepository,
+    private val safeDirectory: GitSafeDirectoryRepository,
 ) : GitRepository {
 
     // ---------------------------------------------------------------- Infrastruktur
@@ -165,6 +167,7 @@ class GitRepositoryImpl @Inject constructor(
                     .call()
                     .close()
             }.onSuccess {
+                safeDirectory.ensure(targetDir)
                 trySend(GitCloneProgress.Completed)
                 close()
             }.onFailure { throwable ->
@@ -185,6 +188,7 @@ class GitRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             try {
                 val dir = File(repoPath).apply { mkdirs() }
+                safeDirectory.ensure(repoPath)
                 Git.init().setDirectory(dir).setFs(GitFileSystems.forDirectory(dir)).setInitialBranch("main").call().use { git ->
                     if (initialCommitMessage == null) return@use Result.success(GitInitResult(false))
                     val ident = applyIdentity(git)

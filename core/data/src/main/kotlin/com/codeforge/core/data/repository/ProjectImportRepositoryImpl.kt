@@ -10,6 +10,7 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import com.codeforge.core.domain.model.ImportedProject
+import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import com.codeforge.core.domain.repository.ImportProgress
 import com.codeforge.core.domain.repository.ProjectImportRepository
 import com.codeforge.core.domain.repository.ProjectsDirectoryProvider
@@ -26,7 +27,8 @@ import javax.inject.Inject
 /** Importiert Projekte über den Storage Access Framework in einen lokalen Ordner. */
 class ProjectImportRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val projectsDirectoryProvider: ProjectsDirectoryProvider
+    private val projectsDirectoryProvider: ProjectsDirectoryProvider,
+    private val safeDirectory: GitSafeDirectoryRepository,
 ) : ProjectImportRepository {
 
     override fun importFromTree(treeUriString: String): Flow<ImportProgress> = flow {
@@ -54,6 +56,8 @@ class ProjectImportRepositoryImpl @Inject constructor(
             emit(ImportProgress.Failed(throwable.message ?: Res.string(R.string.data_import_fehlgeschlagen)))
             return@flow
         }
+
+        if (File(targetRoot, ".git").exists()) safeDirectory.ensure(targetRoot.absolutePath)
 
         emit(
             ImportProgress.Done(

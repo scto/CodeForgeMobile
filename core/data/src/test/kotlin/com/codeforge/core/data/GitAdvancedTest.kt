@@ -40,7 +40,7 @@ class GitAdvancedTest {
         override suspend fun credentialFor(remoteUrl: String): GitCredential? = null
     }
 
-    private val repo = GitRepositoryImpl(FakeSettings())
+    private val repo = GitRepositoryImpl(FakeSettings(), FakeGitSafeDirectoryRepository())
 
     private fun tmp(): File = File.createTempFile("cfgit2", "").apply { delete(); mkdirs() }
     private fun <T> run(block: suspend () -> T): T = runBlocking { block() }

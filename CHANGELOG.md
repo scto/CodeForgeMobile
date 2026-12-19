@@ -20,6 +20,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Jede Kategorie zeigt einen Info-Block mit Typ, Tags sowie Kurz- und Langtext; jede Plugin-Seite zeigt Kurz- und Langbeschreibung.
   Kategorien und Texte kommen aus dem Store-Katalog. / Settings: plugins are grouped by store category, with a category info
   block (type, tags, short and long description) and per-plugin descriptions taken from the store catalog.
+- **Git: `safe.directory` wird automatisch gepflegt** – Beim Erstellen, Klonen, Importieren und in Plugin-Befehlen, die in einem
+  Git-Repository laufen, prüft die App den `safe.directory`-Eintrag in der `~/.gitconfig` der Umgebung. Fehlt er oder ist er
+  falsch (z. B. mit Schrägstrich oder veraltetem Pfad), wird er korrigiert; andere Einträge bleiben erhalten. / Git: the app
+  now keeps the `safe.directory` entry in the environment's `~/.gitconfig` correct on create, clone, import and in plugin
+  commands that run inside a repository.
 
 ## [3.15.14] - 2026-12-18
 
