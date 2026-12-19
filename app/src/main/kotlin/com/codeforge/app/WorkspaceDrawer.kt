@@ -127,7 +127,9 @@ fun WorkspaceDrawer(
     var selected by rememberSaveable { mutableStateOf(DrawerSection.FILES) }
     // Gewählte Plugin-Ansicht (`pluginId/viewId`); hat Vorrang vor [selected].
     var selectedPlugin by rememberSaveable { mutableStateOf<String?>(null) }
-    val pluginViews by androidx.hilt.navigation.compose.hiltViewModel<PluginSidebarViewModel>().views.collectAsState()
+    val sidebarVm = androidx.hilt.navigation.compose.hiltViewModel<PluginSidebarViewModel>()
+    val pluginViews by sidebarVm.views.collectAsState()
+    val railOrder by sidebarVm.railOrder.collectAsState()
     val activePlugin = pluginViews.firstOrNull { it.sidebarKey == selectedPlugin }
     LaunchedEffect(agentAttachment) {
         if (agentAttachment != null) {
@@ -159,6 +161,7 @@ fun WorkspaceDrawer(
             Row(Modifier.fillMaxSize()) {
                 SectionRail(
                     selected = selected.takeIf { activePlugin == null },
+                    railOrder = railOrder,
                     pluginViews = pluginViews,
                     selectedPlugin = activePlugin?.sidebarKey,
                     onSelectPlugin = { selectedPlugin = it },
@@ -276,6 +279,7 @@ fun WorkspaceDrawer(
 @Composable
 private fun SectionRail(
     selected: DrawerSection?,
+    railOrder: List<String>,
     pluginViews: List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>>,
     selectedPlugin: String?,
     onSelectPlugin: (String) -> Unit,
@@ -291,11 +295,14 @@ private fun SectionRail(
             Modifier.width(56.dp).fillMaxHeight().background(com.codeforge.ui3.CfColors.canvas),
         ) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
-                panels.forEach { section ->
-                    RailButton(section.icon, stringRes(section.labelRes), section == selected) { onSelect(section) }
-                }
-                pluginViews.forEach { view ->
-                    RailButton(view.value.icon, view.value.title, view.sidebarKey == selectedPlugin) { onSelectPlugin(view.sidebarKey) }
+                // Reihenfolge und Sichtbarkeit aus dem Layout (settings.json/workspace.json → workbench).
+                railOrder.forEach { id ->
+                    val section = panels.firstOrNull { it.railId == id }
+                    val view = pluginViews.firstOrNull { it.sidebarKey == id }
+                    when {
+                        section != null -> RailButton(section.icon, stringRes(section.labelRes), section == selected) { onSelect(section) }
+                        view != null -> RailButton(view.value.icon, view.value.title, view.sidebarKey == selectedPlugin) { onSelectPlugin(view.sidebarKey) }
+                    }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = com.codeforge.ui3.CfColors.border)
                 routes.forEach { section ->

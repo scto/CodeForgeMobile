@@ -109,7 +109,8 @@ stabilisieren, Kompatibilität der API-Stufen prüfen.
 |---|---|
 | 0 | ✅ Entwurf `libs/plugin-api/.../WorkbenchSpi.kt`: `CommandContribution`, `ActionContribution`, `ViewContribution`, `EditorProvider`/`EditorSession`, `ThemeContribution`, `LayoutContribution`, `WorkbenchEvent`, Andockstellen `WorkbenchPoints`. Die App liest sie noch nicht. |
 | 1 | ✅ `WorkbenchBridge` (plugin-impl): `WorkbenchPoints.COMMAND` → Befehlsverzeichnis mit `isAvailable` (Palette blendet aus), `WorkbenchPoints.ACTION` → Menüs (Editor- und Dateibaum-Kontextmenü), Ereignisbus → `WorkbenchPoints.EVENTS`. Symbolleisten, Statusleiste und Panel-Köpfe folgen mit Phase 2. Die eingebauten `cfm.*`-Befehle bleiben in `IdeBuiltinCommands`. |
-| 2–6 | offen |
+| 2 | teilweise ✅ Rail-Reihenfolge und Sichtbarkeit aus dem Layout (`workbench` in settings.json/workspace.json, Vorlagen aus `WorkbenchPoints.LAYOUT`), gemeinsam für eingebaute Panels und Plugin-Ansichten. Offen: `DrawerSection` durch `ViewContribution` ersetzen, Ansichten im unteren Panel. |
+| 3–6 | offen |
 
 ## 7. Nächster Schritt (ursprünglich)
 

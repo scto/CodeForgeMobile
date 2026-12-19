@@ -1,6 +1,14 @@
 // Modul: :app
 package com.codeforge.app
 
+import androidx.lifecycle.viewModelScope
+import com.codeforge.core.domain.config.IdeConfigRepository
+import com.codeforge.core.domain.config.WorkbenchLayout
+import com.codeforge.core.domain.config.WorkbenchLayoutPreset
+import com.codeforge.libs.plugin_api.WorkbenchPoints
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -36,9 +44,22 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** Seitenleisten-Ansichten der Plugins ([PluginUiPoints.SIDEBAR]). */
 @HiltViewModel
-class PluginSidebarViewModel @Inject constructor(registry: ExtensionRegistry) : ViewModel() {
+class PluginSidebarViewModel @Inject constructor(registry: ExtensionRegistry, config: IdeConfigRepository) : ViewModel() {
     val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
+
+    /**
+     * Sichtbare Rail-Einträge in Reihenfolge (eingebaute Panels als [DrawerSection.railId], Plugin-Ansichten als
+     * `pluginId/id`) nach dem Layout aus settings.json/workspace.json bzw. einer Layout-Vorlage (API 9).
+     */
+    val railOrder: StateFlow<List<String>> = combine(views, config.config, registry.observe(WorkbenchPoints.LAYOUT)) { v, c, layouts ->
+        val builtin = DrawerSection.entries.filter { it.isPanel }.map { it.railId }
+        val presets = layouts.map { WorkbenchLayoutPreset(it.value.id, it.value.rail, it.value.hidden) }
+        WorkbenchLayout.arrange(builtin + v.map { it.sidebarKey }, c.workbench, presets)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel }.map { it.railId })
 }
+
+/** ID eines eingebauten Panels im Layout (`files`, `search`, `agent`, `git` …). */
+internal val DrawerSection.railId: String get() = name.lowercase()
 
 /** Schlüssel einer Plugin-Ansicht in der Seitenleiste (für die Auswahl). */
 internal val Contribution<PluginSidebarView>.sidebarKey: String get() = "$pluginId/${value.id}"

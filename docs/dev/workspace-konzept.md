@@ -87,5 +87,6 @@ Deinstallieren wieder entfernt (siehe `docs/dev/konfigurationsdateien.md`).
 | Anlegen (Vorlage, Import, Klonen), Löschen mit Bestätigung | ✅ vorher schon vorhanden |
 | Umbenennen und Duplizieren (Startbildschirm, ⋮ an der Projektkarte) | ✅ `feature/welcome/.../ProjectOperations.kt`; Duplizieren ohne `build`, `.gradle`, `.cxx`, `node_modules`; `safe.directory` wird für den neuen Pfad gesetzt |
 | Empfehlungen `.codeforge/extensions.json` | ✅ `WorkspaceExtensions` (core:domain), Abschnitt „Empfohlen für dieses Projekt“ in der Plugins-Seitenleiste, Menüeintrag „Für dieses Projekt empfehlen“ |
-| Workspace als eigene Entität mit Profil (Layout, aktive Werkzeuge) | offen – hängt an Phase 2/4 des Plugin-Basis-Plans (Ansichten und Layout als Beiträge) |
+| Workspace-Profil: Layout der Rail je Projekt | ✅ `workspace.json → workbench` (Reihenfolge, ausgeblendete Ansichten, Layout-Vorlage); global in `settings.json` |
+| Workspace als eigene Entität mit gespeicherten offenen Editoren und aktiven Werkzeugen | teilweise: offene Dateien liegen in `.cfm/cfm.json`; ein Profilwechsel fehlt noch |
 | Ordner-Ebene (Multi-Root) | offen |

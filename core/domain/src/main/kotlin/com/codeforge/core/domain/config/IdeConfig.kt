@@ -31,6 +31,8 @@ data class IdeConfig(
     val extraPath: List<String> = emptyList(),
     /** Editor-Einstellungen der App (`editor.fontSize`, `tabSize`, `wordWrap`, `formatOnSave`, …). */
     val editor: Map<String, String> = emptyMap(),
+    /** Anordnung der Werkbank (Abschnitt `workbench`: Layout-Vorlage, Rail-Reihenfolge, ausgeblendete Ansichten). */
+    val workbench: WorkbenchLayoutConfig = WorkbenchLayoutConfig(),
     /** Lesefehler je Datei (für die Anzeige). */
     val errors: List<String> = emptyList(),
 )
@@ -54,6 +56,7 @@ fun IdeConfig.mergedWith(other: IdeConfig): IdeConfig = IdeConfig(
     toolEnv = toolEnv + other.toolEnv,
     extraPath = other.extraPath + extraPath,
     editor = editor + other.editor,
+    workbench = workbench.mergedWith(other.workbench),
     errors = errors + other.errors,
 )
 
@@ -123,6 +126,7 @@ object IdeConfigParser {
             toolEnv = (tools?.get("env") as? JsonObject)?.mapNotNull { (k, v) -> scalar(v)?.let { k to it } }?.toMap().orEmpty(),
             extraPath = strings(tools?.get("path")),
             editor = (root["editor"] as? JsonObject)?.mapNotNull { (k, v) -> scalar(v)?.let { k to it } }?.toMap().orEmpty(),
+            workbench = WorkbenchLayout.parse(root["workbench"] as? JsonObject),
         )
     }
 

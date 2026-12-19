@@ -65,6 +65,23 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
 
+## workbench (Layout der Rail)
+
+Abschnitt `workbench` in `settings.json` (global) oder `workspace.json` (nur dieses Projekt). Nicht gesetzte Felder
+erben von der globalen Datei; so kann ein Projekt z. B. nur die Reihenfolge ändern.
+
+```jsonc
+"workbench": {
+  "layout": "com.example.layouts/minimal", // Layout-Vorlage eines Plugins (WorkbenchPoints.LAYOUT), optional
+  "rail": ["files", "git", "search", "agent"],  // Reihenfolge; nicht genannte folgen in der Standardreihenfolge
+  "hidden": ["assets", "layouts", "modules"]    // ausblenden
+}
+```
+
+IDs der eingebauten Panels: `files`, `search`, `agent`, `git`, `modules`, `layouts`, `assets`, `plugins`.
+Plugin-Ansichten: `<pluginId>/<ansichtsId>`. `files` und `plugins` lassen sich nicht ausblenden. Die Rail übernimmt
+Änderungen nach dem Speichern (Neuladen nach etwa 2 s).
+
 ## extensions.json (Plugin-Empfehlungen)
 
 `<projekt>/.codeforge/extensions.json` empfiehlt Plugins für ein Projekt – wie `.vscode/extensions.json`. Plugins
