@@ -76,16 +76,26 @@ internal fun pluginHue(id: String): Int = id.fold(0) { h, c -> (h * 31 + c.code)
  */
 @Composable
 fun PluginIcon(plugin: InstalledPlugin, iconPath: String?, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    val shape = RoundedCornerShape(size * RADIUS_RATIO)
+    PluginPackageIcon(iconPath, plugin.id, PluginType.ofPlugin(plugin), modifier, size)
+}
+
+/** Icon aus dem Paket ([iconPath]); fehlt es oder ist es nicht lesbar, die farbige Kachel zu [id] und [type]. */
+@Composable
+fun PluginPackageIcon(iconPath: String?, id: String, type: PluginType, modifier: Modifier = Modifier, size: Dp = 32.dp) {
     val bitmap by produceState<ImageBitmap?>(null, iconPath) {
         value = iconPath?.let { path -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(path)?.asImageBitmap() } }
     }
     val image = bitmap
     if (image != null) {
-        Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(shape))
-        return
+        Image(
+            image,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.size(size).clip(RoundedCornerShape(size * RADIUS_RATIO)),
+        )
+    } else {
+        PluginIconTile(id, type, modifier, size)
     }
-    PluginIconTile(plugin.id, PluginType.ofPlugin(plugin), modifier, size)
 }
 
 /** Farbige Kachel (Farbverlauf aus [id]) mit dem Symbol von [type]; Icon für Plugins ohne eigenes Bild. */

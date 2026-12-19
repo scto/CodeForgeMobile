@@ -5,6 +5,17 @@
 package com.codeforge.feature.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import com.codeforge.feature.plugins.PluginPackageIcon
+import com.codeforge.feature.plugins.PluginType
+import com.codeforge.ui3.CfSpace
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -90,7 +101,15 @@ data class PluginSettingsLink(
     /** Schlagwörter aus dem Store, für den Info-Block des Abschnitts. */
     val tags: List<String> = emptyList(),
     /** Typ im Store (z. B. „Werkzeug“), für den Info-Block des Abschnitts. */
-    val typeTitle: String? = null
+    val typeTitle: String? = null,
+    /** Ersteller des Plugins. */
+    val author: String? = null,
+    /** Installierte Version. */
+    val version: String? = null,
+    /** Build-Datum (`JJJJ-MM-TT`). */
+    val builtAt: String? = null,
+    /** Icon aus dem Paket; `null` = farbige Kachel nach Plugin-Art. */
+    val iconPath: String? = null,
 )
 
 /** Route der Einstellungsübersicht, gegliedert in Abschnitte wie in CodeAssist. */
@@ -305,9 +324,33 @@ private fun StoreCategoryInfo(category: StoreCategory, links: List<PluginSetting
     }
 }
 
+// Zeile eines Plugins: Icon, Name, Kurztext und Info-Zeile (Ersteller · Version · Build-Datum).
 @Composable
 private fun PluginLinkRow(link: PluginSettingsLink, onOpen: (String) -> Unit) {
-    SettingsLinkRow(title = link.title, summary = link.summary, icon = pluginSettingsIcon(link.icon), onClick = { onOpen(link.pluginId) })
+    val info = listOfNotNull(
+        link.author?.let { stringRes(R.string.plugin_info_by, it) },
+        link.version?.let { stringRes(R.string.plugin_info_installed, it) },
+        link.builtAt?.let { stringRes(R.string.plugin_info_built, it) },
+    ).joinToString(" · ")
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button) { onOpen(link.pluginId) }
+            .padding(horizontal = CfSpace.M, vertical = CfSpace.S),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val type = PluginType.ofStoreCategory(link.categories.firstOrNull()?.substringBefore('/').orEmpty())
+        PluginPackageIcon(link.iconPath, link.pluginId, type)
+        Column(Modifier.weight(1f).padding(start = CfSpace.M)) {
+            Text(link.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            link.summary?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = CfColors.textSecondary)
+    }
 }
 
 /** Plugin-Seiten je Gruppe (nach `order`, dann Titel) und die ohne bekannte Gruppe. */

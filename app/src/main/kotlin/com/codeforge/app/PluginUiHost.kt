@@ -40,11 +40,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import com.codeforge.feature.settings.store.StoreCatalog
 import com.codeforge.feature.settings.store.StoreCategory
 import com.codeforge.feature.settings.store.StoreRepository
+import com.codeforge.core.domain.repository.PluginRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -66,7 +69,15 @@ data class PluginSettingsEntry(
     /** Schlagwörter aus dem Store. */
     val tags: List<String> = emptyList(),
     /** Typ im Store (Titel der Store-Kategorie, z. B. „Werkzeug“). */
-    val typeTitle: String? = null
+    val typeTitle: String? = null,
+    /** Ersteller (Manifest `publisher`). */
+    val author: String? = null,
+    /** Installierte Version. */
+    val version: String? = null,
+    /** Build-Datum aus `build-info.json`. */
+    val builtAt: String? = null,
+    /** Icon aus dem Paket; `null` = farbige Kachel. */
+    val iconPath: String? = null,
 )
 
 // Ergänzt einen Einstellungseintrag um Store-Angaben (Kategorien, Tags, Typ, Kurztext) des gleichnamigen Pakets.
@@ -80,6 +91,10 @@ private fun PluginSettingsEntry.withStore(catalog: StoreCatalog?): PluginSetting
     )
 }
 
+// Übernimmt Ersteller, Version, Build-Datum und Icon des installierten Plugins.
+private fun PluginSettingsEntry.withInstalled(info: PluginSettingsEntry?): PluginSettingsEntry =
+    info?.let { copy(author = it.author?.takeIf(String::isNotBlank), version = it.version, builtAt = it.builtAt?.takeIf(String::isNotBlank), iconPath = it.iconPath) } ?: this
+
 /**
  * Host der Plugin-Oberflächen der API 5: Werkzeugfenster, Bildschirme, Einstellungsseiten. Meldet für jedes
  * Werkzeugfenster und jeden Bildschirm einen Befehl an (Befehlspalette), damit sie ohne eigenes Menü erreichbar sind.
@@ -90,7 +105,8 @@ class PluginUiHostViewModel @Inject constructor(
     private val commands: IdeCommandRegistry,
     private val navigator: IdeNavigator,
     contributions: ContributionRepository,
-    private val store: StoreRepository
+    private val store: StoreRepository,
+    private val plugins: PluginRepository,
 ) : ViewModel() {
 
     val toolWindows: StateFlow<List<Contribution<PluginToolWindow>>> = registry.observe(PluginUiPoints.TOOL_WINDOW)
@@ -106,12 +122,24 @@ class PluginUiHostViewModel @Inject constructor(
         .map { cat -> cat?.tree.orEmpty().filter { '/' !in it.id } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    // Ersteller, Version, Build-Datum und Icon je installiertem Plugin für die Info-Zeile der Einstellungen.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val installedInfo: StateFlow<Map<String, PluginSettingsEntry>> = plugins.installedPlugins
+        .mapLatest { list ->
+            list.associate { p ->
+                val d = plugins.details(p.id)
+                p.id to PluginSettingsEntry(p.id, p.name, null, false, author = p.publisher, version = p.version, builtAt = d?.builtAt, iconPath = d?.iconPath)
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     /** Plugins mit eigener Einstellungsseite oder mit `contributes.settings` (diese öffnen die Plugin-Ansicht). */
     val settingsEntries: StateFlow<List<PluginSettingsEntry>> = combine(
         registry.observe(PluginUiPoints.SETTINGS_PAGE),
         contributions.contributions,
-        catalog
-    ) { pages, active, cat ->
+        catalog,
+        installedInfo,
+    ) { pages, active, cat, info ->
         val declared = active.settings
         val suites = active.settingsLayouts.mapTo(HashSet()) { it.pluginId }
         val byPlugin = declared.associateBy { it.pluginId }
@@ -122,7 +150,7 @@ class PluginUiHostViewModel @Inject constructor(
         val ids = withPage.mapTo(HashSet()) { it.pluginId }
         (withPage + declared.filter { it.pluginId !in ids }.map {
             PluginSettingsEntry(it.pluginId, it.item.title ?: it.pluginId, null, hasPage = false, it.item.group?.id, it.item.icon, it.item.order)
-        }).map { it.copy(isSuite = it.pluginId in suites).withStore(cat) }
+        }).map { it.copy(isSuite = it.pluginId in suites).withStore(cat).withInstalled(info[it.pluginId]) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var commandHandles: List<Disposable> = emptyList()

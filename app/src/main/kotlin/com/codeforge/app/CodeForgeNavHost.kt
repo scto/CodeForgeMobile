@@ -235,7 +235,8 @@ fun CodeForgeNavHost(
             SettingsHubRoute(
                 pluginSettings = pluginSettings.map {
                     com.codeforge.feature.settings.PluginSettingsLink(
-                        it.pluginId, it.title, it.summary, it.group, it.icon, it.order, it.categories, it.tags, it.typeTitle
+                        it.pluginId, it.title, it.summary, it.group, it.icon, it.order, it.categories, it.tags, it.typeTitle,
+                        author = it.author, version = it.version, builtAt = it.builtAt, iconPath = it.iconPath,
                     )
                 },
                 storeCategories = storeCategories,
