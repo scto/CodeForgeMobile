@@ -3555,4 +3555,18 @@
     <string name="settings_hub_config_summary">Modifica settings.json, lsp.json e workspace.json graficamente</string>
     <string name="settings_plugin_store_type">Tipo</string>
     <string name="settings_plugin_store_tags">Tag</string>
+    <string name="plugin_info_title">Info</string>
+    <string name="plugin_info_by">di %1$s</string>
+    <string name="plugin_info_installed">Installato v%1$s</string>
+    <string name="plugin_info_built">Build %1$s</string>
+    <string name="plugin_info_repository">Repository</string>
+    <string name="plugin_info_github">GitHub</string>
+    <string name="plugin_info_website">Sito web</string>
+    <string name="plugin_info_tab_description">Descrizione</string>
+    <string name="plugin_info_tab_changelog">Modifiche</string>
+    <string name="plugin_info_tab_license">Licenza</string>
+    <string name="plugin_info_no_description">Nessuna descrizione.</string>
+    <string name="plugin_info_license_id">Licenza: %1$s</string>
+    <string name="plugin_info_license_unknown">Il pacchetto non indica una licenza.</string>
+    <string name="plugin_info_license_full">Testo completo della licenza</string>
 </resources>

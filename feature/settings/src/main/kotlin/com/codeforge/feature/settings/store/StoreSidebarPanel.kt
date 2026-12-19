@@ -62,7 +62,7 @@ import com.codeforge.ui3.CfSpace
 import com.codeforge.core.ui.TooltipIconButton
 import com.codeforge.feature.plugins.PluginDialogs
 import com.codeforge.feature.plugins.PluginType
-import com.codeforge.feature.plugins.PluginTypeBadge
+import com.codeforge.feature.plugins.PluginIconTile
 import com.codeforge.feature.plugins.PluginsUiEffect
 import com.codeforge.feature.plugins.PluginsViewModel
 import com.codeforge.feature.plugins.ProblemMarker
@@ -360,7 +360,7 @@ private fun ExploreRow(
         modifier = modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PluginTypeBadge(PluginType.ofStoreCategory(item.categoryId))
+        PluginIconTile(item.id, PluginType.ofStoreCategory(item.categoryId), size = 32.dp)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(

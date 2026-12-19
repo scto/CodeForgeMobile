@@ -16,6 +16,37 @@ Neben `plugin.json` kann das ZIP eine Langbeschreibung als Markdown mitliefern:
 - Kurztext bleibt das Feld `description` in `plugin.json`. Die Kategorie-Texte kommen aus dem Store, nicht aus dem Paket.
 - Die Datei ist auf 64 KB begrenzt. Sie wird nicht als Code ausgeführt; Markdown wird als Klartext angezeigt.
 
+## Herkunft, Lizenz, Icon und Änderungen
+
+Optionale Felder in `plugin.json` und Dateien im Paket für den Info-Block (unter dem Namen) und die Info-Seite (App:
+Plugins → Plugin antippen bzw. ⋮ → Info; Web-Store: Paketseite):
+
+| Angabe | Quelle | Anzeige |
+|---|---|---|
+| Ersteller | `publisher` | „von …“ |
+| Repository | `repository` (HTTPS, z. B. GitHub) | Verweis „GitHub“/„Repository“ |
+| Webseite des Erstellers | `homepage` (HTTPS) | Verweis „Webseite“, nur wenn anders als das Repository |
+| Lizenz | `license` (SPDX, z. B. `MIT`) + `LICENSE`/`LICENSE.md`/`COPYING` im Paket | Kennung im Info-Block, Volltext im Reiter „Lizenz“ |
+| Icon | `icon` (Pfad im Paket, PNG/WebP/JPEG, quadratisch, max. 512 KB; im Store auch SVG) | neben dem Namen; ohne Icon eine farbige Kachel mit dem Symbol der Plugin-Art |
+| Änderungen | `CHANGELOG.md` (oder `CHANGELOG.<Sprache>.md`) im Paket | Reiter „Änderungen“; der Web-Store zeigt zusätzlich den Versionsverlauf |
+| Build-Datum | `builtAt` in `build-info.json` (schreiben die Paket-Skripte) | „Build JJJJ-MM-TT“ |
+
+Mitgelieferte Plugins (`publisher: codeforge`) ohne eigene Angaben verweisen auf das CodeForgeMobile-Repository und
+dessen Lizenz (GPL-3.0).
+
+```json
+{
+  "id": "dev.example.hello",
+  "name": "Hello",
+  "version": "1.2.0",
+  "publisher": "example",
+  "repository": "https://github.com/example/hello",
+  "homepage": "https://example.dev",
+  "license": "MIT",
+  "icon": "icon.png"
+}
+```
+
 ## Module
 
 | Modul | Inhalt |

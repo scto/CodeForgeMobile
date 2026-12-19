@@ -19,12 +19,15 @@ import com.codeforge.core.domain.extension.PluginLoadOrder
 import com.codeforge.core.domain.extension.PluginLogRepository
 import com.codeforge.core.domain.extension.PluginManifestParser
 import com.codeforge.core.domain.extension.PluginNode
+import com.codeforge.core.domain.extension.PluginPackageFiles
 import com.codeforge.core.domain.extension.PluginSettingsRepository
 import com.codeforge.core.domain.extension.PluginSignatures
 import com.codeforge.core.domain.extension.SandboxPolicy
 import com.codeforge.core.domain.extension.kinds
 import com.codeforge.core.domain.extension.registry.ExtensionRegistry
 import com.codeforge.core.domain.model.InstalledPlugin
+import com.codeforge.core.domain.model.PluginDetails
+import com.codeforge.core.domain.model.PluginDocument
 import com.codeforge.core.domain.model.PluginInstallEvent
 import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
 import com.codeforge.core.domain.repository.LspClientRepository
@@ -51,8 +54,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-
-private const val MAX_README_CHARS = 64 * 1024
 
 /**
  * Extrahiert Plugin-Archive (ZIP mit plugin.json-Manifest) real in den App-privaten
@@ -395,15 +396,18 @@ class PluginRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun readme(pluginId: String): String? = withContext(Dispatchers.IO) {
+    override suspend fun readme(pluginId: String): String? = document(pluginId, PluginDocument.README)
+
+    override suspend fun details(pluginId: String): PluginDetails? = withContext(Dispatchers.IO) {
         val dir = File(pluginsDir, pluginId)
-        val language = Locale.getDefault().language
-        listOf("README.$language.md", "README.md")
-            .map { File(dir, it) }
-            .firstOrNull { it.isFile }
-            ?.readText()
-            ?.take(MAX_README_CHARS)
-            ?.takeIf { it.isNotBlank() }
+        val manifestFile = File(dir, PluginPackageFiles.MANIFEST_FILE)
+        if (!manifestFile.isFile) return@withContext null
+        PluginManifestParser.parse(manifestFile.readText()).getOrNull()
+            ?.let { PluginPackageFiles.details(dir, it, Locale.getDefault().language) }
+    }
+
+    override suspend fun document(pluginId: String, kind: PluginDocument): String? = withContext(Dispatchers.IO) {
+        PluginPackageFiles.readDocument(File(pluginsDir, pluginId), kind, Locale.getDefault().language)
     }
 
     override suspend fun uninstall(pluginId: String): Result<Unit> = withContext(Dispatchers.IO) {

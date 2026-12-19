@@ -41,6 +41,7 @@ object PluginManifestParser {
     private val MIN_SDK_RANGE = 21..36
     private val CATEGORY_REGEX = Regex("[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*){0,3}")
     private const val MAX_TAGS = 20
+    private const val MAX_LICENSE = 64
 
     /** Parst und validiert ein Plugin-Manifest (JSON); Fehler werden als Failure geliefert. */
     fun parse(text: String): Result<PluginManifest> = runCatching {
@@ -117,7 +118,11 @@ object PluginManifestParser {
             tags = tags,
             sandbox = sandbox,
             contributes = parsedContributes,
-            hasSettings = hasSettings
+            hasSettings = hasSettings,
+            repository = root.string("repository").orEmpty().takeIf(PluginPackageFiles::isWebUrl).orEmpty(),
+            homepage = root.string("homepage").orEmpty().takeIf(PluginPackageFiles::isWebUrl).orEmpty(),
+            license = root.string("license").orEmpty().trim().take(MAX_LICENSE),
+            icon = root.string("icon").orEmpty().takeIf(PluginPackageFiles::isIconPath).orEmpty(),
         )
     }
 

@@ -4,6 +4,8 @@
  */
 package com.codeforge.core.domain.repository
 
+import com.codeforge.core.domain.model.PluginDetails
+import com.codeforge.core.domain.model.PluginDocument
 import com.codeforge.core.domain.model.InstalledPlugin
 import com.codeforge.core.domain.model.PluginInstallEvent
 import kotlinx.coroutines.flow.Flow
@@ -44,4 +46,10 @@ interface PluginRepository {
      * Liefert `null`, wenn das Paket keine README mitbringt.
      */
     suspend fun readme(pluginId: String): String? = null
+
+    /** Angaben für Info-Block und Info-Seite (Repository, Webseite, Lizenz, Build-Datum, Icon); `null`, wenn nicht installiert. */
+    suspend fun details(pluginId: String): PluginDetails? = null
+
+    /** Text eines Paketdokuments ([PluginDocument]); `null`, wenn das Paket keines mitbringt. */
+    suspend fun document(pluginId: String, kind: PluginDocument): String? = null
 }

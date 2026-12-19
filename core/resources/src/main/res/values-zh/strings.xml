@@ -3563,4 +3563,18 @@
     <string name="settings_hub_config_summary">图形化编辑 settings.json、lsp.json 和 workspace.json</string>
     <string name="settings_plugin_store_type">类型</string>
     <string name="settings_plugin_store_tags">标签</string>
+    <string name="plugin_info_title">信息</string>
+    <string name="plugin_info_by">作者 %1$s</string>
+    <string name="plugin_info_installed">已安装 v%1$s</string>
+    <string name="plugin_info_built">构建 %1$s</string>
+    <string name="plugin_info_repository">仓库</string>
+    <string name="plugin_info_github">GitHub</string>
+    <string name="plugin_info_website">网站</string>
+    <string name="plugin_info_tab_description">说明</string>
+    <string name="plugin_info_tab_changelog">更新日志</string>
+    <string name="plugin_info_tab_license">许可证</string>
+    <string name="plugin_info_no_description">暂无说明。</string>
+    <string name="plugin_info_license_id">许可证：%1$s</string>
+    <string name="plugin_info_license_unknown">该包未注明许可证。</string>
+    <string name="plugin_info_license_full">许可证全文</string>
 </resources>

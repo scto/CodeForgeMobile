@@ -6,6 +6,8 @@ package com.codeforge.feature.plugins
 
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.CardDefaults
 import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfDialog
@@ -77,6 +79,7 @@ private fun PluginRow(
     hasSettings: Boolean = false,
     problem: Boolean = false,
     needsSettings: Boolean = false,
+    details: com.codeforge.core.domain.model.PluginDetails? = null,
 ) {
     Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -85,11 +88,17 @@ private fun PluginRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                PluginIcon(
+                    plugin,
+                    details?.iconPath,
+                    modifier = Modifier.padding(end = 12.dp).clickable(role = Role.Button) { onEvent(PluginsUiEvent.Details.Open(plugin.id)) },
+                )
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(plugin.name, style = MaterialTheme.typography.titleSmall)
                         if (problem) ProblemMarker()
                     }
+                    PluginInfoBlock(plugin, details)
                     Text(
                         stringRes(
                             R.string.plugins_version_status,
@@ -373,6 +382,7 @@ private fun LazyListScope.pluginSections(
                     onEvent = onEvent,
                     problem = plugin.id in problems,
                     needsSettings = plugin.id in uiState.needsSettings,
+                    details = uiState.details[plugin.id],
                 )
             }
         }

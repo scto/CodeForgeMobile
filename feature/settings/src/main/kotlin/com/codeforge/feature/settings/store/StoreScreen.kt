@@ -55,14 +55,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
-import com.codeforge.feature.plugins.icon
+import com.codeforge.feature.plugins.PluginIconTile
 import com.codeforge.ui3.CfBadge
 import com.codeforge.ui3.CfCard
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfEmptyState
 import com.codeforge.ui3.CfIconButton
-import com.codeforge.ui3.CfIconTile
 import com.codeforge.ui3.CfPrimaryButton
 import com.codeforge.ui3.CfSearchField
 import com.codeforge.ui3.CfSecondaryButton
@@ -318,8 +317,7 @@ private fun StoreItemCard(
 ) {
     CfCard(onClick = onOpen, modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
-            val type = PluginType.ofStoreCategory(item.categoryId)
-            CfIconTile(type.icon, tint = if (installed) CfColors.success else CfColors.brand)
+            PluginIconTile(item.id, PluginType.ofStoreCategory(item.categoryId), size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(item.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(

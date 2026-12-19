@@ -91,6 +91,7 @@ fun PluginDialogs(uiState: PluginsUiState, onEvent: (PluginsUiEvent) -> Unit) {
     uiState.requirementDialog?.let { RequirementDialogView(it, onEvent) }
     uiState.logDialog?.let { PluginLogDialogView(it, onEvent) }
     uiState.settingsSheet?.let { PluginSettingsSheetView(it, onEvent) }
+    uiState.detailsSheet?.let { PluginDetailsSheetView(it, onEvent) }
     uiState.infoDialog?.let { info ->
         com.codeforge.core.ui.LspInfoDialog(
             model = info.model,
@@ -155,7 +156,7 @@ private fun CompactPluginRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            PluginTypeBadge(PluginType.ofPlugin(plugin))
+            PluginIcon(plugin, uiState.details[plugin.id]?.iconPath, size = 32.dp)
             if (problem) ProblemMarker(modifier = Modifier.align(Alignment.TopEnd).padding(0.dp))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -202,6 +203,7 @@ private fun CompactPluginMenu(
         val entry: @Composable (Int, PluginsUiEvent) -> Unit = { label, event ->
             DropdownMenuItem(text = { Text(stringRes(label)) }, onClick = { onDismiss(); onEvent(event) })
         }
+        entry(R.string.plugin_info_title, PluginsUiEvent.Details.Open(plugin.id))
         entry(
             if (plugin.isEnabled) R.string.plugins_deaktivieren else R.string.plugins_aktivieren,
             PluginsUiEvent.ToggleEnabled(plugin.id, !plugin.isEnabled),

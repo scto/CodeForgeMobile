@@ -123,7 +123,15 @@ data class PluginManifest(
     val sandbox: Boolean = false,
     val contributes: Contributes = Contributes(),
     /** Seit API 6: Aufbau des Einstellungsbildschirms, den die App für das Plugin baut (`hasSettings`). */
-    val hasSettings: SettingsLayout? = null
+    val hasSettings: SettingsLayout? = null,
+    /** Quellcode-Repository (HTTPS, z. B. GitHub); leer = nicht angegeben. */
+    val repository: String = "",
+    /** Webseite des Erstellers (HTTPS); leer = nicht angegeben. */
+    val homepage: String = "",
+    /** Lizenz als SPDX-Kennung, z. B. `MIT`; der Volltext liegt als `LICENSE` im Paket. */
+    val license: String = "",
+    /** Pfad eines Icons im Paket (PNG, WebP oder JPEG, quadratisch); leer = Symbol nach Plugin-Art. */
+    val icon: String = "",
 ) {
     /** true, wenn das Plugin keinen ausführbaren Code mitbringt (im Store erlaubt). */
     val isDeclarativeOnly: Boolean get() = entryPointClass == null

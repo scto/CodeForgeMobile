@@ -171,3 +171,15 @@ img.cf-basti, .cf-basti-hero { image-rendering: pixelated; image-rendering: cris
 .cf-section { border-bottom: 1px solid var(--cf-border); }
 .cf-fold--section { font-size: .95rem; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--cf-text); padding: .8rem .2rem; }
 .cf-section .cf-grid { margin: 4px 0 20px; }
+
+/* Icons, Info-Block und Reiter der Paketseite */
+.cf-icon { object-fit: cover; background: var(--cf-container); padding: 0; }
+.md-typeset .cf-links { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; margin: .2rem 0; font-size: .8rem; }
+.cf-tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--md-default-fg-color--lightest); margin: 1rem 0 .8rem; overflow-x: auto; }
+.cf-tab { border: 0; background: none; color: var(--cf-muted); font: inherit; font-size: .8rem; font-weight: 600; padding: .6rem .8rem;
+  min-height: 44px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.cf-tab[aria-selected="true"] { color: var(--md-default-fg-color); border-bottom-color: var(--md-primary-fg-color); }
+.cf-tab:focus-visible { outline: 2px solid var(--md-primary-fg-color); outline-offset: -2px; }
+.md-typeset .cf-doc { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; max-height: 60vh; overflow: auto;
+  background: var(--md-code-bg-color); border-radius: 8px; padding: .8rem; }
+.md-typeset .cf-versions { font-size: .8rem; }

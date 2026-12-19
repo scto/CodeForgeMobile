@@ -3581,4 +3581,18 @@
     <string name="settings_hub_config_summary">Redigér settings.json, lsp.json og workspace.json grafisk</string>
     <string name="settings_plugin_store_type">Type</string>
     <string name="settings_plugin_store_tags">Tags</string>
+    <string name="plugin_info_title">Info</string>
+    <string name="plugin_info_by">af %1$s</string>
+    <string name="plugin_info_installed">Installeret v%1$s</string>
+    <string name="plugin_info_built">Bygget %1$s</string>
+    <string name="plugin_info_repository">Repository</string>
+    <string name="plugin_info_github">GitHub</string>
+    <string name="plugin_info_website">Hjemmeside</string>
+    <string name="plugin_info_tab_description">Beskrivelse</string>
+    <string name="plugin_info_tab_changelog">Ændringer</string>
+    <string name="plugin_info_tab_license">Licens</string>
+    <string name="plugin_info_no_description">Ingen beskrivelse.</string>
+    <string name="plugin_info_license_id">Licens: %1$s</string>
+    <string name="plugin_info_license_unknown">Pakken angiver ingen licens.</string>
+    <string name="plugin_info_license_full">Fuld licenstekst</string>
 </resources>

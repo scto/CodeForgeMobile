@@ -16,6 +16,9 @@ import com.codeforge.core.domain.extension.PluginCompatibility
 import com.codeforge.core.domain.extension.PluginNode
 import com.codeforge.core.domain.extension.PluginToolRunner
 import com.codeforge.core.domain.extension.ToolRunEvent
+import com.codeforge.core.domain.model.InstalledPlugin
+import com.codeforge.core.domain.model.PluginDetails
+import com.codeforge.core.domain.model.PluginDocument
 import com.codeforge.core.domain.model.PluginInstallEvent
 import kotlinx.coroutines.Job
 import com.codeforge.core.domain.repository.PluginRepository
@@ -59,6 +62,11 @@ class PluginsViewModel @Inject constructor(
 
     private var logJob: Job? = null
 
+    private var detailsJob: Job? = null
+
+    // Version, zu der die Angaben eines Plugins geladen wurden.
+    private val detailsVersions = HashMap<String, String>()
+
     private val _uiState = MutableStateFlow(PluginsUiState())
     /** UI-Zustand. */
     val uiState: StateFlow<PluginsUiState> = _uiState.asStateFlow()
@@ -87,6 +95,7 @@ class PluginsViewModel @Inject constructor(
                     pluginRepository.hostVersion.ifBlank { Int.MAX_VALUE.toString() },
                 ).filterValues { it.isNotEmpty() }
                 _uiState.update { it.copy(plugins = plugins, loadedPluginIds = loadedIds, issues = issues, isLoading = false) }
+                loadDetails(plugins)
             }
             .launchIn(viewModelScope)
     }
@@ -123,6 +132,7 @@ class PluginsViewModel @Inject constructor(
                     refreshNeedsSettings()
                 }
             }
+            is PluginsUiEvent.Details -> onDetails(event)
             PluginsUiEvent.RequirementsDismissed -> {
                 installJob?.cancel()
                 _uiState.update { it.copy(requirementDialog = null) }
@@ -272,6 +282,42 @@ class PluginsViewModel @Inject constructor(
         }.onEach { sheet ->
             _uiState.update { it.copy(settingsSheet = sheet) }
         }.launchIn(viewModelScope)
+    }
+
+    // Angaben (Icon, Repository, Lizenz, Build-Datum) für neue oder geänderte Plugins nachladen.
+    private fun loadDetails(plugins: List<InstalledPlugin>) {
+        val known = _uiState.value.details
+        val todo = plugins.filter { p -> detailsVersions[p.id] != p.version || p.id !in known }
+        if (todo.isEmpty()) return
+        viewModelScope.launch {
+            val loaded = todo.mapNotNull { p -> pluginRepository.details(p.id)?.let { d -> p to d } }
+            loaded.forEach { (p, _) -> detailsVersions[p.id] = p.version }
+            val ids = plugins.mapTo(HashSet()) { it.id }
+            _uiState.update { state ->
+                state.copy(details = (state.details + loaded.associate { (p, d) -> p.id to d }).filterKeys { it in ids })
+            }
+        }
+    }
+
+    private fun onDetails(event: PluginsUiEvent.Details) {
+        detailsJob?.cancel()
+        when (event) {
+            PluginsUiEvent.Details.Dismiss -> _uiState.update { it.copy(detailsSheet = null) }
+            is PluginsUiEvent.Details.Open -> {
+                val plugin = _uiState.value.plugins.firstOrNull { it.id == event.pluginId } ?: return
+                detailsJob = viewModelScope.launch {
+                    val details = pluginRepository.details(plugin.id) ?: PluginDetails()
+                    val sheet = PluginDetailsSheet(
+                        plugin = plugin,
+                        details = details,
+                        readme = pluginRepository.document(plugin.id, PluginDocument.README),
+                        changelog = pluginRepository.document(plugin.id, PluginDocument.CHANGELOG),
+                        licenseText = pluginRepository.document(plugin.id, PluginDocument.LICENSE),
+                    )
+                    _uiState.update { it.copy(detailsSheet = sheet) }
+                }
+            }
+        }
     }
 
     private companion object {

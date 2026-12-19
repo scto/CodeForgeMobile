@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.plugins
 
+import com.codeforge.core.domain.model.PluginDetails
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.extension.PluginIssue
 import com.codeforge.core.domain.extension.PluginLogLine
@@ -35,6 +36,10 @@ data class PluginsUiState(
     val settingsSheet: PluginSettingsSheet? = null,
     /** Plugins mit leeren Pflicht-Einstellungen. */
     val needsSettings: Set<String> = emptySet(),
+    /** Angaben je Plugin-ID für Icon und Info-Block (Repository, Webseite, Lizenz, Build-Datum). */
+    val details: Map<String, PluginDetails> = emptyMap(),
+    /** Offene Info-Seite eines Plugins. */
+    val detailsSheet: PluginDetailsSheet? = null,
 ) {
     /**
      * Plugins, die nicht in Ordnung sind (roter Marker): fehlende Programme, Inkompatibilität, fehlende Pflicht-
@@ -64,6 +69,19 @@ data class PluginSettingsSheet(
     val values: Map<String, String>,
     /** Langbeschreibung aus der README des Pakets; `null`, wenn keine vorliegt. */
     val readme: String? = null,
+)
+
+/** Info-Seite eines Plugins: Kopf mit Info-Block, dann Beschreibung, Änderungsprotokoll und Lizenz. */
+@Immutable
+data class PluginDetailsSheet(
+    val plugin: InstalledPlugin,
+    val details: PluginDetails,
+    /** Langbeschreibung (README); sonst gilt die Kurzbeschreibung aus dem Manifest. */
+    val readme: String? = null,
+    /** Änderungsprotokoll (CHANGELOG); `null` = keines im Paket. */
+    val changelog: String? = null,
+    /** Lizenztext (LICENSE); `null` = nur die Kennung aus [PluginDetails.license]. */
+    val licenseText: String? = null,
 )
 
 /** Protokoll-Dialog eines Plugins (letzte Zeilen, älteste zuerst). */
@@ -120,6 +138,15 @@ sealed interface PluginsUiEvent {
     data object SettingsDismissed : PluginsUiEvent
     /** Wert geändert; `null` = Vorgabe wiederherstellen. */
     data class SettingChanged(val key: String, val value: String?) : PluginsUiEvent
+
+    /** Info-Seite eines Plugins öffnen bzw. schließen. */
+    sealed interface Details : PluginsUiEvent {
+        /** Info-Seite von [pluginId] öffnen. */
+        data class Open(val pluginId: String) : Details
+
+        /** Info-Seite schließen. */
+        data object Dismiss : Details
+    }
 }
 
 /** Einmalige Effekte. */

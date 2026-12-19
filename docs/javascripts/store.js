@@ -19,7 +19,10 @@
       installSideload: "Code-Plugin: ZIP herunterladen und in der App unter Einstellungen → Plugins → „+“ installieren.",
       stats: "Stand der Statistik: {d}", loading: "Katalog wird geladen …", error: "Katalog konnte nicht geladen werden ({e}).",
       clear: "Filter zurücksetzen", sideload: "Sideload", mirror: "Spiegel", copied: "kopiert", copy: "SHA-256 kopieren",
-      notFound: "Paket nicht gefunden.", totalDl: "{n} Downloads insgesamt", selected: "{n} ausgewählt", choices: "Auswahl bei der Installation", optional: "optional", choicesHint: "Die App fragt beim Installieren, welche Server dazukommen (✓ = Vorauswahl).",
+      notFound: "Paket nicht gefunden.", totalDl: "{n} Downloads insgesamt", selected: "{n} ausgewählt", choices: "Auswahl bei der Installation", optional: "optional", by: "von {a}", built: "Build {d}", github: "GitHub", repo: "Repository", website: "Webseite", license: "Lizenz",
+      overview: "Übersicht", changelog: "Änderungen", versions: "Versionen", licenseFull: "Volltext der Lizenz",
+      licenseNone: "Das Paket nennt keine Lizenz.", loadingDoc: "Wird geladen …", docError: "Konnte nicht geladen werden.", buildDate: "Build-Datum",
+      choicesHint: "Die App fragt beim Installieren, welche Server dazukommen (✓ = Vorauswahl).",
     },
     en: {
       search: "Search plugins, themes, languages …", all: "All", sort: "Sort", relevance: "Relevance",
@@ -32,7 +35,10 @@
       installSideload: "Code plugin: download the ZIP and install it in the app via Settings → Plugins → “+”.",
       stats: "Statistics as of {d}", loading: "Loading catalog …", error: "Could not load the catalog ({e}).",
       clear: "Reset filters", sideload: "Sideload", mirror: "Mirror", copied: "copied", copy: "Copy SHA-256",
-      notFound: "Package not found.", totalDl: "{n} downloads in total", selected: "{n} selected", choices: "Choices at install time", optional: "optional", choicesHint: "The app asks which servers to add when installing (✓ = preselected).",
+      notFound: "Package not found.", totalDl: "{n} downloads in total", selected: "{n} selected", choices: "Choices at install time", optional: "optional", by: "by {a}", built: "Built {d}", github: "GitHub", repo: "Repository", website: "Website", license: "License",
+      overview: "Overview", changelog: "Changelog", versions: "Versions", licenseFull: "Full license text",
+      licenseNone: "The package does not state a license.", loadingDoc: "Loading …", docError: "Could not be loaded.", buildDate: "Build date",
+      choicesHint: "The app asks which servers to add when installing (✓ = preselected).",
     },
   }[lang === "de" ? "de" : "en"];
 
@@ -64,6 +70,24 @@
     return name.replace(/\(.*?\)/g, "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase();
   }
   function hue(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360; return h; }
+  // Icon des Pakets (store.json „icon“), sonst Initialen auf Farbverlauf aus der ID (gleiche Formel wie die App).
+  function icon(i, big) {
+    var url = safeUrl(i.icon);
+    if (url) {
+      var img = el("img", "cf-avatar cf-icon" + (big ? " cf-avatar--big" : ""));
+      img.src = url; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      return img;
+    }
+    var av = el("span", "cf-avatar" + (big ? " cf-avatar--big" : ""), initials(i._name));
+    var h = hue(i.id);
+    av.style.background = "linear-gradient(135deg, hsl(" + h + " 58% 52%), hsl(" + ((h + 40) % 360) + " 58% 38%))";
+    return av;
+  }
+  // Info-Zeile unter dem Namen: Ersteller · Version · Build-Datum.
+  function infoLine(i) {
+    return [i.author ? t("by", { a: i.author }) : "", i.version ? "v" + i.version : "", i.builtAt ? t("built", { d: i.builtAt }) : ""]
+      .filter(Boolean).join(" · ");
+  }
 
   function initStore(root) {
     var src = root.dataset.src;
@@ -225,11 +249,9 @@
       var c = el("a", "cf-card cf-card--link");
       c.href = "#/p/" + encodeURIComponent(i.id);
       var head = el("div", "cf-card-head");
-      var av = el("span", "cf-avatar", initials(i._name));
-      av.style.background = "hsl(" + hue(i.id) + " 55% 45%)";
       var titleBox = el("div");
-      titleBox.append(el("h3", null, i._name), el("span", "cf-meta", (i.author || "") + " · v" + (i.version || "?")));
-      head.append(av, titleBox);
+      titleBox.append(el("h3", null, i._name), el("span", "cf-meta", infoLine(i)));
+      head.append(icon(i, false), titleBox);
       c.appendChild(head);
       c.appendChild(el("p", "cf-summary", loc(i.summary)));
       var foot = el("div", "cf-card-foot");
@@ -275,15 +297,48 @@
       detail.appendChild(back);
       if (!i) { detail.appendChild(el("p", "cf-error", t("notFound"))); return; }
       var head = el("div", "cf-card-head cf-detail-head");
-      var av = el("span", "cf-avatar cf-avatar--big", initials(i._name));
-      av.style.background = "hsl(" + hue(i.id) + " 55% 45%)";
       var box = el("div");
-      box.append(el("h2", null, i._name), el("p", "cf-meta", i.id));
+      box.append(el("h2", null, i._name), el("p", "cf-meta", i.id), el("p", "cf-meta", infoLine(i)));
+      var links = el("p", "cf-links");
+      var repo = safeUrl(i.repository), site = safeUrl(i.website);
+      if (repo) { var rl = el("a", null, /^https:\/\/github\.com\//.test(repo) ? t("github") : t("repo")); rl.href = repo; rl.target = "_blank"; rl.rel = "noopener"; links.appendChild(rl); }
+      if (site) { var sl = el("a", null, t("website")); sl.href = site; sl.target = "_blank"; sl.rel = "noopener"; links.appendChild(sl); }
+      if (i.license) links.appendChild(el("span", "cf-badge", i.license));
+      if (links.children.length) box.appendChild(links);
       var line = el("p", "cf-meta", (i._s.ratings ? stars(i._s.rating) + " " + i._s.rating.toFixed(1) + " · " + t("ratings", { n: i._s.ratings }) : t("noRatings")) + " · ⤓ " + fmtNum(i._s.downloads || 0));
       box.appendChild(line);
-      head.append(av, box);
+      head.append(icon(i, true), box);
       detail.appendChild(head);
-      detail.appendChild(el("p", null, loc(i.summary)));
+
+      // Reiter: Übersicht · Änderungen (bei Änderungsprotokoll oder mehreren Versionen) · Lizenz
+      var tabs = el("div", "cf-tabs");
+      tabs.setAttribute("role", "tablist");
+      var panels = {};
+      var hasChanges = !!safeUrl(i.changelogUrl) || (i.versions || []).length > 1;
+      var tabKeys = ["overview"].concat(hasChanges ? ["changelog"] : [], ["license"]);
+      function showTab(key) {
+        tabKeys.forEach(function (k) {
+          panels[k].hidden = k !== key;
+          tabs.querySelector('[data-tab="' + k + '"]').setAttribute("aria-selected", String(k === key));
+        });
+        if (key === "changelog" && !panels.changelog._loaded) { panels.changelog._loaded = true; fillChangelog(panels.changelog, i); }
+        if (key === "license" && !panels.license._loaded) { panels.license._loaded = true; fillLicense(panels.license, i); }
+      }
+      tabKeys.forEach(function (k) {
+        var b = el("button", "cf-tab", t(k));
+        b.type = "button"; b.setAttribute("role", "tab"); b.dataset.tab = k;
+        b.onclick = function () { showTab(k); };
+        tabs.appendChild(b);
+        panels[k] = el("div", "cf-tab-panel");
+        panels[k].setAttribute("role", "tabpanel");
+      });
+      detail.appendChild(tabs);
+      tabKeys.forEach(function (k) { detail.appendChild(panels[k]); });
+      var overview = panels.overview;
+      overview.appendChild(el("p", null, loc(i.summary)));
+      if (loc(i.readme)) overview.appendChild(el("pre", "cf-doc", loc(i.readme)));
+      showTab("overview");
+      var out = overview;
 
       var actions = el("p", "cf-actions");
       var dl = safeUrl(i.downloadUrl), mirror = safeUrl(i.mirrorUrl);
@@ -302,19 +357,21 @@
         cp.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(i.sha256).then(function () { cp.textContent = t("copied"); }); };
         actions.appendChild(cp);
       }
-      detail.appendChild(actions);
+      detail.insertBefore(actions, tabs);
 
       var facts = el("dl", "cf-facts");
       function fact(k, v) { if (!v) return; facts.append(el("dt", null, k), el("dd", null, v)); }
       fact(t("version"), i.version);
       fact(t("author"), i.author);
       fact(t("size"), i.size ? fmtSize(i.size) : "");
+      fact(t("buildDate"), i.builtAt);
+      fact(t("license"), i.license);
       fact(t("updated"), i.updated);
       fact(t("published"), i.published);
       fact(t("kind"), i.kind === "sandbox" ? t("sandbox") : (i.kind === "code" || i.category === "plugin" ? t("code") : t("declarative")));
       fact(t("permissions"), (i.permissions || []).join(", ") || t("none"));
       fact("SHA-256", i.sha256);
-      detail.appendChild(facts);
+      out.appendChild(facts);
 
       var chips = el("div", "cf-chips");
       (i.categories || []).forEach(function (c) {
@@ -327,11 +384,11 @@
         b.href = "#"; b.onclick = function (e) { e.preventDefault(); state.tags = [g]; location.hash = ""; update(); };
         chips.appendChild(b);
       });
-      detail.appendChild(chips);
+      out.appendChild(chips);
 
       // Bundle mit Auswahl: Gruppen und Optionen (Vorauswahl markiert); gewählt wird in der App.
       if ((i.packChoices || []).length) {
-        detail.appendChild(el("h3", null, t("choices")));
+        out.appendChild(el("h3", null, t("choices")));
         var cl = el("ul", "cf-choices");
         i.packChoices.forEach(function (c) {
           var names = (c.options || []).map(function (o) {
@@ -343,15 +400,15 @@
           li.append(el("strong", null, loc(c.label) + ": "), document.createTextNode(names.join(" · ") + (c.optional && c.options.length === 1 ? " (" + t("optional") + ")" : "")));
           cl.appendChild(li);
         });
-        detail.appendChild(cl);
-        detail.appendChild(el("p", "cf-muted", t("choicesHint")));
+        out.appendChild(cl);
+        out.appendChild(el("p", "cf-muted", t("choicesHint")));
       }
 
-      detail.appendChild(el("h3", null, t("install")));
-      detail.appendChild(el("p", null, i.kind === "code" ? t("installSideload") : t("installStore")));
+      out.appendChild(el("h3", null, t("install")));
+      out.appendChild(el("p", null, i.kind === "code" ? t("installSideload") : t("installStore")));
 
       if (i._s.ratings) {
-        detail.appendChild(el("h3", null, t("rating")));
+        out.appendChild(el("h3", null, t("rating")));
         var hist = el("div", "cf-hist");
         for (var s = 5; s >= 1; s--) {
           var n = (i._s.stars || [])[s - 1] || 0;
@@ -363,17 +420,44 @@
           row.append(el("span", null, s + "★"), bar, el("span", "cf-muted", String(n)));
           hist.appendChild(row);
         }
-        detail.appendChild(hist);
+        out.appendChild(hist);
       }
       if ((i._s.reviews || []).length) {
-        detail.appendChild(el("h3", null, t("reviews")));
+        out.appendChild(el("h3", null, t("reviews")));
         i._s.reviews.forEach(function (rv) {
           var q = el("blockquote", "cf-review");
           q.append(el("strong", null, stars(rv.stars) + " " + rv.user), el("span", "cf-muted", " · " + rv.date), el("p", null, rv.text));
           if (safeUrl(rv.url)) { var l = el("a", "cf-muted", "GitHub"); l.href = rv.url; q.appendChild(l); }
-          detail.appendChild(q);
+          out.appendChild(q);
         });
       }
+    }
+
+    // Text von einer Adresse laden (nur Store- und Projektseite, gleiche Herkunft); sonst nur verlinken.
+    function loadText(url, into) {
+      var pre = el("pre", "cf-doc", t("loadingDoc"));
+      into.appendChild(pre);
+      fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (txt) { pre.textContent = txt; })
+        .catch(function () { pre.textContent = t("docError"); });
+    }
+    function sameSite(url) { return /^https:\/\/scto\.github\.io\//.test(url || ""); }
+    function fillChangelog(panel, i) {
+      if (safeUrl(i.changelogUrl)) loadText(i.changelogUrl, panel);
+      if ((i.versions || []).length) {
+        panel.appendChild(el("h3", null, t("versions")));
+        var ul = el("ul", "cf-versions");
+        i.versions.forEach(function (v) { ul.appendChild(el("li", null, "v" + v.version + " · " + v.date)); });
+        panel.appendChild(ul);
+      }
+    }
+    function fillLicense(panel, i) {
+      panel.appendChild(el("p", null, i.license ? t("license") + ": " + i.license : t("licenseNone")));
+      var url = safeUrl(i.licenseUrl);
+      if (!url) return;
+      if (sameSite(url)) { loadText(url, panel); return; }
+      var a = el("a", null, t("licenseFull")); a.href = url; a.target = "_blank"; a.rel = "noopener";
+      var p = el("p"); p.appendChild(a); panel.appendChild(p);
     }
 
     function titlePath(path) {
