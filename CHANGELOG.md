@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Dokumente: Workspace-Konzept und Plugin-Basis** – `docs/dev/workspace-konzept.md` vergleicht Workspace, Einstellungen
+  und Erweiterungen bei VS Code, Helix und Zed mit dem Ist-Zustand von CodeForgeMobile. `docs/dev/plugin-basis-refactoring-plan.md`
+  beschreibt in Phasen den Umbau auf eine Plugin-Basis wie bei VS Code. / Documentation: workspace concept comparison
+  and a phased plan for a plugin-based architecture.
+
 ## [3.15.14] - 2026-12-18
 
 ### Geändert

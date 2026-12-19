@@ -1,0 +1,109 @@
+# Refactoring-Plan: CodeForgeMobile auf eine Plugin-Basis
+
+Stand: 2026-12-19. Ziel: Wie bei VS Code soll die App aus einem schlanken Kern und Erweiterungen bestehen. Editor,
+Befehle, Ereignisse, Aktionen, Themes, Layout und Funktionen laufen über dieselben Schnittstellen wie
+Drittanbieter-Plugins. Ein Editor lässt sich dadurch austauschen, und ein Editor kann als Community-Plugin erscheinen.
+
+Dieser Plan baut auf dem Ist-Zustand auf. Er ersetzt nichts, was bereits funktioniert.
+
+## 1. Ist-Zustand
+
+Bereits vorhanden:
+
+- Plugin-API in Stufen (API 5: Einstellungsseiten, API 6: Gruppen und Symbole). Manifest mit `categories`, `tags`,
+  `requires`, `contributes` (`lspServers`, `formatters`, `grammars`, `commands`, `settings`).
+- Befehlssystem `cfm.*` mit Verfügbarkeit (`CommandAvailability`, `CommandScene`), Befehlspalette.
+- Sprach-Suiten als Plugins, Sprachserver-Auflösung über mehrere Ebenen.
+- Plugin-UI über Compose (`PluginPanel`, `codeforge-plugin-ui`) mit UI3-Bausteinen.
+
+Noch fest verdrahtet:
+
+- Der Editor ist direkt an `:feature:editor` (Sora-Fork) gebunden. Er ist nicht über eine Schnittstelle austauschbar.
+- Die Arbeitsbereichs-Shell (Rail, Panels, Editor-Tabs, unteres Panel) liegt in `:app`
+  (`ProjectWorkspaceRoute`) und kennt seine Bereiche direkt.
+- Befehle und Aktionen werden in `IdeBuiltinCommands` zentral registriert, nicht durch Beiträge.
+- Themes sind an das App-Theme gekoppelt, nicht als eigene Beiträge.
+
+## 2. Zielbild
+
+Ein Kern (`:core`, `:libs:plugin-api`) stellt Schnittstellen bereit. Alles Sichtbare ist ein Beitrag:
+
+| Beitragsart | Schnittstelle (Vorschlag) | Heute |
+|---|---|---|
+| Editor | `EditorProvider` (Text, Cursor, Auswahl, Ereignisse) | fest: `:feature:editor` |
+| Befehl | `CommandContribution` mit Verfügbarkeit | `IdeBuiltinCommands` + `cfm.*` |
+| Aktion / Menü | `ActionContribution` (Ort, Symbol, Bedingung) | verstreut in Screens |
+| Ansicht (Panel) | `ViewContribution` (Rail-Eintrag, Inhalt) | `DrawerSection` fest |
+| Theme | `ThemeContribution` (Farben, Typografie, Formen) | `ThemeEngine` |
+| Layout | `LayoutContribution` (Anordnung der Bereiche) | fest |
+| Sprache / Sprachserver | `LanguageContribution` | Suiten, `lsp.json` |
+| Ereignis | `EventBus` (Datei geöffnet, Workspace gewechselt, Build fertig) | teils über `IdeProgressRegistry` |
+
+Der Kern kennt keinen konkreten Editor, kein konkretes Theme und keine konkrete Ansicht.
+
+## 3. Entscheidungen (aus der Rückfrage)
+
+Die Fragen zu Gruppierung und Beschreibungen sind nach dem Vorbild des VS-Code-Marktplatzes beantwortet:
+
+1. **Mehrfach einordnen.** Ein Plugin kann in mehreren Kategorien stehen, wie in VS Code (`categories` ist eine Liste).
+   Die Kategorie wird nicht auf ein einziges Tag reduziert.
+2. **Kategorien aus fester Liste, Tags frei.** VS Code nutzt eine feste Liste von 17 Kategorien und freie `keywords`
+   (bis 30), die der Marktplatz als Tags anzeigt. CodeForge übernimmt das: Kategorien aus der Store-Taxonomie
+   (`store-site/taxonomy.py`), Tags frei aus dem Manifest.
+3. **Beschreibungen aus dem Paket.** VS Code nimmt die Kurzbeschreibung aus `description` im Manifest und die
+   ausführliche Beschreibung aus der `README.md` im Paket. CodeForge übernimmt das: Kurztext aus dem Manifest,
+   ausführlicher Text aus einer Markdown-Datei im Plugin-Paket (Vorschlag `docs/`-Datei, ersatzweise Strings).
+   Kategorie-Texte kommen aus der Taxonomie (je Kategorie ein Kurz- und ein Langtext).
+
+Offen und zu klären: ob die Kategorie-Texte in den Strings (de/en, Fallback) oder in der Taxonomie liegen. Empfehlung:
+Taxonomie, weil sie auch der Web-Store nutzt.
+
+## 4. Phasen
+
+Jede Phase ist ein eigener Commit mit CHANGELOG-Eintrag. Jede Phase läuft grün durch Compile, Detekt und Tests.
+
+**Phase 0: Schnittstellen festlegen (nur Dokument und Typen).**
+Beitragsarten und Lebenszyklus in `:libs:plugin-api` als Typen definieren, ohne die App umzustellen. Ergebnis:
+API-Stufe 7 als Entwurf. Kein Verhaltenswechsel.
+
+**Phase 1: Befehle und Aktionen als Beiträge.**
+`IdeBuiltinCommands` registriert nur noch die Kernbefehle. Die übrigen laufen über `CommandContribution`. Die
+Befehlspalette fragt nur Beiträge ab, deren Verfügbarkeit erfüllt ist. Ergebnis: die Palette zeigt nie Befehle eines
+fehlenden Werkzeugs.
+
+**Phase 2: Ansichten und Rail als Beiträge.**
+`DrawerSection` wird durch `ViewContribution` ersetzt. Die Reihenfolge und Sichtbarkeit kommen aus dem Layout. Die
+Shell bleibt in `:app`, kennt aber nur noch Beiträge.
+
+**Phase 3: Editor als Beitrag.**
+`EditorProvider` wird eingeführt. Der Sora-Editor wird die erste Implementierung dieses Vertrags, in einem eigenen
+Modul. Die Editor-Ereignisse (Öffnen, Ändern, Speichern, Cursor) gehen über den `EventBus`. Ergebnis: ein zweiter
+Editor ließe sich ohne Änderung am Kern einbinden.
+
+**Phase 4: Themes und Layout als Beiträge.**
+`ThemeContribution` übernimmt Farben, Typografie und Formen aus `ThemeEngine` und `:core:designsystem`. Ein Layout ist
+eine Datei oder ein Beitrag, der Bereiche anordnet. Das Theme-Modul bleibt die Standardimplementierung.
+
+**Phase 5: Werkbank für Community-Plugins.**
+Plugin-SDK, Vorlagen (`project-templates/`), Prüfung im Store und Leitfaden für externe Entwickler. Die Standard-Plugins
+werden über dieselben Schnittstellen gebaut wie externe Plugins.
+
+**Phase 6: Aufräumen.**
+Direkte Abhängigkeiten von `:feature:*` auf Kernfunktionen entfernen, die über Beiträge laufen. Schnittstellen
+stabilisieren, Kompatibilität der API-Stufen prüfen.
+
+## 5. Risiken
+
+- **Umfang.** Der Editor und die Shell sind die größten Stücke. Die Phasen 3 und 4 dürfen nur mit vollständigen Tests
+  und Gerätetests umgestellt werden.
+- **Kompatibilität.** Bestehende Plugins (API 5 und 6) müssen weiterlaufen. Neue Schnittstellen werden additiv
+  eingeführt, nicht durch Ersetzen.
+- **Pflegeaufwand.** Das Projekt wird von einer Person gepflegt. Jede Phase muss einzeln ausgeliefert und ohne große
+  Rückbauten zurückgenommen werden können.
+- **Geräte.** Auf dem Smartphone lassen sich Umbauten der Shell nur schwer prüfen. Dafür sind Screenshot-Tests und
+  die Checkliste `docs/dev/geraetetest-checkliste.md` vorgesehen.
+
+## 6. Nächster Schritt
+
+Phase 0 als Entwurf der Schnittstellen. Danach entscheidet sich, ob Phase 1 folgt oder zuerst die Einstellungsseite
+der Plugins nach Kategorien umgebaut wird.
