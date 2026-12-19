@@ -13,11 +13,15 @@ import com.codeforge.core.domain.extension.ExtensionLanguagePack
 import com.codeforge.core.domain.extension.ExtensionThemeRepository
 import com.codeforge.core.domain.extension.LanguagePackFileParser
 import com.codeforge.core.domain.extension.IconThemeFileParser
+import com.codeforge.core.domain.extension.registry.ExtensionRegistry
+import com.codeforge.libs.plugin_api.WorkbenchPoints
+import com.codeforge.libs.plugin_impl.ide.WorkbenchThemes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.io.File
@@ -88,14 +92,20 @@ internal object ExtensionThemeLoader {
 /** [ExtensionThemeRepository]: stellt Farbschemata und Sprachpakete der aktivierten Plugins als Zustandsströme bereit. */
 @Singleton
 class ExtensionThemeRepositoryImpl @Inject constructor(
-    contributionRepository: ContributionRepository
+    contributionRepository: ContributionRepository,
+    registry: ExtensionRegistry,
 ) : ExtensionThemeRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override val themes: StateFlow<List<ExtensionColorTheme>> = contributionRepository.contributions
-        .map { ExtensionThemeLoader.load(it) }
-        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+    // Datei-Themes (`contributes.colorThemes`) und Werkbank-Themes (API 9, `WorkbenchPoints.THEME`).
+    override val themes: StateFlow<List<ExtensionColorTheme>> = combine(
+        contributionRepository.contributions.map { ExtensionThemeLoader.load(it) },
+        registry.observe(WorkbenchPoints.THEME),
+    ) { files, contributed ->
+        val fromCode = contributed.mapNotNull { WorkbenchThemes.toExtension(it.pluginId, it.value) }
+        (files + fromCode).distinctBy { it.key }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     override val iconThemes: StateFlow<List<ExtensionIconTheme>> = contributionRepository.contributions
         .map { ExtensionThemeLoader.loadIcons(it) }

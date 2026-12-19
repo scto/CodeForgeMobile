@@ -160,6 +160,12 @@ keine Arbeit in der Komposition. Details: [Plugin-Oberflächen](oberflaechen-ui3
 
 Auf dem Telefon baut die Vorlage über Gradle im Terminal (`./gradlew packagePlugin`).
 
+### 5.x Werkbank-Beiträge (API 9, Entwurf)
+
+Befehle mit eigener Verfügbarkeit, Menüeinträge, Farbschemata, Layout-Vorlagen und Werkbank-Ereignisse meldet ein
+Code-Plugin über `context.register(WorkbenchPoints.…, …)` an. Vollständiges Beispiel:
+`docs/plugins/beispiel-werkbank/README.md`, Referenz: `docs/plugins/api-referenz.md`, Abschnitt 5c.
+
 ## 6. Testen
 
 1. **Statisch:** Manifest gegen die Referenz prüfen; im Repo prüft `TemplatesValidTest` alle Vorlagen mit den echten

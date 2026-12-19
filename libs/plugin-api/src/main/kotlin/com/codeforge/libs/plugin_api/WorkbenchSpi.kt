@@ -158,8 +158,10 @@ interface EditorProvider {
 }
 
 /**
- * Farbschema als Beitrag (Phase 4). [colors] nutzt die Rollen des CodeForge-Designsystems (`brand`, `canvas`,
- * `panel`, `text`, `textSecondary`, `success`, `error`, `rating`, `blueprint` …) als ARGB-Werte.
+ * Farbschema als Beitrag (Phase 4). [colors] nutzt die Material-3-Rollen wie `contributes.colorThemes` (`primary`,
+ * `surface`, `onSurface`, `outlineVariant` …) als ARGB-Werte; dazu die Aliasse des Designsystems `brand` (primary),
+ * `blueprint` (tertiary), `text` (onSurface), `textSecondary` (onSurfaceVariant) und `border` (outlineVariant).
+ * Das Schema erscheint in der Theme-Auswahl unter dem Schlüssel `ext:<pluginId>/<id>`.
  */
 data class ThemeContribution(
     /** Eindeutige ID. */
