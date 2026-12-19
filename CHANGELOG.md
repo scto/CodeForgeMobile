@@ -29,6 +29,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plugin-Einstellungsseite sie als Langbeschreibung. Der Store übernimmt sie in den Katalog. / Plugins: a `README.md` (or
   `README.<language>.md`) in the package is shown as the long description on the plugin settings page and goes into the store
   catalog.
+- **Web-Store: Einordnung wie in der App** – Oberste Kategorien mit Info-Block (Typ, Tags, Kurz- und Langtext), Unterkategorien als Filter bzw. Gruppen, Tags je Plugin und ausklappbare README. Ältere Kkataloge ohne Baum bleiben lesbar. / Web store: classification as in the app – top-level categories with info block (type, tags, short and long text), subcategories as filters or groups, tags per plugin and expandable README. Older catalogs without a tree remain readable.
 
 ## [3.15.14] - 2026-12-18
 
