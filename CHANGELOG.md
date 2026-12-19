@@ -16,6 +16,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   und Erweiterungen bei VS Code, Helix und Zed mit dem Ist-Zustand von CodeForgeMobile. `docs/dev/plugin-basis-refactoring-plan.md`
   beschreibt in Phasen den Umbau auf eine Plugin-Basis wie bei VS Code. / Documentation: workspace concept comparison
   and a phased plan for a plugin-based architecture.
+- **Einstellungen: Plugins nach Store-Kategorien** – Die Plugin-Einstellungen sind nach den Kategorien des Plugin-Stores gruppiert.
+  Jede Kategorie zeigt einen Info-Block mit Typ, Tags sowie Kurz- und Langtext; jede Plugin-Seite zeigt Kurz- und Langbeschreibung.
+  Kategorien und Texte kommen aus dem Store-Katalog. / Settings: plugins are grouped by store category, with a category info
+  block (type, tags, short and long description) and per-plugin descriptions taken from the store catalog.
 
 ## [3.15.14] - 2026-12-18
 

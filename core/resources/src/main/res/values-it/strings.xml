@@ -3553,4 +3553,6 @@
     <string name="config_key_tool_path">Cartelle PATH aggiuntive</string>
     <string name="settings_hub_config">File di configurazione</string>
     <string name="settings_hub_config_summary">Modifica settings.json, lsp.json e workspace.json graficamente</string>
+    <string name="settings_plugin_store_type">Tipo</string>
+    <string name="settings_plugin_store_tags">Tag</string>
 </resources>

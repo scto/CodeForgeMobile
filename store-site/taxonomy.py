@@ -242,6 +242,135 @@ def derive(manifest, category):
 MERGED_INTO_TOOLS = {"previews": "previews", "build": "build", "testing": "testing", "samples": "samples"}
 
 
+# Beschreibungen der obersten Kategorien für Store, App und Web (je Sprache kurz und ausführlich). Tags sind Vorschläge
+# für Paket-Schlagwörter in dieser Kategorie; angezeigt werden die tatsächlich vorhandenen Tags der Pakete.
+CATEGORY_INFO = {
+    "themes": {
+        "tags": ["theme", "dark", "light"],
+        "de": ("Farbschemata für Editor, Oberfläche und Terminal.",
+               "Komplette Farbschemata. Ein Theme-Paket enthält ein oder mehrere Schemata für die App-Oberfläche, den Editor "
+               "und optional das Terminal. Es wirkt sofort nach der Installation und lässt sich unter Darstellung wählen."),
+        "en": ("Colour schemes for the editor, interface and terminal.",
+               "Complete colour schemes. A theme package contains one or more schemes for the app interface, the editor and "
+               "optionally the terminal. It applies right after installation and can be chosen under Appearance."),
+    },
+    "icons": {
+        "tags": ["icons", "file-icons"],
+        "de": ("Symbole für Dateien und Ordner im Projektbaum.",
+               "Icon-Pakete ersetzen die Symbole im Dateibaum. Sie ändern nur die Darstellung, keine Funktionen."),
+        "en": ("Icons for files and folders in the project tree.",
+               "Icon packs replace the symbols in the file tree. They only change the look, not the behaviour."),
+    },
+    "languages": {
+        "tags": ["lsp", "syntax", "snippets", "formatter"],
+        "de": ("Unterstützung für Programmiersprachen und Dateiformate.",
+               "Sprachen werden über Sprachserver, Grammatiken, Snippets und Formatierer unterstützt. Die Unterkategorien "
+               "gruppieren sie nach Sprachfamilie."),
+        "en": ("Support for programming languages and file formats.",
+               "Languages are supported through language servers, grammars, snippets and formatters. The subcategories group "
+               "them by language family."),
+    },
+    "localization": {
+        "tags": ["translation", "locale"],
+        "de": ("Übersetzungen der App-Oberfläche.",
+               "Sprachpakete übersetzen die Oberfläche von CodeForge Mobile in weitere Sprachen."),
+        "en": ("Translations of the app interface.",
+               "Language packs translate the CodeForge Mobile interface into more languages."),
+    },
+    "grammars": {
+        "tags": ["syntax", "highlighting"],
+        "de": ("Syntax-Hervorhebung für Sprachen.",
+               "Grammatiken färben Schlüsselwörter, Zeichenketten und Kommentare im Editor ein."),
+        "en": ("Syntax highlighting for languages.",
+               "Grammars colour keywords, strings and comments in the editor."),
+    },
+    "snippets": {
+        "tags": ["snippets"],
+        "de": ("Vorlagen für häufig gebrauchten Code.",
+               "Snippets fügen per Kürzel wiederkehrende Code-Abschnitte ein."),
+        "en": ("Templates for frequently used code.",
+               "Snippets insert recurring code blocks from a short trigger word."),
+    },
+    "language-servers": {
+        "tags": ["lsp", "completion", "diagnostics"],
+        "de": ("Sprachserver für Vervollständigung, Fehler und Navigation.",
+               "Sprachserver liefern Code-Hilfe wie Vervollständigung, Diagnosen, Sprung zur Definition und Umbenennen. "
+               "Sie werden bei Bedarf installiert."),
+        "en": ("Language servers for completion, errors and navigation.",
+               "Language servers provide code assistance such as completion, diagnostics, go to definition and rename. "
+               "They are installed when needed."),
+    },
+    "formatters": {
+        "tags": ["formatter", "format"],
+        "de": ("Formatierer für einheitlichen Code-Stil.",
+               "Formatierer ordnen Einrückung und Zeilenumbrüche nach festen Regeln. Sie laufen über den Befehl „Formatieren“."),
+        "en": ("Formatters for a consistent code style.",
+               "Formatters apply indentation and line breaks by fixed rules. They run through the Format command."),
+    },
+    "templates": {
+        "tags": ["template", "project"],
+        "de": ("Vorlagen für neue Projekte.",
+               "Projektvorlagen legen eine lauffähige Grundstruktur für einen neuen Workspace an."),
+        "en": ("Templates for new projects.",
+               "Project templates create a runnable base structure for a new workspace."),
+    },
+    "tools": {
+        "tags": ["tool", "build", "git"],
+        "de": ("Werkzeuge, die die Arbeit im Projekt erweitern.",
+               "Werkzeuge ergänzen Funktionen wie Build, Tests, Git, Vorschauen oder Datenbanken. Sie stehen in der Befehlspalette "
+               "und in den Einstellungen des jeweiligen Werkzeugs."),
+        "en": ("Tools that extend the work in a project.",
+               "Tools add functions such as build, tests, Git, previews or databases. They appear in the command palette and in "
+               "the settings of each tool."),
+    },
+    "previews": {
+        "tags": ["preview", "markdown"],
+        "de": ("Vorschauen für Dokumente und Daten.",
+               "Vorschauen zeigen zum Beispiel Markdown oder Tabellen direkt neben dem Quelltext."),
+        "en": ("Previews for documents and data.",
+               "Previews show, for example, Markdown or tables next to the source text."),
+    },
+    "build": {
+        "tags": ["build", "gradle"],
+        "de": ("Build-Systeme und Aufgaben.",
+               "Build-Werkzeuge wie Gradle führen Aufgaben im Projekt aus und melden Ergebnisse im Build-Panel."),
+        "en": ("Build systems and tasks.",
+               "Build tools such as Gradle run project tasks and report results in the build panel."),
+    },
+    "testing": {
+        "tags": ["testing"],
+        "de": ("Testwerkzeuge.",
+               "Testwerkzeuge führen Tests aus und zeigen die Ergebnisse im Test-Panel."),
+        "en": ("Testing tools.",
+               "Testing tools run tests and show the results in the test panel."),
+    },
+    "samples": {
+        "tags": ["sample", "api"],
+        "de": ("Beispiele für die Plugin-API.",
+               "Beispiele zeigen, wie ein Plugin Befehle, Ansichten oder Einstellungen einbindet. Sie sind zum Lernen gedacht."),
+        "en": ("Examples for the plugin API.",
+               "Examples show how a plugin adds commands, views or settings. They are meant for learning."),
+    },
+    "bundles": {
+        "tags": ["bundle"],
+        "de": ("Zusammenstellungen mehrerer Pakete.",
+               "Ein Bundle installiert mehrere Pakete auf einmal. Die enthaltenen Pakete bleiben einzeln verwaltbar."),
+        "en": ("Collections of several packages.",
+               "A bundle installs several packages at once. The included packages remain individually manageable."),
+    },
+}
+
+
+def description(path):
+    """Kurz- und Langtext je Sprache sowie Tags einer obersten Kategorie; leer, wenn unbekannt."""
+    info = CATEGORY_INFO.get(path)
+    if not info:
+        return None
+    out = {lang: {"short": info[lang][0], "long": info[lang][1]} for lang in ("de", "en")}
+    out["tags"] = list(info["tags"])
+    return out
+
+
 def tree(paths):
     """Alle Knoten (inkl. Eltern) als sortierte Liste [{id, title}] – flache Speicherung des Baums."""
     nodes = set()

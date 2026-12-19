@@ -3719,4 +3719,6 @@
     <string name="config_key_tool_path">Extra PATH folders</string>
     <string name="settings_hub_config">Configuration files</string>
     <string name="settings_hub_config_summary">settings.json, lsp.json and workspace.json with a graphical editor</string>
+    <string name="settings_plugin_store_type">Type</string>
+    <string name="settings_plugin_store_tags">Tags</string>
 </resources>

@@ -61,7 +61,7 @@ object StoreCatalogParser {
         val tree = (root["tree"] as? JsonArray).orEmpty().mapNotNull { el ->
             val o = el as? JsonObject ?: return@mapNotNull null
             val id = o.str("id")?.takeIf { CATEGORY.matches(it) } ?: return@mapNotNull null
-            StoreCategory(id, o.text("title", language) ?: id.substringAfterLast('/'))
+            treeCategory(o, id, language)
         }
         // Unbekannte Kategorien aus Einträgen werden mit ihrer ID als Titel ergänzt.
         val known = declared.map { it.id }.toSet()
@@ -119,6 +119,19 @@ object StoreCatalogParser {
 
     private fun JsonObject.str(key: String): String? =
         (this[key] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+
+    private fun treeCategory(o: JsonObject, id: String, language: String): StoreCategory {
+        val localized = (o["description"] as? JsonObject)?.let { d ->
+            (d[language] ?: d["en"] ?: d["de"]) as? JsonObject
+        }
+        return StoreCategory(
+            id = id,
+            title = o.text("title", language) ?: id.substringAfterLast('/'),
+            short = localized?.str("short").orEmpty(),
+            long = localized?.str("long").orEmpty(),
+            tags = o.strings("tags").map { it.lowercase() }.take(MAX_TAGS),
+        )
+    }
 
     private fun JsonObject.text(key: String, language: String): String? = when (val el: JsonElement? = this[key]) {
         is JsonPrimitive -> el.contentOrNull?.takeIf { it.isNotBlank() }

@@ -13,9 +13,18 @@ object StoreConfig {
     const val SUPPORTED_SCHEMA = 1
 }
 
-/** Kategorie des Stores. */
+/**
+ * Kategorie des Stores. Oberste Kategorien des Baums tragen einen Kurz- und Langtext in der Katalogsprache sowie
+ * Vorschlags-Tags ([short], [long], [tags]); bei älteren Katalogen bleiben sie leer.
+ */
 @Immutable
-data class StoreCategory(val id: String, val title: String)
+data class StoreCategory(
+    val id: String,
+    val title: String,
+    val short: String = "",
+    val long: String = "",
+    val tags: List<String> = emptyList(),
+)
 
 /** Auswahlgruppe eines Bundles: genau eine der [options] (oder keine, wenn [optional]). */
 @Immutable

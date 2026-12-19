@@ -3579,4 +3579,6 @@
     <string name="config_key_tool_path">Ekstra PATH-mapper</string>
     <string name="settings_hub_config">Konfigurationsfiler</string>
     <string name="settings_hub_config_summary">Redigér settings.json, lsp.json og workspace.json grafisk</string>
+    <string name="settings_plugin_store_type">Type</string>
+    <string name="settings_plugin_store_tags">Tags</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.codeforge.feature.settings
 
+import com.codeforge.feature.settings.store.StoreCategory
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -23,5 +24,22 @@ class PluginSettingsGroupingTest {
         assertEquals(listOf("base64"), grouped.byGroup["tools"]?.map { it.pluginId })
         // Ohne Gruppe oder mit einer Gruppe, die diese App nicht kennt → eigener Abschnitt.
         assertEquals(listOf("future", "misc"), grouped.ungrouped.map { it.pluginId })
+    }
+
+    @Test
+    fun groupsByStoreCategory() {
+        val links = listOf(
+            PluginSettingsLink("gradle", "Gradle", null, categories = listOf("tools/build/gradle")),
+            PluginSettingsLink("json", "JSON", null, categories = listOf("languages/data/json", "tools/import")),
+            PluginSettingsLink("misc", "Misc", null)
+        )
+        val sections = groupByStoreCategory(
+            links,
+            listOf(StoreCategory("tools", "Werkzeuge"), StoreCategory("languages", "Sprachen"))
+        )
+        assertEquals(listOf("tools", "languages", null), sections.map { it.category?.id })
+        assertEquals(listOf("gradle", "json"), sections[0].links.map { it.pluginId })
+        assertEquals(listOf("json"), sections[1].links.map { it.pluginId })
+        assertEquals(listOf("misc"), sections.last().links.map { it.pluginId })
     }
 }

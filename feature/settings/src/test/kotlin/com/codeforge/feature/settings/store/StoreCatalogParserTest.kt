@@ -77,4 +77,17 @@ class StoreCatalogParserTest {
         assertEquals(StoreItemStats(), stats["fehlt"])
         assertEquals(StoreStats(), StoreCatalogParser.parseStats("kaputt"))
     }
+
+    @Test
+    fun readsTreeDescriptionTags() {
+        val body = """{"schema":1,"items":[],"tree":[{"id":"tools","title":{"de":"Werkzeuge","en":"Tools"},"description":{"de":{"short":"Kurz","long":"Lang"},"en":{"short":"Short","long":"Long"}},"tags":["Build","git"]},{"id":"tools/build","title":"Build"}]}"""
+        val tools = StoreCatalogParser.parse(body, "de").getOrThrow().tree.first { it.id == "tools" }
+        assertEquals("Werkzeuge", tools.title)
+        assertEquals("Kurz", tools.short)
+        assertEquals("Lang", tools.long)
+        assertEquals(listOf("build", "git"), tools.tags)
+        val sub = StoreCatalogParser.parse(body, "de").getOrThrow().tree.first { it.id == "tools/build" }
+        assertEquals("", sub.short)
+        assertEquals("Short", StoreCatalogParser.parse(body, "en").getOrThrow().tree.first().short)
+    }
 }

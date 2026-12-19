@@ -5,7 +5,10 @@
 package com.codeforge.feature.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,10 +44,14 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.codeforge.feature.settings.store.StoreCategory
+import com.codeforge.ui3.CfColors
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsDivider
@@ -59,6 +66,8 @@ private data class SettingsEntry(
     val onClick: () -> Unit,
     @StringRes val summaryRes: Int? = null
 )
+
+private const val MAX_STORE_CATEGORY_TAG_COUNT = 8
 
 /** Gruppe `contributes.settings.group` der Sprach-Plugins; sie erscheinen in den Editor-Einstellungen. */
 const val LANGUAGES_GROUP = "languages"
@@ -75,7 +84,13 @@ data class PluginSettingsLink(
     /** Gruppe aus `contributes.settings.group` (API 6): appearance, languages, build, tools, system; `null` = eigener Abschnitt. */
     val group: String? = null,
     val icon: String? = null,
-    val order: Int = 0
+    val order: Int = 0,
+    /** Kategoriepfade aus dem Store (z. B. `tools/build`); bestimmen die Abschnitte „Plugin-Einstellungen“. */
+    val categories: List<String> = emptyList(),
+    /** Schlagwörter aus dem Store, für den Info-Block des Abschnitts. */
+    val tags: List<String> = emptyList(),
+    /** Typ im Store (z. B. „Werkzeug“), für den Info-Block des Abschnitts. */
+    val typeTitle: String? = null
 )
 
 /** Route der Einstellungsübersicht, gegliedert in Abschnitte wie in CodeAssist. */
@@ -111,6 +126,8 @@ fun SettingsHubRoute(
     onNavigateToDataPrivacy: () -> Unit = {},
     onNavigateToUpdates: () -> Unit = {},
     pluginSettings: List<PluginSettingsLink> = emptyList(),
+    /** Oberste Store-Kategorien mit Kurz- und Langtext; ein Abschnitt je Kategorie. */
+    storeCategories: List<StoreCategory> = emptyList(),
     onOpenPluginSettings: (pluginId: String) -> Unit = {}
 ) {
     val sections = listOf(
@@ -185,7 +202,7 @@ fun SettingsHubRoute(
                     item(key = section.titleRes) { SettingsSectionView(section, plugins, onOpenPluginSettings) }
                 }
             }
-            pluginSettingsSection(grouped.ungrouped, onOpenPluginSettings)
+            storeCategorySections(grouped.ungrouped, storeCategories, onOpenPluginSettings)
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
@@ -212,19 +229,78 @@ private fun SettingsSectionView(section: SettingsSection, plugins: List<PluginSe
     }
 }
 
-// Abschnitt „Plugin-Einstellungen“ (Plugin-API 5), nur wenn es Plugins mit Einstellungen gibt.
-private fun androidx.compose.foundation.lazy.LazyListScope.pluginSettingsSection(
+/** Abschnitt einer Store-Kategorie in „Plugin-Einstellungen“; `category == null` = Plugins ohne Store-Kategorie. */
+internal data class StoreCategorySection(val category: StoreCategory?, val links: List<PluginSettingsLink>)
+
+/**
+ * Ordnet [links] den obersten Store-Kategorien zu. Wie im Marktplatz kann ein Paket in mehreren Kategorien stehen und
+ * erscheint dann in jedem passenden Abschnitt. Pakete ohne passende Kategorie bilden den letzten Abschnitt.
+ */
+internal fun groupByStoreCategory(links: List<PluginSettingsLink>, categories: List<StoreCategory>): List<StoreCategorySection> {
+    val sections = categories.mapNotNull { category ->
+        val members = links.filter { link -> link.categories.any { it == category.id || it.startsWith(category.id + "/") } }
+        members.takeIf { it.isNotEmpty() }?.let { StoreCategorySection(category, it) }
+    }
+    val placed = sections.flatMapTo(HashSet()) { section -> section.links.map { it.pluginId } }
+    val rest = links.filter { it.pluginId !in placed }
+    return if (rest.isEmpty()) sections else sections + StoreCategorySection(null, rest)
+}
+
+// Abschnitte „Plugin-Einstellungen“ (Plugin-API 5) nach Store-Kategorie, nur wenn es Plugins mit Einstellungen gibt.
+private fun androidx.compose.foundation.lazy.LazyListScope.storeCategorySections(
     links: List<PluginSettingsLink>,
+    categories: List<StoreCategory>,
     onOpen: (String) -> Unit
 ) {
-    if (links.isEmpty()) return
-    item(key = "plugin-settings") {
-        SettingsSectionLabel(stringRes(R.string.settings_section_plugin_settings))
-        SettingsGroup {
-            links.forEachIndexed { index, link ->
-                if (index > 0) SettingsDivider()
-                PluginLinkRow(link, onOpen)
-            }
+    groupByStoreCategory(links, categories).forEach { section ->
+        item(key = "store-category-${section.category?.id ?: "other"}") {
+            StoreCategorySectionView(section, onOpen)
+        }
+    }
+}
+
+@Composable
+private fun StoreCategorySectionView(section: StoreCategorySection, onOpen: (String) -> Unit) {
+    SettingsSectionLabel(section.category?.title ?: stringRes(R.string.settings_section_plugin_settings))
+    section.category?.let { StoreCategoryInfo(it, section.links) }
+    SettingsGroup {
+        section.links.forEachIndexed { index, link ->
+            if (index > 0) SettingsDivider()
+            PluginLinkRow(link, onOpen)
+        }
+    }
+}
+
+@Composable
+private fun StoreCategoryInfo(category: StoreCategory, links: List<PluginSettingsLink>) {
+    val types = links.mapNotNull { it.typeTitle }.distinct()
+    val tags = links.flatMap { it.tags }.groupingBy { it }.eachCount().entries
+        .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+        .take(MAX_STORE_CATEGORY_TAG_COUNT)
+        .map { "#${it.key}" }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        if (types.isNotEmpty()) {
+            Text(
+                "${stringRes(R.string.settings_plugin_store_type)}: ${types.joinToString(" · ")}",
+                style = MaterialTheme.typography.labelMedium,
+                color = CfColors.textSecondary
+            )
+        }
+        if (category.short.isNotBlank()) {
+            Text(category.short, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (category.long.isNotBlank()) {
+            Text(category.long, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+        }
+        if (tags.isNotEmpty()) {
+            Text(
+                "${stringRes(R.string.settings_plugin_store_tags)}: ${tags.joinToString(" ")}",
+                style = MaterialTheme.typography.labelSmall,
+                color = CfColors.textSecondary
+            )
         }
     }
 }

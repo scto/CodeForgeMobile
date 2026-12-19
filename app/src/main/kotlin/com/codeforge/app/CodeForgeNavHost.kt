@@ -231,10 +231,14 @@ fun CodeForgeNavHost(
         pluginUiRoutes(pluginUi, onBack = { navigateBackOrStart() })
         composable(Routes.SETTINGS) {
             val pluginSettings by pluginUi.settingsEntries.collectAsState()
+            val storeCategories by pluginUi.storeCategories.collectAsState()
             SettingsHubRoute(
                 pluginSettings = pluginSettings.map {
-                    com.codeforge.feature.settings.PluginSettingsLink(it.pluginId, it.title, it.summary, it.group, it.icon, it.order)
+                    com.codeforge.feature.settings.PluginSettingsLink(
+                        it.pluginId, it.title, it.summary, it.group, it.icon, it.order, it.categories, it.tags, it.typeTitle
+                    )
                 },
+                storeCategories = storeCategories,
                 onOpenPluginSettings = { pluginId -> navController.navigate(pluginSettingsTarget(pluginSettings, pluginId)) },
                 onBack = { navigateBackOrStart() },
                 onNavigateToTheme = { navController.navigate(Routes.SETTINGS_THEME) },

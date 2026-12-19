@@ -169,6 +169,13 @@ def main(store):
             catalog.setdefault("categories", []).append({"id": cid, "title": {"de": de, "en": en}})
     catalog["schema"] = 1
     catalog["tree"] = taxonomy.tree(p for i in items for p in i["categories"])
+    # Oberste Kategorien tragen Kurz-/Langtext je Sprache und Vorschlags-Tags (App und Web zeigen sie als Info-Block).
+    for node in catalog["tree"]:
+        if "/" not in node["id"]:
+            info = taxonomy.description(node["id"])
+            if info:
+                node["description"] = {k: v for k, v in info.items() if k != "tags"}
+                node["tags"] = info["tags"]
     catalog["statsUrl"] = f"{BASE}/stats.json"
     catalog["ratingUrl"] = f"https://github.com/{STORE_REPO}/issues/new?template=rating.yml"
     catalog["items"] = items

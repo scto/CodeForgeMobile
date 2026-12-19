@@ -3561,4 +3561,6 @@
     <string name="config_key_tool_path">额外 PATH 目录</string>
     <string name="settings_hub_config">配置文件</string>
     <string name="settings_hub_config_summary">图形化编辑 settings.json、lsp.json 和 workspace.json</string>
+    <string name="settings_plugin_store_type">类型</string>
+    <string name="settings_plugin_store_tags">标签</string>
 </resources>
