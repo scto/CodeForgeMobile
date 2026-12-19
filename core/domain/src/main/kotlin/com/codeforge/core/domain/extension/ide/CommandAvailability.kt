@@ -75,7 +75,8 @@ object CommandAvailability {
         // Deklarative Befehle erben die Bedingung ihres Ziels (z. B. `cfm.editor.format`).
         val targetOk = declared?.run?.command?.let { builtinAvailable(it, scene) } ?: true
         val languageOk = scope == null || !scope.isLanguagePlugin || scopeMatches(scope, declared, scene)
-        return toolsPresent && declaredOk && targetOk && languageOk && builtinAvailable(info.id, scene)
+        val providerOk = info.availability?.invoke(scene) != false
+        return toolsPresent && declaredOk && targetOk && languageOk && providerOk && builtinAvailable(info.id, scene)
     }
 
     /** Bedingungen der eingebauten `cfm.*`-Befehle; andere IDs gelten als verfügbar. */

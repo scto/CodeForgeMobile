@@ -69,4 +69,12 @@ class CommandAvailabilityTest {
         assertEquals(setOf("java"), scope.extensions)
         assertTrue("build.gradle" in scope.projectMarkers)
     }
+
+    @Test
+    fun providerHidesCommand() {
+        val onlyKotlin = IdeCommandInfo("x.fmt", "X", "X", "x.plugin", availability = { it.extension == "kt" })
+        val scene = CommandScene(filePath = "/p/A.java")
+        assertFalse(CommandAvailability.isAvailable(onlyKotlin, null, null, scene))
+        assertTrue(CommandAvailability.isAvailable(onlyKotlin, null, null, scene.copy(filePath = "/p/A.kt")))
+    }
 }

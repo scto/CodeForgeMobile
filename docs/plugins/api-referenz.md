@@ -259,7 +259,9 @@ der Projektliste (nicht vorhandene Ordner werden ignoriert). Beispiel: `code-plu
 
 `libs/plugin-api/.../WorkbenchSpi.kt` legt fest, wie Befehle, Aktionen, Ansichten, Editoren, Themes und Layouts
 künftig als Beiträge angemeldet werden (`context.register(WorkbenchPoints.COMMAND, …)`). Die App liest diese
-Andockstellen noch nicht; Namen und Felder können sich bis zur Freigabe von API 9 ändern. Plan:
+Andockstellen schon für Befehle (`COMMAND`, mit `isAvailable` in der Palette), Aktionen in den Kontextmenüs von
+Editor und Dateibaum (`ACTION`) und Ereignisse (`EVENTS`); die übrigen folgen. Namen und Felder können sich bis zur
+Freigabe von API 9 ändern. Plan:
 `docs/dev/plugin-basis-refactoring-plan.md`.
 
 | Andockstelle | Typ | Berechtigung |

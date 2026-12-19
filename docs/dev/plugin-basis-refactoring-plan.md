@@ -108,7 +108,8 @@ stabilisieren, Kompatibilität der API-Stufen prüfen.
 | Phase | Stand |
 |---|---|
 | 0 | ✅ Entwurf `libs/plugin-api/.../WorkbenchSpi.kt`: `CommandContribution`, `ActionContribution`, `ViewContribution`, `EditorProvider`/`EditorSession`, `ThemeContribution`, `LayoutContribution`, `WorkbenchEvent`, Andockstellen `WorkbenchPoints`. Die App liest sie noch nicht. |
-| 1–6 | offen |
+| 1 | ✅ `WorkbenchBridge` (plugin-impl): `WorkbenchPoints.COMMAND` → Befehlsverzeichnis mit `isAvailable` (Palette blendet aus), `WorkbenchPoints.ACTION` → Menüs (Editor- und Dateibaum-Kontextmenü), Ereignisbus → `WorkbenchPoints.EVENTS`. Symbolleisten, Statusleiste und Panel-Köpfe folgen mit Phase 2. Die eingebauten `cfm.*`-Befehle bleiben in `IdeBuiltinCommands`. |
+| 2–6 | offen |
 
 ## 7. Nächster Schritt (ursprünglich)
 

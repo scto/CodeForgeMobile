@@ -4,6 +4,13 @@
  */
 package com.codeforge.libs.plugin_impl
 
+import com.codeforge.core.domain.extension.Resolved
+import com.codeforge.core.domain.extension.ide.MenuContribution
+import com.codeforge.libs.plugin_api.WorkbenchPoints
+import com.codeforge.libs.plugin_impl.ide.WorkbenchContexts
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.codeforge.core.domain.extension.ide.resolveArgs
 import android.content.Context
 import com.codeforge.core.domain.extension.ActivationEvents
@@ -71,7 +78,7 @@ class PluginRepositoryImpl @Inject constructor(
     @ApplicationContext context: Context,
     lspClientRepository: LspClientRepository,
     hooks: PluginHooks,
-    extensionRegistry: ExtensionRegistry,
+    private val extensionRegistry: ExtensionRegistry,
     logs: PluginLogRepository,
     private val pluginSettings: PluginSettingsRepository,
     gradleBuild: javax.inject.Provider<com.codeforge.core.domain.repository.GradleBuildRepository>,
@@ -112,6 +119,12 @@ class PluginRepositoryImpl @Inject constructor(
     // Angemeldete deklarative Befehle (API 6, `commands[].run`); werden bei jeder Änderung der Beiträge erneuert.
     private val declarativeCommandHandles = mutableListOf<com.codeforge.core.domain.extension.registry.Disposable>()
 
+    // Menüeinträge aus Werkbank-Aktionen (API 9, `WorkbenchPoints.ACTION`), werden in die Beiträge gemischt.
+    @Volatile
+    private var workbenchMenus: List<Resolved<MenuContribution>> = emptyList()
+
+    private val workbenchScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     private val _contributions = MutableStateFlow(ActiveContributions.EMPTY)
     override val contributions: StateFlow<ActiveContributions> = _contributions.asStateFlow()
 
@@ -122,6 +135,15 @@ class PluginRepositoryImpl @Inject constructor(
         val plugins = registry.loadAll()
         _installedPlugins.value = plugins
         refreshContributions()
+        workbenchScope.launch {
+            extensionRegistry.observe(WorkbenchPoints.ACTION).collect { actions ->
+                val menus = WorkbenchContexts.menus(actions)
+                if (menus != workbenchMenus) {
+                    workbenchMenus = menus
+                    refreshContributions()
+                }
+            }
+        }
 
         // Best-effort: Plugins, die in einer vorherigen Sitzung aktiviert waren, werden
         // beim Neustart erneut geladen. Ein einzelnes defektes Plugin (z.B. fehlendes
@@ -156,7 +178,8 @@ class PluginRepositoryImpl @Inject constructor(
             val manifestFile = File(dir, "plugin.json").takeIf { it.isFile } ?: return@mapNotNull null
             PluginManifestParser.parse(manifestFile.readText()).getOrNull()?.let { it to dir.absolutePath }
         }
-        _contributions.value = ActiveContributions.of(entries)
+        val base = ActiveContributions.of(entries)
+        _contributions.value = if (workbenchMenus.isEmpty()) base else base.copy(menus = base.menus + workbenchMenus)
         syncDeclarativeCommands(_contributions.value)
     }
 

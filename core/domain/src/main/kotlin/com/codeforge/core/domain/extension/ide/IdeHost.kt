@@ -30,7 +30,9 @@ data class IdeCommandInfo(
     val category: String,
     val pluginId: String? = null,
     /** Beschreibung der Argumente (Schlüssel → Bedeutung), für Plugins und den Agenten. */
-    val args: Map<String, String> = emptyMap()
+    val args: Map<String, String> = emptyMap(),
+    /** Zusätzliche Bedingung des Anbieters (Werkbank-Befehle, API 9); `null` = keine. */
+    val availability: ((CommandScene) -> Boolean)? = null,
 )
 
 /** Ausführung eines Befehls: Argumente als Text, Ergebnis optional als Text. */

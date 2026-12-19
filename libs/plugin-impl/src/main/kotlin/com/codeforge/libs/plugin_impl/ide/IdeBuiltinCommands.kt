@@ -34,6 +34,7 @@ class IdeBuiltinCommands @Inject constructor(
     private val config: IdeConfigRepository,
     private val editorSync: IdeConfigEditorSync,
     private val suiteConfigSync: SuiteConfigSync,
+    private val workbench: WorkbenchBridge,
 ) {
     private val installed = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -46,6 +47,7 @@ class IdeBuiltinCommands @Inject constructor(
         registerOther()
         registerConfig()
         editorSync.start(scope)
+        workbench.start(scope)
         suiteConfigSync.start(scope)
         scope.launch {
             host.settings.changes.collect { key -> host.bus.publish(IdeEvent(IdeTopics.SETTINGS_CHANGED, mapOf("key" to key))) }
