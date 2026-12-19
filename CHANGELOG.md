@@ -25,6 +25,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   falsch (z. B. mit Schrägstrich oder veraltetem Pfad), wird er korrigiert; andere Einträge bleiben erhalten. / Git: the app
   now keeps the `safe.directory` entry in the environment's `~/.gitconfig` correct on create, clone, import and in plugin
   commands that run inside a repository.
+- **Plugins: Beschreibung aus der README** – Liegt im Plugin-Paket eine `README.md` (oder `README.<Sprache>.md`), zeigt die
+  Plugin-Einstellungsseite sie als Langbeschreibung. Der Store übernimmt sie in den Katalog. / Plugins: a `README.md` (or
+  `README.<language>.md`) in the package is shown as the long description on the plugin settings page and goes into the store
+  catalog.
 
 ## [3.15.14] - 2026-12-18
 

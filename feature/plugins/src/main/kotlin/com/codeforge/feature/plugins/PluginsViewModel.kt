@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.codeforge.core.domain.extension.PluginLogRepository
@@ -265,10 +266,11 @@ class PluginsViewModel @Inject constructor(
         val store = pluginSettings ?: return
         val title = contribution.title ?: _uiState.value.plugins.firstOrNull { it.id == pluginId }?.name ?: pluginId
         settingsJob?.cancel()
-        settingsJob = store.observe(pluginId).onEach { stored ->
-            _uiState.update {
-                it.copy(settingsSheet = PluginSettingsSheet(pluginId, title, contribution.items, contribution.items.effectiveValues(stored)))
-            }
+        val readme = flow { emit(pluginRepository.readme(pluginId)) }
+        settingsJob = combine(store.observe(pluginId), readme) { stored, text ->
+            PluginSettingsSheet(pluginId, title, contribution.items, contribution.items.effectiveValues(stored), text)
+        }.onEach { sheet ->
+            _uiState.update { it.copy(settingsSheet = sheet) }
         }.launchIn(viewModelScope)
     }
 

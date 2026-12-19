@@ -38,6 +38,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
+import java.util.Locale
 import java.util.zip.ZipInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -50,6 +51,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+
+private const val MAX_README_CHARS = 64 * 1024
 
 /**
  * Extrahiert Plugin-Archive (ZIP mit plugin.json-Manifest) real in den App-privaten
@@ -390,6 +393,17 @@ class PluginRepositoryImpl @Inject constructor(
             if (enabled) loadPending() // Abhängige, die auf dieses Plugin gewartet haben
             refreshContributions()
         }
+    }
+
+    override suspend fun readme(pluginId: String): String? = withContext(Dispatchers.IO) {
+        val dir = File(pluginsDir, pluginId)
+        val language = Locale.getDefault().language
+        listOf("README.$language.md", "README.md")
+            .map { File(dir, it) }
+            .firstOrNull { it.isFile }
+            ?.readText()
+            ?.take(MAX_README_CHARS)
+            ?.takeIf { it.isNotBlank() }
     }
 
     override suspend fun uninstall(pluginId: String): Result<Unit> = withContext(Dispatchers.IO) {

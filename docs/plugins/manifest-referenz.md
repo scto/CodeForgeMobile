@@ -6,6 +6,16 @@ Sandbox-Code-Plugins (`"sandbox": true`, isolierter Prozess, siehe `docs/plugins
 übrige Code-Plugins gibt es nur per Sideload (Store → Installiert → „+“).
 Vorlagen: `templates/`, Anleitung zum Selbermachen: `docs/plugins/entwickler-leitfaden.md`.
 
+## Beschreibung (README im Paket)
+
+Neben `plugin.json` kann das ZIP eine Langbeschreibung als Markdown mitliefern:
+
+- `README.de.md` / `README.en.md` je Sprache, sonst `README.md` für alle Sprachen.
+- Die App zeigt die Datei auf der Plugin-Einstellungsseite (Sprache des Geräts, sonst `README.md`).
+- Der Store übernimmt sie in den Katalogeintrag (`readme`); fehlt sie, meldet `store-site/publish.py` einen Hinweis.
+- Kurztext bleibt das Feld `description` in `plugin.json`. Die Kategorie-Texte kommen aus dem Store, nicht aus dem Paket.
+- Die Datei ist auf 64 KB begrenzt. Sie wird nicht als Code ausgeführt; Markdown wird als Klartext angezeigt.
+
 ## Module
 
 | Modul | Inhalt |

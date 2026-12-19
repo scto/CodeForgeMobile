@@ -61,7 +61,9 @@ data class PluginSettingsSheet(
     val pluginId: String,
     val title: String,
     val items: List<PluginSettingItem>,
-    val values: Map<String, String>
+    val values: Map<String, String>,
+    /** Langbeschreibung aus der README des Pakets; `null`, wenn keine vorliegt. */
+    val readme: String? = null,
 )
 
 /** Protokoll-Dialog eines Plugins (letzte Zeilen, älteste zuerst). */

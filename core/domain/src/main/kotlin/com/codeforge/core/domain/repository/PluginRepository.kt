@@ -37,4 +37,11 @@ interface PluginRepository {
      * @param pluginId Plugin-ID.
      */
     suspend fun uninstall(pluginId: String): Result<Unit>
+
+    /**
+     * Langbeschreibung eines installierten Plugins aus dem Paket: `README.<Sprache>.md`, sonst `README.md`.
+     *
+     * Liefert `null`, wenn das Paket keine README mitbringt.
+     */
+    suspend fun readme(pluginId: String): String? = null
 }

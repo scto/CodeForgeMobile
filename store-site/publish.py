@@ -14,7 +14,7 @@ Aufruf: python3 store-site/publish.py <pfad/zum/codeforge-store-checkout>
 * Website, Statistik-Skript, Workflows und Bewertungsformular kommen aus store-site/site/.
 * Bewertungen und Downloads schreibt der tägliche Workflow nach stats.json (scripts/stats.py).
 """
-import datetime, hashlib, json, shutil, subprocess, sys, tempfile, zipfile
+import datetime, hashlib, io, json, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -93,6 +93,21 @@ def collect(tmp):
     return result
 
 
+README_MAX_CHARS = 64 * 1024
+
+
+def readme_for(data):
+    """Langbeschreibung je Sprache aus dem Paket: README.<lang>.md, sonst README.md; leer, wenn keine vorliegt."""
+    out = {}
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        names = set(zf.namelist())
+        for lang in ("de", "en"):
+            name = f"README.{lang}.md" if f"README.{lang}.md" in names else "README.md"
+            if name in names:
+                out[lang] = zf.read(name).decode("utf-8", "replace")[:README_MAX_CHARS]
+    return out
+
+
 def item_for(m, data, cat, old, today):
     pid, version = m["id"], m["version"]
     cats, tags = taxonomy.derive(m, cat)
@@ -109,6 +124,11 @@ def item_for(m, data, cat, old, today):
             "id": c["id"], "label": {"de": c.get("label", c["id"]), "en": c.get("l10n", {}).get("en") or c.get("label", c["id"])},
             "options": c["options"], "default": c.get("default"), "optional": bool(c.get("optional")),
         } for c in choices]
+    readme = readme_for(data)
+    if readme:
+        extra["readme"] = readme
+    else:
+        print(f"Hinweis: {pid} hat keine README.md im Paket (Langbeschreibung fehlt).")
     return {
         "id": pid, "category": cat, "categories": cats, "tags": tags,
         "kind": ("sandbox" if m.get("sandbox") else "code") if cat == "plugin" else "declarative",

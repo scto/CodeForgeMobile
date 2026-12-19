@@ -72,6 +72,9 @@ internal fun PluginSettingsContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (showTitle) Text(sheet.title, style = MaterialTheme.typography.titleLarge)
+        sheet.readme?.let { readme ->
+            Text(readme, style = MaterialTheme.typography.bodyMedium, color = CfColors.textSecondary)
+        }
         sheet.items.forEach { item ->
             PluginSettingItemView(item, sheet.values[item.key] ?: item.default) { value ->
                 onEvent(PluginsUiEvent.SettingChanged(item.key, value))
