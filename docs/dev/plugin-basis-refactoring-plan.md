@@ -64,7 +64,7 @@ Jede Phase ist ein eigener Commit mit CHANGELOG-Eintrag. Jede Phase läuft grün
 
 **Phase 0: Schnittstellen festlegen (nur Dokument und Typen).**
 Beitragsarten und Lebenszyklus in `:libs:plugin-api` als Typen definieren, ohne die App umzustellen. Ergebnis:
-API-Stufe 7 als Entwurf. Kein Verhaltenswechsel.
+API-Stufe 9 als Entwurf (API 7 und 8 sind schon vergeben: Zeilenhinweise, Textfärbungen). Kein Verhaltenswechsel.
 
 **Phase 1: Befehle und Aktionen als Beiträge.**
 `IdeBuiltinCommands` registriert nur noch die Kernbefehle. Die übrigen laufen über `CommandContribution`. Die
@@ -103,7 +103,14 @@ stabilisieren, Kompatibilität der API-Stufen prüfen.
 - **Geräte.** Auf dem Smartphone lassen sich Umbauten der Shell nur schwer prüfen. Dafür sind Screenshot-Tests und
   die Checkliste `docs/dev/geraetetest-checkliste.md` vorgesehen.
 
-## 6. Nächster Schritt
+## 6. Umsetzungsstand
+
+| Phase | Stand |
+|---|---|
+| 0 | ✅ Entwurf `libs/plugin-api/.../WorkbenchSpi.kt`: `CommandContribution`, `ActionContribution`, `ViewContribution`, `EditorProvider`/`EditorSession`, `ThemeContribution`, `LayoutContribution`, `WorkbenchEvent`, Andockstellen `WorkbenchPoints`. Die App liest sie noch nicht. |
+| 1–6 | offen |
+
+## 7. Nächster Schritt (ursprünglich)
 
 Phase 0 als Entwurf der Schnittstellen. Danach entscheidet sich, ob Phase 1 folgt oder zuerst die Einstellungsseite
 der Plugins nach Kategorien umgebaut wird.

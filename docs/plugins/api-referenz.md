@@ -255,6 +255,23 @@ context.register(
 Projekt wechseln: `ide.navigation.navigate(IdeNavTarget.OpenProject("/pfad/zum/projekt"))` öffnet den Ordner wie aus
 der Projektliste (nicht vorhandene Ordner werden ignoriert). Beispiel: `code-plugins/project-manager`.
 
+## 5c. Werkbank aus Beiträgen (API 9, Entwurf)
+
+`libs/plugin-api/.../WorkbenchSpi.kt` legt fest, wie Befehle, Aktionen, Ansichten, Editoren, Themes und Layouts
+künftig als Beiträge angemeldet werden (`context.register(WorkbenchPoints.COMMAND, …)`). Die App liest diese
+Andockstellen noch nicht; Namen und Felder können sich bis zur Freigabe von API 9 ändern. Plan:
+`docs/dev/plugin-basis-refactoring-plan.md`.
+
+| Andockstelle | Typ | Berechtigung |
+|---|---|---|
+| `WorkbenchPoints.COMMAND` | `CommandContribution` | `commands` |
+| `WorkbenchPoints.ACTION` | `ActionContribution` | `menus` |
+| `WorkbenchPoints.VIEW` | `ViewContribution` | `ui` |
+| `WorkbenchPoints.EDITOR` | `EditorProvider` | `editor` |
+| `WorkbenchPoints.THEME` | `ThemeContribution` | – |
+| `WorkbenchPoints.LAYOUT` | `LayoutContribution` | – |
+| `WorkbenchPoints.EVENTS` | `WorkbenchEventListener` | `project-events` |
+
 ## 6. Menüs, Tastenkürzel, Bedingungen (`plugin.json` → `contributes`)
 
 Neben `hostServices.registerMenuItem` (Code) gibt es die deklarative Form. Sie gilt für alle Stufen, auch für
