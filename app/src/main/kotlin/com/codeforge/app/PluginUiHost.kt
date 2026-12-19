@@ -69,7 +69,7 @@ data class PluginSettingsEntry(
     val typeTitle: String? = null
 )
 
-/** Ergänzt einen Einstellungseintrag um Store-Angaben (Kategorien, Tags, Typ, Kurztext) des gleichnamigen Pakets. */
+// Ergänzt einen Einstellungseintrag um Store-Angaben (Kategorien, Tags, Typ, Kurztext) des gleichnamigen Pakets.
 private fun PluginSettingsEntry.withStore(catalog: StoreCatalog?): PluginSettingsEntry {
     val item = catalog?.items?.firstOrNull { it.id == pluginId } ?: return this
     return copy(
@@ -96,7 +96,7 @@ class PluginUiHostViewModel @Inject constructor(
     val toolWindows: StateFlow<List<Contribution<PluginToolWindow>>> = registry.observe(PluginUiPoints.TOOL_WINDOW)
     val screens: StateFlow<List<Contribution<PluginScreen>>> = registry.observe(PluginUiPoints.SCREEN)
 
-    /** Zwischengespeicherter Store-Katalog (Kategorien, Tags, Typ); `null`, solange keiner vorliegt. */
+    // Zwischengespeicherter Store-Katalog (Kategorien, Tags, Typ); `null`, solange keiner vorliegt.
     private val catalog: StateFlow<StoreCatalog?> = flow {
         emit(store.cached(Locale.getDefault().language)?.catalog)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
