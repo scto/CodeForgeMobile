@@ -149,7 +149,18 @@ private fun SidebarLists(
             .orEmpty()
     }
     val installed = remember(plugins, query) { plugins.compactPlugins(query) }
+    val recommended = remember(catalog, store.recommendedIds) {
+        store.recommendedIds.mapNotNull { id -> catalog?.items?.firstOrNull { it.id == id } }
+    }
     LazyColumn(modifier.fillMaxWidth()) {
+        if (recommended.isNotEmpty() && !searching) {
+            item(key = "head:recommended") {
+                SectionHeader(title = stringRes(R.string.store_recommended_project), count = recommended.size, open = true, onToggle = {})
+            }
+            items(recommended, key = { "rec:" + it.id }) { item ->
+                ExploreRow(item, store, onOpen = { onStoreEvent(StoreUiEvent.ShowDetail(item.id)) }, onEvent = onStoreEvent, requestInstall = requestInstall)
+            }
+        }
         item(key = "head:explore") {
             SectionHeader(
                 title = stringRes(R.string.sidebar_explore),

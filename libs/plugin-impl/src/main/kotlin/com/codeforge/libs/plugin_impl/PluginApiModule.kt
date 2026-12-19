@@ -67,6 +67,10 @@ abstract class PluginApiModule {
     @Singleton
     abstract fun bindIdeConfigRepository(impl: IdeConfigStore): com.codeforge.core.domain.config.IdeConfigRepository
 
+    /** Plugin-Empfehlungen des Workspace (`.codeforge/extensions.json`). */
+    @Binds
+    abstract fun bindWorkspaceExtensions(impl: WorkspaceExtensionsStore): com.codeforge.core.domain.repository.WorkspaceExtensionsRepository
+
     /** Bindet die Protokolle der Plugins. */
     @Binds
     @Singleton

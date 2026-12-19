@@ -17,6 +17,8 @@ data class StoreUiState(
     val unsupportedSchema: Boolean = false,
     /** Bereits installierte Plugin-IDs (Item-ID = Plugin-ID), auch solche, die eine installierte Suite enthält. */
     val installedPluginIds: Set<String> = emptySet(),
+    /** Für das offene Projekt empfohlene, noch nicht installierte Plugin-IDs (`.codeforge/extensions.json`). */
+    val recommendedIds: List<String> = emptyList(),
     /** Plugin-ID → Name des installierten Plugins (z. B. Suite), das sie enthält (`contributes.provides`). */
     val providedBy: Map<String, String> = emptyMap(),
     /** Laufende Installation: Item-ID und Fortschritt 0..1 (null = unbestimmt). */

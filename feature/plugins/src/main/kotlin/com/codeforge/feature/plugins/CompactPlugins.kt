@@ -204,6 +204,12 @@ private fun CompactPluginMenu(
             DropdownMenuItem(text = { Text(stringRes(label)) }, onClick = { onDismiss(); onEvent(event) })
         }
         entry(R.string.plugin_info_title, PluginsUiEvent.Details.Open(plugin.id))
+        uiState.projectRecommended?.let { rec ->
+            entry(
+                if (plugin.id in rec) R.string.plugins_project_unrecommend else R.string.plugins_project_recommend,
+                PluginsUiEvent.Details.ToggleRecommended(plugin.id),
+            )
+        }
         entry(
             if (plugin.isEnabled) R.string.plugins_deaktivieren else R.string.plugins_aktivieren,
             PluginsUiEvent.ToggleEnabled(plugin.id, !plugin.isEnabled),

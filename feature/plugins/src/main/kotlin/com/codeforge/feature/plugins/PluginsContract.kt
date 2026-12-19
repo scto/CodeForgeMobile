@@ -40,6 +40,8 @@ data class PluginsUiState(
     val details: Map<String, PluginDetails> = emptyMap(),
     /** Offene Info-Seite eines Plugins. */
     val detailsSheet: PluginDetailsSheet? = null,
+    /** Für das offene Projekt empfohlene Plugin-IDs; `null` = kein Projekt offen. */
+    val projectRecommended: Set<String>? = null,
 ) {
     /**
      * Plugins, die nicht in Ordnung sind (roter Marker): fehlende Programme, Inkompatibilität, fehlende Pflicht-
@@ -146,6 +148,9 @@ sealed interface PluginsUiEvent {
 
         /** Info-Seite schließen. */
         data object Dismiss : Details
+
+        /** Plugin für das offene Projekt empfehlen bzw. die Empfehlung zurücknehmen (`.codeforge/extensions.json`). */
+        data class ToggleRecommended(val pluginId: String) : Details
     }
 }
 

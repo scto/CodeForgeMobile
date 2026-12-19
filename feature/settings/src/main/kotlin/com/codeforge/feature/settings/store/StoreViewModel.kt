@@ -1,6 +1,8 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.store
 
+import com.codeforge.core.domain.config.WorkspaceExtensions
+import com.codeforge.core.domain.repository.WorkspaceExtensionsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
@@ -34,6 +36,7 @@ class StoreViewModel @Inject constructor(
     private val requirements: RequirementInstallCoordinator,
     private val settings: SettingsRepository,
     @ApplicationContext private val context: Context,
+    private val workspaceExtensions: WorkspaceExtensionsRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StoreUiState())
@@ -64,6 +67,9 @@ class StoreViewModel @Inject constructor(
                 val provided = list.flatMap { p -> p.provides.map { id -> id to p.name } }.filter { it.first !in own }.toMap()
                 _uiState.update { it.copy(installedPluginIds = own + provided.keys, providedBy = provided) }
                 refreshServerStates()
+                val recommendations = workspaceExtensions?.load()
+                val missing = recommendations?.let { WorkspaceExtensions.missing(it, own + provided.keys) }.orEmpty()
+                _uiState.update { it.copy(recommendedIds = missing) }
             }
         }
         viewModelScope.launch {

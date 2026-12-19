@@ -17,6 +17,7 @@ import com.codeforge.core.domain.extension.PluginNode
 import com.codeforge.core.domain.extension.PluginToolRunner
 import com.codeforge.core.domain.extension.ToolRunEvent
 import com.codeforge.core.domain.model.InstalledPlugin
+import com.codeforge.core.domain.repository.WorkspaceExtensionsRepository
 import com.codeforge.core.domain.model.PluginDetails
 import com.codeforge.core.domain.model.PluginDocument
 import com.codeforge.core.domain.model.PluginInstallEvent
@@ -55,7 +56,8 @@ class PluginsViewModel @Inject constructor(
     private val pluginLogs: PluginLogRepository? = null,
     private val pluginSettings: PluginSettingsRepository? = null,
     private val requirementInstaller: RequirementInstallCoordinator? = null,
-    private val virusTotal: VirusTotalRepository? = null
+    private val virusTotal: VirusTotalRepository? = null,
+    private val workspaceExtensions: WorkspaceExtensionsRepository? = null,
 ) : ViewModel() {
 
     private var settingsJob: Job? = null
@@ -96,6 +98,7 @@ class PluginsViewModel @Inject constructor(
                 ).filterValues { it.isNotEmpty() }
                 _uiState.update { it.copy(plugins = plugins, loadedPluginIds = loadedIds, issues = issues, isLoading = false) }
                 loadDetails(plugins)
+                loadRecommendations()
             }
             .launchIn(viewModelScope)
     }
@@ -299,10 +302,31 @@ class PluginsViewModel @Inject constructor(
         }
     }
 
+    private fun loadRecommendations() {
+        val repo = workspaceExtensions ?: return
+        viewModelScope.launch {
+            val ids = repo.load()?.recommended?.toSet()
+            _uiState.update { it.copy(projectRecommended = ids) }
+        }
+    }
+
+    private fun toggleRecommended(pluginId: String) {
+        val repo = workspaceExtensions ?: return
+        val recommend = _uiState.value.projectRecommended?.contains(pluginId) != true
+        viewModelScope.launch {
+            if (repo.setRecommended(pluginId, recommend)) loadRecommendations()
+        }
+    }
+
     private fun onDetails(event: PluginsUiEvent.Details) {
+        if (event is PluginsUiEvent.Details.ToggleRecommended) {
+            toggleRecommended(event.pluginId)
+            return
+        }
         detailsJob?.cancel()
         when (event) {
             PluginsUiEvent.Details.Dismiss -> _uiState.update { it.copy(detailsSheet = null) }
+            is PluginsUiEvent.Details.ToggleRecommended -> Unit
             is PluginsUiEvent.Details.Open -> {
                 val plugin = _uiState.value.plugins.firstOrNull { it.id == event.pluginId } ?: return
                 detailsJob = viewModelScope.launch {

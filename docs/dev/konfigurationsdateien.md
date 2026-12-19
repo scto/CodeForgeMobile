@@ -65,6 +65,23 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
 
+## extensions.json (Plugin-Empfehlungen)
+
+`<projekt>/.codeforge/extensions.json` empfiehlt Plugins für ein Projekt – wie `.vscode/extensions.json`. Plugins
+bleiben global installiert; die Datei installiert nichts.
+
+```jsonc
+{
+  // Plugins, die dieses Projekt braucht
+  "recommendations": ["com.codeforge.plugin.kotlin.lsp", "com.codeforge.plugin.gradle-tasks.tool"],
+  // nicht anbieten, auch wenn ein Team-Mitglied sie empfiehlt
+  "unwantedRecommendations": []
+}
+```
+
+Die Plugins-Seitenleiste zeigt fehlende Empfehlungen unter „Empfohlen für dieses Projekt“ mit Installieren-Knopf.
+Über ⋮ an einem installierten Plugin → „Für dieses Projekt empfehlen“ wird die ID eingetragen (Kommentare bleiben).
+
 ## VS Code übernehmen
 
 Befehl „Konfiguration: VS-Code-settings.json übernehmen“. Quelle: die gerade offene `settings.json`, sonst
