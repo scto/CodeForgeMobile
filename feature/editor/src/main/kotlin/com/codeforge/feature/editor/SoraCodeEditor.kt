@@ -180,6 +180,8 @@ fun SoraCodeEditor(
     onCodeLensClick: (com.codeforge.core.domain.model.LspCodeLens) -> Unit = {},
     onTapAt: (line: Int, col: Int) -> Unit = { _, _ -> },
     onExpandHover: () -> Unit = {},
+    onInsertHover: () -> Unit = {},
+    onInlayHintClick: (com.codeforge.core.domain.model.LspInlayHint) -> Unit = {},
     onPreviewGutterClick: (String) -> Unit = {},
     textActions: List<EditorTextAction> = emptyList(),
     onTextAction: (String) -> Unit = {},
@@ -272,6 +274,11 @@ fun SoraCodeEditor(
         buildLineOverlays(emptyList(), updateAnnotations.map { it.line to it.update }, lspExtras.lenses)
     }
     val inlaySource = remember(path) { SoraInlayHintSource() }
+    // Farben der Inlay-Hinweise folgen dem App-Theme (Pille in textSecondary, Ressourcen in blueprint).
+    InlayPalette.text = CfColors.textSecondary.toArgb()
+    InlayPalette.resource = CfColors.blueprint.toArgb()
+    InlayPalette.background = CfColors.textSecondary.copy(alpha = 0.12f).toArgb()
+    val currentInlayClick by androidx.compose.runtime.rememberUpdatedState(onInlayHintClick)
     val decorationSource = remember(path) { SoraTextDecorationSource() }
     val symbolHighlightSource = remember(path) { SoraSymbolHighlightSource() }
     // Verknüpftes Bearbeiten: aktuelle Sitzung und Schutz gegen das Spiegeln der eigenen Ersetzungen.
@@ -423,6 +430,13 @@ fun SoraCodeEditor(
                 overlayEditor = this
 
                 inlaySource.attach(this)
+                // Antippen eines Hinweises: Tooltip, Einfügen oder Sprung zur Definition (statt Cursor zu setzen).
+                subscribeEvent<io.github.rosemoe.sora.event.InlayHintClickEvent> { event, _ ->
+                    (event.inlayHint as? CfInlayHint)?.let { hint ->
+                        event.intercept()
+                        currentInlayClick(hint.hint)
+                    }
+                }
                 decorationSource.attach(this)
                 symbolHighlightSource.attach(this)
                 gutterIcons.attach(this)
@@ -496,6 +510,7 @@ fun SoraCodeEditor(
         state = hoverPopup,
         palette = remember(overlayEditor, settings.textmateTheme) { controller.hoverPalette() },
         onExpand = onExpandHover,
+        onInsert = onInsertHover,
     )
 
     com.codeforge.feature.editor.overlay.GutterTapLayer(

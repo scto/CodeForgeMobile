@@ -3747,4 +3747,5 @@
     <string name="store_recommended_project">Recommended for this project</string>
     <string name="plugins_project_recommend">Recommend for this project</string>
     <string name="plugins_project_unrecommend">Stop recommending for this project</string>
+    <string name="editor_inlay_insert">Insert</string>
 </resources>

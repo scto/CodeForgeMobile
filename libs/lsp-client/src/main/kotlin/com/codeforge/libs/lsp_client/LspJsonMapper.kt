@@ -14,6 +14,7 @@ import com.codeforge.core.domain.model.LspFoldingRange
 import com.codeforge.core.domain.model.LspHoverInfo
 import com.codeforge.core.domain.model.LspInlayHint
 import com.codeforge.core.domain.model.LspInlayHintKind
+import com.codeforge.core.domain.model.LspInlayHintPart
 import com.codeforge.core.domain.model.LspLocation
 import com.codeforge.core.domain.model.LspPosition
 import com.codeforge.core.domain.model.LspSignatureHelp
@@ -204,32 +205,55 @@ internal fun parseFoldingRanges(result: JsonElement?): List<LspFoldingRange> {
     }
 }
 
-/** Liest `InlayHint[]` (Beschriftung als Text oder Teile, Art Typ/Parameter). */
+/** Liest `InlayHint[]` (Beschriftung als Text oder Teile mit Ziel/Tooltip, Art, Änderungen, Rohdaten für resolve). */
 internal fun parseInlayHints(result: JsonElement?): List<LspInlayHint> {
     val array = result as? JsonArray ?: return emptyList()
-    return array.mapNotNull { element ->
-        val obj = element as? JsonObject ?: return@mapNotNull null
-        val position = (obj["position"] as? JsonObject)?.let {
-            val line = (it["line"] as? JsonPrimitive)?.intOrNull ?: return@let null
-            val character = (it["character"] as? JsonPrimitive)?.intOrNull ?: return@let null
-            LspPosition(line, character)
-        } ?: return@mapNotNull null
-        val label = when (val l = obj["label"]) {
-            is JsonPrimitive -> l.contentOrNull
-            is JsonArray -> l.joinToString("") { part -> ((part as? JsonObject)?.get("value") as? JsonPrimitive)?.contentOrNull.orEmpty() }
-            else -> null
-        }?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+    return array.mapNotNull(::parseInlayHint)
+}
+
+private const val TOOLTIP = "tooltip"
+private const val COMMAND = "command"
+private const val LOCATION = "location"
+
+/** Liest einen einzelnen `InlayHint` (auch die Antwort auf `inlayHint/resolve`). */
+internal fun parseInlayHint(element: JsonElement?): LspInlayHint? {
+    val obj = element as? JsonObject ?: return null
+    val position = parsePosition(obj["position"])
+    val parts = inlayParts(obj["label"])
+    val label = when (val l = obj["label"]) {
+        is JsonPrimitive -> l.contentOrNull
+        is JsonArray -> parts.joinToString("") { it.value }
+        else -> null
+    }?.takeIf { it.isNotEmpty() }
+    return if (position == null || label == null) {
+        null
+    } else {
         LspInlayHint(
-            position = position,
-            label = label,
-            kind = when ((obj["kind"] as? JsonPrimitive)?.intOrNull) {
-                1 -> LspInlayHintKind.TYPE
-                2 -> LspInlayHintKind.PARAMETER
-                else -> null
-            },
-            tooltip = obj["tooltip"]?.let { extractHoverText(it) }?.takeIf { it.isNotEmpty() },
-            paddingLeft = (obj["paddingLeft"] as? JsonPrimitive)?.booleanOrNull ?: false,
-            paddingRight = (obj["paddingRight"] as? JsonPrimitive)?.booleanOrNull ?: false
+        position = position,
+        label = label,
+        kind = when ((obj["kind"] as? JsonPrimitive)?.intOrNull) {
+            1 -> LspInlayHintKind.TYPE
+            2 -> LspInlayHintKind.PARAMETER
+            else -> null
+        },
+        tooltip = obj[TOOLTIP]?.let { extractHoverText(it) }?.takeIf { it.isNotEmpty() },
+        paddingLeft = (obj["paddingLeft"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        paddingRight = (obj["paddingRight"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        parts = parts,
+        textEdits = (obj["textEdits"] as? JsonArray).orEmpty().mapNotNull(::parseTextEdit),
+        raw = obj.toString(),
+        )
+    }
+}
+
+// Beschriftungsteile (`InlayHintLabelPart[]`) mit Tooltip, Ziel und Befehl.
+private fun inlayParts(label: JsonElement?): List<LspInlayHintPart> = (label as? JsonArray).orEmpty().mapNotNull { part ->
+    (part as? JsonObject)?.let { p ->
+        LspInlayHintPart(
+            value = (p["value"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+            tooltip = p[TOOLTIP]?.let { extractHoverText(it) }?.takeIf { it.isNotEmpty() },
+            location = parseLocations(p[LOCATION]).firstOrNull(),
+            command = parseCommand(p[COMMAND]),
         )
     }
 }
@@ -384,7 +408,7 @@ internal fun workspaceEditToJson(edit: LspWorkspaceEdit): JsonObject = buildJson
 internal fun parseCommand(element: JsonElement?): LspCommand? {
     val obj = element as? JsonObject ?: return null
     val title = (obj["title"] as? JsonPrimitive)?.contentOrNull ?: ""
-    val command = (obj["command"] as? JsonPrimitive)?.contentOrNull ?: return null
+    val command = (obj[COMMAND] as? JsonPrimitive)?.contentOrNull ?: return null
     val args = (obj["arguments"] as? JsonArray)?.map { it.toString() } ?: emptyList()
     return LspCommand(title = title, command = command, arguments = args)
 }
@@ -399,10 +423,10 @@ internal fun parseCodeActions(result: JsonElement?): List<LspCodeAction> {
         val isPreferred = (obj["isPreferred"] as? JsonPrimitive)?.booleanOrNull ?: false
         val diagnostics = parseDiagnostics(obj["diagnostics"])
         val edit = parseWorkspaceEdit(obj["edit"])
-        val command = parseCommand(obj["command"])
+        val command = parseCommand(obj[COMMAND])
 
         // Wenn kein "command"-Feld vorhanden ist, aber "command" als Direktfeld (LSP 2.0 Command als CodeAction)
-        val directCommand = if (command == null && obj.containsKey("command") && obj["command"] is JsonPrimitive) {
+        val directCommand = if (command == null && obj.containsKey(COMMAND) && obj[COMMAND] is JsonPrimitive) {
             parseCommand(obj)
         } else command
 
@@ -441,8 +465,8 @@ internal fun parseDocumentSymbols(result: JsonElement?): List<LspDocumentSymbol>
         val range: LspRange
         val selectionRange: LspRange
 
-        if (obj.containsKey("location")) {
-            val loc = obj["location"] as? JsonObject ?: return@mapNotNull null
+        if (obj.containsKey(LOCATION)) {
+            val loc = obj[LOCATION] as? JsonObject ?: return@mapNotNull null
             range = parseRange(loc["range"]) ?: return@mapNotNull null
             selectionRange = range
         } else {
@@ -520,6 +544,7 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
         signatureHelpProvider = capabilities["signatureHelpProvider"] is JsonObject,
         foldingRangeProvider = isEnabled("foldingRangeProvider"),
         inlayHintProvider = isEnabled("inlayHintProvider"),
+        inlayHintResolveProvider = ((capabilities["inlayHintProvider"] as? JsonObject)?.get("resolveProvider") as? JsonPrimitive)?.booleanOrNull == true,
         executeCommands = stringList((capabilities["executeCommandProvider"] as? JsonObject)?.get("commands")),
         codeActionKinds = stringList((capabilities["codeActionProvider"] as? JsonObject)?.get("codeActionKinds")),
         willRenameFiles = fileOperations?.get("willRename") is JsonObject,

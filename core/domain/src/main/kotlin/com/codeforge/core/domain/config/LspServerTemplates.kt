@@ -82,7 +82,7 @@ object LspServerTemplates {
                       "indexing": { "enabled": true },
                       "completion": { "snippets": { "enabled": true } },
                       "diagnostics": { "enabled": true, "level": "hint", "debounceTime": 400 },   // level: error | warning | information | hint
-                      "inlayHints": { "typeHints": true, "parameterHints": true, "chainedHints": false },
+                      "inlayHints": { "typeHints": true, "parameterHints": true, "chainedHints": true },   // wie Android Studio
                       "externalSources": { "useKlsScheme": true, "autoConvertToKotlin": false }
                     }
                   }

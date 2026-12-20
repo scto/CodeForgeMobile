@@ -70,6 +70,17 @@ class LspClientRepositoryImpl(
     private val sessions = ConcurrentHashMap<String, LspServerSession>()
     // Legt gleiche Anfragen zusammen und merkt sich Antworten, bis sich ein Dokument ändert.
     private val coalescer = LspRequestCoalescer()
+
+    // Generation der Inlay-Hints; steigt bei workspace/inlayHint/refresh und umgeht so den Zwischenspeicher.
+    @Volatile
+    private var inlayGeneration = 0
+
+    private val _inlayHintRefresh = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
+    )
+
+    override val inlayHintRefresh: kotlinx.coroutines.flow.Flow<Unit> get() = _inlayHintRefresh
     private val documentToSession = ConcurrentHashMap<String, String>()
     private val documentSessions = ConcurrentHashMap<String, List<String>>()
     private val alongsideSessions: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -100,7 +111,8 @@ class LspClientRepositoryImpl(
             serverId = sessionId,
             workspaceRootPath = "",
             onDiagnostics = ::publish,
-            onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false }
+            onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false },
+            onInlayHintRefresh = ::refreshInlayHints,
         )
         session.attachConnection(rpcConnection)
         sessions[sessionId] = session
@@ -153,7 +165,8 @@ class LspClientRepositoryImpl(
             workspaceRootPath = workspaceRootPath,
             languageIds = languageIds,
             onDiagnostics = ::publish,
-            onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false }
+            onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false },
+            onInlayHintRefresh = ::refreshInlayHints,
         )
         sessions[sessionId] = session
         startedAt[sessionId] = startOrder.incrementAndGet()
@@ -374,7 +387,18 @@ class LspClientRepositoryImpl(
         first(path, null, { it.foldingRangeProvider }, emptyList(), memo = "folding") { it.requestFoldingRanges(path) }
 
     override suspend fun requestInlayHints(path: String, range: LspRange): Result<List<LspInlayHint>> =
-        first(path, LspFeature.INLAY_HINTS, { it.inlayHintProvider }, emptyList(), memo = "inlay:$range") { it.requestInlayHints(path, range) }
+        first(path, LspFeature.INLAY_HINTS, { it.inlayHintProvider }, emptyList(), memo = "inlay:$range:$inlayGeneration") {
+            it.requestInlayHints(path, range)
+        }
+
+    override suspend fun resolveInlayHint(path: String, hint: LspInlayHint): Result<LspInlayHint> =
+        first(path, LspFeature.INLAY_HINTS, { it.inlayHintResolveProvider }, hint) { it.resolveInlayHint(hint) }
+
+    // workspace/inlayHint/refresh: neue Generation (umgeht den Zwischenspeicher) und Editor benachrichtigen.
+    private fun refreshInlayHints() {
+        inlayGeneration++
+        _inlayHintRefresh.tryEmit(Unit)
+    }
 
     override suspend fun requestReferences(
         path: String,

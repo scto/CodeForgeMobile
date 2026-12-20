@@ -42,6 +42,24 @@ Sprachserver: Manifest des Plugins < Einstellungen der App (an/aus, JVM-Optionen
 - `editor`: `fontSize`, `tabSize`, `fontFamily`, `wordWrap`, `lineNumbers`, `minimap`, `stickyScroll`, `formatOnSave`
   – werden beim Start und nach jedem Speichern in die Editor-Einstellungen der App übernommen (die Datei hat Vorrang).
 
+### Inlay-Hinweise (`editor`)
+
+Wie in Android Studio zeigt der Editor Typ- und Parameterhinweise des Sprachservers sowie Ressourcenwerte
+(`@string/app_name` in XML, `R.string.app_name` in Kotlin/Java; Farben als Farbfeld). Je Art abschaltbar:
+
+```jsonc
+"editor": {
+  "inlayHints.types": true,       // Typen (z. B. ": List<String>")
+  "inlayHints.parameters": true,  // Parameternamen (z. B. "name:")
+  "inlayHints.resources": true    // Werte von string, color, dimen, integer, bool aus res/values*
+}
+```
+
+Antippen eines Hinweises zeigt Tooltip und Ziel (Antippen der Karte springt zur Definition); bringt der Hinweis
+Änderungen mit, übernimmt „Einfügen“ sie. Ein Tipp auf einen Ressourcenverweis zeigt den Wert in allen Sprachen.
+Server-Vorgaben: Kotlin (Typen, Parameter, Ketten an), Java/jdtls (Parameternamen bei Literalen); änderbar in
+`lsp.json` bzw. `workspace.json → lsp`.
+
 ## lsp.json
 
 Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clangd`) oder Plugin-ID.

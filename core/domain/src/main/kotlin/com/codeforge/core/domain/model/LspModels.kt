@@ -214,8 +214,16 @@ data class LspFoldingRange(
     val collapsedText: String? = null
 )
 
-/** Art eines Inlay-Hints. */
-enum class LspInlayHintKind { TYPE, PARAMETER }
+/** Art eines Inlay-Hints: Typ und Parameter vom Sprachserver, Ressourcenwert aus dem Projekt (wie Android Studio). */
+enum class LspInlayHintKind { TYPE, PARAMETER, RESOURCE }
+
+/** Teil einer Inlay-Hint-Beschriftung (`InlayHintLabelPart`): eigener Tooltip, Ziel ([location]) und Befehl. */
+data class LspInlayHintPart(
+    val value: String,
+    val tooltip: String? = null,
+    val location: LspLocation? = null,
+    val command: LspCommand? = null,
+)
 
 /** `textDocument/inlayHint`: [label] ist bereits aus Label-Teilen zusammengesetzt; Padding wie im Protokoll. */
 data class LspInlayHint(
@@ -224,8 +232,17 @@ data class LspInlayHint(
     val kind: LspInlayHintKind? = null,
     val tooltip: String? = null,
     val paddingLeft: Boolean = false,
-    val paddingRight: Boolean = false
+    val paddingRight: Boolean = false,
+    /** Beschriftungsteile mit Ziel/Tooltip; leer, wenn der Server einen reinen Text liefert. */
+    val parts: List<LspInlayHintPart> = emptyList(),
+    /** Änderungen beim Übernehmen des Hinweises (z. B. Typ ausschreiben). */
+    val textEdits: List<LspTextEdit> = emptyList(),
+    /** Ursprüngliches JSON des Hinweises für `inlayHint/resolve`; `null` bei eigenen Hinweisen. */
+    val raw: String? = null,
 ) {
+    /** Erstes Ziel aus den Beschriftungsteilen (Sprung zur Definition). */
+    val location: LspLocation? get() = parts.firstNotNullOfOrNull { it.location }
+
     /** Anzeigetext inklusive Leerzeichen-Padding. */
     val displayText: String
         get() = buildString {
@@ -252,6 +269,8 @@ data class LspServerCapabilities(
     val signatureHelpProvider: Boolean = false,
     val foldingRangeProvider: Boolean = false,
     val inlayHintProvider: Boolean = false,
+    /** `inlayHintProvider.resolveProvider`: Tooltip, Ziele und Änderungen werden erst beim Antippen nachgeladen. */
+    val inlayHintResolveProvider: Boolean = false,
     /** Vom Server gemeldete Befehle (`executeCommandProvider.commands`) – Quelle der Server-Befehle der Befehlspalette. */
     val executeCommands: List<String> = emptyList(),
     /** Unterstützte Code-Action-Arten (`codeActionProvider.codeActionKinds`); leer = unbekannt. */

@@ -3595,4 +3595,5 @@
     <string name="store_recommended_project">Recommandé pour ce projet</string>
     <string name="plugins_project_recommend">Recommander pour ce projet</string>
     <string name="plugins_project_unrecommend">Ne plus recommander pour ce projet</string>
+    <string name="editor_inlay_insert">Insérer</string>
 </resources>

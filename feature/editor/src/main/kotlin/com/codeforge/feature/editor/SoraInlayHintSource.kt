@@ -39,6 +39,7 @@ internal class SoraInlayHintSource : InlayHintProvider {
     /** Registriert Renderer und Quelle am Editor. */
     fun attach(editor: CodeEditor) {
         editor.registerInlayHintRenderers(
+            CfInlayHintRenderer,
             TextInlayHintRenderer.DefaultInstance,
             ColorInlayHintRenderer.DefaultInstance,
             LineAnnotationHintRenderer
@@ -61,8 +62,8 @@ internal class SoraInlayHintSource : InlayHintProvider {
         fun valid(line: Int, column: Int) = line in 0 until text.lineCount && column in 0..text.getColumnCount(line)
         hints = buildList {
             colors.filter { valid(it.line, it.column) }.forEach { add(ColorInlayHint(it.line, it.column, ConstColor(it.argb))) }
-            lsp.filter { valid(it.position.line, it.position.character) && it.displayText.isNotBlank() }
-                .forEach { add(TextInlayHint(it.position.line, it.position.character, it.displayText)) }
+            lsp.filter { valid(it.position.line, it.position.character) && it.label.isNotBlank() }
+                .forEach { add(CfInlayHint(it.position.line, it.position.character, it)) }
             // Zeilenhinweise der Plugins hinter dem letzten Zeichen der Zeile; mehrere Plugins hintereinander.
             annotations.filter { it.line in 0 until text.lineCount }
                 .groupBy { it.line }

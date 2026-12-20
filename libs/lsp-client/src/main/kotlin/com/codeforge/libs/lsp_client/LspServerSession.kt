@@ -49,7 +49,9 @@ class LspServerSession(
     val workspaceRootPath: String,
     val languageIds: Set<String> = emptySet(),
     private val onDiagnostics: (sessionId: String, path: String, diagnostics: List<LspDiagnostic>) -> Unit = { _, _, _ -> },
-    private val onApplyEdit: (suspend (LspWorkspaceEdit) -> Boolean)? = null
+    private val onApplyEdit: (suspend (LspWorkspaceEdit) -> Boolean)? = null,
+    /** Server bittet um neue Inlay-Hints (`workspace/inlayHint/refresh`). */
+    private val onInlayHintRefresh: (() -> Unit)? = null
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -666,6 +668,15 @@ class LspServerSession(
         parseInlayHints(response["result"])
     }
 
+    /** Lädt Tooltip, Ziele und Änderungen eines Hinweises nach (`inlayHint/resolve`); ohne Rohdaten unverändert. */
+    suspend fun resolveInlayHint(hint: LspInlayHint): Result<LspInlayHint> = runCatching {
+        val raw = hint.raw ?: return@runCatching hint
+        touch()
+        val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
+        val params = Json.parseToJsonElement(raw) as? JsonObject ?: return@runCatching hint
+        parseInlayHint(activeConnection.sendRequest("inlayHint/resolve", params)["result"]) ?: hint
+    }
+
     /** Sucht Referenzen (`textDocument/references`). */
     suspend fun requestReferences(
         path: String,
@@ -760,6 +771,10 @@ class LspServerSession(
             })
         }
         if (method == "workspace/workspaceFolders") return workspaceFoldersJson(workspaceRootPath)
+        if (method == "workspace/inlayHint/refresh") {
+            onInlayHintRefresh?.invoke()
+            return JsonNull
+        }
         // Server meldet neue Diagnosen (z. B. nach der Indizierung): alle offenen Dokumente neu abfragen.
         if (method == "workspace/diagnostic/refresh") {
             if (pullsDiagnostics) pullDiagnostics.refresh(documentVersions.keys)

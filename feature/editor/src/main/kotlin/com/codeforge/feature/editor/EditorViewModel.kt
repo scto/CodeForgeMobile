@@ -136,6 +136,7 @@ class EditorViewModel @Inject constructor(
     private val projectVfs: ProjectVfs? = null,
     // Fehlende Programme der Plugins: deren Befehle bleiben aus der Palette.
     private val pluginToolRunner: com.codeforge.core.domain.extension.PluginToolRunner? = null,
+    private val ideConfig: com.codeforge.core.domain.config.IdeConfigRepository? = null,
 ) : ViewModel() {
 
     // Plugins, deren Programme (`requires`) fehlen; neu berechnet bei geänderten Beiträgen und beim Öffnen der Palette.
@@ -147,6 +148,9 @@ class EditorViewModel @Inject constructor(
     }
     private var quickOpenJob: Job? = null
     private var hoverPopupJob: Job? = null
+
+    // Ressourcenwerte je res-Ordner: Stempel (jüngste Änderung) und Index.
+    private val resourceIndexCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, com.codeforge.core.domain.android.AndroidResources.Index>>()
 
     // Plugin-API 5: Editor-Zustand, Aufträge und Befehle `cfm.editor.*`; `null` ohne Plugin-System (Tests).
     private val ideConnector: com.codeforge.feature.editor.plugin.EditorIdeConnector? = ideEditor?.let {
@@ -951,6 +955,8 @@ class EditorViewModel @Inject constructor(
             EditorUiEvent.DismissHoverPopup -> dismissHoverPopup()
             is EditorUiEvent.CodeLensClicked -> onCodeLens(event.lens)
             EditorUiEvent.ExpandHoverPopup -> expandHoverPopup()
+            is EditorUiEvent.InlayHintTapped -> onInlayHintTapped(event.hint)
+            EditorUiEvent.InsertHoverEdits -> insertHoverEdits()
             is EditorUiEvent.GoToTypeDefinition -> goToLocations(event.line, event.col, null, R.string.lsp_type_definition_not_found) { path, pos ->
                 lspClient.requestTypeDefinition(path, pos)
             }
@@ -1618,28 +1624,78 @@ class EditorViewModel @Inject constructor(
             return
         }
         dismissHoverPopup()
-        if (link.startsWith("file://")) {
+        val line = InlayHintRules.lineOf(link)
+        if (link.startsWith("file://") && line != null) {
+            val target = java.net.URI(link.substringBefore('#')).path ?: link.removePrefix("file://")
+            viewModelScope.launch { openFileRequestBridge.requestOpenAt(target, line, 1) }
+        } else if (link.startsWith("file://")) {
             openFile(java.net.URI(link.substringBefore('#')).path ?: link.removePrefix("file://"))
         } else {
             viewModelScope.launch { _effect.emit(EditorUiEffect.OpenUrl(link)) }
         }
     }
 
+    // Inlay-Hinweise: Sprachserver (Typen, Parameter) und Ressourcenwerte des Moduls (wie Android Studio), gefiltert
+    // nach settings.json → editor (inlayHints.types/.parameters/.resources); neu bei workspace/inlayHint/refresh.
     private fun observeInlayHints() = viewModelScope.launch {
-        _uiState.map { s -> s.activeFile?.let { Triple(it.path, it.content, s.displaySettings.inlayHints) } }
-            .distinctUntilChanged()
+        val refresh = kotlinx.coroutines.flow.merge(
+            kotlinx.coroutines.flow.flowOf(0L),
+            lspClient.inlayHintRefresh.map { System.nanoTime() },
+        )
+        val filter = ideConfig?.config?.map { InlayHintRules.filterOf(it.editor) } ?: kotlinx.coroutines.flow.flowOf(InlayHintRules.Filter())
+        combine(
+            _uiState.map { s -> s.activeFile?.let { Triple(it.path, it.content, s.displaySettings.inlayHints) } }.distinctUntilChanged(),
+            filter.distinctUntilChanged(),
+            refresh,
+        ) { active, f, _ -> active to f }
             .debounce(INLAY_HINT_DEBOUNCE_MS)
-            .collectLatest { active ->
-                val hints = if (active == null || !active.third) {
-                    emptyList()
-                } else {
-                    val text = active.second
-                    val lastLine = text.count { it == '\n' }
-                    val range = LspRange(LspPosition(0, 0), LspPosition(lastLine, text.length - text.lastIndexOf('\n') - 1))
-                    lspClient.requestInlayHints(active.first, range).getOrDefault(emptyList())
-                }
+            .collectLatest { (active, f) ->
+                val hints = if (active == null || !active.third) emptyList() else collectInlayHints(active.first, active.second, f)
                 _uiState.update { it.copy(inlayHints = hints, inlayHintsPath = active?.first) }
             }
+    }
+
+    private suspend fun collectInlayHints(path: String, text: String, filter: InlayHintRules.Filter): List<com.codeforge.core.domain.model.LspInlayHint> {
+        val lastLine = text.count { it == '\n' }
+        val range = LspRange(LspPosition(0, 0), LspPosition(lastLine, text.length - text.lastIndexOf('\n') - 1))
+        val fromServer = lspClient.requestInlayHints(path, range).getOrDefault(emptyList())
+        val resources = if (filter.resources) resourceHints(path, text) else emptyList()
+        return InlayHintRules.apply(fromServer + resources, filter)
+    }
+
+    // Ressourcenwerte für XML, Kotlin und Java aus res/values* des Moduls (zwischengespeichert je res-Ordner).
+    private suspend fun resourceHints(path: String, text: String): List<com.codeforge.core.domain.model.LspInlayHint> {
+        val isXml = com.codeforge.core.domain.android.AndroidResources.sourceKind(path) ?: return emptyList()
+        return resourceIndex(path)?.let { com.codeforge.core.domain.android.AndroidResources.hints(text, isXml, it) }.orEmpty()
+    }
+
+    private suspend fun resourceIndex(path: String): com.codeforge.core.domain.android.AndroidResources.Index? = withContext(Dispatchers.IO) {
+        val res = com.codeforge.core.domain.android.AndroidResourceFiles.resDirOf(File(path)) ?: return@withContext null
+        val stamp = com.codeforge.core.domain.android.AndroidResourceFiles.stamp(res)
+        val cached = resourceIndexCache[res.path]
+        if (cached != null && cached.first == stamp) return@withContext cached.second
+        com.codeforge.core.domain.android.AndroidResourceFiles.load(res).also { resourceIndexCache[res.path] = stamp to it }
+    }
+
+    // Antippen eines Hinweises: fehlende Angaben nachladen, dann Karte mit Tooltip, Ziel und Einfügen-Knopf.
+    private fun onInlayHintTapped(hint: com.codeforge.core.domain.model.LspInlayHint) {
+        dismissHoverPopup()
+        val path = _uiState.value.activeFile?.path ?: return
+        hoverPopupJob = viewModelScope.launch {
+            val full = if (InlayHintRules.needsResolve(hint)) lspClient.resolveInlayHint(path, hint).getOrDefault(hint) else hint
+            val popup = InlayHintRules.popup(full) ?: return@launch
+            _uiState.update { it.copy(hoverPopup = popup) }
+        }
+    }
+
+    private fun insertHoverEdits() {
+        val popup = _uiState.value.hoverPopup ?: return
+        val path = _uiState.value.activeFile?.path ?: return
+        if (popup.insertEdits.isEmpty()) return
+        dismissHoverPopup()
+        viewModelScope.launch {
+            handleWorkspaceEditFromLsp(com.codeforge.core.domain.model.LspWorkspaceEdit(changes = mapOf("file://$path" to popup.insertEdits)))
+        }
     }
 
     private fun withResults(path: String?, tests: List<TestTarget>): List<TestTarget> = tests.map { t ->
@@ -2217,8 +2273,11 @@ class EditorViewModel @Inject constructor(
         val active = hoverTarget(line, col) ?: return
         hoverPopupJob = viewModelScope.launch {
             delay(com.codeforge.feature.editor.overlay.HoverPopupRules.DELAY_MS)
+            val resource = resourceHover(active.path, active.content, line, col)
             val text = lspClient.requestHover(active.path, LspPosition(line, col)).getOrNull()?.contents?.trim()
                 ?.takeIf { it.isNotEmpty() }
+                ?.let { listOfNotNull(resource, it).joinToString(InlayHintRules.HOVER_SEPARATOR) }
+                ?: resource
                 ?: pluginHover(active.path, line, col)?.takeIf { it.isNotBlank() }
                 ?: return@launch
             if (_uiState.value.activeFile?.path != active.path) return@launch
@@ -2242,11 +2301,22 @@ class EditorViewModel @Inject constructor(
             com.codeforge.feature.editor.overlay.HoverPopupRules.isOnIdentifier(lineText, col)
         }
 
+    // Hover auf einem Ressourcenverweis (@string/x, R.string.x): Wert im Standard und in allen Sprachen.
+    private suspend fun resourceHover(path: String, content: String, line: Int, col: Int): String? {
+        val isXml = com.codeforge.core.domain.android.AndroidResources.sourceKind(path) ?: return null
+        val ref = InlayHintRules.offsetOf(content, line, col)
+            ?.let { com.codeforge.core.domain.android.AndroidResources.refAt(content, isXml, it) }
+        return ref?.let { r -> resourceIndex(path)?.let { com.codeforge.core.domain.android.AndroidResources.hover(r.key, it) } }
+    }
+
     private fun showHover(line: Int, col: Int) = viewModelScope.launch {
         val active = _uiState.value.activeFile ?: return@launch
+        val resource = resourceHover(active.path, active.content, line, col)
         lspClient.requestHover(active.path, LspPosition(line, col))
             .onSuccess { info ->
-                val text = info?.contents?.trim().orEmpty().ifEmpty { pluginHover(active.path, line, col).orEmpty() }
+                val server = info?.contents?.trim().orEmpty()
+                val text = listOfNotNull(resource, server.takeIf { it.isNotEmpty() }).joinToString(InlayHintRules.HOVER_SEPARATOR)
+                    .ifEmpty { pluginHover(active.path, line, col).orEmpty() }
                 if (text.isEmpty()) {
                     _effect.emit(EditorUiEffect.ShowSnackbar(Res.string(R.string.lsp_hover_none)))
                 } else {
@@ -2254,7 +2324,7 @@ class EditorViewModel @Inject constructor(
                 }
             }
             .onFailure {
-                val text = pluginHover(active.path, line, col)
+                val text = resource ?: pluginHover(active.path, line, col)
                 if (text == null) {
                     _effect.emit(EditorUiEffect.ShowSnackbar(Res.string(R.string.lsp_hover_none)))
                 } else {

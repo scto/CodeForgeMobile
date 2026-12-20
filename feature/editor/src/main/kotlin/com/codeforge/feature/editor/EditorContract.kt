@@ -401,6 +401,10 @@ sealed interface EditorUiEvent {
     data class CodeLensClicked(val lens: com.codeforge.core.domain.model.LspCodeLens) : EditorUiEvent
     /** Hover-Karte als vollständige Ansicht (Sheet) öffnen. */
     data object ExpandHoverPopup : EditorUiEvent
+    /** Inlay-Hinweis angetippt: Tooltip (ggf. per resolve), Ziel und Änderungen in der Hover-Karte zeigen. */
+    data class InlayHintTapped(val hint: com.codeforge.core.domain.model.LspInlayHint) : EditorUiEvent
+    /** Änderungen des angetippten Inlay-Hinweises übernehmen (Knopf „Einfügen“). */
+    data object InsertHoverEdits : EditorUiEvent
     /** Hover-Info schließen. */
     data object DismissHover : EditorUiEvent
     /** Zur Typdefinition springen. */

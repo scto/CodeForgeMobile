@@ -37,6 +37,9 @@ interface LspClientRepository {
     val serverState: StateFlow<LspServerState>
     /** Diagnosen je Datei (Pfad und Liste). */
     val diagnostics: Flow<Pair<String, List<LspDiagnostic>>>
+
+    /** Meldet `workspace/inlayHint/refresh` eines Servers: Hinweise neu anfragen. Standard: nie. */
+    val inlayHintRefresh: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
     /** Fähigkeiten des Servers (`null`, solange nicht bekannt). */
     val serverCapabilities: StateFlow<LspServerCapabilities?>
 
@@ -236,6 +239,9 @@ interface LspClientRepository {
     /** `textDocument/inlayHint` für [range] — Standard: nicht unterstützt (leere Liste). */
     suspend fun requestInlayHints(path: String, range: LspRange): Result<List<LspInlayHint>> =
         Result.success(emptyList())
+
+    /** `inlayHint/resolve` — Standard: der Hinweis unverändert. */
+    suspend fun resolveInlayHint(path: String, hint: LspInlayHint): Result<LspInlayHint> = Result.success(hint)
 
     /** Sucht Referenzen. */
     suspend fun requestReferences(

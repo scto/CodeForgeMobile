@@ -3607,4 +3607,5 @@
     <string name="store_recommended_project">Anbefalet til dette projekt</string>
     <string name="plugins_project_recommend">Anbefal til dette projekt</string>
     <string name="plugins_project_unrecommend">Anbefal ikke længere til dette projekt</string>
+    <string name="editor_inlay_insert">Indsæt</string>
 </resources>

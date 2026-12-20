@@ -43,7 +43,14 @@ import androidx.compose.ui.semantics.semantics
 
 /** Hover-Karte an Zeile [line], Spalte [col] mit dem Text des Sprachservers. */
 @Immutable
-data class HoverPopupState(val line: Int, val col: Int, val text: String, val linkTarget: String? = null)
+data class HoverPopupState(
+    val line: Int,
+    val col: Int,
+    val text: String,
+    val linkTarget: String? = null,
+    /** Änderungen eines Inlay-Hinweises; nicht leer = Knopf „Einfügen“ in der Karte. */
+    val insertEdits: List<com.codeforge.core.domain.model.LspTextEdit> = emptyList(),
+)
 
 /** Reine Logik: wann die Hover-Karte angefragt wird und wo sie steht (testbar ohne Android). */
 object HoverPopupRules {
@@ -90,6 +97,7 @@ internal fun HoverPopupLayer(
     palette: HoverPalette?,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
+    onInsert: () -> Unit = {},
 ) {
     if (editor == null || state == null) return
     // Scrollen, Zoom oder Umbruch verschieben die Zeile: Position pro Frame neu lesen (wie EditorOverlayLayer).
@@ -122,8 +130,17 @@ internal fun HoverPopupLayer(
                     .clickable(onClick = onExpand)
                     .semantics { contentDescription = description },
             ) {
-                Box(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()).padding(10.dp)) {
-                    HoverContent(text = state.text, palette = palette, compact = true)
+                androidx.compose.foundation.layout.Column {
+                    Box(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()).padding(10.dp)) {
+                        HoverContent(text = state.text, palette = palette, compact = true)
+                    }
+                    if (state.insertEdits.isNotEmpty()) {
+                        com.codeforge.ui3.CfSecondaryButton(
+                            stringRes(R.string.editor_inlay_insert),
+                            onInsert,
+                            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
+                        )
+                    }
                 }
             }
         },

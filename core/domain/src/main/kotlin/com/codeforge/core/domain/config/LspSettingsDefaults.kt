@@ -22,7 +22,7 @@ object LspSettingsDefaults {
         "kotlin-language-server" to """
             {"kotlin":{"indexing":{"enabled":true},"completion":{"snippets":{"enabled":true}},
             "diagnostics":{"enabled":true,"debounceTime":250},
-            "inlayHints":{"typeHints":false,"parameterHints":false,"chainedHints":false}}}
+            "inlayHints":{"typeHints":true,"parameterHints":true,"chainedHints":true}}}
         """.trimIndent(),
         "lemminx" to """
             {"xml":{"format":{"enabled":true,"maxLineWidth":100,"splitAttributes":"preserve",

@@ -3589,4 +3589,5 @@
     <string name="store_recommended_project">推荐用于此项目</string>
     <string name="plugins_project_recommend">推荐给此项目</string>
     <string name="plugins_project_unrecommend">不再推荐给此项目</string>
+    <string name="editor_inlay_insert">插入</string>
 </resources>

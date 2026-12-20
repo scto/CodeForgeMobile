@@ -596,6 +596,8 @@ fun EditorRoute(
                                 onCodeLensClick = { viewModel.onEvent(EditorUiEvent.CodeLensClicked(it)) },
                                 onTapAt = { line, col -> viewModel.onEvent(EditorUiEvent.TapAt(line, col)) },
                                 onExpandHover = { viewModel.onEvent(EditorUiEvent.ExpandHoverPopup) },
+                                onInsertHover = { viewModel.onEvent(EditorUiEvent.InsertHoverEdits) },
+                                onInlayHintClick = { viewModel.onEvent(EditorUiEvent.InlayHintTapped(it)) },
                                 pluginTests = uiState.activePluginTests,
                                 textActions = textActions,
                                 onTextAction = { id ->

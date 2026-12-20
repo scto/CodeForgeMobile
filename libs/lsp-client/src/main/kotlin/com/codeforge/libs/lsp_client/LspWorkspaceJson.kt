@@ -106,12 +106,18 @@ internal fun clientCapabilities(): JsonObject = buildJsonObject {
         })
         put("inlayHint", buildJsonObject {
             put("dynamicRegistration", false)
+            // Tooltip, Ziele und Änderungen darf der Server erst beim Antippen liefern (inlayHint/resolve).
+            put("resolveSupport", buildJsonObject {
+                put("properties", JsonArray(listOf("tooltip", "textEdits", "label.tooltip", "label.location", "label.command").map(::JsonPrimitive)))
+            })
         })
     })
     // Ein einziger "workspace"-Block: ein zweiter put() überschreibt den ersten (früher gingen so
     // configuration/didChangeConfiguration verloren).
     put("workspace", buildJsonObject {
         put("configuration", true)
+        // Server darf neue Inlay-Hints anstoßen (z. B. nach der Indizierung): workspace/inlayHint/refresh.
+        put("inlayHint", buildJsonObject { put("refreshSupport", true) })
         put("didChangeConfiguration", buildJsonObject { put("dynamicRegistration", false) })
         put("workspaceFolders", true)
         // Dateiänderungen von außen (Terminal, Git, Agent) meldet der Projektindex.

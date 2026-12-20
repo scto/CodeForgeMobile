@@ -327,4 +327,22 @@ class LspJsonMapperTest {
         assertTrue(caps.supportsCodeActionKind("refactor"))
         assertTrue(!caps.supportsCodeActionKind("source.organizeImports"))
     }
+
+    @Test
+    fun parsesInlayHintPartsAndEdits() {
+        val json = Json.parseToJsonElement(
+            """
+                [{"position": {"line": 1, "character": 4}, "kind": 1, "data": 7,
+                  "label": [{"value": ": "}, {"value": "Int", "tooltip": "kotlin.Int",
+                    "location": {"uri": "file:///a.kt", "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 3}}}}],
+                  "textEdits": [{"range": {"start": {"line": 1, "character": 4}, "end": {"line": 1, "character": 4}}, "newText": ": Int"}]}]
+            """.trimIndent(),
+        )
+        val hint = parseInlayHints(json).single()
+        assertEquals(": Int", hint.label)
+        assertEquals("file:///a.kt", hint.location?.uri)
+        assertEquals("kotlin.Int", hint.parts[1].tooltip)
+        assertEquals(1, hint.textEdits.size)
+        assertTrue(hint.raw!!.contains("\"data\":7"))
+    }
 }
