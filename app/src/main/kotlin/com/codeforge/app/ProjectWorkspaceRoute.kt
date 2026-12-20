@@ -391,9 +391,19 @@ fun ProjectWorkspaceRoute(
     }
 
     if (showBuildSheet) {
+        // Reiter aus Plugin-Ansichten (WorkbenchPoints.VIEW, BOTTOM_PANEL) mit Inhalt aus ihrem Werkzeugfenster.
+        val workbenchVm = androidx.hilt.navigation.compose.hiltViewModel<PluginSidebarViewModel>()
+        val bottomViews by workbenchVm.bottomViews.collectAsState()
+        val toolWindows by workbenchVm.toolWindows.collectAsState()
         BuildBottomSheet(
             onDismissRequest = { showBuildSheet = false },
-            viewModel = buildViewModel
+            viewModel = buildViewModel,
+            extraTabs = bottomViews.map { com.codeforge.feature.build.BuildExtraTab("${it.pluginId}/${it.id}", it.title) },
+            extraContent = { key, contentModifier ->
+                val entry = bottomViews.firstOrNull { "${it.pluginId}/${it.id}" == key }
+                val window = entry?.let { e -> toolWindows.firstOrNull { it.pluginId == e.pluginId && it.value.id == e.contentId } }
+                window?.let { PluginToolWindowContent(it, onClose = { showBuildSheet = false }, modifier = contentModifier) }
+            },
         )
     }
 

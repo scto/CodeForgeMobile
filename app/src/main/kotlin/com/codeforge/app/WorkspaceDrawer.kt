@@ -279,7 +279,7 @@ fun WorkspaceDrawer(
 @Composable
 private fun SectionRail(
     selected: DrawerSection?,
-    railOrder: List<String>,
+    railOrder: List<RailEntry>,
     pluginViews: List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>>,
     selectedPlugin: String?,
     onSelectPlugin: (String) -> Unit,
@@ -296,12 +296,16 @@ private fun SectionRail(
         ) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
                 // Reihenfolge und Sichtbarkeit aus dem Layout (settings.json/workspace.json → workbench).
-                railOrder.forEach { id ->
-                    val section = panels.firstOrNull { it.railId == id }
-                    val view = pluginViews.firstOrNull { it.sidebarKey == id }
+                railOrder.forEach { entry ->
+                    val section = panels.firstOrNull { it.railId == entry.id }
+                    val view = pluginViews.firstOrNull { it.sidebarKey == entry.id }
                     when {
                         section != null -> RailButton(section.icon, stringRes(section.labelRes), section == selected) { onSelect(section) }
-                        view != null -> RailButton(view.value.icon, view.value.title, view.sidebarKey == selectedPlugin) { onSelectPlugin(view.sidebarKey) }
+                        view != null -> RailButton(
+                            WorkbenchIcons.byName(entry.icon) ?: view.value.icon,
+                            entry.title ?: view.value.title,
+                            view.sidebarKey == selectedPlugin,
+                        ) { onSelectPlugin(view.sidebarKey) }
                     }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = com.codeforge.ui3.CfColors.border)

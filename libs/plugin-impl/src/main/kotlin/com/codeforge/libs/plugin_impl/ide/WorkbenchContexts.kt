@@ -42,9 +42,10 @@ object WorkbenchContexts {
     fun contextOf(scene: CommandScene): WorkbenchContext =
         WorkbenchContext(workspaceRoot = scene.projectRoot, activeFile = scene.filePath, languageId = languageOf(scene.extension))
 
-    /** Menüort zu [location]; `null` für Orte, die die App noch nicht aus Beiträgen füllt (Symbolleisten, Statusleiste). */
+    /** Menüort zu [location]; `null` für Orte, die die App noch nicht aus Beiträgen füllt (Panel-Köpfe, Statusleiste). */
     fun menuPlace(location: WorkbenchActionLocation): String? = when (location) {
-        WorkbenchActionLocation.EDITOR_CONTEXT -> MenuPlaces.EDITOR_CONTEXT
+        // Das Plugin-Menü der Editor-Leiste ist zugleich Kontext- und Symbolleistenmenü des Editors.
+        WorkbenchActionLocation.EDITOR_CONTEXT, WorkbenchActionLocation.EDITOR_TOOLBAR -> MenuPlaces.EDITOR_CONTEXT
         WorkbenchActionLocation.FILE_CONTEXT -> MenuPlaces.FILE_TREE_CONTEXT
         else -> null
     }

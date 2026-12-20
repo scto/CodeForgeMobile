@@ -205,6 +205,14 @@ fun PluginToolWindowSheet(pluginId: String, window: PluginToolWindow, onDismiss:
     }
 }
 
+/** Inhalt eines Plugin-Werkzeugfensters ohne eigenen Rahmen, z. B. als Reiter im unteren Panel (API 9). */
+@Composable
+fun PluginToolWindowContent(window: Contribution<PluginToolWindow>, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.padding(CfSpace.M)) {
+        window.value.Content(Scope(window.pluginId, onClose), Modifier.fillMaxSize())
+    }
+}
+
 /** Vollbild eines Plugins (Bildschirm oder Einstellungsseite). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -278,13 +279,19 @@ fun BuildPanelHandle(state: BuildUiState, onOpen: () -> Unit, modifier: Modifier
     }
 }
 
+/** Zusätzlicher Reiter des unteren Panels (Plugin-Ansicht, API 9); [id] ist eindeutig, [title] die Beschriftung. */
+@androidx.compose.runtime.Immutable
+data class BuildExtraTab(val id: String, val title: String)
+
 /** Bottom Sheet mit dem Build-Panel: öffnet halb hoch, nach oben ziehen zeigt mehr. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: BuildViewModel = hiltViewModel()
+    viewModel: BuildViewModel = hiltViewModel(),
+    extraTabs: List<BuildExtraTab> = emptyList(),
+    extraContent: @Composable (String, Modifier) -> Unit = { _, _ -> },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     val state by viewModel.uiState.collectAsState()
@@ -300,6 +307,8 @@ fun BuildBottomSheet(
             state = state,
             onIntent = viewModel::handleIntent,
             onClose = onDismissRequest,
+            extraTabs = extraTabs,
+            extraContent = extraContent,
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.9f)
@@ -326,7 +335,12 @@ fun BuildPanel(
     onIntent: (BuildUiIntent) -> Unit,
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
+    extraTabs: List<BuildExtraTab> = emptyList(),
+    extraContent: @Composable (String, Modifier) -> Unit = { _, _ -> },
 ) {
+    // Gewählter Zusatzreiter (Plugin-Ansicht); `null` = eingebauter Reiter aus dem Zustand.
+    var extra by rememberSaveable { mutableStateOf<String?>(null) }
+    val activeExtra = extra?.takeIf { id -> extraTabs.any { it.id == id } }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -334,17 +348,21 @@ fun BuildPanel(
     ) {
         BuildHeader(state = state, onIntent = onIntent, onClose = onClose)
         ApkInstallSection(state = state, onIntent = onIntent)
-        BuildTabs(state = state, onIntent = onIntent)
+        BuildTabs(state = state, onIntent = onIntent, extraTabs = extraTabs, activeExtra = activeExtra, onSelectExtra = { extra = it })
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         ) {
-            when (state.activeTab) {
-                BuildTab.OUTPUT -> OutputTab(state = state, onIntent = onIntent)
-                BuildTab.PROBLEMS -> ProblemsTab(state = state, onIntent = onIntent)
-                BuildTab.LOGCAT -> LogcatTab(state = state, onIntent = onIntent)
-                BuildTab.TESTS -> TestsTab(state = state, onIntent = onIntent)
+            if (activeExtra != null) {
+                extraContent(activeExtra, Modifier.fillMaxSize())
+            } else {
+                when (state.activeTab) {
+                    BuildTab.OUTPUT -> OutputTab(state = state, onIntent = onIntent)
+                    BuildTab.PROBLEMS -> ProblemsTab(state = state, onIntent = onIntent)
+                    BuildTab.LOGCAT -> LogcatTab(state = state, onIntent = onIntent)
+                    BuildTab.TESTS -> TestsTab(state = state, onIntent = onIntent)
+                }
             }
         }
     }
@@ -474,17 +492,31 @@ private fun MenuEntry(label: Int, icon: ImageVector, enabled: Boolean = true, on
 
 // Reiter im UI3-Stil (CfTabs) mit Zählern: Probleme (Fehler + Warnungen), Logcat-Abstürze, fehlgeschlagene Tests.
 @Composable
-private fun BuildTabs(state: BuildUiState, onIntent: (BuildUiIntent) -> Unit) {
+private fun BuildTabs(
+    state: BuildUiState,
+    onIntent: (BuildUiIntent) -> Unit,
+    extraTabs: List<BuildExtraTab> = emptyList(),
+    activeExtra: String? = null,
+    onSelectExtra: (String?) -> Unit = {},
+) {
     val tabs = listOf(
         BuildTab.OUTPUT to CfTab(stringRes(R.string.build_ausgabe)),
         BuildTab.PROBLEMS to CfTab(stringRes(R.string.build_probleme), (state.errorCount + state.warningCount).takeIf { it > 0 }),
         BuildTab.LOGCAT to CfTab(stringRes(R.string.logcat_titel), state.crashCount.takeIf { it > 0 }),
         BuildTab.TESTS to CfTab(stringRes(R.string.test_runner_tab_titel), state.testFailedCount.takeIf { it > 0 }),
     )
+    val extraIndex = extraTabs.indexOfFirst { it.id == activeExtra }
     CfTabs(
-        tabs = tabs.map { it.second },
-        selected = tabs.indexOfFirst { it.first == state.activeTab }.coerceAtLeast(0),
-        onSelect = { onIntent(BuildUiIntent.SelectTab(tabs[it].first)) },
+        tabs = tabs.map { it.second } + extraTabs.map { CfTab(it.title) },
+        selected = if (extraIndex >= 0) tabs.size + extraIndex else tabs.indexOfFirst { it.first == state.activeTab }.coerceAtLeast(0),
+        onSelect = { index ->
+            if (index < tabs.size) {
+                onSelectExtra(null)
+                onIntent(BuildUiIntent.SelectTab(tabs[index].first))
+            } else {
+                onSelectExtra(extraTabs[index - tabs.size].id)
+            }
+        },
     )
 }
 

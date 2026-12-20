@@ -37,25 +37,49 @@ import com.codeforge.core.domain.extension.registry.Contribution
 import com.codeforge.core.domain.extension.registry.ExtensionRegistry
 import com.codeforge.libs.plugin_ui_api.PluginSidebarScope
 import com.codeforge.libs.plugin_ui_api.PluginSidebarView
+import com.codeforge.libs.plugin_ui_api.PluginToolWindow
+import com.codeforge.libs.plugin_api.WorkbenchViewLocation
 import com.codeforge.libs.plugin_ui_api.PluginUiPoints
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 
-/** Seitenleisten-Ansichten der Plugins ([PluginUiPoints.SIDEBAR]). */
+/** Seitenleisten-Ansichten der Plugins ([PluginUiPoints.SIDEBAR]), Rail-Einträge und Reiter des unteren Panels. */
 @HiltViewModel
-class PluginSidebarViewModel @Inject constructor(registry: ExtensionRegistry, config: IdeConfigRepository) : ViewModel() {
+class PluginSidebarViewModel @Inject constructor(
+    registry: ExtensionRegistry,
+    config: IdeConfigRepository,
+    builtinViews: BuiltinWorkbenchViews,
+) : ViewModel() {
     val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
 
+    /** Werkzeugfenster der Plugins; Inhalt der Reiter im unteren Panel. */
+    val toolWindows: StateFlow<List<Contribution<PluginToolWindow>>> = registry.observe(PluginUiPoints.TOOL_WINDOW)
+
+    init {
+        builtinViews.ensureRegistered()
+    }
+
     /**
-     * Sichtbare Rail-Einträge in Reihenfolge (eingebaute Panels als [DrawerSection.railId], Plugin-Ansichten als
-     * `pluginId/id`) nach dem Layout aus settings.json/workspace.json bzw. einer Layout-Vorlage (API 9).
+     * Sichtbare Rail-Einträge in Reihenfolge: Ansichtsbeiträge ([WorkbenchPoints.VIEW]) samt eingebauter Panels und
+     * Seitenleisten der API 5, angeordnet nach dem Layout aus settings.json/workspace.json bzw. einer Vorlage.
      */
-    val railOrder: StateFlow<List<String>> = combine(views, config.config, registry.observe(WorkbenchPoints.LAYOUT)) { v, c, layouts ->
-        val builtin = DrawerSection.entries.filter { it.isPanel }.map { it.railId }
+    val railOrder: StateFlow<List<RailEntry>> = combine(
+        views,
+        registry.observe(WorkbenchPoints.VIEW),
+        config.config,
+        registry.observe(WorkbenchPoints.LAYOUT),
+    ) { sidebar, viewContribs, c, layouts ->
+        val entries = WorkbenchRail.entries(viewContribs, sidebar.map { it.sidebarKey })
         val presets = layouts.map { WorkbenchLayoutPreset(it.value.id, it.value.rail, it.value.hidden) }
-        WorkbenchLayout.arrange(builtin + v.map { it.sidebarKey }, c.workbench, presets)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel }.map { it.railId })
+        val byId = entries.associateBy { it.id }
+        WorkbenchLayout.arrange(entries.map { it.id }, c.workbench, presets).mapNotNull(byId::get)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel }.map { RailEntry(it.railId) })
+
+    /** Reiter des unteren Panels aus Plugin-Ansichten ([WorkbenchViewLocation.BOTTOM_PANEL]). */
+    val bottomViews: StateFlow<List<BottomViewEntry>> = combine(registry.observe(WorkbenchPoints.VIEW), toolWindows) { v, windows ->
+        WorkbenchRail.bottomViews(v, windows.mapTo(HashSet()) { "${it.pluginId}/${it.value.id}" })
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 }
 
 /** ID eines eingebauten Panels im Layout (`files`, `search`, `agent`, `git` …). */
