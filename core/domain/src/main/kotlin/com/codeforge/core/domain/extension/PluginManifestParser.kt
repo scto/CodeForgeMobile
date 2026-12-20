@@ -198,6 +198,7 @@ object PluginManifestParser {
             features = obj.stringList("features").filter { it in AppFeature.ALL }.distinct(),
             commands = obj.objects("commands").map { parseCommand(it) },
             treeSitterGrammars = obj.objects("treeSitterGrammars").map { parseTreeSitterGrammar(it) },
+            workbenchStyles = obj.objects("workbenchStyles").map(WorkbenchStyles::parse),
             toolchains = obj.objects(TOOLCHAINS).map { parseToolchain(it) }.also { list ->
                 require(list.map { t -> t.id }.toSet().size == list.size) { "toolchains: doppelte ID" }
             },

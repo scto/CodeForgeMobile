@@ -120,10 +120,10 @@ Befehl mit `path` = aktive Datei.
 - `onChange { key -> }`: meldet jede Änderung, auch durch den Nutzer
 
 Freigegeben ist eine feste, geprüfte Tabelle, nicht das ganze Einstellungsobjekt:
-- **Theme:** `theme.mode` (`system|light|dark`), `theme.colorScheme`, `theme.dynamicColor`, `theme.iconTheme`
+- **Theme:** `theme.mode` (`system|light|dark`), `theme.colorScheme`, `theme.dynamicColor`, `theme.iconTheme`, `theme.density` (`compact|standard`)
 - **Editor, Zahlen:** `editor.tabSize`, `editor.fontSize`, `editor.lineSpacingPercent`, `editor.rulerColumn`
 - **Editor, Text:** `editor.fontFamily`
-- **Editor, Schalter:** `editor.wordWrap`, `editor.showNonPrintable`, `editor.stickyScroll`, `editor.minimap`, `editor.rainbowBrackets`, `editor.hardTabs`, `editor.formatOnPaste`, `editor.formatOnSave.{kotlin,java,xml,json}`, `editor.lineNumbers`, `editor.codeFolding`, `editor.inlayHints`, `editor.indentGuides`, `editor.currentLineHighlight`, `editor.cursorBlink`, `editor.readOnlyDefault`
+- **Editor, Schalter:** `editor.wordWrap`, `editor.showNonPrintable`, `editor.stickyScroll`, `editor.minimap`, `editor.rainbowBrackets`, `editor.hardTabs`, `editor.formatOnPaste`, `editor.formatOnSave.{kotlin,java,xml,json}`, `editor.lineNumbers`, `editor.codeFolding`, `editor.inlayHints`, `editor.indentGuides`, `editor.currentLineHighlight`, `editor.cursorBlink`, `editor.readOnlyDefault`, `editor.ligatures`, `editor.cursorAnimation`, `editor.pinLineNumbers`
 - **Sonstiges:** `terminal.fontSize`, `git.gutterMarkers`, `fileTree.showHidden`
 
 Eigene Einstellungen eines Plugins gibt es seit API 3 (`contributes.settings` und `context.settings()`). Neu in API 5:

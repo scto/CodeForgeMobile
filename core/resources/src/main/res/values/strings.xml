@@ -3748,4 +3748,8 @@
     <string name="plugins_project_recommend">Recommend for this project</string>
     <string name="plugins_project_unrecommend">Stop recommending for this project</string>
     <string name="editor_inlay_insert">Insert</string>
+    <string name="appearance_styles">Workbench style</string>
+    <string name="appearance_styles_empty">No styles installed</string>
+    <string name="appearance_styles_hint">A style sets colour scheme, editor and sidebar at once – e.g. VS Code or Android Studio. Get them in the store.</string>
+    <string name="appearance_style_active">Active</string>
 </resources>

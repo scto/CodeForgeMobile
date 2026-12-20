@@ -198,7 +198,9 @@ data class Contributes(
     /** Seit API 6: benannte Toolchains (siehe [ToolchainContribution]). */
     val toolchains: List<ToolchainContribution> = emptyList(),
     /** Seit API 6: Tree-sitter-Grammatiken mit nativer Bibliothek (Berechtigung `native`, nur Sideload). */
-    val treeSitterGrammars: List<TreeSitterGrammarContribution> = emptyList()
+    val treeSitterGrammars: List<TreeSitterGrammarContribution> = emptyList(),
+    /** Seit API 9: Werkbank-Stile (Farbschema, Editor, Rail im Paket). */
+    val workbenchStyles: List<WorkbenchStyleContribution> = emptyList(),
 ) {
     /** Ob das Plugin keinerlei Contributions enthält. */
     val isEmpty: Boolean
@@ -207,7 +209,7 @@ data class Contributes(
             formatters.isEmpty() && tools.isEmpty() && requires.isEmpty() &&
             agentTools.isEmpty() && mcpServers.isEmpty() && projectTemplates.isEmpty() && features.isEmpty() &&
             commands.isEmpty() && menus.isEmpty() && keybindings.isEmpty() && toolchains.isEmpty() &&
-            treeSitterGrammars.isEmpty()
+            treeSitterGrammars.isEmpty() && workbenchStyles.isEmpty()
 
     /** IDs aller Toolchains, die Sprachserver, Werkzeuge und Formatierer dieses Plugins nutzen (Feld oder Platzhalter). */
     val usedToolchains: Set<String>
@@ -565,6 +567,7 @@ fun Contributes.kinds(): List<String> = listOf(
     "settings" to (settings != null),
     "features" to features.isNotEmpty(),
     "toolchains" to toolchains.isNotEmpty(),
-    "treeSitterGrammars" to treeSitterGrammars.isNotEmpty()
+    "treeSitterGrammars" to treeSitterGrammars.isNotEmpty(),
+    "workbenchStyles" to workbenchStyles.isNotEmpty(),
 ).filter { it.second }.map { it.first }
 

@@ -29,6 +29,16 @@ data class SchemeOption(
     val hasDark: Boolean,
 )
 
+/**
+ * Werkbank-Stil eines Plugins zur Auswahl (Farbschema, Editor und Rail im Paket).
+ *
+ * @property key Schlüssel zum Anwenden (`ext:<pluginId>/<id>`).
+ * @property label Anzeigename.
+ * @property description Beschreibung des Plugins; leer = keine.
+ */
+@Immutable
+data class StyleOption(val key: String, val label: String, val description: String)
+
 /** Zustand der Seite Erscheinungsbild. */
 @Immutable
 data class AppearanceUiState(
@@ -49,6 +59,12 @@ data class AppearanceUiState(
     /** Anzahl Zeilen in der Meldungsleiste und im Build-Panel (200–50000). */
     val outputHistoryLines: Int = 2_000,
     val loading: Boolean = true,
+    /** Werkbank-Stile der aktiven Plugins. */
+    val styles: List<StyleOption> = emptyList(),
+    /** Zuletzt angewandter Stil; leer = keiner. */
+    val activeStyleKey: String = "",
+    /** Fehler beim letzten Anwenden; leer = keiner. */
+    val styleError: String = "",
 )
 
 /** Aktionen der Seite Erscheinungsbild. */
@@ -73,6 +89,9 @@ sealed interface AppearanceUiEvent {
 
     /** Dichte gewählt ("" oder "standard"). */
     data class DensitySelected(val value: String) : AppearanceUiEvent
+
+    /** Werkbank-Stil anwenden. */
+    data class StyleSelected(val key: String) : AppearanceUiEvent
 
     /** Sprachpaket (leer = App-Sprache). */
     data class LanguagePackSelected(val key: String) : AppearanceUiEvent

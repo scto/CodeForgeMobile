@@ -55,6 +55,9 @@ import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsChipsRow
 import com.codeforge.core.ui.SettingsDivider
 import com.codeforge.core.ui.SettingsGroup
+import com.codeforge.core.ui.SettingsHint
+import com.codeforge.core.ui.SettingsLinkRow
+import androidx.compose.material.icons.filled.Check
 import com.codeforge.core.ui.SettingsScaffold
 import com.codeforge.core.ui.SettingsSectionLabel
 import com.codeforge.core.ui.SettingsSliderRow
@@ -118,6 +121,7 @@ fun AppearanceContent(
                     )
                 }
             }
+            item { StyleGroup(state, onEvent, onOpenStore) }
             item { OutputWindowGroup(state, onEvent) }
             item {
                 SettingsSectionLabel(stringRes(R.string.themebuilder_farbschema))
@@ -256,6 +260,36 @@ private fun ChipSection(options: List<Pair<String, String>>, selected: String, o
             }
         }
     }
+}
+// Werkbank-Stile aus Plugins: Farbschema, Editor und Rail auf einmal (z. B. VS Code, Android Studio).
+@Composable
+private fun StyleGroup(state: AppearanceUiState, onEvent: (AppearanceUiEvent) -> Unit, onOpenStore: () -> Unit) {
+    SettingsSectionLabel(stringRes(R.string.appearance_styles))
+    SettingsGroup {
+        if (state.styles.isEmpty()) {
+            SettingsLinkRow(
+                title = stringRes(R.string.appearance_styles_empty),
+                summary = stringRes(R.string.appearance_styles_hint),
+                icon = Icons.Filled.Storefront,
+                onClick = onOpenStore,
+            )
+        }
+        state.styles.forEachIndexed { index, style ->
+            if (index > 0) SettingsDivider()
+            SettingsLinkRow(
+                title = style.label,
+                summary = style.description.ifBlank { null },
+                icon = Icons.Filled.Palette,
+                onClick = { onEvent(AppearanceUiEvent.StyleSelected(style.key)) },
+                trailing = if (style.key == state.activeStyleKey) {
+                    { Icon(Icons.Filled.Check, contentDescription = stringRes(R.string.appearance_style_active), tint = CfColors.brand) }
+                } else {
+                    null
+                },
+            )
+        }
+    }
+    if (state.styleError.isNotEmpty()) SettingsHint(state.styleError)
 }
 
 // Meldungsleiste (App-Meldungen: Installationen, Plugins, Sprachserver): an/aus, Zeilen 200–50000 – global.

@@ -1,0 +1,100 @@
+{
+  "id": "com.codeforge.plugin.android-studio.style",
+  "name": "Android Studio (Werkbank-Stil)",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Stellt CodeForgeMobile auf einen Schlag auf Android Studio um: Flächen, Editor-Farben, Schrift und Seitenleiste.",
+  "license": "Apache-2.0",
+  "permissions": [],
+  "contributes": {
+    "colorThemes": [
+      {
+        "id": "android-studio-dark",
+        "label": "Android Studio Dunkel",
+        "uiTheme": "dark",
+        "path": "themes/dark.json"
+      },
+      {
+        "id": "android-studio-light",
+        "label": "Android Studio Hell",
+        "uiTheme": "light",
+        "path": "themes/light.json"
+      }
+    ],
+    "workbenchStyles": [
+      {
+        "id": "android-studio-dark",
+        "label": "Android Studio Dunkel",
+        "description": "Android Studio (neue Oberfläche) mit Darcula- bzw. IntelliJ-Light-Farben im Editor, JetBrains Mono 13 sp und der Projektansicht vorne.",
+        "settings": {
+          "theme.colorScheme": "android-studio-dark",
+          "theme.mode": "dark",
+          "theme.dynamicColor": "false",
+          "editor.fontFamily": "fonts/jetbrainsmono_regular.ttf",
+          "editor.fontSize": "13",
+          "editor.lineSpacingPercent": "120",
+          "editor.tabSize": "4",
+          "editor.lineNumbers": "true",
+          "editor.indentGuides": "true",
+          "editor.currentLineHighlight": "true",
+          "editor.ligatures": "false",
+          "editor.cursorAnimation": "false",
+          "editor.stickyScroll": "true",
+          "editor.minimap": "false",
+          "editor.rainbowBrackets": "false",
+          "editor.inlayHints": "true",
+          "theme.density": "compact"
+        },
+        "workbench": {
+          "rail": [
+            "files",
+            "modules",
+            "git",
+            "search",
+            "layouts",
+            "assets",
+            "agent",
+            "plugins"
+          ]
+        }
+      },
+      {
+        "id": "android-studio-light",
+        "label": "Android Studio Hell",
+        "description": "Android Studio (neue Oberfläche) mit Darcula- bzw. IntelliJ-Light-Farben im Editor, JetBrains Mono 13 sp und der Projektansicht vorne.",
+        "settings": {
+          "theme.colorScheme": "android-studio-light",
+          "theme.mode": "light",
+          "theme.dynamicColor": "false",
+          "editor.fontFamily": "fonts/jetbrainsmono_regular.ttf",
+          "editor.fontSize": "13",
+          "editor.lineSpacingPercent": "120",
+          "editor.tabSize": "4",
+          "editor.lineNumbers": "true",
+          "editor.indentGuides": "true",
+          "editor.currentLineHighlight": "true",
+          "editor.ligatures": "false",
+          "editor.cursorAnimation": "false",
+          "editor.stickyScroll": "true",
+          "editor.minimap": "false",
+          "editor.rainbowBrackets": "false",
+          "editor.inlayHints": "true",
+          "theme.density": "compact"
+        },
+        "workbench": {
+          "rail": [
+            "files",
+            "modules",
+            "git",
+            "search",
+            "layouts",
+            "assets",
+            "agent",
+            "plugins"
+          ]
+        }
+      }
+    ]
+  }
+}

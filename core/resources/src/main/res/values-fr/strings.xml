@@ -3596,4 +3596,8 @@
     <string name="plugins_project_recommend">Recommander pour ce projet</string>
     <string name="plugins_project_unrecommend">Ne plus recommander pour ce projet</string>
     <string name="editor_inlay_insert">Insérer</string>
+    <string name="appearance_styles">Style de l\'atelier</string>
+    <string name="appearance_styles_empty">Aucun style installé</string>
+    <string name="appearance_styles_hint">Un style règle d\'un coup le thème, l\'éditeur et la barre latérale – p. ex. VS Code ou Android Studio. Disponible dans la boutique.</string>
+    <string name="appearance_style_active">Actif</string>
 </resources>

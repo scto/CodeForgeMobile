@@ -1,0 +1,94 @@
+{
+  "id": "com.codeforge.plugin.vscode.style",
+  "name": "VS Code (Werkbank-Stil)",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Stellt CodeForgeMobile auf einen Schlag auf VS Code um: Flächen, Editor-Farben, Schrift und Seitenleiste.",
+  "license": "Apache-2.0",
+  "permissions": [],
+  "contributes": {
+    "colorThemes": [
+      {
+        "id": "vscode-dark",
+        "label": "VS Code Dunkel",
+        "uiTheme": "dark",
+        "path": "themes/dark.json"
+      },
+      {
+        "id": "vscode-light",
+        "label": "VS Code Hell",
+        "uiTheme": "light",
+        "path": "themes/light.json"
+      }
+    ],
+    "workbenchStyles": [
+      {
+        "id": "vscode-dark",
+        "label": "VS Code Dunkel",
+        "description": "VS Code (Dark Modern / Light Modern) mit Dark+- bzw. Light+-Farben im Editor, 14 sp, Minimap und Suche direkt nach den Dateien.",
+        "settings": {
+          "theme.colorScheme": "vscode-dark",
+          "theme.mode": "dark",
+          "theme.dynamicColor": "false",
+          "editor.fontFamily": "",
+          "editor.fontSize": "14",
+          "editor.lineSpacingPercent": "135",
+          "editor.tabSize": "4",
+          "editor.lineNumbers": "true",
+          "editor.indentGuides": "true",
+          "editor.currentLineHighlight": "true",
+          "editor.ligatures": "false",
+          "editor.cursorAnimation": "true",
+          "editor.stickyScroll": "true",
+          "editor.minimap": "true",
+          "editor.rainbowBrackets": "true",
+          "editor.inlayHints": "true",
+          "theme.density": "compact"
+        },
+        "workbench": {
+          "rail": [
+            "files",
+            "search",
+            "git",
+            "agent",
+            "plugins"
+          ]
+        }
+      },
+      {
+        "id": "vscode-light",
+        "label": "VS Code Hell",
+        "description": "VS Code (Dark Modern / Light Modern) mit Dark+- bzw. Light+-Farben im Editor, 14 sp, Minimap und Suche direkt nach den Dateien.",
+        "settings": {
+          "theme.colorScheme": "vscode-light",
+          "theme.mode": "light",
+          "theme.dynamicColor": "false",
+          "editor.fontFamily": "",
+          "editor.fontSize": "14",
+          "editor.lineSpacingPercent": "135",
+          "editor.tabSize": "4",
+          "editor.lineNumbers": "true",
+          "editor.indentGuides": "true",
+          "editor.currentLineHighlight": "true",
+          "editor.ligatures": "false",
+          "editor.cursorAnimation": "true",
+          "editor.stickyScroll": "true",
+          "editor.minimap": "true",
+          "editor.rainbowBrackets": "true",
+          "editor.inlayHints": "true",
+          "theme.density": "compact"
+        },
+        "workbench": {
+          "rail": [
+            "files",
+            "search",
+            "git",
+            "agent",
+            "plugins"
+          ]
+        }
+      }
+    ]
+  }
+}

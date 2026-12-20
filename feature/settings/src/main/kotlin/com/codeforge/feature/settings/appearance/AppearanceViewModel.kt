@@ -10,6 +10,7 @@ import com.codeforge.core.designsystem.familyLabel
 import com.codeforge.core.designsystem.supportsDynamicColor
 import com.codeforge.core.domain.extension.ExtensionColorTheme
 import com.codeforge.core.domain.extension.ExtensionThemeRepository
+import com.codeforge.core.domain.extension.WorkbenchStyleService
 import com.codeforge.core.domain.runtime.IdeOutputLog
 import com.codeforge.libs.theme_kit.ColorHex
 import com.codeforge.libs.theme_kit.ColorRole
@@ -17,6 +18,7 @@ import com.codeforge.libs.theme_kit.ThemeEngine
 import com.codeforge.libs.theme_kit.ThemeSpec
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,7 +30,14 @@ import kotlinx.coroutines.launch
 class AppearanceViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     extensionThemeRepository: ExtensionThemeRepository,
+    private val styleService: WorkbenchStyleService,
 ) : ViewModel() {
+
+    private val styleError = MutableStateFlow("")
+
+    private val styleState = combine(styleService.styles, styleService.activeKey, styleError) { styles, active, error ->
+        Triple(styles.map { StyleOption(it.key, it.label, it.description) }, active, error)
+    }
 
     /** UI-Zustand. */
     val uiState: StateFlow<AppearanceUiState> = combine(
@@ -36,7 +45,8 @@ class AppearanceViewModel @Inject constructor(
         extensionThemeRepository.themes,
         extensionThemeRepository.iconThemes,
         extensionThemeRepository.languagePacks,
-    ) { settings, colorThemes, icons, packs ->
+        styleState,
+    ) { settings, colorThemes, icons, packs, (styles, activeStyle, error) ->
         val theme = settings.theme
         AppearanceUiState(
             mode = theme.mode,
@@ -52,6 +62,9 @@ class AppearanceViewModel @Inject constructor(
             outputWindowEnabled = !settings.outputWindow.disabled,
             outputHistoryLines = settings.outputWindow.historyLines.takeIf { it > 0 } ?: IdeOutputLog.DEFAULT_LINES,
             loading = false,
+            styles = styles,
+            activeStyleKey = activeStyle,
+            styleError = error,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AppearanceUiState())
 
@@ -65,6 +78,9 @@ class AppearanceViewModel @Inject constructor(
             }
             is AppearanceUiEvent.DensitySelected -> persist { it.toBuilder().setUiDensity(event.value).build() }
             is AppearanceUiEvent.IconThemeSelected -> persist { it.toBuilder().setIconThemeId(event.key).build() }
+            is AppearanceUiEvent.StyleSelected -> viewModelScope.launch {
+                styleError.value = styleService.apply(event.key).exceptionOrNull()?.message.orEmpty()
+            }
             is AppearanceUiEvent.LanguagePackSelected -> persist { it.toBuilder().setLanguagePackId(event.key).build() }
             AppearanceUiEvent.OutputWindowToggled -> output { it.toBuilder().setDisabled(!it.disabled).build() }
             is AppearanceUiEvent.OutputHistorySelected -> output {

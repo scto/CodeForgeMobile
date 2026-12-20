@@ -368,6 +368,30 @@ Sprach-Plugins geteilt.
   der Store nimmt keine `.so` an – solche Plugins gibt es nur per Sideload aus vertrauenswürdiger Quelle.
 * Pfade relativ zum Plugin, ohne `..`; Bibliotheken enden auf `.so`.
 
+## Werkbank-Stile (`workbenchStyles`, API 9)
+
+Ein Stil stellt die ganze App auf einmal um – etwa wie VS Code oder Android Studio. Er bündelt ein Farbschema (mit
+allen Flächen und TextMate-Farben des Editors), Editor-Einstellungen und die Reihenfolge der Rail.
+
+```json
+{ "id": "dev.example.style", "apiVersion": 8, "contributes": {
+    "colorThemes": [{ "id": "nacht", "label": "Nacht", "uiTheme": "dark", "path": "themes/nacht.json" }],
+    "workbenchStyles": [{
+      "id": "nacht", "label": "Nacht", "description": "Dunkel, große Schrift, Git vorne",
+      "settings": { "theme.colorScheme": "nacht", "theme.mode": "dark", "editor.fontSize": 14,
+                    "editor.fontFamily": "fonts/jetbrainsmono_regular.ttf", "editor.minimap": true },
+      "workbench": { "rail": ["files", "git", "search"], "hidden": ["assets"] } }] } }
+```
+
+* `settings`: Schlüssel aus der Tabelle der App-Einstellungen (siehe `api-referenz.md`, Abschnitt 4.3); unbekannte
+  Schlüssel und ungültige Werte werden übersprungen. `theme.colorScheme`/`theme.iconTheme` ohne `ext:` meinen ein
+  Theme desselben Plugins. Höchstens 64 Einträge.
+* `workbench.rail`/`hidden`: wie in `settings.json → workbench`; fehlt ein Feld, entfernt das Anwenden eine frühere
+  Festlegung, sodass die Standardreihenfolge gilt.
+* Anwenden: Einstellungen → Erscheinungsbild → Werkbank-Stil. Der aktive Stil steht danach in
+  `settings.json → workbench.style`. Rein deklarativ, keine Berechtigung nötig.
+* Beispiele: `style-plugins/` (VS Code, Android Studio).
+
 ## Projektvorlagen (`projectTemplates`)
 
 ```json
@@ -556,4 +580,5 @@ Die öffentliche Binär-API des SDK ist in `libs/plugin-api/api/plugin-api.api` 
 | `commands` (API 6: `keywords`, `requiresActiveFile`, `requiresSelection`) | umgesetzt: Befehlspalette des Editors; nicht auf Gerät getestet |
 | `toolchains` | umgesetzt (API 6): Sprachserver, Werkzeuge, Formatierer; nicht auf Gerät getestet |
 | `treeSitterGrammars` | umgesetzt (API 6, Berechtigung `native`, nur Sideload); nicht auf Gerät getestet |
+| `workbenchStyles` | umgesetzt (API 9, Entwurf): Erscheinungsbild → Werkbank-Stil; nicht auf Gerät getestet |
 | Geräteprüfung | alles bisher nur per Unit-Test/Kompilierung geprüft, siehe `.agents/agy/61-erweiterungssystem-geraetepruefung.md` |

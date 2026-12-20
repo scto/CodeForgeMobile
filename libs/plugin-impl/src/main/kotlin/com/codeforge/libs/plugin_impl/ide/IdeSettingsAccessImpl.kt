@@ -66,6 +66,14 @@ class IdeSettingsAccessImpl @Inject constructor(private val repository: Settings
             Setting(IdeSettingInfo("theme.iconTheme", TEXT, "Datei-Icon-Theme"), { it.theme.iconThemeId }) { r, v ->
                 r.updateTheme { it.toBuilder().setIconThemeId(v).build() }; true
             },
+            Setting(IdeSettingInfo("theme.density", "compact|standard", "Darstellungsdichte"), { it.theme.uiDensity.ifEmpty { "compact" } }) { r, v ->
+                val density = when (v.lowercase()) {
+                    "compact", "" -> ""
+                    "standard" -> "standard"
+                    else -> null
+                }
+                density?.let { d -> r.updateTheme { it.toBuilder().setUiDensity(d).build() } } != null
+            },
             editorInt("editor.tabSize", "Tabulatorbreite", 1..16, { tabSize }) { setTabSize(it) },
             editorInt("editor.fontSize", "Schriftgröße (sp)", 6..48, { fontSize }) { setFontSize(it) },
             editorInt("editor.lineSpacingPercent", "Zeilenabstand in Prozent", 50..300, { lineSpacingPercent }) { setLineSpacingPercent(it) },
@@ -91,6 +99,9 @@ class IdeSettingsAccessImpl @Inject constructor(private val repository: Settings
             editorBool("editor.currentLineHighlight", "Aktuelle Zeile hervorheben", { !currentLineHighlightDisabled }) {
                 setCurrentLineHighlightDisabled(!it)
             },
+            editorBool("editor.ligatures", "Schrift-Ligaturen", { !fontLigaturesDisabled }) { setFontLigaturesDisabled(!it) },
+            editorBool("editor.cursorAnimation", "Cursor-Animation", { !cursorAnimationDisabled }) { setCursorAnimationDisabled(!it) },
+            editorBool("editor.pinLineNumbers", "Zeilennummern fixieren", { pinLineNumbers }) { setPinLineNumbers(it) },
             editorBool("editor.cursorBlink", "Blinkender Cursor", { !cursorBlinkDisabled }) { setCursorBlinkDisabled(!it) },
             editorBool("editor.readOnlyDefault", "Dateien schreibgeschützt öffnen", { readOnlyDefault }) { setReadOnlyDefault(it) },
             Setting(IdeSettingInfo("terminal.fontSize", INT, "Terminal-Schriftgröße"), { it.terminal.fontSize.toString() }) { r, v ->

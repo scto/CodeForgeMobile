@@ -75,10 +75,22 @@ fehlenden Werkzeugs.
 `DrawerSection` wird durch `ViewContribution` ersetzt. Die Reihenfolge und Sichtbarkeit kommen aus dem Layout. Die
 Shell bleibt in `:app`, kennt aber nur noch Beiträge.
 
-**Phase 3: Editor als Beitrag.**
-`EditorProvider` wird eingeführt. Der Sora-Editor wird die erste Implementierung dieses Vertrags, in einem eigenen
-Modul. Die Editor-Ereignisse (Öffnen, Ändern, Speichern, Cursor) gehen über den `EventBus`. Ergebnis: ein zweiter
-Editor ließe sich ohne Änderung am Kern einbinden.
+**Phase 3: Editor anpassbar (neu gefasst, Dezember 2026).**
+Ziel ist nicht in erster Linie ein austauschbarer Editor, sondern eine Werkbank, die ein Plugin komplett umstylen
+kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen Sprachfunktionen.
+
+- **3a – Inlay-Hinweise und Hover wie Android Studio (Sora, erledigt):** vollständige LSP-Unterstützung
+  (Beschriftungsteile mit Ziel/Tooltip, `textEdits`, `inlayHint/resolve`, `workspace/inlayHint/refresh`), Darstellung
+  je Art (Typ, Parameter, Ressource), Ressourcenwerte aus `res/values*` für XML/Kotlin/Java, Hover mit allen
+  Übersetzungen, Schalter je Art in `settings.json → editor`.
+- **3b – Werkbank-Stile als Plugins (erledigt):** `contributes.workbenchStyles` bündelt Farbschema (alle Flächen +
+  TextMate-Theme), Icon-Theme, Editor-Einstellungen (Schrift, Größe, Zeilenabstand, Cursor, Zeilennummern, Minimap …)
+  und Rail-Anordnung. Anwenden unter Einstellungen → Erscheinungsbild → Werkbank-Stil; der aktive Stil steht in
+  `settings.json → workbench.style`. Mitgeliefert (Store): „VS Code“ und „Android Studio“ (`style-plugins/`).
+- **3c – Editor als Beitrag:** `EditorProvider` (API 9) mit Sora als Standard. Der zweite Editor aus
+  `scto/xedit-app` wird zuerst fest eingebaut und umschaltbar (eigene Module, UI3-Design), mit Hover und
+  Inlay-Hinweisen wie in Sora; später lässt er sich in ein Plugin verschieben. Editor-Ereignisse (Öffnen, Ändern,
+  Speichern, Cursor) gehen über den `EventBus`.
 
 **Phase 4: Themes und Layout als Beiträge.**
 `ThemeContribution` übernimmt Farben, Typografie und Formen aus `ThemeEngine` und `:core:designsystem`. Ein Layout ist

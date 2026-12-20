@@ -40,7 +40,9 @@ data class ActiveContributions(
     /** Seit API 6: Tree-sitter-Grammatiken (gleiche Sprache: die erste gewinnt). */
     val treeSitterGrammars: List<Resolved<TreeSitterGrammarContribution>> = emptyList(),
     /** Seit API 6: Einstellungs-Layouts (`hasSettings`) aktiver Plugins. */
-    val settingsLayouts: List<Resolved<SettingsLayout>> = emptyList()
+    val settingsLayouts: List<Resolved<SettingsLayout>> = emptyList(),
+    /** Seit API 9: Werkbank-Stile (IDs je Plugin eindeutig). */
+    val workbenchStyles: List<Resolved<WorkbenchStyleContribution>> = emptyList(),
 ) {
 
     companion object {
@@ -76,7 +78,8 @@ data class ActiveContributions(
                 keybindings = entries.flatMap { (m, dir) -> m.contributes.keybindings.map { Resolved(m.id, dir, it) } },
                 toolchains = collect({ it.toolchains }, { it.id }),
                 treeSitterGrammars = collect({ it.treeSitterGrammars }, { it.languageId }),
-                settingsLayouts = entries.mapNotNull { (m, dir) -> m.hasSettings?.let { Resolved(m.id, dir, it) } }
+                settingsLayouts = entries.mapNotNull { (m, dir) -> m.hasSettings?.let { Resolved(m.id, dir, it) } },
+                workbenchStyles = entries.flatMap { (m, dir) -> m.contributes.workbenchStyles.map { Resolved(m.id, dir, it) } },
             )
         }
     }

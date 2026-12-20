@@ -3582,4 +3582,8 @@
     <string name="plugins_project_recommend">Consiglia per questo progetto</string>
     <string name="plugins_project_unrecommend">Non consigliare più per questo progetto</string>
     <string name="editor_inlay_insert">Inserisci</string>
+    <string name="appearance_styles">Stile del banco di lavoro</string>
+    <string name="appearance_styles_empty">Nessuno stile installato</string>
+    <string name="appearance_styles_hint">Uno stile imposta insieme schema colori, editor e barra laterale – ad es. VS Code o Android Studio. Disponibile nello store.</string>
+    <string name="appearance_style_active">Attivo</string>
 </resources>

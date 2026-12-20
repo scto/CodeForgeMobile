@@ -15,7 +15,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * "workbench": {
  *   "layout": "com.example.layouts/minimal", // Vorlage aus einem Plugin (WorkbenchPoints.LAYOUT), optional
  *   "rail": ["files", "git", "search"],      // Reihenfolge der Rail; nicht genannte folgen in der Standardreihenfolge
- *   "hidden": ["assets", "layouts"]          // ausgeblendet
+ *   "hidden": ["assets", "layouts"],         // ausgeblendet
+ *   "style": "ext:<plugin>/<stil>"           // zuletzt angewandter Werkbank-Stil (wird beim Anwenden gesetzt)
  * }
  * ```
  *
@@ -28,11 +29,13 @@ data class WorkbenchLayoutConfig(
     val rail: List<String>? = null,
     /** Ausgeblendete Rail-IDs; `null` = nicht gesetzt. */
     val hidden: Set<String>? = null,
+    /** Zuletzt angewandter Werkbank-Stil; `null` = keiner. */
+    val style: String? = null,
 )
 
 /** [other] (Projekt) überschreibt die gesetzten Felder. */
 fun WorkbenchLayoutConfig.mergedWith(other: WorkbenchLayoutConfig) =
-    WorkbenchLayoutConfig(other.layout ?: layout, other.rail ?: rail, other.hidden ?: hidden)
+    WorkbenchLayoutConfig(other.layout ?: layout, other.rail ?: rail, other.hidden ?: hidden, other.style ?: style)
 
 /** Layout-Vorlage aus einem Plugin-Beitrag. */
 data class WorkbenchLayoutPreset(val id: String, val rail: List<String> = emptyList(), val hidden: Set<String> = emptySet())
@@ -45,8 +48,7 @@ object WorkbenchLayout {
     /** Liest den Abschnitt `workbench`; fehlt er, bleibt alles ungesetzt. */
     fun parse(section: JsonObject?): WorkbenchLayoutConfig {
         if (section == null) return WorkbenchLayoutConfig()
-        val layout = (section["layout"] as? JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
-        return WorkbenchLayoutConfig(layout, ids(section["rail"]), ids(section["hidden"])?.toSet())
+        return WorkbenchLayoutConfig(text(section["layout"]), ids(section["rail"]), ids(section["hidden"])?.toSet(), text(section["style"]))
     }
 
     /**
@@ -60,6 +62,8 @@ object WorkbenchLayout {
         val ranked = order.filter { it in available }.distinct()
         return (ranked + available.filter { it !in ranked }).filter { it !in hidden }
     }
+
+    private fun text(element: Any?): String? = (element as? JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
 
     private fun ids(element: Any?): List<String>? =
         (element as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.takeIf(String::isNotEmpty) }

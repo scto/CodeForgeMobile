@@ -3590,4 +3590,8 @@
     <string name="plugins_project_recommend">推荐给此项目</string>
     <string name="plugins_project_unrecommend">不再推荐给此项目</string>
     <string name="editor_inlay_insert">插入</string>
+    <string name="appearance_styles">工作台风格</string>
+    <string name="appearance_styles_empty">未安装风格</string>
+    <string name="appearance_styles_hint">风格可一次设置配色、编辑器和侧边栏，例如 VS Code 或 Android Studio。可在商店获取。</string>
+    <string name="appearance_style_active">已启用</string>
 </resources>
