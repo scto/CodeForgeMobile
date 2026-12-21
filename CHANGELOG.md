@@ -46,6 +46,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Werkbank-Stile als Plugins** – ein Plugin kann die ganze App auf einmal umstellen: Farbschema mit allen Flächen und Editor-Farben, Schrift, Zeilenabstand, Minimap, Cursor und die Reihenfolge der Seitenleiste (`contributes.workbenchStyles`). Auswahl unter Einstellungen → Erscheinungsbild → Werkbank-Stil; der aktive Stil steht in `settings.json → workbench.style`. Neue Stil-Plugins „VS Code“ und „Android Studio“ (je Hell/Dunkel, `style-plugins/`). Neue Einstellungsschlüssel `theme.density`, `editor.ligatures`, `editor.cursorAnimation`, `editor.pinLineNumbers`. / Workbench styles as plugins – one plugin restyles the whole app (colours incl. editor, font, spacing, minimap, cursor, sidebar order); pick under Appearance → Workbench style; new “VS Code” and “Android Studio” style plugins.
 - **Inlay-Hinweise und Hover wie in Android Studio** – Typ- und Parameterhinweise erscheinen als dezente Pille, Ressourcenwerte (`@string/app_name` in XML, `R.string.app_name` in Kotlin/Java) kursiv, Farben als Farbfeld. Antippen zeigt Tooltip und Ziel (Antippen der Karte springt zur Definition), „Einfügen“ übernimmt die Änderungen des Hinweises. LSP vollständig: Beschriftungsteile mit Ziel und Tooltip, `textEdits`, `inlayHint/resolve`, `workspace/inlayHint/refresh`. Hover auf einem Ressourcenverweis zeigt den Wert in allen Sprachen. Je Art abschaltbar (`editor` → `inlayHints.types/.parameters/.resources`); Kotlin zeigt jetzt Typ-, Parameter- und Kettenhinweise. / Inlay hints and hover like Android Studio – type and parameter hints as subtle pills, resource values in XML and Kotlin/Java, colours as swatches; tap shows tooltip and target, “Insert” applies the hint's edits; full LSP support (label parts, textEdits, resolve, refresh); resource hover with all translations; per-kind switches.
 
+### Behoben / Fixed
+
+- **Sprachserver aus Plugins im Terminal erreichbar** – heruntergeladene Programme wie kmp-lsp lagen nur unter `$PREFIX/opt/plugin-deps/<name>/` und fehlten im PATH. Sie werden jetzt in `$PREFIX/opt/plugin-deps/bin` verlinkt (steht im PATH des Terminals und der Werkzeuge); bestehende Installationen bekommen den Verweis beim nächsten Prüfen, beim Entfernen verschwindet er. / Plugin-downloaded programs such as kmp-lsp are now linked into `$PREFIX/opt/plugin-deps/bin` on the PATH.
+
 ## [3.15.14] - 2026-12-18
 
 ### Geändert
@@ -238,7 +242,6 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
-- **Sprachserver aus Plugins im Terminal erreichbar** – heruntergeladene Programme wie kmp-lsp lagen nur unter `$PREFIX/opt/plugin-deps/<name>/` und fehlten im PATH. Sie werden jetzt in `$PREFIX/opt/plugin-deps/bin` verlinkt (steht im PATH des Terminals und der Werkzeuge); bestehende Installationen bekommen den Verweis beim nächsten Prüfen, beim Entfernen verschwindet er. / Plugin-downloaded programs such as kmp-lsp are now linked into `$PREFIX/opt/plugin-deps/bin` on the PATH.
 - **Absturz im Tests-Tab beim Scrollen** („Key … was already used“): Dieselbe Testmethode kann mehrfach im Ergebnis
   stehen (mehrere Varianten, Wiederholungen); die Zeilenschlüssel enthalten jetzt die Position. / Tests tab no longer
   crashes when the same test appears more than once.
