@@ -14,8 +14,8 @@ import javax.inject.Singleton
 
 /**
  * Überträgt den Abschnitt `editor` aus settings.json/workspace.json in die Editor-Einstellungen der App, sobald er sich
- * ändert (Speichern der Datei). Bekannt: fontSize, tabSize, fontFamily, wordWrap, lineNumbers, minimap, stickyScroll,
- * formatOnSave (alle Sprachen). Die Datei hat Vorrang: beim App-Start und nach jedem Speichern gelten ihre Werte.
+ * ändert (Speichern der Datei). Bekannt sind alle Schlüssel aus [com.codeforge.core.domain.config.EditorConfigKeys].
+ * Die Datei hat Vorrang: beim App-Start und nach jedem Speichern gelten ihre Werte.
  */
 @Singleton
 class IdeConfigEditorSync @Inject constructor(
@@ -32,25 +32,8 @@ class IdeConfigEditorSync @Inject constructor(
         }
     }
 
-    /** Wendet [values] auf [current] an; unbekannte oder ungültige Werte bleiben unberücksichtigt. */
+    /** Wendet [values] auf [current] an; unbekannte oder ungültige Werte bleiben unberücksichtigt ([EditorBindings]). */
     internal fun apply(current: EditorConfig, values: Map<String, String>): EditorConfig = current.toBuilder().apply {
-        values["fontSize"]?.toIntOrNull()?.takeIf { it in FONT_RANGE }?.let { fontSize = it }
-        values["tabSize"]?.toIntOrNull()?.takeIf { it in TAB_RANGE }?.let { tabSize = it }
-        values["fontFamily"]?.takeIf { it.isNotBlank() }?.let { fontFamily = it }
-        values["wordWrap"]?.toBooleanStrictOrNull()?.let { wordWrap = it }
-        values["lineNumbers"]?.toBooleanStrictOrNull()?.let { lineNumbersHidden = !it }
-        values["minimap"]?.toBooleanStrictOrNull()?.let { minimapEnabled = it }
-        values["stickyScroll"]?.toBooleanStrictOrNull()?.let { stickyScrollEnabled = it }
-        values["formatOnSave"]?.toBooleanStrictOrNull()?.let {
-            formatOnSaveKotlin = it
-            formatOnSaveJava = it
-            formatOnSaveXml = it
-            formatOnSaveJson = it
-        }
+        values.forEach { (key, value) -> EditorBindings.write(this, key, value) }
     }.build()
-
-    private companion object {
-        val FONT_RANGE = 6..48
-        val TAB_RANGE = 1..16
-    }
 }

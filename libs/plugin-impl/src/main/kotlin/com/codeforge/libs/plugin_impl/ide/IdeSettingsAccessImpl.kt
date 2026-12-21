@@ -4,6 +4,8 @@ package com.codeforge.libs.plugin_impl.ide
 import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.datastore.proto.AppSettings
 import com.codeforge.core.datastore.proto.ThemeMode
+import com.codeforge.core.domain.config.EditorConfigKeys
+import com.codeforge.core.domain.config.EditorKeyType
 import com.codeforge.core.domain.extension.ide.IdeSettingInfo
 import com.codeforge.core.domain.extension.ide.IdeSettingsAccess
 import kotlinx.coroutines.flow.Flow
@@ -52,7 +54,25 @@ class IdeSettingsAccessImpl @Inject constructor(private val repository: Settings
         private fun int(v: String, range: IntRange): Int? = v.toIntOrNull()?.takeIf { it in range }
 
         @Suppress("LongMethod")
-        fun buildTable(): List<Setting> = listOf(
+        fun buildTable(): List<Setting> = baseTable() + editorTable()
+
+        // Editor: alle Schlüssel aus EditorConfigKeys als `editor.<key>` (gleiche Tabelle wie settings.json → editor).
+        private fun editorTable(): List<Setting> = EditorConfigKeys.ALL.map { entry ->
+            val type = when (entry.type) {
+                EditorKeyType.BOOLEAN -> BOOL
+                EditorKeyType.NUMBER -> entry.range?.let { "$INT ${it.first}..${it.last}" } ?: INT
+                EditorKeyType.CHOICE -> entry.options.joinToString("|")
+                EditorKeyType.TEXT -> TEXT
+            }
+            Setting(IdeSettingInfo("editor.${entry.key}", type, entry.title), { EditorBindings.read(it.editor, entry.key).orEmpty() }) { r, v ->
+                var ok = false
+                r.updateEditor { cur -> cur.toBuilder().also { ok = EditorBindings.write(it, entry.key, v) }.build() }
+                ok
+            }
+        }
+
+        @Suppress("LongMethod")
+        private fun baseTable(): List<Setting> = listOf(
             Setting(IdeSettingInfo("theme.mode", "system|light|dark", "App-Theme"), { it.theme.mode.name.lowercase() }) { r, v ->
                 val mode = ThemeMode.values().firstOrNull { it.name.equals(v, true) && it != ThemeMode.UNRECOGNIZED }
                 mode?.let { m -> r.updateTheme { it.toBuilder().setMode(m).build() } } != null
@@ -74,40 +94,6 @@ class IdeSettingsAccessImpl @Inject constructor(private val repository: Settings
                 }
                 density?.let { d -> r.updateTheme { it.toBuilder().setUiDensity(d).build() } } != null
             },
-            Setting(IdeSettingInfo("editor.engine", "sora|xedit", "Editor-Widget"), { it.editor.engine.ifEmpty { "sora" } }) { r, v ->
-                val engine = v.trim().lowercase().takeIf { it == "sora" || it == "xedit" }
-                engine?.let { e -> r.updateEditor { it.toBuilder().setEngine(e).build() } } != null
-            },
-            editorInt("editor.tabSize", "Tabulatorbreite", 1..16, { tabSize }) { setTabSize(it) },
-            editorInt("editor.fontSize", "Schriftgröße (sp)", 6..48, { fontSize }) { setFontSize(it) },
-            editorInt("editor.lineSpacingPercent", "Zeilenabstand in Prozent", 50..300, { lineSpacingPercent }) { setLineSpacingPercent(it) },
-            editorInt("editor.rulerColumn", "Lineal-Spalte (0 = aus)", 0..400, { rulerColumn }) { setRulerColumn(it) },
-            Setting(IdeSettingInfo("editor.fontFamily", TEXT, "Schriftart"), { it.editor.fontFamily }) { r, v ->
-                r.updateEditor { it.toBuilder().setFontFamily(v).build() }; true
-            },
-            editorBool("editor.wordWrap", "Zeilenumbruch", { wordWrap }) { setWordWrap(it) },
-            editorBool("editor.showNonPrintable", "Unsichtbare Zeichen zeigen", { showNonPrintableChars }) { setShowNonPrintableChars(it) },
-            editorBool("editor.stickyScroll", "Mitlaufende Kopfzeilen", { stickyScrollEnabled }) { setStickyScrollEnabled(it) },
-            editorBool("editor.minimap", "Minimap", { minimapEnabled }) { setMinimapEnabled(it) },
-            editorBool("editor.rainbowBrackets", "Farbige Klammerpaare", { rainbowBracketsEnabled }) { setRainbowBracketsEnabled(it) },
-            editorBool("editor.hardTabs", "Echte Tabulatoren", { hardTabs }) { setHardTabs(it) },
-            editorBool("editor.formatOnPaste", "Beim Einfügen formatieren", { formatOnPaste }) { setFormatOnPaste(it) },
-            editorBool("editor.formatOnSave.kotlin", "Kotlin beim Speichern formatieren", { formatOnSaveKotlin }) { setFormatOnSaveKotlin(it) },
-            editorBool("editor.formatOnSave.java", "Java beim Speichern formatieren", { formatOnSaveJava }) { setFormatOnSaveJava(it) },
-            editorBool("editor.formatOnSave.xml", "XML beim Speichern formatieren", { formatOnSaveXml }) { setFormatOnSaveXml(it) },
-            editorBool("editor.formatOnSave.json", "JSON beim Speichern formatieren", { formatOnSaveJson }) { setFormatOnSaveJson(it) },
-            editorBool("editor.lineNumbers", "Zeilennummern", { !lineNumbersHidden }) { setLineNumbersHidden(!it) },
-            editorBool("editor.codeFolding", "Code-Faltung", { !codeFoldingDisabled }) { setCodeFoldingDisabled(!it) },
-            editorBool("editor.inlayHints", "Inlay-Hinweise", { !inlayHintsDisabled }) { setInlayHintsDisabled(!it) },
-            editorBool("editor.indentGuides", "Einrückungslinien", { !indentGuidesDisabled }) { setIndentGuidesDisabled(!it) },
-            editorBool("editor.currentLineHighlight", "Aktuelle Zeile hervorheben", { !currentLineHighlightDisabled }) {
-                setCurrentLineHighlightDisabled(!it)
-            },
-            editorBool("editor.ligatures", "Schrift-Ligaturen", { !fontLigaturesDisabled }) { setFontLigaturesDisabled(!it) },
-            editorBool("editor.cursorAnimation", "Cursor-Animation", { !cursorAnimationDisabled }) { setCursorAnimationDisabled(!it) },
-            editorBool("editor.pinLineNumbers", "Zeilennummern fixieren", { pinLineNumbers }) { setPinLineNumbers(it) },
-            editorBool("editor.cursorBlink", "Blinkender Cursor", { !cursorBlinkDisabled }) { setCursorBlinkDisabled(!it) },
-            editorBool("editor.readOnlyDefault", "Dateien schreibgeschützt öffnen", { readOnlyDefault }) { setReadOnlyDefault(it) },
             Setting(IdeSettingInfo("terminal.fontSize", INT, "Terminal-Schriftgröße"), { it.terminal.fontSize.toString() }) { r, v ->
                 int(v, 6..48)?.let { n -> r.updateTerminal { it.toBuilder().setFontSize(n).build() } } != null
             },
@@ -118,24 +104,5 @@ class IdeSettingsAccessImpl @Inject constructor(private val repository: Settings
                 bool(v)?.let { b -> r.updateFileTree { it.toBuilder().setHideHidden(!b).build() } } != null
             },
         )
-
-        private fun editorBool(
-            key: String,
-            description: String,
-            read: com.codeforge.core.datastore.proto.EditorConfig.() -> Boolean,
-            write: com.codeforge.core.datastore.proto.EditorConfig.Builder.(Boolean) -> Unit
-        ) = Setting(IdeSettingInfo(key, BOOL, description), { it.editor.read().toString() }) { r, v ->
-            bool(v)?.let { b -> r.updateEditor { it.toBuilder().apply { write(b) }.build() } } != null
-        }
-
-        private fun editorInt(
-            key: String,
-            description: String,
-            range: IntRange,
-            read: com.codeforge.core.datastore.proto.EditorConfig.() -> Int,
-            write: com.codeforge.core.datastore.proto.EditorConfig.Builder.(Int) -> Unit
-        ) = Setting(IdeSettingInfo(key, "$INT ${range.first}..${range.last}", description), { it.editor.read().toString() }) { r, v ->
-            int(v, range)?.let { n -> r.updateEditor { it.toBuilder().apply { write(n) }.build() } } != null
-        }
     }
 }

@@ -74,8 +74,6 @@ object ConfigSchema {
     private const val TOOLS = "tools"
     private const val PLUGINS = "plugins"
     private const val SETTINGS = "settings"
-    private const val DEFAULT_FONT_SIZE = 14
-    private const val DEFAULT_TAB_SIZE = 4
     private val LENIENT = Json { isLenient = true }
 
     /** Alle Einstellungen der Datei [kind]. */
@@ -111,17 +109,24 @@ object ConfigSchema {
 
     private fun editor(): List<ConfigSettingDef> {
         val g = ConfigGroup(ConfigGroupKind.EDITOR, EDITOR)
-        fun def(key: String, type: ConfigValueType, default: JsonElement) = ConfigSettingDef(listOf(EDITOR, key), g, type, default)
-        return listOf(
-            def("fontSize", ConfigValueType.NUMBER, JsonPrimitive(DEFAULT_FONT_SIZE)),
-            def("tabSize", ConfigValueType.NUMBER, JsonPrimitive(DEFAULT_TAB_SIZE)),
-            def("fontFamily", ConfigValueType.TEXT, JsonPrimitive("")),
-            def("wordWrap", ConfigValueType.BOOLEAN, JsonPrimitive(false)),
-            def("lineNumbers", ConfigValueType.BOOLEAN, JsonPrimitive(true)),
-            def("minimap", ConfigValueType.BOOLEAN, JsonPrimitive(false)),
-            def("stickyScroll", ConfigValueType.BOOLEAN, JsonPrimitive(false)),
-            def("formatOnSave", ConfigValueType.BOOLEAN, JsonPrimitive(false)),
-        )
+        // Gleiche Tabelle wie Datei-Vorlage und Übernahme in die App (EditorConfigKeys).
+        return EditorConfigKeys.ALL.map { entry ->
+            val default = runCatching { LENIENT.parseToJsonElement(entry.default) }.getOrDefault(JsonPrimitive(entry.default))
+            ConfigSettingDef(
+                path = listOf(EDITOR, entry.key),
+                group = g,
+                type = when (entry.type) {
+                    EditorKeyType.BOOLEAN -> ConfigValueType.BOOLEAN
+                    EditorKeyType.NUMBER -> ConfigValueType.NUMBER
+                    EditorKeyType.TEXT -> ConfigValueType.TEXT
+                    EditorKeyType.CHOICE -> ConfigValueType.CHOICE
+                },
+                default = default,
+                title = entry.title,
+                description = entry.range?.let { "${it.first}–${it.last}" }.orEmpty(),
+                options = entry.options.map { ConfigOption(it, it) },
+            )
+        }
     }
 
     private fun tools(): List<ConfigSettingDef> {

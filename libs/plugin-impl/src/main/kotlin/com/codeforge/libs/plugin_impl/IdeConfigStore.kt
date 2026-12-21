@@ -1,6 +1,7 @@
 // Modul: :libs:plugin-impl
 package com.codeforge.libs.plugin_impl
 
+import com.codeforge.core.domain.config.EditorConfigKeys
 import com.codeforge.core.domain.config.IdeConfig
 import com.codeforge.core.domain.config.IdeConfigParser
 import com.codeforge.core.domain.config.IdeConfigRepository
@@ -118,10 +119,12 @@ class IdeConfigStore internal constructor(
                 "env": {},     // z. B. "JAVA_HOME": "…"
                 "path": []     // Ordner vor dem PATH, z. B. "/data/data/com.codeforge.app/files/usr/opt/flutter-3.47.8/bin"
               },
-              // Editor der App: fontSize, tabSize, fontFamily, wordWrap, lineNumbers, minimap, stickyScroll, formatOnSave
-              "editor": {}
+              // Editor der App (überschreibt Einstellungen → Editor). Zeile einkommentieren, um einen Wert festzulegen.
+              "editor": {
+            EDITOR_KEYS
+              }
             }
-        """.trimIndent() + "\n"
+        """.trimIndent().replace("EDITOR_KEYS", editorKeyLines()) + "\n"
 
         private val LSP_TEMPLATE = """
             // CodeForgeMobile – Sprachserver (global). Schlüssel = Server-ID (z. B. rust-analyzer, jdtls, pyright)
@@ -145,8 +148,15 @@ class IdeConfigStore internal constructor(
               "plugins": {},
               "lsp": {},
               "tools": { "paths": {}, "env": {}, "path": [] },
-              "editor": {}
+              // Editor nur für dieses Projekt (gleiche Schlüssel wie in settings.json)
+              "editor": {
+            EDITOR_KEYS
+              }
             }
-        """.trimIndent() + "\n"
+        """.trimIndent().replace("EDITOR_KEYS", editorKeyLines()) + "\n"
     }
 }
+
+// Alle Editor-Schlüssel auskommentiert mit Vorgabe, Bedeutung und erlaubten Werten.
+private fun editorKeyLines(): String =
+    EditorConfigKeys.ALL.joinToString("\n") { "    " + EditorConfigKeys.templateLine(it) }

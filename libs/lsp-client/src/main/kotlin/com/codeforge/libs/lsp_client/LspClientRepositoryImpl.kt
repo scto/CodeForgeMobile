@@ -551,66 +551,29 @@ class LspClientRepositoryImpl(
         return matching.sortedWith(compareBy({ it.sessionId in alongsideSessions }, { startedAt[it.sessionId] ?: Long.MAX_VALUE }))
     }
 
+    // Nur Sitzungen, deren Server die Sprache kann (oder eine Sitzung ohne Sprachliste aus `start`). Früher bekam
+    // sonst die einzige/aktive Sitzung jede Datei – z. B. kmp-lsp eine gradle.properties und meldete Kotlin-Fehler.
     private fun findOrCreateRoutingForOpen(path: String, languageId: String): LspServerSession? {
-        val existingSessionId = documentToSession[path]
-        if (existingSessionId != null) {
-            val existing = sessions[existingSessionId]
-            if (existing != null) return existing
-        }
-
-        val langLower = languageId.lowercase()
-        // 1. Suche nach passender Sprache
-        val byLanguage = sessions.values.firstOrNull { it.languageIds.contains(langLower) }
-        if (byLanguage != null) return byLanguage
-
-        // 2. Spezialfälle (C/C++ teilen sich clangd)
-        if (langLower == "c" || langLower == "cpp") {
-            val clangd = sessions.values.firstOrNull { it.serverId == "clangd" }
-            if (clangd != null) return clangd
-        }
-
-        // 3. Wenn genau eine Sitzung existiert
-        if (sessions.size == 1) {
-            return sessions.values.first()
-        }
-
-        // 4. Fallback auf aktive Sitzung
-        val activePath = _activeDocumentPath.value
-        if (activePath != null) {
-            val activeSessionId = documentToSession[activePath]
-            if (activeSessionId != null) {
-                val activeSession = sessions[activeSessionId]
-                if (activeSession != null) return activeSession
-            }
-        }
-
-        return sessions.values.firstOrNull()
+        documentToSession[path]?.let { sessions[it] }?.let { return it }
+        return sessions.values.firstOrNull { it.accepts(languageId) }
     }
 
+    private fun LspServerSession.accepts(languageId: String): Boolean {
+        val lang = languageId.lowercase()
+        return languageIds.isEmpty() || lang in languageIds || (serverId == "clangd" && (lang == "c" || lang == "cpp"))
+    }
+
+    // Sitzung, der die Datei gehört; für nie geöffnete Dateien nur eine Sitzung ohne Sprachliste (kein Raten).
     private fun sessionForPath(path: String): LspServerSession? {
-        val sessionId = documentToSession[path]
-        if (sessionId != null) {
-            val session = sessions[sessionId]
-            if (session != null) return session
+        documentToSession[path]?.let { sessions[it] }?.let { return it }
+        sessions.values.firstOrNull { it.hasDocument(path) }?.let { session ->
+            documentToSession[path] = session.sessionId
+            return session
         }
-        for (session in sessions.values) {
-            if (session.hasDocument(path)) {
-                documentToSession[path] = session.sessionId
-                return session
-            }
-        }
-        if (sessions.size == 1) {
-            return sessions.values.first()
-        }
-        val activePath = _activeDocumentPath.value
-        if (activePath != null && activePath != path) {
-            val activeSessionId = documentToSession[activePath]
-            if (activeSessionId != null) {
-                val activeSession = sessions[activeSessionId]
-                if (activeSession != null) return activeSession
-            }
-        }
-        return null
+        // Noch nicht geöffnet: Sprache aus der Dateiendung (kt → kotlin); properties & Co. finden so keinen Kotlin-Server.
+        val language = com.codeforge.core.domain.extension.ActivationEvents.languageOf(path)
+        return sessions.values.firstOrNull { s -> language != null && s.languageIds.isNotEmpty() && s.accepts(language) }
+            ?: sessions.values.firstOrNull { it.languageIds.isEmpty() }
     }
 
     private fun updateSessionStates() {

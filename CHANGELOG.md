@@ -27,10 +27,19 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   downloading from services.gradle.org.
 
 ### Geändert / Changed
+- **Editor in settings.json/workspace.json: alle Einstellungen** – Statt 8 kennt der Abschnitt `editor` jetzt alle
+  rund 50 Editor-Einstellungen (Schrift, Lineal, Faltung, Inlay-Hinweise, Tree-sitter, Sprachserver-Grenzen,
+  Formatieren je Sprache, Editor-Widget …). Eine Tabelle (`EditorConfigKeys`) speist Datei-Vorlage, Konfigurations-
+  ansicht, Übernahme in die App und die Plugin-API (`editor.<key>`), Werte werden geprüft. / The `editor` section now
+  supports all editor settings from one shared key table.
 - **Probleme: Hinweis bei fehlender Verbindung** – Meldungen wie `UnknownHostException: services.gradle.org` zeigen
   darunter „Keine Internetverbindung – … nicht erreichbar“. / Problems tab explains name-resolution failures.
 
 ### Behoben / Fixed
+- **kmp-lsp meldete Fehler in gradle.properties** – Der LSP-Client gab Dateien ohne passenden Sprachserver an die
+  einzige bzw. aktive Sitzung weiter; kmp-lsp las so `.properties` als Kotlin. Jetzt nur Sitzungen, deren Server die
+  Sprache kann (Sprache notfalls aus der Dateiendung). / LSP routing no longer sends files to servers of another
+  language (kmp-lsp no longer reports errors in gradle.properties).
 - **lsp.json: Einträge für kmp-lsp und clangd** – Die Vorlagen enthielten nur `env` bzw. `args`. kmp-lsp bekommt jetzt
   `initializationOptions.indexingOptions` (`ignorePatterns`, `jarPaths`, `sourcePaths` als Hinweis) laut
   kmp-lsp-Doku; seine Fähigkeiten (Hover, Vervollständigung, Typ-Hinweise, Signaturhilfe …) sind immer aktiv und haben
