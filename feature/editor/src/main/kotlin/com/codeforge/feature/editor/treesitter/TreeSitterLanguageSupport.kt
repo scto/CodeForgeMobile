@@ -170,9 +170,9 @@ object TreeSitterLanguageSupport {
                 val spec = TsLanguageSpec(
                     language = lang,
                     highlightScmSource = highlights,
-                    codeBlocksScmSource = readQuery(dir, item.blocks),
-                    bracketsScmSource = "",
-                    localsScmSource = readQuery(dir, item.locals),
+                    codeBlocksScmSource = queryOrEmpty(readQuery(dir, item.blocks)),
+                    bracketsScmSource = EMPTY_QUERY,
+                    localsScmSource = queryOrEmpty(readQuery(dir, item.locals)),
                     predicates = listOf(MatchPredicate, SetCapturePredicate, ExtraPredicate),
                 )
                 TsLanguage(spec) {
@@ -255,9 +255,9 @@ object TreeSitterLanguageSupport {
             val spec = TsLanguageSpec(
                 language = tsLang,
                 highlightScmSource = highlightScm,
-                codeBlocksScmSource = blocksScm,
-                bracketsScmSource = "",
-                localsScmSource = localsScm,
+                codeBlocksScmSource = queryOrEmpty(blocksScm),
+                bracketsScmSource = EMPTY_QUERY,
+                localsScmSource = queryOrEmpty(localsScm),
                 predicates = listOf(MatchPredicate, SetCapturePredicate, ExtraPredicate),
             )
             // Jede Capture-Gruppe bekommt ihre Farbkennung; die Farben setzt TreeSitterColors.apply je Theme.
@@ -276,3 +276,8 @@ object TreeSitterLanguageSupport {
     }
 }
 
+// android-tree-sitter lehnt leere Queries ab („Query cannot be null or blank“); ein reiner Kommentar ist eine gültige
+// Query ohne Muster. Fehlende blocks/brackets/locals einer Grammatik dürfen die Färbung nicht verhindern.
+private const val EMPTY_QUERY = "; (keine Muster)"
+
+private fun queryOrEmpty(source: String): String = source.ifBlank { EMPTY_QUERY }
