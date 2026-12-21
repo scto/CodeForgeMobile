@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.16] - 2026-12-21
+
+### Behoben
+- editor,welcome: Parameter-Hinweise über Signaturhilfe, Absturz beim Projekt-Löschen
+- preview,plugins: Vorschau-Laufzeit automatisch, Live-Vorschau findet mehr Symbole, Suiten wiederholen Installation
+
 ## [3.15.15] - 2026-12-21
 
 ### Neu
