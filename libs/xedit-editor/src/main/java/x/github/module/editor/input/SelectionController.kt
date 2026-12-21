@@ -352,7 +352,7 @@ class SelectionController(
 
     // the width of the text of one line between two columns
     private fun lineSegmentWidth(lineNumber: Int, startColumn: Int, endColumn: Int): Int {
-        return metrics.measureText(document.getLineSegment(lineNumber, startColumn, endColumn))
+        return metrics.measureLine(document.getLineSegment(lineNumber, startColumn, endColumn), lineNumber, startColumn)
     }
 
     // x of the end of the text of a visual line
@@ -1666,9 +1666,9 @@ class SelectionController(
             val text = document.getLine(lineNumber)
             val gutterWidth = gutterWidth()
             val rowEnd = Math.min(result.end, text.length)
-            if (TabStops.hasTab(text, result.start, rowEnd)) {
+            if (TabStops.hasTab(text, result.start, rowEnd) || metrics.inlays?.on(lineNumber)?.isNotEmpty() == true) {
                 // the paint knows nothing of tab stops: go by the widths of the row
-                val (offset, advance) = offsetForAdvance(text, result.start, rowEnd, x - gutterWidth.toFloat())
+                val (offset, advance) = offsetForAdvance(text, result.start, rowEnd, x - gutterWidth.toFloat(), lineNumber)
                 this.column = offset + 1
                 moveCursorBar(
                     x = gutterWidth + advance.toInt(),
@@ -1693,8 +1693,8 @@ class SelectionController(
         // row), and its x: a char is taken once the point is past its middle. The
         // chars of a character after its first have no width of their own: the
         // offset goes past them, never into a character.
-        private fun offsetForAdvance(text: String, start: Int, end: Int, advance: Float): Pair<Int, Float> {
-            val widths = metrics.getTextWidths(text, start, end)
+        private fun offsetForAdvance(text: String, start: Int, end: Int, advance: Float, line: Int): Pair<Int, Float> {
+            val widths = metrics.lineWidths(text, start, end, line)
             var x = 0f
             var offset = start
             while (offset < end) {

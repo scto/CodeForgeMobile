@@ -9,9 +9,20 @@ import android.graphics.Typeface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import com.codeforge.core.domain.model.DiagnosticSeverity
+import com.codeforge.core.domain.model.LspDiagnostic
+import com.codeforge.core.domain.model.LspInlayHint
+import com.codeforge.feature.editor.overlay.HoverPopupLayer
+import com.codeforge.feature.editor.overlay.HoverPopupState
+import com.codeforge.ui3.CfColors
 import androidx.compose.ui.viewinterop.AndroidView
 import com.codeforge.feature.editor.CaretSnapshot
 import com.codeforge.feature.editor.EditorController
@@ -26,8 +37,8 @@ import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 
 /**
  * Zweiter Editor auf Basis von scto/xedit-app (Plugin-Basis-Plan, Phase 3c). Gleiche Grammatiken, Themes und
- * Einstellungen wie Sora; Toolbar-Aktionen laufen über [EditorController]. Sprachfunktionen (Diagnosen, Hover,
- * Inlay-Hinweise, Vervollständigung) folgen in den nächsten Schritten – bis dahin ist Sora der volle Editor.
+ * Einstellungen wie Sora; Toolbar-Aktionen laufen über [EditorController]. Diagnosen werden unterstrichen,
+ * Inlay-Hinweise stehen im Text wie in Sora (Typ, Parameter, Ressourcenwert), ein Tipp zeigt die Hover-Karte.
  */
 @Composable
 fun XEditCodeEditor(
@@ -37,7 +48,14 @@ fun XEditCodeEditor(
     settings: EditorDisplaySettings,
     onContentChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
+    diagnostics: List<LspDiagnostic> = emptyList(),
+    inlayHints: List<LspInlayHint> = emptyList(),
+    hoverPopup: HoverPopupState? = null,
     onCaretChanged: (CaretSnapshot) -> Unit = {},
+    onTapAt: (line: Int, col: Int) -> Unit = { _, _ -> },
+    onExpandHover: () -> Unit = {},
+    onInsertHover: () -> Unit = {},
+    onInlayHintClick: (LspInlayHint) -> Unit = {},
     onControllerReady: (EditorController) -> Unit = {},
 ) {
     val controller = remember(path) { EditorController() }
@@ -45,34 +63,27 @@ fun XEditCodeEditor(
     val currentOnCaret = rememberUpdatedState(onCaretChanged)
     val viewHolder = remember(path) { arrayOfNulls<CfXEditView>(1) }
     val applied = remember(path) { arrayOfNulls<EditorDisplaySettings>(1) }
+    val styler = remember(path) { arrayOfNulls<TextMateLineStyler>(1) }
+    val ready = remember(path) { mutableStateOf(false) }
+    val currentOnTap = rememberUpdatedState(onTapAt)
+    val currentOnInlay = rememberUpdatedState(onInlayHintClick)
+    val severityColors = SeverityColors(
+        error = CfColors.error.toArgb(), warning = CfColors.rating.toArgb(),
+        info = CfColors.blueprint.toArgb(), hint = CfColors.textSecondary.toArgb(),
+    )
+    val inlayColors = Triple(
+        CfColors.textSecondary.toArgb(), CfColors.blueprint.toArgb(), CfColors.textSecondary.copy(alpha = INLAY_ALPHA).toArgb(),
+    )
 
+    Box(modifier) {
     AndroidView(
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         factory = { context ->
-            TextMateAssetLoader.ensureInitialized(context)
-            CfXEditView(context).apply {
-                setText(content)
-                markSaved()
-                val surface = XEditEditorSurface(this)
-                var lastCaret: CaretSnapshot? = null
-                fun reportCaret() {
-                    val (start, end) = surface.selection
-                    val caret = CaretSnapshot(end, start, end)
-                    if (caret != lastCaret) {
-                        lastCaret = caret
-                        currentOnCaret.value(caret)
-                    }
-                }
-                onTextChanged = {
-                    currentOnChange.value(getText())
-                    controller.refreshUndoRedo()
-                    reportCaret()
-                }
-                onHistoryChanged = { controller.refreshUndoRedo() }
-                viewTreeObserver.addOnPreDrawListener { reportCaret(); true }
-                setSyntaxHighlighter(highlighterFor(path, language))
-                controller.attach(surface)
-                viewHolder[0] = this
+            createView(context, content, controller, XEditCallbacks(currentOnChange, currentOnCaret, currentOnTap, currentOnInlay)).also {
+                styler[0] = highlighterFor(path, language)
+                it.setSyntaxHighlighter(styler[0])
+                viewHolder[0] = it
+                it.post { ready.value = true }
                 onControllerReady(controller)
             }
         },
@@ -84,12 +95,39 @@ fun XEditCodeEditor(
             if (view.getText() != content) controller.applyTextChange(content)
         },
     )
+    HoverPopupLayer(
+        state = hoverPopup,
+        palette = remember(settings.textmateTheme) { controller.hoverPalette() },
+        onExpand = onExpandHover,
+        frameKey = { viewHolder[0]?.let { (it.scrollX.toLong() * 31 + it.scrollY) * 31 + it.getLineHeight() } ?: 0L },
+        anchorOf = { line, col ->
+            viewHolder[0]?.pointOf(line + 1, col + 1)?.let { Triple(it[0], it[1], it[2]) }
+        },
+        onInsert = onInsertHover,
+    )
+    }
+
+    LaunchedEffect(diagnostics, settings.diagnosticStyle, ready.value, settings.textmateTheme) {
+        val view = viewHolder[0] ?: return@LaunchedEffect
+        styler[0]?.squiggles = XEditDecorations.squiggles(
+            diagnostics, settings.diagnosticStyle, { view.getLineLength(it + 1) }, severityColors::colorOf,
+        )
+    }
+
+    LaunchedEffect(inlayHints, settings.inlayHints, ready.value) {
+        val view = viewHolder[0] ?: return@LaunchedEffect
+        view.setInlayColors(inlayColors.first, inlayColors.second, inlayColors.third)
+        view.setInlays(if (settings.inlayHints) XEditDecorations.inlays(inlayHints) else emptyMap())
+    }
 
     LaunchedEffect(settings.textmateTheme, language) {
         viewHolder[0]?.let { view ->
             TextMateAssetLoader.setActiveTheme(settings.textmateTheme)
             view.setSyntaxHighlighter(null)
-            view.setSyntaxHighlighter(highlighterFor(path, language))
+            val next = highlighterFor(path, language)
+            next?.squiggles = styler[0]?.squiggles.orEmpty()
+            styler[0] = next
+            view.setSyntaxHighlighter(next)
             applyColors(view)
         }
     }
@@ -127,13 +165,65 @@ private fun applyColors(view: CfXEditView) {
     view.setIndentGuideColors(color(EditorColorScheme.BLOCK_LINE), color(EditorColorScheme.BLOCK_LINE_CURRENT))
 }
 
+// Aktuelle Rückrufe des Composables für die View.
+private class XEditCallbacks(
+    val onChange: State<(String) -> Unit>,
+    val onCaret: State<(CaretSnapshot) -> Unit>,
+    val onTap: State<(Int, Int) -> Unit>,
+    val onInlay: State<(LspInlayHint) -> Unit>,
+)
+
+private fun createView(context: Context, content: String, controller: EditorController, callbacks: XEditCallbacks): CfXEditView {
+    TextMateAssetLoader.ensureInitialized(context)
+    val view = CfXEditView(context)
+    view.setText(content)
+    view.markSaved()
+    val surface = XEditEditorSurface(view)
+    var lastCaret: CaretSnapshot? = null
+    fun reportCaret() {
+        val (start, end) = surface.selection
+        val caret = CaretSnapshot(end, start, end)
+        if (caret != lastCaret) {
+            lastCaret = caret
+            callbacks.onCaret.value(caret)
+        }
+    }
+    view.onTextChanged = {
+        callbacks.onChange.value(view.getText())
+        controller.refreshUndoRedo()
+        reportCaret()
+    }
+    view.onHistoryChanged = { controller.refreshUndoRedo() }
+    view.onTapAt = { line, col -> callbacks.onTap.value(line, col) }
+    view.onInlayTapped = { tag -> (tag as? LspInlayHint)?.let { callbacks.onInlay.value(it) } }
+    view.viewTreeObserver.addOnPreDrawListener {
+        reportCaret()
+        true
+    }
+    controller.attach(surface)
+    return view
+}
+
+// Farben je Schweregrad (ARGB).
+private class SeverityColors(val error: Int, val warning: Int, val info: Int, val hint: Int) {
+    fun colorOf(severity: DiagnosticSeverity): Int = when (severity) {
+        DiagnosticSeverity.ERROR -> error
+        DiagnosticSeverity.WARNING -> warning
+        DiagnosticSeverity.INFORMATION -> info
+        DiagnosticSeverity.HINT -> hint
+    }
+}
+
+private const val INLAY_ALPHA = 0.12f
+
 private fun highlighterFor(path: String, language: EditorLanguageType): TextMateLineStyler? {
     val scope = if (language.hasGrammar) language.scopeName else BundledGrammars.scopeForPath(path)
     val model = ThemeRegistry.getInstance().currentThemeModel
     val grammar = scope?.let { runCatching { GrammarRegistry.getInstance().findGrammar(it) }.getOrNull() }
     if (model != null) runCatching { GrammarRegistry.getInstance().setTheme(model) }
     val theme = model?.theme
-    return if (grammar != null && theme != null) TextMateLineStyler(grammar, theme) else null
+    // ohne Grammatik trotzdem ein Styler, damit Diagnosen unterstrichen werden
+    return TextMateLineStyler(grammar.takeIf { theme != null }, theme)
 }
 
 private fun typefaceFor(context: Context, assetPath: String): Typeface = if (assetPath.isBlank()) {

@@ -291,6 +291,6 @@ class LineDecorationPainter(
     }
 
     private fun measureSegment(lineNumber: Int, startColumn: Int, endColumn: Int): Int {
-        return metrics.measureText(document.getLineSegment(lineNumber, startColumn, endColumn))
+        return metrics.measureLine(document.getLineSegment(lineNumber, startColumn, endColumn), lineNumber, startColumn)
     }
 }

@@ -91,7 +91,7 @@ public class WordwrapLayout(
         maxWidth: Float
     ): List<LineBreakResult> {
         // measure per line width
-        val widths = metrics.getTextWidths(text)
+        val widths = metrics.lineWidths(text, 0, text.length, lineNumber)
         val breakOffsets = computeLineBreaks(text, widths, maxWidth, metrics.tabWidth)
         val lineResults = mutableListOf<LineBreakResult>()
         var start: Int = 0

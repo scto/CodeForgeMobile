@@ -5,6 +5,7 @@
 package com.codeforge.feature.editor.xedit
 
 import android.content.Context
+import x.github.module.editor.layout.Inlay
 import x.github.module.editor.model.EditorDocument
 import x.github.module.editor.view.EditorView
 
@@ -19,11 +20,39 @@ class CfXEditView(context: Context) : EditorView(context) {
     /** Nach Rückgängig/Wiederholen. */
     var onHistoryChanged: (() -> Unit)? = null
 
+    /** Tipp in den Text, Cursor steht danach dort: 0-basierte Zeile und Spalte (Hover). */
+    var onTapAt: ((Int, Int) -> Unit)? = null
+
+    /** Tipp auf einen Inlay-Hinweis (dessen `tag`); der Cursor bleibt stehen. */
+    var onInlayTapped: ((Any?) -> Unit)? = null
+
     /** Cursor als 0-basierte (Zeile, Spalte). */
     val cursorPosition: Pair<Int, Int> get() = getCursorLine() - 1 to getCursorColumn() - 1
 
     /** Schriftgröße in Pixeln. */
     fun textSizePx(): Float = textPaint.textSize
+
+    override fun onTextTapped(x: Int, y: Int): Boolean {
+        val callback = onInlayTapped ?: return false
+        val hit = inlayAt(x, y) ?: return false
+        callback(hit.tag)
+        return true
+    }
+
+    override fun onCursorPlacedByTap() {
+        val (line, column) = cursorPosition
+        onTapAt?.invoke(line, column)
+    }
+
+    // Inlay unter dem Punkt (Ansichtskoordinaten ohne Innenabstand), sonst null.
+    private fun inlayAt(x: Int, y: Int): Inlay? {
+        val row = (y + scrollY) / getLineHeight()
+        val line = textLayout.getBufferLine(row + 1)
+        return inlayHints.on(line).firstOrNull { inlay ->
+            val point = pointOf(line, inlay.column)
+            point != null && y in point[1] until point[2] && x >= point[0] && x < point[0] + inlayHints.width(inlay)
+        }
+    }
 
     override fun afterTextChanged(changes: List<EditorDocument.AppliedChange>, lastLineNumber: Int, lastColumn: Int) {
         super.afterTextChanged(changes, lastLineNumber, lastColumn)

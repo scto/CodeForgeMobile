@@ -42,4 +42,14 @@ interface TextMeasurer {
      * tabs their width up to the next stop, from the start of what they measure.
      */
     val tabWidth: Float get() = 0f
+
+    /**
+     * Like [measureText] for text of buffer [line] whose first char is at [firstColumn] (1-based), with the
+     * inlays of the line; [withEnd] also counts the inlays after the end of the line.
+     */
+    fun measureLine(text: String, line: Int, firstColumn: Int = 1, withEnd: Boolean = false): Int = measureText(text)
+
+    /** Like [getTextWidths] with the inlays of buffer [line]; text[0] is at [firstColumn] (1-based). */
+    fun lineWidths(text: String, start: Int, end: Int, line: Int, firstColumn: Int = 1): FloatArray =
+        getTextWidths(text, start, end)
 }

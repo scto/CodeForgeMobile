@@ -127,6 +127,9 @@ class GestureController(
          */
         fun onFoldMarkerTapped(x: Int, y: Int): Boolean
 
+        /** A tap on the text (content coordinates); true when the app took it (an inlay hint). */
+        fun onTextTapped(x: Int, y: Int): Boolean = false
+
         // pinch zoom, i.e. changing the text size
         fun onZoomBegin()
         fun onZoom(scaleFactor: Float, focusX: Float, focusY: Float)
@@ -299,6 +302,11 @@ class GestureController(
                 return true
             }
             x = textX(e)
+        }
+
+        if (handle == null && !scrollbars.hitTest(x, y) && host.onTextTapped(x, y)) {
+            onUp()
+            return true
         }
 
         when {

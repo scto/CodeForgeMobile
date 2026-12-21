@@ -26,6 +26,8 @@ import android.text.style.CharacterStyle
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
+import x.github.module.editor.layout.Inlay
+import x.github.module.editor.layout.InlayHints
 
 /**
  * Paints a piece of a line with the styles a [LineStyler] gave it.
@@ -65,9 +67,13 @@ class StyledTextPainter {
         canvas: Canvas, text: String, spans: Spanned, start: Int, end: Int,
         x: Float, baseline: Float, rowTop: Float, rowBottom: Float, basePaint: TextPaint,
         // everything bold, whatever the spans say (a matching bracket)
-        forceBold: Boolean = false
+        forceBold: Boolean = false,
+        // inlay hints of the buffer line the text is (text[0] is column 1); null for none
+        inlays: InlayHints? = null,
+        line: Int = 0,
     ) {
         if (end <= start) return
+        val rowInlays = inlays?.on(line)?.filter { it.column - 1 in start..end }.orEmpty()
 
         if (widths.size < end - start) {
             widths = FloatArray(Math.max(end - start, widths.size * 2))
@@ -89,8 +95,14 @@ class StyledTextPainter {
         var runX = x
         while (runStart < end) {
             // a run ends where any style begins or ends (or at the end of the piece)
-            val runEnd = spans.nextSpanTransition(runStart, end, CharacterStyle::class.java)
+            var runEnd = spans.nextSpanTransition(runStart, end, CharacterStyle::class.java)
                 .coerceIn(runStart + 1, end)
+            // an inlay before a char ends the run there, and is drawn before the next one
+            for (inlay in rowInlays) {
+                val at = inlay.column - 1
+                if (at in runStart + 1 until runEnd) runEnd = at
+                if (at == runStart) runX += drawInlay(canvas, inlays!!, inlay, runX, baseline, rowTop, rowBottom)
+            }
 
             var runWidth = 0f
             for (index in runStart until runEnd) {
@@ -126,9 +138,75 @@ class StyledTextPainter {
                 canvas.drawRect(runX, top, runX + runWidth, top + underlineThickness, paint)
             }
 
+            // a diagnostic: a wavy line under the run, in its color
+            spans.getSpans(runStart, runEnd, SquiggleSpan::class.java).firstOrNull()?.let {
+                drawSquiggle(canvas, it, runX, runX + runWidth, baseline + underlineOffset, underlineThickness)
+            }
+
             runX += runWidth
             runStart = runEnd
         }
+        // inlays after the end of the line
+        if (end == text.length) {
+            for (inlay in rowInlays) {
+                if (inlay.column - 1 >= end) runX += drawInlay(canvas, inlays!!, inlay, runX, baseline, rowTop, rowBottom)
+            }
+        }
+    }
+
+    private val inlayFill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val wavePath = android.graphics.Path()
+    private val wavePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.STROKE
+    }
+
+    // One inlay at [x]: a rounded pill with its label (a value: no pill, italic); returns its width.
+    private fun drawInlay(
+        canvas: Canvas, hints: InlayHints, inlay: Inlay, x: Float, baseline: Float, rowTop: Float, rowBottom: Float
+    ): Float {
+        val width = hints.width(inlay)
+        val left = x + hints.gap
+        val right = x + width - hints.gap
+        val inset = (rowBottom - rowTop) * 0.12f
+        val textPaint = hints.paint
+        if (inlay.kind != Inlay.KIND_VALUE) {
+            inlayFill.color = hints.background
+            val radius = (rowBottom - rowTop) * 0.25f
+            canvas.drawRoundRect(left, rowTop + inset, right, rowBottom - inset, radius, radius, inlayFill)
+        }
+        var textX = left + hints.padding
+        inlay.swatch?.let { color ->
+            val size = textPaint.textSize * 0.7f
+            val top = baseline - size
+            inlayFill.color = color
+            canvas.drawRoundRect(textX, top, textX + size, baseline, size * 0.2f, size * 0.2f, inlayFill)
+            textX += textPaint.textSize * 0.9f
+        }
+        textPaint.color = if (inlay.kind == Inlay.KIND_VALUE) hints.valueColor else hints.textColor
+        textPaint.textSkewX = if (inlay.kind == Inlay.KIND_VALUE) -0.2f else 0f
+        canvas.drawText(inlay.label, textX, baseline, textPaint)
+        return width
+    }
+
+    private fun drawSquiggle(canvas: Canvas, span: SquiggleSpan, left: Float, right: Float, top: Float, thickness: Float) {
+        wavePaint.color = span.color
+        wavePaint.strokeWidth = thickness
+        if (span.straight) {
+            canvas.drawLine(left, top + thickness, right, top + thickness, wavePaint)
+            return
+        }
+        val step = thickness * 3f
+        wavePath.reset()
+        wavePath.moveTo(left, top + step / 2)
+        var x = left
+        var up = true
+        while (x < right) {
+            val next = Math.min(x + step, right)
+            wavePath.lineTo(next, if (up) top else top + step)
+            up = !up
+            x = next
+        }
+        canvas.drawPath(wavePath, wavePaint)
     }
 
     // A run with tabs: the pieces between them drawn where the widths put them.

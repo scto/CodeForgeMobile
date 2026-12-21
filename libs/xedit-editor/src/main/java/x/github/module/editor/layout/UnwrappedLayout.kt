@@ -72,7 +72,7 @@ public class UnwrappedLayout(
         const val INITIAL_CAPACITY = 64
     }
 
-    private fun measureLine(bufferLine: Int): Int = metrics.measureText(source.getLine(bufferLine))
+    private fun measureLine(bufferLine: Int): Int = metrics.measureLine(source.getLine(bufferLine), bufferLine, withEnd = true)
 
     override fun width(): Int = widths.max
 

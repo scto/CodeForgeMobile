@@ -575,7 +575,14 @@ fun EditorRoute(
                                     settings = uiState.displaySettings,
                                     onContentChanged = { text -> viewModel.onEvent(EditorUiEvent.TextChanged(text)) },
                                     modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    diagnostics = uiState.activeDiagnostics,
+                                    inlayHints = uiState.activeInlayHints,
+                                    hoverPopup = uiState.hoverPopup,
                                     onCaretChanged = { viewModel.onEvent(EditorUiEvent.CaretChanged(it)) },
+                                    onTapAt = { line, col -> viewModel.onEvent(EditorUiEvent.TapAt(line, col)) },
+                                    onExpandHover = { viewModel.onEvent(EditorUiEvent.ExpandHoverPopup) },
+                                    onInsertHover = { viewModel.onEvent(EditorUiEvent.InsertHoverEdits) },
+                                    onInlayHintClick = { viewModel.onEvent(EditorUiEvent.InlayHintTapped(it)) },
                                     onControllerReady = { controller = it },
                                 )
                             } else SoraCodeEditor(

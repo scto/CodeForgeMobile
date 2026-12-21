@@ -124,6 +124,8 @@ import x.github.module.editor.render.Gutter
 import x.github.module.editor.render.LineDecorationPainter
 import x.github.module.editor.render.LineStyler
 import x.github.module.editor.render.StyledTextPainter
+import x.github.module.editor.layout.Inlay
+import x.github.module.editor.layout.InlayHints
 import x.github.module.editor.render.TextRenderer
 import x.github.module.editor.render.DefaultFoldStyle
 import x.github.module.editor.render.DrawableFoldStyle
@@ -240,6 +242,9 @@ open class EditorView @JvmOverloads constructor(
     // (declaration order matters: each one is built from the ones above it)
     
     protected val textMetrics: TextMetrics = TextMetrics(textPaint)
+
+    /** Inlay hints drawn inside the text (types, parameter names, values); see [setInlays]. */
+    val inlayHints: InlayHints = InlayHints().also { textMetrics.inlays = it }
     
     protected val undoManager: UndoManager = UndoManager()
     
@@ -1048,6 +1053,7 @@ open class EditorView @JvmOverloads constructor(
         layoutCoordinator.relayout {
             val factor = pxSize / textPaint.textSize
             textPaint.textSize = pxSize
+            inlayHints.syncWith(textPaint)
             // Without word wrap the widths simply grow with the text size, so the
             // layout can be scaled on the spot and the text shown in its new size
             // right now. Measuring it again exactly, below, then only corrects a
@@ -1063,7 +1069,10 @@ open class EditorView @JvmOverloads constructor(
     @AnyThread
     fun setTypeface(typeface: Typeface, onDone: (() -> Unit)? = null) {
         val offloaded = runLayoutWork {
-            layoutCoordinator.relayout { textPaint.typeface = typeface }
+            layoutCoordinator.relayout {
+                textPaint.typeface = typeface
+                inlayHints.syncWith(textPaint)
+            }
             runOnMainThread { refreshTextGeometry() }
         }
         whenDone(offloaded, onDone)
@@ -1085,6 +1094,49 @@ open class EditorView @JvmOverloads constructor(
     }
     
     fun getTabSize(): Int = textMetrics.tabSize
+
+    /**
+     * Replaces the inlay hints: [lines] by 1-based buffer line. The text is laid out again (inlays take room), on
+     * the layout thread if there is one; see above for threads.
+     */
+    @AnyThread
+    fun setInlays(lines: Map<Int, List<Inlay>>, onDone: (() -> Unit)? = null) {
+        if (lines.isEmpty() && inlayHints.isEmpty) return
+        val offloaded = runLayoutWork {
+            layoutCoordinator.relayout {
+                inlayHints.syncWith(textPaint)
+                inlayHints.set(lines)
+            }
+            runOnMainThread {
+                refreshTextGeometry()
+                invalidateStyles()
+            }
+        }
+        whenDone(offloaded, onDone)
+    }
+
+    /**
+     * Where [line]:[column] (1-based) is drawn, in view coordinates: x, the top and the bottom of its row. Null when
+     * the line is out of range.
+     */
+    fun pointOf(line: Int, column: Int): IntArray? {
+        if (line < 1 || line > getLineCount()) return null
+        val layout = textLayout
+        val row = layout.getIndexAt(line, column)
+        val start = layout.getLineResult(row + 1).start
+        val segmentEnd = Math.max(start + 1, column)
+        val x = getGutterWidth() + textMetrics.measureLine(document.getLineSegment(line, start + 1, segmentEnd), line, start + 1)
+        val top = row * getLineHeight()
+        return intArrayOf(x - scrollX, top - scrollY, top + getLineHeight() - scrollY)
+    }
+
+    /** Colors of the inlay hints: label, value (italic, no pill) and the pill behind a label. */
+    fun setInlayColors(text: Int, value: Int, background: Int) {
+        inlayHints.textColor = text
+        inlayHints.valueColor = value
+        inlayHints.background = background
+        invalidateStyles()
+    }
     
     /** Wraps long lines at the width of the view, or not. See above for threads. */
     @AnyThread
@@ -2218,8 +2270,8 @@ open class EditorView @JvmOverloads constructor(
     
     fun getLineNumberWidth(lineNumber: Int = getLineCount()) = textMetrics.lineNumberWidth(lineNumber)
     
-    fun getLineRangeWidth(lineNumber: Int, startColumn: Int, endColumn: Int): Int = measureText(
-        document.getLineSegment(lineNumber, startColumn, endColumn)
+    fun getLineRangeWidth(lineNumber: Int, startColumn: Int, endColumn: Int): Int = textMetrics.measureLine(
+        document.getLineSegment(lineNumber, startColumn, endColumn), lineNumber, startColumn
     )
     
     fun getTextWidths(text: String, start: Int = 0, end: Int = text.length): FloatArray =
@@ -2761,7 +2813,14 @@ open class EditorView @JvmOverloads constructor(
     
     // #region gesture callbacks (GestureController.Host)
     
+    /** A tap on the text, in view coordinates, before the cursor goes there; true to take it (an inlay hint). */
+    protected open fun onTextTapped(x: Int, y: Int): Boolean = false
+
+    /** The cursor was put somewhere by a tap. */
+    protected open fun onCursorPlacedByTap() = Unit
+
     private fun onCursorTapped() {
+        onCursorPlacedByTap()
         revealCursorOnLayout = true
         // update position
         scrollIntoView(cursor.getX(), cursor.getY())
@@ -3220,7 +3279,8 @@ open class EditorView @JvmOverloads constructor(
             }
         }
         
-        if (spans == null) {
+        val hasInlays = inlayHints.on(line).isNotEmpty()
+        if (spans == null && !hasInlays) {
             if (TabStops.hasTab(text, startOffset, endOffset)) {
                 // tabs up to their stops, from the start of the row
                 TabStops.draw(canvas, text, startOffset, endOffset, xPaint, yPaint, textPaint, textMetrics.tabWidth)
@@ -3233,8 +3293,8 @@ open class EditorView @JvmOverloads constructor(
             // word wrap that is not the row, and a cached row is recorded at row 1.
             val rowTop = yPaint - getLineBaseline(1)
             styledTextPainter.draw(
-                canvas, text, spans, startOffset, endOffset,
-                xPaint, yPaint, rowTop, rowTop + getLineHeight(), textPaint
+                canvas, text, spans ?: android.text.SpannedString(""), startOffset, endOffset,
+                xPaint, yPaint, rowTop, rowTop + getLineHeight(), textPaint, inlays = inlayHints, line = line
             )
         }
     }
@@ -4868,6 +4928,7 @@ open class EditorView @JvmOverloads constructor(
         override fun revealX(x: Int): Boolean = this@EditorView.revealX(x)
         override fun onGutterTapped(x: Int, y: Int): Boolean = this@EditorView.onGutterTapped(x, y)
         override fun onFoldMarkerTapped(x: Int, y: Int): Boolean = structure.onTap(x, y)
+        override fun onTextTapped(x: Int, y: Int): Boolean = this@EditorView.onTextTapped(x - scrollX, y - scrollY)
         
         // --- Gutter ---
         

@@ -99,14 +99,44 @@ internal fun HoverPopupLayer(
     modifier: Modifier = Modifier,
     onInsert: () -> Unit = {},
 ) {
-    if (editor == null || state == null) return
-    // Scrollen, Zoom oder Umbruch verschieben die Zeile: Position pro Frame neu lesen (wie EditorOverlayLayer).
-    val frame = remember(editor) { mutableIntStateOf(0) }
-    LaunchedEffect(editor, state) {
+    if (editor == null) return
+    HoverPopupLayer(
+        state = state,
+        palette = palette,
+        onExpand = onExpand,
+        frameKey = { (editor.offsetX.toLong() * 31 + editor.offsetY) * 31 + editor.rowHeight },
+        anchorOf = { line, col ->
+            runCatching {
+                val bottom = editor.getCharOffsetY(line, col).roundToInt()
+                Triple(editor.getCharOffsetX(line, col).roundToInt(), bottom - editor.rowHeight, bottom)
+            }.getOrNull()
+        },
+        modifier = modifier,
+        onInsert = onInsert,
+    )
+}
+
+/**
+ * Hover-Karte für ein beliebiges Editor-Widget: [anchorOf] liefert zu Zeile/Spalte x, oberen und unteren Rand der
+ * Zeile (oder `null`), [frameKey] ändert sich, wenn Scrollen oder Zoom die Lage verschieben.
+ */
+@Composable
+internal fun HoverPopupLayer(
+    state: HoverPopupState?,
+    palette: HoverPalette?,
+    onExpand: () -> Unit,
+    frameKey: () -> Long,
+    anchorOf: (line: Int, col: Int) -> Triple<Int, Int, Int>?,
+    modifier: Modifier = Modifier,
+    onInsert: () -> Unit = {},
+) {
+    if (state == null) return
+    val frame = remember { mutableIntStateOf(0) }
+    LaunchedEffect(state) {
         var last = 0L
         while (isActive) {
             withFrameNanos { }
-            val key = (editor.offsetX.toLong() * 31 + editor.offsetY) * 31 + editor.rowHeight
+            val key = frameKey()
             if (key != last) {
                 last = key
                 frame.intValue++
@@ -149,10 +179,7 @@ internal fun HoverPopupLayer(
         val card = measurables.first().measure(Constraints(maxWidth = width, maxHeight = constraints.maxHeight))
         layout(constraints.maxWidth, constraints.maxHeight) {
             @Suppress("UNUSED_EXPRESSION") tick
-            val anchor = runCatching {
-                val bottom = editor.getCharOffsetY(state.line, state.col).roundToInt()
-                Triple(editor.getCharOffsetX(state.line, state.col).roundToInt(), bottom - editor.rowHeight, bottom)
-            }.getOrNull()
+            val anchor = anchorOf(state.line, state.col)
             // Zeile nicht (mehr) sichtbar: Karte ausblenden statt am Rand kleben.
             if (anchor != null && anchor.third > 0 && anchor.second < constraints.maxHeight) {
                 val (x, y) = HoverPopupRules.place(

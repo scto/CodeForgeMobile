@@ -184,6 +184,27 @@ class TextMetrics(private val paint: TextPaint) : TextMeasurer {
 
     override val tabWidth: Float get() = font().spaceWidth * tabSize
 
+    /** Inlay hints drawn inside the text; null or empty for none. */
+    @Volatile
+    var inlays: InlayHints? = null
+
+    override fun measureLine(text: String, line: Int, firstColumn: Int, withEnd: Boolean): Int {
+        val hints = inlays
+        if (hints == null || hints.isEmpty || hints.on(line).isEmpty()) return measureText(text)
+        var width = 0f
+        for (advance in lineWidths(text, 0, text.length, line, firstColumn)) {
+            width += advance
+        }
+        if (withEnd) width += hints.endWidth(line, firstColumn + text.length)
+        return width.toInt()
+    }
+
+    override fun lineWidths(text: String, start: Int, end: Int, line: Int, firstColumn: Int): FloatArray {
+        val widths = getTextWidths(text, start, end)
+        inlays?.takeIf { !it.isEmpty }?.addTo(widths, line, firstColumn, start)
+        return widths
+    }
+
     /** The width of [text], measured from its start: tabs up to their stops (see TabStops). */
     override fun measureText(text: String): Int {
         if (text.indexOf('\t') < 0) return paint.measureText(text).toInt()
