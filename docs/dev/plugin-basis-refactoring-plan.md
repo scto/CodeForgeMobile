@@ -102,7 +102,10 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
     denselben Quellen wie Sora.
   - *Stand 3c, Teil 4 (erledigt):* UI3-Farben für die Fenster des xedit-Editors (`PopupPalette`), Suchtreffer.
   - *Stand 3c, Teil 5 (erledigt):* Haltepunkte, angehaltene Zeile und Git-Rand im xedit-Editor (`XEditGutter`).
-  - *Offen:* Haltepunkt bearbeiten per langem Druck im xedit-Rand; UI3-Feinschliff (Griffe, Kontextleiste, Vervollständigungsfenster); danach `EditorProvider` (API 9).
+  - *Stand 3c, Teil 6 (erledigt):* Haltepunkt bearbeiten per langem Druck im xedit-Rand; eingebaute Editoren als
+    `EditorProvider` (`BuiltinEditors`: `cfm.editor.sora`, `cfm.editor.xedit`, Sitzung auf der Datei).
+  - *Offen:* Editor eines Plugins zeichnen lassen („Öffnen mit …“), sobald Plugin-Oberflächen den Editor-Platz bekommen;
+    xedit als eigenes Plugin ausliefern.
 
 **Phase 4: Themes und Layout als Beiträge.**
 `ThemeContribution` übernimmt Farben, Typografie und Formen aus `ThemeEngine` und `:core:designsystem`. Ein Layout ist
@@ -134,7 +137,7 @@ stabilisieren, Kompatibilität der API-Stufen prüfen.
 | 0 | ✅ Entwurf `libs/plugin-api/.../WorkbenchSpi.kt`: `CommandContribution`, `ActionContribution`, `ViewContribution`, `EditorProvider`/`EditorSession`, `ThemeContribution`, `LayoutContribution`, `WorkbenchEvent`, Andockstellen `WorkbenchPoints`. Die App liest sie noch nicht. |
 | 1 | ✅ `WorkbenchBridge` (plugin-impl): `WorkbenchPoints.COMMAND` → Befehlsverzeichnis mit `isAvailable` (Palette blendet aus), `WorkbenchPoints.ACTION` → Menüs (Editor- und Dateibaum-Kontextmenü), Ereignisbus → `WorkbenchPoints.EVENTS`. Symbolleisten, Statusleiste und Panel-Köpfe folgen mit Phase 2. Die eingebauten `cfm.*`-Befehle bleiben in `IdeBuiltinCommands`. |
 | 2 | ✅ Eingebaute Panels sind Ansichtsbeiträge des Hosts (`BuiltinWorkbenchViews`, `contentId = builtin:<id>`); die Rail entsteht aus `WorkbenchPoints.VIEW` (RAIL) plus Seitenleisten der API 5 (`WorkbenchRail`), angeordnet nach dem Layout (`workbench` in settings.json/workspace.json, Vorlagen aus `WorkbenchPoints.LAYOUT`). Plugin-Ansichten mit `BOTTOM_PANEL` werden Reiter im unteren Panel (Inhalt: Werkzeugfenster mit `contentId`). Aktionen mit `EDITOR_TOOLBAR` landen im Plugin-Menü der Editor-Leiste. Panel-Köpfe und Statusleiste bleiben vorerst ohne Beiträge. |
-| 3 | offen – Editor austauschen erst mit Gerätetests (siehe Risiken). `WorkbenchEvent`s für Editor und Workspace laufen schon (Phase 1). |
+| 3 | größtenteils ✅ 3a Inlay/Hover, 3b Werkbank-Stile, 3c xedit eingebaut und umschaltbar, eingebaute `EditorProvider`. Offen: Plugin-Editoren zeichnen, xedit als Plugin. |
 | 4 | teilweise ✅ Farbschemata aus `WorkbenchPoints.THEME` erscheinen in der Theme-Auswahl (`WorkbenchThemes` → `ExtensionThemeRepository`); Layout-Vorlagen aus `WorkbenchPoints.LAYOUT` (Phase 2). Offen: Typografie und Formen als Beitrag. |
 | 5 | teilweise ✅ SDK enthält die Werkbank-Typen; Beispiel `docs/plugins/beispiel-werkbank/`, Leitfaden-Abschnitt. Offen: Vorlage in `project-templates`, Store-Prüfung. |
 | 6 | offen |

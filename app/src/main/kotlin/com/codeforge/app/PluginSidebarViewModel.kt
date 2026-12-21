@@ -50,6 +50,7 @@ class PluginSidebarViewModel @Inject constructor(
     registry: ExtensionRegistry,
     config: IdeConfigRepository,
     builtinViews: BuiltinWorkbenchViews,
+    builtinEditors: BuiltinEditors,
 ) : ViewModel() {
     val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
 
@@ -58,6 +59,7 @@ class PluginSidebarViewModel @Inject constructor(
 
     init {
         builtinViews.ensureRegistered()
+        builtinEditors.ensureRegistered()
     }
 
     /**

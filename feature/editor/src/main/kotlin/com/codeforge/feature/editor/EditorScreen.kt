@@ -589,6 +589,7 @@ fun EditorRoute(
                                     gitChanges = uiState.activeGitChanges,
                                     pausedLine = uiState.activePausedLine,
                                     onToggleBreakpoint = { viewModel.onEvent(EditorUiEvent.ToggleBreakpoint(it)) },
+                                    onEditBreakpoint = { viewModel.onEvent(EditorUiEvent.EditBreakpoint(it)) },
                                     onControllerReady = { controller = it },
                                 )
                             } else SoraCodeEditor(

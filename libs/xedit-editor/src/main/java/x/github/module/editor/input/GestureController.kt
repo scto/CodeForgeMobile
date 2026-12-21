@@ -120,6 +120,9 @@ class GestureController(
          */
         fun onGutterTapped(x: Int, y: Int): Boolean
 
+        /** A long press on the gutter at content y; true when the app took it (edit a breakpoint). */
+        fun onGutterLongPressed(y: Int): Boolean = false
+
         /**
          * A tap at content [x], [y], before anything else looks at it: on a fold
          * marker (in the gutter, or next to the line number in the rows) or on the
@@ -367,6 +370,11 @@ class GestureController(
         val y = contentY(e)
 
         this.isLongPressed = true
+
+        // on the gutter: the app may want it (edit a breakpoint)
+        if (grab == Grab.NOTHING && isOnGutter(e) && host.onGutterLongPressed(y)) {
+            return
+        }
 
         // Holding a scrollbar thumb still for a moment is not a long press on the
         // text: no buzz, nothing to select. (isLongPressed is still set, because

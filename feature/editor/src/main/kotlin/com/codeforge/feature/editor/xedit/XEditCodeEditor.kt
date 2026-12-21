@@ -68,6 +68,7 @@ fun XEditCodeEditor(
     gitChanges: List<GitLineChange> = emptyList(),
     pausedLine: Int? = null,
     onToggleBreakpoint: (Int) -> Unit = {},
+    onEditBreakpoint: (Int) -> Unit = {},
     onControllerReady: (EditorController) -> Unit = {},
 ) {
     val controller = remember(path) { EditorController() }
@@ -80,6 +81,7 @@ fun XEditCodeEditor(
     val scope = rememberCoroutineScope()
     val gutter = remember(path) { arrayOfNulls<XEditGutter>(1) }
     val currentToggle = rememberUpdatedState(onToggleBreakpoint)
+    val currentEdit = rememberUpdatedState(onEditBreakpoint)
     val currentBreakpointsEnabled = rememberUpdatedState(breakpointsEnabled)
     val completion = remember(path) { arrayOfNulls<XEditCompletion>(1) }
     val currentOnTap = rememberUpdatedState(onTapAt)
@@ -95,7 +97,7 @@ fun XEditCodeEditor(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
             createView(context, content, controller, XEditCallbacks(currentOnChange, currentOnCaret, currentOnTap, currentOnInlay)).also {
-                completion[0] = attachHelpers(it, scope, language, popupColors[POPUP_ACCENT], GutterTap(currentBreakpointsEnabled, currentToggle))
+                completion[0] = attachHelpers(it, scope, language, popupColors[POPUP_ACCENT], GutterTap(currentBreakpointsEnabled, currentToggle, currentEdit))
                 gutter[0] = it.gutterDecoration
                 styler[0] = highlighterFor(path, language)
                 it.setSyntaxHighlighter(styler[0])
@@ -239,7 +241,7 @@ private fun applyColors(view: CfXEditView) {
 }
 
 // Tipp auf den Rand: Haltepunkt umschalten, wenn der Debugger aktiv ist.
-private class GutterTap(val enabled: State<Boolean>, val toggle: State<(Int) -> Unit>)
+private class GutterTap(val enabled: State<Boolean>, val toggle: State<(Int) -> Unit>, val edit: State<(Int) -> Unit>)
 
 // Vervollständigung und Randmarken an die View hängen.
 private fun attachHelpers(
@@ -256,6 +258,7 @@ private fun attachHelpers(
     view.gutterDecoration = marks
     view.setGutterDecoration(marks)
     view.setOnGutterClickListener { line -> tap.enabled.value.also { enabled -> if (enabled) tap.toggle.value(line) } }
+    view.setOnGutterLongClickListener { line -> tap.enabled.value.also { enabled -> if (enabled) tap.edit.value(line) } }
     return auto
 }
 

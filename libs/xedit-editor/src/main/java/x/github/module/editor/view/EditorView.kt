@@ -1376,6 +1376,13 @@ open class EditorView @JvmOverloads constructor(
     fun setOnGutterClickListener(listener: OnGutterClickListener?) {
         gutterClickListener = listener
     }
+
+    private var gutterLongClickListener: OnGutterClickListener? = null
+
+    /** Is told about long presses on the gutter (a press it takes is not a long press on the text). Main thread. */
+    fun setOnGutterLongClickListener(listener: OnGutterClickListener?) {
+        gutterLongClickListener = listener
+    }
     
     // How much of the viewport on the left is gutter: text that scrolls under it
     // cannot be seen (the gap before the text can). 0 when the line numbers are in
@@ -4927,6 +4934,8 @@ open class EditorView @JvmOverloads constructor(
         override val textInsetLeft: Int get() = this@EditorView.textInsetLeft
         override fun revealX(x: Int): Boolean = this@EditorView.revealX(x)
         override fun onGutterTapped(x: Int, y: Int): Boolean = this@EditorView.onGutterTapped(x, y)
+        override fun onGutterLongPressed(y: Int): Boolean =
+            gutterLongClickListener?.onGutterClick(textLayout.getBufferLine(rowAtY(y))) ?: false
         override fun onFoldMarkerTapped(x: Int, y: Int): Boolean = structure.onTap(x, y)
         override fun onTextTapped(x: Int, y: Int): Boolean = this@EditorView.onTextTapped(x - scrollX, y - scrollY)
         
