@@ -58,8 +58,18 @@ internal object ProjectDiscovery {
     /** Löscht den Projektordner samt Inhalt, aber nur innerhalb von [root]. Liefert `true`, wenn er danach nicht mehr existiert. */
     fun deleteProject(root: File, project: File): Boolean {
         if (!isInsideRoot(root, project)) return false
-        project.deleteRecursively()
+        // Nicht File.deleteRecursively: Dessen Baumdurchlauf bricht mit AssertionError ab, wenn ein Ordner während des
+        // Löschens verschwindet oder ein Verweis ist (laufender Gradle-Daemon, Build-Ordner, Symlinks).
+        deleteTree(project)
         return !project.exists()
+    }
+
+    // Verweise selbst löschen (nie ihr Ziel), Ordner von unten nach oben; Fehler einzelner Einträge überspringen.
+    private fun deleteTree(file: File) {
+        val path = file.toPath()
+        val isLink = runCatching { java.nio.file.Files.isSymbolicLink(path) }.getOrDefault(false)
+        if (!isLink && file.isDirectory) file.listFiles()?.forEach(::deleteTree)
+        runCatching { java.nio.file.Files.deleteIfExists(path) }
     }
 
     /** Normalisiert den Pfad für den Vergleich. */

@@ -1661,7 +1661,34 @@ class EditorViewModel @Inject constructor(
         val range = LspRange(LspPosition(0, 0), LspPosition(lastLine, text.length - text.lastIndexOf('\n') - 1))
         val fromServer = lspClient.requestInlayHints(path, range).getOrDefault(emptyList())
         val resources = if (filter.resources) resourceHints(path, text) else emptyList()
-        return InlayHintRules.apply(fromServer + resources, filter)
+        // Server ohne Parameternamen (kmp-lsp): aus der Signaturhilfe ergänzen, wie Android Studio
+        val needParameters = filter.parameters && fromServer.none { it.kind == com.codeforge.core.domain.model.LspInlayHintKind.PARAMETER }
+        val parameters = if (needParameters) parameterHints(path, text) else emptyList()
+        return InlayHintRules.apply(fromServer + resources + parameters, filter)
+    }
+
+    // Parameternamen vor Argumenten über textDocument/signatureHelp; nur Kotlin/Java, Aufrufe nahe dem Cursor zuerst.
+    private suspend fun parameterHints(path: String, text: String): List<com.codeforge.core.domain.model.LspInlayHint> {
+        if (PARAMETER_HINT_EXTENSIONS.none { path.endsWith(it) }) return emptyList()
+        val hints = com.codeforge.core.domain.android.ParameterHints
+        val positionOf = hints.positions(text)
+        val caret = lastCaret?.cursor ?: 0
+        val labelsByCall = HashMap<String, List<String>?>()
+        return hints.calls(text)
+            .sortedBy { kotlin.math.abs(it.openParen - caret) }
+            .take(hints.MAX_CALLS)
+            .flatMap { call ->
+                val labels = labelsByCall.getOrPut("${call.callee}/${call.args.size}") {
+                    signatureLabels(path, positionOf(call.openParen + 1), call.args.size)
+                }
+                labels?.let { hints.hints(call, it, positionOf) }.orEmpty()
+            }
+    }
+
+    private suspend fun signatureLabels(path: String, position: LspPosition, argCount: Int): List<String>? {
+        val help = lspClient.requestSignatureHelp(path, position).getOrNull()
+        val active = help?.signatures?.getOrNull(help.activeSignature)?.takeIf { it.parameters.size >= argCount }
+        return (active ?: help?.signatures?.firstOrNull { it.parameters.size >= argCount })?.parameters
     }
 
     // Ressourcenwerte für XML, Kotlin und Java aus res/values* des Moduls (zwischengespeichert je res-Ordner).
@@ -2598,6 +2625,7 @@ class EditorViewModel @Inject constructor(
         private const val MAX_RUN_LINES = 2_000
         private const val TEST_DISCOVERY_DEBOUNCE_MS = 400L
         private const val INLAY_HINT_DEBOUNCE_MS = 600L
+        private val PARAMETER_HINT_EXTENSIONS = listOf(".kt", ".kts", ".java")
         private const val MAX_RUN_LINE = 2_000
         private const val CANCELLED_EXIT = 130
         private const val QUICK_OPEN_LIMIT = 100
