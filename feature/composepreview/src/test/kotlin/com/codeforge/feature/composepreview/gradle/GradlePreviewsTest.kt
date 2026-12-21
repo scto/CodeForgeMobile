@@ -30,10 +30,10 @@ class GradlePreviewsTest {
         val module = GradlePreviews.locate(src.path)!!
         assertEquals(":feature:home", module.gradlePath)
         assertEquals(
-            ":feature:home:composePreviewRenderAll -PcomposePreview.tier=fast --init-script ${GradlePreviews.INIT_SCRIPT}",
+            ":feature:home:composePreviewRenderAll -PcomposePreview.tier=fast --init-script ${GradlePreviews.INIT_SCRIPT} --no-configuration-cache",
             GradlePreviews.renderCommand(module)
         )
-        assertEquals("composePreviewRenderAll -PcomposePreview.tier=full --init-script ${GradlePreviews.INIT_SCRIPT}",
+        assertEquals("composePreviewRenderAll -PcomposePreview.tier=full --init-script ${GradlePreviews.INIT_SCRIPT} --no-configuration-cache",
             GradlePreviews.renderCommand(module.copy(gradlePath = ":"), full = true))
         assertNull(GradlePreviews.locate(tmp.newFolder("loose").resolve("A.kt").path))
     }

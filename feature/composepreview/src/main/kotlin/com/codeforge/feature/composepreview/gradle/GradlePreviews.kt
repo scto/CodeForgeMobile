@@ -39,6 +39,10 @@ object GradlePreviews {
     /** Init-Skript relativ zum Projekt (unter `.gradle/`, das ohnehin nicht eingecheckt wird). */
     const val INIT_SCRIPT = ".gradle/codeforge/compose-preview.init.gradle.kts"
 
+    // Das Init-Skript registriert Aufgaben zur Laufzeit; mit `org.gradle.configuration-cache=true` im Projekt
+    // scheitert das. Nur die Vorschau-Läufe schalten den Cache ab, normale Builds behalten ihn.
+    private const val PREVIEW_FLAGS = "--init-script $INIT_SCRIPT --no-configuration-cache"
+
     /** Plugin-Version, auf die das mitgelieferte Init-Skript festgelegt ist. */
     const val PLUGIN_VERSION = "2.104.0"
 
@@ -77,7 +81,7 @@ object GradlePreviews {
     /** Gradle-Aufruf: alle Vorschauen des Moduls rendern ([full] auch teure Aufnahmen wie GIFs). */
     fun renderCommand(module: GradlePreviewModule, full: Boolean = false): String {
         val tier = if (full) "full" else "fast"
-        return "${task(module, "composePreviewRenderAll")} -PcomposePreview.tier=$tier --init-script $INIT_SCRIPT"
+        return "${task(module, "composePreviewRenderAll")} -PcomposePreview.tier=$tier $PREVIEW_FLAGS"
     }
 
     /**
@@ -85,11 +89,11 @@ object GradlePreviews {
      * (`composePreviewDaemonStart`) und das Manifest (`composePreviewDiscover`, kompiliert dabei das Modul).
      */
     fun daemonBootstrapCommand(module: GradlePreviewModule): String =
-        "${task(module, "composePreviewDaemonStart")} ${task(module, "composePreviewDiscover")} --init-script $INIT_SCRIPT"
+        "${task(module, "composePreviewDaemonStart")} ${task(module, "composePreviewDiscover")} $PREVIEW_FLAGS"
 
     /** Gradle-Aufruf, der nur das Modul kompiliert (wenn der Daemon nicht selbst kompilieren kann). */
     fun compileCommand(module: GradlePreviewModule): String =
-        "${task(module, "composePreviewCompile")} --init-script $INIT_SCRIPT"
+        "${task(module, "composePreviewCompile")} $PREVIEW_FLAGS"
 
     private fun task(module: GradlePreviewModule, name: String): String =
         if (module.gradlePath == ":") name else "${module.gradlePath}:$name"

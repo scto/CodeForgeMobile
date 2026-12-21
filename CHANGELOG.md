@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Genaue Vorschau mit Configuration Cache** – Projekte mit `org.gradle.configuration-cache=true` scheiterten, weil das
+  Init-Skript der Vorschau Aufgaben zur Laufzeit registriert. Die Vorschau-Läufe nutzen jetzt `--no-configuration-cache`,
+  normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
+
 ## [3.15.18] - 2026-12-21
 
 ### Neu / Added
