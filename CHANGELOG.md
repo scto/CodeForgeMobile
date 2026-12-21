@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.17] - 2026-12-21
+
 ### Neu / Added
 - **Workflows „Lint“ und „Detekt“** – manuell startbar mit Auswahl `check`/`fix` (Lint: Android Lint `lintDebug`/`lintFix`,
   ktlint `ktlintCheck`/`ktlintFormat`; Detekt: `detekt`, `detekt -PdetektAutoCorrect=true`, `detektBaseline`), optional
