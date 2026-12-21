@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.18] - 2026-12-21
+
 ### Neu / Added
 - **Klonen: Branch und Submodule** – Im Klon-Dialog lässt sich der Branch wählen (Eingabe oder „Branches laden“ per
   `ls-remote`, Standard-Branch markiert; leer = Standard) und per Schalter „Submodule mitklonen“ rekursiv klonen.
