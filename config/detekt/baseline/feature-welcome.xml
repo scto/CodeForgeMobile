@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>BracesOnIfStatements:WelcomeScreen.kt:else</ID>
     <ID>BracesOnWhenStatements:WelcomeScreen.kt:when</ID>
     <ID>CascadingCallWrapping:WelcomeScreen.kt:takeIf { it.isNotBlank() }</ID>
     <ID>DocumentationOverPrivateFunction:ProjectDiscovery.kt:ProjectDiscovery$private fun countModules: Int</ID>
@@ -24,6 +23,5 @@
     <ID>UnderscoresInNumericLiterals:WelcomeViewModelTest.kt:WelcomeViewModelTest$172800000</ID>
     <ID>UnderscoresInNumericLiterals:WelcomeViewModelTest.kt:WelcomeViewModelTest$600000</ID>
     <ID>UnderscoresInNumericLiterals:WelcomeViewModelTest.kt:WelcomeViewModelTest$7200000</ID>
-    <ID>UnnecessaryParentheses:WelcomeScreen.kt:({ onDeleteProject(project) })</ID>
   </CurrentIssues>
 </SmellBaseline>

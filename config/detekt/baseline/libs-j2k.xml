@@ -18,7 +18,6 @@
     <ID>ExpressionBodySyntax:J2kRepositoryImpl.kt:J2kRepositoryImpl$return scanner.createPlan(projectPath)</ID>
     <ID>ExpressionBodySyntax:J2kRepositoryImpl.kt:J2kRepositoryImpl$return scanner.scanProject(projectPath)</ID>
     <ID>ExpressionBodySyntax:JavaToKotlinConverterImpl.kt:JavaToKotlinConverterImpl$return when (javaType) { "int" -> "Int" "long" -> "Long" "double" -> "Double" "float" -> "Float" "boolean" -> "Boolean" "byte" -> "Byte" "short" -> "Short" "char" -> "Char" "void" -> "Unit" "Object" -> "Any" "String[]" -> "Array&lt;String>" "int[]" -> "IntArray" "long[]" -> "LongArray" else -> { if (javaType.startsWith("List&lt;")) javaType else if (javaType.startsWith("Map&lt;")) javaType else if (javaType.startsWith("Set&lt;")) javaType else javaType } }</ID>
-    <ID>ExpressionBodySyntax:ProjectLanguageScannerImpl.kt:ProjectLanguageScannerImpl$return try { file.bufferedReader().useLines { lines -> lines.count { it.isNotBlank() } } } catch (_: Exception) { 0 }</ID>
     <ID>ExpressionBodySyntax:VersionCatalogMigratorImpl.kt:VersionCatalogMigratorImpl$return makeAlias(group, artifact).replace("-", "")</ID>
     <ID>FunctionNameMaxLength:JavaToKotlinConverterTest.kt:JavaToKotlinConverterTest$@Test fun testConvertSimpleClassWithFieldsAndMethods</ID>
     <ID>FunctionNameMaxLength:ProjectLanguageScannerTest.kt:ProjectLanguageScannerTest$@Test fun testScanProjectExcludesBuildAndBackupDirs</ID>

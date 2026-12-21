@@ -6,7 +6,6 @@
     <ID>BracesOnWhenStatements:ProjectWorkspaceRoute.kt:when</ID>
     <ID>ClassOrdering:CodeForgeApplication.kt:CodeForgeApplication$Companion</ID>
     <ID>CognitiveComplexMethod:CodeForgeNavHost.kt:@Composable fun CodeForgeNavHost</ID>
-    <ID>CognitiveComplexMethod:IdeProgressFlashbar.kt:@Composable private fun ProgressLine</ID>
     <ID>CognitiveComplexMethod:ProjectWorkspaceRoute.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProjectWorkspaceRoute</ID>
     <ID>CognitiveComplexMethod:WorkspaceDrawer.kt:@Composable fun WorkspaceDrawer</ID>
     <ID>CyclomaticComplexMethod:ProjectWorkspaceRoute.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProjectWorkspaceRoute</ID>

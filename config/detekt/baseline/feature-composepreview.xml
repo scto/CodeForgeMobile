@@ -246,7 +246,6 @@
     <ID>FunctionOnlyReturningConstant:KtParser.kt:KtParser$private fun peekNlIsRange: Boolean</ID>
     <ID>FunctionOnlyReturningConstant:PreviewMethodLookupTest.kt:@Suppress("unused") fun publicPreviewSample: String</ID>
     <ID>FunctionOnlyReturningConstant:PreviewMethodLookupTest.kt:@Suppress("unused") private fun privatePreviewSample: String</ID>
-    <ID>LargeClass:ComposePreviewRendererImpl.kt:ComposePreviewRendererImpl : ComposePreviewRenderer</ID>
     <ID>LargeClass:Interpreter.kt:Interpreter</ID>
     <ID>LargeClass:KtParser.kt:KtParser</ID>
     <ID>LongMethod:CompilerRuntimeProviderImpl.kt:HttpCompilerRuntimeDownloader$override suspend fun download: Result&lt;File></ID>

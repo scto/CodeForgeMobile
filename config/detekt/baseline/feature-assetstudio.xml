@@ -20,9 +20,6 @@
     <ID>OutdatedDocumentation:AssetFilePlanner.kt:AssetFilePlanner$fun planAdaptiveIcon: List&lt;PlannedFile></ID>
     <ID>OutdatedDocumentation:VectorXmlWriter.kt:VectorXmlWriter$fun toXml: String</ID>
     <ID>ReturnCount:AssetFilePlanner.kt:AssetFilePlanner$fun findResDir: File?</ID>
-    <ID>TrimMultilineRawString:AssetFilePlanner.kt:AssetFilePlanner$"""&lt;?xml version="1.0" encoding="utf-8"?> &lt;adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"> &lt;background android:drawable="@color/${name}_background" /> &lt;foreground android:drawable="@drawable/${name}_foreground" /> &lt;monochrome android:drawable="@drawable/${name}_foreground" /> &lt;/adaptive-icon> """</ID>
-    <ID>TrimMultilineRawString:AssetFilePlanner.kt:AssetFilePlanner$"""&lt;?xml version="1.0" encoding="utf-8"?> &lt;inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/$fgName" android:insetLeft="$inset%" android:insetTop="$inset%" android:insetRight="$inset%" android:insetBottom="$inset%" /> """</ID>
-    <ID>TrimMultilineRawString:AssetFilePlanner.kt:AssetFilePlanner$"""&lt;?xml version="1.0" encoding="utf-8"?> &lt;resources> &lt;color name="${name}_background">${colorHex(backgroundArgb)}&lt;/color> &lt;/resources> """</ID>
     <ID>UndocumentedPublicClass:IconRenderer.kt:IconRenderer.Motif$Raster : Motif</ID>
     <ID>UndocumentedPublicClass:IconRenderer.kt:IconRenderer.Motif$Vector : Motif</ID>
     <ID>UnnecessaryBackticks:AssetStudioLogicTest.kt:AssetStudioLogicTest$`Anzeigenamen`</ID>

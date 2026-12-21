@@ -55,22 +55,18 @@
     <ID>FunctionNameMaxLength:ProcFsTest.kt:ProcFsTest$@Test fun `descendants follow the process tree`</ID>
     <ID>FunctionNameMaxLength:ProcFsTest.kt:ProcFsTest$@Test fun `ppid survives process names with spaces and parentheses`</ID>
     <ID>LongMethod:LspFakeServerTest.kt:LspFakeServerTest$@Test fun `test all LSP requests and responses roundtrip through fake server`</ID>
-    <ID>LongMethod:LspServerSession.kt:LspServerSession$suspend fun start: Result&lt;Unit></ID>
     <ID>LongMethod:LspWorkspaceEditApplier.kt:LspWorkspaceEditApplier$suspend fun apply: Result&lt;AppliedEditResult></ID>
     <ID>LoopWithTooManyJumpStatements:LspFakeServerTest.kt:LspFakeServerTest$while</ID>
     <ID>ReturnCount:LspClientRepositoryImpl.kt:LspClientRepositoryImpl$private fun findOrCreateRoutingForOpen: LspServerSession?</ID>
     <ID>ReturnCount:LspClientRepositoryImpl.kt:LspClientRepositoryImpl$private fun sessionForPath: LspServerSession?</ID>
     <ID>ReturnCount:LspJsonMapper.kt:internal fun parseFileOperation: LspFileOperation?</ID>
     <ID>ReturnCount:LspRpcConnection.kt:LspRpcConnection.Companion$fun readMessage: JsonObject?</ID>
-    <ID>StringLiteralDuplication:LspJsonMapper.kt:"character"</ID>
-    <ID>StringLiteralDuplication:LspJsonMapper.kt:"command"</ID>
     <ID>StringLiteralDuplication:LspJsonMapper.kt:"label"</ID>
     <ID>StringLiteralDuplication:LspJsonMapper.kt:"range"</ID>
     <ID>StringLiteralDuplication:LspJsonMapper.kt:"textDocument"</ID>
     <ID>StringLiteralDuplication:LspRpcConnection.kt:LspRpcConnection$"jsonrpc"</ID>
     <ID>StringLiteralDuplication:LspRpcConnection.kt:LspRpcConnection$"method"</ID>
     <ID>StringLiteralDuplication:LspRpcConnection.kt:LspRpcConnection$"params"</ID>
-    <ID>StringLiteralDuplication:LspServerSession.kt:LspServerSession$"dynamicRegistration"</ID>
     <ID>StringLiteralDuplication:LspServerSession.kt:LspServerSession$"file://$path"</ID>
     <ID>StringLiteralDuplication:LspServerSession.kt:LspServerSession$"position"</ID>
     <ID>StringLiteralDuplication:LspServerSession.kt:LspServerSession$"range"</ID>

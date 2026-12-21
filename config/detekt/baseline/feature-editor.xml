@@ -47,7 +47,6 @@
     <ID>CognitiveComplexMethod:EditorScreen.kt:@Composable private fun EditorToolbar</ID>
     <ID>CognitiveComplexMethod:EditorScreen.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable fun EditorRoute</ID>
     <ID>CognitiveComplexMethod:EditorSearchBar.kt:@Composable fun EditorSearchBar</ID>
-    <ID>CognitiveComplexMethod:EditorSymbolBar.kt:@Composable fun EditorSymbolBar</ID>
     <ID>CognitiveComplexMethod:EditorSymbolBar.kt:@Composable private fun SymbolKey</ID>
     <ID>CognitiveComplexMethod:EditorViewModel.kt:EditorViewModel$fun onEvent</ID>
     <ID>CognitiveComplexMethod:EditorViewModel.kt:EditorViewModel$private fun acceptAiProposedChange</ID>
@@ -63,7 +62,6 @@
     <ID>CognitiveComplexMethod:TestTargetScanner.kt:TestTargetScanner$fun scan: List&lt;TestTarget></ID>
     <ID>CognitiveComplexMethod:TestTargetScanner.kt:TestTargetScanner$internal fun sanitizeCode: List&lt;String></ID>
     <ID>CognitiveComplexMethod:TreeSitterGrammarTest.kt:TreeSitterGrammarTest$@Test fun kotlinLocalsQueryExistsAndValidStructure</ID>
-    <ID>CollapsibleIfStatements:TestTargetScanner.kt:TestTargetScanner$if (funMatch != null) { if (pendingTestAnnotation) { val fullClass = if (packageName.isNotEmpty()) "$packageName.$currentClassName" else currentClassName val filterTarget = if (fullClass.isNotEmpty()) "$fullClass.$funMatch" else funMatch targets.add( TestTarget( line = lineIdx, label = funMatch, filterTarget = filterTarget, isClass = false ) ) pendingTestAnnotation = false } }</ID>
     <ID>ComplexCondition:EditorScreen.kt:isShift &amp;&amp; uiState.doubleShiftPalette &amp;&amp; event.nativeKeyEvent.repeatCount == 0 &amp;&amp; !event.isCtrlPressed &amp;&amp; !event.isAltPressed &amp;&amp; !event.isMetaPressed</ID>
     <ID>ComplexCondition:EditorViewModel.kt:EditorViewModel$!forceOverwrite &amp;&amp; currentContent != null &amp;&amp; change.originalContent.isNotBlank() &amp;&amp; currentContent != change.originalContent</ID>
     <ID>ComplexCondition:LspAwareLanguage.kt:start > 0 &amp;&amp; (line[start - 1].isLetterOrDigit() || line[start - 1] == '_' || line[start - 1] == '$')</ID>
@@ -80,7 +78,6 @@
     <ID>CyclomaticComplexMethod:TestTargetScanner.kt:TestTargetScanner$fun scan: List&lt;TestTarget></ID>
     <ID>CyclomaticComplexMethod:TestTargetScanner.kt:TestTargetScanner$internal fun sanitizeCode: List&lt;String></ID>
     <ID>DataClassContainsFunctions:EditorContract.kt:EditorUiState$private fun filterSymbols: List&lt;LspDocumentSymbol></ID>
-    <ID>DocumentationOverPrivateFunction:EditorController.kt:EditorController$private fun replaceRange</ID>
     <ID>DocumentationOverPrivateFunction:EditorOverlay.kt:@Composable private fun ColorSwatch</ID>
     <ID>DocumentationOverPrivateFunction:EditorViewModel.kt:EditorViewModel$@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class) private fun observeUpdateAnnotations</ID>
     <ID>DocumentationOverPrivateFunction:EditorViewModel.kt:EditorViewModel$@OptIn(kotlinx.coroutines.FlowPreview::class) private fun observeGitGutter</ID>
@@ -93,7 +90,6 @@
     <ID>DocumentationOverPrivateFunction:EditorViewModel.kt:EditorViewModel$private suspend fun persistDirty: Boolean</ID>
     <ID>DocumentationOverPrivateFunction:ImeAwareAutoCompletion.kt:ImeAwareAutoCompletion$private fun visibleEditorHeight: Int</ID>
     <ID>DocumentationOverPrivateFunction:SoraCodeEditor.kt:private fun emphasizeBracketPair</ID>
-    <ID>DocumentationOverPrivateProperty:EditorLanguageFactory.kt:/** `true`, sobald TreeSitterLanguageSupport ein tsTheme-Mapping (Farben je Capture) setzt. */ private const val TREE_SITTER_THEMED = false</ID>
     <ID>DocumentationOverPrivateProperty:EditorViewModel.kt:EditorViewModel$/** * WICHTIG: Eigenschaften, auf die in Coroutinen zugegriffen wird, die im `init`-Block gestartet * werden (wie z. B. in [observeUpdateAnnotations]), MÜSSEN VOR dem `init`-Block deklariert werden! * * Grund: `viewModelScope.launch` verwendet zur Laufzeit `Dispatchers.Main.immediate`. Läuft der * Aufrufer auf dem Main-Thread (wie bei der Instanziierung des ViewModels via Hilt/Compose), * wird der Coroutinen-Block SOFORT synchron innerhalb des Konstruktors ausgeführt. * Da Kotlin Eigenschaften streng in Deklarationsreihenfolge initialisiert, sind Eigenschaften, * die unterhalb von `init` deklariert sind, zu diesem Zeitpunkt noch `null` im Java-Bytecode. */ private val projectRoot = MutableStateFlow&lt;String?>(null)</ID>
     <ID>DocumentationOverPrivateProperty:EditorViewModel.kt:EditorViewModel$/** Dokumentversion je Pfad, für LSP `textDocument/didChange` (versionierte Syncs). */ private val documentVersions = mutableMapOf&lt;String, Int>()</ID>
     <ID>DocumentationOverPrivateProperty:EditorViewModel.kt:EditorViewModel$/** Gecachte AppSettings für Format on Save etc. */ private var currentAppSettings: AppSettings? = null</ID>
@@ -219,8 +215,6 @@
     <ID>StringShouldBeRawString:MergeConflictsTest.kt:MergeConflictsTest$"a\nours1\nours2\nz\n"</ID>
     <ID>StringShouldBeRawString:MergeConflictsTest.kt:MergeConflictsTest$"a\ntheirs\nz\n"</ID>
     <ID>StringShouldBeRawString:MergeConflictsTest.kt:MergeConflictsTest$"x\nmid\n&lt;&lt;&lt;&lt;&lt;&lt;&lt; A\n1\n=======\n2\n>>>>>>> B"</ID>
-    <ID>StringShouldBeRawString:PasteReindentTest.kt:PasteReindentTest$"listOf(\n 1,\n 2\n )"</ID>
-    <ID>StringShouldBeRawString:PasteReindentTest.kt:PasteReindentTest$"listOf(\n\t1,\n\t2\n)"</ID>
     <ID>StringShouldBeRawString:TextMateManifestTest.kt:TextMateManifestTest$"\"grammar\"\\s*:\\s*\"([^\"]+)\""</ID>
     <ID>StringShouldBeRawString:TextMateManifestTest.kt:TextMateManifestTest$"\"languageConfiguration\"\\s*:\\s*\"([^\"]+)\""</ID>
     <ID>StringShouldBeRawString:TextMateManifestTest.kt:TextMateManifestTest$"\"scopeName\"\\s*:\\s*\"([^\"]+)\""</ID>
@@ -232,7 +226,6 @@
     <ID>TooGenericExceptionThrown:LspSessionControllerTest.kt:LspSessionControllerTest.FakeLspServerResolver$throw RuntimeException("Resolver error")</ID>
     <ID>TooManyFunctions:EditorController.kt:EditorController</ID>
     <ID>UndocumentedPublicClass:EditorOverlay.kt:OverlayItem$Swatch : OverlayItem</ID>
-    <ID>UndocumentedPublicClass:EditorOverlay.kt:OverlayItem$TestRunChip : OverlayItem</ID>
     <ID>UndocumentedPublicClass:EditorOverlay.kt:OverlayItem$UpdateChip : OverlayItem</ID>
     <ID>UndocumentedPublicFunction:EditorLanguageFactory.kt:EditorLanguageType.Companion$fun fromPath: EditorLanguageType</ID>
     <ID>UndocumentedPublicFunction:EditorViewModel.kt:EditorViewModel.Companion$fun languageIdFor: String</ID>

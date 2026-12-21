@@ -22,7 +22,6 @@
     <ID>ComplexCondition:AgentViewModel.kt:AgentViewModel$saved.isEmpty() || session !== current || _state.value.items.isNotEmpty() || _state.value.running</ID>
     <ID>CyclomaticComplexMethod:AgentViewModel.kt:AgentViewModel$private suspend fun runTurn</ID>
     <ID>DocumentationOverPrivateFunction:AgentIdeAdapters.kt:LspAgentCodeIntel$private suspend fun &lt;T> withDocument: T</ID>
-    <ID>DocumentationOverPrivateFunction:AgentScreen.kt:@Composable private fun DiffView</ID>
     <ID>DocumentationOverPrivateFunction:AgentViewModel.kt:AgentViewModel$private fun llmFor: com.codeforge.libs.agent.LlmClient</ID>
     <ID>DocumentationOverPrivateFunction:AgentViewModel.kt:AgentViewModel$private fun pluginTools: List&lt;AgentTool></ID>
     <ID>DocumentationOverPrivateFunction:AgentViewModel.kt:AgentViewModel$private fun registryFor: AgentToolRegistry?</ID>

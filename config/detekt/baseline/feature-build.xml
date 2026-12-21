@@ -6,8 +6,6 @@
     <ID>BracesOnIfStatements:BuildContract.kt:BuildUiState$else</ID>
     <ID>BracesOnIfStatements:BuildContract.kt:BuildUiState$if</ID>
     <ID>BracesOnIfStatements:BuildViewModel.kt:BuildViewModel$else</ID>
-    <ID>BracesOnIfStatements:LogcatTab.kt:else</ID>
-    <ID>BracesOnIfStatements:LogcatTab.kt:if</ID>
     <ID>BracesOnWhenStatements:BuildViewModel.kt:BuildViewModel$when</ID>
     <ID>ClassOrdering:BuildViewModel.kt:BuildViewModel$constructor</ID>
     <ID>CognitiveComplexMethod:ApkAnalyzerRepositoryImpl.kt:ApkAnalyzerRepositoryImpl$private fun extractMetadata: ApkDetailedMetadata?</ID>
@@ -15,13 +13,9 @@
     <ID>CognitiveComplexMethod:ApkAnalyzerScreen.kt:@Composable private fun ComponentsTab</ID>
     <ID>CognitiveComplexMethod:ApkAnalyzerScreen.kt:@Composable private fun SignatureStatusCard</ID>
     <ID>CognitiveComplexMethod:ApkInstallSection.kt:@Composable fun ApkInstallSection</ID>
-    <ID>CognitiveComplexMethod:BuildScreen.kt:@Composable fun BuildPanel</ID>
     <ID>CognitiveComplexMethod:BuildViewModel.kt:BuildViewModel$fun runTests</ID>
     <ID>CognitiveComplexMethod:BuildViewModel.kt:BuildViewModel$fun startBuild</ID>
-    <ID>CognitiveComplexMethod:BuildViewModel.kt:BuildViewModel$private fun detectModules</ID>
-    <ID>CognitiveComplexMethod:LogcatTab.kt:@Composable private fun LogcatActionBar</ID>
     <ID>CognitiveComplexMethod:LogcatTab.kt:@Composable private fun LogcatSourceDialog</ID>
-    <ID>CognitiveComplexMethod:LogcatTab.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun LogcatFilterBar</ID>
     <ID>CognitiveComplexMethod:ProblemsTab.kt:@Composable private fun ProblemItem</ID>
     <ID>CognitiveComplexMethod:TestDetailSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TestDetailSheet</ID>
     <ID>CognitiveComplexMethod:TestsTab.kt:@Composable fun TestsTab</ID>
@@ -30,10 +24,8 @@
     <ID>CyclomaticComplexMethod:ApkInstallSection.kt:@Composable fun ApkInstallSection</ID>
     <ID>CyclomaticComplexMethod:BuildViewModel.kt:BuildViewModel$fun startBuild</ID>
     <ID>CyclomaticComplexMethod:TestDetailSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TestDetailSheet</ID>
-    <ID>DocumentationOverPrivateFunction:BuildScreen.kt:@Composable private fun TabActionsBar</ID>
     <ID>DocumentationOverPrivateFunction:BuildViewModel.kt:BuildViewModel$private fun autoLoadTasks</ID>
     <ID>DocumentationOverPrivateFunction:BuildViewModel.kt:BuildViewModel$private fun sendTabText</ID>
-    <ID>ExpressionBodySyntax:ApkAnalyzerRepositoryImpl.kt:ApkAnalyzerRepositoryImpl$return try { val env = try { TermuxEnvironment.environment() } catch (_: Exception) { emptyMap() } val process = processLauncher(command, env, File(".")) val reader = BufferedReader(InputStreamReader(process.inputStream, Charsets.UTF_8)) val output = StringBuilder() val completed = process.waitFor(timeoutSeconds, TimeUnit.SECONDS) if (completed) { reader.forEachLine { line -> output.appendLine(line) } ProcessRunResult(process.exitValue(), output.toString()) } else { process.destroyForcibly() ProcessRunResult(-1, "Timeout nach $timeoutSeconds s") } } catch (e: Exception) { ProcessRunResult(-1, e.message ?: "Ausführungsfehler") }</ID>
     <ID>ExpressionBodySyntax:ApkAnalyzerViewModelTest.kt:ApkAnalyzerViewModelTest$return ApkAnalysisResult( apkFile = file, fileName = file.name, fileSizeBytes = 1024L, totalCompressedSize = entries.sumOf { it.compressedSize }, totalUncompressedSize = entries.sumOf { it.uncompressedSize }, entries = entries, sections = emptyList(), topEntries = entries, abiSummaries = emptyList() )</ID>
     <ID>ExpressionBodySyntax:BuildViewModelTest.kt:BuildViewModelTest.FakeTestRunnerRepository$return _lastRunResult.value</ID>
     <ID>ExpressionBodySyntax:BuildViewModelTest.kt:BuildViewModelTest.FakeTestRunnerRepository$return runTaskFlow</ID>
@@ -74,14 +66,11 @@
     <ID>LongMethod:BuildViewModel.kt:BuildViewModel$fun startBuild</ID>
     <ID>LoopWithTooManyJumpStatements:GradleTaskListParser.kt:GradleTaskListParser$for</ID>
     <ID>MultilineRawStringIndentation:TestRunnerRepositoryTest.kt:TestRunnerRepositoryTest$""" &lt;?xml version="1.0" encoding="UTF-8"?> &lt;testsuite name="com.example.SampleTest" tests="1" skipped="0" failures="0" errors="0" time="0.05"> &lt;testcase name="testSuccess" classname="com.example.SampleTest" time="0.05"/> &lt;/testsuite> """</ID>
-    <ID>NestedBlockDepth:BuildViewModel.kt:BuildViewModel$private fun detectModules</ID>
     <ID>OutdatedDocumentation:BuildTextActions.kt:BuildTextActions</ID>
     <ID>ReturnCount:ApkAnalyzerRepositoryImpl.kt:ApkAnalyzerRepositoryImpl$private fun extractFromPackageManager: ApkDetailedMetadata?</ID>
     <ID>ReturnCount:BuildViewModel.kt:BuildViewModel$private fun onBuildSucceeded</ID>
     <ID>ReturnCount:TestRunnerRepositoryImpl.kt:TestRunnerRepositoryImpl$internal fun determineModuleGradlePath: String</ID>
     <ID>StringLiteralDuplication:BuildContract.kt:BuildUiState$"assembleDebug"</ID>
-    <ID>StringLiteralDuplication:BuildViewModel.kt:BuildViewModel$"build.gradle"</ID>
-    <ID>StringLiteralDuplication:BuildViewModel.kt:BuildViewModel$"build.gradle.kts"</ID>
     <ID>SwallowedException:BuildTextActions.kt:BuildTextActions$e: RuntimeException</ID>
     <ID>TooGenericExceptionCaught:ApkAnalyzerRepositoryImpl.kt:ApkAnalyzerRepositoryImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:BuildTextActions.kt:BuildTextActions$e: RuntimeException</ID>

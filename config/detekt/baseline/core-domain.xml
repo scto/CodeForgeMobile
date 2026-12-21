@@ -31,7 +31,6 @@
     <ID>ClassOrdering:GradleRunSettings.kt:GradleRunSettings$/** Eigene Flags (aus [extraArgs]) in Eingabereihenfolge, ohne Doppelte. */ val customFlags: List&lt;String> get() = extraArgs.split(WHITESPACE).filter { it.isNotEmpty() }.distinct()</ID>
     <ID>ClassOrdering:LspClientRepository.kt:LspClientRepository$/** * Handler für eingehende `workspace/applyEdit`-Anfragen vom Server. * Liefert true, wenn der WorkspaceEdit erfolgreich angewendet wurde. */ var applyEditHandler: (suspend (LspWorkspaceEdit) -> Boolean)?</ID>
     <ID>ClassOrdering:LspModels.kt:LspWorkspaceEdit$/** Alle Dateioperationen des Edits in Reihenfolge. */ val allFileOperations: List&lt;LspFileOperation> get() = documentChanges.mapNotNull { (it as? LspDocumentChange.FileOp)?.operation }</ID>
-    <ID>ClassOrdering:PluginBuildInfo.kt:PluginBuildInfo$private const val MAX_SIZE = 4096L</ID>
     <ID>ClassOrdering:ProjectsDirectoryProvider.kt:ProjectsDirectoryProvider$/** * Absoluter Pfad des Stammverzeichnisses. */ val projectsRootPath: String get() = getProjectsRoot().absolutePath</ID>
     <ID>ClassOrdering:ProjectsDirectoryProvider.kt:ProjectsDirectoryProvider$Companion</ID>
     <ID>ClassOrdering:SandboxPolicyTest.kt:SandboxPolicyTest$private val ok = """{"id":"a.b","name":"A","version":"1","apiVersion":4,"sandbox":true,"entryPointClass":"a.B","permissions":["editor"]}"""</ID>
@@ -191,8 +190,6 @@
     <ID>FunctionNameMaxLength:PluginManifestParserTest.kt:PluginManifestParserTest$@Test fun `ungueltige ID, fehlende Felder, zu neue API und unbekannte Berechtigung scheitern`</ID>
     <ID>FunctionNameMaxLength:PluginManifestParserTest.kt:PluginManifestParserTest$@Test fun `v2 Manifest mit allen Contributions`</ID>
     <ID>FunctionNameMaxLength:PluginPermissionPolicyTest.kt:PluginPermissionPolicyTest$@Test fun `Ereignisse verlangen die passende Berechtigung`</ID>
-    <ID>FunctionNameMaxLength:PluginPermissionPolicyTest.kt:PluginPermissionPolicyTest$@Test fun `v1 Plugins behalten shell und lsp, brauchen aber commands explizit`</ID>
-    <ID>FunctionNameMaxLength:PluginPermissionPolicyTest.kt:PluginPermissionPolicyTest$@Test fun `v2 Plugins brauchen jede Berechtigung`</ID>
     <ID>FunctionNameMaxLength:PluginSignaturesTest.kt:PluginSignaturesTest$@Test fun `Update-Regel (Vertrauen beim ersten Mal)`</ID>
     <ID>FunctionNameMaxLength:PluginSignaturesTest.kt:PluginSignaturesTest$@Test fun `scripts plugin-sign py erzeugt gültige Signaturen`</ID>
     <ID>FunctionNameMaxLength:ProjectInputValidatorTest.kt:ProjectInputValidatorTest$@Test fun existingDirectoryAndBlankTarget</ID>
@@ -227,7 +224,6 @@
     <ID>FunctionNameMaxLength:TestCommandBuilderTest.kt:TestCommandBuilderTest$@Test fun defaultRootProjectCommandWithoutFilter</ID>
     <ID>FunctionNameMaxLength:TestCommandBuilderTest.kt:TestCommandBuilderTest$@Test fun specificModuleCommandWithoutFilter</ID>
     <ID>FunctionNameMaxLength:TestCommandBuilderTest.kt:TestCommandBuilderTest$@Test fun specificModuleWithReleaseVariant</ID>
-    <ID>FunctionNameMaxLength:TextMatePluginsValidTest.kt:TextMatePluginsValidTest$@Test fun `15 TextMate-Plugins sind gueltig und deklarativ`</ID>
     <ID>FunctionNameMaxLength:TextMatePluginsValidTest.kt:TextMatePluginsValidTest$@Test fun `Farbschema-Vorlage verweist auf ein vorhandenes TextMate-Theme`</ID>
     <ID>FunctionNameMaxLength:ThemePluginsValidTest.kt:ThemePluginsValidTest$@Test fun `alle 15 Theme-Plugins sind gueltig und deklarativ`</ID>
     <ID>FunctionNameMaxLength:ToolPluginsValidTest.kt:ToolPluginsValidTest$@Test fun `Bundles verweisen nur auf vorhandene Plugins`</ID>
@@ -389,7 +385,6 @@
     <ID>StringShouldBeRawString:TestCommandBuilderTest.kt:TestCommandBuilderTest$":feature:editor:testDebugUnitTest --tests \"com.example.FooTest.testA\" --tests \"com.example.BarTest.testB\""</ID>
     <ID>StringShouldBeRawString:TextMatePluginsValidTest.kt:TextMatePluginsValidTest$"com\\.codeforge\\.plugin\\.[a-z0-9-]+\\.theme"</ID>
     <ID>StringShouldBeRawString:ThemePluginsValidTest.kt:ThemePluginsValidTest$"com\\.codeforge\\.plugin\\.[a-z0-9-]+\\.theme"</ID>
-    <ID>StringShouldBeRawString:ToolPluginsValidTest.kt:ToolPluginsValidTest$"com\\.codeforge\\.plugin\\.[a-z0-9-]+\\.(formatter|lsp|bundle|tool)"</ID>
     <ID>StringShouldBeRawString:VsCodeSnippetJsonSerializerTest.kt:VsCodeSnippetJsonSerializerTest$"android.util.Log.d(\"TAG\", \"\$1\");"</ID>
     <ID>ThrowsCount:ApkZipAnalyzer.kt:ApkZipAnalyzer$@Throws(ApkAnalysisException::class) fun analyze: ApkAnalysisResult</ID>
     <ID>ThrowsCount:PluginManifestParser.kt:PluginManifestParser$private fun parseContributes: Contributes</ID>

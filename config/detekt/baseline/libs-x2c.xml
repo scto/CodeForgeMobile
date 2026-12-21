@@ -63,7 +63,6 @@
     <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun constraint: List&lt;String></ID>
     <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun linear: List&lt;String></ID>
     <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun modifierFor: String?</ID>
-    <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun recycler: List&lt;String></ID>
     <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun relative: List&lt;String></ID>
     <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun text: List&lt;String></ID>
     <ID>CognitiveComplexMethod:ComposeSession.kt:ComposeSession$private fun textField: List&lt;String></ID>

@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>BracesOnIfStatements:ComposeSourceAnalyzerImpl.kt:ComposeSourceAnalyzerImpl$if</ID>
     <ID>BracesOnIfStatements:GitRepositoryImpl.kt:GitRepositoryImpl$else</ID>
     <ID>BracesOnIfStatements:GitRepositoryImpl.kt:GitRepositoryImpl$if</ID>
     <ID>BracesOnIfStatements:PluginToolRunnerImpl.kt:PluginToolRunnerImpl$else</ID>
@@ -27,9 +26,7 @@
     <ID>ClassOrdering:ProjectsDirectoryProviderImpl.kt:ProjectsDirectoryProviderImpl$/** Datei mit dem Nutzer-Override (einfache Textdatei, damit der Zugriff synchron und ohne DataStore bleibt). */ private val overrideFile: File get() = File(context.filesDir, OVERRIDE_FILE_NAME)</ID>
     <ID>ClassOrdering:SnippetRepositoryImpl.kt:SnippetRepositoryImpl$constructor</ID>
     <ID>ClassOrdering:SnippetRepositoryImpl.kt:SnippetRepositoryImpl.Companion$val FALLBACK_BUILTIN_SNIPPETS = listOf( Snippet( name = "fun", prefix = "fun", scope = setOf("kotlin"), description = "Function declaration", body = "fun \${1:name}(\${2:params}): \${3:Unit} {\n \$0\n}", isBuiltin = true ), Snippet( name = "main", prefix = "main", scope = setOf("kotlin"), description = "Kotlin main entry point", body = "fun main(args: Array&lt;String>) {\n \$0\n}", isBuiltin = true ), Snippet( name = "composable", prefix = "composable", scope = setOf("kotlin"), description = "Jetpack Compose @Composable function", body = "@androidx.compose.runtime.Composable\nfun \${1:Name}(\n modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier\$0\n) {\n}", isBuiltin = true ), Snippet( name = "fori", prefix = "fori", scope = setOf("java"), description = "For loop with index", body = "for (int \${1:i} = 0; \${1:i} &lt; \${2:max}; \${1:i}++) {\n \$0\n}", isBuiltin = true ), Snippet( name = "linearlayout", prefix = "linearlayout", scope = setOf("xml"), description = "Android LinearLayout XML root", body = "&lt;LinearLayout\n xmlns:android=\"http://schemas.android.com/apk/res/android\"\n android:layout_width=\"\${1|match_parent,wrap_content|}\"\n android:layout_height=\"\${2|wrap_content,match_parent|}\"\n android:orientation=\"\${3|vertical,horizontal|}\">\n \$0\n&lt;/LinearLayout>", isBuiltin = true ) )</ID>
-    <ID>CognitiveComplexMethod:ApkInstallerRepositoryImpl.kt:ApkInstallerRepositoryImpl$override fun findApk: Result&lt;ApkMetadata></ID>
     <ID>CognitiveComplexMethod:ApkInstallerRepositoryImpl.kt:ApkInstallerRepositoryImpl$override fun installApk: Flow&lt;ApkInstallStatus></ID>
-    <ID>CognitiveComplexMethod:ComposeSourceAnalyzerImpl.kt:ComposeSourceAnalyzerImpl$override fun findComposables: List&lt;ComposableCandidate></ID>
     <ID>CognitiveComplexMethod:DependencyGraphRepositoryImpl.kt:DependencyGraphRepositoryImpl$override suspend fun loadGraph: Result&lt;DependencyGraph></ID>
     <ID>CognitiveComplexMethod:GitRepositoryImpl.kt:GitRepositoryImpl$override suspend fun applyHunks: Result&lt;Unit></ID>
     <ID>CognitiveComplexMethod:LegacyProjectMigratorImpl.kt:LegacyProjectMigratorImpl$override suspend fun migrateLegacyProjects: Result&lt;MigrationSummary></ID>
@@ -131,7 +128,6 @@
     <ID>InvalidPackageDeclaration:SafTreePathTest.kt:package com.codeforge.core.data.repository</ID>
     <ID>LargeClass:GitRepositoryImpl.kt:GitRepositoryImpl : GitRepository</ID>
     <ID>LongMethod:ApkInstallerRepositoryImpl.kt:ApkInstallerRepositoryImpl$override fun installApk: Flow&lt;ApkInstallStatus></ID>
-    <ID>LoopWithTooManyJumpStatements:ComposeSourceAnalyzerImpl.kt:ComposeSourceAnalyzerImpl$while</ID>
     <ID>LoopWithTooManyJumpStatements:GitRepositoryImpl.kt:GitRepositoryImpl$for</ID>
     <ID>LoopWithTooManyJumpStatements:WorkspaceRepositoryImpl.kt:WorkspaceRepositoryImpl$for</ID>
     <ID>MultilineRawStringIndentation:DependencyGraphRepositoryImplTest.kt:DependencyGraphRepositoryImplTest$""" include(":app") include(":core:domain") include(":libs:test-lib") """</ID>

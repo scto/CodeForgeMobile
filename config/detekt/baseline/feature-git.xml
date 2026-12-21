@@ -9,7 +9,6 @@
     <ID>BracesOnIfStatements:CommitViews.kt:if</ID>
     <ID>BracesOnIfStatements:ConflictEditor.kt:else</ID>
     <ID>BracesOnIfStatements:DiffViewer.kt:if</ID>
-    <ID>BracesOnIfStatements:GitPanel.kt:if</ID>
     <ID>BracesOnIfStatements:GitViewModel.kt:GitViewModel$else</ID>
     <ID>BracesOnIfStatements:GitViewModel.kt:GitViewModel$if</ID>
     <ID>BracesOnIfStatements:StashTab.kt:else</ID>
@@ -37,7 +36,6 @@
     <ID>CognitiveComplexMethod:GitViewModel.kt:GitViewModel$private fun applyConflict</ID>
     <ID>CognitiveComplexMethod:GitViewModel.kt:GitViewModel$private fun openConflict</ID>
     <ID>CognitiveComplexMethod:GitViewModel.kt:GitViewModel$private fun refresh</ID>
-    <ID>ComplexCondition:ChangesTab.kt:state.amend &amp;&amp; status != null &amp;&amp; status.upstream != null &amp;&amp; status.ahead == 0</ID>
     <ID>CyclomaticComplexMethod:ConflictEditor.kt:@Composable internal fun ConflictEditorDialog</ID>
     <ID>CyclomaticComplexMethod:ConflictEditor.kt:@Composable private fun ConflictBlock</ID>
     <ID>CyclomaticComplexMethod:GitDialogs.kt:@Composable internal fun GitDialogs</ID>

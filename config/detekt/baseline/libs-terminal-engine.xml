@@ -6,10 +6,6 @@
     <ID>BracesOnIfStatements:SdkScriptProtocol.kt:SdkScriptProtocol$else</ID>
     <ID>BracesOnIfStatements:SdkScriptProtocol.kt:SdkScriptProtocol$if</ID>
     <ID>BracesOnIfStatements:TerminalBackup.kt:TarReader$if</ID>
-    <ID>BracesOnIfStatements:TermuxScriptPackageRepository.kt:TermuxScriptPackageRepository$else</ID>
-    <ID>BracesOnIfStatements:TermuxScriptPackageRepository.kt:TermuxScriptPackageRepository$if</ID>
-    <ID>BracesOnIfStatements:TermuxScriptSdkRepository.kt:TermuxScriptSdkRepository$else</ID>
-    <ID>BracesOnIfStatements:TermuxScriptSdkRepository.kt:TermuxScriptSdkRepository$if</ID>
     <ID>BracesOnWhenStatements:TerminalBackup.kt:TerminalBackup$when</ID>
     <ID>CascadingCallWrapping:TermuxEnvironment.kt:TermuxEnvironment$joinToString(":")</ID>
     <ID>ClassOrdering:ScriptInstaller.kt:ScriptInstaller.Companion$/** Standard-Repo der eigenen Builds; per `sdk.conf` überschreibbar (siehe Skript). */ const val DEFAULT_REPO_URL = "@CODEFORGE_SDK_REPO@"</ID>

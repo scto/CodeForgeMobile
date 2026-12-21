@@ -17,7 +17,6 @@
     <ID>FunctionNameMaxLength:FluentTokensTest.kt:FluentTokensTest$@Test fun `fluent color scheme light and dark differentiate correctly`</ID>
     <ID>FunctionNameMaxLength:TextMateThemeCatalogTest.kt:TextMateThemeCatalogTest$@Test fun `auto resolves correctly for each ThemeMode and systemDark`</ID>
     <ID>FunctionNameMaxLength:TextMateThemeCatalogTest.kt:TextMateThemeCatalogTest$@Test fun `bundled themes appear in catalog`</ID>
-    <ID>FunctionNameMaxLength:TextMateThemeCatalogTest.kt:TextMateThemeCatalogTest$@Test fun `installed themes from extensions dir appear in catalog`</ID>
     <ID>FunctionNameMaxLength:TextMateThemeCatalogTest.kt:TextMateThemeCatalogTest$@Test fun `unknown stored value falls back to auto`</ID>
     <ID>FunctionNameMaxLength:TextMateThemeCatalogTest.kt:TextMateThemeCatalogTest$@Test fun `valid stored theme is preserved`</ID>
     <ID>MatchingDeclarationName:BastiSprite.kt:BastiVariant</ID>

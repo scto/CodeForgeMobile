@@ -25,7 +25,6 @@
     <ID>CognitiveComplexMethod:FileAgentWorkspace.kt:FileAgentWorkspace$override suspend fun searchText: List&lt;SearchHit></ID>
     <ID>CognitiveComplexMethod:HistoryCompactor.kt:HistoryCompactor$fun compact: List&lt;AgentMessage></ID>
     <ID>CognitiveComplexMethod:KeyFailover.kt:KeyFailoverClient$override fun stream: Flow&lt;LlmStreamEvent></ID>
-    <ID>CognitiveComplexMethod:LoopbackRedirect.kt:LoopbackRedirect$suspend fun await: Map&lt;String, String></ID>
     <ID>CognitiveComplexMethod:ProjectTools.kt:GradleProjectInfo$fun render: String</ID>
     <ID>CognitiveComplexMethod:ProjectTools.kt:GradleProjectInfo.Companion$private suspend fun walk</ID>
     <ID>CognitiveComplexMethod:TextDiff.kt:TextDiff$fun unified: String</ID>
