@@ -186,6 +186,9 @@ public final class TermuxDevEnvironment {
         List<String> entries = new ArrayList<>();
         String cmdlineTools = getSdkRoot() + "/cmdline-tools/latest/bin";
         if (new File(cmdlineTools).isDirectory()) entries.add(cmdlineTools);
+        // Programme aus Plugin-Downloads (kmp-lsp, ktfmt-Starter …): Verweise in $PREFIX/opt/plugin-deps/bin
+        String pluginBin = com.codeforge.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/opt/plugin-deps/bin";
+        if (new File(pluginBin).isDirectory()) entries.add(pluginBin);
         return entries;
     }
 

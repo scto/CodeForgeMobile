@@ -238,6 +238,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.1] - 2026-12-16
 
 ### Behoben / Fixed
+- **Sprachserver aus Plugins im Terminal erreichbar** – heruntergeladene Programme wie kmp-lsp lagen nur unter `$PREFIX/opt/plugin-deps/<name>/` und fehlten im PATH. Sie werden jetzt in `$PREFIX/opt/plugin-deps/bin` verlinkt (steht im PATH des Terminals und der Werkzeuge); bestehende Installationen bekommen den Verweis beim nächsten Prüfen, beim Entfernen verschwindet er. / Plugin-downloaded programs such as kmp-lsp are now linked into `$PREFIX/opt/plugin-deps/bin` on the PATH.
 - **Absturz im Tests-Tab beim Scrollen** („Key … was already used“): Dieselbe Testmethode kann mehrfach im Ergebnis
   stehen (mehrere Varianten, Wiederholungen); die Zeilenschlüssel enthalten jetzt die Position. / Tests tab no longer
   crashes when the same test appears more than once.

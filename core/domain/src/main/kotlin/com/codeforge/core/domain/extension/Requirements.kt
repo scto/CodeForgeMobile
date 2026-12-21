@@ -11,6 +11,11 @@ object RequirementPolicy {
     /** Ordner der Download-Voraussetzungen relativ zum Termux-Präfix (Platzhalter `${deps}`). */
     const val DEPS_SUBDIR = "opt/plugin-deps"
 
+    /** Unterordner von [DEPS_SUBDIR] mit Verweisen auf die Programme der Downloads (steht im PATH des Terminals). */
+    const val BIN_SUBDIR = "bin"
+
+
+
     /** Datei im Zielordner eines Downloads mit der SHA-256 der installierten Version. */
     const val SHA_MARKER = ".codeforge-sha256"
 
@@ -42,6 +47,8 @@ object RequirementPolicy {
     val ARCHES: Set<String> = setOf(AARCH64, X86_64, ARM, I686)
 
     // Hosts, von denen Store-Plugins Dateien laden dürfen (immer mit SHA-256-Prüfung).
+    private val NOT_PROGRAMS = listOf(".jar", ".so", ".zip", ".json", ".txt", ".gz")
+
     private val STORE_DOWNLOAD_HOSTS = setOf(
         "github.com", "download.eclipse.org", "registry.npmjs.org", "repo1.maven.org",
         "ziglang.org", "download.jetbrains.com",
@@ -68,6 +75,12 @@ object RequirementPolicy {
 
     private fun hostOf(url: String?): String? =
         url?.removePrefix("https://")?.substringBefore('/')?.substringBefore(':')?.lowercase()
+
+    /** Ob eine Datei als Programm in den PATH gehört: ausführbar gedacht, kein Archiv/JAR/Bibliothek. */
+    fun linksToPath(check: String): Boolean {
+        val name = check.substringAfterLast('/')
+        return name.isNotEmpty() && NOT_PROGRAMS.none { name.endsWith(it, ignoreCase = true) }
+    }
 }
 
 /** Platzhalter-Ersetzung für Werkzeug-Kommandos; jedes Listenelement bleibt ein einzelnes Argument (keine Shell). */

@@ -84,8 +84,10 @@ class PluginToolRunnerImpl internal constructor(
             // JDKs liegen parallel unter $PREFIX/lib/jvm; `java` im PATH sagt nichts über die Version (JDT LS braucht 21).
             jdk != null -> File("$TERMUX_PREFIX/lib/jvm/java-$jdk-openjdk/bin/java").canExecute()
             r.manager != RequirementManager.DOWNLOAD -> isAvailable(r.check)
-            else -> File(dir, r.check).exists() &&
-                runCatching { File(dir, RequirementPolicy.SHA_MARKER).readText().trim() }.getOrNull() == r.sha256
+            else -> (File(dir, r.check).exists() &&
+                runCatching { File(dir, RequirementPolicy.SHA_MARKER).readText().trim() }.getOrNull() == r.sha256)
+                // ältere Installationen ohne Verweis im PATH nachziehen
+                .also { present -> if (present) linkProgram(r) }
         }
     }
 
@@ -97,6 +99,7 @@ class PluginToolRunnerImpl internal constructor(
         val stillUsed = downloads.filter { it.pluginId != pluginId }.map { it.item.name }.toSet()
         downloads.filter { it.pluginId == pluginId && it.item.name !in stillUsed }
             .forEach { File(depsDir, it.item.name).deleteRecursively() }
+        pruneLinks()
     }
 
     override fun install(requirements: List<RequirementContribution>, ownerId: String?): Flow<ToolRunEvent> = channelFlow {
@@ -306,6 +309,7 @@ class PluginToolRunnerImpl internal constructor(
             File(staging, RequirementPolicy.SHA_MARKER).writeText(sha)
             target.deleteRecursively()
             check(staging.renameTo(target)) { "Ordner ${target.name} konnte nicht ersetzt werden" }
+            linkProgram(r)
         }
         archive.delete()
         staging.deleteRecursively()
@@ -313,6 +317,28 @@ class PluginToolRunnerImpl internal constructor(
             onSuccess = { send(ToolRunEvent.Line("✓ ${r.name}")); 0 },
             onFailure = { send(ToolRunEvent.Line("Download fehlgeschlagen: ${it.message}")); 1 }
         )
+    }
+
+    // Programm des Downloads in ${deps}/bin verlinken (PATH des Terminals), z. B. kmp-lsp. Bestehende fremde Dateien
+    // bleiben; ein Verweis auf einen anderen Download gleichen Namens wird ersetzt.
+    private fun linkProgram(r: RequirementContribution) {
+        if (!RequirementPolicy.linksToPath(r.check)) return
+        val program = File(File(depsDir, r.name), r.check)
+        if (!program.isFile) return
+        val bin = File(depsDir, RequirementPolicy.BIN_SUBDIR).apply { mkdirs() }
+        val link = File(bin, program.name).toPath()
+        if (java.nio.file.Files.isSymbolicLink(link) && runCatching { java.nio.file.Files.readSymbolicLink(link) }.getOrNull() == program.toPath()) return
+        runCatching {
+            if (java.nio.file.Files.isSymbolicLink(link)) java.nio.file.Files.delete(link)
+            if (!java.nio.file.Files.exists(link)) java.nio.file.Files.createSymbolicLink(link, program.toPath())
+        }
+    }
+
+    // Verweise in ${deps}/bin, deren Ziel fehlt (Download entfernt), löschen.
+    private fun pruneLinks() {
+        File(depsDir, RequirementPolicy.BIN_SUBDIR).listFiles().orEmpty()
+            .filter { java.nio.file.Files.isSymbolicLink(it.toPath()) && !it.exists() }
+            .forEach { it.delete() }
     }
 
     // Archiv mit genau einem obersten Ordner (z. B. kmp-lsp-termux-aarch64/): dessen Inhalt eine Ebene nach oben.

@@ -78,6 +78,7 @@ class PluginToolRunnerImplTest {
         val file = File(tmp.root, "deps/lemminx/lemminx.jar")
         assertTrue(file.exists() && file.canExecute())
         assertTrue(r.missingRequirements("p.test").isEmpty())
+        assertTrue(!File(tmp.root, "deps/bin/lemminx.jar").exists())
     }
 
     @Test
@@ -107,6 +108,11 @@ class PluginToolRunnerImplTest {
         assertEquals(0, (r.install(missing).toList().last() as ToolRunEvent.Finished).exitCode)
         assertTrue(File(tmp.root, "deps/kmp/kmp-lsp").canExecute())
         assertTrue(r.missingRequirements("p.test").isEmpty())
+        // Programm im PATH-Ordner verlinkt, nach dem Entfernen wieder weg
+        val link = File(tmp.root, "deps/bin/kmp-lsp").toPath()
+        assertTrue(java.nio.file.Files.isSymbolicLink(link) && java.nio.file.Files.exists(link))
+        r.releaseDownloads("p.test")
+        assertTrue(!java.nio.file.Files.isSymbolicLink(link))
     }
 
     @Test
