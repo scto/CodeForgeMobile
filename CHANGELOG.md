@@ -19,8 +19,6 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   liefert das Token aus den App-Einstellungen (GitHub-Anmeldung bzw. Git-Zugangsdaten). „GitHub Actions“ und
   „GitHub Pull Requests und Issues“ (1.1.0) nutzen es, wenn im Plugin kein eigenes Token steht – kein Eintrag je Plugin
   mehr nötig. / Plugin API 9: plugins may read the app's Git host token (git.credentials); both GitHub plugins use it.
-
-### Neu / Added
 - **Projekte ohne Gradle-Wrapper** – fehlt `gradlew`, baut die App mit dem installierten Gradle (Termux-Paket
   `$PREFIX/opt/gradle` oder die neueste schon geladene Distribution in `~/.gradle/wrapper/dists`) statt abzubrechen; die
   Build-Ausgabe nennt die genutzte Version. Der Gradle Language Server nutzt in solchen Projekten ebenfalls das
