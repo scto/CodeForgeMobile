@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.MoreVert
@@ -207,7 +207,7 @@ private fun BranchRow(state: GitUiState) {
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = CfSpace.M),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.CallSplit, null, Modifier.size(18.dp), tint = CfColors.blueprint)
+            Icon(Icons.AutoMirrored.Filled.CallSplit, null, Modifier.size(18.dp), tint = CfColors.blueprint)
             Text(
                 text = status?.branch ?: if (status?.detachedHead == true) stringRes(R.string.git_head_losgeloest) else stringRes(R.string.git_noch_kein_commit),
                 style = MaterialTheme.typography.titleSmall,
@@ -299,7 +299,7 @@ private fun NotARepository(state: GitUiState, onEvent: (GitUiEvent) -> Unit, mod
         CfEmptyState(
             title = stringRes(R.string.git_kein_git_repository),
             message = stringRes(R.string.git_dieses_projekt_wird_noch_nicht),
-            icon = Icons.Filled.CallSplit,
+            icon = Icons.AutoMirrored.Filled.CallSplit,
             action = {
                 CfPrimaryButton(stringRes(R.string.git_repository_initialisieren), { onEvent(GitUiEvent.InitRepository) }, enabled = state.busy == null)
             },

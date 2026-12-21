@@ -601,9 +601,13 @@ fun applyDisplaySettings(editor: CodeEditor, settings: EditorDisplaySettings) {
     applySoraDisplay(editor, settings)
 
     // Pinch-to-zoom (sora: setScalable + Grenzen der Textgröße)
-    val density = editor.context.resources.displayMetrics.scaledDensity
+    // scaledDensity ist veraltet: Umrechnung sp → px über TypedValue berücksichtigt auch nichtlineare Schriftskalierung.
+    val metrics = editor.context.resources.displayMetrics
     editor.isScalable = settings.pinchToZoomEnabled
-    if (settings.pinchToZoomEnabled) editor.setScaleTextSizes(MIN_ZOOM_SP * density, MAX_ZOOM_SP * density)
+    if (settings.pinchToZoomEnabled) editor.setScaleTextSizes(
+            android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, MIN_ZOOM_SP, metrics),
+            android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, MAX_ZOOM_SP, metrics),
+        )
 
     // Sticky Scroll und Minimap sind in sora 0.24 Eigenschaften (props), keine Komponenten.
     editor.props.stickyScroll = settings.stickyScrollEnabled

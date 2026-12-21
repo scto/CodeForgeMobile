@@ -25,7 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowRight
+import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
@@ -298,7 +298,7 @@ private fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            if (open) Icons.Filled.ArrowDropDown else Icons.Filled.ArrowRight,
+            if (open) Icons.Filled.ArrowDropDown else Icons.AutoMirrored.Filled.ArrowRight,
             contentDescription = null,
             tint = CfColors.textSecondary,
         )

@@ -195,6 +195,7 @@ private fun RunErrorText(error: GradleRunError) {
         GradleRunError.Busy -> stringRes(R.string.composepreview_run_busy)
         GradleRunError.NativeRuntimeUnavailable -> stringRes(R.string.composepreview_native_runtime_unavailable)
         GradleRunError.NoDescriptor -> stringRes(R.string.composepreview_run_no_descriptor)
+        is GradleRunError.AndroidAllDownload -> stringRes(R.string.composepreview_android_all_download, error.host ?: "Maven Central")
         is GradleRunError.Message -> stringRes(R.string.composepreview_run_failed, error.text)
     }
     Text(

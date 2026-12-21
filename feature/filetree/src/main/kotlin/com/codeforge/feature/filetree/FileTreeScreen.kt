@@ -42,11 +42,11 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.NoteAdd
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Transform
@@ -145,7 +145,7 @@ private fun FileTreeScreen(
     Column(modifier = modifier.fillMaxSize()) {
         // UI3-Kopf: Projektname, Neu-Datei/-Ordner/Aktualisieren als Kacheln, Werkzeuge und Optionen als Menüs
         CfPanelHeader(uiState.rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) }) {
-            CfIconButton(Icons.Filled.NoteAdd, stringRes(R.string.filetree_neue_datei), { onEvent(FileTreeUiEvent.CreateFileClicked) })
+            CfIconButton(Icons.AutoMirrored.Filled.NoteAdd, stringRes(R.string.filetree_neue_datei), { onEvent(FileTreeUiEvent.CreateFileClicked) })
             CfIconButton(Icons.Filled.CreateNewFolder, stringRes(R.string.filetree_neuer_ordner), { onEvent(FileTreeUiEvent.CreateDirectoryClicked) })
             CfIconButton(Icons.Filled.Refresh, stringRes(R.string.common_aktualisieren), { onEvent(FileTreeUiEvent.Refresh) })
             FileTreeToolsMenu(tools = uiState.tools, onEvent = onEvent)
@@ -463,7 +463,7 @@ private fun ToolPromptFields(prompt: com.codeforge.core.domain.extension.ToolPro
             label = { Text(prompt.label) },
             trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
-                .menuAnchor(androidx.compose.material3.MenuAnchorType.PrimaryNotEditable)
+                .menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -633,7 +633,7 @@ private fun getFileIcon(fileName: String): ImageVector {
         "xml", "json", "yaml", "yml", "toml", "properties", "gradle" -> Icons.Default.Settings
         "png", "jpg", "jpeg", "webp", "gif", "svg", "bmp" -> Icons.Default.Image
         "md", "txt", "log" -> Icons.Default.Description
-        else -> Icons.Default.InsertDriveFile
+        else -> Icons.AutoMirrored.Filled.InsertDriveFile
     }
 }
 

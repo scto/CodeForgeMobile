@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 private const val SYNC_TASK = GradleTaskListParser.LIST_GROUPED_TASK
 private const val OUTCOME_RESULTS_DELAY_MS = 1_500L
 private const val OUTCOME_MAX_LINES = 20
+private const val TASK_STATUS_PREFIX = "> Task "
 private val OUTCOME_ERROR_MARKERS = listOf("Error", "Exception", "FAILED", "error:")
 
 private fun isTaskListing(taskName: String): Boolean =
@@ -801,7 +802,8 @@ class BuildViewModel internal constructor(
                 c.failureDetail?.let { d -> listOfNotNull(d.message, d.stackTrace.lineSequence().firstOrNull()).joinToString("\n") }
             }
             val errorLines = _uiState.value.outputLines
-                .filter { line -> OUTCOME_ERROR_MARKERS.any { it in line } }
+                // Status-Zeilen („> Task :x:checkKotlinGradlePluginConfigurationErrors SKIPPED“) sind keine Fehler.
+                .filter { line -> !line.trimStart().startsWith(TASK_STATUS_PREFIX) && OUTCOME_ERROR_MARKERS.any { it in line } }
                 .takeLast(OUTCOME_MAX_LINES)
             val status = if (success) TestRunOutcome.Status.SUCCEEDED else TestRunOutcome.Status.FAILED
             bridge.reportOutcome(TestRunOutcome(gradleCommand, status, if (success) emptyList() else failures + errorLines))

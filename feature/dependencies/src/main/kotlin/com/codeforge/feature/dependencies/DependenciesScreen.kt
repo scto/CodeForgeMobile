@@ -1,6 +1,7 @@
 // Modul: :feature:dependencies
 package com.codeforge.feature.dependencies
 
+import com.codeforge.core.ui.rememberTextClipboard
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -39,7 +40,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -55,9 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,7 +84,7 @@ fun DependenciesRoute(
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
 
     LaunchedEffect(projectRoot) {
         viewModel.handleIntent(DependenciesUiIntent.Init(projectRoot))
@@ -105,7 +104,7 @@ fun DependenciesRoute(
                     context.startActivity(shareIntent)
                 }
                 is DependenciesUiEffect.CopyToClipboard -> {
-                    clipboardManager.setText(AnnotatedString(effect.text))
+                    clipboardManager.copy(effect.text)
                     snackbarHostState.showSnackbar(context.getString(R.string.dep_graph_detail_copied))
                 }
                 is DependenciesUiEffect.OpenUpdateDialog -> {
@@ -295,7 +294,7 @@ private fun ModuleAndConfigSelectors(
                 label = { Text(stringRes(R.string.dep_graph_module)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = moduleMenuExpanded) },
                 singleLine = true,
-                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
             )
             ExposedDropdownMenu(
                 expanded = moduleMenuExpanded,
@@ -326,7 +325,7 @@ private fun ModuleAndConfigSelectors(
                 label = { Text(stringRes(R.string.dep_graph_configuration)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = configMenuExpanded) },
                 singleLine = true,
-                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
             )
             ExposedDropdownMenu(
                 expanded = configMenuExpanded,

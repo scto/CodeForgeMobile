@@ -467,7 +467,10 @@ if (codeforgePreviewGlibcJava != null && !composeAiPreviewIsIncludedBuild) {
                         val tmp = temporaryDir.absolutePath
                         systemProperty("java.io.tmpdir", tmp)
                         environment("TMPDIR", tmp)
-                        val repoHosts = listOf("repo1.maven.org", "repo.maven.apache.org", "maven.google.com", "dl.google.com") +
+                        // Maven Central leitet große JARs (android-all) per 302 auf gcp.mirrors.maven.org um.
+                        val repoHosts = listOf(
+                            "repo1.maven.org", "repo.maven.apache.org", "gcp.mirrors.maven.org", "maven.google.com", "dl.google.com"
+                        ) +
                             listOfNotNull(
                                 (systemProperties["robolectric.dependency.repo.url"] as? String)
                                     ?.let { runCatching { java.net.URI(it).host }.getOrNull() }

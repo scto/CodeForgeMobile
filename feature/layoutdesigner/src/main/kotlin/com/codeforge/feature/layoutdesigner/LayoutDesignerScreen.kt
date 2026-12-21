@@ -10,6 +10,7 @@
  */
 package com.codeforge.feature.layoutdesigner
 
+import com.codeforge.core.ui.rememberTextClipboard
 import android.content.Intent
 import androidx.compose.material3.TopAppBarDefaults
 import com.codeforge.ui3.CfSize
@@ -58,7 +59,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -84,9 +85,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.resources.R
@@ -127,7 +126,7 @@ fun LayoutDesignerRoute(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val copiedMessage = stringRes(R.string.layout_copied_to_clipboard)
 
     LaunchedEffect(filePath) { viewModel.onEvent(LayoutDesignerUiEvent.Load(filePath)) }
@@ -137,7 +136,7 @@ fun LayoutDesignerRoute(
                 is LayoutDesignerUiEffect.ShowSnackbar -> snackbar.showSnackbar(effect.message)
                 LayoutDesignerUiEffect.NavigateBack -> onBack()
                 is LayoutDesignerUiEffect.CopyToClipboard -> {
-                    clipboardManager.setText(AnnotatedString(effect.text))
+                    clipboardManager.copy(effect.text)
                     snackbar.showSnackbar(copiedMessage)
                 }
                 is LayoutDesignerUiEffect.OpenLayoutFile -> {
@@ -173,7 +172,7 @@ private fun LayoutDesignerScreen(
     var createVariantDialogOpen by remember { mutableStateOf(false) }
     var variantMenuOpen by remember { mutableStateOf(false) }
 
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val graphicsLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -214,10 +213,7 @@ private fun LayoutDesignerScreen(
                         true
                     }
                     isCtrl && keyEvent.key == Key.V -> {
-                        val clip = clipboardManager.getText()?.text
-                        if (!clip.isNullOrBlank()) {
-                            onEvent(LayoutDesignerUiEvent.PasteSnippet(clip))
-                        }
+                        clipboardManager.paste { clip -> onEvent(LayoutDesignerUiEvent.PasteSnippet(clip)) }
                         true
                     }
                     isCtrl && keyEvent.key == Key.D -> {
@@ -458,13 +454,14 @@ private fun LayoutDesignerScreen(
                         onEvent(LayoutDesignerUiEvent.CopySelected)
                     },
                 )
-                val clip = clipboardManager.getText()?.text
-                if (!clip.isNullOrBlank()) {
+                var clip by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(Unit) { clip = clipboardManager.readText() }
+                clip?.takeIf { it.isNotBlank() }?.let { pasted ->
                     DropdownMenuItem(
                         text = { Text(stringRes(R.string.layout_context_paste)) },
                         onClick = {
                             contextMenuOpen = false
-                            onEvent(LayoutDesignerUiEvent.PasteSnippet(clip))
+                            onEvent(LayoutDesignerUiEvent.PasteSnippet(pasted))
                         },
                     )
                 }
@@ -730,7 +727,7 @@ private fun DesignerTabs(
     tabs: List<DesignerTab>,
     onEvent: (LayoutDesignerUiEvent) -> Unit,
 ) {
-    TabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0)) {
+    PrimaryTabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0)) {
         tabs.forEach { tab ->
             Tab(
                 selected = tab == selected,

@@ -7,6 +7,7 @@
  */
 package com.codeforge.feature.agent
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.layout.Arrangement
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Box
@@ -32,8 +33,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -175,7 +174,7 @@ private fun StepTitle(text: String) {
 @Composable
 private fun CodeBlock(code: String) {
     @Suppress("DEPRECATION")
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     Surface(shape = RoundedCornerShape(12.dp), color = CfColors.elevated) {
         Box {
             Text(
@@ -185,7 +184,7 @@ private fun CodeBlock(code: String) {
                 modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 44.dp)
             )
             Row(Modifier.align(Alignment.TopEnd)) {
-                IconButton(onClick = { clipboard.setText(AnnotatedString(code)) }) {
+                IconButton(onClick = { clipboard.copy(code) }) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = stringRes(R.string.use_with_claude_copy))
                 }
             }

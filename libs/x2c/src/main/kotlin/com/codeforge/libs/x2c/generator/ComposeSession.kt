@@ -1247,7 +1247,7 @@ internal class ComposeSession(
         if (grid && spans == null) pendingTodos += todo("GridLayoutManager ohne spanCount", el)
         pendingTodos += todo("Adapter/ViewHolder-Logik von ${id ?: "RecyclerView"} (wird nicht umgeschrieben)", el)
         val itemBody = if (itemName != null) {
-            if (listitem != null && ctx.knownLayouts[listitem] == null) notes += "Item-Layout $listitem (Zeile ${el.line}): Composable `$itemName` muss ebenfalls erzeugt werden"
+            if (ctx.knownLayouts[listitem] == null) notes += "Item-Layout $listitem (Zeile ${el.line}): Composable `$itemName` muss ebenfalls erzeugt werden"
             listOf("$itemName()")
         } else listOf(todo("Item-Layout (tools:listitem fehlt)", el))
         val body = listOf("items($itemsName) { _ ->") + indent(itemBody) + "}"

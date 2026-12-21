@@ -232,7 +232,6 @@ fun ProjectWorkspaceRoute(
                     showBuildSheet = false
                     onNavigate(Routes.apkAnalyzer(effect.apkPath))
                 }
-                else -> {}
             }
         }
     }

@@ -1,0 +1,143 @@
+name: Detekt
+
+# detekt manuell starten – prüfen (check), automatisch korrigieren (fix) oder die Baseline neu schreiben (baseline).
+#
+# Gradle-Befehle:
+#   check:    ./gradlew detekt
+#   fix:      ./gradlew detekt -PdetektAutoCorrect=true   (nur Regeln mit Auto-Correct; Rest bleibt als Befund)
+#   baseline: ./gradlew detektBaseline                    (übernimmt alle heutigen Verstöße in config/detekt/baseline/)
+# Mit „module“ (z. B. :feature:editor) läuft der Task nur in diesem Modul.
+# Bei fix/baseline werden Änderungen als Patch hochgeladen und – wenn „push_changes“ an ist – auf den Branch committet.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = nur prüfen, fix = automatisch korrigieren, baseline = Baseline neu schreiben"
+        required: true
+        default: check
+        type: choice
+        options: [check, fix, baseline]
+      module:
+        description: "Gradle-Modul (z. B. :feature:editor); leer = alle Module"
+        required: false
+        default: ""
+        type: string
+      push_changes:
+        description: "Nur fix/baseline: Änderungen direkt auf den Branch committen und pushen"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: detekt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detekt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Eingaben prüfen und Befehl bestimmen
+        id: cmd
+        env:
+          IN_MODE: ${{ inputs.mode }}
+          IN_MODULE: ${{ inputs.module }}
+        run: |
+          set -euo pipefail
+          prefix=""
+          if [ -n "$IN_MODULE" ]; then
+            [[ "$IN_MODULE" =~ ^(:[A-Za-z0-9_.-]+)+$ ]] \
+              || { echo "::error::module muss ein Gradle-Pfad wie :feature:editor sein (war: $IN_MODULE)"; exit 1; }
+            prefix="$IN_MODULE:"
+          fi
+          case "$IN_MODE" in
+            check)    args="${prefix}detekt" ;;
+            fix)      args="${prefix}detekt -PdetektAutoCorrect=true" ;;
+            baseline) args="${prefix}detektBaseline" ;;
+          esac
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "Gradle: $args"
+
+      - name: JDK 21 einrichten
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Gradle einrichten (Cache)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          cache-read-only: true
+
+      - name: Android-SDK-Plattform 36 sicherstellen
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "sdk.dir=$SDK" > local.properties
+          if [ ! -d "$SDK/platforms/android-36" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
+
+      - name: detekt ausführen
+        env:
+          ARGS: ${{ steps.cmd.outputs.args }}
+        run: |
+          chmod +x gradlew
+          # shellcheck disable=SC2086
+          ./gradlew $ARGS --continue --stacktrace
+
+      - name: Änderungen sichern
+        if: always() && inputs.mode != 'check'
+        id: diff
+        run: |
+          set -euo pipefail
+          rm -f local.properties
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Keine Änderungen." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git add -A -N .
+            git diff > detekt-${{ inputs.mode }}.patch
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            { echo "### Geänderte Dateien"; echo; git diff --stat | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Patch hochladen
+        if: always() && steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: detekt-${{ inputs.mode }}-patch
+          path: detekt-*.patch
+          retention-days: 14
+
+      - name: Änderungen committen und pushen
+        if: steps.diff.outputs.changed == 'true' && inputs.push_changes
+        env:
+          IN_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!detekt-*.patch'
+          if [ "$IN_MODE" = "baseline" ]; then msg="chore(detekt): Baseline neu geschrieben"; else msg="style: automatische detekt-Korrekturen"; fi
+          git commit -m "$msg"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Berichte hochladen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: detekt-reports
+          path: "**/build/reports/detekt/**"
+          if-no-files-found: ignore
+          retention-days: 14

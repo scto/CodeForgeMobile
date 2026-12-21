@@ -497,7 +497,7 @@ class GitRepositoryImpl @Inject constructor(
             ?: error(Res.string(R.string.data_auf_gibt_es_keinen_branch, remote, mergeRef))
         if (!hasCommits(repo)) {
             // Leeres Repo: Branch direkt auf den Remote-Stand setzen
-            git.checkout().setCreateBranch(true).setName(branch).setStartPoint(tracking.name).setForce(true).call()
+            git.checkout().setCreateBranch(true).setName(branch).setStartPoint(tracking.name).setForced(true).call()
             return@git GitMergeResult(GitMergeStatus.FAST_FORWARD)
         }
         val cfg = repo.config
@@ -888,7 +888,7 @@ class GitRepositoryImpl @Inject constructor(
         try {
             val editor = dc.editor()
             val mode = dc.getEntry(path)?.fileMode ?: FileMode.REGULAR_FILE
-            if (blob == null || bytes == null) {
+            if (blob == null) {
                 editor.add(DirCacheEditor.DeletePath(path))
             } else {
                 val size = bytes.size

@@ -3600,4 +3600,5 @@
     <string name="composepreview_runtime_title">正在为预览安装：%1$s</string>
     <string name="composepreview_runtime_jdk">OpenJDK 17</string>
     <string name="composepreview_runtime_failed">安装失败：%1$s。重新打开预览以重试，或在 SDK 管理器中安装。</string>
+    <string name="composepreview_android_all_download">Robolectric 无法下载其 Android 运行时（android-all）：无法访问 %1$s。请检查网络连接后重试；下载后 JAR 会保留在 ~/.m2 中。</string>
 </resources>

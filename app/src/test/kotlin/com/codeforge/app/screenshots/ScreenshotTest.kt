@@ -77,28 +77,28 @@ class ScreenshotTest {
         composeRule.onRoot().captureRoboImage("../docs/screenshots/$name-${if (dark) "dark" else "light"}.png")
     }
 
-    @Test fun welcomeLight() = shot("welcome", false) { welcome(withProjects = true) }
+    @Test fun welcomeLight() = shot("welcome", false) { Welcome(withProjects = true) }
 
-    @Test fun welcomeDark() = shot("welcome", true) { welcome(withProjects = true) }
+    @Test fun welcomeDark() = shot("welcome", true) { Welcome(withProjects = true) }
 
-    @Test fun welcomeEmptyLight() = shot("welcome-empty", false) { welcome(withProjects = false) }
+    @Test fun welcomeEmptyLight() = shot("welcome-empty", false) { Welcome(withProjects = false) }
 
-    @Test fun welcomeEmptyDark() = shot("welcome-empty", true) { welcome(withProjects = false) }
+    @Test fun welcomeEmptyDark() = shot("welcome-empty", true) { Welcome(withProjects = false) }
 
-    @Test fun aboutLight() = shot("about", false) { about() }
+    @Test fun aboutLight() = shot("about", false) { About() }
 
-    @Test fun aboutDark() = shot("about", true) { about() }
+    @Test fun aboutDark() = shot("about", true) { About() }
 
-    @Test fun themeBuilderLight() = shot("theme-builder", false) { themeBuilder(dark = false) }
+    @Test fun themeBuilderLight() = shot("theme-builder", false) { ThemeBuilder(dark = false) }
 
-    @Test fun themeBuilderDark() = shot("theme-builder", true) { themeBuilder(dark = true) }
+    @Test fun themeBuilderDark() = shot("theme-builder", true) { ThemeBuilder(dark = true) }
 
-    @Test fun appearanceLight() = shot("appearance", false) { appearance() }
+    @Test fun appearanceLight() = shot("appearance", false) { Appearance() }
 
-    @Test fun appearanceDark() = shot("appearance", true) { appearance() }
+    @Test fun appearanceDark() = shot("appearance", true) { Appearance() }
 
     @Composable
-    private fun themeBuilder(dark: Boolean) = ThemeBuilderContent(
+    private fun ThemeBuilder(dark: Boolean) = ThemeBuilderContent(
         state = ThemeBuilderUiState(projectRoot = "/p/ComposeSamples", projectName = "ComposeSamples", previewMode = if (dark) com.codeforge.feature.themebuilder.PreviewMode.DARK else com.codeforge.feature.themebuilder.PreviewMode.LIGHT),
         snackbar = remember { SnackbarHostState() },
         onBack = {},
@@ -106,7 +106,7 @@ class ScreenshotTest {
     )
 
     @Composable
-    private fun appearance() = AppearanceContent(
+    private fun Appearance() = AppearanceContent(
         state = AppearanceUiState(
             loading = false,
             schemes = listOf(
@@ -133,33 +133,33 @@ class ScreenshotTest {
     @Test fun aboutBastiDark() = shot("about-basti", true) { AboutBastiScreen() }
 
     @Composable
-    private fun welcome(withProjects: Boolean) = WelcomeContent(
+    private fun Welcome(withProjects: Boolean) = WelcomeContent(
         uiState = WelcomeUiState(recentProjects = if (withProjects) projects else emptyList(), isLoading = false),
     )
 
     @Composable
-    private fun about() = AboutSettingsScreen(info = AboutInfo(versionName = "3.0.0", versionCode = 30000L))
+    private fun About() = AboutSettingsScreen(info = AboutInfo(versionName = "3.0.0", versionCode = 30000L))
 
     // ---- UI3: Arbeitsbereich, unteres Panel, Debug, Einrichtung ----
 
-    @Test fun buildProblemsLight() = shot("build-problems", false) { buildProblems() }
+    @Test fun buildProblemsLight() = shot("build-problems", false) { BuildProblems() }
 
-    @Test fun buildProblemsDark() = shot("build-problems", true) { buildProblems() }
+    @Test fun buildProblemsDark() = shot("build-problems", true) { BuildProblems() }
 
-    @Test fun editorTabsLight() = shot("editor-tabs", false) { editorTabs() }
+    @Test fun editorTabsLight() = shot("editor-tabs", false) { EditorTabs() }
 
-    @Test fun editorTabsDark() = shot("editor-tabs", true) { editorTabs() }
+    @Test fun editorTabsDark() = shot("editor-tabs", true) { EditorTabs() }
 
-    @Test fun debugLight() = shot("debug", false) { debug() }
+    @Test fun debugLight() = shot("debug", false) { Debug() }
 
-    @Test fun debugDark() = shot("debug", true) { debug() }
+    @Test fun debugDark() = shot("debug", true) { Debug() }
 
-    @Test fun toolchainLight() = shot("toolchain", false) { toolchain() }
+    @Test fun toolchainLight() = shot("toolchain", false) { Toolchain() }
 
-    @Test fun toolchainDark() = shot("toolchain", true) { toolchain() }
+    @Test fun toolchainDark() = shot("toolchain", true) { Toolchain() }
 
     @Composable
-    private fun buildProblems() {
+    private fun BuildProblems() {
         fun problem(sev: com.codeforge.core.domain.model.ProblemSeverity, path: String, line: Int, msg: String) =
             com.codeforge.core.domain.model.BuildProblem(sev, com.codeforge.core.domain.model.ProblemSource.KOTLIN, path, line, 5, msg)
         com.codeforge.feature.build.BuildPanel(
@@ -177,7 +177,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun editorTabs() {
+    private fun EditorTabs() {
         androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
             com.codeforge.feature.editor.ui.EditorTabStrip(
                 names = listOf("MainActivity.kt", "HomeScreen.kt", "build.gradle.kts", "strings.xml"),
@@ -194,14 +194,14 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun debug() = com.codeforge.feature.debug.DebugScreen(
+    private fun Debug() = com.codeforge.feature.debug.DebugScreen(
         state = com.codeforge.feature.debug.DebugUiState(),
         onIntent = {},
         onNavigateToSource = { _, _ -> },
     )
 
     @Composable
-    private fun toolchain() = com.codeforge.feature.onboarding.ToolchainScreen(
+    private fun Toolchain() = com.codeforge.feature.onboarding.ToolchainScreen(
         choice = com.codeforge.feature.onboarding.ToolchainChoice(),
         onChange = {},
         onInstall = {},

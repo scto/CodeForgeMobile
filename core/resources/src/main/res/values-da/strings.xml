@@ -3618,4 +3618,5 @@
     <string name="composepreview_runtime_title">Installeres til forhåndsvisningen: %1$s</string>
     <string name="composepreview_runtime_jdk">OpenJDK 17</string>
     <string name="composepreview_runtime_failed">Installation mislykkedes: %1$s. Åbn forhåndsvisningen igen for at prøve igen, eller installer i SDK-manageren.</string>
+    <string name="composepreview_android_all_download">Robolectric kunne ikke hente sin Android-runtime (android-all) – %1$s kan ikke nås. Tjek internetforbindelsen og prøv igen; når JAR-filen er hentet, bliver den i ~/.m2.</string>
 </resources>

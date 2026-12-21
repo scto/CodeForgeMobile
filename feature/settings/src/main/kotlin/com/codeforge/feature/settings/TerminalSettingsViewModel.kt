@@ -84,12 +84,11 @@ class TerminalSettingsViewModel @Inject constructor(
 
     /** UI-Zustand. */
     val uiState: StateFlow<TerminalSettingsUiState> = combine(settingsRepository.appSettings, termuxState, termuxFontPx, fontState, combine(extraKeysState, killOnExitState, clipboardState, backupState, combine(propsState, integrationState, terminalThemeState, terminalThemeOptions) { p, i, t, o -> Extra(p, i, t, o) }) { e, k, c, b, p -> listOf(e, k, c, b, p) }) { settings, termux, fontPx, font, extra ->
-            @Suppress("UNCHECKED_CAST")
             val extraKeys = extra[0] as String?
             val killOnExit = extra[1] as Boolean
             val clipboard = extra[2] as Boolean
-            val backup = extra[3] as Pair<Boolean, String?>
             @Suppress("UNCHECKED_CAST")
+            val backup = extra[3] as Pair<Boolean, String?>
             val more = extra[4] as Extra
             val props = more.props
             val integration = more.integration

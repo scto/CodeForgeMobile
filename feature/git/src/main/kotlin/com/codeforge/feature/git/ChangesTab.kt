@@ -140,7 +140,7 @@ private fun CommitBox(state: GitUiState, stagedCount: Int, onEvent: (GitUiEvent)
                 Column {
                     Text(stringRes(R.string.git_letzten_commit_aendern_amend), style = MaterialTheme.typography.bodyMedium)
                     val status = state.status
-                    if (state.amend && status != null && status.upstream != null && status.ahead == 0) {
+                    if (state.amend && status.upstream != null && status.ahead == 0) {
                         Text(
                             stringRes(R.string.git_achtung_dieser_commit_ist_vermutlich),
                             style = MaterialTheme.typography.labelSmall,

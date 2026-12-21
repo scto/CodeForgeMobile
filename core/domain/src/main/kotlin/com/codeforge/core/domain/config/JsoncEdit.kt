@@ -31,6 +31,7 @@ object JsoncEdit {
         val value: Obj?,
     )
 
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     private val PRETTY = Json { prettyPrint = true; prettyPrintIndent = "  " }
     private const val OPEN_MARK = "// >>> "
     private const val CLOSE_MARK = "// <<< "

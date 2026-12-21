@@ -176,7 +176,6 @@ object ConfigSchema {
                 is JsonObject -> if (value.isEmpty()) listOf(ConfigSettingDef(p, g, ConfigValueType.JSON, value)) else leaves(value, p, g)
                 is JsonArray -> listOf(ConfigSettingDef(p, g, ConfigValueType.JSON, value))
                 is JsonPrimitive -> listOf(ConfigSettingDef(p, g, primitiveType(value), value))
-                else -> emptyList()
             }
         }.orEmpty()
 

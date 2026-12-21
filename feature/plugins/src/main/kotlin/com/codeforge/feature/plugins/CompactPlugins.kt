@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.MoreVert
@@ -61,7 +61,7 @@ val PluginType.icon: ImageVector
     get() = when (this) {
         PluginType.BUNDLE -> Icons.Filled.Inventory2
         PluginType.LSP -> Icons.Filled.Code
-        PluginType.FORMATTER -> Icons.Filled.FormatAlignLeft
+        PluginType.FORMATTER -> Icons.AutoMirrored.Filled.FormatAlignLeft
         PluginType.GRAMMAR -> Icons.Filled.Spellcheck
         PluginType.SNIPPETS -> Icons.AutoMirrored.Filled.ShortText
         PluginType.TEMPLATE -> Icons.Filled.Dashboard

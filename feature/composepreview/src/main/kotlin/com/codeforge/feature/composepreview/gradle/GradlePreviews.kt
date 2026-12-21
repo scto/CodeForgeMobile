@@ -104,7 +104,7 @@ object GradlePreviews {
     fun previewsFor(module: GradlePreviewModule, sourcePath: String, packageName: String): List<GradlePreviewImage> {
         val manifest = manifestFile(module).takeIf { it.isFile } ?: return emptyList()
         val text = runCatching { manifest.readText() }.getOrNull() ?: return emptyList()
-        return parse(text, File(manifest.parentFile.path), File(sourcePath).name, packageName)
+        return parse(text, manifest.absoluteFile.parentFile ?: return emptyList(), File(sourcePath).name, packageName)
     }
 
     /** Liest das Manifest [text]; Bildpfade relativ zu [outputDir]. */
@@ -146,18 +146,34 @@ sealed interface GradleRunError {
     data object NativeRuntimeUnavailable : GradleRunError
     /** Vorbereitung lief durch, schrieb aber keine Startbeschreibung des warmen Renderers. */
     data object NoDescriptor : GradleRunError
+    /**
+     * Robolectric konnte sein `android-all`-JAR nicht laden (offline oder Name nicht auflösbar).
+     *
+     * @property host nicht auflösbarer Host aus der `UnknownHostException`, sonst `null`
+     */
+    data class AndroidAllDownload(val host: String?) : GradleRunError
     /** Sonstiger Fehler mit der ersten Meldung. */
     data class Message(val text: String) : GradleRunError
 
     companion object {
         private const val MAX_MESSAGE = 300
+        private const val FETCH_FAILED = "Failed to fetch maven artifact"
+        // Gradle-Statuszeilen ohne Aussage über die Ursache.
+        private val NOISE = listOf("> Task ", "BUILD FAILED", "FAILURE:", "* What went wrong", "* Try:")
+        private val UNKNOWN_HOST = Regex("""UnknownHostException: ([\w.-]+)""")
 
         /** Ordnet die Fehlermeldungen eines Laufs ein (`null`, wenn es keine gibt). */
         fun classify(messages: List<String>): GradleRunError? = when {
             messages.any(::isNativeRuntimeUnavailable) -> NativeRuntimeUnavailable
-            messages.isEmpty() -> null
-            else -> Message(messages.first().lineSequence().first().take(MAX_MESSAGE))
+            messages.any { FETCH_FAILED in it } -> AndroidAllDownload(unknownHost(messages))
+            else -> messages.map { it.lineSequence().first().trim() }
+                .firstOrNull { line -> line.isNotEmpty() && NOISE.none { line.startsWith(it) } }
+                ?.let { Message(it.take(MAX_MESSAGE)) }
         }
+
+        /** Erster nicht auflösbarer Host in [messages] (`UnknownHostException: <host>`). */
+        fun unknownHost(messages: List<String>): String? =
+            messages.firstNotNullOfOrNull { UNKNOWN_HOST.find(it)?.groupValues?.get(1) }
 
         /** Ob [text] das Scheitern von Robolectrics nativer Laufzeit unter Android zeigt. */
         fun isNativeRuntimeUnavailable(text: String): Boolean =

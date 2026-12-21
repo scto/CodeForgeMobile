@@ -22,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lock
@@ -219,7 +219,7 @@ private fun RepoCard(repo: GitHubRepo, now: Long) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(if (repo.isPrivate) Icons.Filled.Lock else Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(16.dp), tint = CfColors.textSecondary)
             Text(repo.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (repo.isFork) Icon(Icons.Filled.CallSplit, contentDescription = stringRes(R.string.github_fork), modifier = Modifier.size(16.dp), tint = CfColors.textSecondary)
+            if (repo.isFork) Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = stringRes(R.string.github_fork), modifier = Modifier.size(16.dp), tint = CfColors.textSecondary)
         }
         repo.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)) }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -228,7 +228,7 @@ private fun RepoCard(repo: GitHubRepo, now: Long) {
                 Text(lang, style = MaterialTheme.typography.labelMedium)
             }
             Counter(Icons.Filled.StarOutline, repo.stars)
-            Counter(Icons.Filled.CallSplit, repo.forks)
+            Counter(Icons.AutoMirrored.Filled.CallSplit, repo.forks)
             Text("● ${repo.openIssues}", style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
             Spacer(Modifier.weight(1f))
             repo.updatedAtMillis?.let { Text(ageText(it, now), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary) }

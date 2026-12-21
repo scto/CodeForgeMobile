@@ -11,6 +11,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Workflows „Lint“ und „Detekt“** – manuell startbar mit Auswahl `check`/`fix` (Lint: Android Lint `lintDebug`/`lintFix`,
+  ktlint `ktlintCheck`/`ktlintFormat`; Detekt: `detekt`, `detekt -PdetektAutoCorrect=true`, `detektBaseline`), optional
+  nur ein Modul; Korrekturen als Patch-Artefakt, auf Wunsch direkt committet. / Manual „Lint“ and „Detekt“ workflows with
+  check/fix choice, optional module, fixes as patch artifact or pushed commit.
+
+### Behoben / Fixed
+- **Genaue Vorschau: android-all-Download** – Maven Central leitet große JARs auf `gcp.mirrors.maven.org` um; der Host
+  fehlte in der Hosts-Datei des glibc-Java („UnknownHostException“). Fehler wird jetzt verständlich gemeldet, und
+  Gradle-Statuszeilen („> Task … SKIPPED“) erscheinen nicht mehr als Ursache. / Exact preview: android-all download
+  failed on the mirror redirect; clearer error, no more task status lines as cause.
+- **Compiler- und Lint-Warnungen** – veraltete APIs ersetzt (`ExposedDropdownMenuAnchorType`, AutoMirrored-Icons,
+  `LocalClipboard` über `rememberTextClipboard()`, `PrimaryTabRow`, `rememberTooltipPositionProvider`, `setForced`,
+  `scaledDensity`), Opt-ins, redundante Zweige, Screenshot-Test-Composables groß benannt, Icons über den Version
+  Catalog. / Deprecated APIs and compiler/lint warnings cleaned up.
+
 ## [3.15.16] - 2026-12-21
 
 ### Behoben

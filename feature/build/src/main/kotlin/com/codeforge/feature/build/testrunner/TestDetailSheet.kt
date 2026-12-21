@@ -26,8 +26,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Help
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -90,7 +90,7 @@ fun TestDetailSheet(
                     TestStatus.PASSED -> Icons.Default.CheckCircle to CfColors.success
                     TestStatus.FAILED -> Icons.Default.Cancel to CfColors.error
                     TestStatus.ERROR -> Icons.Default.Error to CfColors.error
-                    TestStatus.SKIPPED -> Icons.Default.Help to CfColors.textSecondary
+                    TestStatus.SKIPPED -> Icons.AutoMirrored.Filled.Help to CfColors.textSecondary
                 }
 
                 Icon(
@@ -268,7 +268,7 @@ fun TestDetailSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.OpenInNew,
+                                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                                         contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
                                         tint = CfColors.brand,
                                         modifier = Modifier.size(16.dp)

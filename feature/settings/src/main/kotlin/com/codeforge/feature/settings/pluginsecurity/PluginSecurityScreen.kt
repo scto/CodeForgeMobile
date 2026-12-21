@@ -21,7 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.GppMaybe
-import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
@@ -241,7 +241,7 @@ private fun describe(result: VirusTotalResult, forFile: Boolean): Triple<ImageVe
         else -> Triple(Icons.Filled.CheckCircle, CfColors.brand, stringRes(R.string.virustotal_result_clean, result.stats.engines))
     }
     is VirusTotalResult.NotFound -> if (forFile) {
-        Triple(Icons.Filled.HelpOutline, CfColors.textSecondary, stringRes(R.string.virustotal_result_unknown))
+        Triple(Icons.AutoMirrored.Filled.HelpOutline, CfColors.textSecondary, stringRes(R.string.virustotal_result_unknown))
     } else {
         Triple(Icons.Filled.CheckCircle, CfColors.brand, stringRes(R.string.virustotal_key_ok))
     }

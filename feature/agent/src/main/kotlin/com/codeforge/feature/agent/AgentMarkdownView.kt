@@ -1,5 +1,6 @@
 package com.codeforge.feature.agent
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -79,7 +79,7 @@ private fun MdBlockView(block: MdBlock) {
 
 @Composable
 private fun CodeBlock(block: MdBlock.Code) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     Column(
         Modifier
             .fillMaxWidth()
@@ -87,7 +87,7 @@ private fun CodeBlock(block: MdBlock.Code) {
     ) {
         Row(Modifier.fillMaxWidth().padding(start = CfSpace.M), verticalAlignment = Alignment.CenterVertically) {
             Text(block.language.ifBlank { "code" }, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.weight(1f))
-            CfIconButton(Icons.Filled.ContentCopy, "Kopieren", { clipboard.setText(AnnotatedString(block.code)) })
+            CfIconButton(Icons.Filled.ContentCopy, "Kopieren", { clipboard.copy(block.code) })
         }
         Text(
             block.code,

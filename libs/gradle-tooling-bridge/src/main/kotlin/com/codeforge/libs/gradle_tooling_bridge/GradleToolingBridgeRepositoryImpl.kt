@@ -108,6 +108,7 @@ class GradleToolingBridgeRepositoryImpl @Inject constructor(
         if (service != null) return
 
         suspendCancellableCoroutine { continuation ->
+            @Suppress("DEPRECATION") // Altpfad, bleibt bis zum Entfernen des AIDL-Dienstes
             val intent = Intent(context, GradleBridgeService::class.java)
             val connection = object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {

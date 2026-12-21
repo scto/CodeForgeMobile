@@ -66,13 +66,13 @@ internal object KotlinAnnotationCatalog {
 /** Fügt den Annotationsnamen ein und ergänzt – falls nötig – den Import. */
 internal class AnnotationCompletionItem(
     private val annotation: KnownAnnotation,
-    private val prefixLength: Int,
+    private val replaceLength: Int,
 ) : CompletionItem(annotation.name, annotation.fqn ?: "kotlin") {
 
     override fun performCompletion(editor: CodeEditor, text: Content, line: Int, column: Int) {
         text.beginBatchEdit()
         try {
-            text.replace(line, column - prefixLength, line, column, annotation.name)
+            text.replace(line, column - replaceLength, line, column, annotation.name)
             val fqn = annotation.fqn ?: return
             val (offset, insertion) = KotlinImportOrganizer.insertionFor(text.toString(), fqn) ?: return
             val pos = text.indexer.getCharPosition(offset)

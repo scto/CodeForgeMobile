@@ -3,6 +3,7 @@
 // Reiter (App, Komponenten, Rollen, Paletten, Kontrast), geteilte Vorschau und Code-Export.
 package com.codeforge.feature.themebuilder
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,8 +73,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -96,7 +95,7 @@ private const val SPLIT_MIN = 0.05f
 @Composable
 internal fun SeedHeader(state: ThemeBuilderUiState, onEvent: (ThemeBuilderUiEvent) -> Unit) {
     val seed = ColorHex.parse(state.spec.seed) ?: 0
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     Surface(color = Color(seed), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         val on = Color(state.light[com.codeforge.libs.theme_kit.ColorRole.ON_PRIMARY]).takeIf { state.hct?.tone ?: 0 < TONE_SPLIT }
             ?: Color(0xFF1B1B1F)
@@ -122,7 +121,7 @@ internal fun SeedHeader(state: ThemeBuilderUiState, onEvent: (ThemeBuilderUiEven
                 IconButton(onClick = { onEvent(ThemeBuilderUiEvent.Undo) }, enabled = state.canUndo) {
                     Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringRes(R.string.themebuilder_undo), tint = on)
                 }
-                IconButton(onClick = { clipboard.getText()?.text?.let { onEvent(ThemeBuilderUiEvent.Paste(it)) } }) {
+                IconButton(onClick = { clipboard.paste { onEvent(ThemeBuilderUiEvent.Paste(it)) } }) {
                     Icon(Icons.Filled.ContentPaste, contentDescription = stringRes(R.string.themebuilder_paste), tint = on)
                 }
             }
@@ -434,7 +433,7 @@ internal fun ContrastView(roles: ColorRoles) {
 /** Code exportieren: Compose, XML oder JSON, mit Kopieren. */
 @Composable
 internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEvent: (ThemeBuilderUiEvent) -> Unit) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val code = remember(state.spec, format) {
         when (format) {
             ExportFormat.THEME_KT -> ThemeExport.themeKotlin(state.spec)
@@ -466,7 +465,7 @@ internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEv
             }
         },
         confirmButton = {
-            TextButton(onClick = { clipboard.setText(AnnotatedString(code)) }) { Text(stringRes(R.string.themebuilder_copy)) }
+            TextButton(onClick = { clipboard.copy(code) }) { Text(stringRes(R.string.themebuilder_copy)) }
         },
         dismissButton = {
             TextButton(onClick = { onEvent(ThemeBuilderUiEvent.ShowExport(null)) }) { Text(stringRes(R.string.themebuilder_close)) }

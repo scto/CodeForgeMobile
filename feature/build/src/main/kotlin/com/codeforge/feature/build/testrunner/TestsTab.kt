@@ -32,7 +32,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Search
@@ -267,7 +267,7 @@ private fun TestsHeader(
             // Skipped
             if (state.testSkippedCount > 0) {
                 CounterChip(
-                    icon = Icons.Default.Help,
+                    icon = Icons.AutoMirrored.Filled.Help,
                     text = stringRes(R.string.test_runner_zaehler_uebersprungen, state.testSkippedCount),
                     color = CfColors.textSecondary,
                     containerColor = CfColors.elevated
@@ -690,7 +690,7 @@ private fun MethodTreeRow(
             TestStatus.PASSED -> Icons.Default.CheckCircle to CfColors.success
             TestStatus.FAILED -> Icons.Default.Cancel to CfColors.error
             TestStatus.ERROR -> Icons.Default.Error to CfColors.error
-            TestStatus.SKIPPED -> Icons.Default.Help to CfColors.textSecondary
+            TestStatus.SKIPPED -> Icons.AutoMirrored.Filled.Help to CfColors.textSecondary
         }
 
         Icon(

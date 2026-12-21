@@ -58,7 +58,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.North
-import androidx.compose.material.icons.filled.NoteAdd
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PhoneAndroid
@@ -206,7 +206,7 @@ object HelpCatalog {
         HelpSection(
             titleRes = R.string.help_s_tree,
             entries = listOf(
-                HelpEntry(Icons.Filled.NoteAdd, R.string.filetree_neue_datei, R.string.help_d_newfile),
+                HelpEntry(Icons.AutoMirrored.Filled.NoteAdd, R.string.filetree_neue_datei, R.string.help_d_newfile),
                 HelpEntry(Icons.Filled.CreateNewFolder, R.string.filetree_neuer_ordner, R.string.help_d_newfolder),
                 HelpEntry(Icons.Filled.Refresh, R.string.common_aktualisieren, R.string.help_d_treerefresh),
             )

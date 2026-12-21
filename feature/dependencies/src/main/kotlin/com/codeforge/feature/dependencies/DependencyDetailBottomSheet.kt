@@ -1,6 +1,7 @@
 // Modul: :feature:dependencies
 package com.codeforge.feature.dependencies
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.background
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
@@ -39,8 +40,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,7 +61,7 @@ fun DependencyDetailBottomSheet(
     modifier: Modifier = Modifier
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -151,7 +150,7 @@ fun DependencyDetailBottomSheet(
                         } else {
                             node.coordinate
                         }
-                        clipboardManager.setText(AnnotatedString(toCopy))
+                        clipboardManager.copy(toCopy)
                         onCopyCoordinate(toCopy)
                     },
                     modifier = Modifier.weight(1f)

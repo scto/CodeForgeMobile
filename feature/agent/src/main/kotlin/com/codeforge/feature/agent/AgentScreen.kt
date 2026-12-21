@@ -7,6 +7,7 @@
  */
 package com.codeforge.feature.agent
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -32,7 +33,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
@@ -385,7 +386,7 @@ private fun QuestionCard(question: PendingQuestion, onEvent: (AgentUiEvent) -> U
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.weight(1f),
                 )
-                CfIconButton(Icons.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.AnswerQuestion(own)) }, enabled = own.isNotBlank())
+                CfIconButton(Icons.AutoMirrored.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.AnswerQuestion(own)) }, enabled = own.isNotBlank())
             }
             TextButton(onClick = { onEvent(AgentUiEvent.AnswerQuestion(null)) }, modifier = Modifier.align(Alignment.End)) {
                 Text(stringRes(R.string.agent_question_skip))
@@ -446,7 +447,7 @@ private fun InputRow(state: AgentUiState, onEvent: (AgentUiEvent) -> Unit) {
         if (state.running) {
             CfIconButton(Icons.Filled.Stop, stringRes(R.string.agent_stop), { onEvent(AgentUiEvent.Stop) }, active = true)
         } else {
-            CfIconButton(Icons.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.Send) }, enabled = state.input.isNotBlank(), active = state.input.isNotBlank())
+            CfIconButton(Icons.AutoMirrored.Filled.Send, stringRes(R.string.agent_send), { onEvent(AgentUiEvent.Send) }, enabled = state.input.isNotBlank(), active = state.input.isNotBlank())
         }
     }
 }
@@ -604,7 +605,7 @@ private fun McpServerRow(server: McpServerUi, onEvent: (AgentUiEvent) -> Unit) {
 
 @Composable
 private fun McpHostCard(host: McpHostUi, onEvent: (AgentUiEvent) -> Unit) {
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     CfCard(contentPadding = PaddingValues(CfSpace.M)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -619,7 +620,7 @@ private fun McpHostCard(host: McpHostUi, onEvent: (AgentUiEvent) -> Unit) {
                 val config = McpHostConfig.json(host.url, host.token)
                 Text(host.url, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 Text(stringRes(R.string.agent_host_approval_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
-                TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(config)) }) {
+                TextButton(onClick = { clipboard.copy(config) }) {
                     Text(stringRes(R.string.agent_host_copy_config))
                 }
             }

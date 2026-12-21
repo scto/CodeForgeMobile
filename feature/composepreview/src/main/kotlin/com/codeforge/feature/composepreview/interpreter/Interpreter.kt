@@ -1001,10 +1001,7 @@ internal class Interpreter(
         is IntRange -> item is Number && item.toInt() in container && item.toDouble() % 1.0 == 0.0
         is LongRange -> item is Number && item.toLong() in container
         is CharRange -> item is Char && item in container
-        is ClosedRange<*> -> {
-            @Suppress("UNCHECKED_CAST") val r = container as ClosedRange<Comparable<Any?>>
-            item is Comparable<*> && r.contains(item as Comparable<Any?>)
-        }
+        is ClosedRange<*> -> closedRangeContains(container, item)
         is Collection<*> -> container.contains(item)
         is Map<*, *> -> container.containsKey(item)
         is CharSequence -> if (item is Char) container.contains(item) else container.contains(item.toString())
@@ -1070,3 +1067,8 @@ internal object Numbers {
 
     fun compareResult(op: String, c: Int): Boolean = when (op) { "<" -> c < 0; ">" -> c > 0; "<=" -> c <= 0; else -> c >= 0 }
 }
+
+// Vergleich über Comparable<Any?>: Der Typ des Bereichs ist zur Laufzeit unbekannt.
+@Suppress("UNCHECKED_CAST")
+private fun closedRangeContains(container: ClosedRange<*>, item: Any?): Boolean =
+    item is Comparable<*> && (container as ClosedRange<Comparable<Any?>>).contains(item as Comparable<Any?>)

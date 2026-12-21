@@ -1,6 +1,7 @@
 // Modul: :feature:editor
 package com.codeforge.feature.editor.ui
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.animation.AnimatedVisibility
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfIconButton
@@ -31,8 +32,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Difference
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Input
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.automirrored.filled.Input
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,8 +55,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,7 +90,7 @@ fun AiAssistantSheet(
     var input by remember { mutableStateOf("") }
     var isContextDetailsExpanded by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
 
     LaunchedEffect(history.size, streamingText.length) {
         if (history.isNotEmpty() || streamingText.isNotEmpty()) {
@@ -244,7 +243,7 @@ fun AiAssistantSheet(
                 items(history) { message ->
                     ChatMessageItem(
                         message = message,
-                        onCopy = { clipboardManager.setText(AnnotatedString(it)) },
+                        onCopy = { clipboardManager.copy(it) },
                         onInsert = onInsertText,
                         onApplyDiff = onApplyDiff
                     )
@@ -308,7 +307,7 @@ fun AiAssistantSheet(
                         enabled = input.isNotBlank()
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Send,
+                            imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = stringRes(R.string.ai_send),
                             tint = if (input.isNotBlank()) CfColors.brand else CfColors.text.copy(alpha = 0.38f)
                         )
@@ -385,7 +384,7 @@ private fun ChatMessageItem(
                                         Text(stringRes(R.string.ai_copy_code))
                                     }
                                     TextButton(onClick = { onInsert(change.proposedContent) }) {
-                                        Icon(Icons.Default.Input, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.AutoMirrored.Filled.Input, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(stringRes(R.string.ai_insert_into_file))
                                     }

@@ -1,6 +1,7 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.diagnostics
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.BorderStroke
 import com.codeforge.ui3.CfSize
@@ -40,9 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -71,7 +70,7 @@ internal fun SystemInfoScreen(
     onBack: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copied = stringRes(R.string.sysinfo_copied)
@@ -87,7 +86,7 @@ internal fun SystemInfoScreen(
                     IconButton(
                         onClick = {
                             val report = InfoFormat.report(uiState.sections, { context.getString(it.titleRes()) }, context::getString)
-                            clipboard.setText(AnnotatedString(report))
+                            clipboard.copy(report)
                             scope.launch { snackbar.showSnackbar(copied) }
                         },
                         enabled = uiState.sections.isNotEmpty(),

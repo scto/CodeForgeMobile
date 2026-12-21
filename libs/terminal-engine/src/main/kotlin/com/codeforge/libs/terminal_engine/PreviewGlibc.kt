@@ -15,8 +15,18 @@ object PreviewGlibc {
     /** Ungefähre Downloadgröße (glibc, gcc-libs, JRE) für die Anzeige. */
     const val DOWNLOAD_MB = 85
 
-    /** Hosts, von denen Robolectric seine `android-all`-JARs lädt (Maven Central, Google Maven). */
-    val REPOSITORY_HOSTS: List<String> = listOf("repo1.maven.org", "repo.maven.apache.org", "maven.google.com", "dl.google.com")
+    /**
+     * Hosts, von denen Robolectric seine `android-all`-JARs lädt (Maven Central, Google Maven). Maven Central leitet
+     * große Dateien per 302 auf `gcp.mirrors.maven.org` um – fehlt dieser Name in der Hosts-Datei, scheitert der
+     * Download mit `UnknownHostException`.
+     */
+    val REPOSITORY_HOSTS: List<String> = listOf(
+        "repo1.maven.org",
+        "repo.maven.apache.org",
+        "gcp.mirrors.maven.org",
+        "maven.google.com",
+        "dl.google.com",
+    )
 
     /** Startskript des Linux-JRE (`bin/java`) unter [prefix]. */
     fun java(prefix: String = TermuxEnvironment.prefix): File = File(prefix, "opt/preview-glibc/bin/java")

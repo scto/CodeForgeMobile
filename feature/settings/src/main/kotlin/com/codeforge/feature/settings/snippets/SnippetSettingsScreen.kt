@@ -1,6 +1,7 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.snippets
 
+import com.codeforge.core.ui.rememberTextClipboard
 import androidx.compose.foundation.horizontalScroll
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
@@ -63,8 +64,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -589,7 +588,7 @@ private fun SnippetImportExportDialog(
     uiState: SnippetSettingsUiState,
     onEvent: (SnippetSettingsUiEvent) -> Unit
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val isExport = uiState.importExportMode == ImportExportMode.EXPORT
 
     AlertDialog(
@@ -630,7 +629,7 @@ private fun SnippetImportExportDialog(
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = {
-                            clipboardManager.setText(AnnotatedString(uiState.importExportText))
+                            clipboardManager.copy(uiState.importExportText)
                             onEvent(SnippetSettingsUiEvent.DismissUserMessage)
                         },
                         modifier = Modifier.align(Alignment.End)

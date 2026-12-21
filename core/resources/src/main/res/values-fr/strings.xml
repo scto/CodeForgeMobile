@@ -3606,4 +3606,5 @@
     <string name="composepreview_runtime_title">Installation pour l\'aperçu : %1$s</string>
     <string name="composepreview_runtime_jdk">OpenJDK 17</string>
     <string name="composepreview_runtime_failed">Échec de l\'installation : %1$s. Rouvrez l\'aperçu pour réessayer ou installez-le dans le gestionnaire SDK.</string>
+    <string name="composepreview_android_all_download">Robolectric n’a pas pu télécharger son environnement Android (android-all) : %1$s est injoignable. Vérifiez la connexion Internet et réessayez ; une fois téléchargé, le JAR reste dans ~/.m2.</string>
 </resources>

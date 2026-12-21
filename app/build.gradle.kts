@@ -125,7 +125,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     // Theme.Material3.DayNight.NoActionBar (XML-Fenster-Theme in res/values/themes.xml)
     implementation(libs.google.material)
-    implementation("androidx.compose.material:material-icons-extended:1.7.3")
+    implementation(libs.androidx.compose.material.icons.extended)
 
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
