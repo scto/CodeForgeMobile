@@ -583,6 +583,7 @@ fun EditorRoute(
                                     onExpandHover = { viewModel.onEvent(EditorUiEvent.ExpandHoverPopup) },
                                     onInsertHover = { viewModel.onEvent(EditorUiEvent.InsertHoverEdits) },
                                     onInlayHintClick = { viewModel.onEvent(EditorUiEvent.InlayHintTapped(it)) },
+                                    completionProvider = viewModel.completionProvider,
                                     onControllerReady = { controller = it },
                                 )
                             } else SoraCodeEditor(

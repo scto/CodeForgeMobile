@@ -14,11 +14,17 @@ import x.github.module.editor.view.EditorView
  * Rückgängig/Wiederholen, Cursor bewegt. Positionen in xedit sind 1-basiert (Zeile und Spalte).
  */
 class CfXEditView(context: Context) : EditorView(context) {
-    /** Nach jeder Textänderung (Hauptthread). */
-    var onTextChanged: (() -> Unit)? = null
+    /** Nach jeder Textänderung (Hauptthread); `true`, wenn getippt (nicht Rückgängig oder Code). */
+    var onTextChanged: ((Boolean) -> Unit)? = null
+
+    /** Während einer Änderung aus Code (Rückgängig, Formatieren, Synchronisieren) gesetzt. */
+    var programmaticEdit: Boolean = false
 
     /** Nach Rückgängig/Wiederholen. */
     var onHistoryChanged: (() -> Unit)? = null
+
+    /** Getippter Text und Cursor-Offset, für die Vervollständigung. */
+    var onTyped: ((String, Int) -> Unit)? = null
 
     /** Tipp in den Text, Cursor steht danach dort: 0-basierte Zeile und Spalte (Hover). */
     var onTapAt: ((Int, Int) -> Unit)? = null
@@ -56,10 +62,21 @@ class CfXEditView(context: Context) : EditorView(context) {
 
     override fun afterTextChanged(changes: List<EditorDocument.AppliedChange>, lastLineNumber: Int, lastColumn: Int) {
         super.afterTextChanged(changes, lastLineNumber, lastColumn)
-        post { onTextChanged?.invoke() }
+        val typed = !programmaticEdit
+        post { onTextChanged?.invoke(typed) }
     }
 
-    override fun undo(): Boolean = super.undo().also { onHistoryChanged?.invoke() }
+    override fun undo(): Boolean = programmatic { super.undo() }.also { onHistoryChanged?.invoke() }
 
-    override fun redo(): Boolean = super.redo().also { onHistoryChanged?.invoke() }
+    override fun redo(): Boolean = programmatic { super.redo() }.also { onHistoryChanged?.invoke() }
+
+    /** Führt [block] als Änderung aus Code aus (keine Vervollständigung). */
+    fun <T> programmatic(block: () -> T): T {
+        programmaticEdit = true
+        return try {
+            block()
+        } finally {
+            programmaticEdit = false
+        }
+    }
 }

@@ -11,6 +11,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import com.codeforge.feature.editor.lsp.LspCompletionProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.Box
@@ -56,6 +58,7 @@ fun XEditCodeEditor(
     onExpandHover: () -> Unit = {},
     onInsertHover: () -> Unit = {},
     onInlayHintClick: (LspInlayHint) -> Unit = {},
+    completionProvider: LspCompletionProvider? = null,
     onControllerReady: (EditorController) -> Unit = {},
 ) {
     val controller = remember(path) { EditorController() }
@@ -65,6 +68,8 @@ fun XEditCodeEditor(
     val applied = remember(path) { arrayOfNulls<EditorDisplaySettings>(1) }
     val styler = remember(path) { arrayOfNulls<TextMateLineStyler>(1) }
     val ready = remember(path) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val completion = remember(path) { arrayOfNulls<XEditCompletion>(1) }
     val currentOnTap = rememberUpdatedState(onTapAt)
     val currentOnInlay = rememberUpdatedState(onInlayHintClick)
     val severityColors = SeverityColors(
@@ -80,6 +85,9 @@ fun XEditCodeEditor(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
             createView(context, content, controller, XEditCallbacks(currentOnChange, currentOnCaret, currentOnTap, currentOnInlay)).also {
+                val auto = XEditCompletion(it, scope, language)
+                completion[0] = auto
+                it.onTyped = { text, caret -> auto.onTyped(text, caret) }
                 styler[0] = highlighterFor(path, language)
                 it.setSyntaxHighlighter(styler[0])
                 viewHolder[0] = it
@@ -92,6 +100,7 @@ fun XEditCodeEditor(
                 applied[0] = settings
                 applySettings(view, settings)
             }
+            completion[0]?.provider = completionProvider
             if (view.getText() != content) controller.applyTextChange(content)
         },
     )
@@ -134,6 +143,7 @@ fun XEditCodeEditor(
 
     DisposableEffect(path) {
         onDispose {
+            completion[0]?.cancel()
             controller.detach()
             viewHolder[0] = null
         }
@@ -188,10 +198,12 @@ private fun createView(context: Context, content: String, controller: EditorCont
             callbacks.onCaret.value(caret)
         }
     }
-    view.onTextChanged = {
-        callbacks.onChange.value(view.getText())
+    view.onTextChanged = { typed ->
+        val text = view.getText()
+        callbacks.onChange.value(text)
         controller.refreshUndoRedo()
         reportCaret()
+        if (typed) view.onTyped?.invoke(text, surface.selection.second) else view.dismissCompletions()
     }
     view.onHistoryChanged = { controller.refreshUndoRedo() }
     view.onTapAt = { line, col -> callbacks.onTap.value(line, col) }

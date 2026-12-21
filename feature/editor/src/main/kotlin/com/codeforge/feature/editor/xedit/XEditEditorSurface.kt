@@ -52,7 +52,7 @@ internal class XEditEditorSurface(private val view: CfXEditView) : EditorSurface
     }
 
     override fun replace(start: Int, end: Int, replacement: String) {
-        view.insert(replacement, range(start, end))
+        view.programmatic { view.insert(replacement, range(start, end)) }
     }
 
     override fun select(start: Int, end: Int) = view.setSelection(range(start, end))
