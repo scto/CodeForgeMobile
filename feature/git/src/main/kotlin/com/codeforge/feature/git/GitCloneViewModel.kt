@@ -3,6 +3,7 @@ package com.codeforge.feature.git
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codeforge.core.domain.model.GitCloneOptions
 import com.codeforge.core.domain.model.GitCloneProgress
 import com.codeforge.core.domain.model.RecentProject
 import com.codeforge.core.domain.repository.GitRepository
@@ -43,8 +44,13 @@ class GitCloneViewModel @Inject constructor(
     /** Verarbeitet eine Aktion des Nutzers. */
     fun onEvent(event: GitCloneUiEvent) {
         when (event) {
-            is GitCloneUiEvent.UrlChanged ->
-                _uiState.update { it.copy(repositoryUrl = event.url) }
+            is GitCloneUiEvent.UrlChanged -> _uiState.update {
+                // Andere URL → geladene Branches gehören nicht mehr dazu.
+                it.copy(repositoryUrl = event.url, remoteBranches = emptyList(), defaultBranch = null, branchesError = null)
+            }
+            is GitCloneUiEvent.BranchChanged -> _uiState.update { it.copy(branch = event.branch.trim()) }
+            GitCloneUiEvent.LoadBranches -> loadBranches()
+            is GitCloneUiEvent.SubmodulesChanged -> _uiState.update { it.copy(submodules = event.enabled) }
 
             is GitCloneUiEvent.TargetDirChanged ->
                 _uiState.update { it.copy(targetDirectory = event.path, targetEdited = true) }
@@ -65,6 +71,26 @@ class GitCloneViewModel @Inject constructor(
         }
     }
 
+    private fun loadBranches() {
+        val url = _uiState.value.repositoryUrl.trim()
+        if (url.isEmpty() || _uiState.value.branchesLoading) return
+        _uiState.update { it.copy(branchesLoading = true, branchesError = null) }
+        viewModelScope.launch {
+            gitRepository.remoteBranches(url)
+                .onSuccess { result ->
+                    _uiState.update { s ->
+                        if (s.repositoryUrl.trim() != url) return@update s.copy(branchesLoading = false)
+                        s.copy(
+                            branchesLoading = false,
+                            remoteBranches = result.branches,
+                            defaultBranch = result.defaultBranch,
+                        )
+                    }
+                }
+                .onFailure { e -> _uiState.update { it.copy(branchesLoading = false, branchesError = e.message) } }
+        }
+    }
+
     private fun startClone() {
         refreshDefaultTarget()
         val state = _uiState.value
@@ -79,7 +105,8 @@ class GitCloneViewModel @Inject constructor(
         _uiState.update { it.copy(phase = GitClonePhase.CLONING, progressPercent = 0, errorMessage = null) }
 
         viewModelScope.launch {
-            gitRepository.clone(state.repositoryUrl, fullTargetPath).collect { progress ->
+            val options = GitCloneOptions(branch = state.branch.ifBlank { null }, submodules = state.submodules)
+            gitRepository.clone(state.repositoryUrl, fullTargetPath, options).collect { progress ->
                 when (progress) {
                     is GitCloneProgress.InProgress ->
                         _uiState.update { it.copy(currentTask = progress.taskTitle, progressPercent = progress.percent) }

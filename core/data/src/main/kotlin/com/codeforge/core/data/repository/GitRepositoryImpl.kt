@@ -6,7 +6,9 @@ import com.codeforge.core.domain.model.GitBlameLine
 import com.codeforge.core.domain.model.GitBranch
 import com.codeforge.core.domain.model.GitChangeKind
 import com.codeforge.core.domain.model.GitChangedFile
+import com.codeforge.core.domain.model.GitCloneOptions
 import com.codeforge.core.domain.model.GitCloneProgress
+import com.codeforge.core.domain.model.GitRemoteBranches
 import com.codeforge.core.domain.model.GitCommitDetail
 import com.codeforge.core.domain.model.GitCommitInfo
 import com.codeforge.core.domain.model.GitConflictSide
@@ -150,7 +152,7 @@ class GitRepositoryImpl @Inject constructor(
 
     // ---------------------------------------------------------------- Clone / Init
 
-    override fun clone(url: String, targetDir: String): Flow<GitCloneProgress> = callbackFlow {
+    override fun clone(url: String, targetDir: String, options: GitCloneOptions): Flow<GitCloneProgress> = callbackFlow {
         val monitor = JGitCloneProgressMonitor { title, percent ->
             trySend(GitCloneProgress.InProgress(title, percent))
         }
@@ -163,6 +165,8 @@ class GitRepositoryImpl @Inject constructor(
                     .setDirectory(File(targetDir))
                     .setFs(GitFileSystems.forDirectory(File(targetDir)))
                     .setProgressMonitor(monitor)
+                    .setCloneSubmodules(options.submodules)
+                    .apply { options.branch?.trim()?.takeIf { it.isNotEmpty() }?.let { setBranch("refs/heads/$it") } }
                     .apply { if (creds != null) setCredentialsProvider(creds) }
                     .call()
                     .close()
@@ -181,6 +185,19 @@ class GitRepositoryImpl @Inject constructor(
             job.cancel()
         }
     }.trackedAs("Git clone")
+
+    override suspend fun remoteBranches(url: String): Result<GitRemoteBranches> = withContext(Dispatchers.IO) {
+        try {
+            val creds = provider(url)
+            val refs = Git.lsRemoteRepository().setRemote(url)
+                .apply { if (creds != null) setCredentialsProvider(creds) }
+                .callAsMap()
+            Result.success(remoteBranchesOf(refs))
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            Result.failure(friendly(t))
+        }
+    }
 
     override suspend fun isRepository(path: String): Boolean = withContext(Dispatchers.IO) { File(path, ".git").exists() }
 
@@ -986,3 +1003,17 @@ class GitRepositoryImpl @Inject constructor(
         const val MAX_SYNTHETIC_LINES = 5_000
     }
 }
+
+// HEAD zeigt symbolisch auf den Standard-Branch; ohne Symref-Angabe des Servers über die gleiche Commit-ID.
+internal fun remoteBranchesOf(refs: Map<String, org.eclipse.jgit.lib.Ref>): GitRemoteBranches {
+    val heads = refs.filterKeys { it.startsWith(Constants.R_HEADS) }
+    val branches = heads.keys.map { it.removePrefix(Constants.R_HEADS) }.sorted()
+    val head = refs["HEAD"]
+    val default = when {
+        head == null -> null
+        head.isSymbolic -> head.target.name.removePrefix(Constants.R_HEADS)
+        else -> branches.firstOrNull { heads[Constants.R_HEADS + it]?.objectId == head.objectId }
+    }
+    return GitRemoteBranches(branches, default?.takeIf { it in branches })
+}
+

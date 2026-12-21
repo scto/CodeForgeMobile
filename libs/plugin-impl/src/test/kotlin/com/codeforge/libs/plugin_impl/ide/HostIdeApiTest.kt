@@ -11,7 +11,9 @@ import com.codeforge.core.domain.extension.ide.IdeNavigatorImpl
 import com.codeforge.core.domain.extension.ide.IdeSettingInfo
 import com.codeforge.core.domain.extension.ide.IdeSettingsAccess
 import com.codeforge.core.domain.extension.ide.IdeStatusBarImpl
+import com.codeforge.core.domain.model.GitCredential
 import com.codeforge.core.domain.repository.GitRepository
+import com.codeforge.core.domain.repository.GitSettingsRepository
 import com.codeforge.core.navigation.FileSyncBridgeImpl
 import com.codeforge.libs.plugin_api.PluginPermissionException
 import kotlinx.coroutines.flow.Flow
@@ -38,9 +40,18 @@ class HostIdeApiTest {
         override suspend fun set(key: String, value: String) = (key in values).also { if (it) values[key] = value }
     }
 
+    // Nur credentialFor wird gebraucht; alles andere wäre ein Fehler im Test.
+    private val tokenSettings: GitSettingsRepository = java.lang.reflect.Proxy.newProxyInstance(
+        GitSettingsRepository::class.java.classLoader, arrayOf(GitSettingsRepository::class.java)
+    ) { _, method, args ->
+        check(method.name == "credentialFor") { "unerwartet: ${method.name}" }
+        (args[0] as String).takeIf { "github.com" in it }?.let { GitCredential("github.com", "me", "ghp_test") }
+    } as GitSettingsRepository
+
     private fun host() = IdeHost(
         IdeCommandRegistryImpl(), IdeEventBusImpl(), settings, IdeEditorBridgeImpl(), IdeNavigatorImpl(), IdeStatusBarImpl(),
-        { error("Git wird hier nicht gebraucht") as GitRepository }, FileSyncBridgeImpl()
+        { error("Git wird hier nicht gebraucht") as GitRepository }, FileSyncBridgeImpl(),
+        { tokenSettings }
     )
 
     private fun api(host: IdeHost, root: File?, vararg permissions: String) =
@@ -54,6 +65,16 @@ class HostIdeApiTest {
             { api.events.publish("x") }, { api.statusBar.set("s", "Text") }, { api.navigation.navigate(IdeNavTarget.BuildPanel) }
         )
         denied.forEach { call -> assertTrue(runCatching { call() }.exceptionOrNull() is PluginPermissionException) }
+    }
+
+    @Test
+    fun accessTokenNeedsPermission() = runBlocking {
+        val denied = api(host(), tmp.root, PluginPermissions.GIT_READ)
+        assertTrue(runCatching { denied.git.accessToken() }.exceptionOrNull() is PluginPermissionException)
+        val api = api(host(), tmp.root, PluginPermissions.GIT_CREDENTIALS)
+        assertEquals("ghp_test", api.git.accessToken("https://github.com/"))
+        assertEquals(null, api.git.accessToken("gitlab.com"))
+        assertTrue(runCatching { api.git.accessToken("x@evil.com") }.isFailure)
     }
 
     @Test

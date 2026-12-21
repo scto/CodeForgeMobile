@@ -2,6 +2,25 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,7 +107,36 @@ private fun GitCloneScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            CloneBranchField(uiState = uiState, enabled = fieldsEnabled, onEvent = onEvent)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = uiState.submodules,
+                        enabled = fieldsEnabled,
+                        role = Role.Switch,
+                        onValueChange = { onEvent(GitCloneUiEvent.SubmodulesChanged(it)) },
+                    )
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringRes(R.string.git_clone_submodules), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringRes(R.string.git_clone_submodules_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CfColors.textSecondary,
+                    )
+                }
+                Switch(checked = uiState.submodules, onCheckedChange = null, enabled = fieldsEnabled)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             when (uiState.phase) {
                 GitClonePhase.IDLE -> {
@@ -122,5 +170,80 @@ private fun GitCloneScreen(
                 }
             }
         }
+    }
+}
+
+// Branch-Feld: freie Eingabe oder Auswahl aus den geladenen Branches des Remotes; leer = Standard-Branch.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CloneBranchField(
+    uiState: GitCloneUiState,
+    enabled: Boolean,
+    onEvent: (GitCloneUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val open = expanded && uiState.remoteBranches.isNotEmpty()
+    Column(modifier = modifier.fillMaxWidth()) {
+        ExposedDropdownMenuBox(expanded = open, onExpandedChange = { expanded = it && enabled }) {
+            OutlinedTextField(
+                value = uiState.branch,
+                onValueChange = { onEvent(GitCloneUiEvent.BranchChanged(it)) },
+                label = { Text(stringRes(R.string.git_clone_branch)) },
+                placeholder = uiState.defaultBranch?.let { default -> { Text(default) } },
+                singleLine = true,
+                enabled = enabled,
+                trailingIcon = { LoadBranchesButton(uiState, enabled, onEvent) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled),
+            )
+            ExposedDropdownMenu(expanded = open, onDismissRequest = { expanded = false }) {
+                BranchMenuItems(uiState) { picked ->
+                    onEvent(GitCloneUiEvent.BranchChanged(picked))
+                    expanded = false
+                }
+            }
+        }
+        BranchInfo(uiState)
+    }
+}
+
+// Standard-Branch wird als leeres Feld übernommen (git clone ohne -b).
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BranchMenuItems(uiState: GitCloneUiState, onPick: (String) -> Unit) {
+    uiState.remoteBranches.forEach { name ->
+        val isDefault = name == uiState.defaultBranch
+        DropdownMenuItem(
+            text = { Text(if (isDefault) stringRes(R.string.git_clone_default_branch, name) else name) },
+            onClick = { onPick(if (isDefault) "" else name) },
+            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+        )
+    }
+}
+
+@Composable
+private fun LoadBranchesButton(uiState: GitCloneUiState, enabled: Boolean, onEvent: (GitCloneUiEvent) -> Unit) {
+    if (uiState.branchesLoading) {
+        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        return
+    }
+    IconButton(onClick = { onEvent(GitCloneUiEvent.LoadBranches) }, enabled = enabled && uiState.repositoryUrl.isNotBlank()) {
+        Icon(Icons.Default.Refresh, contentDescription = stringRes(R.string.git_clone_load_branches))
+    }
+}
+
+@Composable
+private fun BranchInfo(uiState: GitCloneUiState) {
+    val error = uiState.branchesError
+    val text = error ?: uiState.remoteBranches.size.takeIf { it > 0 }?.let { stringRes(R.string.git_clone_branches_count, it) }
+    if (text != null) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (error != null) CfColors.error else CfColors.textSecondary,
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp),
+        )
     }
 }

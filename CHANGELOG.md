@@ -12,6 +12,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Klonen: Branch und Submodule** – Im Klon-Dialog lässt sich der Branch wählen (Eingabe oder „Branches laden“ per
+  `ls-remote`, Standard-Branch markiert; leer = Standard) und per Schalter „Submodule mitklonen“ rekursiv klonen.
+  / Clone dialog: choose the branch (with remote branch list) and include submodules.
+- **Plugin-API 9: Git-Zugangsdaten der App** – `IdeGitApi.accessToken(host)` mit der Berechtigung `git.credentials`
+  liefert das Token aus den App-Einstellungen (GitHub-Anmeldung bzw. Git-Zugangsdaten). „GitHub Actions“ und
+  „GitHub Pull Requests und Issues“ (1.1.0) nutzen es, wenn im Plugin kein eigenes Token steht – kein Eintrag je Plugin
+  mehr nötig. / Plugin API 9: plugins may read the app's Git host token (git.credentials); both GitHub plugins use it.
+
+### Neu / Added
 - **Projekte ohne Gradle-Wrapper** – fehlt `gradlew`, baut die App mit dem installierten Gradle (Termux-Paket
   `$PREFIX/opt/gradle` oder die neueste schon geladene Distribution in `~/.gradle/wrapper/dists`) statt abzubrechen; die
   Build-Ausgabe nennt die genutzte Version. Der Gradle Language Server nutzt in solchen Projekten ebenfalls das

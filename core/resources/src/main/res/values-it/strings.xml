@@ -3595,4 +3595,10 @@
     <string name="composepreview_android_all_download">Robolectric non è riuscito a scaricare il suo runtime Android (android-all): %1$s non è raggiungibile. Controlla la connessione a Internet e riprova; una volta scaricato, il JAR resta in ~/.m2.</string>
     <string name="build_lokales_gradle">CodeForge: il progetto non ha gradlew – uso il Gradle installato %1$s. Suggerimento: crea un wrapper con “gradle wrapper”.</string>
     <string name="build_problem_offline">Nessuna connessione a Internet: %1$s non è raggiungibile. Controlla la rete (dati mobili, VPN, DNS privato) e riprova.</string>
+    <string name="git_clone_branch">Branch (vuoto = branch predefinito)</string>
+    <string name="git_clone_load_branches">Carica branch</string>
+    <string name="git_clone_default_branch">%1$s (predefinito)</string>
+    <string name="git_clone_branches_count">%1$d branch trovati – scegline uno o digita un nome.</string>
+    <string name="git_clone_submodules">Includi i sottomoduli</string>
+    <string name="git_clone_submodules_hint">Clona tutti i sottomoduli in modo ricorsivo (--recurse-submodules).</string>
 </resources>

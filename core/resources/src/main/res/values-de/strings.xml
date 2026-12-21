@@ -3761,4 +3761,10 @@
     <string name="composepreview_android_all_download">Robolectric konnte seine Android-Laufzeit (android-all) nicht laden – %1$s ist nicht erreichbar. Internetverbindung prüfen und erneut versuchen; einmal geladen, bleibt das JAR in ~/.m2.</string>
     <string name="build_lokales_gradle">CodeForge: Projekt ohne gradlew – nutze installiertes Gradle %1$s. Tipp: Wrapper mit „gradle wrapper“ anlegen.</string>
     <string name="build_problem_offline">Keine Internetverbindung – %1$s ist nicht erreichbar. Netz prüfen (mobile Daten, VPN, privates DNS) und erneut versuchen.</string>
+    <string name="git_clone_branch">Branch (leer = Standard-Branch)</string>
+    <string name="git_clone_load_branches">Branches laden</string>
+    <string name="git_clone_default_branch">%1$s (Standard)</string>
+    <string name="git_clone_branches_count">%1$d Branches gefunden – auswählen oder Namen eingeben.</string>
+    <string name="git_clone_submodules">Submodule mitklonen</string>
+    <string name="git_clone_submodules_hint">Klont alle Submodule rekursiv mit (--recurse-submodules).</string>
 </resources>

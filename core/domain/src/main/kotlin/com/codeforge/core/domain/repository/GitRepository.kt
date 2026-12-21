@@ -3,7 +3,9 @@ package com.codeforge.core.domain.repository
 
 import com.codeforge.core.domain.model.GitBlameLine
 import com.codeforge.core.domain.model.GitBranch
+import com.codeforge.core.domain.model.GitCloneOptions
 import com.codeforge.core.domain.model.GitCloneProgress
+import com.codeforge.core.domain.model.GitRemoteBranches
 import com.codeforge.core.domain.model.GitCommitDetail
 import com.codeforge.core.domain.model.GitCommitInfo
 import com.codeforge.core.domain.model.GitConflictSide
@@ -25,8 +27,11 @@ import kotlinx.coroutines.flow.Flow
  * Nur HTTP(S)-Remotes mit Token werden unterstützt (kein SSH).
  */
 interface GitRepository {
-    /** Klont [url] nach [targetDir] und meldet den Fortschritt. */
-    fun clone(url: String, targetDir: String): Flow<GitCloneProgress>
+    /** Klont [url] nach [targetDir] (Branch und Submodule laut [options]) und meldet den Fortschritt. */
+    fun clone(url: String, targetDir: String, options: GitCloneOptions = GitCloneOptions()): Flow<GitCloneProgress>
+
+    /** Branches eines entfernten Repositories (`git ls-remote --heads`) samt Standard-Branch, ohne zu klonen. */
+    suspend fun remoteBranches(url: String): Result<GitRemoteBranches>
 
     /** Ob [path] ein Git-Repository ist. */
     suspend fun isRepository(path: String): Boolean

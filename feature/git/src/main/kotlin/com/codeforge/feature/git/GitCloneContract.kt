@@ -16,7 +16,18 @@ data class GitCloneUiState(
     val currentTask: String = "",
     val progressPercent: Int = 0,
     val phase: GitClonePhase = GitClonePhase.IDLE,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    /** Branch, der ausgecheckt wird; leer = Standard-Branch des Remotes. */
+    val branch: String = "",
+    /** Vom Remote geladene Branches (leer, bis „Branches laden“ lief). */
+    val remoteBranches: List<String> = emptyList(),
+    /** Standard-Branch des Remotes (`HEAD`), falls bekannt. */
+    val defaultBranch: String? = null,
+    val branchesLoading: Boolean = false,
+    /** Fehler beim Laden der Branches (Klonen bleibt möglich). */
+    val branchesError: String? = null,
+    /** Submodule rekursiv mitklonen. */
+    val submodules: Boolean = false,
 )
 
 /** Aktionen im Klon-Bildschirm. */
@@ -25,6 +36,12 @@ sealed interface GitCloneUiEvent {
     data class UrlChanged(val url: String) : GitCloneUiEvent
     /** Der Zielordner wurde geändert. */
     data class TargetDirChanged(val path: String) : GitCloneUiEvent
+    /** Branch eingegeben oder aus der Liste gewählt. */
+    data class BranchChanged(val branch: String) : GitCloneUiEvent
+    /** Branches des Remotes laden. */
+    data object LoadBranches : GitCloneUiEvent
+    /** Submodule mitklonen an/aus. */
+    data class SubmodulesChanged(val enabled: Boolean) : GitCloneUiEvent
     /** Bildschirm wurde (wieder) sichtbar, z. B. nach Erteilen der Speicherberechtigung. */
     data object ScreenResumed : GitCloneUiEvent
     /** Klonen starten. */

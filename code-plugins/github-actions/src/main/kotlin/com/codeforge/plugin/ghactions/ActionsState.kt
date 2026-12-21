@@ -104,12 +104,13 @@ class ActionsState(
 
     private fun io(what: String, block: suspend (GitHubClient) -> Unit) = scope.launch {
         val s = context.settings()
-        val token = s.getString("token").trim()
+        val api = s.getString("apiUrl").trim().ifEmpty { DEFAULT_API }
+        // Eigenes Token des Plugins hat Vorrang, sonst das der App (Einstellungen → Git → GitHub).
+        val token = s.getString("token").trim().ifEmpty { appToken(context, api) }
         if (token.isEmpty()) {
-            _ui.update { it.copy(error = "GitHub-Token fehlt (Einstellungen → Plugin-Einstellungen → GitHub Actions)") }
+            _ui.update { it.copy(error = "GitHub-Token fehlt – in den App-Einstellungen bei GitHub anmelden oder im Plugin eintragen") }
             return@launch
         }
-        val api = s.getString("apiUrl").trim().ifEmpty { DEFAULT_API }
         _ui.update { it.copy(loading = true, error = null) }
         try {
             withContext(Dispatchers.IO) { block(GitHubClient(api, token)) }
@@ -137,4 +138,11 @@ class ActionsState(
         const val MAX_PAGE = 100
         const val DEFAULT_PAGE = 30
     }
+}
+
+// Token aus den App-Einstellungen (API 9, Berechtigung git.credentials): api.github.com → github.com,
+// GitHub Enterprise https://ghe.example.com/api/v3 → ghe.example.com.
+internal suspend fun appToken(context: com.codeforge.libs.plugin_api.PluginContext, apiUrl: String): String {
+    val host = runCatching { java.net.URI(apiUrl).host }.getOrNull()?.removePrefix("api.") ?: return ""
+    return runCatching { context.ide().git.accessToken(host) }.getOrNull().orEmpty()
 }

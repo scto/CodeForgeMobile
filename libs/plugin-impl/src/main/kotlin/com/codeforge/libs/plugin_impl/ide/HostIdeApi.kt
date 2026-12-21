@@ -21,6 +21,7 @@ import com.codeforge.core.domain.extension.ide.IdeTextEdit
 import com.codeforge.core.domain.extension.ide.IdeTopics
 import com.codeforge.core.domain.extension.registry.Disposable
 import com.codeforge.core.domain.repository.GitRepository
+import com.codeforge.core.domain.repository.GitSettingsRepository
 import com.codeforge.core.navigation.FileSyncBridge
 import com.codeforge.libs.plugin_api.IdeApi
 import com.codeforge.libs.plugin_api.IdeCommandsApi
@@ -57,8 +58,13 @@ class IdeHost @Inject constructor(
     val navigator: IdeNavigator,
     val statusBar: IdeStatusBar,
     private val git: Provider<GitRepository>,
-    val fileSync: FileSyncBridge
+    val fileSync: FileSyncBridge,
+    private val gitSettings: Provider<GitSettingsRepository>,
 ) {
+    /** Token der App für [host] (`https://<host>/`), sonst `null`. */
+    suspend fun accessToken(host: String): String? =
+        gitSettings.get().credentialFor("https://$host/")?.token?.takeIf { it.isNotBlank() }
+
     /** Git-Repository (lazy, damit Tests ohne Git-Implementierung auskommen). */
     fun gitRepository(): GitRepository = git.get()
 }
@@ -246,6 +252,13 @@ class HostIdeApi(
             return host.gitRepository().commit(repo(), message).getOrThrow().also {
                 host.bus.publish(IdeEvent(IdeTopics.GIT_COMMITTED, mapOf("repo" to repo(), "message" to message), pluginId))
             }
+        }
+
+        override suspend fun accessToken(host: String): String? {
+            require(PluginPermissions.GIT_CREDENTIALS)
+            val clean = host.trim().removePrefix("https://").removePrefix("http://").substringBefore('/')
+            require(clean.isNotEmpty() && clean.none { it.isWhitespace() || it == '@' }) { "Ungültiger Host: $host" }
+            return this@HostIdeApi.host.accessToken(clean)
         }
 
         override suspend fun checkout(branch: String) {

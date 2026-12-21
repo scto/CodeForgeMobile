@@ -9,11 +9,12 @@ package com.codeforge.core.domain.extension
  * v3 = Editor/UI/Run, v4 = Projekt-/Build-Dienst, Plugin-Dienste, Vorschauen, Aktivierungsereignisse, Katalogangaben,
  * v5 = IDE-Zugriff (`PluginContext.ide()`: Befehle, Ereignisbus, App-Einstellungen, Editor, Dateien, Git, Navigation,
  * Statusleiste) und Compose-Oberflächen (`:libs:plugin-ui-api`: Werkzeugfenster, Bildschirme, Einstellungsseiten),
- * v6 = UI3-Bausteine, v7 = Zeilenhinweise, v8 = Textfärbung (TextDecorationProvider) und Projekt öffnen.
+ * v6 = UI3-Bausteine, v7 = Zeilenhinweise, v8 = Textfärbung (TextDecorationProvider) und Projekt öffnen,
+ * v9 = Git-Zugangsdaten der App (`IdeGitApi.accessToken`, Berechtigung `git.credentials`).
  */
 object PluginApiVersion {
     /** Aktuelle Version des Plugin-API-Vertrags. */
-    const val CURRENT: Int = 8
+    const val CURRENT: Int = 9
 
     /**
      * Kleinste API-Version für Code-Plugins. API 1 (`shell` und `lsp` ohne Berechtigung im Manifest) wurde in 3.3
@@ -85,12 +86,14 @@ object PluginPermissions {
     const val GIT_READ = "git.read"
     /** Seit API 5: stagen, committen, Branch wechseln. */
     const val GIT_WRITE = "git.write"
+    /** Seit API 9: Zugangs-Token der App für Git-Hosts (z. B. github.com) lesen – nur für Plugins, die die API des Hosts nutzen. */
+    const val GIT_CREDENTIALS = "git.credentials"
 
     /** Menge aller bekannten Berechtigungen. */
     val ALL: Set<String> = setOf(
         COMMANDS, MENUS, FILE_EVENTS, GIT_EVENTS, SHELL, LSP, AGENT, EDITOR, BUILD_EVENTS, PROJECT_EVENTS, UI, RUN,
         NOTIFICATIONS, PROJECT, BUILD, NETWORK, COMMANDS_EXECUTE, EVENTS, SETTINGS_READ, SETTINGS_WRITE, FILES_READ,
-        FILES_WRITE, GIT_READ, GIT_WRITE, NATIVE
+        FILES_WRITE, GIT_READ, GIT_WRITE, GIT_CREDENTIALS, NATIVE
     )
 }
 

@@ -85,6 +85,22 @@ enum class GitMergeStatus { FAST_FORWARD, MERGED, ALREADY_UP_TO_DATE, CONFLICTIN
 /** Ergebnis eines Merges mit der Liste der Konfliktdateien. */
 data class GitMergeResult(val status: GitMergeStatus, val conflicts: List<String> = emptyList())
 
+/**
+ * Optionen beim Klonen.
+ *
+ * @property branch Branch, der ausgecheckt wird; `null` oder leer = Standard-Branch des Remotes
+ * @property submodules Submodule rekursiv mitklonen (`--recurse-submodules`)
+ */
+data class GitCloneOptions(val branch: String? = null, val submodules: Boolean = false)
+
+/**
+ * Branches eines entfernten Repositories.
+ *
+ * @property branches Namen ohne `refs/heads/`, sortiert
+ * @property defaultBranch Branch, auf den `HEAD` des Remotes zeigt, sonst `null`
+ */
+data class GitRemoteBranches(val branches: List<String>, val defaultBranch: String?)
+
 /** Fortschritt beim Klonen. */
 sealed interface GitCloneProgress {
     /** Das Klonen läuft: Titel des aktuellen Schritts und Prozentwert. */

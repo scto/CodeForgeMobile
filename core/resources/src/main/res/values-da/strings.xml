@@ -3621,4 +3621,10 @@
     <string name="composepreview_android_all_download">Robolectric kunne ikke hente sin Android-runtime (android-all) – %1$s kan ikke nås. Tjek internetforbindelsen og prøv igen; når JAR-filen er hentet, bliver den i ~/.m2.</string>
     <string name="build_lokales_gradle">CodeForge: Projektet har ingen gradlew – bruger installeret Gradle %1$s. Tip: opret en wrapper med “gradle wrapper”.</string>
     <string name="build_problem_offline">Ingen internetforbindelse – %1$s kan ikke nås. Tjek netværket (mobildata, VPN, privat DNS) og prøv igen.</string>
+    <string name="git_clone_branch">Branch (tom = standardbranch)</string>
+    <string name="git_clone_load_branches">Hent branches</string>
+    <string name="git_clone_default_branch">%1$s (standard)</string>
+    <string name="git_clone_branches_count">%1$d branches fundet – vælg en eller skriv et navn.</string>
+    <string name="git_clone_submodules">Klon også submoduler</string>
+    <string name="git_clone_submodules_hint">Kloner alle submoduler rekursivt (--recurse-submodules).</string>
 </resources>

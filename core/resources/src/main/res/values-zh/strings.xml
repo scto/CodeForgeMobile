@@ -3603,4 +3603,10 @@
     <string name="composepreview_android_all_download">Robolectric 无法下载其 Android 运行时（android-all）：无法访问 %1$s。请检查网络连接后重试；下载后 JAR 会保留在 ~/.m2 中。</string>
     <string name="build_lokales_gradle">CodeForge：项目没有 gradlew——使用已安装的 Gradle %1$s。提示：用“gradle wrapper”创建 wrapper。</string>
     <string name="build_problem_offline">无网络连接——无法访问 %1$s。请检查网络（移动数据、VPN、私人 DNS）后重试。</string>
+    <string name="git_clone_branch">分支（留空 = 默认分支）</string>
+    <string name="git_clone_load_branches">加载分支</string>
+    <string name="git_clone_default_branch">%1$s（默认）</string>
+    <string name="git_clone_branches_count">找到 %1$d 个分支——选择一个或输入名称。</string>
+    <string name="git_clone_submodules">包含子模块</string>
+    <string name="git_clone_submodules_hint">递归克隆所有子模块（--recurse-submodules）。</string>
 </resources>

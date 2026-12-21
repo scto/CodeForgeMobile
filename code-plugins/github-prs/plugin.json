@@ -1,13 +1,13 @@
 {
   "id": "com.codeforge.plugin.github-prs.code",
   "name": "GitHub Pull Requests und Issues",
-  "version": "1.0.0",
-  "apiVersion": 5,
+  "version": "1.1.0",
+  "apiVersion": 9,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von GitHub Pull Requests and Issues: Seitenleiste mit den offenen oder geschlossenen Pull Requests und Issues des Repositorys (aus dem Git-Remote erkannt). Antippen zeigt Beschreibung, Labels, Status der Prüfungen, Kommentare und bei Pull Requests die geänderten Dateien als Diff. Kommentieren, Issues anlegen und schließen, Pull-Request-Branch auschecken (git fetch origin pull/N/head). Braucht ein GitHub-Token (Fine-grained, Lesen/Schreiben für Issues und Pull Requests); funktioniert auch mit GitHub Enterprise über eine eigene API-Adresse.",
   "entryPointClass": "com.codeforge.plugin.githubprs.GitHubPrsPlugin",
-  "permissions": ["ui", "network", "files.read", "shell", "commands", "project-events"],
-  "minHostVersion": "3.15.9",
+  "permissions": ["ui", "network", "files.read", "shell", "commands", "project-events", "git.credentials"],
+  "minHostVersion": "3.15.18",
   "categories": ["git/github"],
   "tags": ["github", "pull-request", "issues", "review", "pr", "checkout"],
   "contributes": {
@@ -20,7 +20,7 @@
     "settings": {
       "title": "GitHub Pull Requests und Issues",
       "items": [
-        { "key": "token", "type": "text", "title": "GitHub-Token", "default": "", "required": true },
+        { "key": "token", "type": "text", "title": "GitHub-Token (leer = Token aus den App-Einstellungen)", "default": "" },
         { "key": "apiUrl", "type": "text", "title": "API-Adresse (GitHub Enterprise)", "default": "https://api.github.com" },
         { "key": "repo", "type": "text", "title": "Repository owner/name (leer = aus Git-Remote „origin“)", "default": "" }
       ]

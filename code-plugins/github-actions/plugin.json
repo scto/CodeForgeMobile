@@ -1,13 +1,13 @@
 {
   "id": "com.codeforge.plugin.github-actions.code",
   "name": "GitHub Actions",
-  "version": "1.0.0",
-  "apiVersion": 5,
+  "version": "1.1.0",
+  "apiVersion": 9,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von GitHub Actions (GitHub.vscode-github-actions, MIT): zeigt die Workflow-Läufe des Repositorys (aus dem Git-Remote „origin“) mit Status, Branch und Auslöser, die Jobs und Schritte eines Laufs und das Log eines Jobs; Läufe neu starten (alle oder nur fehlgeschlagene Jobs) oder abbrechen. Braucht ein GitHub-Token (Einstellungen) mit Leserecht für Actions, für Neustart/Abbruch Schreibrecht.",
   "entryPointClass": "com.codeforge.plugin.ghactions.GitHubActionsPlugin",
-  "permissions": ["ui", "network", "files.read", "commands"],
-  "minHostVersion": "3.6.1",
+  "permissions": ["ui", "network", "files.read", "commands", "git.credentials"],
+  "minHostVersion": "3.15.18",
   "categories": ["git/github", "build/ci"],
   "tags": ["github", "actions", "ci", "workflow", "runs", "logs"],
   "contributes": {
@@ -20,7 +20,7 @@
     "settings": {
       "title": "GitHub Actions",
       "items": [
-        { "key": "token", "type": "text", "title": "GitHub-Token (Fine-grained: Actions lesen/schreiben)", "default": "" },
+        { "key": "token", "type": "text", "title": "GitHub-Token (leer = Token aus den App-Einstellungen)", "default": "" },
         { "key": "repository", "type": "text", "title": "Repository (owner/name, leer = aus origin)", "default": "" },
         { "key": "apiUrl", "type": "text", "title": "API-Adresse (GitHub Enterprise)", "default": "https://api.github.com" },
         { "key": "perPage", "type": "number", "title": "Läufe pro Abruf", "default": "30", "min": 5, "max": 100 }

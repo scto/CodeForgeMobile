@@ -29,6 +29,8 @@ object IdePermissions {
     const val FILES_WRITE = PluginPermissions.FILES_WRITE
     const val GIT_READ = PluginPermissions.GIT_READ
     const val GIT_WRITE = PluginPermissions.GIT_WRITE
+    /** API 9: Zugangs-Token der App für Git-Hosts ([IdeGitApi.accessToken]). */
+    const val GIT_CREDENTIALS = PluginPermissions.GIT_CREDENTIALS
 }
 
 /** Einstieg in die API 5 (siehe [PluginContext.ide]). */
@@ -164,6 +166,11 @@ interface IdeGitApi {
     suspend fun commit(message: String): String
     /** Wechselt auf [branch]. */
     suspend fun checkout(branch: String)
+    /**
+     * API 9: Token, das in den App-Einstellungen (Git → Zugangsdaten bzw. GitHub-Anmeldung) für [host] hinterlegt ist,
+     * sonst `null`. Braucht die Berechtigung `git.credentials`; so muss der Nutzer den Token nicht je Plugin eintragen.
+     */
+    suspend fun accessToken(host: String = "github.com"): String? = null
 }
 
 /** Bildschirme öffnen (Einstellungen, Terminal mit Befehl, Git, Build-Panel, eigene Plugin-Bildschirme). */
