@@ -41,7 +41,7 @@ data class SuiteConfigBlock(val path: List<String>, val members: List<RawMember>
  */
 object SuiteConfigEntries {
     /** Stand der Vorlagen; ältere Blöcke werden beim Abgleich ersetzt. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Hinweis in der Blockmarke (mit Stand). */
     const val NOTE = "v$VERSION · von der Suite eingetragen, wird beim Deinstallieren entfernt"

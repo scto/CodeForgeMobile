@@ -63,11 +63,20 @@ object LspServerTemplates {
                 }
             """.trimIndent(),
         ),
+        // Optionen laut kmp-lsp docs/features.md: nur indexingOptions; die Fähigkeiten (Hover, Vervollständigung,
+        // Typ-Hinweise, Signaturhilfe, Umbenennen …) sind immer an und haben keine Schalter.
         "kmp-lsp" to LspServerTemplate(
-            "kmp-lsp (Rust, schnell, wenig Speicher)",
+            "kmp-lsp (Rust, schnell, wenig Speicher) – Fähigkeiten immer aktiv, einstellbar ist nur die Indexierung",
             """
                 {
-                  "env": { "JDK_JAVA_OPTIONS": "-Xmx768m" }
+                  "env": { "JDK_JAVA_OPTIONS": "-Xmx768m" },   // optional "KMP_LSP_WORKSPACE_ROOT": "/pfad" (sonst Projektordner)
+                  "initializationOptions": {
+                    "indexingOptions": {
+                      "ignorePatterns": [],   // gitignore-Globs, z. B. "bazel-*", "build/**", "third-party/**"
+                      "jarPaths": []          // JARs/AARs oder Ordner ohne Gradle-Cache, z. B. "<WORKSPACE>/build/libs" (zusätzlich zum Cache)
+                      // "sourcePaths": ["buildSrc/src"]   // eigene Quellen/Stubs; Achtung: [] schaltet die Bibliotheksquellen ab
+                    }
+                  }
                 }
             """.trimIndent(),
         ),
@@ -354,7 +363,14 @@ object LspServerTemplates {
             "clangd (C/C++) – Suite-Einstellungen für Index, clang-tidy und Header gelten zusätzlich",
             """
                 {
-                  "args": ["--completion-style=detailed", "--pch-storage=memory"]   // z. B. "--header-insertion=never", "-j=2"
+                  // weitere: "--background-index", "--clang-tidy", "--header-insertion=iwyu|never", "--function-arg-placeholders",
+                  // "--all-scopes-completion", "-j=2", "--log=error", "--query-driver=/data/data/com.codeforge.app/files/usr/bin/*"
+                  "args": ["--completion-style=detailed", "--pch-storage=memory"],   // completion-style: detailed | bundled
+                  "initializationOptions": {
+                    "fallbackFlags": [],          // Flags ohne compile_commands.json, z. B. "-std=c++17", "-Iinclude"
+                    "clangdFileStatus": true      // Index-/Parse-Status je Datei melden
+                    // "compilationDatabasePath": "build"   // Ordner mit compile_commands.json (sonst Suche aufwärts)
+                  }
                 }
             """.trimIndent(),
         ),

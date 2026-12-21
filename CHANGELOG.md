@@ -32,6 +32,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Probleme: Hinweis bei fehlender Verbindung** – Meldungen wie `UnknownHostException: services.gradle.org` zeigen
   darunter „Keine Internetverbindung – … nicht erreichbar“. / Problems tab explains name-resolution failures.
 
+### Behoben / Fixed
+- **lsp.json: Einträge für kmp-lsp und clangd** – Die Vorlagen enthielten nur `env` bzw. `args`. kmp-lsp bekommt jetzt
+  `initializationOptions.indexingOptions` (`ignorePatterns`, `jarPaths`, `sourcePaths` als Hinweis) laut
+  kmp-lsp-Doku; seine Fähigkeiten (Hover, Vervollständigung, Typ-Hinweise, Signaturhilfe …) sind immer aktiv und haben
+  keine Schalter. clangd bekommt `fallbackFlags`, `clangdFileStatus` und die wichtigsten Argumente als Kommentar.
+  Vorlagenstand 3: vorhandene Suite-Blöcke werden beim nächsten Start ersetzt. / lsp.json templates for kmp-lsp and
+  clangd now list their real options; suite blocks are refreshed (template version 3).
+
 ## [3.15.17] - 2026-12-21
 
 ### Neu / Added
