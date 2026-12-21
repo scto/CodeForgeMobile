@@ -125,6 +125,8 @@ data class EditorDisplaySettings(
     val inlayHints: Boolean = true,
     /** Tipp auf ein Symbol zeigt nach kurzer Pause die Hover-Dokumentation als Karte im Editor. */
     val hoverOnTap: Boolean = true,
+    /** Editor-Widget: [EditorEngines.SORA] oder [EditorEngines.XEDIT]. */
+    val engine: String = EditorEngines.SORA,
     /** Maus/Touchpad-Modus: 0 = automatisch, 1 = immer, 2 = nie. */
     val mouseMode: Int = 0,
     /** Auswahlgriffe: 0 = Tropfen, 1 = seitlicher Tropfen. */

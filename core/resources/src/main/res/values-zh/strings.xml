@@ -3594,4 +3594,6 @@
     <string name="appearance_styles_empty">未安装风格</string>
     <string name="appearance_styles_hint">风格可一次设置配色、编辑器和侧边栏，例如 VS Code 或 Android Studio。可在商店获取。</string>
     <string name="appearance_style_active">已启用</string>
+    <string name="settings_xedit_engine">xedit 编辑器（预览）</string>
+    <string name="settings_xedit_engine_desc">基于 xedit-app 的第二个编辑器。高亮、撤销、搜索和工具栏可用；语言功能随后提供，在此之前 Sora 仍是完整编辑器。</string>
 </resources>

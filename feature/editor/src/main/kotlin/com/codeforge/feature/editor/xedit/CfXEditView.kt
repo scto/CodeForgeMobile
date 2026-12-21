@@ -1,0 +1,36 @@
+/**
+ * Modul: :feature:editor
+ * @author Thomas Schmid
+ */
+package com.codeforge.feature.editor.xedit
+
+import android.content.Context
+import x.github.module.editor.model.EditorDocument
+import x.github.module.editor.view.EditorView
+
+/**
+ * xedit-Editor mit den Rückmeldungen, die CodeForgeMobile braucht (Plugin-Basis-Plan, Phase 3c): Text geändert,
+ * Rückgängig/Wiederholen, Cursor bewegt. Positionen in xedit sind 1-basiert (Zeile und Spalte).
+ */
+class CfXEditView(context: Context) : EditorView(context) {
+    /** Nach jeder Textänderung (Hauptthread). */
+    var onTextChanged: (() -> Unit)? = null
+
+    /** Nach Rückgängig/Wiederholen. */
+    var onHistoryChanged: (() -> Unit)? = null
+
+    /** Cursor als 0-basierte (Zeile, Spalte). */
+    val cursorPosition: Pair<Int, Int> get() = getCursorLine() - 1 to getCursorColumn() - 1
+
+    /** Schriftgröße in Pixeln. */
+    fun textSizePx(): Float = textPaint.textSize
+
+    override fun afterTextChanged(changes: List<EditorDocument.AppliedChange>, lastLineNumber: Int, lastColumn: Int) {
+        super.afterTextChanged(changes, lastLineNumber, lastColumn)
+        post { onTextChanged?.invoke() }
+    }
+
+    override fun undo(): Boolean = super.undo().also { onHistoryChanged?.invoke() }
+
+    override fun redo(): Boolean = super.redo().also { onHistoryChanged?.invoke() }
+}

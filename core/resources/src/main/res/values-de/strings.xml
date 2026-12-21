@@ -3752,4 +3752,6 @@
     <string name="appearance_styles_empty">Keine Stile installiert</string>
     <string name="appearance_styles_hint">Ein Stil setzt Farbschema, Editor und Seitenleiste auf einmal – z. B. VS Code oder Android Studio. Erhältlich im Store.</string>
     <string name="appearance_style_active">Aktiv</string>
+    <string name="settings_xedit_engine">xedit-Editor (Vorschau)</string>
+    <string name="settings_xedit_engine_desc">Zweiter Editor auf Basis von xedit-app. Färbung, Rückgängig, Suche und Symbolleiste funktionieren; Sprachfunktionen folgen – bis dahin bleibt Sora der volle Editor.</string>
 </resources>

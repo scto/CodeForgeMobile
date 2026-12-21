@@ -685,6 +685,7 @@ class EditorViewModel @Inject constructor(
                         diagnosticStyle = settings.editor.diagnosticStyle,
                         inlayHints = !settings.editor.inlayHintsDisabled,
                         hoverOnTap = !settings.editor.hoverOnTapDisabled,
+                        engine = EditorEngines.parse(settings.editor.engine),
                         mouseMode = settings.editor.mouseMode,
                         selectionHandleStyle = settings.editor.selectionHandleStyle,
                         fastScrollLineTip = !settings.editor.fastScrollTipHidden,

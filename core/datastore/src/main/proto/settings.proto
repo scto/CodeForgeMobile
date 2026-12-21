@@ -167,6 +167,8 @@ message EditorConfig {
   int32 fold_padding_stored = 62;
   // Hover-Karte beim Antippen eines Symbols aus (Standard false = an).
   bool hover_on_tap_disabled = 63;
+  // Editor-Widget: "" oder "sora" = Sora (Standard), "xedit" = xedit (Vorschau, Plugin-Basis-Plan Phase 3c).
+  string engine = 64;
 }
 
 

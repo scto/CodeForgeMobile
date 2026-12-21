@@ -3586,4 +3586,6 @@
     <string name="appearance_styles_empty">Nessuno stile installato</string>
     <string name="appearance_styles_hint">Uno stile imposta insieme schema colori, editor e barra laterale – ad es. VS Code o Android Studio. Disponibile nello store.</string>
     <string name="appearance_style_active">Attivo</string>
+    <string name="settings_xedit_engine">Editor xedit (anteprima)</string>
+    <string name="settings_xedit_engine_desc">Secondo editor basato su xedit-app. Colorazione, annulla, ricerca e barra strumenti funzionano; le funzioni di linguaggio seguiranno – fino ad allora Sora resta l\'editor completo.</string>
 </resources>

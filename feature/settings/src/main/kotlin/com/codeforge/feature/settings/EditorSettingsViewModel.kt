@@ -90,6 +90,7 @@ class EditorSettingsViewModel internal constructor(
                 diagnosticStyle = settings.editor.diagnosticStyle,
                 inlayHints = !settings.editor.inlayHintsDisabled,
                 hoverOnTap = !settings.editor.hoverOnTapDisabled,
+                xeditEngine = settings.editor.engine == ENGINE_XEDIT,
                 mouseMode = settings.editor.mouseMode,
                 selectionHandleStyle = settings.editor.selectionHandleStyle,
                 fastScrollLineTip = !settings.editor.fastScrollTipHidden,
@@ -289,6 +290,9 @@ class EditorSettingsViewModel internal constructor(
                 EditorSettingsUiEvent.InlayHintsToggled -> settingsRepository.updateEditor {
                     it.toBuilder().setInlayHintsDisabled(!it.inlayHintsDisabled).build()
                 }
+                EditorSettingsUiEvent.XEditEngineToggled -> settingsRepository.updateEditor {
+                    it.toBuilder().setEngine(if (it.engine == ENGINE_XEDIT) ENGINE_SORA else ENGINE_XEDIT).build()
+                }
                 EditorSettingsUiEvent.HoverOnTapToggled -> settingsRepository.updateEditor {
                     it.toBuilder().setHoverOnTapDisabled(!it.hoverOnTapDisabled).build()
                 }
@@ -425,3 +429,6 @@ class EditorSettingsViewModel internal constructor(
 }
 
 private const val DEFAULT_STICKY_LINES = 3
+
+private const val ENGINE_XEDIT = "xedit"
+private const val ENGINE_SORA = "sora"

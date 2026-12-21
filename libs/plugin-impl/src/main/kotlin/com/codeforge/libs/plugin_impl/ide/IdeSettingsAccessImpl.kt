@@ -74,6 +74,10 @@ class IdeSettingsAccessImpl @Inject constructor(private val repository: Settings
                 }
                 density?.let { d -> r.updateTheme { it.toBuilder().setUiDensity(d).build() } } != null
             },
+            Setting(IdeSettingInfo("editor.engine", "sora|xedit", "Editor-Widget"), { it.editor.engine.ifEmpty { "sora" } }) { r, v ->
+                val engine = v.trim().lowercase().takeIf { it == "sora" || it == "xedit" }
+                engine?.let { e -> r.updateEditor { it.toBuilder().setEngine(e).build() } } != null
+            },
             editorInt("editor.tabSize", "Tabulatorbreite", 1..16, { tabSize }) { setTabSize(it) },
             editorInt("editor.fontSize", "Schriftgröße (sp)", 6..48, { fontSize }) { setFontSize(it) },
             editorInt("editor.lineSpacingPercent", "Zeilenabstand in Prozent", 50..300, { lineSpacingPercent }) { setLineSpacingPercent(it) },

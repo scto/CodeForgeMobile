@@ -90,6 +90,8 @@ include(
     ":libs:x2c",
     ":libs:color-utilities",
     ":libs:theme-kit",
+    ":libs:xedit-piecetable",
+    ":libs:xedit-editor",
     ":libs:ui3-kit",
 
     // Termux-Vendoring (siehe docs/sub/TERMUX-PORTING.md) — :libs:terminal-engine nutzt

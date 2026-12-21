@@ -91,6 +91,12 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
   `scto/xedit-app` wird zuerst fest eingebaut und umschaltbar (eigene Module, UI3-Design), mit Hover und
   Inlay-Hinweisen wie in Sora; später lässt er sich in ein Plugin verschieben. Editor-Ereignisse (Öffnen, Ändern,
   Speichern, Cursor) gehen über den `EventBus`.
+  - *Stand 3c, Teil 1 (erledigt):* `EditorSurface` als Schnittstelle zwischen `EditorController` und Widget
+    (Sora: `SoraEditorSurface`, xedit: `XEditEditorSurface`); xedit-Module unter `libs/xedit-*` (Original-Stil, ohne
+    Detekt); `XEditCodeEditor` mit TextMate-Färbung (`TextMateLineStyler`, tm4e wie Sora) und Theme-Farben;
+    Umschalter `editor.engine`.
+  - *Offen:* Diagnosen, Hover, Inlay-Hinweise (Java/Kotlin/XML), Vervollständigung, Breakpoints und Git-Rand im
+    xedit-Editor; UI3-Feinschliff (Griffe, Kontextleiste, Vervollständigungsfenster); danach `EditorProvider` (API 9).
 
 **Phase 4: Themes und Layout als Beiträge.**
 `ThemeContribution` übernimmt Farben, Typografie und Formen aus `ThemeEngine` und `:core:designsystem`. Ein Layout ist

@@ -3612,4 +3612,6 @@
     <string name="appearance_styles_empty">Ingen stilarter installeret</string>
     <string name="appearance_styles_hint">En stil indstiller farveskema, editor og sidepanel på én gang – f.eks. VS Code eller Android Studio. Fås i butikken.</string>
     <string name="appearance_style_active">Aktiv</string>
+    <string name="settings_xedit_engine">xedit-editor (forhåndsvisning)</string>
+    <string name="settings_xedit_engine_desc">Anden editor baseret på xedit-app. Farver, fortryd, søgning og værktøjslinje virker; sprogfunktioner følger – indtil da er Sora den fulde editor.</string>
 </resources>

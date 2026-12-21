@@ -567,7 +567,18 @@ fun EditorRoute(
                             uiState.signatureHelp?.let { SignatureHelpBar(help = it) }
                             val commentStyle = remember(active.path) { LineEdits.commentStyleFor(active.path) }
                             val textActions = editorTextActions(hasComment = commentStyle != null)
-                            SoraCodeEditor(
+                            if (uiState.displaySettings.engine == EditorEngines.XEDIT) {
+                                com.codeforge.feature.editor.xedit.XEditCodeEditor(
+                                    path = active.path,
+                                    content = active.content,
+                                    language = EditorLanguageType.fromPath(active.path),
+                                    settings = uiState.displaySettings,
+                                    onContentChanged = { text -> viewModel.onEvent(EditorUiEvent.TextChanged(text)) },
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    onCaretChanged = { viewModel.onEvent(EditorUiEvent.CaretChanged(it)) },
+                                    onControllerReady = { controller = it },
+                                )
+                            } else SoraCodeEditor(
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 path = active.path,
                                 content = active.content,

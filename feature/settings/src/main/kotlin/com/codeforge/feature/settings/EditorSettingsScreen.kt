@@ -273,6 +273,9 @@ private fun DisplayGroup(uiState: EditorSettingsUiState, onEvent: (EditorSetting
                 SwitchSpec(stringRes(R.string.settings_hover_on_tap), stringRes(R.string.settings_hover_on_tap_desc), uiState.hoverOnTap) {
                     onEvent(EditorSettingsUiEvent.HoverOnTapToggled)
                 },
+                SwitchSpec(stringRes(R.string.settings_xedit_engine), stringRes(R.string.settings_xedit_engine_desc), uiState.xeditEngine) {
+                    onEvent(EditorSettingsUiEvent.XEditEngineToggled)
+                },
                 SwitchSpec(stringRes(R.string.settings_fast_scroll_tip), stringRes(R.string.settings_fast_scroll_tip_desc), uiState.fastScrollLineTip) {
                     onEvent(EditorSettingsUiEvent.FastScrollTipToggled)
                 },
