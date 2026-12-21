@@ -3588,4 +3588,8 @@
     <string name="appearance_style_active">Attivo</string>
     <string name="settings_xedit_engine">Editor xedit (anteprima)</string>
     <string name="settings_xedit_engine_desc">Secondo editor basato su xedit-app. Colorazione, annulla, ricerca e barra strumenti funzionano; le funzioni di linguaggio seguiranno – fino ad allora Sora resta l\'editor completo.</string>
+    <string name="composepreview_unresolved_summary">Non trovati: %1$s. Questi tipi provengono da altri moduli o da codice generato (es. Protobuf, R) che l\'anteprima live non compila. Usa «Esatta (Gradle)» per questa anteprima.</string>
+    <string name="composepreview_runtime_title">Installazione per l\'anteprima: %1$s</string>
+    <string name="composepreview_runtime_jdk">OpenJDK 17</string>
+    <string name="composepreview_runtime_failed">Installazione non riuscita: %1$s. Riapri l\'anteprima per riprovare o installa dal gestore SDK.</string>
 </resources>

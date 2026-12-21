@@ -92,6 +92,8 @@ data class PreviewProblem(val file: String, val line: Int, val message: String)
 @Immutable
 data class ComposePreviewUiState(
     val filePath: String = "",
+    /** Automatische Installation von JDK und Linux-Laufzeit (Hinweis über der Vorschau). */
+    val runtime: PreviewRuntimeState = PreviewRuntimeState(),
     val availableComposables: List<ComposableCandidate> = emptyList(),
     val selectedFunctionName: String? = null,
     val renderState: PreviewRenderState = PreviewRenderState.Idle,

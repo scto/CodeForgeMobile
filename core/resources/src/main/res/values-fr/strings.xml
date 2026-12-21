@@ -3602,4 +3602,8 @@
     <string name="appearance_style_active">Actif</string>
     <string name="settings_xedit_engine">Éditeur xedit (aperçu)</string>
     <string name="settings_xedit_engine_desc">Second éditeur basé sur xedit-app. Coloration, annulation, recherche et barre d\'outils fonctionnent ; les fonctions de langage suivront – Sora reste l\'éditeur complet d\'ici là.</string>
+    <string name="composepreview_unresolved_summary">Introuvable : %1$s. Ces types viennent d\'autres modules ou de code généré (p. ex. Protobuf, R) que l\'aperçu direct ne compile pas. Utilisez « Exact (Gradle) » pour cet aperçu.</string>
+    <string name="composepreview_runtime_title">Installation pour l\'aperçu : %1$s</string>
+    <string name="composepreview_runtime_jdk">OpenJDK 17</string>
+    <string name="composepreview_runtime_failed">Échec de l\'installation : %1$s. Rouvrez l\'aperçu pour réessayer ou installez-le dans le gestionnaire SDK.</string>
 </resources>

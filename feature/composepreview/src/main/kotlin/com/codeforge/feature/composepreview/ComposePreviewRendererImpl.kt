@@ -487,7 +487,7 @@ class ComposePreviewRendererImpl @Inject internal constructor(
                 runtimeClasspathJars = runtimeJars + gradle.classDirs + gradle.rJars,
                 androidPlatformJar = androidPlatformJar
             )
-            if (!result.success) error(Res.string(R.string.composepreview_kompilierung_fehlgeschlagen, result.errorMessages.joinToString("\n")))
+            if (!result.success) error(compileFailure(result.errorMessages))
             val classes = classesDir.walkTopDown().filter { it.extension == "class" }.toList()
             if (classes.isEmpty()) error(Res.string(R.string.composepreview_kompilierung_lieferte_keine_class_date))
             val dex = dexer.dex(classes, File(workDir, "gradle-dex"), d8Path)
@@ -620,9 +620,7 @@ class ComposePreviewRendererImpl @Inject internal constructor(
         }
 
         if (!compileResult.success) {
-            error(
-                Res.string(R.string.composepreview_kompilierung_fehlgeschlagen, compileResult.errorMessages.joinToString("\n"))
-            )
+            error(compileFailure(compileResult.errorMessages))
         }
 
         val targetClasses = classesDir.walkTopDown().filter { it.extension == "class" }.toList()
@@ -771,4 +769,10 @@ internal object PreviewCompileStep {
         )
         return firstSiblingError to fallbackSource
     }
+}
+
+// Fehlertext der Kompilierung; viele fehlende Typen werden zusammengefasst (siehe KotlincOutputParser.summarize).
+private fun compileFailure(errors: List<String>): String {
+    val lines = KotlincOutputParser.summarize(errors) { names -> Res.string(R.string.composepreview_unresolved_summary, names) }
+    return Res.string(R.string.composepreview_kompilierung_fehlgeschlagen, lines.joinToString("\n"))
 }

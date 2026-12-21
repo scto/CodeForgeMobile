@@ -3614,4 +3614,8 @@
     <string name="appearance_style_active">Aktiv</string>
     <string name="settings_xedit_engine">xedit-editor (forhåndsvisning)</string>
     <string name="settings_xedit_engine_desc">Anden editor baseret på xedit-app. Farver, fortryd, søgning og værktøjslinje virker; sprogfunktioner følger – indtil da er Sora den fulde editor.</string>
+    <string name="composepreview_unresolved_summary">Ikke fundet: %1$s. Disse typer kommer fra andre moduler eller genereret kode (f.eks. Protobuf, R), som live-forhåndsvisningen ikke kompilerer. Brug “Præcis (Gradle)” til denne forhåndsvisning.</string>
+    <string name="composepreview_runtime_title">Installeres til forhåndsvisningen: %1$s</string>
+    <string name="composepreview_runtime_jdk">OpenJDK 17</string>
+    <string name="composepreview_runtime_failed">Installation mislykkedes: %1$s. Åbn forhåndsvisningen igen for at prøve igen, eller installer i SDK-manageren.</string>
 </resources>

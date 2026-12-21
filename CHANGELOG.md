@@ -51,6 +51,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Behoben / Fixed
 
+- **Compose-Vorschau: Laufzeit automatisch, verständliche Fehler** – fehlt ein JDK, installiert die Vorschau OpenJDK 17, auf arm64 zusätzlich die Linux-Laufzeit `preview-glibc`; ein Hinweis mit Fortschritt steht über der Vorschau. Die Live-Vorschau erkennt jetzt auch `enum class`, `annotation class`, `fun interface`, `const val` und Erweiterungsfunktionen in Nachbardateien (z. B. `Variant` der Farbbibliothek). Viele fehlende Typen werden zu einer Zeile zusammengefasst, mit dem Hinweis auf „Genau (Gradle)“ für Code aus anderen Modulen oder generiertem Code (Protobuf, R). / Compose preview installs OpenJDK 17 and the glibc runtime automatically, finds enums and extension functions in sibling files and summarises unresolved references.
+- **Sprach-Suiten installieren zuverlässiger** – schlägt die automatische Installation fehl (z. B. Paketverwaltung beim App-Start noch nicht bereit), folgen drei Wiederholungen im Hintergrund (20 s, 1 min, 5 min), danach beim nächsten Öffnen der App nach 2 min. / Language suites retry failed installs automatically.
 - **Sprachserver aus Plugins im Terminal erreichbar** – heruntergeladene Programme wie kmp-lsp lagen nur unter `$PREFIX/opt/plugin-deps/<name>/` und fehlten im PATH. Sie werden jetzt in `$PREFIX/opt/plugin-deps/bin` verlinkt (steht im PATH des Terminals und der Werkzeuge); bestehende Installationen bekommen den Verweis beim nächsten Prüfen, beim Entfernen verschwindet er. / Plugin-downloaded programs such as kmp-lsp are now linked into `$PREFIX/opt/plugin-deps/bin` on the PATH.
 
 ## [3.15.14] - 2026-12-18

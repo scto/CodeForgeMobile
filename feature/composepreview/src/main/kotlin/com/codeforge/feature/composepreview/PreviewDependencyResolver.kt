@@ -40,7 +40,9 @@ internal object PreviewDependencyResolver {
     private val IDENTIFIER_REGEX = Regex("""\b([A-Za-z_][A-Za-z0-9_]*)\b""")
 
     private val TOP_LEVEL_DECLARATIONS = Regex(
-        """^[ \t]*(?:(?:public|private|internal|protected|open|abstract|final|sealed|inline|value|data)[ \t]+)*(?:fun|class|interface|object|val|var|typealias)[ \t]+([A-Za-z_][A-Za-z0-9_]*)""",
+        // Modifikatoren inkl. enum/annotation/const …; `fun interface`, Generics und Empfängertypen (`fun <T> Foo.bar`)
+        """^[ \t]*(?:@[\w.]+(?:\([^)]*\))?[ \t]+)*(?:(?:public|private|internal|protected|open|abstract|final|sealed|inline|value|data|enum|annotation|inner|const|suspend|operator|infix|tailrec|external|lateinit|expect|actual|override)[ \t]+)*""" +
+            """(?:fun[ \t]+interface|fun|class|interface|object|val|var|typealias)[ \t]+(?:<[^>\n]*>[ \t]*)?(?:[A-Za-z_][\w.]*(?:<[^>\n]*>)?\.)?([A-Za-z_][A-Za-z0-9_]*)""",
         RegexOption.MULTILINE
     )
 

@@ -99,6 +99,8 @@ class ComposePreviewViewModel @Inject constructor(
         // Datei-/Wechsel sofort, Tipp-Änderungen in derselben Datei gebündelt.
         .debounce { next -> if (next?.path == lastActiveFile?.path) TYPING_DEBOUNCE_MS else 0L }
 
+    private var runtimeChecked = false
+
     init {
         activeFileFlow
             .onEach(::handleActiveFileChanged)
@@ -121,6 +123,7 @@ class ComposePreviewViewModel @Inject constructor(
             .onEach(::onRunOutcome)
             .launchIn(viewModelScope)
         refreshGlibc()
+        ensureRuntime()
         daemonManager.events
             .filter { (key, _) -> gradleModule?.let(PreviewDaemonManager::key) == key }
             .onEach { (_, event) -> onDaemonEvent(event) }
@@ -349,6 +352,44 @@ class ComposePreviewViewModel @Inject constructor(
             _uiState.update { it.copy(gradle = it.gradle.copy(daemon = DaemonState.Starting("gradle", 0, 0), runError = null)) }
             testRunBridge.requestRunTest(gradleCommand = command)
         }
+    }
+
+    // Fehlendes JDK (OpenJDK 17) und auf arm64 die Linux-Laufzeit automatisch installieren, einmal je Sitzung.
+    private fun ensureRuntime() {
+        if (runtimeChecked) return
+        runtimeChecked = true
+        viewModelScope.launch {
+            val env = com.codeforge.libs.terminal_engine.TermuxEnvironment
+            val missing = PreviewRuntime.missing(
+                jdkPresent = PreviewRuntime.jdkPresent(env.prefix, env.environment()["JAVA_HOME"]),
+                glibcSupported = PreviewGlibc.isSupported(),
+                glibcInstalled = PreviewGlibc.isInstalled(),
+            )
+            for (id in missing) {
+                if (!installRuntime(id)) break
+            }
+        }
+    }
+
+    // Eine Laufzeit installieren; `false` bei Fehler (Hinweis bleibt stehen).
+    private suspend fun installRuntime(id: String): Boolean {
+        var ok = false
+        _uiState.update { it.copy(runtime = PreviewRuntimeState(installing = id, progress = 0)) }
+        sdkRepository.installSdkTool(id).collect { event ->
+            when (event) {
+                is SdkInstallEvent.Progress ->
+                    _uiState.update { it.copy(runtime = it.runtime.copy(progress = event.percent, message = event.message)) }
+                is SdkInstallEvent.Success -> {
+                    ok = true
+                    _uiState.update { it.copy(runtime = PreviewRuntimeState()) }
+                    refreshGlibc()
+                }
+                is SdkInstallEvent.Error -> _uiState.update {
+                    it.copy(runtime = PreviewRuntimeState(installing = id, error = event.exception.message ?: "Fehler"))
+                }
+            }
+        }
+        return ok
     }
 
     private fun refreshGlibc() {

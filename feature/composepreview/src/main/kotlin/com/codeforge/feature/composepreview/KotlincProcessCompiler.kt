@@ -270,8 +270,30 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
 
 /** Liest Fehler aus der Ausgabe von `kotlinc`. */
 internal object KotlincOutputParser {
+    private val UNRESOLVED = Regex("""unresolved reference:?\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?""")
+    private const val MAX_SHOWN = 12
+    private const val MAX_NAMES = 6
+
+
     private val LINE_ERROR_REGEX = Regex("""^(.*?\.kt):(\d+):(\d+):\s*error:\s*(.*)$""", RegexOption.MULTILINE)
     private val R_REFERENCE_REGEX = Regex("""\bunresolved reference:?\s*['"]?R['"]?|\bunresolved reference:?\s*['"]?(?:string|drawable|color|layout|id)['"]?""")
+
+    /**
+     * Viele gleiche „unresolved reference“-Fehler zu einer Zeile zusammenfassen: Name und Anzahl, die häufigsten zuerst,
+     * dazu der Hinweis aus [hint] (Typen aus anderen Modulen oder generiertem Code). Danach höchstens [MAX_SHOWN]
+     * übrige Fehler und die Zahl der ausgelassenen.
+     */
+    fun summarize(errors: List<String>, hint: (names: String) -> String): List<String> {
+        val unresolved = errors.mapNotNull { e -> UNRESOLVED.find(e)?.groupValues?.get(1) }
+        if (unresolved.size < MAX_SHOWN) return errors
+        val names = unresolved.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
+        val label = names.take(MAX_NAMES).joinToString { "${it.key} (${it.value}×)" } +
+            if (names.size > MAX_NAMES) ", …" else ""
+        val others = errors.filter { UNRESOLVED.find(it) == null }
+        val shown = others.take(MAX_SHOWN)
+        val rest = others.size - shown.size
+        return listOf(hint(label)) + shown + if (rest > 0) listOf("… +$rest") else emptyList()
+    }
 
     /** Fehlermeldungen aus der Ausgabe. */
     fun parseErrors(output: String): List<String> {

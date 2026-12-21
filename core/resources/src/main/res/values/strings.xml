@@ -3754,4 +3754,8 @@
     <string name="appearance_style_active">Active</string>
     <string name="settings_xedit_engine">xedit editor (preview)</string>
     <string name="settings_xedit_engine_desc">Second editor based on xedit-app. Highlighting, undo, search and the toolbar work; language features follow – Sora stays the full editor until then.</string>
+    <string name="composepreview_unresolved_summary">Not found: %1$s. These types come from other modules or generated code (e.g. Protobuf, R) that the live preview does not compile. Use “Exact (Gradle)” for this preview.</string>
+    <string name="composepreview_runtime_title">Installing for the preview: %1$s</string>
+    <string name="composepreview_runtime_jdk">OpenJDK 17</string>
+    <string name="composepreview_runtime_failed">Installation failed: %1$s. Open the preview again to retry, or install it in the SDK manager.</string>
 </resources>

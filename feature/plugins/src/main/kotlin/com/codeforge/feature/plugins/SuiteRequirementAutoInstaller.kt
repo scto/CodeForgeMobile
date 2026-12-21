@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -22,8 +23,9 @@ import javax.inject.Singleton
 /**
  * Sprach-Suiten (`hasSettings.type = languageSuite`) bringen ihren Sprachserver und Formatierer als Voraussetzungen mit.
  * Fehlen sie, installiert die App sie ohne Nachfrage nach – einmal je Plugin und Satz von Voraussetzungen. Schlägt die
- * Installation fehl (Netz, Paketverwaltung beim Start noch nicht bereit), versucht [retryFailed] es frühestens nach
- * [RETRY_AFTER_MILLIS] erneut, wenn die App wieder in den Vordergrund kommt – nie in einer Schleife.
+ * Installation fehl (Netz, Paketverwaltung beim Start noch nicht bereit), folgen bis zu [AUTO_RETRY_DELAYS] weitere
+ * Versuche im Hintergrund; danach versucht [retryFailed] es frühestens nach [RETRY_AFTER_MILLIS] erneut, wenn die App
+ * wieder in den Vordergrund kommt – nie in einer Schleife.
  */
 @Singleton
 class SuiteRequirementAutoInstaller @Inject constructor(
@@ -34,6 +36,7 @@ class SuiteRequirementAutoInstaller @Inject constructor(
 ) {
     private val attempted: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val failedAt = ConcurrentHashMap<String, Long>()
+    private val retries = ConcurrentHashMap<String, Int>()
     private var scope: CoroutineScope? = null
 
     /** Beobachtet die aktiven Plugins in [scope] und stößt die Installation fehlender Programme an. */
@@ -45,7 +48,13 @@ class SuiteRequirementAutoInstaller @Inject constructor(
         scope.launch { triggers().collect { autoInstall(it) } }
         scope.launch {
             installer.outcomes.collect { outcome ->
-                if (outcome.success) failedAt.remove(outcome.pluginId) else failedAt[outcome.pluginId] = now()
+                if (outcome.success) {
+                    failedAt.remove(outcome.pluginId)
+                    retries.remove(outcome.pluginId)
+                } else {
+                    failedAt[outcome.pluginId] = now()
+                    scheduleRetry(outcome.pluginId)
+                }
             }
         }
     }
@@ -59,6 +68,18 @@ class SuiteRequirementAutoInstaller @Inject constructor(
         if (due.isEmpty()) return
         due.forEach { id -> failedAt.remove(id); attempted.removeAll { it.startsWith("$id|") } }
         scope?.launch { autoInstall(contributions.contributions.value) }
+    }
+
+    // Nach einem Fehlschlag automatisch erneut versuchen (z. B. Paketverwaltung beim App-Start noch nicht bereit).
+    private fun scheduleRetry(pluginId: String) {
+        val attempt = retries.merge(pluginId, 1, Int::plus) ?: 1
+        val wait = AUTO_RETRY_DELAYS.getOrNull(attempt - 1) ?: return
+        scope?.launch {
+            delay(wait)
+            failedAt.remove(pluginId)
+            attempted.removeAll { it.startsWith("$pluginId|") }
+            autoInstall(contributions.contributions.value)
+        }
     }
 
     // Je Plugin und Satz aktiver Voraussetzungen einmal: Wechselt der Nutzer den Sprachserver (whenSetting), kommt
@@ -84,7 +105,10 @@ class SuiteRequirementAutoInstaller @Inject constructor(
     /** IDs der aktiven Sprach-Suiten mit Voraussetzungen. */
     internal companion object {
         /** Frühester neuer Versuch nach einem Fehlschlag. */
-        const val RETRY_AFTER_MILLIS = 10 * 60 * 1000L
+        const val RETRY_AFTER_MILLIS = 2 * 60 * 1000L
+
+        /** Wartezeiten der automatischen Wiederholungen nach einem Fehlschlag (danach nur noch [retryFailed]). */
+        val AUTO_RETRY_DELAYS: List<Long> = listOf(20_000L, 60_000L, 5 * 60_000L)
 
         private fun now() = System.currentTimeMillis()
 

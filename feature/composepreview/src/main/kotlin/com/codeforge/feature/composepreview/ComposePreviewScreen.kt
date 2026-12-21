@@ -95,6 +95,7 @@ private fun ComposePreviewScreen(modifier: Modifier = Modifier, uiState: Compose
             }
 
             ModeRow(selected = uiState.mode, onSelected = { onEvent(ComposePreviewUiEvent.ModeChanged(it)) })
+            RuntimeBanner(uiState.runtime)
 
             ComposableChipRow(
                 candidates = uiState.availableComposables,
@@ -192,6 +193,26 @@ private fun ZoomBar(zoom: Float, onZoomOut: () -> Unit, onZoomIn: () -> Unit, on
             IconButton(onClick = onZoomIn, enabled = zoom < PreviewZoom.STEPS.last()) {
                 Icon(Icons.Filled.ZoomIn, contentDescription = stringRes(R.string.composepreview_vergroessern))
             }
+        }
+    }
+}
+
+// Hinweis, solange JDK oder Linux-Laufzeit automatisch installiert werden (oder es scheiterte).
+@Composable
+private fun RuntimeBanner(state: PreviewRuntimeState) {
+    val id = state.installing ?: return
+    val what = if (id == PreviewRuntime.JDK_ID) stringRes(R.string.composepreview_runtime_jdk) else stringRes(R.string.composepreview_glibc_title)
+    com.codeforge.ui3.CfCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Text(stringRes(R.string.composepreview_runtime_title, what), style = MaterialTheme.typography.titleSmall)
+        val error = state.error
+        if (error != null) {
+            Text(stringRes(R.string.composepreview_runtime_failed, error), style = MaterialTheme.typography.bodySmall, color = com.codeforge.ui3.CfColors.error)
+        } else {
+            Text(state.message.orEmpty(), style = MaterialTheme.typography.bodySmall, color = com.codeforge.ui3.CfColors.textSecondary, maxLines = 2)
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { (state.progress ?: 0) / 100f },
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            )
         }
     }
 }
