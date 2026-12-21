@@ -23,6 +23,9 @@ class CfXEditView(context: Context) : EditorView(context) {
     /** Nach Rückgängig/Wiederholen. */
     var onHistoryChanged: (() -> Unit)? = null
 
+    /** Randmarken (Haltepunkte, Git), gesetzt vom Editor-Composable. */
+    internal var gutterDecoration: XEditGutter? = null
+
     /** Getippter Text und Cursor-Offset, für die Vervollständigung. */
     var onTyped: ((String, Int) -> Unit)? = null
 

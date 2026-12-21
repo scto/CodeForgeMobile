@@ -101,7 +101,8 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
   - *Stand 3c, Teil 3 (erledigt):* Vervollständigung im xedit-Editor (`XEditCompletion`, `SnippetText`) mit
     denselben Quellen wie Sora.
   - *Stand 3c, Teil 4 (erledigt):* UI3-Farben für die Fenster des xedit-Editors (`PopupPalette`), Suchtreffer.
-  - *Offen:* Signaturhilfe, Breakpoints und Git-Rand im xedit-Editor; UI3-Feinschliff (Griffe, Kontextleiste, Vervollständigungsfenster); danach `EditorProvider` (API 9).
+  - *Stand 3c, Teil 5 (erledigt):* Haltepunkte, angehaltene Zeile und Git-Rand im xedit-Editor (`XEditGutter`).
+  - *Offen:* Haltepunkt bearbeiten per langem Druck im xedit-Rand; UI3-Feinschliff (Griffe, Kontextleiste, Vervollständigungsfenster); danach `EditorProvider` (API 9).
 
 **Phase 4: Themes und Layout als Beiträge.**
 `ThemeContribution` übernimmt Farben, Typografie und Formen aus `ThemeEngine` und `:core:designsystem`. Ein Layout ist

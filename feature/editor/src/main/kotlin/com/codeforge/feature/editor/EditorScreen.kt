@@ -584,6 +584,11 @@ fun EditorRoute(
                                     onInsertHover = { viewModel.onEvent(EditorUiEvent.InsertHoverEdits) },
                                     onInlayHintClick = { viewModel.onEvent(EditorUiEvent.InlayHintTapped(it)) },
                                     completionProvider = viewModel.completionProvider,
+                                    breakpointsEnabled = debuggerEnabled,
+                                    breakpoints = if (debuggerEnabled) uiState.activeBreakpoints else emptyList(),
+                                    gitChanges = uiState.activeGitChanges,
+                                    pausedLine = uiState.activePausedLine,
+                                    onToggleBreakpoint = { viewModel.onEvent(EditorUiEvent.ToggleBreakpoint(it)) },
                                     onControllerReady = { controller = it },
                                 )
                             } else SoraCodeEditor(
