@@ -84,9 +84,27 @@ internal class XEditEditorSurface(private val view: CfXEditView) : EditorSurface
         view.toggleFold(view.getCursorLine())
     }
 
+    override fun highlightMatches(query: String, caseSensitive: Boolean, regex: Boolean, wholeWord: Boolean) {
+        if (query.isEmpty()) {
+            view.clearSearchResults()
+            return
+        }
+        val source = if (regex) query else Regex.escape(query)
+        val pattern = if (wholeWord) "\\b(?:$source)\\b" else source
+        val options = if (caseSensitive) emptySet() else setOf(RegexOption.IGNORE_CASE)
+        val matches = runCatching { view.find(Regex(pattern, options), limitResultCount = MAX_MATCHES) }.getOrNull()
+        if (matches == null) view.clearSearchResults() else view.setSearchResults(matches)
+    }
+
+    override fun clearMatchHighlights() = view.clearSearchResults()
+
     private fun range(start: Int, end: Int): Range {
         val a = view.getPosition(start.coerceIn(0, view.getBufferLength()))
         val b = view.getPosition(end.coerceIn(start.coerceAtLeast(0), view.getBufferLength()))
         return Range(a.lineNumber, a.column, b.lineNumber, b.column)
+    }
+
+    private companion object {
+        const val MAX_MATCHES = 5000
     }
 }

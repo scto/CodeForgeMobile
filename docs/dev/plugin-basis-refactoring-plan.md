@@ -100,6 +100,7 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
     `HoverPopupLayer(anchorOf, frameKey)`, Tipp auf Hinweise; gleiche Daten wie Sora (LSP + Android-Ressourcen).
   - *Stand 3c, Teil 3 (erledigt):* Vervollständigung im xedit-Editor (`XEditCompletion`, `SnippetText`) mit
     denselben Quellen wie Sora.
+  - *Stand 3c, Teil 4 (erledigt):* UI3-Farben für die Fenster des xedit-Editors (`PopupPalette`), Suchtreffer.
   - *Offen:* Signaturhilfe, Breakpoints und Git-Rand im xedit-Editor; UI3-Feinschliff (Griffe, Kontextleiste, Vervollständigungsfenster); danach `EditorProvider` (API 9).
 
 **Phase 4: Themes und Layout als Beiträge.**

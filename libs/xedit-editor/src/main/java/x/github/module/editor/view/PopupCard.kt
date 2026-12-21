@@ -49,8 +49,10 @@ internal object PopupCard {
     /** Gives [card] the look; [radius] in px. */
     fun style(card: View, radius: Float = dp(card, RADIUS_DP).toFloat()) {
         val context = card.context
-        val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF2B2D30.toInt())
-        val outline = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutlineVariant, 0xFF44474E.toInt())
+        val surface = PopupPalette.surface
+            ?: MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF2B2D30.toInt())
+        val outline = PopupPalette.outline
+            ?: MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutlineVariant, 0xFF44474E.toInt())
         card.background = GradientDrawable().apply {
             cornerRadius = radius
             setColor(surface)

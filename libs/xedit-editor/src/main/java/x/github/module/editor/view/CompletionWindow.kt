@@ -130,12 +130,12 @@ class CompletionWindow(context: Context) : FrameLayout(context) {
 
     // #region look
 
-    private val textColor = themeColor(com.google.android.material.R.attr.colorOnSurface, 0xFFE6E6E6.toInt())
-    private val detailColor = themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFFA0A0A0.toInt())
-    private val selectedColor = themeColor(com.google.android.material.R.attr.colorSecondaryContainer, 0xFF3D4A5C.toInt())
+    private val textColor get() = PopupPalette.text ?: themeColor(com.google.android.material.R.attr.colorOnSurface, 0xFFE6E6E6.toInt())
+    private val detailColor get() = PopupPalette.detail ?: themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFFA0A0A0.toInt())
+    private val selectedColor get() = PopupPalette.selected ?: themeColor(com.google.android.material.R.attr.colorSecondaryContainer, 0xFF3D4A5C.toInt())
     // what of a label matches what was typed, as blink.cmp shows it: in the accent color, bold
     // (colorPrimary is AppCompat's attribute)
-    private val matchColor = themeColor(androidx.appcompat.R.attr.colorPrimary, 0xFF82AAFF.toInt())
+    private val matchColor get() = PopupPalette.accent ?: themeColor(androidx.appcompat.R.attr.colorPrimary, 0xFF82AAFF.toInt())
 
     private val rowHeight get() = dp(size.rowHeightDp)
     // as wide as the items need, from this (not narrower: a short list would look lost) to
@@ -223,6 +223,8 @@ class CompletionWindow(context: Context) : FrameLayout(context) {
     fun show(host: ViewGroup, anchor: Rect, items: List<Item>, bottomLimit: Int = Int.MAX_VALUE, bounds: Rect? = null) {
         this.items = items
         this.bounds = bounds
+        // the app may have changed its colors since (PopupPalette)
+        PopupCard.style(card)
         selected = 0
         adapter.notifyDataSetChanged()
         list.setSelection(0)

@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,6 +26,7 @@ import com.codeforge.core.domain.model.LspInlayHint
 import com.codeforge.feature.editor.overlay.HoverPopupLayer
 import com.codeforge.feature.editor.overlay.HoverPopupState
 import com.codeforge.ui3.CfColors
+import x.github.module.editor.view.PopupPalette
 import androidx.compose.ui.viewinterop.AndroidView
 import com.codeforge.feature.editor.CaretSnapshot
 import com.codeforge.feature.editor.EditorController
@@ -76,6 +78,11 @@ fun XEditCodeEditor(
         error = CfColors.error.toArgb(), warning = CfColors.rating.toArgb(),
         info = CfColors.blueprint.toArgb(), hint = CfColors.textSecondary.toArgb(),
     )
+    val popupColors = intArrayOf(
+        CfColors.panel.toArgb(), CfColors.border.toArgb(), CfColors.text.toArgb(),
+        CfColors.textSecondary.toArgb(), CfColors.brand.copy(alpha = SELECTED_ALPHA).toArgb(), CfColors.brand.toArgb(),
+    )
+    SideEffect { applyPopupPalette(popupColors) }
     val inlayColors = Triple(
         CfColors.textSecondary.toArgb(), CfColors.blueprint.toArgb(), CfColors.textSecondary.copy(alpha = INLAY_ALPHA).toArgb(),
     )
@@ -86,6 +93,7 @@ fun XEditCodeEditor(
         factory = { context ->
             createView(context, content, controller, XEditCallbacks(currentOnChange, currentOnCaret, currentOnTap, currentOnInlay)).also {
                 val auto = XEditCompletion(it, scope, language)
+                auto.templateColor = popupColors[POPUP_ACCENT]
                 completion[0] = auto
                 it.onTyped = { text, caret -> auto.onTyped(text, caret) }
                 styler[0] = highlighterFor(path, language)
@@ -173,6 +181,7 @@ private fun applyColors(view: CfXEditView) {
     view.setGutterDividerColor(color(EditorColorScheme.LINE_DIVIDER))
     view.setHandleColor(color(EditorColorScheme.SELECTION_HANDLE))
     view.setIndentGuideColors(color(EditorColorScheme.BLOCK_LINE), color(EditorColorScheme.BLOCK_LINE_CURRENT))
+    view.setSearchMatchColor(color(EditorColorScheme.MATCHED_TEXT_BACKGROUND))
 }
 
 // Aktuelle Rückrufe des Composables für die View.
@@ -227,6 +236,18 @@ private class SeverityColors(val error: Int, val warning: Int, val info: Int, va
 }
 
 private const val INLAY_ALPHA = 0.12f
+private const val SELECTED_ALPHA = 0.14f
+private const val POPUP_ACCENT = 5
+
+// UI3-Farben für Vorschlagsliste, Infokarte und schwebende Leiste des xedit-Editors.
+private fun applyPopupPalette(colors: IntArray) {
+    PopupPalette.surface = colors[0]
+    PopupPalette.outline = colors[1]
+    PopupPalette.text = colors[2]
+    PopupPalette.detail = colors[3]
+    PopupPalette.selected = colors[4]
+    PopupPalette.accent = colors[POPUP_ACCENT]
+}
 
 private fun highlighterFor(path: String, language: EditorLanguageType): TextMateLineStyler? {
     val scope = if (language.hasGrammar) language.scopeName else BundledGrammars.scopeForPath(path)

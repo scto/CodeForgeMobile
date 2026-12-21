@@ -55,6 +55,9 @@ internal class XEditCompletion(
     private val scope: CoroutineScope,
     private val language: EditorLanguageType,
 ) {
+    /** Farbe der Markierung „tpl“ für Live-Templates (ARGB). */
+    var templateColor: Int = DEFAULT_TEMPLATE_COLOR
+
     var provider: LspCompletionProvider? = null
     private var job: Job? = null
 
@@ -87,7 +90,7 @@ internal class XEditCompletion(
 
     private fun show(prefix: String, items: List<LspCompletionItem>, snippets: List<Snippet>, line: Int, column: Int) {
         val fromSnippets = snippets.filter { it.isEnabled && it.prefix.startsWith(prefix, ignoreCase = true) && prefix.isNotEmpty() }
-            .map { CompletionWindow.Item(it.prefix, it.name, "tpl", matchLength = prefix.length, tag = it) }
+            .map { CompletionWindow.Item(it.prefix, it.name, "tpl", templateColor, prefix.length, it) }
         val fromServer = items.filter { prefix.isEmpty() || it.label.contains(prefix, ignoreCase = true) }
             .sortedWith(compareBy({ !it.label.startsWith(prefix, ignoreCase = true) }, { it.label.length }))
             .take(MAX_ITEMS)
@@ -122,6 +125,7 @@ internal class XEditCompletion(
 
     private companion object {
         const val DEBOUNCE_MS = 120L
+        const val DEFAULT_TEMPLATE_COLOR = 0xFF6366F1.toInt()
         const val MAX_ITEMS = 200
 
         fun prefixBefore(text: String, caret: Int): String {
