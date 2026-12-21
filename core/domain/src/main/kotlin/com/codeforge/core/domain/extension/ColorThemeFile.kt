@@ -20,7 +20,11 @@ import kotlinx.serialization.json.contentOrNull
  */
 data class ColorThemeFile(
     val colors: Map<String, Long>,
-    val textMateTheme: String? = null
+    val textMateTheme: String? = null,
+    /** Phase 4: Schrift (optional). */
+    val typography: ExtensionTypography? = null,
+    /** Phase 4: Eckenradien (optional). */
+    val shapes: ExtensionShapes? = null,
 )
 
 /** Ein verfügbares Plugin-Farbschema samt aufgelöster Dateien (Schlüssel für `ThemeConfig.color_scheme_id`: [key]). */
@@ -31,7 +35,11 @@ data class ExtensionColorTheme(
     val isDark: Boolean,
     val colors: Map<String, Long>,
     /** Absoluter Pfad einer TextMate-Theme-Datei für den Editor, falls das Plugin eine mitliefert und sie existiert. */
-    val textMateThemePath: String? = null
+    val textMateThemePath: String? = null,
+    /** Phase 4: Schrift der Oberfläche; `null` = Vorgabe. */
+    val typography: ExtensionTypography? = null,
+    /** Phase 4: Eckenradien; `null` = Vorgabe. */
+    val shapes: ExtensionShapes? = null,
 ) {
     /** Eindeutiger Schlüssel `ext:<plugin>/<theme>` des Farbschemas. */
     val key: String get() = keyOf(pluginId, themeId)
@@ -98,7 +106,12 @@ object ColorThemeFileParser {
                 "Ungültiger Pfad für textmateTheme: $tm"
             }
         }
-        ColorThemeFile(colors, tm)
+        ColorThemeFile(
+            colors,
+            tm,
+            ThemeStyleParser.typography(root["typography"] as? JsonObject),
+            ThemeStyleParser.shapes(root["shapes"] as? JsonObject),
+        )
     }
 }
 

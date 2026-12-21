@@ -277,6 +277,10 @@ Freigabe von API 9 ändern. Plan:
 | `WorkbenchPoints.LAYOUT` | `LayoutContribution` | – |
 | `WorkbenchPoints.EVENTS` | `WorkbenchEventListener` | `project-events` |
 
+`ThemeContribution` trägt ab API 9 neben `colors` optional `typography` (`ThemeTypography`: `fontScale`,
+`fontFamily`, `headingWeight`) und `shapes` (`ThemeShapes`: Radien in dp je Material-3-Stufe) – dieselben Regeln wie
+bei Farbschema-Dateien (`manifest-referenz.md`, Abschnitt `colorThemes`).
+
 ## 6. Menüs, Tastenkürzel, Bedingungen (`plugin.json` → `contributes`)
 
 Neben `hostServices.registerMenuItem` (Code) gibt es die deklarative Form. Sie gilt für alle Stufen, auch für

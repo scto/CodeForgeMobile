@@ -172,6 +172,40 @@ data class ThemeContribution(
     val isDark: Boolean,
     /** Farben je Rolle (ARGB). Fehlende Rollen kommen aus dem Standard-Schema. */
     val colors: Map<String, Int>,
+    /** API 9: Schrift der Oberfläche; `null` = Vorgabe der App. */
+    val typography: ThemeTypography? = null,
+    /** API 9: Eckenradien; `null` = Vorgabe der App. */
+    val shapes: ThemeShapes? = null,
+)
+
+/**
+ * Schrift eines Farbschemas (API 9). Ungültige Werte werden ignoriert.
+ *
+ * @property fontScale Faktor für alle Schriftgrößen (0.8 bis 1.4)
+ * @property fontFamily Systemschrift: default, sans-serif, serif oder monospace
+ * @property headingWeight Strichstärke für Überschriften und Titel (100 bis 900)
+ */
+data class ThemeTypography(
+    val fontScale: Float? = null,
+    val fontFamily: String? = null,
+    val headingWeight: Int? = null,
+)
+
+/**
+ * Eckenradien eines Farbschemas in dp (API 9), je 0–32. `null` = Vorgabe (6/8/12/16/16).
+ *
+ * @property extraSmall Chips, Badges
+ * @property small Buttons, Felder
+ * @property medium Karten
+ * @property large Sheets, Dialoge
+ * @property extraLarge große Flächen
+ */
+data class ThemeShapes(
+    val extraSmall: Int? = null,
+    val small: Int? = null,
+    val medium: Int? = null,
+    val large: Int? = null,
+    val extraLarge: Int? = null,
 )
 
 /** Anordnung der Werkbank (Phase 4): Reihenfolge und Sichtbarkeit der Ansichten. */

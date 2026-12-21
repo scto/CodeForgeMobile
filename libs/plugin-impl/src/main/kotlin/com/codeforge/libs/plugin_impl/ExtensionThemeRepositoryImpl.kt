@@ -51,7 +51,9 @@ internal object ExtensionThemeLoader {
                 label = item.label,
                 isDark = item.isDark,
                 colors = parsed.colors,
-                textMateThemePath = tm?.absolutePath
+                textMateThemePath = tm?.absolutePath,
+                typography = parsed.typography,
+                shapes = parsed.shapes,
             )
         }
 

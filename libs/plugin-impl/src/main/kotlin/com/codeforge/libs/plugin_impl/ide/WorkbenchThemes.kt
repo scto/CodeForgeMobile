@@ -6,6 +6,7 @@ package com.codeforge.libs.plugin_impl.ide
 
 import com.codeforge.core.domain.extension.ColorThemeFileParser
 import com.codeforge.core.domain.extension.ExtensionColorTheme
+import com.codeforge.core.domain.extension.ThemeStyleParser
 import com.codeforge.libs.plugin_api.ThemeContribution
 
 /**
@@ -30,6 +31,14 @@ object WorkbenchThemes {
             (ALIASES[role] ?: role).takeIf { it in ColorThemeFileParser.ROLES }?.let { it to (argb.toLong() and ARGB_MASK) }
         }.toMap()
         if (colors.isEmpty() || theme.id.isBlank()) return null
-        return ExtensionColorTheme(pluginId, theme.id, theme.label.ifBlank { theme.id }, theme.isDark, colors)
+        return ExtensionColorTheme(
+            pluginId,
+            theme.id,
+            theme.label.ifBlank { theme.id },
+            theme.isDark,
+            colors,
+            typography = theme.typography?.let { ThemeStyleParser.typography(it.fontScale, it.fontFamily, it.headingWeight) },
+            shapes = theme.shapes?.let { ThemeStyleParser.shapes(it.extraSmall, it.small, it.medium, it.large, it.extraLarge) },
+        )
     }
 }

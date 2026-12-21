@@ -21,6 +21,20 @@ class WorkbenchThemesTest {
     }
 
     @Test
+    fun mapsTypographyAndShapes() {
+        val theme = ThemeContribution(
+            "ide", "IDE", true, mapOf("brand" to 0xFF3574F0.toInt()),
+            typography = com.codeforge.libs.plugin_api.ThemeTypography(fontScale = 0.9f, fontFamily = "monospace"),
+            shapes = com.codeforge.libs.plugin_api.ThemeShapes(small = 2, medium = 99),
+        )
+        val ext = WorkbenchThemes.toExtension("p", theme)!!
+        assertEquals(0.9f, ext.typography?.fontScale)
+        assertEquals("monospace", ext.typography?.fontFamily)
+        assertEquals(2, ext.shapes?.small)
+        assertNull(ext.shapes?.medium)
+    }
+
+    @Test
     fun ignoresEmpty() {
         assertNull(WorkbenchThemes.toExtension("p", ThemeContribution("t", "T", false, mapOf("bogus" to 1))))
     }

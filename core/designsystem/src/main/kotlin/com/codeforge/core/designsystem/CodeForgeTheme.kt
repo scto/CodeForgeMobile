@@ -105,10 +105,13 @@ fun CodeForgeTheme(
 
     // UI3: Dichte aus den Einstellungen ("standard" = größer, sonst kompakt), Formen und Statusfarben für alle Screens
     val density = if (themeState.uiDensity == "standard") CfDensity.STANDARD else CfDensity.COMPACT
+    // Phase 4: Schrift und Radien eines Plugin-Farbschemas über die CodeForge-Vorgaben legen.
+    val typography = remember(density, extensionTheme) { codeForgeTypography(density).withExtension(extensionTheme?.typography) }
+    val shapes = remember(extensionTheme) { CodeForgeShapes.withExtension(extensionTheme?.shapes) }
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = codeForgeTypography(density),
-        shapes = CodeForgeShapes
+        typography = typography,
+        shapes = shapes
     ) {
         CompositionLocalProvider(
             // Texte ohne eigene Farbe außerhalb von Scaffold/Surface erben sonst Schwarz (unlesbar im Dunkelmodus).

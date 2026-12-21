@@ -16,6 +16,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Init-Skript der Vorschau Aufgaben zur Laufzeit registriert. Die Vorschau-Läufe nutzen jetzt `--no-configuration-cache`,
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
+### Neu / Added
+- **Themes mit Schrift und Formen (Plugin-Basis, Phase 4)** – Farbschema-Dateien (`contributes.colorThemes`) und
+  `ThemeContribution` (API 9) können optional `typography` (`fontScale`, `fontFamily`, `headingWeight`) und `shapes`
+  (Eckenradien je Material-3-Stufe) mitbringen; die App legt sie über die Vorgaben der UI-Dichte. Ältere Themes und
+  Apps bleiben unverändert. / Color themes may set typography and corner radii (plugin base plan, phase 4).
+
 ## [3.15.18] - 2026-12-21
 
 ### Neu / Added

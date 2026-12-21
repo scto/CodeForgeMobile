@@ -104,6 +104,18 @@ Datei (`path`):
 * Schlüssel sind Material-3-Rollen (`primary`, `onPrimary`, `primaryContainer`, `secondary`, `tertiary`, `error`, `background`, `surface`, `surfaceVariant`, `outline`, `surfaceContainer*`, …; Liste in `ColorThemeFileParser.ROLES`). Nicht angegebene Rollen kommen aus dem Standardschema der Helligkeit (`uiTheme`: `dark`/`light`). Unbekannte Rollen werden ignoriert.
 * Farben als `#RGB`, `#RRGGBB` oder `#AARRGGBB`.
 * `textmateTheme` (optional): VS-Code/TextMate-Theme-JSON für den Editor; Pfad **relativ zum Plugin-Verzeichnis** (nicht zur Theme-Datei), z. B. `syntax/dark.json`. Gilt, wenn in den Editor-Einstellungen „auto“ gewählt ist.
+* `typography` (optional, ab App 3.15.19): Schrift der Oberfläche – `fontScale` (0.8–1.4, Faktor für alle Größen),
+  `fontFamily` (`default`, `sans-serif`, `serif`, `monospace`; nur Systemschriften), `headingWeight` (100–900,
+  Überschriften und Titel). Der Editor behält seine eigene Schrift (Editor-Einstellungen).
+* `shapes` (optional, ab App 3.15.19): Eckenradien in dp (0–32) für die Material-3-Stufen `extraSmall` (Chips),
+  `small` (Buttons, Felder), `medium` (Karten), `large` (Sheets, Dialoge), `extraLarge`. Fehlende Stufen behalten die
+  Vorgabe 6/8/12/16/16. Ungültige Werte werden ignoriert, das Schema bleibt nutzbar; ältere Apps ignorieren beide Felder.
+
+```json
+{ "colors": { "primary": "#3574F0" },
+  "typography": { "fontScale": 0.95, "fontFamily": "sans-serif", "headingWeight": 600 },
+  "shapes": { "extraSmall": 3, "small": 4, "medium": 6, "large": 8, "extraLarge": 8 } }
+```
 * Auswahl: Einstellungen → Erscheinungsbild → „Aus Erweiterungen“. Gespeichert wird `ThemeConfig.color_scheme_id = "ext:<pluginId>/<themeId>"`; ist das Plugin weg oder deaktiviert, fällt die App auf das Standardschema zurück. Dynamic Color hat Vorrang, wenn aktiviert.
 
 ## Icon-Pakete (`iconThemes`)
