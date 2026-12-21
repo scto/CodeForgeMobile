@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.core.domain.build.NetworkFailure
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfChip
 import androidx.compose.animation.AnimatedVisibility
@@ -241,15 +242,24 @@ private fun ProblemItem(
                     )
                 }
 
-                // Kurznachricht
-                Text(
-                    text = problem.message,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = if (isExpanded || !hasPosition) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontFamily = if (!hasPosition) FontFamily.Monospace else FontFamily.Default,
-                    modifier = Modifier.weight(1f)
-                )
+                // Kurznachricht, bei Namensauflösungsfehlern mit Hinweis auf die Verbindung
+                val offlineHost = remember(problem.message) { NetworkFailure.unreachableHost(problem.message) }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = problem.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = if (isExpanded || !hasPosition) Int.MAX_VALUE else 2,
+                        overflow = TextOverflow.Ellipsis,
+                        fontFamily = if (!hasPosition) FontFamily.Monospace else FontFamily.Default,
+                    )
+                    offlineHost?.let { host ->
+                        Text(
+                            text = stringRes(R.string.build_problem_offline, host),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CfColors.rating,
+                        )
+                    }
+                }
 
                 if (hasPosition) {
                     Icon(

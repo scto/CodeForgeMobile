@@ -3593,4 +3593,6 @@
     <string name="composepreview_runtime_jdk">OpenJDK 17</string>
     <string name="composepreview_runtime_failed">Installazione non riuscita: %1$s. Riapri l\'anteprima per riprovare o installa dal gestore SDK.</string>
     <string name="composepreview_android_all_download">Robolectric non è riuscito a scaricare il suo runtime Android (android-all): %1$s non è raggiungibile. Controlla la connessione a Internet e riprova; una volta scaricato, il JAR resta in ~/.m2.</string>
+    <string name="build_lokales_gradle">CodeForge: il progetto non ha gradlew – uso il Gradle installato %1$s. Suggerimento: crea un wrapper con “gradle wrapper”.</string>
+    <string name="build_problem_offline">Nessuna connessione a Internet: %1$s non è raggiungibile. Controlla la rete (dati mobili, VPN, DNS privato) e riprova.</string>
 </resources>

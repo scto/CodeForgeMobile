@@ -11,6 +11,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Projekte ohne Gradle-Wrapper** – fehlt `gradlew`, baut die App mit dem installierten Gradle (Termux-Paket
+  `$PREFIX/opt/gradle` oder die neueste schon geladene Distribution in `~/.gradle/wrapper/dists`) statt abzubrechen; die
+  Build-Ausgabe nennt die genutzte Version. Der Gradle Language Server nutzt in solchen Projekten ebenfalls das
+  installierte Gradle und lädt keine Distribution mehr von `services.gradle.org`. Flutter-Projekte bleiben unverändert.
+  / Projects without gradlew build with the installed Gradle; the Gradle language server uses it too instead of
+  downloading from services.gradle.org.
+
+### Geändert / Changed
+- **Probleme: Hinweis bei fehlender Verbindung** – Meldungen wie `UnknownHostException: services.gradle.org` zeigen
+  darunter „Keine Internetverbindung – … nicht erreichbar“. / Problems tab explains name-resolution failures.
+
 ## [3.15.17] - 2026-12-21
 
 ### Neu / Added

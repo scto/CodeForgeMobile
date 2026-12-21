@@ -1,6 +1,7 @@
 // Modul: :feature:editor
 package com.codeforge.feature.editor.lsp
 
+import com.codeforge.core.domain.build.LocalGradle
 import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.domain.model.LspServerLaunch
 import com.codeforge.core.domain.model.LspServerState
@@ -200,7 +201,12 @@ class LspSessionController @Inject constructor(
                 serverCommand = launch.command,
                 workspaceRootPath = spec.root,
                 extraProcessEnv = launch.env,
-                initializationOptions = launch.initializationOptions,
+                // Projekt ohne gradlew: Gradle-Sprachserver nutzt installiertes Gradle statt Download (services.gradle.org).
+                initializationOptions = LocalGradle.adaptLanguageServerOptions(
+                    launch.initializationOptions,
+                    java.io.File(spec.root),
+                    launch.localGradleHome?.let { java.io.File(it) },
+                ),
                 settings = launch.settings
             )
         }

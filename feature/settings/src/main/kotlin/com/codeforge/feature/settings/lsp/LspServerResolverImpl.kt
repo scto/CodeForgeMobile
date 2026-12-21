@@ -1,6 +1,7 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.lsp
 
+import com.codeforge.core.domain.build.LocalGradle
 import com.codeforge.core.domain.extension.mergeInto
 import com.codeforge.core.domain.config.IdeConfig
 import com.codeforge.core.domain.config.IdeConfigRepository
@@ -34,7 +35,8 @@ class LspServerResolverImpl internal constructor(
     private val home: String,
     private val depsDir: File,
     private val ideConfig: () -> IdeConfig = { IdeConfig() },
-    private val baseEnvironment: () -> Map<String, String>
+    private val localGradleHome: () -> File? = { null },
+    private val baseEnvironment: () -> Map<String, String>,
 ) : LspServerResolver {
 
     @Inject
@@ -48,7 +50,8 @@ class LspServerResolverImpl internal constructor(
         TermuxEnvironment.home,
         File(TermuxEnvironment.prefix, RequirementPolicy.DEPS_SUBDIR),
         { configRepository.config.value },
-        { TermuxEnvironment.environment(configRepository.config.value.extraPath) }
+        { LocalGradle.installedHome(File(TermuxEnvironment.prefix), File(TermuxEnvironment.gradleUserHome)) },
+        { TermuxEnvironment.environment(configRepository.config.value.extraPath) },
     )
 
     override suspend fun resolve(languageId: String): LspServerLaunch? {
@@ -133,7 +136,8 @@ class LspServerResolverImpl internal constructor(
             rootMarkers = server.rootMarkers,
             alongside = lspSettings.of(key).alongside,
             initializationOptions = mergeJsonObjects(manifestInitOptions(server, pluginDir, pluginId), override?.initializationOptions),
-            settings = override?.settings
+            settings = override?.settings,
+            localGradleHome = localGradleHome()?.absolutePath,
         )
     }
 }

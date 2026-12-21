@@ -13,5 +13,7 @@ data class LspServerLaunch(
     /** `initializationOptions` (JSON) aus lsp.json/workspace.json. */
     val initializationOptions: String? = null,
     /** Einstellungen (JSON-Objekt) für `workspace/configuration` und `didChangeConfiguration`. */
-    val settings: String? = null
+    val settings: String? = null,
+    /** Installiertes Gradle (Ordner mit `bin/gradle`) für Projekte ohne Wrapper, sonst `null`. */
+    val localGradleHome: String? = null,
 )

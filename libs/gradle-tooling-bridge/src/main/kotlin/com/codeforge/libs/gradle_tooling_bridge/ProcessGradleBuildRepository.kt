@@ -4,6 +4,7 @@
  */
 package com.codeforge.libs.gradle_tooling_bridge
 
+import com.codeforge.core.domain.build.LocalGradle
 import android.content.Context
 import com.codeforge.core.domain.model.BuildProblem
 import com.codeforge.core.domain.model.BuildSession
@@ -121,8 +122,17 @@ class ProcessGradleBuildRepository(
         // Eigene Gradle-Installation (falls gesetzt und vorhanden) statt des Wrappers.
         val customGradle = settings.customGradleHome.trim().takeIf { it.isNotEmpty() }
             ?.let { File(it, "bin/gradle") }?.takeIf { it.isFile }
-        val gradlewFile = customGradle ?: File(rootDir, "gradlew")
+        val projectWrapper = File(rootDir, "gradlew")
+        // Projekt ohne gradlew: installiertes Gradle (Termux-Paket oder schon geladene Wrapper-Distribution)
+        // statt Abbruch – ohne Download von services.gradle.org.
         val flutter = customGradle == null && FlutterCommand.isFlutterProject(rootDir)
+        val localGradle = if (customGradle == null && !flutter && !projectWrapper.exists()) {
+            LocalGradle.installedHome(File(TermuxEnvironment.prefix), File(TermuxEnvironment.gradleUserHome))
+                ?.let(LocalGradle::launcherOf)
+        } else {
+            null
+        }
+        val gradlewFile = customGradle ?: localGradle ?: projectWrapper
         if (!flutter && !gradlewFile.exists()) {
             isBuilding.set(false)
             emit(BuildEvent.BuildFailed(Res.string(R.string.build_gradlew_nicht_gefunden, root)))
@@ -131,7 +141,8 @@ class ProcessGradleBuildRepository(
 
         // Auf externem Speicher (/storage/emulated/0) gibt es kein Exec-Bit (noexec/FUSE):
         // gradlew wird daher immer über die Shell gestartet, nicht direkt (sonst error=13).
-        if (!flutter && customGradle == null && !gradlewFile.canExecute()) {
+        val usesProjectWrapper = !flutter && gradlewFile == projectWrapper
+        if (usesProjectWrapper && !gradlewFile.canExecute()) {
             gradlewFile.setExecutable(true, false)
         }
 
@@ -179,6 +190,7 @@ class ProcessGradleBuildRepository(
                 add("--console=plain")
             }
         }
+        localGradle?.let { emit(BuildEvent.Output(Res.string(R.string.build_lokales_gradle, it.parentFile?.parent ?: it.path))) }
         aapt2?.let { emit(BuildEvent.Output("CodeForge aapt2: ${it.aapt2.absolutePath} (build-tools ${it.version}, ${it.reason})")) }
 
         val env = TermuxEnvironment.environment().toMutableMap().apply {
