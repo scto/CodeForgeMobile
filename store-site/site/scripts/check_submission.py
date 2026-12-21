@@ -23,6 +23,17 @@ VERSION_RE = re.compile(r"^\d+(\.\d+){0,3}([-+][0-9A-Za-z.-]+)?$")
 CODE_SUFFIXES = (".dex", ".jar", ".so", ".apk", ".class", ".aar", ".sh")
 ATTACHMENT_RE = re.compile(r"https://github\.com/(?:user-attachments/files|[^/\s]+/[^/\s]+/files)/[^\s)\"']+\.zip")
 TEXT_PATH_KINDS = ("colorThemes", "iconThemes", "terminalThemes", "languagePacks", "grammars", "snippets")
+# Muss zu PluginApiVersion.CURRENT und PluginPermissions.ALL der App passen (core/domain/.../PluginManifest.kt).
+API_VERSIONS = range(2, 10)
+PERMISSIONS = {
+    "commands", "menus", "file-events", "git-events", "shell", "lsp", "agent", "editor", "build-events",
+    "project-events", "ui", "run", "notifications", "project", "build", "network", "native", "commands.execute",
+    "events", "settings.read", "settings.write", "files.read", "files.write", "git.read", "git.write",
+    "git.credentials",
+}
+# Bei der Durchsicht besonders prüfen.
+SENSITIVE = {"shell", "network", "native", "files.write", "settings.write", "git.write", "git.credentials"}
+FONT_FAMILIES = {"default", "sans-serif", "serif", "monospace"}
 
 
 def field(body, label):
@@ -73,8 +84,8 @@ def check_archive(data, form_id="", form_version="", catalog=None):
         if not str(m.get(key, "")).strip():
             errors.append(f"`{key}` fehlt")
     api = m.get("apiVersion")
-    if api not in (2, 3, 4):
-        errors.append("`apiVersion` muss 2, 3 oder 4 sein (API 1 ist abgekündigt)")
+    if api not in API_VERSIONS:
+        errors.append(f"`apiVersion` muss {API_VERSIONS.start}–{API_VERSIONS.stop - 1} sein (API 1 ist abgekündigt)")
     if form_id and pid and form_id != pid:
         errors.append(f"Formular-ID `{form_id}` ≠ `id` in plugin.json `{pid}`")
     if form_version and version and form_version != version:
@@ -113,9 +124,54 @@ def check_archive(data, form_id="", form_version="", catalog=None):
                 errors.append(f"Version {version} ist nicht höher als die veröffentlichte {published}")
             notes.append(f"Update eines vorhandenen Pakets (bisher {published}, Herausgeber {known[pid].get('author', '?')})")
     perms = m.get("permissions") or []
+    unknown = [p for p in perms if p not in PERMISSIONS]
+    if unknown:
+        errors.append("Unbekannte Berechtigungen: " + ", ".join(f"`{p}`" for p in unknown))
     if perms:
         notes.append("Berechtigungen: " + ", ".join(f"`{p}`" for p in perms))
+    sensitive = [p for p in perms if p in SENSITIVE]
+    if sensitive:
+        notes.append("Sensible Berechtigungen – Begründung prüfen: " + ", ".join(f"`{p}`" for p in sensitive))
+    for style in contributes.get("workbenchStyles") or []:
+        if isinstance(style, dict):
+            keys = ", ".join(f"`{k}`" for k in (style.get("settings") or {}))
+            notes.append(f"Werkbank-Stil `{style.get('id', '?')}` ändert App-Einstellungen: {keys or 'keine'}")
+    for item in contributes.get("colorThemes") or []:
+        path = item.get("path", "") if isinstance(item, dict) else ""
+        if path in names:
+            try:
+                notes.extend(theme_style_notes(path, json.loads(z_text(data, path))))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                pass  # schon oben als ungültiges JSON gemeldet
     return errors, notes, m
+
+
+def z_text(data, name):
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return z.read(name).decode("utf-8")
+
+
+def theme_style_notes(path, theme):
+    """Hinweise zu `typography`/`shapes` eines Farbschemas (Phase 4); ungültige Werte ignoriert die App."""
+    notes = []
+    typo = theme.get("typography") if isinstance(theme, dict) else None
+    if isinstance(typo, dict):
+        scale, family, weight = typo.get("fontScale"), typo.get("fontFamily"), typo.get("headingWeight")
+        bad = []
+        if scale is not None and not (isinstance(scale, (int, float)) and 0.8 <= scale <= 1.4):
+            bad.append("fontScale (0.8–1.4)")
+        if family is not None and str(family).lower() not in FONT_FAMILIES:
+            bad.append("fontFamily (default, sans-serif, serif, monospace)")
+        if weight is not None and not (isinstance(weight, int) and 100 <= weight <= 900):
+            bad.append("headingWeight (100–900)")
+        if bad:
+            notes.append(f"`{path}`: ungültige Schriftwerte werden ignoriert – " + ", ".join(bad))
+    shapes = theme.get("shapes") if isinstance(theme, dict) else None
+    if isinstance(shapes, dict):
+        bad = [k for k, v in shapes.items() if not (isinstance(v, int) and 0 <= v <= 32)]
+        if bad:
+            notes.append(f"`{path}`: Radien außerhalb 0–32 dp werden ignoriert – " + ", ".join(bad))
+    return notes
 
 
 def report(errors, notes, manifest, data, url):

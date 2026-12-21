@@ -12,11 +12,17 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben / Fixed
+- **Store-Prüfung** – Einreichungen mit `apiVersion` 5–9 wurden abgelehnt (nur 2–4 erlaubt), Berechtigungen nicht
+  geprüft. Jetzt API 2–9, unbekannte Berechtigungen als Fehler, sensible (z. B. `git.credentials`) sowie Werkbank-Stile
+  und Schrift-/Radiuswerte als Hinweis. / Store submission check accepts API 2–9 and validates permissions.
 - **Genaue Vorschau mit Configuration Cache** – Projekte mit `org.gradle.configuration-cache=true` scheiterten, weil das
   Init-Skript der Vorschau Aufgaben zur Laufzeit registriert. Die Vorschau-Läufe nutzen jetzt `--no-configuration-cache`,
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **Projektvorlage „Plugin · Werkbank (API 9)“ (Plugin-Basis, Phase 5)** – Kotlin-Plugin mit Befehl nur für JSON,
+  Editor-Kontextmenü, Farbschema mit Schrift und Formen, Layout-Vorlage und Ereignissen; Logik mit Unit-Test.
+  / Project template for workbench plugins (API 9).
 - **Themes mit Schrift und Formen (Plugin-Basis, Phase 4)** – Farbschema-Dateien (`contributes.colorThemes`) und
   `ThemeContribution` (API 9) können optional `typography` (`fontScale`, `fontFamily`, `headingWeight`) und `shapes`
   (Eckenradien je Material-3-Stufe) mitbringen; die App legt sie über die Vorgaben der UI-Dichte. Ältere Themes und

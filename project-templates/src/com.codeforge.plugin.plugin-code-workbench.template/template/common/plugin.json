@@ -1,0 +1,15 @@
+{
+  "id": "{{packageName}}",
+  "name": "{{projectName}}",
+  "version": "1.0.0",
+  "apiVersion": 9,
+  "publisher": "me",
+  "description": "Werkbank-Beiträge (API 9): Befehl nur für JSON, Editor-Kontextmenü, Farbschema mit Schrift und Formen, Layout-Vorlage, Ereignisse.",
+  "permissions": [
+    "commands",
+    "menus",
+    "project-events"
+  ],
+  "entryPointClass": "{{packageName}}.MyPlugin",
+  "minHostVersion": "3.15.19"
+}

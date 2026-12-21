@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.plugin-code-sandbox.template",
   "name": "Plugin · Code (Sandbox) (Projektvorlage)",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 2,
   "publisher": "codeforge",
   "description": "Projektvorlage für Plugin-Autoren: Kotlin-Plugin (API 5) mit Editor-Aktion, Befehl, Menüs, Tastenkürzel und Statusleiste, läuft isoliert – Store-fähig. Anpassen, mit ./gradlew packagePlugin bauen, installieren und im Store einreichen.",

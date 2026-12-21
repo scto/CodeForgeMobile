@@ -77,6 +77,8 @@ class WorkbenchPlugin : CodeForgePlugin {
             if (event is WorkbenchEvent.FileSaved) log.info("Gespeichert: ${event.path}")
         })
     }
+
+    override fun onUnload() = Unit
 }
 ```
 

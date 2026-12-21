@@ -26,7 +26,8 @@ Formatierer, Werkzeuge, Bundles, Projektvorlagen), nimmt die gebauten Code-Plugi
 
 Einreichen: Issue-Formular `submit.yml` (Label `submission`, ZIP als Anhang). Der Workflow `submission.yml` lädt das
 ZIP, prüft Archiv, Manifest und Store-Regeln (`scripts/check_submission.py`: Pfade, JSON, ID/Version passend zum
-Formular, keine `com.codeforge.`-IDs, kein Code außer Sandbox-`classes.dex`, keine `.sh`/Agent-Werkzeuge, Verweise,
+Formular, `apiVersion` 2–9, nur bekannte Berechtigungen (sensible wie `git.credentials`, `shell`, `network` als Hinweis),
+Werkbank-Stile mit den geänderten Einstellungen, Schrift-/Radiuswerte in Farbschemata, keine `com.codeforge.`-IDs, kein Code außer Sandbox-`classes.dex`, keine `.sh`/Agent-Werkzeuge, Verweise,
 höhere Version bei Updates), kommentiert einen Bericht mit SHA-256 und setzt `check-passed`/`check-failed`.
 Übernommen wird nach Durchsicht durch einen Maintainer: Paket als Quelle ins App-Repo (passender `*/src/`-Ordner),
 dann `publish.py`.

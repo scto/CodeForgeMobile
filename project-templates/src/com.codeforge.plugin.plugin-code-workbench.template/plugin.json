@@ -1,0 +1,33 @@
+{
+  "id": "com.codeforge.plugin.plugin-code-workbench.template",
+  "name": "Plugin · Werkbank (API 9) (Projektvorlage)",
+  "version": "1.5.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Werkbank-Beiträgen: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, Layout-Vorlage, Ereignisse (nur Sideload). Anpassen, mit ./gradlew packagePlugin bauen, installieren und als ZIP weitergeben.",
+  "permissions": [],
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "plugin-code-workbench",
+        "label": "Plugin · Werkbank (API 9)",
+        "description": "Kotlin-Plugin mit Werkbank-Beiträgen: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, Layout-Vorlage, Ereignisse (nur Sideload)",
+        "l10n": {
+          "en": {
+            "label": "Plugin · Workbench (API 9)",
+            "description": "Kotlin plugin with workbench contributions: conditional command, context menu, color scheme with typography and shapes, layout template, events (sideload only)"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "kotlin"
+        ],
+        "gradleDsl": [
+          "kts"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

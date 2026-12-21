@@ -29,7 +29,7 @@ SUBMIT = "https://github.com/scto/codeforge-store/issues/new?template=submit.yml
 # Dateien, die die Store-Prüfung als Code ablehnt, liegen mit `.tpl` in der Vorlage; der Assistent entfernt die Endung.
 CODE_SUFFIXES = (".dex", ".jar", ".so", ".apk", ".class", ".aar", ".sh")
 PLACEHOLDERS = ("projectName", "packageName", "packagePath", "packageJni", "minSdk")
-VERSION = "1.4.0"  # 1.4.0: tasks.register statt veralteter Delegaten (Gradle 9.6); 1.3.0: AGP-9-Klassenpfad für d8; 1.2.0: Plugin-SDK API 5, Sandbox-Vorlage mit Befehl, Menüs, Tastenkürzel, Statusleiste
+VERSION = "1.5.0"  # 1.5.0: Werkbank-Vorlage (API 9); 1.4.0: tasks.register statt veralteter Delegaten (Gradle 9.6); 1.3.0: AGP-9-Klassenpfad für d8; 1.2.0: Plugin-SDK API 5, Sandbox-Vorlage mit Befehl, Menüs, Tastenkürzel, Statusleiste
 
 # slug, Quelle (templates/<ordner>), Art, Label DE/EN, Beschreibung DE/EN, Farbe, Kürzel, Store-fähig, Hinweise DE
 SPECS = [
@@ -99,6 +99,16 @@ SPECS = [
      (71, 85, 105), "K+", False,
      "Läuft im App-Prozess und darf nach Berechtigung Dateien lesen, Befehle und Menüs anlegen. Der Store nimmt nur "
      "Sandbox-Plugins an – dieses nur per Sideload."),
+    ("code-workbench", None, "code", "Plugin · Werkbank (API 9)", "Plugin · Workbench (API 9)",
+     "Kotlin-Plugin mit Werkbank-Beiträgen: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, "
+     "Layout-Vorlage, Ereignisse (nur Sideload)",
+     "Kotlin plugin with workbench contributions: conditional command, context menu, color scheme with typography "
+     "and shapes, layout template, events (sideload only)",
+     (37, 99, 235), "W", False,
+     "Registriert Beiträge an den Andockstellen aus `WorkbenchPoints` (API 9): `COMMAND` mit `isAvailable` (Palette "
+     "blendet aus), `ACTION` im Editor-Kontextmenü, `THEME` mit `typography`/`shapes`, `LAYOUT` (aktiv über "
+     "`\"workbench\": { \"layout\": \"fokus\" }` in settings.json) und `EVENTS`. Die Logik liegt in `JsonKeys` "
+     "und ist ohne App testbar (`./gradlew test`). Läuft im App-Prozess – der Store nimmt nur Sandbox-Plugins an."),
 ]
 
 
@@ -392,6 +402,122 @@ class TextTest {
 }
 '''
 
+WORKBENCH_PLUGIN = '''package {{packageName}}
+
+import com.codeforge.libs.plugin_api.ActionContribution
+import com.codeforge.libs.plugin_api.CodeForgePlugin
+import com.codeforge.libs.plugin_api.CommandArgs
+import com.codeforge.libs.plugin_api.CommandContribution
+import com.codeforge.libs.plugin_api.LayoutContribution
+import com.codeforge.libs.plugin_api.PluginContext
+import com.codeforge.libs.plugin_api.ThemeContribution
+import com.codeforge.libs.plugin_api.ThemeShapes
+import com.codeforge.libs.plugin_api.ThemeTypography
+import com.codeforge.libs.plugin_api.WorkbenchActionLocation
+import com.codeforge.libs.plugin_api.WorkbenchContext
+import com.codeforge.libs.plugin_api.WorkbenchEvent
+import com.codeforge.libs.plugin_api.WorkbenchEventListener
+import com.codeforge.libs.plugin_api.WorkbenchPoints
+import java.io.File
+
+/** Werkbank-Plugin (API 9): Beiträge an den Andockstellen aus [WorkbenchPoints]. */
+class MyPlugin : CodeForgePlugin {
+    override fun onLoad(context: PluginContext) {
+        val log = context.logger("werkbank")
+        val commandId = "{{packageName}}.countKeys"
+
+        // Befehl: erscheint in der Befehlspalette nur, wenn eine JSON-Datei aktiv ist.
+        context.register(WorkbenchPoints.COMMAND, object : CommandContribution {
+            override val id = commandId
+            override val title = "JSON: Schlüssel zählen"
+            override val category = "JSON"
+            override fun isAvailable(context: WorkbenchContext) = context.languageId == "json"
+            override suspend fun run(args: CommandArgs) {
+                val path = args.activeFilePath ?: return
+                log.info("$path: ${JsonKeys.count(File(path).readText())} Schlüssel")
+            }
+        })
+
+        // Derselbe Befehl im Kontextmenü des Editors.
+        context.register(WorkbenchPoints.ACTION, ActionContribution(commandId, WorkbenchActionLocation.EDITOR_CONTEXT, group = "json"))
+
+        // Farbschema mit Schrift und Formen: Einstellungen → Darstellung → „Aus Erweiterungen“.
+        context.register(
+            WorkbenchPoints.THEME,
+            ThemeContribution(
+                id = "fokus",
+                label = "Fokus",
+                isDark = true,
+                colors = mapOf("brand" to 0xFF60A5FA.toInt(), "surface" to 0xFF0F172A.toInt(), "background" to 0xFF0B1120.toInt()),
+                typography = ThemeTypography(fontScale = 0.95f, headingWeight = 600),
+                shapes = ThemeShapes(extraSmall = 3, small = 4, medium = 6, large = 10, extraLarge = 10),
+            ),
+        )
+
+        // Layout-Vorlage: aktiv mit "workbench": { "layout": "fokus" } in settings.json oder workspace.json.
+        context.register(WorkbenchPoints.LAYOUT, LayoutContribution("fokus", "Fokus", rail = listOf("files", "search", "git")))
+
+        // Ereignisse kommen auf einem Hintergrund-Thread.
+        context.register(WorkbenchPoints.EVENTS, WorkbenchEventListener { event ->
+            if (event is WorkbenchEvent.FileSaved) log.info("Gespeichert: ${event.path}")
+        })
+    }
+
+    // Beiträge aus register(...) entfernt die App beim Entladen selbst.
+    override fun onUnload() = Unit
+}
+'''
+
+WORKBENCH_LOGIC = '''package {{packageName}}
+
+/** Reine Logik ohne App-Abhängigkeit: zählt Schlüssel (`"name":`) in JSON-Text, Strings und Escapes beachtet. */
+object JsonKeys {
+    /** Anzahl der Schlüssel in [json]. */
+    fun count(json: String): Int {
+        var keys = 0
+        var i = 0
+        while (i < json.length) {
+            if (json[i] == '"') {
+                val end = closingQuote(json, i)
+                if (end < 0) break
+                var j = end + 1
+                while (j < json.length && json[j].isWhitespace()) j++
+                if (j < json.length && json[j] == ':') keys++
+                i = end
+            }
+            i++
+        }
+        return keys
+    }
+
+    private fun closingQuote(text: String, start: Int): Int {
+        var i = start + 1
+        while (i < text.length) {
+            when (text[i]) {
+                '\\\\' -> i++
+                '"' -> return i
+            }
+            i++
+        }
+        return -1
+    }
+}
+'''
+
+WORKBENCH_TEST = '''package {{packageName}}
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class JsonKeysTest {
+    @Test
+    fun countsKeysNotValues() = assertEquals(3, JsonKeys.count(\"\"\"{"a": "x:y", "b": {"c": 1}}\"\"\"))
+
+    @Test
+    fun handlesEscapes() = assertEquals(1, JsonKeys.count(\"\"\"{"a\\"b": "c"}\"\"\"))
+}
+'''
+
 
 def code_files(spec, dst):
     slug = spec[0]
@@ -418,6 +544,15 @@ def code_files(spec, dst):
         write(common / "plugin.json", own_manifest(base, "{{packageName}}.MyPlugin"))
         write(pkg / "MyPlugin.kt", SANDBOX_PLUGIN)
         write(common / "src/test/kotlin/{{packagePath}}/TextTest.kt", SANDBOX_TEST)
+    elif slug == "code-workbench":
+        base = json.loads((TEMPLATES / "code-plugin/plugin.json").read_text(encoding="utf-8"))
+        base.update(description="Werkbank-Beiträge (API 9): Befehl nur für JSON, Editor-Kontextmenü, Farbschema mit "
+                                "Schrift und Formen, Layout-Vorlage, Ereignisse.",
+                    apiVersion=9, minHostVersion="3.15.19", permissions=["commands", "menus", "project-events"])
+        write(common / "plugin.json", own_manifest(base, "{{packageName}}.MyPlugin"))
+        write(pkg / "MyPlugin.kt", WORKBENCH_PLUGIN)
+        write(pkg / "JsonKeys.kt", WORKBENCH_LOGIC)
+        write(common / "src/test/kotlin/{{packagePath}}/JsonKeysTest.kt", WORKBENCH_TEST)
     else:
         base = json.loads((TEMPLATES / "code-plugin/plugin.json").read_text(encoding="utf-8"))
         base["description"] = "Befehl „Zeilen zählen“, Menüeintrag im Dateibaum und Ereignis beim Speichern."
