@@ -14,6 +14,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.19] - 2026-12-22
 
 ### Behoben / Fixed
+- **GitHub Actions / GitHub PRs 1.1.1** – Log eines laufenden Jobs zeigt einen Hinweis statt „HTTP 404 BlobNotFound“
+  (GitHub liefert Logs erst nach Ende des Jobs). Das Repository wird auch gefunden, wenn das Projekt ein Unterordner ist
+  oder `.git` eine Datei ist (Worktree, Submodul); die Meldung nennt den gefundenen Remote. „API-Adresse“ ist als „für
+  github.com so lassen“ beschriftet. / Friendlier log message for running jobs, better remote detection.
 - **Projekt löschen ohne Einfrieren** – Der Ordner wandert sofort in `.cfm/trash` und verschwindet aus der Liste; das
   eigentliche Löschen läuft im Hintergrund mit vier Threads (auf dem gemeinsamen Speicher deutlich schneller) und zeigt oben
   im Startbildschirm einen Fortschritt mit Anzahl gelöschter Einträge. Reste abgebrochener Läufe werden beim nächsten Start

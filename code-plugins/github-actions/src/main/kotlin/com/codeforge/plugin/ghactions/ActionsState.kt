@@ -42,7 +42,13 @@ class ActionsState(
     /** Läufe neu laden (Repository aus Einstellung oder origin). */
     fun refresh() = io("Läufe laden") { client ->
         val repo = repository() ?: run {
-            _ui.update { it.copy(error = "Kein GitHub-Remote gefunden – Repository in den Einstellungen eintragen") }
+            val remote = projectRoot()?.let { GitHubActions.originUrl(File(it)) }
+            val error = if (remote == null) {
+                "Kein Git-Repository mit Remote gefunden – im Plugin unter „Repository“ owner/name eintragen"
+            } else {
+                "Remote „$remote“ ist kein github.com-Repository – im Plugin unter „Repository“ owner/name eintragen"
+            }
+            _ui.update { it.copy(error = error) }
             return@io
         }
         val runs = client.runs(repo, perPage())
@@ -57,10 +63,23 @@ class ActionsState(
     }
 
     /** Log eines Jobs laden. */
-    fun showLog(job: WorkflowJob) = io("Log laden") { client ->
-        val repo = _ui.value.repo ?: return@io
-        val text = client.jobLog(repo, job.id)
-        _ui.update { it.copy(logJobId = job.id, log = GitHubActions.cleanLog(text, MAX_LOG_LINES)) }
+    fun showLog(job: WorkflowJob) {
+        // GitHub stellt das Log eines Jobs erst nach dessen Ende bereit (vorher 404 „BlobNotFound“).
+        if (GitHubActions.active(job.status)) {
+            _ui.update { it.copy(logJobId = job.id, log = emptyList(), message = LOG_PENDING) }
+            return
+        }
+        io("Log laden") { client ->
+            val repo = _ui.value.repo ?: return@io
+            val text = try {
+                client.jobLog(repo, job.id)
+            } catch (e: GitHubException) {
+                if (e.code != HTTP_NOT_FOUND) throw e
+                _ui.update { it.copy(logJobId = job.id, log = emptyList(), message = LOG_MISSING) }
+                return@io
+            }
+            _ui.update { it.copy(logJobId = job.id, log = GitHubActions.cleanLog(text, MAX_LOG_LINES)) }
+        }
     }
 
     /** Neu starten. */
@@ -131,6 +150,9 @@ class ActionsState(
 
     private companion object {
         const val DEFAULT_API = "https://api.github.com"
+        const val HTTP_NOT_FOUND = 404
+        const val LOG_PENDING = "Der Job läuft noch – GitHub stellt das Log erst nach seinem Ende bereit"
+        const val LOG_MISSING = "Für diesen Job gibt es kein Log mehr (z. B. nach einem Neustart oder abgelaufen)"
         const val MAX_LOG_LINES = 2_000
         const val POLL_MS = 15_000L
         const val ACTION_SETTLE_MS = 1_500L

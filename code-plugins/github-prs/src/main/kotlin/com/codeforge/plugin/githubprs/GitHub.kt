@@ -54,7 +54,7 @@ object GitHub {
 
     /** URL des Remotes „origin“ (sonst des ersten) aus `.git/config`. */
     fun originUrl(projectRoot: File): String? {
-        val config = File(projectRoot, ".git/config").takeIf { it.isFile }?.readText() ?: return null
+        val config = gitConfig(projectRoot)?.takeIf { it.isFile }?.readText() ?: return null
         var section = ""
         val urls = LinkedHashMap<String, String>()
         config.lineSequence().map { it.trim() }.forEach { line ->
@@ -65,6 +65,31 @@ object GitHub {
             }
         }
         return urls["origin"] ?: urls.values.firstOrNull()
+    }
+
+    /**
+     * `config` des Repositorys, zu dem [start] gehört: sucht `.git` auch in übergeordneten Ordnern (Projekt als
+     * Unterordner) und folgt `.git`-Dateien (`gitdir: …` bei Worktrees und Submodulen).
+     */
+    fun gitConfig(start: File): File? {
+        var dir: File? = start.absoluteFile
+        while (dir != null) {
+            val git = File(dir, ".git")
+            when {
+                git.isDirectory -> return File(git, "config")
+                git.isFile -> {
+                    val target = git.readText().lineSequence().firstOrNull { it.startsWith("gitdir:") }
+                        ?.substringAfter("gitdir:")?.trim() ?: return null
+                    val gitDir = File(target).let { if (it.isAbsolute) it else File(dir, target) }
+                    // Worktrees: gemeinsame config liegt im Haupt-Repository (commondir).
+                    val common = File(gitDir, "commondir").takeIf { it.isFile }?.readText()?.trim()
+                        ?.let { File(it).let { c -> if (c.isAbsolute) c else File(gitDir, it) } }
+                    return File(common ?: gitDir, "config")
+                }
+            }
+            dir = dir.parentFile
+        }
+        return null
     }
 
     /** Liste aus `/pulls` oder `/issues` (Issues-Endpunkt: Pull Requests werden ausgefiltert). */
