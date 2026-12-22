@@ -58,6 +58,12 @@ object IdeActivityRegistry {
         return id
     }
 
+    /** Ändert den Anzeigenamen des Vorgangs [id] (z. B. Fortschritt in der Benachrichtigung). */
+    fun rename(id: Long, label: String) {
+        running.update { list -> list.map { if (it.first == id) id to label else it } }
+        publish()
+    }
+
     /** Meldet den Vorgang [id] ab. */
     fun end(id: Long) {
         running.update { list -> list.filterNot { it.first == id } }

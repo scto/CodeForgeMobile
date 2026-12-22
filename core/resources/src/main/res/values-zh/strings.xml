@@ -3758,7 +3758,6 @@
     <string name="ob_comp_cmake">CMake</string>
     <string name="ob_install_title">正在安装 %1$s</string>
     <string name="ob_install_preparing">正在准备安装</string>
-    <string name="ob_install_text">已完成 %1$d / %2$d。请保持 CodeForge Mobile 打开，安装会继续进行。</string>
     <string name="ob_install_show_console">查看实时控制台</string>
     <string name="ob_install_hide_console">隐藏控制台</string>
     <string name="ob_install_queue">安装队列</string>
@@ -3772,4 +3771,7 @@
     <string name="ob_done_hint">可随时在 SDK 管理器中更改版本或添加工具。</string>
     <string name="ob_start_building">开始构建</string>
     <string name="ob_retry_failed">重试失败项</string>
+    <string name="ob_install_text">已完成 %1$d / %2$d。在后台运行——你可以离开此页面或切换应用，进度会显示在通知中。</string>
+    <string name="ob_install_notification">设置 %1$d/%2$d：%3$s</string>
+    <string name="ob_install_remaining">剩余 %1$s</string>
 </resources>

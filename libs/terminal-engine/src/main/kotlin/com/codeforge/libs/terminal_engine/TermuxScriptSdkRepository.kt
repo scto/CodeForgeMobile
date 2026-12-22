@@ -10,6 +10,7 @@
 package com.codeforge.libs.terminal_engine
 
 import android.content.Context
+import com.codeforge.core.domain.model.DownloadStats
 import com.codeforge.core.domain.model.SdkInstallEvent
 import com.codeforge.core.domain.model.ToolItem
 import com.codeforge.core.domain.repository.SdkRepository
@@ -153,15 +154,29 @@ class TermuxScriptSdkRepository @Inject constructor(
     private suspend fun kotlinx.coroutines.flow.FlowCollector<SdkInstallEvent>.runInstall(packagePath: String, progressId: Long): Boolean {
         var failure: String? = null
         var succeeded = false
+        var pending: DownloadStats? = null
         try {
             val process = start("install '$packagePath'")
             process.inputStream.bufferedReader().useLines { lines ->
                 for (raw in lines) {
                     when (val l = ScriptOutputLog.line(progressId, raw)) {
-                        is SdkScriptLine.Progress -> emit(SdkInstallEvent.Progress(l.percent, l.message))
-                        is SdkScriptLine.Ok -> succeeded = succeeded || l.id == packagePath
-                        is SdkScriptLine.Error -> failure = l.message
-                        else -> Unit
+                        // Die DL-Zeile kommt direkt vor der zugehörigen PROGRESS-Zeile; nach dem Download bleibt sie aus.
+                        is SdkScriptLine.Download -> {
+                            pending = DownloadStats(l.done, l.total, l.bytesPerSecond, l.etaSeconds)
+                        }
+                        is SdkScriptLine.Progress -> {
+                            emit(SdkInstallEvent.Progress(l.percent, l.message, pending))
+                            pending = null
+                        }
+                        is SdkScriptLine.Ok -> {
+                            succeeded = succeeded || l.id == packagePath
+                        }
+                        is SdkScriptLine.Error -> {
+                            failure = l.message
+                        }
+                        else -> {
+                            Unit
+                        }
                     }
                 }
             }

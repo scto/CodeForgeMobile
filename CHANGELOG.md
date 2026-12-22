@@ -41,6 +41,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **Download-Geschwindigkeit und Restzeit** – `codeforge-env` meldet bei Downloads Größe, Geschwindigkeit (gleitendes
+  5-Sekunden-Fenster) und Restzeit (`CFSDK|DL|…`, im Text „12.3 MB / 85.0 MB · 3.2 MB/s · noch 0:23“); Onboarding und
+  SDK-Manager zeigen sie an. / Download speed and remaining time in codeforge-env and the install UI.
+- **Einrichtung läuft im Hintergrund weiter** – die Installations-Warteschlange des Onboardings läuft in einem eigenen,
+  bildschirmunabhängigen Installer; der Vordergrunddienst hält die App am Leben und zeigt „Einrichtung 3/9: JDK 21 ·
+  3.2 MB/s · 0:23“ in seiner Benachrichtigung. Zurück im Onboarding geht es bei der laufenden Installation weiter. /
+  Onboarding installation continues when leaving the screen or backgrounding the app.
 - **Neues Onboarding** (Vorbild PhoneIDE, im CodeForge-UI3-Design): Datenschutzerklärung mit Zustimmung, Farbschema-Wahl
   auf jeder Seite, Einführung (Terminal, KI-Agent, APK-Build), Wahl der Linux-Umgebung (Termux; Ubuntu 24.04 per PRoot als
   Ergänzung angekündigt), Berechtigungen als Karten, Einrichtung der Umgebung in drei Abschnitten, Profile (Kotlin + Java,

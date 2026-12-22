@@ -10,14 +10,12 @@ import androidx.lifecycle.viewModelScope
 import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.datastore.proto.ThemeConfig
 import com.codeforge.core.datastore.proto.ThemeMode
-import com.codeforge.core.domain.model.SdkInstallEvent
 import com.codeforge.core.domain.model.ToolItem
 import com.codeforge.core.domain.repository.SdkRepository
 import com.codeforge.core.domain.repository.TermuxEnvironmentRepository
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -45,13 +43,13 @@ class OnboardingViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val termuxEnvironment: TermuxEnvironmentRepository,
     private val sdkRepository: SdkRepository,
+    private val installer: SetupInstaller,
     // Überlebt den Prozesstod: Android beendet die App, wenn „Zugriff auf alle Dateien“ erteilt wird.
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(restore())
     private val _effect = Channel<OnboardingUiEffect>(Channel.BUFFERED)
-    private var installJob: Job? = null
     private var catalog = emptyList<ToolItem>()
 
     /** UI-Zustand. */
@@ -66,12 +64,18 @@ class OnboardingViewModel @Inject constructor(
             .launchIn(viewModelScope)
         _uiState.update { it.copy(architecture = Build.SUPPORTED_ABIS.firstOrNull().orEmpty(), sdkRoot = termuxEnvironment.sdkRootPath()) }
         refreshStorage()
-        // Nach Prozesstod mitten in der Einrichtung: Umgebung erneut prüfen bzw. Versionen laden.
-        when (_uiState.value.step) {
-            OnboardingStep.BOOTSTRAP -> startBootstrap()
-            OnboardingStep.PROFILES, OnboardingStep.STORAGE, OnboardingStep.VERSIONS -> loadCatalog(refresh = false)
-            OnboardingStep.INSTALL, OnboardingStep.DONE -> goTo(OnboardingStep.STORAGE).also { loadCatalog(refresh = false) }
-            else -> Unit
+        observeInstaller()
+        val run = installer.run.value
+        // Läuft die Installation noch (Bildschirm verlassen, App im Hintergrund) → dort weitermachen.
+        when {
+            run.running -> goTo(OnboardingStep.INSTALL)
+            run.finished -> goTo(OnboardingStep.DONE)
+            // Nach Prozesstod mitten in der Einrichtung: Umgebung erneut prüfen bzw. Versionen laden.
+            _uiState.value.step == OnboardingStep.BOOTSTRAP -> startBootstrap()
+            _uiState.value.step in RESUME_CATALOG -> {
+                if (_uiState.value.step in RESUME_STORAGE) goTo(OnboardingStep.STORAGE)
+                loadCatalog(refresh = false)
+            }
         }
     }
 
@@ -198,83 +202,31 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    // ---------- Installation ----------
+    // ---------- Installation (läuft in [SetupInstaller], unabhängig vom Bildschirm) ----------
+
+    private fun observeInstaller() {
+        installer.run.onEach { run ->
+            _uiState.update { it.copy(queue = run.queue, log = run.log, installing = run.running) }
+            if (run.finished && _uiState.value.step == OnboardingStep.INSTALL) goTo(OnboardingStep.DONE)
+        }.launchIn(viewModelScope)
+    }
 
     private fun startInstall() {
         val s = _uiState.value
-        if (s.components.isEmpty() || installJob?.isActive == true) return
-        _uiState.update { it.copy(queue = SetupPlan.queue(it.components), log = emptyList()) }
+        if (s.components.isEmpty()) return
+        installer.start(SetupPlan.queue(s.components))
         goTo(OnboardingStep.INSTALL)
-        runQueue()
     }
 
     private fun retryFailed() {
-        _uiState.update { s ->
-            s.copy(queue = s.queue.map { if (it.state == QueueState.FAILED) it.copy(state = QueueState.PENDING, percent = 0, message = "") else it })
-        }
+        installer.retryFailed()
         goTo(OnboardingStep.INSTALL)
-        runQueue()
-    }
-
-    private fun runQueue() {
-        installJob?.cancel()
-        installJob = viewModelScope.launch {
-            _uiState.update { it.copy(installing = true) }
-            while (true) {
-                val item = _uiState.value.queue.firstOrNull { it.state == QueueState.PENDING } ?: break
-                install(item)
-            }
-            _uiState.update { it.copy(installing = false) }
-            goTo(OnboardingStep.DONE)
-        }
-    }
-
-    private suspend fun install(item: QueueItem) {
-        setItem(item.id) { it.copy(state = QueueState.RUNNING, percent = 0, message = "") }
-        log("== ${Res.string(item.key.title)} ${item.version} ==")
-        var failed: String? = null
-        runCatching {
-            sdkRepository.installSdkTool(item.id).collect { ev ->
-                when (ev) {
-                    is SdkInstallEvent.Progress -> {
-                        setItem(item.id) { it.copy(percent = ev.percent.coerceIn(0, FULL), message = ev.message) }
-                        if (ev.message.isNotBlank()) log(ev.message)
-                    }
-                    is SdkInstallEvent.Success -> Unit
-                    is SdkInstallEvent.Error -> failed = ev.exception.message ?: Res.string(R.string.ob_install_failed)
-                }
-            }
-        }.onFailure { e ->
-            if (e is CancellationException) throw e
-            failed = e.message ?: Res.string(R.string.ob_install_failed)
-        }
-        val error = failed
-        setItem(item.id) {
-            if (error == null) {
-                it.copy(state = QueueState.DONE, percent = FULL, message = "")
-            } else {
-                it.copy(state = QueueState.FAILED, message = error)
-            }
-        }
-        if (error != null) log("! $error")
     }
 
     private fun cancelInstall() {
-        installJob?.cancel()
-        installJob = null
-        _uiState.update { s ->
-            s.copy(
-                installing = false,
-                queue = s.queue.map { if (it.state == QueueState.RUNNING || it.state == QueueState.PENDING) it.copy(state = QueueState.PENDING, percent = 0) else it },
-            )
-        }
+        installer.cancel()
         goTo(OnboardingStep.STORAGE)
     }
-
-    private fun setItem(id: String, change: (QueueItem) -> QueueItem) =
-        _uiState.update { s -> s.copy(queue = s.queue.map { if (it.id == id) change(it) else it }) }
-
-    private fun log(line: String) = _uiState.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
 
     // ---------- Allgemein ----------
 
@@ -289,7 +241,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun finish() {
-        installJob?.cancel()
+        installer.clear()
         viewModelScope.launch {
             settingsRepository.setOnboardingCompleted(true)
             _effect.send(OnboardingUiEffect.Finished)
@@ -340,13 +292,15 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private companion object {
+        val RESUME_CATALOG = setOf(
+            OnboardingStep.PROFILES, OnboardingStep.STORAGE, OnboardingStep.VERSIONS, OnboardingStep.INSTALL, OnboardingStep.DONE,
+        )
+        val RESUME_STORAGE = setOf(OnboardingStep.INSTALL, OnboardingStep.DONE)
         const val KEY_STEP = "step"
         const val KEY_PAGE = "page"
         const val KEY_PRIVACY = "privacy"
         const val KEY_PROFILES = "profiles"
         const val MB = 1_048_576L
-        const val FULL = 100
-        const val MAX_LOG = 400
     }
 }
 

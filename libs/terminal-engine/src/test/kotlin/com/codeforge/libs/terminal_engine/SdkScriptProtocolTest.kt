@@ -46,4 +46,11 @@ class SdkScriptProtocolTest {
         assertFalse(SdkScriptProtocol.isSafePackageName("-bad"))
         assertFalse(SdkScriptProtocol.isSafePackageName("a b"))
     }
+
+    @Test fun parsesDownloadStats() {
+        assertEquals(SdkScriptLine.Download(983_040, 3_000_000, 952_320, 2), SdkScriptProtocol.parse("CFSDK|DL|983040|3000000|952320|2"))
+        assertEquals(SdkScriptLine.Download(10, 0, 0, -1), SdkScriptProtocol.parse("CFSDK|DL|10|0|0|-1"))
+        assertNull(SdkScriptProtocol.parse("CFSDK|DL|10|x|0|1"))
+        assertNull(SdkScriptProtocol.parse("CFSDK|DL|10|20"))
+    }
 }

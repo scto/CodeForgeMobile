@@ -192,14 +192,47 @@ internal fun InstallStep(state: OnboardingUiState, onEvent: (OnboardingUiEvent) 
                 )
                 LinearProgressIndicator(progress = { state.overallPercent / FULL }, modifier = Modifier.fillMaxWidth())
                 Text("${state.overallPercent} %", style = MaterialTheme.typography.labelSmall, color = CfColors.blueprint)
-                current?.message?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = monoSmall(), color = CfColors.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
+                current?.let { CurrentItem(it) }
             }
         }
         if (state.showLog) item(key = "log") { Console(state.log) }
         item(key = "queue-head") { CfSectionHeader(stringRes(R.string.ob_install_queue)) }
         state.queue.forEach { q -> item(key = "q-" + q.id) { QueueRow(q) } }
+    }
+}
+
+// Aktueller Eintrag: eigener Fortschritt, beim Download Größe, Geschwindigkeit und Restzeit.
+@Composable
+private fun CurrentItem(item: QueueItem) {
+    CfCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringRes(item.key.title) + if (item.version == SetupPlan.PACKAGE_VERSION) "" else " ${item.version}",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            Text("${item.percent} %", style = MaterialTheme.typography.labelMedium, color = CfColors.brand)
+        }
+        Spacer(Modifier.size(CfSpace.S))
+        LinearProgressIndicator(progress = { item.percent / FULL }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.size(CfSpace.S))
+        item.download?.let { DownloadLine(it) }
+        if (item.message.isNotBlank() && item.download == null) {
+            Text(item.message, style = monoSmall(), color = CfColors.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun DownloadLine(d: com.codeforge.core.domain.model.DownloadStats) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
+        Text(DownloadFormat.progress(d), style = monoSmall(), color = CfColors.text, modifier = Modifier.weight(1f))
+        if (d.bytesPerSecond > 0) {
+            Text("${DownloadFormat.bytes(d.bytesPerSecond)}/s", style = monoSmall(), color = CfColors.blueprint)
+        }
+        if (d.etaSeconds >= 0 && d.bytesPerSecond > 0) {
+            Text(stringRes(R.string.ob_install_remaining, DownloadFormat.eta(d.etaSeconds)), style = monoSmall(), color = CfColors.textSecondary)
+        }
     }
 }
 
@@ -223,7 +256,9 @@ private fun QueueRowText(item: QueueItem, modifier: Modifier = Modifier) {
     val version = if (item.version == SetupPlan.PACKAGE_VERSION) "" else " ${item.version}"
     val skipped = stringRes(R.string.ob_install_skipped)
     val note = when (item.state) {
-        QueueState.RUNNING, QueueState.FAILED -> item.message
+        QueueState.RUNNING -> item.download?.let { listOf(DownloadFormat.progress(it), DownloadFormat.short(it)).filter(String::isNotBlank).joinToString(" · ") }
+            ?: item.message
+        QueueState.FAILED -> item.message
         QueueState.SKIPPED -> skipped
         else -> ""
     }

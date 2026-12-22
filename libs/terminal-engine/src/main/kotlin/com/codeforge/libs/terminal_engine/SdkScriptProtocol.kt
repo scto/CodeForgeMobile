@@ -21,6 +21,8 @@ sealed interface SdkScriptLine {
     ) : SdkScriptLine
     /** Installationsfortschritt mit Meldung. */
     data class Progress(val percent: Int, val message: String) : SdkScriptLine
+    /** Download-Stand: geladen, gesamt (0 = unbekannt), Bytes pro Sekunde, Restzeit in Sekunden (-1 = unbekannt). */
+    data class Download(val done: Long, val total: Long, val bytesPerSecond: Long, val etaSeconds: Long) : SdkScriptLine
     /** Installation von [id] erfolgreich. */
     data class Ok(val id: String) : SdkScriptLine
     /** Fehlermeldung des Skripts. */
@@ -30,6 +32,7 @@ sealed interface SdkScriptLine {
 /** Zeilenprotokoll zwischen App und SDK-Skript (Parsen der Ausgabe, Validierung von IDs). */
 object SdkScriptProtocol {
     private const val PREFIX = "CFSDK|"
+    private const val DL_FIELDS = 4
 
     /** `null` für Zeilen ohne Protokoll-Präfix (normale Ausgabe) und für fehlerhafte Zeilen. */
     fun parse(line: String): SdkScriptLine? {
@@ -48,11 +51,13 @@ object SdkScriptProtocol {
             "PROGRESS" -> if (parts.size >= 3) SdkScriptLine.Progress(
                 (parts[1].toIntOrNull() ?: return null).coerceIn(0, 100), parts.drop(2).joinToString("|"),
             ) else null
+            "DL" -> parseDownload(parts)
             "OK" -> parts.getOrNull(1)?.let { SdkScriptLine.Ok(it) }
             "ERR" -> SdkScriptLine.Error(parts.drop(1).joinToString("|").ifBlank { Res.string(R.string.terminal_engine_unbekannter_fehler) })
             else -> null
         }
     }
+
 
     /** Paket-ID muss ins Schema passen, bevor sie an die Shell geht. */
     private val SAFE_ID = Regex("^[A-Za-z0-9][A-Za-z0-9._;\\-]{0,63}$")
@@ -63,4 +68,11 @@ object SdkScriptProtocol {
 
     /** Ob [id] nur sichere Zeichen enthält und an das Skript übergeben werden darf. */
     fun isSafeId(id: String): Boolean = SAFE_ID.matches(id)
+
+    // CFSDK|DL|geladen|gesamt|bytes/s|rest-s
+    private fun parseDownload(parts: List<String>): SdkScriptLine.Download? {
+        val n = parts.drop(1).take(DL_FIELDS).map { it.toLongOrNull() }
+        if (n.size < DL_FIELDS || n.any { it == null }) return null
+        return SdkScriptLine.Download(n[0]!!.coerceAtLeast(0), n[1]!!.coerceAtLeast(0), n[2]!!.coerceAtLeast(0), n[3]!!)
+    }
 }

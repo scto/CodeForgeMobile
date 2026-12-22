@@ -3916,7 +3916,6 @@
     <string name="ob_comp_cmake">CMake</string>
     <string name="ob_install_title">%1$s wird installiert</string>
     <string name="ob_install_preparing">Installation wird vorbereitet</string>
-    <string name="ob_install_text">%1$d von %2$d fertig. Lass CodeForge Mobile geöffnet – die Installation läuft weiter, während du andere Bildschirme der App nutzt.</string>
     <string name="ob_install_show_console">Live-Konsole anzeigen</string>
     <string name="ob_install_hide_console">Konsole ausblenden</string>
     <string name="ob_install_queue">Installations-Warteschlange</string>
@@ -3930,4 +3929,7 @@
     <string name="ob_done_hint">Versionen ändern oder Werkzeuge ergänzen jederzeit im SDK-Manager.</string>
     <string name="ob_start_building">Loslegen</string>
     <string name="ob_retry_failed">Fehlgeschlagene erneut</string>
+    <string name="ob_install_text">%1$d von %2$d fertig. Läuft im Hintergrund – du kannst den Bildschirm verlassen oder die App wechseln; der Fortschritt steht in der Benachrichtigung.</string>
+    <string name="ob_install_notification">Einrichtung %1$d/%2$d: %3$s</string>
+    <string name="ob_install_remaining">noch %1$s</string>
 </resources>

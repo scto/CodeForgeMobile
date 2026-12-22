@@ -300,12 +300,35 @@ need_tools() {
   fi
 }
 
+# human_bytes <bytes>: „850 KB“, „12.3 MB“, „1.2 GB“ (ganzzahlige Shell-Arithmetik).
+human_bytes() {
+  local b=${1:-0}
+  if [ "$b" -ge 1073741824 ]; then printf '%d.%d GB' $((b / 1073741824)) $(((b % 1073741824) * 10 / 1073741824))
+  elif [ "$b" -ge 1048576 ]; then printf '%d.%d MB' $((b / 1048576)) $(((b % 1048576) * 10 / 1048576))
+  else printf '%d KB' $((b / 1024)); fi
+}
+
+# human_eta <sekunden>: „0:23“, „4:05“, „1:02:10“.
+human_eta() {
+  local t=${1:-0}
+  if [ "$t" -ge 3600 ]; then printf '%d:%02d:%02d' $((t / 3600)) $((t % 3600 / 60)) $((t % 60))
+  else printf '%d:%02d' $((t / 60)) $((t % 60)); fi
+}
+
+# download_stats <geladen> <gesamt> <bytes/s> <rest-s>: Maschinenzeile für die App (Geschwindigkeit, Restzeit).
+download_stats() {
+  [ "$MACHINE" = 1 ] && printf 'CFSDK|DL|%s|%s|%s|%s\n' "$1" "$2" "$3" "$4"
+  return 0
+}
+
 download() { # url ziel basis-prozent spanne
   local url=$1 dest=$2 base=$3 span=$4 total size pid pct
   total=$(curl -sIL --max-time 15 "$url" 2>/dev/null | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v+0}')
   curl -fsSL --connect-timeout 30 --speed-limit 1024 --speed-time 120 -o "$dest" "$url" 2>"$TMP/.cfsdk-curl-err" &
   pid=$!
-  local last_size=0 stall_sec=0
+  local last_size=0 stall_sec=0 speed=0 eta=-1 text
+  # Geschwindigkeit über ein gleitendes Fenster der letzten 5 Sekunden (glättet Sprünge des Netzes).
+  local -a window=()
   while kill -0 "$pid" 2>/dev/null; do
     size=$(stat -c %s "$dest" 2>/dev/null || echo 0)
     if [ "$size" -eq "$last_size" ]; then
@@ -320,15 +343,26 @@ download() { # url ziel basis-prozent spanne
       last_size=$size
       stall_sec=0
     fi
+    window+=("$size")
+    [ "${#window[@]}" -gt 6 ] && window=("${window[@]:1}")
+    if [ "${#window[@]}" -gt 1 ]; then
+      speed=$(( (size - window[0]) / (${#window[@]} - 1) ))
+      [ "$speed" -lt 0 ] && speed=0
+    fi
+    eta=-1
+    if [ "${total:-0}" -gt 0 ] && [ "$speed" -gt 0 ]; then eta=$(( (total - size) / speed )); [ "$eta" -lt 0 ] && eta=0; fi
     if [ "${total:-0}" -gt 0 ]; then
       pct=$(( base + size * span / total ))
       [ "$pct" -gt $(( base + span )) ] && pct=$(( base + span ))
-      local mb=$(( size / 1048576 )) total_mb=$(( total / 1048576 ))
-      progress "$pct" "Lade herunter ($mb/$total_mb MB) …"
+      text="Lade herunter ($(human_bytes "$size") / $(human_bytes "$total")"
     else
-      local mb=$(( size / 1048576 ))
-      progress "$base" "Lade herunter ($mb MB) …"
+      pct=$base
+      text="Lade herunter ($(human_bytes "$size")"
     fi
+    [ "$speed" -gt 0 ] && text="$text · $(human_bytes "$speed")/s"
+    [ "$eta" -ge 0 ] && text="$text · noch $(human_eta "$eta")"
+    download_stats "$size" "${total:-0}" "$speed" "$eta"
+    progress "$pct" "$text) …"
     sleep 1
   done
   wait "$pid" || { err "Download fehlgeschlagen: $url ($(head -c 200 "$TMP/.cfsdk-curl-err" 2>/dev/null))"; return 1; }

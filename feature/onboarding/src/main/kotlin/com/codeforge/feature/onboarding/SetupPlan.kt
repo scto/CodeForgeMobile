@@ -73,6 +73,7 @@ data class QueueItem(
     val state: QueueState = QueueState.PENDING,
     val percent: Int = 0,
     val message: String = "",
+    val download: com.codeforge.core.domain.model.DownloadStats? = null,
 )
 
 /** Reine Logik: Komponenten je Profil, empfohlene Versionen, Platzbedarf und Warteschlange. */
