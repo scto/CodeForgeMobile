@@ -95,6 +95,26 @@ object PluginPermissions {
         NOTIFICATIONS, PROJECT, BUILD, NETWORK, COMMANDS_EXECUTE, EVENTS, SETTINGS_READ, SETTINGS_WRITE, FILES_READ,
         FILES_WRITE, GIT_READ, GIT_WRITE, GIT_CREDENTIALS, NATIVE
     )
+
+    /** API-Stufe, ab der eine Berechtigung existiert (nicht genannte: seit API 2). */
+    val SINCE_API: Map<String, Int> = mapOf(
+        EDITOR to 3, BUILD_EVENTS to 3, PROJECT_EVENTS to 3, UI to 3, RUN to 3, NOTIFICATIONS to 3,
+        PROJECT to 4, BUILD to 4, NETWORK to 4,
+        COMMANDS_EXECUTE to 5, EVENTS to 5, SETTINGS_READ to 5, SETTINGS_WRITE to 5, FILES_READ to 5,
+        FILES_WRITE to 5, GIT_READ to 5, GIT_WRITE to 5,
+        NATIVE to 6,
+        GIT_CREDENTIALS to 9,
+    )
+
+    /**
+     * Ab dieser Stufe lehnt der Parser Berechtigungen ab, die neuer sind als die `apiVersion` des Plugins. Ältere
+     * Plugins mit zu niedriger Angabe laufen weiter wie bisher (Kompatibilität); eigene Plugins prüft ein Test streng.
+     */
+    const val STRICT_FROM_API: Int = 9
+
+    /** Berechtigungen aus [permissions], die eine höhere API-Stufe als [apiVersion] brauchen. */
+    fun newerThan(permissions: Set<String>, apiVersion: Int): Set<String> =
+        permissions.filterTo(sortedSetOf()) { (SINCE_API[it] ?: 2) > apiVersion }
 }
 
 /**

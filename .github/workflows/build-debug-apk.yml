@@ -89,11 +89,20 @@ jobs:
           chmod +x gradlew
           ./gradlew detekt --stacktrace
 
+      - name: API des Plugin-SDK prüfen
+        # Öffentliche API von :libs:plugin-api und :libs:plugin-ui-api gegen api/*.api. Beabsichtigte Änderung:
+        # ./gradlew :libs:plugin-api:apiDump :libs:plugin-ui-api:apiDump und die .api-Dateien mit committen.
+        run: ./gradlew :libs:plugin-api:apiCheck :libs:plugin-ui-api:apiCheck --stacktrace
+
+      - name: Kern-Tests (Plugin-System, Manifeste, LSP)
+        # Schnelle, reine Logik-Tests laufen bei jedem Push; alle Tests weiter über run_tests.
+        run: ./gradlew :core:domain:testDebugUnitTest :libs:plugin-impl:testDebugUnitTest :libs:lsp-client:testDebugUnitTest --stacktrace
+
       - name: Unit-Tests
         if: inputs.run_tests == true
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest :libs:plugin-api:apiCheck --stacktrace
+          ./gradlew testDebugUnitTest --stacktrace
 
       - name: Debug-APK bauen
         run: |

@@ -63,6 +63,11 @@ object PluginManifestParser {
         val permissions = root.stringList("permissions").toSet()
         val unknown = permissions - PluginPermissions.ALL
         require(unknown.isEmpty()) { "Unbekannte Berechtigungen: ${unknown.joinToString()}" }
+        val tooNew = PluginPermissions.newerThan(permissions, apiVersion)
+            .filter { (PluginPermissions.SINCE_API[it] ?: 2) >= PluginPermissions.STRICT_FROM_API }
+        require(tooNew.isEmpty()) {
+            "Berechtigung ${tooNew.joinToString()} braucht apiVersion ${PluginPermissions.STRICT_FROM_API} (Plugin: $apiVersion)"
+        }
 
         val minHostVersion = root.string("minHostVersion").orEmpty()
         require(minHostVersion.isEmpty() || Regex("\\d+(\\.\\d+)*([-+][A-Za-z0-9.]+)?").matches(minHostVersion)) {

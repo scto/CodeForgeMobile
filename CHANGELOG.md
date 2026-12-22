@@ -12,6 +12,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben / Fixed
+- **Veraltete Tests** – Zwei Manifest-Tests erwarteten noch API 8 bzw. 38 Projektvorlagen. / Two stale manifest tests fixed.
 - **Store-Prüfung** – Einreichungen mit `apiVersion` 5–9 wurden abgelehnt (nur 2–4 erlaubt), Berechtigungen nicht
   geprüft. Jetzt API 2–9, unbekannte Berechtigungen als Fehler, sensible (z. B. `git.credentials`) sowie Werkbank-Stile
   und Schrift-/Radiuswerte als Hinweis. / Store submission check accepts API 2–9 and validates permissions.

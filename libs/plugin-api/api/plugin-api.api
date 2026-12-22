@@ -1,6 +1,27 @@
+public final class com/codeforge/libs/plugin_api/ActionContribution {
+	public fun <init> (Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;Ljava/lang/String;ILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;Ljava/lang/String;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;Ljava/lang/String;ILjava/lang/String;)Lcom/codeforge/libs/plugin_api/ActionContribution;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/ActionContribution;Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/ActionContribution;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCommandId ()Ljava/lang/String;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getLocation ()Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public final fun getOrder ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/codeforge/libs/plugin_api/BuildService {
 	public abstract fun cancel (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun runTasks (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun runTasks$default (Lcom/codeforge/libs/plugin_api/BuildService;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/codeforge/libs/plugin_api/BuildService$DefaultImpls {
@@ -9,7 +30,7 @@ public final class com/codeforge/libs/plugin_api/BuildService$DefaultImpls {
 
 public abstract interface class com/codeforge/libs/plugin_api/CodeForgePlugin {
 	public abstract fun onLoad (Lcom/codeforge/libs/plugin_api/PluginContext;)V
-	public abstract fun onUninstall (Lcom/codeforge/libs/plugin_api/PluginContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onUninstall (Lcom/codeforge/libs/plugin_api/PluginContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun onUnload ()V
 }
 
@@ -28,6 +49,21 @@ public final class com/codeforge/libs/plugin_api/CommandArgs {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/codeforge/libs/plugin_api/CommandContribution {
+	public fun getCategory ()Ljava/lang/String;
+	public fun getIcon ()Ljava/lang/String;
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getTitle ()Ljava/lang/String;
+	public fun isAvailable (Lcom/codeforge/libs/plugin_api/WorkbenchContext;)Z
+	public abstract fun run (Lcom/codeforge/libs/plugin_api/CommandArgs;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/codeforge/libs/plugin_api/CommandContribution$DefaultImpls {
+	public static fun getCategory (Lcom/codeforge/libs/plugin_api/CommandContribution;)Ljava/lang/String;
+	public static fun getIcon (Lcom/codeforge/libs/plugin_api/CommandContribution;)Ljava/lang/String;
+	public static fun isAvailable (Lcom/codeforge/libs/plugin_api/CommandContribution;Lcom/codeforge/libs/plugin_api/WorkbenchContext;)Z
+}
+
 public abstract interface class com/codeforge/libs/plugin_api/CompletionProvider {
 	public abstract fun complete (Lcom/codeforge/libs/plugin_api/EditorContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -42,9 +78,9 @@ public abstract interface class com/codeforge/libs/plugin_api/EditorAction {
 	public static final field KIND_REFACTOR Ljava/lang/String;
 	public static final field KIND_SOURCE Ljava/lang/String;
 	public abstract fun getId ()Ljava/lang/String;
-	public abstract fun getKind ()Ljava/lang/String;
+	public fun getKind ()Ljava/lang/String;
 	public abstract fun getTitle ()Ljava/lang/String;
-	public abstract fun isAvailable (Lcom/codeforge/libs/plugin_api/EditorContext;)Z
+	public fun isAvailable (Lcom/codeforge/libs/plugin_api/EditorContext;)Z
 	public abstract fun perform (Lcom/codeforge/libs/plugin_api/EditorContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -156,6 +192,21 @@ public final class com/codeforge/libs/plugin_api/EditorEffect$ShowMessage : com/
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/codeforge/libs/plugin_api/EditorProvider {
+	public abstract fun getDisplayName ()Ljava/lang/String;
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun open (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun priority (Ljava/lang/String;)I
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/EditorSession {
+	public abstract fun apply (Lcom/codeforge/libs/plugin_api/TextEdit;)V
+	public abstract fun getPath ()Ljava/lang/String;
+	public abstract fun save (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun selection ()Lkotlin/ranges/IntRange;
+	public abstract fun text ()Ljava/lang/String;
+}
+
 public final class com/codeforge/libs/plugin_api/EditorSpiKt {
 	public static final fun lineEnd (Lcom/codeforge/libs/plugin_api/EditorContext;I)I
 	public static final fun lineStart (Lcom/codeforge/libs/plugin_api/EditorContext;I)I
@@ -163,6 +214,219 @@ public final class com/codeforge/libs/plugin_api/EditorSpiKt {
 
 public abstract interface class com/codeforge/libs/plugin_api/HoverProvider {
 	public abstract fun hover (Lcom/codeforge/libs/plugin_api/EditorContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeApi {
+	public abstract fun getCommands ()Lcom/codeforge/libs/plugin_api/IdeCommandsApi;
+	public abstract fun getEditor ()Lcom/codeforge/libs/plugin_api/IdeEditorApi;
+	public abstract fun getEvents ()Lcom/codeforge/libs/plugin_api/IdeEventsApi;
+	public abstract fun getFiles ()Lcom/codeforge/libs/plugin_api/IdeFilesApi;
+	public abstract fun getGit ()Lcom/codeforge/libs/plugin_api/IdeGitApi;
+	public abstract fun getNavigation ()Lcom/codeforge/libs/plugin_api/IdeNavigationApi;
+	public abstract fun getSettings ()Lcom/codeforge/libs/plugin_api/IdeSettingsApi;
+	public abstract fun getStatusBar ()Lcom/codeforge/libs/plugin_api/IdeStatusBarApi;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeCommandsApi {
+	public abstract fun execute (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun execute$default (Lcom/codeforge/libs/plugin_api/IdeCommandsApi;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun list ()Ljava/util/List;
+	public abstract fun register (Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/core/domain/extension/ide/IdeCommandHandler;Ljava/lang/String;)Lcom/codeforge/core/domain/extension/registry/Disposable;
+	public static synthetic fun register$default (Lcom/codeforge/libs/plugin_api/IdeCommandsApi;Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/core/domain/extension/ide/IdeCommandHandler;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/core/domain/extension/registry/Disposable;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeCommandsApi$DefaultImpls {
+	public static synthetic fun execute$default (Lcom/codeforge/libs/plugin_api/IdeCommandsApi;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun register$default (Lcom/codeforge/libs/plugin_api/IdeCommandsApi;Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/core/domain/extension/ide/IdeCommandHandler;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/core/domain/extension/registry/Disposable;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeEditorApi {
+	public abstract fun applyEdits (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun close (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun open (Ljava/lang/String;IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun open$default (Lcom/codeforge/libs/plugin_api/IdeEditorApi;Ljava/lang/String;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun save$default (Lcom/codeforge/libs/plugin_api/IdeEditorApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun select (IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun select$default (Lcom/codeforge/libs/plugin_api/IdeEditorApi;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun snapshot ()Lcom/codeforge/core/domain/extension/ide/IdeEditorSnapshot;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeEditorApi$DefaultImpls {
+	public static synthetic fun open$default (Lcom/codeforge/libs/plugin_api/IdeEditorApi;Ljava/lang/String;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun save$default (Lcom/codeforge/libs/plugin_api/IdeEditorApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun select$default (Lcom/codeforge/libs/plugin_api/IdeEditorApi;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeEventsApi {
+	public abstract fun publish (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun publish$default (Lcom/codeforge/libs/plugin_api/IdeEventsApi;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun subscribe (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/codeforge/core/domain/extension/registry/Disposable;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeEventsApi$DefaultImpls {
+	public static synthetic fun publish$default (Lcom/codeforge/libs/plugin_api/IdeEventsApi;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+}
+
+public final class com/codeforge/libs/plugin_api/IdeFileEntry {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZJJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZJJ)Lcom/codeforge/libs/plugin_api/IdeFileEntry;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/IdeFileEntry;Ljava/lang/String;Ljava/lang/String;ZJJILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/IdeFileEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getModified ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getSize ()J
+	public fun hashCode ()I
+	public final fun isDirectory ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeFilesApi {
+	public abstract fun delete (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun exists (Ljava/lang/String;)Z
+	public abstract fun list (Ljava/lang/String;)Ljava/util/List;
+	public static synthetic fun list$default (Lcom/codeforge/libs/plugin_api/IdeFilesApi;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+	public abstract fun mkdirs (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun projectRoot ()Ljava/lang/String;
+	public abstract fun read (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun rename (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun write (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeFilesApi$DefaultImpls {
+	public static synthetic fun list$default (Lcom/codeforge/libs/plugin_api/IdeFilesApi;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeGitApi {
+	public fun accessToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun accessToken$default (Lcom/codeforge/libs/plugin_api/IdeGitApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun branches (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun checkout (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun commit (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun diff (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun diff$default (Lcom/codeforge/libs/plugin_api/IdeGitApi;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun stage (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun status (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeGitApi$DefaultImpls {
+	public static fun accessToken (Lcom/codeforge/libs/plugin_api/IdeGitApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun accessToken$default (Lcom/codeforge/libs/plugin_api/IdeGitApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun diff$default (Lcom/codeforge/libs/plugin_api/IdeGitApi;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeGitStatus {
+	public fun <init> (Ljava/lang/String;IILjava/util/Map;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;IILjava/util/Map;Ljava/util/List;)Lcom/codeforge/libs/plugin_api/IdeGitStatus;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/IdeGitStatus;Ljava/lang/String;IILjava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/IdeGitStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAhead ()I
+	public final fun getBehind ()I
+	public final fun getBranch ()Ljava/lang/String;
+	public final fun getChanges ()Ljava/util/Map;
+	public final fun getStaged ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeNavigationApi {
+	public abstract fun navigate (Lcom/codeforge/core/domain/extension/ide/IdeNavTarget;)V
+}
+
+public final class com/codeforge/libs/plugin_api/IdePermissions {
+	public static final field COMMANDS_EXECUTE Ljava/lang/String;
+	public static final field EVENTS Ljava/lang/String;
+	public static final field FILES_READ Ljava/lang/String;
+	public static final field FILES_WRITE Ljava/lang/String;
+	public static final field GIT_CREDENTIALS Ljava/lang/String;
+	public static final field GIT_READ Ljava/lang/String;
+	public static final field GIT_WRITE Ljava/lang/String;
+	public static final field INSTANCE Lcom/codeforge/libs/plugin_api/IdePermissions;
+	public static final field SETTINGS_READ Ljava/lang/String;
+	public static final field SETTINGS_WRITE Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeSettingsApi {
+	public abstract fun get (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun keys ()Ljava/util/List;
+	public abstract fun onChange (Lkotlin/jvm/functions/Function1;)Lcom/codeforge/core/domain/extension/registry/Disposable;
+	public abstract fun set (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/IdeStatusBarApi {
+	public abstract fun remove (Ljava/lang/String;)V
+	public abstract fun set (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+	public static synthetic fun set$default (Lcom/codeforge/libs/plugin_api/IdeStatusBarApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)V
+}
+
+public final class com/codeforge/libs/plugin_api/IdeStatusBarApi$DefaultImpls {
+	public static synthetic fun set$default (Lcom/codeforge/libs/plugin_api/IdeStatusBarApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)V
+}
+
+public final class com/codeforge/libs/plugin_api/LayoutContribution {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;)Lcom/codeforge/libs/plugin_api/LayoutContribution;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/LayoutContribution;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/LayoutContribution;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottomPanel ()Ljava/util/List;
+	public final fun getHidden ()Ljava/util/Set;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRail ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/LineAnnotation {
+	public static final field Companion Lcom/codeforge/libs/plugin_api/LineAnnotation$Companion;
+	public static final field KIND_ERROR I
+	public static final field KIND_HINT I
+	public static final field KIND_INFO I
+	public static final field KIND_MUTED I
+	public static final field KIND_WARNING I
+	public fun <init> (ILjava/lang/String;I)V
+	public synthetic fun <init> (ILjava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun copy (ILjava/lang/String;I)Lcom/codeforge/libs/plugin_api/LineAnnotation;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/LineAnnotation;ILjava/lang/String;IILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/LineAnnotation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()I
+	public final fun getLine ()I
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/LineAnnotation$Companion {
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/LineAnnotationProvider {
+	public abstract fun annotations (Lcom/codeforge/libs/plugin_api/EditorContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/codeforge/libs/plugin_api/PluginAnnotationPoints {
+	public static final field INSTANCE Lcom/codeforge/libs/plugin_api/PluginAnnotationPoints;
+	public final fun getLINE_ANNOTATION_PROVIDER ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getTEXT_DECORATION_PROVIDER ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
 }
 
 public final class com/codeforge/libs/plugin_api/PluginBuildResult {
@@ -203,10 +467,15 @@ public abstract interface class com/codeforge/libs/plugin_api/PluginContext {
 	public abstract fun feedback ()Lcom/codeforge/libs/plugin_api/PluginUi;
 	public abstract fun getHostServices ()Lcom/codeforge/libs/plugin_api/PluginHostServices;
 	public abstract fun getPluginId ()Ljava/lang/String;
+	public fun ide ()Lcom/codeforge/libs/plugin_api/IdeApi;
 	public abstract fun logger (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/PluginLogger;
 	public abstract fun register (Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;Ljava/lang/Object;)Lcom/codeforge/core/domain/extension/registry/Disposable;
 	public abstract fun services ()Lcom/codeforge/libs/plugin_api/PluginServices;
 	public abstract fun settings ()Lcom/codeforge/libs/plugin_api/PluginSettings;
+}
+
+public final class com/codeforge/libs/plugin_api/PluginContext$DefaultImpls {
+	public static fun ide (Lcom/codeforge/libs/plugin_api/PluginContext;)Lcom/codeforge/libs/plugin_api/IdeApi;
 }
 
 public final class com/codeforge/libs/plugin_api/PluginDiagnostic {
@@ -391,6 +660,7 @@ public final class com/codeforge/libs/plugin_api/PluginFileEdit {
 public abstract interface class com/codeforge/libs/plugin_api/PluginHostServices {
 	public abstract fun addEventListener (Lcom/codeforge/libs/plugin_api/PluginEventListener;)V
 	public abstract fun buildShellCommand (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/codeforge/libs/terminal_engine/ShellLaunchSpec;
+	public static synthetic fun buildShellCommand$default (Lcom/codeforge/libs/plugin_api/PluginHostServices;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/codeforge/libs/terminal_engine/ShellLaunchSpec;
 	public abstract fun getBuild ()Lcom/codeforge/libs/plugin_api/BuildService;
 	public abstract fun getHomeDir ()Ljava/lang/String;
 	public abstract fun getLspClientRepository ()Lcom/codeforge/core/domain/repository/LspClientRepository;
@@ -439,8 +709,10 @@ public final class com/codeforge/libs/plugin_api/PluginLocation {
 public abstract interface class com/codeforge/libs/plugin_api/PluginLogger {
 	public abstract fun debug (Ljava/lang/String;)V
 	public abstract fun error (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static synthetic fun error$default (Lcom/codeforge/libs/plugin_api/PluginLogger;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)V
 	public abstract fun info (Ljava/lang/String;)V
 	public abstract fun warn (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static synthetic fun warn$default (Lcom/codeforge/libs/plugin_api/PluginLogger;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)V
 }
 
 public final class com/codeforge/libs/plugin_api/PluginLogger$DefaultImpls {
@@ -502,14 +774,16 @@ public abstract interface class com/codeforge/libs/plugin_api/PluginServices {
 
 public abstract interface class com/codeforge/libs/plugin_api/PluginSettings {
 	public abstract fun addChangeListener (Lkotlin/jvm/functions/Function1;)Lcom/codeforge/core/domain/extension/registry/Disposable;
-	public abstract fun getBoolean (Ljava/lang/String;)Z
-	public abstract fun getInt (Ljava/lang/String;)I
+	public fun getBoolean (Ljava/lang/String;)Z
+	public fun getInt (Ljava/lang/String;)I
 	public abstract fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public fun set (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/codeforge/libs/plugin_api/PluginSettings$DefaultImpls {
 	public static fun getBoolean (Lcom/codeforge/libs/plugin_api/PluginSettings;Ljava/lang/String;)Z
 	public static fun getInt (Lcom/codeforge/libs/plugin_api/PluginSettings;Ljava/lang/String;)I
+	public static fun set (Lcom/codeforge/libs/plugin_api/PluginSettings;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/codeforge/libs/plugin_api/PluginTestItem {
@@ -530,7 +804,9 @@ public final class com/codeforge/libs/plugin_api/PluginTestItem {
 public abstract interface class com/codeforge/libs/plugin_api/PluginUi {
 	public abstract fun choose (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun confirm (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun confirm$default (Lcom/codeforge/libs/plugin_api/PluginUi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun notify (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun notify$default (Lcom/codeforge/libs/plugin_api/PluginUi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
 	public abstract fun withProgress (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -541,6 +817,7 @@ public final class com/codeforge/libs/plugin_api/PluginUi$DefaultImpls {
 
 public abstract interface class com/codeforge/libs/plugin_api/ProgressReporter {
 	public abstract fun report (Ljava/lang/String;Ljava/lang/Integer;)V
+	public static synthetic fun report$default (Lcom/codeforge/libs/plugin_api/ProgressReporter;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)V
 }
 
 public final class com/codeforge/libs/plugin_api/ProgressReporter$DefaultImpls {
@@ -557,6 +834,9 @@ public abstract interface class com/codeforge/libs/plugin_api/QuickFixProvider {
 	public abstract fun fixes (Lcom/codeforge/libs/plugin_api/EditorContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/codeforge/libs/plugin_api/R {
+}
+
 public abstract interface class com/codeforge/libs/plugin_api/ReferenceProvider {
 	public abstract fun references (Lcom/codeforge/libs/plugin_api/EditorContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -570,6 +850,7 @@ public abstract interface class com/codeforge/libs/plugin_api/RunConsole {
 	public abstract fun getProjectRoot ()Ljava/lang/String;
 	public abstract fun println (Ljava/lang/String;)V
 	public abstract fun reportTest (Ljava/lang/String;ZLjava/lang/String;)V
+	public static synthetic fun reportTest$default (Lcom/codeforge/libs/plugin_api/RunConsole;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)V
 }
 
 public final class com/codeforge/libs/plugin_api/RunConsole$DefaultImpls {
@@ -580,9 +861,9 @@ public abstract interface class com/codeforge/libs/plugin_api/RunTask {
 	public static final field Companion Lcom/codeforge/libs/plugin_api/RunTask$Companion;
 	public static final field KIND_RUN Ljava/lang/String;
 	public static final field KIND_TEST Ljava/lang/String;
-	public abstract fun appliesTo (Ljava/lang/String;)Z
+	public fun appliesTo (Ljava/lang/String;)Z
 	public abstract fun getId ()Ljava/lang/String;
-	public abstract fun getKind ()Ljava/lang/String;
+	public fun getKind ()Ljava/lang/String;
 	public abstract fun getTitle ()Ljava/lang/String;
 	public abstract fun run (Lcom/codeforge/libs/plugin_api/RunConsole;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -612,6 +893,28 @@ public abstract interface class com/codeforge/libs/plugin_api/TestProvider {
 	public abstract fun run (Ljava/lang/String;Ljava/util/List;Lcom/codeforge/libs/plugin_api/RunConsole;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/codeforge/libs/plugin_api/TextDecoration {
+	public fun <init> (IIII)V
+	public synthetic fun <init> (IIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Lcom/codeforge/libs/plugin_api/TextDecoration;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/TextDecoration;IIIIILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/TextDecoration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground ()I
+	public final fun getBorder ()I
+	public final fun getEnd ()I
+	public final fun getStart ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/TextDecorationProvider {
+	public abstract fun decorations (Lcom/codeforge/libs/plugin_api/EditorContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/codeforge/libs/plugin_api/TextEdit {
 	public fun <init> (IILjava/lang/String;)V
 	public final fun component1 ()I
@@ -625,5 +928,225 @@ public final class com/codeforge/libs/plugin_api/TextEdit {
 	public final fun getStart ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/ThemeContribution {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Lcom/codeforge/libs/plugin_api/ThemeTypography;Lcom/codeforge/libs/plugin_api/ThemeShapes;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Lcom/codeforge/libs/plugin_api/ThemeTypography;Lcom/codeforge/libs/plugin_api/ThemeShapes;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Lcom/codeforge/libs/plugin_api/ThemeTypography;
+	public final fun component6 ()Lcom/codeforge/libs/plugin_api/ThemeShapes;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Lcom/codeforge/libs/plugin_api/ThemeTypography;Lcom/codeforge/libs/plugin_api/ThemeShapes;)Lcom/codeforge/libs/plugin_api/ThemeContribution;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/ThemeContribution;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Lcom/codeforge/libs/plugin_api/ThemeTypography;Lcom/codeforge/libs/plugin_api/ThemeShapes;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/ThemeContribution;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColors ()Ljava/util/Map;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getShapes ()Lcom/codeforge/libs/plugin_api/ThemeShapes;
+	public final fun getTypography ()Lcom/codeforge/libs/plugin_api/ThemeTypography;
+	public fun hashCode ()I
+	public final fun isDark ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/ThemeShapes {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/codeforge/libs/plugin_api/ThemeShapes;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/ThemeShapes;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/ThemeShapes;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExtraLarge ()Ljava/lang/Integer;
+	public final fun getExtraSmall ()Ljava/lang/Integer;
+	public final fun getLarge ()Ljava/lang/Integer;
+	public final fun getMedium ()Ljava/lang/Integer;
+	public final fun getSmall ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/ThemeTypography {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Float;Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/Float;Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Float;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/Float;Ljava/lang/String;Ljava/lang/Integer;)Lcom/codeforge/libs/plugin_api/ThemeTypography;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/ThemeTypography;Ljava/lang/Float;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/ThemeTypography;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFontFamily ()Ljava/lang/String;
+	public final fun getFontScale ()Ljava/lang/Float;
+	public final fun getHeadingWeight ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/ViewContribution {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;Ljava/lang/String;I)Lcom/codeforge/libs/plugin_api/ViewContribution;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/ViewContribution;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;Ljava/lang/String;IILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/ViewContribution;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentId ()Ljava/lang/String;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLocation ()Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
+	public final fun getOrder ()I
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchActionLocation : java/lang/Enum {
+	public static final field BOTTOM_PANEL Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static final field EDITOR_CONTEXT Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static final field EDITOR_TOOLBAR Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static final field FILE_CONTEXT Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static final field PANEL_HEADER Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static final field STATUS_BAR Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+	public static fun values ()[Lcom/codeforge/libs/plugin_api/WorkbenchActionLocation;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchContext {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/Set;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Set;)Lcom/codeforge/libs/plugin_api/WorkbenchContext;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Set;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveFile ()Ljava/lang/String;
+	public final fun getActivePlugins ()Ljava/util/Set;
+	public final fun getLanguageId ()Ljava/lang/String;
+	public final fun getWorkspaceRoot ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isBuilding ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/WorkbenchEvent {
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$ActiveEditorChanged : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$ActiveEditorChanged;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$ActiveEditorChanged;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$ActiveEditorChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$BuildFinished : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$BuildFinished;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$BuildFinished;Ljava/lang/String;ZILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$BuildFinished;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSuccess ()Z
+	public final fun getTask ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$FileClosed : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileClosed;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileClosed;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileClosed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$FileOpened : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileOpened;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileOpened;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileOpened;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$FileSaved : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileSaved;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileSaved;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$FileSaved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceClosed : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceClosed;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceClosed;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceClosed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoot ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceOpened : com/codeforge/libs/plugin_api/WorkbenchEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceOpened;
+	public static synthetic fun copy$default (Lcom/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceOpened;Ljava/lang/String;ILjava/lang/Object;)Lcom/codeforge/libs/plugin_api/WorkbenchEvent$WorkspaceOpened;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoot ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_api/WorkbenchEventListener {
+	public abstract fun onEvent (Lcom/codeforge/libs/plugin_api/WorkbenchEvent;)V
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchPoints {
+	public static final field INSTANCE Lcom/codeforge/libs/plugin_api/WorkbenchPoints;
+	public final fun getACTION ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getCOMMAND ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getEDITOR ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getEVENTS ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getLAYOUT ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getTHEME ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getVIEW ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+}
+
+public final class com/codeforge/libs/plugin_api/WorkbenchViewLocation : java/lang/Enum {
+	public static final field BOTTOM_PANEL Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
+	public static final field RAIL Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
+	public static final field SCREEN Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
+	public static fun values ()[Lcom/codeforge/libs/plugin_api/WorkbenchViewLocation;
 }
 

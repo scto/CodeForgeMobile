@@ -19,11 +19,59 @@ public abstract interface class com/codeforge/libs/plugin_ui_api/PluginPreview {
 	public abstract fun getTitle ()Ljava/lang/String;
 }
 
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginScreen {
+	public abstract fun Content (Lcom/codeforge/libs/plugin_ui_api/PluginUiScope;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getTitle ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginSettingsPage {
+	public abstract fun Content (Lcom/codeforge/libs/plugin_ui_api/PluginUiScope;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public fun getSummary ()Ljava/lang/String;
+	public abstract fun getTitle ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_ui_api/PluginSettingsPage$DefaultImpls {
+	public static fun getSummary (Lcom/codeforge/libs/plugin_ui_api/PluginSettingsPage;)Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginSidebarScope : com/codeforge/libs/plugin_ui_api/PluginUiScope {
+	public abstract fun getProjectRoot ()Ljava/lang/String;
+	public abstract fun openScreen (Ljava/lang/String;)V
+}
+
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginSidebarView {
+	public abstract fun Content (Lcom/codeforge/libs/plugin_ui_api/PluginSidebarScope;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getTitle ()Ljava/lang/String;
+}
+
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginToolWindow {
+	public abstract fun Content (Lcom/codeforge/libs/plugin_ui_api/PluginUiScope;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getTitle ()Ljava/lang/String;
+}
+
 public final class com/codeforge/libs/plugin_ui_api/PluginUiExtensionPoints {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/codeforge/libs/plugin_ui_api/PluginUiExtensionPoints;
 	public final fun getPANEL ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
 	public final fun getPREVIEW ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+}
+
+public final class com/codeforge/libs/plugin_ui_api/PluginUiPoints {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/codeforge/libs/plugin_ui_api/PluginUiPoints;
+	public final fun getSCREEN ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getSETTINGS_PAGE ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getSIDEBAR ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+	public final fun getTOOL_WINDOW ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
+}
+
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginUiScope {
+	public abstract fun close ()V
+	public abstract fun getPluginId ()Ljava/lang/String;
 }
 
 public final class com/codeforge/libs/plugin_ui_api/PreviewFile {
@@ -38,5 +86,8 @@ public final class com/codeforge/libs/plugin_ui_api/PreviewFile {
 	public final fun getText ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/codeforge/libs/plugin_ui_api/R {
 }
 

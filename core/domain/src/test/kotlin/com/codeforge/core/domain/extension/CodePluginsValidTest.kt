@@ -29,6 +29,13 @@ class CodePluginsValidTest {
     }
 
     @Test
+    fun `Rechte passen zur API`() {
+        manifests.forEach { (name, m) ->
+            assertEquals(name, emptySet<String>(), PluginPermissions.newerThan(m.permissions, m.apiVersion))
+        }
+    }
+
+    @Test
     fun `Einstiegsklasse existiert im Quelltext`() {
         manifests.forEach { (name, m) ->
             val path = "src/main/kotlin/" + m.entryPointClass!!.replace('.', '/') + ".kt"
@@ -45,6 +52,6 @@ class CodePluginsValidTest {
         assertEquals(listOf("languages/jvm/kotlin"), ok.categories)
         assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","categories":["Sprachen"]}""").isFailure)
         assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","activationEvents":["onBoot"]}""").isFailure)
-        assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","apiVersion":9}""").isFailure)
+        assertTrue(PluginManifestParser.parse("""{"id":"a.b","name":"A","version":"1","apiVersion":${PluginApiVersion.CURRENT + 1}}""").isFailure)
     }
 }

@@ -89,7 +89,7 @@ jobs:
         if: inputs.run_tests == true
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest :libs:plugin-api:apiCheck --stacktrace
+          ./gradlew testDebugUnitTest --stacktrace
 
       - name: Debug-APK bauen
         run: |

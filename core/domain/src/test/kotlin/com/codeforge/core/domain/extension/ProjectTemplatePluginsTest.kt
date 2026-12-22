@@ -48,7 +48,7 @@ class ProjectTemplatePluginsTest {
     @Test
     fun shippedTemplatePluginsAreValid() {
         val plugins = src.listFiles().orEmpty().filter { File(it, "plugin.json").isFile }
-        assertEquals(38, plugins.size) // 8 aus dem Store (inkl. KMP, Compose leer) + 9 mitgelieferte (android-*) + 14 für Plugin-Autoren (plugin-*) + 7 Flutter
+        assertEquals(39, plugins.size) // 8 aus dem Store (inkl. KMP, Compose leer) + 9 mitgelieferte (android-*) + 15 für Plugin-Autoren (plugin-*) + 7 Flutter
         plugins.forEach { dir ->
             val m = PluginManifestParser.parse(File(dir, "plugin.json").readText()).getOrThrow()
             assertEquals(dir.name, m.id)
