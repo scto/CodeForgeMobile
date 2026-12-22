@@ -1,0 +1,29 @@
+{
+  "id": "com.codeforge.plugin.gitlens.code",
+  "name": "GitLens",
+  "version": "1.0.0",
+  "apiVersion": 8,
+  "publisher": "codeforge",
+  "description": "Nach dem Vorbild von GitLens (eamodio.gitlens): zeigt am Ende der Cursorzeile, wer sie wann mit welchem Commit geändert hat („Autor, vor 3 Tagen • Nachricht“), mit vollständiger Commit-Nachricht als Hover. Geänderte Zeilen gegenüber HEAD werden farbig hinterlegt – hinzugefügt grün, geändert blau, gelöscht rot – auch bevor die Datei gespeichert ist. Die Seitenleiste zeigt den Commit der Zeile, den Verlauf genau dieser Zeile (git log -L) und den Dateiverlauf; jeder Commit öffnet seinen Diff oder den Vergleich mit dem aktuellen Stand.",
+  "entryPointClass": "com.codeforge.plugin.gitlens.GitLensPlugin",
+  "permissions": ["editor", "shell", "ui", "project-events"],
+  "minHostVersion": "3.15.0",
+  "categories": ["git/history", "editors/annotations"],
+  "tags": ["git", "blame", "history", "diff", "gitlens", "annotations", "inline"],
+  "contributes": {
+    "requires": [{ "manager": "pkg", "name": "git", "check": "git" }],
+    "settings": {
+      "title": "GitLens",
+      "items": [
+        { "key": "currentLine", "type": "boolean", "title": "Blame der Cursorzeile anzeigen", "default": "true" },
+        { "key": "format", "type": "text", "title": "Vorlage des Zeilenhinweises", "default": "$author, $date • $summary",
+          "description": "Platzhalter: $author, $date, $summary, $sha" },
+        { "key": "relativeDate", "type": "boolean", "title": "Relative Zeit (vor 3 Tagen)", "default": "true" },
+        { "key": "showUncommitted", "type": "boolean", "title": "Auch für noch nicht committete Zeilen", "default": "true" },
+        { "key": "hover", "type": "boolean", "title": "Commit-Details als Hover", "default": "true" },
+        { "key": "changes", "type": "boolean", "title": "Geänderte Zeilen gegenüber HEAD hinterlegen", "default": "true" },
+        { "key": "maxCommits", "type": "text", "title": "Höchstens so viele Commits im Verlauf (10–1000)", "default": "100" }
+      ]
+    }
+  }
+}

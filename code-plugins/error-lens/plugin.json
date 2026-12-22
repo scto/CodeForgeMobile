@@ -1,29 +1,134 @@
 {
   "id": "com.codeforge.plugin.error-lens.code",
   "name": "Error Lens",
-  "version": "1.0.0",
-  "apiVersion": 7,
+  "version": "1.1.0",
+  "apiVersion": 8,
   "publisher": "codeforge",
-  "description": "Nach dem Vorbild von Error Lens (usernamehw.errorlens, MIT): zeigt Fehler, Warnungen und Hinweise der Sprachserver direkt am Ende der betroffenen Zeile – farbig nach Schweregrad, mit Quelle und Anzahl weiterer Meldungen. Schweregrad, Quelle und Länge einstellbar.",
+  "description": "Nach dem Vorbild von Error Lens (usernamehw.errorlens, MIT): zeigt Fehler, Warnungen und Hinweise der Sprachserver direkt am Ende der betroffenen Zeile und hinterlegt die Zeile (oder nur den Bereich) in der Farbe des Schweregrads. Wahlweise alle Zeilen, nur die Cursorzeile oder nur das nächste Problem; eigene Vorlage ($message, $source, $code, $severity, $count) und Ausschlussfilter für Meldungen und Quellen.",
   "entryPointClass": "com.codeforge.plugin.errorlens.ErrorLensPlugin",
-  "permissions": ["editor"],
-  "minHostVersion": "3.14.0",
-  "categories": ["editors/diagnostics", "tools/quality"],
-  "tags": ["diagnostics", "errors", "warnings", "inline", "lint", "error lens"],
+  "permissions": [
+    "editor"
+  ],
+  "minHostVersion": "3.15.0",
+  "categories": [
+    "editors/diagnostics",
+    "tools/quality"
+  ],
+  "tags": [
+    "diagnostics",
+    "errors",
+    "warnings",
+    "inline",
+    "lint",
+    "error lens"
+  ],
   "contributes": {
     "settings": {
       "title": "Error Lens",
       "items": [
-        { "key": "minSeverity", "type": "choice", "title": "Ab Schweregrad", "default": "warning",
+        {
+          "key": "minSeverity",
+          "type": "choice",
+          "title": "Ab Schweregrad",
+          "default": "warning",
           "options": [
-            { "value": "error", "label": "Nur Fehler" },
-            { "value": "warning", "label": "Fehler und Warnungen" },
-            { "value": "info", "label": "Auch Informationen" },
-            { "value": "hint", "label": "Alles (auch Hinweise)" }
-          ] },
-        { "key": "showSource", "type": "boolean", "title": "Quelle anzeigen (z. B. kotlin, ktlint)", "default": "true" },
-        { "key": "showCount", "type": "boolean", "title": "Weitere Meldungen der Zeile zählen (+2)", "default": "true" },
-        { "key": "maxLength", "type": "number", "title": "Höchstlänge der Meldung", "default": "100", "min": 20, "max": 160 }
+            {
+              "value": "error",
+              "label": "Nur Fehler"
+            },
+            {
+              "value": "warning",
+              "label": "Fehler und Warnungen"
+            },
+            {
+              "value": "info",
+              "label": "Auch Informationen"
+            },
+            {
+              "value": "hint",
+              "label": "Alles (auch Hinweise)"
+            }
+          ]
+        },
+        {
+          "key": "showSource",
+          "type": "boolean",
+          "title": "Quelle anzeigen (z. B. kotlin, ktlint)",
+          "default": "true"
+        },
+        {
+          "key": "showCount",
+          "type": "boolean",
+          "title": "Weitere Meldungen der Zeile zählen (+2)",
+          "default": "true"
+        },
+        {
+          "key": "maxLength",
+          "type": "number",
+          "title": "Höchstlänge der Meldung",
+          "default": "100",
+          "min": 20,
+          "max": 160
+        },
+        {
+          "key": "followCursor",
+          "type": "choice",
+          "title": "Anzeigen für",
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "Alle Zeilen"
+            },
+            {
+              "value": "activeLine",
+              "label": "Nur die Cursorzeile"
+            },
+            {
+              "value": "closestProblem",
+              "label": "Nur das Problem am Cursor"
+            }
+          ]
+        },
+        {
+          "key": "background",
+          "type": "choice",
+          "title": "Hinterlegung",
+          "default": "line",
+          "options": [
+            {
+              "value": "line",
+              "label": "Ganze Zeile"
+            },
+            {
+              "value": "range",
+              "label": "Nur betroffener Bereich"
+            },
+            {
+              "value": "none",
+              "label": "Keine"
+            }
+          ]
+        },
+        {
+          "key": "messageTemplate",
+          "type": "text",
+          "title": "Vorlage (leer = Standard)",
+          "default": "",
+          "description": "Platzhalter: $message, $source, $code, $severity, $count – z. B. \"$severity: $message ($source)\""
+        },
+        {
+          "key": "excludeMessages",
+          "type": "text",
+          "title": "Meldungen ausblenden (reguläre Ausdrücke, mit ; getrennt)",
+          "default": ""
+        },
+        {
+          "key": "excludeSources",
+          "type": "text",
+          "title": "Quellen ausblenden (mit Komma getrennt, z. B. typos, cspell)",
+          "default": ""
+        }
       ]
     }
   }

@@ -21,6 +21,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **Plugin GitLens 1.0.0** – Nach dem Vorbild von eamodio.gitlens: Blame der Cursorzeile am Zeilenende („Autor, vor 3 Tagen
+  • Nachricht“, eigener Name als „Du“), Commit-Details als Hover, geänderte Zeilen gegenüber HEAD farbig hinterlegt (auch
+  ungespeichert), Seitenleiste mit Commit der Zeile, Zeilenverlauf (`git log -L`), Dateiverlauf und Diffs je Commit bzw.
+  zum aktuellen Stand. / New GitLens plugin: inline blame, commit hover, quick-diff line highlights, line and file history.
+- **Plugin Error Lens 1.1.0** – Zeile oder nur der Bereich wird in der Farbe des Schweregrads hinterlegt, Anzeige wahlweise
+  für alle Zeilen, nur die Cursorzeile oder das nächste Problem, eigene Vorlage (`$message`, `$source`, `$code`,
+  `$severity`, `$count`) und Ausschlussfilter für Meldungen und Quellen. / Error Lens: line/range highlight, follow cursor,
+  message template, exclude filters.
 - **„Öffnen mit …“ und Plugin-Editoren (Plugin-Basis, Phase 3)** – Im Kontextmenü des Dateibaums wählt „Öffnen mit …“
   zwischen Sora, xedit und Editoren aus Plugins. Plugins zeichnen ihren Editor selbst (`EditorProvider.contentId` →
   `PluginEditorView`, API 9); mit Vorrang ≥ 2 öffnen sie passende Dateien direkt. Der Hex-Editor (1.1.0) übernimmt so

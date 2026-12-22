@@ -123,6 +123,7 @@ include(
     ":code-plugins:hex-editor",
     ":code-plugins:error-lens",
     ":code-plugins:git-blame",
+    ":code-plugins:gitlens",
     ":code-plugins:todo-tree",
     ":code-plugins:editorconfig",
     ":code-plugins:local-history",
