@@ -21,6 +21,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **„Öffnen mit …“ und Plugin-Editoren (Plugin-Basis, Phase 3)** – Im Kontextmenü des Dateibaums wählt „Öffnen mit …“
+  zwischen Sora, xedit und Editoren aus Plugins. Plugins zeichnen ihren Editor selbst (`EditorProvider.contentId` →
+  `PluginEditorView`, API 9); mit Vorrang ≥ 2 öffnen sie passende Dateien direkt. Der Hex-Editor (1.1.0) übernimmt so
+  Binärdateien (`.bin`, `.dex`, `.so`, `.class` …) und ist für alle anderen Dateien wählbar. / "Open with …" and plugin
+  editors with their own view; hex editor opens binary files directly.
 - **Projektvorlage „Plugin · Werkbank (API 9)“ (Plugin-Basis, Phase 5)** – Kotlin-Plugin mit Befehl nur für JSON,
   Editor-Kontextmenü, Farbschema mit Schrift und Formen, Layout-Vorlage und Ereignissen; Logik mit Unit-Test.
   / Project template for workbench plugins (API 9).

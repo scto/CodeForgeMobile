@@ -6,6 +6,16 @@ public abstract interface class com/codeforge/libs/plugin_ui_api/PanelHost {
 	public abstract fun showMessage (Ljava/lang/String;)V
 }
 
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginEditorScope : com/codeforge/libs/plugin_ui_api/PluginUiScope {
+	public abstract fun getPath ()Ljava/lang/String;
+	public abstract fun getSession ()Lcom/codeforge/libs/plugin_api/EditorSession;
+}
+
+public abstract interface class com/codeforge/libs/plugin_ui_api/PluginEditorView {
+	public abstract fun Content (Lcom/codeforge/libs/plugin_ui_api/PluginEditorScope;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getId ()Ljava/lang/String;
+}
+
 public abstract interface class com/codeforge/libs/plugin_ui_api/PluginPanel {
 	public abstract fun Content (Lcom/codeforge/libs/plugin_ui_api/PanelHost;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun getId ()Ljava/lang/String;
@@ -63,6 +73,7 @@ public final class com/codeforge/libs/plugin_ui_api/PluginUiExtensionPoints {
 public final class com/codeforge/libs/plugin_ui_api/PluginUiPoints {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/codeforge/libs/plugin_ui_api/PluginUiPoints;
+	public final fun getEDITOR_VIEW ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
 	public final fun getSCREEN ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
 	public final fun getSETTINGS_PAGE ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;
 	public final fun getSIDEBAR ()Lcom/codeforge/core/domain/extension/registry/ExtensionPoint;

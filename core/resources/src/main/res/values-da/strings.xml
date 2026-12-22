@@ -3627,4 +3627,12 @@
     <string name="git_clone_branches_count">%1$d branches fundet – vælg en eller skriv et navn.</string>
     <string name="git_clone_submodules">Klon også submoduler</string>
     <string name="git_clone_submodules_hint">Kloner alle submoduler rekursivt (--recurse-submodules).</string>
+    <string name="filetree_open_with">Åbn med …</string>
+    <string name="open_with_title">Åbn %1$s med</string>
+    <string name="open_with_builtin">Indbygget editor</string>
+    <string name="open_with_builtin_hint">Åbner i editoren og skifter editor-widget til %1$s</string>
+    <string name="open_with_plugin_hint">Plugin-editor · %1$s</string>
+    <string name="open_with_failed">Filen kunne ikke åbnes: %1$s</string>
+    <string name="open_with_save">Gem</string>
+    <string name="open_with_saved">Gemt</string>
 </resources>

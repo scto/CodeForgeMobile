@@ -3609,4 +3609,12 @@
     <string name="git_clone_branches_count">找到 %1$d 个分支——选择一个或输入名称。</string>
     <string name="git_clone_submodules">包含子模块</string>
     <string name="git_clone_submodules_hint">递归克隆所有子模块（--recurse-submodules）。</string>
+    <string name="filetree_open_with">打开方式…</string>
+    <string name="open_with_title">打开 %1$s 的方式</string>
+    <string name="open_with_builtin">内置编辑器</string>
+    <string name="open_with_builtin_hint">在编辑器中打开，并将编辑器组件切换为 %1$s</string>
+    <string name="open_with_plugin_hint">插件编辑器 · %1$s</string>
+    <string name="open_with_failed">无法打开文件：%1$s</string>
+    <string name="open_with_save">保存</string>
+    <string name="open_with_saved">已保存</string>
 </resources>

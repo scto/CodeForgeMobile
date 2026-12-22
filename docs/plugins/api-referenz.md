@@ -277,6 +277,12 @@ Freigabe von API 9 ändern. Plan:
 | `WorkbenchPoints.LAYOUT` | `LayoutContribution` | – |
 | `WorkbenchPoints.EVENTS` | `WorkbenchEventListener` | `project-events` |
 
+**Plugin-Editoren (API 9):** Ein `EditorProvider` mit `contentId` verweist auf eine `PluginEditorView`
+(`PluginUiPoints.EDITOR_VIEW`, Plugin-UI-SDK) desselben Plugins; sie bekommt einen `PluginEditorScope` mit `path` und
+der `EditorSession` aus `open`. Mit Vorrang (`priority`) ≥ 2 öffnet die App passende Dateien direkt im Plugin-Editor,
+mit 1 erscheint er unter „Öffnen mit …“ im Kontextmenü des Dateibaums (neben Sora und xedit). Beispiel: Hex-Editor
+(`code-plugins/hex-editor/…/HexEditorProvider.kt`).
+
 `ThemeContribution` trägt ab API 9 neben `colors` optional `typography` (`ThemeTypography`: `fontScale`,
 `fontFamily`, `headingWeight`) und `shapes` (`ThemeShapes`: Radien in dp je Material-3-Stufe) – dieselben Regeln wie
 bei Farbschema-Dateien (`manifest-referenz.md`, Abschnitt `colorThemes`).

@@ -225,6 +225,7 @@ class FileTreeViewModel @Inject constructor(
             FileTreeUiEvent.PropertiesClicked -> showProperties()
             FileTreeUiEvent.AnalyzeApkClicked -> analyzeApk()
             FileTreeUiEvent.ScanHardcodedStringsClicked -> scanHardcodedStrings()
+            FileTreeUiEvent.OpenWithClicked -> openWith()
             FileTreeUiEvent.ConvertLayoutToComposeClicked -> convertLayoutToCompose()
             FileTreeUiEvent.DismissProperties -> _uiState.update { it.copy(propertiesTarget = null) }
             FileTreeUiEvent.DeleteClicked -> requestDelete()
@@ -289,6 +290,12 @@ class FileTreeViewModel @Inject constructor(
         viewModelScope.launch {
             _effect.emit(FileTreeUiEffect.OpenApkAnalyzer(target.path))
         }
+    }
+
+    private fun openWith() {
+        val target = _uiState.value.contextTarget?.takeUnless { it.isDirectory } ?: return
+        _uiState.update { it.copy(contextTarget = null) }
+        viewModelScope.launch { _effect.emit(FileTreeUiEffect.OpenWith(target.path)) }
     }
 
     private fun scanHardcodedStrings() {

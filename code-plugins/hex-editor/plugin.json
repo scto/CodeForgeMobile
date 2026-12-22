@@ -1,13 +1,13 @@
 {
   "id": "com.codeforge.plugin.hex-editor.code",
   "name": "Hex-Editor",
-  "version": "1.0.0",
-  "apiVersion": 5,
+  "version": "1.1.0",
+  "apiVersion": 9,
   "publisher": "codeforge",
   "description": "Hex-Editor nach dem Vorbild von VS Code Hex Editor: Binärdateien als Hex und Text ansehen und bearbeiten (Ersetzen, Einfügen, Löschen, Rückgängig), Daten-Inspektor (Ganzzahlen, Gleitkomma, UTF-8/16, Little/Big Endian), Suche nach Text oder Byte-Mustern mit ??-Platzhaltern und Sprung zu Offset. Öffnen über das Kontextmenü des Dateibaums, das Editor-Menü oder die Befehlspalette.",
   "entryPointClass": "com.codeforge.plugin.hex.HexEditorPlugin",
   "permissions": ["ui", "commands", "editor", "files.read", "files.write"],
-  "minHostVersion": "3.5.3",
+  "minHostVersion": "3.15.19",
   "categories": ["editors/binary", "tools/files"],
   "tags": ["hex", "binary", "bytes", "inspector", "editor"],
   "contributes": {

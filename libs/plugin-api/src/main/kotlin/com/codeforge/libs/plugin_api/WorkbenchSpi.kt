@@ -150,10 +150,17 @@ interface EditorProvider {
     /** Anzeigename (Auswahl „Öffnen mit …“). */
     val displayName: String
 
+    /**
+     * API 9: ID der Editor-Ansicht (`PluginUiPoints.EDITOR_VIEW` aus dem Plugin-UI-SDK) desselben Plugins, die den
+     * Editor zeichnet. `null` = eingebauter Editor der App. Ab Vorrang 2 öffnet die App passende Dateien direkt damit,
+     * sonst über „Öffnen mit …“ im Dateibaum.
+     */
+    val contentId: String? get() = null
+
     /** Vorrang für [path]: `0` = nicht zuständig, höher = bevorzugt (Standard-Editor: `1`). */
     fun priority(path: String): Int
 
-    /** Öffnet [path]; der Inhalt wird über das Werkzeugfenster [ViewContribution.contentId] gezeichnet. */
+    /** Öffnet [path]; der Inhalt wird über die Editor-Ansicht [contentId] gezeichnet. */
     suspend fun open(path: String): EditorSession
 }
 

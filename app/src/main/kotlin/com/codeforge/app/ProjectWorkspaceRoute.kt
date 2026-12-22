@@ -346,6 +346,16 @@ fun ProjectWorkspaceRoute(
         }
     }
 
+    // Phase 3: „Öffnen mit …“ und Plugin-Editoren mit Vorrang (EditorProvider.contentId).
+    var openWithPath by remember { mutableStateOf<String?>(null) }
+    var openedPath by remember { mutableStateOf<String?>(null) }
+    OpenWithHost(
+        openWithPath = openWithPath,
+        openedPath = openedPath,
+        onDone = { openWithPath = null },
+        onOpenedHandled = { openedPath = null },
+    )
+
     if (permanentDrawer) {
         // Expanded (>= 840dp): Drawer dauerhaft neben dem Editor.
         Row(modifier = modifier.fillMaxSize()) {
@@ -358,6 +368,8 @@ fun ProjectWorkspaceRoute(
                 permanent = true,
                 agentAttachment = agentAttachment,
                 onAgentAttachmentConsumed = { agentAttachment = null },
+                onOpenWith = { openWithPath = it },
+                onFileOpened = { openedPath = it },
             )
             workspaceContent(
                 Modifier
@@ -382,6 +394,8 @@ fun ProjectWorkspaceRoute(
                     onConvertLayout = convertLayout,
                     agentAttachment = agentAttachment,
                     onAgentAttachmentConsumed = { agentAttachment = null },
+                    onOpenWith = { openWithPath = it },
+                    onFileOpened = { openedPath = it },
                 )
             }
         ) {

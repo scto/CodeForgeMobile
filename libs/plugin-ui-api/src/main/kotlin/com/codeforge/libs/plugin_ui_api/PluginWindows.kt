@@ -62,6 +62,28 @@ interface PluginSettingsPage {
     fun Content(scope: PluginUiScope, modifier: Modifier)
 }
 
+/** API 9: Was eine Editor-Ansicht bekommt. [close] schließt den Editor. */
+interface PluginEditorScope : PluginUiScope {
+    /** Absoluter Pfad der geöffneten Datei. */
+    val path: String
+
+    /** Sitzung aus `EditorProvider.open` (Text lesen, ändern, speichern). */
+    val session: com.codeforge.libs.plugin_api.EditorSession
+}
+
+/**
+ * API 9: Editor eines Plugins – zeichnet den Inhalt einer Datei, die über einen `EditorProvider` mit derselben
+ * [id] als `contentId` geöffnet wurde (z. B. Hex-, Tabellen- oder Diagramm-Editor).
+ */
+interface PluginEditorView {
+    /** Eindeutig je Plugin; `EditorProvider.contentId` verweist darauf. */
+    val id: String
+
+    /** Inhalt; Arbeit (Laden, Speichern) in Coroutinen, nicht in der Komposition. */
+    @Composable
+    fun Content(scope: PluginEditorScope, modifier: Modifier)
+}
+
 /** Was eine Seitenleisten-Ansicht zusätzlich bekommt. [close] schließt die Seitenleiste. */
 interface PluginSidebarScope : PluginUiScope {
     /** Wurzel des geöffneten Projekts. */
@@ -99,4 +121,7 @@ object PluginUiPoints {
 
     /** Seit App 3.6.1: Symbol und Ansicht in der Seitenleiste des Projekts. */
     val SIDEBAR: ExtensionPoint<PluginSidebarView> = ExtensionPoint("ui.sidebar", PluginPermissions.UI)
+
+    /** API 9: Editor-Ansichten (`EditorProvider.contentId`). */
+    val EDITOR_VIEW: ExtensionPoint<PluginEditorView> = ExtensionPoint("ui.editorView", PluginPermissions.UI)
 }

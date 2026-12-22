@@ -3615,4 +3615,12 @@
     <string name="git_clone_branches_count">%1$d branches trouvées – choisissez-en une ou saisissez un nom.</string>
     <string name="git_clone_submodules">Inclure les sous-modules</string>
     <string name="git_clone_submodules_hint">Clone tous les sous-modules de façon récursive (--recurse-submodules).</string>
+    <string name="filetree_open_with">Ouvrir avec …</string>
+    <string name="open_with_title">Ouvrir %1$s avec</string>
+    <string name="open_with_builtin">Éditeur intégré</string>
+    <string name="open_with_builtin_hint">Ouvre dans l’éditeur et passe le widget d’édition sur %1$s</string>
+    <string name="open_with_plugin_hint">Éditeur de plugin · %1$s</string>
+    <string name="open_with_failed">Impossible d’ouvrir le fichier : %1$s</string>
+    <string name="open_with_save">Enregistrer</string>
+    <string name="open_with_saved">Enregistré</string>
 </resources>

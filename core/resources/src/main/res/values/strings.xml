@@ -3767,4 +3767,12 @@
     <string name="git_clone_branches_count">%1$d branches found – pick one or type a name.</string>
     <string name="git_clone_submodules">Include submodules</string>
     <string name="git_clone_submodules_hint">Clones all submodules recursively (--recurse-submodules).</string>
+    <string name="filetree_open_with">Open with …</string>
+    <string name="open_with_title">Open %1$s with</string>
+    <string name="open_with_builtin">Built-in editor</string>
+    <string name="open_with_builtin_hint">Opens in the editor and switches the editor widget to %1$s</string>
+    <string name="open_with_plugin_hint">Plugin editor · %1$s</string>
+    <string name="open_with_failed">Could not open the file: %1$s</string>
+    <string name="open_with_save">Save</string>
+    <string name="open_with_saved">Saved</string>
 </resources>

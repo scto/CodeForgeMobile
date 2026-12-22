@@ -193,10 +193,15 @@ public final class com/codeforge/libs/plugin_api/EditorEffect$ShowMessage : com/
 }
 
 public abstract interface class com/codeforge/libs/plugin_api/EditorProvider {
+	public fun getContentId ()Ljava/lang/String;
 	public abstract fun getDisplayName ()Ljava/lang/String;
 	public abstract fun getId ()Ljava/lang/String;
 	public abstract fun open (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun priority (Ljava/lang/String;)I
+}
+
+public final class com/codeforge/libs/plugin_api/EditorProvider$DefaultImpls {
+	public static fun getContentId (Lcom/codeforge/libs/plugin_api/EditorProvider;)Ljava/lang/String;
 }
 
 public abstract interface class com/codeforge/libs/plugin_api/EditorSession {

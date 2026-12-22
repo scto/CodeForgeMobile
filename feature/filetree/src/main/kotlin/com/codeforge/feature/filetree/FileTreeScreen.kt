@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
@@ -106,6 +107,8 @@ fun FileTreeRoute(
     onScanHardcodedStrings: (path: String) -> Unit = {},
     /** `null` blendet „Nach Compose umwandeln“ aus (X2C abgeschaltet). */
     onConvertLayoutToCompose: ((path: String) -> Unit)? = null,
+    /** `null` blendet „Öffnen mit …“ aus. */
+    onOpenWith: ((path: String) -> Unit)? = null,
     viewModel: FileTreeViewModel = hiltViewModel()
 ) {
     LaunchedEffect(rootPath) { viewModel.initialize(rootPath) }
@@ -119,6 +122,7 @@ fun FileTreeRoute(
                 is FileTreeUiEffect.FileOpenedInEditor -> onOpenFile(effect.path)
                 is FileTreeUiEffect.OpenApkAnalyzer -> onOpenApkAnalyzer(effect.path)
                 is FileTreeUiEffect.ScanHardcodedStrings -> onScanHardcodedStrings(effect.path)
+                is FileTreeUiEffect.OpenWith -> onOpenWith?.invoke(effect.path)
                 is FileTreeUiEffect.ConvertLayoutToCompose -> onConvertLayoutToCompose?.invoke(effect.path)
                 is FileTreeUiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
             }
@@ -130,7 +134,8 @@ fun FileTreeRoute(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onEvent = viewModel::onEvent,
-        canConvertLayout = onConvertLayoutToCompose != null
+        canConvertLayout = onConvertLayoutToCompose != null,
+        canOpenWith = onOpenWith != null
     )
 }
 
@@ -140,7 +145,8 @@ private fun FileTreeScreen(
     uiState: FileTreeUiState,
     snackbarHostState: SnackbarHostState,
     onEvent: (FileTreeUiEvent) -> Unit,
-    canConvertLayout: Boolean = true
+    canConvertLayout: Boolean = true,
+    canOpenWith: Boolean = false
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         // UI3-Kopf: Projektname, Neu-Datei/-Ordner/Aktualisieren als Kacheln, Werkzeuge und Optionen als Menüs
@@ -192,6 +198,11 @@ private fun FileTreeScreen(
             onScanHardcodedStrings = { onEvent(FileTreeUiEvent.ScanHardcodedStringsClicked) },
             onConvertLayoutToCompose = if (canConvertLayout) {
                 { onEvent(FileTreeUiEvent.ConvertLayoutToComposeClicked) }
+            } else {
+                null
+            },
+            onOpenWith = if (canOpenWith && !target.isDirectory) {
+                { onEvent(FileTreeUiEvent.OpenWithClicked) }
             } else {
                 null
             },
@@ -659,6 +670,7 @@ private fun FileTreeContextMenuDialog(
     onAnalyzeApk: () -> Unit,
     onScanHardcodedStrings: () -> Unit,
     onConvertLayoutToCompose: (() -> Unit)?,
+    onOpenWith: (() -> Unit)? = null,
     pluginEntries: List<com.codeforge.core.domain.extension.PluginMenuEntry> = emptyList(),
     onPluginEntry: (com.codeforge.core.domain.extension.PluginMenuEntry) -> Unit = {},
     onDismiss: () -> Unit
@@ -688,6 +700,13 @@ private fun FileTreeContextMenuDialog(
                         headlineContent = { Text(stringRes(R.string.x2c_context_convert_layout)) },
                         leadingContent = { Icon(Icons.Default.Transform, contentDescription = null) },
                         modifier = Modifier.clickable(onClick = onConvertLayoutToCompose)
+                    )
+                }
+                onOpenWith?.let { open ->
+                    ListItem(
+                        headlineContent = { Text(stringRes(R.string.filetree_open_with)) },
+                        leadingContent = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = open)
                     )
                 }
                 pluginEntries.forEach { entry ->

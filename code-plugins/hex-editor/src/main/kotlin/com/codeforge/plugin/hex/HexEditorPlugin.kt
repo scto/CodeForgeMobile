@@ -13,6 +13,7 @@ import com.codeforge.core.domain.extension.ide.IdeNavTarget
 import com.codeforge.libs.plugin_api.CodeForgePlugin
 import com.codeforge.libs.plugin_api.IdeApi
 import com.codeforge.libs.plugin_api.PluginContext
+import com.codeforge.libs.plugin_api.WorkbenchPoints
 import com.codeforge.libs.plugin_ui_api.PluginUiExtensionPoints
 import com.codeforge.libs.plugin_ui_api.PluginUiPoints
 import java.io.File
@@ -29,7 +30,11 @@ class HexEditorPlugin : CodeForgePlugin {
         val ide = context.ide()
         val session = HexSession(s) { readSettings(context) }
         registerCommands(context, ide, session)
-        context.register(PluginUiPoints.SCREEN, HexEditorScreen(session))
+        val screen = HexEditorScreen(session)
+        context.register(PluginUiPoints.SCREEN, screen)
+        // API 9: als Editor der Werkbank – Binärdateien direkt, sonst über „Öffnen mit …“.
+        context.register(WorkbenchPoints.EDITOR, HexEditorProvider(session))
+        context.register(PluginUiPoints.EDITOR_VIEW, HexEditorView(screen, session))
         context.register(PluginUiExtensionPoints.PREVIEW, HexPreview(context.pluginId, ide))
     }
 

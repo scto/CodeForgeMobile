@@ -13,6 +13,8 @@ android {
 dependencies {
     api(project(":core:domain"))
     api(project(":libs:ui3-kit"))
+    // API 9: PluginEditorScope reicht die EditorSession aus dem Plugin-SDK durch.
+    api(project(":libs:plugin-api"))
 }
 
 // Öffentliche API des Plugin-SDK einfrieren (Binary-Compatibility-Validator).

@@ -104,8 +104,12 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
   - *Stand 3c, Teil 5 (erledigt):* Haltepunkte, angehaltene Zeile und Git-Rand im xedit-Editor (`XEditGutter`).
   - *Stand 3c, Teil 6 (erledigt):* Haltepunkt bearbeiten per langem Druck im xedit-Rand; eingebaute Editoren als
     `EditorProvider` (`BuiltinEditors`: `cfm.editor.sora`, `cfm.editor.xedit`, Sitzung auf der Datei).
-  - *Offen:* Editor eines Plugins zeichnen lassen („Öffnen mit …“), sobald Plugin-Oberflächen den Editor-Platz bekommen;
-    xedit als eigenes Plugin ausliefern.
+  - *Stand 3c, Teil 7 (erledigt):* Plugin-Editoren zeichnen selbst: `EditorProvider.contentId` → `PluginEditorView`
+    (`PluginUiPoints.EDITOR_VIEW`, `PluginEditorScope` mit Pfad und Sitzung). „Öffnen mit …“ im Dateibaum listet alle
+    Editoren (Sora, xedit, Plugins); Vorrang ≥ 2 öffnet direkt (`OpenWithHost`). Erstes Beispiel: Hex-Editor 1.1.0.
+  - *Entscheidung:* xedit bleibt eingebaut. Er hängt an App-Interna (TextMate, LSP-Vervollständigung, Diagnosen,
+    Haltepunkte), die die Plugin-API nicht anbietet; als Plugin müsste er diese doppelt mitbringen. Er ist als
+    `EditorProvider` angemeldet und über „Öffnen mit …“ wählbar.
 
 **Phase 4: Themes und Layout als Beiträge.**
 `ThemeContribution` übernimmt Farben, Typografie und Formen aus `ThemeEngine` und `:core:designsystem`. Ein Layout ist
@@ -137,10 +141,10 @@ stabilisieren, Kompatibilität der API-Stufen prüfen.
 | 0 | ✅ Entwurf `libs/plugin-api/.../WorkbenchSpi.kt`: `CommandContribution`, `ActionContribution`, `ViewContribution`, `EditorProvider`/`EditorSession`, `ThemeContribution`, `LayoutContribution`, `WorkbenchEvent`, Andockstellen `WorkbenchPoints`. Die App liest sie noch nicht. |
 | 1 | ✅ `WorkbenchBridge` (plugin-impl): `WorkbenchPoints.COMMAND` → Befehlsverzeichnis mit `isAvailable` (Palette blendet aus), `WorkbenchPoints.ACTION` → Menüs (Editor- und Dateibaum-Kontextmenü), Ereignisbus → `WorkbenchPoints.EVENTS`. Symbolleisten, Statusleiste und Panel-Köpfe folgen mit Phase 2. Die eingebauten `cfm.*`-Befehle bleiben in `IdeBuiltinCommands`. |
 | 2 | ✅ Eingebaute Panels sind Ansichtsbeiträge des Hosts (`BuiltinWorkbenchViews`, `contentId = builtin:<id>`); die Rail entsteht aus `WorkbenchPoints.VIEW` (RAIL) plus Seitenleisten der API 5 (`WorkbenchRail`), angeordnet nach dem Layout (`workbench` in settings.json/workspace.json, Vorlagen aus `WorkbenchPoints.LAYOUT`). Plugin-Ansichten mit `BOTTOM_PANEL` werden Reiter im unteren Panel (Inhalt: Werkzeugfenster mit `contentId`). Aktionen mit `EDITOR_TOOLBAR` landen im Plugin-Menü der Editor-Leiste. Panel-Köpfe und Statusleiste bleiben vorerst ohne Beiträge. |
-| 3 | größtenteils ✅ 3a Inlay/Hover, 3b Werkbank-Stile, 3c xedit eingebaut und umschaltbar, eingebaute `EditorProvider`. Offen: Plugin-Editoren zeichnen, xedit als Plugin. |
+| 3 | ✅ 3a Inlay/Hover, 3b Werkbank-Stile, 3c xedit eingebaut und umschaltbar, eingebaute `EditorProvider`, Plugin-Editoren mit eigener Ansicht und „Öffnen mit …“ (Hex-Editor). xedit bleibt eingebaut (Begründung oben). |
 | 4 | ✅ Farbschemata aus `WorkbenchPoints.THEME` erscheinen in der Theme-Auswahl (`WorkbenchThemes` → `ExtensionThemeRepository`); Layout-Vorlagen aus `WorkbenchPoints.LAYOUT` (Phase 2). Typografie (`fontScale`, `fontFamily`, `headingWeight`) und Formen (Radien je Stufe) kommen aus Farbschema-Dateien (`typography`, `shapes`) und `ThemeContribution` (API 9); `CodeForgeTheme` legt sie über die Vorgaben der Dichte (`withExtension`). |
 | 5 | ✅ SDK enthält die Werkbank-Typen; Beispiel `docs/plugins/beispiel-werkbank/`, Leitfaden-Abschnitt. Projektvorlage „Plugin · Werkbank (API 9)“ (`project-templates`, `code-workbench`: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, Layout, Ereignisse, getestete Logik). Store-Prüfung (`check_submission.py`): API 2–9, bekannte Berechtigungen, Hinweise zu sensiblen Berechtigungen, Werkbank-Stilen und Theme-Werten. Werkbank-Code-Plugins bleiben Sideload (Store nur Sandbox). |
-| 6 | teilweise ✅ API-Absicherung: `apiCheck`/`apiDump` für `:libs:plugin-api` und `:libs:plugin-ui-api` wieder aktiv (AGP 9 hatte die Aufgaben stillgelegt; jetzt auf dem Release-JAR registriert), `.api`-Dateien auf Stand API 9 (nur additiv, `DefaultImpls` erhalten), Prüfung bei jedem Push. API-Stufen: `PluginPermissions.SINCE_API` je Berechtigung, Parser lehnt Berechtigungen ab API 9 bei zu niedriger `apiVersion` ab (ältere Plugins unverändert), eigene Plugins streng per Test. Kern-Tests (`core:domain`, `plugin-impl`, `lsp-client`) laufen bei jedem Push. Feature→Feature: nur `settings → plugins` (Store nutzt Plugin-Bausteine, erlaubt). Offen: Editor-Auswahl über `EditorProvider` statt Einstellung (mit Phase 3 „Öffnen mit …“). |
+| 6 | ✅ API-Absicherung: `apiCheck`/`apiDump` für `:libs:plugin-api` und `:libs:plugin-ui-api` wieder aktiv (AGP 9 hatte die Aufgaben stillgelegt; jetzt auf dem Release-JAR registriert), `.api`-Dateien auf Stand API 9 (nur additiv, `DefaultImpls` erhalten), Prüfung bei jedem Push. API-Stufen: `PluginPermissions.SINCE_API` je Berechtigung, Parser lehnt Berechtigungen ab API 9 bei zu niedriger `apiVersion` ab (ältere Plugins unverändert), eigene Plugins streng per Test. Kern-Tests (`core:domain`, `plugin-impl`, `lsp-client`) laufen bei jedem Push. Feature→Feature: nur `settings → plugins` (Store nutzt Plugin-Bausteine, erlaubt). Editor-Auswahl über `EditorProvider` („Öffnen mit …“, Vorrang). |
 
 ## 7. Nächster Schritt (ursprünglich)
 

@@ -118,6 +118,10 @@ fun WorkspaceDrawer(
     /** Vom Editor übergebener Kontext: öffnet das Agent-Panel und hängt ihn an die nächste Nachricht. */
     agentAttachment: com.codeforge.core.domain.agent.AgentAttachment? = null,
     onAgentAttachmentConsumed: () -> Unit = {},
+    /** „Öffnen mit …“ aus dem Dateibaum. */
+    onOpenWith: (path: String) -> Unit = {},
+    /** Datei wurde im Dateibaum geöffnet (Plugin-Editor mit Vorrang prüfen). */
+    onFileOpened: (path: String) -> Unit = {},
 ) {
     // Eigene Surface statt ModalDrawerSheet: dessen Maximalbreite (360 dp) ist für Git-Graph
     // und Trefferlisten zu schmal.
@@ -198,7 +202,14 @@ fun WorkspaceDrawer(
                         when (selected) {
                             DrawerSection.FILES -> FileTreeRoute(
                                 rootPath = rootPath,
-                                onOpenFile = { onCloseDrawer() },
+                                onOpenFile = { path ->
+                                    onCloseDrawer()
+                                    onFileOpened(path)
+                                },
+                                onOpenWith = { path ->
+                                    onCloseDrawer()
+                                    onOpenWith(path)
+                                },
                                 onOpenApkAnalyzer = { path ->
                                     onCloseDrawer()
                                     onNavigate(Routes.apkAnalyzer(path))

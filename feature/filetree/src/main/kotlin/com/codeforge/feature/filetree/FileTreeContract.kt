@@ -125,6 +125,8 @@ sealed interface FileTreeUiEvent {
     data object AnalyzeApkClicked : FileTreeUiEvent
     /** Auf fest eingebaute Texte prüfen. */
     data object ScanHardcodedStringsClicked : FileTreeUiEvent
+    /** „Öffnen mit …“ im Kontextmenü (Editor wählen, auch Plugin-Editoren). */
+    data object OpenWithClicked : FileTreeUiEvent
     /** Layout nach Compose umwandeln. */
     data object ConvertLayoutToComposeClicked : FileTreeUiEvent
     /** Eigenschaften schließen. */
@@ -155,6 +157,8 @@ sealed interface FileTreeUiEffect {
     data class OpenApkAnalyzer(val path: String) : FileTreeUiEffect
     /** Prüfung auf fest eingebaute Texte öffnen. */
     data class ScanHardcodedStrings(val path: String) : FileTreeUiEffect
+    /** Editor-Auswahl für [path] öffnen. */
+    data class OpenWith(val path: String) : FileTreeUiEffect
     /** Layout-Umwandlung öffnen. */
     data class ConvertLayoutToCompose(val path: String) : FileTreeUiEffect
     /** Meldung anzeigen. */
