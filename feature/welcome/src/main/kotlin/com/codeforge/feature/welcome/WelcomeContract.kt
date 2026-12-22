@@ -17,6 +17,8 @@ data class WelcomeUiState(
     val pendingDelete: RecentProject? = null,
     /** Offener Namensdialog (Umbenennen oder Duplizieren). */
     val pendingName: ProjectNameAction? = null,
+    /** Löschvorgänge im Hintergrund (Fortschritt oben in der Liste). */
+    val deletions: List<ProjectDeletion> = emptyList(),
 
     // Task 55: Crash-Bericht Dialog
     val pendingCrashLog: File? = null,

@@ -3635,4 +3635,6 @@
     <string name="open_with_failed">Filen kunne ikke åbnes: %1$s</string>
     <string name="open_with_save">Gem</string>
     <string name="open_with_saved">Gemt</string>
+    <string name="welcome_projekt_wird_geloescht">Sletter \'%1$s\' …</string>
+    <string name="welcome_projekt_loeschen_fortschritt">%1$d poster fjernet – kører i baggrunden, du kan arbejde videre</string>
 </resources>

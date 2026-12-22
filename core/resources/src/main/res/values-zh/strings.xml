@@ -3617,4 +3617,6 @@
     <string name="open_with_failed">无法打开文件：%1$s</string>
     <string name="open_with_save">保存</string>
     <string name="open_with_saved">已保存</string>
+    <string name="welcome_projekt_wird_geloescht">正在删除“%1$s”…</string>
+    <string name="welcome_projekt_loeschen_fortschritt">已删除 %1$d 项——在后台运行，可以继续工作</string>
 </resources>

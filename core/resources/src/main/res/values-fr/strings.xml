@@ -3623,4 +3623,6 @@
     <string name="open_with_failed">Impossible d’ouvrir le fichier : %1$s</string>
     <string name="open_with_save">Enregistrer</string>
     <string name="open_with_saved">Enregistré</string>
+    <string name="welcome_projekt_wird_geloescht">Suppression de « %1$s » …</string>
+    <string name="welcome_projekt_loeschen_fortschritt">%1$d entrées supprimées – en arrière-plan, vous pouvez continuer</string>
 </resources>

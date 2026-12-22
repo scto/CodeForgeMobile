@@ -1,6 +1,7 @@
 // Modul: :feature:welcome
 package com.codeforge.feature.welcome
 
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -251,6 +252,9 @@ private fun WelcomeListContent(
         verticalArrangement = Arrangement.spacedBy(CfSpace.M),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { WelcomeHeader() }
+        items(uiState.deletions, key = { "delete-${it.id}" }, span = { GridItemSpan(maxLineSpan) }) { deletion ->
+            DeletionProgress(deletion, Modifier.padding(horizontal = CfSpace.L))
+        }
         item(span = { GridItemSpan(maxLineSpan) }) {
             CfGroup {
                 actions.forEachIndexed { index, action ->
@@ -548,3 +552,26 @@ private const val PATH_SP = 11
 private const val INITIALS_SIZE = 40
 private const val DETAIL_INITIALS_SIZE = 56
 private const val INITIALS_ALPHA = 0.14f
+
+// Fortschritt eines Löschvorgangs im Hintergrund (Anzahl gelöschter Einträge, unbestimmter Balken).
+@Composable
+private fun DeletionProgress(deletion: ProjectDeletion, modifier: Modifier = Modifier) {
+    CfCard(modifier = modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+            Text(
+                stringRes(R.string.welcome_projekt_wird_geloescht, deletion.name),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (deletion.done) {
+                LinearProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxWidth())
+            } else {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            Text(
+                stringRes(R.string.welcome_projekt_loeschen_fortschritt, deletion.deleted),
+                style = MaterialTheme.typography.bodySmall,
+                color = CfColors.textSecondary,
+            )
+        }
+    }
+}
