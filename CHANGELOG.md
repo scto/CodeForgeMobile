@@ -32,6 +32,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **Neues Onboarding** (Vorbild PhoneIDE, im CodeForge-UI3-Design): Datenschutzerklärung mit Zustimmung, Farbschema-Wahl
+  auf jeder Seite, Einführung (Terminal, KI-Agent, APK-Build), Wahl der Linux-Umgebung (Termux; Ubuntu 24.04 per PRoot als
+  Ergänzung angekündigt), Berechtigungen als Karten, Einrichtung der Umgebung in drei Abschnitten, Profile (Kotlin + Java,
+  Flutter, Native C/C++), Speicherprüfung, Versionswahl für jedes Werkzeug (JDK, cmdline-tools, Plattform, Build-Tools,
+  Platform-Tools, Gradle, Kotlin, Git, Flutter, NDK, CMake) und eine Installations-Warteschlange mit Fortschritt je
+  Komponente und Live-Konsole statt des sichtbaren Terminal-Skripts. Texte in sechs Sprachen. / New onboarding with privacy
+  consent, theme choice, profiles, storage check, per-tool version choice and an install queue.
 - **Plugin GitLens 1.0.0** – Nach dem Vorbild von eamodio.gitlens: Blame der Cursorzeile am Zeilenende („Autor, vor 3 Tagen
   • Nachricht“, eigener Name als „Du“), Commit-Details als Hover, geänderte Zeilen gegenüber HEAD farbig hinterlegt (auch
   ungespeichert), Seitenleiste mit Commit der Zeile, Zeilenverlauf (`git log -L`), Dateiverlauf und Diffs je Commit bzw.

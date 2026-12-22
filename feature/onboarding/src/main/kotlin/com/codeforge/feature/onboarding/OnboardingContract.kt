@@ -2,77 +2,133 @@
 package com.codeforge.feature.onboarding
 
 import androidx.compose.runtime.Immutable
-import com.codeforge.core.domain.repository.SdkSetupOptions
 
 /** Schritte der Einrichtung. */
-enum class OnboardingStep { INTRO, TOOLCHAIN, SETUP }
+enum class OnboardingStep { WELCOME, PERMISSIONS, BOOTSTRAP, PROFILES, STORAGE, VERSIONS, INSTALL, DONE }
 
-/** Einrichtung: Termux-Bootstrap entpacken → Setup-Skript bereitstellen → Terminal öffnet und führt es aus. */
-enum class SetupPhase { IDLE, INSTALLING_TERMUX, PREPARING_SCRIPT, DONE, FAILED }
+/** Seiten der Begrüßung (vor den Berechtigungen). */
+enum class WelcomePage { PRIVACY, WELCOME, TERMINAL, AGENT, BUILD, LINUX, READY }
 
-/** Auswahl der Entwicklungsumgebung (vor dem Start des Terminals). */
+/** Linux-Umgebung für Builds und Terminal. */
+enum class LinuxEnvironment { TERMUX, UBUNTU }
+
+/** Einrichtung der Umgebung: Termux-Bootstrap entpacken → Setup-Skript → Versionsliste laden. */
+enum class BootstrapPhase { IDLE, EXTRACTING, SCRIPT, CATALOG, DONE, FAILED }
+
+/** Farbwahl im Onboarding. */
+enum class ThemeChoice { SYSTEM, DARK, LIGHT, DYNAMIC }
+
+/** Speicher des Geräts in MB. */
 @Immutable
-data class ToolchainChoice(
-    /** Android-Version für SDK, Plattform, Platform-Tools und Build-Tools. */
-    val android: String = SdkSetupOptions.DEFAULT_ANDROID,
-    /** JDK-Hauptversion. */
-    val jdk: String = "21",
-    /** NDK-Version (`r29`). */
-    val ndk: String = "r29",
-    /** CMake-Version. */
-    val cmake: String = SdkSetupOptions.DEFAULT_CMAKE,
-)
+data class StorageInfo(val totalMb: Long = 0, val freeMb: Long = 0) {
+    /** Belegt. */
+    val usedMb: Long get() = (totalMb - freeMb).coerceAtLeast(0)
+}
 
-/** `codeforge-env`-Optionen zur Auswahl. */
-fun ToolchainChoice.toOptions(): SdkSetupOptions = SdkSetupOptions.fromChoice(android, jdk, ndk, cmake)
-
-/** Zustand der Einrichtung (Schritt, Berechtigungen, Fortschritt). */
+/** Zustand der Einrichtung. */
 @Immutable
 data class OnboardingUiState(
-    val step: OnboardingStep = OnboardingStep.INTRO,
-    val introPageCount: Int = 4,
-    val currentIntroPage: Int = 0,
+    val step: OnboardingStep = OnboardingStep.WELCOME,
+    val page: WelcomePage = WelcomePage.PRIVACY,
+    val privacyAccepted: Boolean = false,
+    val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    val linux: LinuxEnvironment = LinuxEnvironment.TERMUX,
     val storagePermissionGranted: Boolean = false,
     val installPackagesGranted: Boolean = false,
-    val deletePackagesInfo: Boolean = true,
     val notificationPermissionGranted: Boolean = false,
-    val setupPhase: SetupPhase = SetupPhase.IDLE,
-    val setupErrorMessage: String? = null,
-    val toolchain: ToolchainChoice = ToolchainChoice(),
+    val bootstrapPhase: BootstrapPhase = BootstrapPhase.IDLE,
+    val bootstrapError: String? = null,
+    val architecture: String = "",
+    val sdkRoot: String = "",
+    val storage: StorageInfo = StorageInfo(),
+    val profiles: Set<SetupProfile> = setOf(SetupProfile.KOTLIN_JAVA),
+    val components: List<SetupComponent> = emptyList(),
+    val catalogLoading: Boolean = false,
+    val catalogError: String? = null,
+    val expanded: ComponentKey? = null,
+    val queue: List<QueueItem> = emptyList(),
+    val log: List<String> = emptyList(),
+    val showLog: Boolean = false,
+    val installing: Boolean = false,
 ) {
-    /** `true`, wenn alle für den Start nötigen Berechtigungen (Speicher, Apps installieren) erteilt sind. */
-    val requiredPermissionsGranted: Boolean get() = storagePermissionGranted && installPackagesGranted
+    /** Speicher und Benachrichtigungen sind Pflicht, App-Installation empfohlen. */
+    val requiredPermissionsGranted: Boolean get() = storagePermissionGranted && notificationPermissionGranted
+
+    /** Platzbedarf der aktuellen Auswahl. */
+    val estimate: SizeEstimate get() = SetupPlan.estimate(components)
+
+    /** Freier Speicher reicht (mit 1 GB Reserve für Gradle-Caches). */
+    val enoughStorage: Boolean get() = storage.freeMb == 0L || storage.freeMb >= estimate.installedMb + RESERVE_MB
+
+    /** Gesamtfortschritt der Installation. */
+    val overallPercent: Int get() = SetupPlan.overallPercent(queue)
+
+    /** Laufender Eintrag der Warteschlange. */
+    val current: QueueItem? get() = queue.firstOrNull { it.state == QueueState.RUNNING }
+
+    private companion object {
+        const val RESERVE_MB = 1_024L
+    }
 }
 
 /** Aktionen der Einrichtung. */
 sealed interface OnboardingUiEvent {
-    /** Einführungsseite gewechselt. */
-    data class IntroPageChanged(val page: Int) : OnboardingUiEvent
-    /** Ergebnis der Speicherberechtigung. */
-    data class StoragePermissionResult(val granted: Boolean) : OnboardingUiEvent
-    /** Ergebnis der Berechtigung zum Installieren von Paketen. */
-    data class InstallPackagesPermissionResult(val granted: Boolean) : OnboardingUiEvent
-    /** Ergebnis der Benachrichtigungsberechtigung. */
-    data class NotificationPermissionResult(val granted: Boolean) : OnboardingUiEvent
+    /** Begrüßungsseite gewechselt. */
+    data class PageChanged(val page: WelcomePage) : OnboardingUiEvent
+    /** Datenschutz-Zustimmung geändert. */
+    data class PrivacyAccepted(val accepted: Boolean) : OnboardingUiEvent
+    /** Farbwahl geändert. */
+    data class ThemeSelected(val theme: ThemeChoice) : OnboardingUiEvent
+    /** Linux-Umgebung gewählt. */
+    data class LinuxSelected(val linux: LinuxEnvironment) : OnboardingUiEvent
+    /** „Weiter“ bzw. „Überspringen“ der Begrüßung → Berechtigungen. */
+    data object WelcomeFinished : OnboardingUiEvent
+
     /** Berechtigungen neu gelesen. */
     data class PermissionsRefreshed(
         val storageGranted: Boolean,
         val installPackagesGranted: Boolean,
-        val notificationGranted: Boolean
+        val notificationGranted: Boolean,
     ) : OnboardingUiEvent
-    /** „Loslegen“ nach den Berechtigungen (nur mit allen erforderlichen Berechtigungen wirksam). */
+    /** „Weiter“ nach den Berechtigungen. */
     data object PermissionsContinueClicked : OnboardingUiEvent
 
-    /** Von der UI-Schicht gemeldet, nachdem `TermuxInstaller.setupBootstrapIfNeeded` fertig ist. */
+    /** Von der UI gemeldet, nachdem `TermuxInstaller.setupBootstrapIfNeeded` fertig ist. */
     data class TermuxBootstrapSetupCompleted(val success: Boolean, val errorMessage: String? = null) : OnboardingUiEvent
-    /** Auswahl der Entwicklungsumgebung geändert. */
-    data class ToolchainChanged(val choice: ToolchainChoice) : OnboardingUiEvent
-    /** „Los geht's – installieren“: Auswahl übernehmen und Einrichtung starten. */
-    data object ToolchainConfirmed : OnboardingUiEvent
-    /** Einrichtung starten. */
-    data object StartSetupClicked : OnboardingUiEvent
-    /** Einrichtung wiederholen. */
-    data object RetrySetupClicked : OnboardingUiEvent
+    /** Einrichtung der Umgebung wiederholen. */
+    data object RetryBootstrap : OnboardingUiEvent
+
+    /** Profil an/aus. */
+    data class ProfileToggled(val profile: SetupProfile) : OnboardingUiEvent
+    /** Weiter zur Speicherprüfung. */
+    data object ProfilesConfirmed : OnboardingUiEvent
+    /** Ohne Installation abschließen (später im SDK-Manager einrichten). */
+    data object SetupLater : OnboardingUiEvent
+
+    /** Speicherprüfung: Versionen anpassen. */
+    data object CustomizeClicked : OnboardingUiEvent
+    /** Mit empfohlenen Versionen installieren. */
+    data object InstallClicked : OnboardingUiEvent
+    /** Zurück zum vorigen Schritt. */
+    data object BackClicked : OnboardingUiEvent
+
+    /** Komponente auf-/zuklappen. */
+    data class ComponentExpanded(val key: ComponentKey) : OnboardingUiEvent
+    /** Version einer Komponente gewählt. */
+    data class VersionSelected(val key: ComponentKey, val id: String) : OnboardingUiEvent
+    /** Optionale Komponente an/aus. */
+    data class ComponentToggled(val key: ComponentKey) : OnboardingUiEvent
+    /** Versionsliste neu laden. */
+    data object ReloadCatalog : OnboardingUiEvent
+
+    /** Live-Konsole ein/aus. */
+    data object ToggleLog : OnboardingUiEvent
+    /** Installation abbrechen. */
+    data object CancelInstall : OnboardingUiEvent
+    /** Fehlgeschlagene Einträge erneut installieren. */
+    data object RetryFailed : OnboardingUiEvent
+    /** Einrichtung abschließen. */
+    data object FinishClicked : OnboardingUiEvent
 }
 
 /** Einmalige Effekte. */
@@ -83,10 +139,8 @@ sealed interface OnboardingUiEffect {
     data object RequestInstallPackagesPermission : OnboardingUiEffect
     /** Benachrichtigungsberechtigung anfordern. */
     data object RequestNotificationPermission : OnboardingUiEffect
-
     /** Activity-abhängig: UI ruft `TermuxInstaller.setupBootstrapIfNeeded(activity, …)` auf. */
     data object RunTermuxBootstrapSetup : OnboardingUiEffect
-
-    /** Onboarding fertig: Terminal öffnen und [command] (`codeforge-env setup …`) ausführen. */
-    data class NavigateToSetupTerminal(val command: String) : OnboardingUiEffect
+    /** Onboarding fertig → Startseite. */
+    data object Finished : OnboardingUiEffect
 }
