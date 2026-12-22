@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.19] - 2026-12-22
+
 ### Behoben / Fixed
 - **Veraltete Tests** – Zwei Manifest-Tests erwarteten noch API 8 bzw. 38 Projektvorlagen. / Two stale manifest tests fixed.
 - **Store-Prüfung** – Einreichungen mit `apiVersion` 5–9 wurden abgelehnt (nur 2–4 erlaubt), Berechtigungen nicht
