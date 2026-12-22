@@ -14,6 +14,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.19] - 2026-12-22
 
 ### Behoben / Fixed
+- **Projekt löschen ohne Einfrieren** – Der Ordner wandert sofort in `.cfm/trash` und verschwindet aus der Liste; das
+  eigentliche Löschen läuft im Hintergrund mit vier Threads (auf dem gemeinsamen Speicher deutlich schneller) und zeigt oben
+  im Startbildschirm einen Fortschritt mit Anzahl gelöschter Einträge. Reste abgebrochener Läufe werden beim nächsten Start
+  entfernt. Beim Öffnen eines Projekts laufen die ersten Dateizugriffe des Build-Panels nicht mehr auf dem Main-Thread. /
+  Project deletion runs in the background with progress; project opening no longer blocks the UI thread.
 - **Veraltete Tests** – Zwei Manifest-Tests erwarteten noch API 8 bzw. 38 Projektvorlagen. / Two stale manifest tests fixed.
 - **Store-Prüfung** – Einreichungen mit `apiVersion` 5–9 wurden abgelehnt (nur 2–4 erlaubt), Berechtigungen nicht
   geprüft. Jetzt API 2–9, unbekannte Berechtigungen als Fehler, sensible (z. B. `git.credentials`) sowie Werkbank-Stile

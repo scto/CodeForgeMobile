@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Task für den Gradle-Sync: konfiguriert alle Module (prüft damit settings/build-Dateien und build-logic) und liefert
 // die Tasks mit Gruppe. Die vollständige Liste (`tasks --all`) ist deutlich langsamer und bleibt ein eigener Eintrag.
@@ -177,14 +178,19 @@ class BuildViewModel internal constructor(
     fun connectProject(rootPath: String) {
         val root = File(rootPath)
         currentProjectRoot = root
-        BuildVariants.load(root)?.let { variant -> _uiState.update { it.copy(buildVariant = variant) } }
-        if (FlutterTasks.isFlutterProject(root)) {
-            _uiState.update { it.copy(availableTasks = FlutterTasks.ALL.map { t -> t.name }, availableTaskInfos = FlutterTasks.ALL) }
-        }
+        // Dateizugriffe beim Öffnen nie auf dem Main-Thread: Auf dem gemeinsamen Speicher (FUSE) kann jeder Aufruf
+        // spürbar dauern und das Öffnen des Projekts einfrieren.
         scope.launch {
-            gradleBuildRepository.connect(rootPath)
-            testRunnerRepository?.loadLastResults(root)
-            detectModules(root)
+            val (variant, isFlutter) = withContext(Dispatchers.IO) { BuildVariants.load(root) to FlutterTasks.isFlutterProject(root) }
+            variant?.let { v -> _uiState.update { it.copy(buildVariant = v) } }
+            if (isFlutter) {
+                _uiState.update { it.copy(availableTasks = FlutterTasks.ALL.map { t -> t.name }, availableTaskInfos = FlutterTasks.ALL) }
+            }
+            withContext(Dispatchers.IO) {
+                gradleBuildRepository.connect(rootPath)
+                testRunnerRepository?.loadLastResults(root)
+                detectModules(root)
+            }
             autoLoadTasks(root)
         }
     }

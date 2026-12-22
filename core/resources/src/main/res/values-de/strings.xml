@@ -3775,4 +3775,6 @@
     <string name="open_with_failed">Datei konnte nicht geöffnet werden: %1$s</string>
     <string name="open_with_save">Speichern</string>
     <string name="open_with_saved">Gespeichert</string>
+    <string name="welcome_projekt_wird_geloescht">„%1$s“ wird gelöscht …</string>
+    <string name="welcome_projekt_loeschen_fortschritt">%1$d Einträge entfernt – läuft im Hintergrund, du kannst weiterarbeiten</string>
 </resources>

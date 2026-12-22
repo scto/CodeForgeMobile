@@ -63,12 +63,14 @@ class WelcomeViewModel @Inject constructor(
 
         checkForCrashLogs()
         checkLegacyProjects()
+        observeDeletions()
     }
 
     /** Liest `CodeForgeMobileProjects` neu ein; neue Ordner erscheinen automatisch in der Liste. */
     private fun refreshDiscoveredProjects() = viewModelScope.launch(Dispatchers.IO) {
         val root = projectsDirectoryProvider?.getProjectsRoot() ?: return@launch
         discovered.value = ProjectDiscovery.scan(root)
+        ProjectTrash.purgeLeftovers(root)
     }
 
     private fun checkForCrashLogs() = viewModelScope.launch(Dispatchers.IO) {
@@ -214,23 +216,36 @@ class WelcomeViewModel @Inject constructor(
         recentProjectsRepository.remove(projectId)
     }
 
-    /** Löscht den Ordner des bestätigten Projekts (nur im Projektstamm) und entfernt es aus der Liste. */
+    /**
+     * Löscht den Ordner des bestätigten Projekts (nur im Projektstamm) im Hintergrund: Er verschwindet sofort aus der
+     * Liste, der Fortschritt steht oben im Startbildschirm ([ProjectTrash]).
+     */
     private fun deletePendingProject() {
         val project = _uiState.value.pendingDelete ?: return
         _uiState.update { it.copy(pendingDelete = null) }
         viewModelScope.launch {
             val root = projectsDirectoryProvider?.getProjectsRoot()
-            val deleted = root != null && withContext(Dispatchers.IO) {
-                ProjectDiscovery.deleteProject(root, File(project.path))
-            }
-            if (deleted) {
+            val started = root != null && withContext(Dispatchers.IO) { ProjectTrash.delete(root, File(project.path)) }
+            if (started) {
                 recentProjectsRepository.remove(project.id)
                 refreshDiscoveredProjects()
-                _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_projekt_geloescht, project.name)))
             } else {
                 _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_projekt_loeschen_fehlgeschlagen)))
             }
         }
+    }
+
+    private fun observeDeletions() {
+        var finished = emptySet<Long>()
+        ProjectTrash.deletions.onEach { list ->
+            _uiState.update { it.copy(deletions = list) }
+            list.filter { it.done && it.id !in finished }.forEach { d ->
+                val res = if (d.failed) R.string.welcome_projekt_loeschen_fehlgeschlagen else R.string.welcome_projekt_geloescht
+                _effect.emit(WelcomeUiEffect.ShowSnackbar(if (d.failed) Res.string(res) else Res.string(res, d.name)))
+                if (d.failed) refreshDiscoveredProjects()
+            }
+            finished = list.filter { it.done }.mapTo(HashSet()) { it.id }
+        }.launchIn(viewModelScope)
     }
 
     private fun requestName(event: WelcomeUiEvent.ProjectNameRequested) {

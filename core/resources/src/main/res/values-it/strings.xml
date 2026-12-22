@@ -3609,4 +3609,6 @@
     <string name="open_with_failed">Impossibile aprire il file: %1$s</string>
     <string name="open_with_save">Salva</string>
     <string name="open_with_saved">Salvato</string>
+    <string name="welcome_projekt_wird_geloescht">Eliminazione di \'%1$s\' …</string>
+    <string name="welcome_projekt_loeschen_fortschritt">%1$d voci rimosse – in background, puoi continuare a lavorare</string>
 </resources>

@@ -3775,4 +3775,6 @@
     <string name="open_with_failed">Could not open the file: %1$s</string>
     <string name="open_with_save">Save</string>
     <string name="open_with_saved">Saved</string>
+    <string name="welcome_projekt_wird_geloescht">Deleting \'%1$s\' …</string>
+    <string name="welcome_projekt_loeschen_fortschritt">%1$d entries removed – runs in the background, you can keep working</string>
 </resources>
