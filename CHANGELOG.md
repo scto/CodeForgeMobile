@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.20] - 2026-12-22
+
+### Hinzugefügt
+- onboarding: neues Onboarding mit Profilen, Versionswahl und Warteschlange
+
+### Behoben
+- plugins: GitHub Actions/PRs 1.1.1 – Log laufender Jobs, Remote-Suche
+- welcome: Projekt im Hintergrund löschen, mit Fortschritt
+
 ## [3.15.19] - 2026-12-22
 
 ### Behoben / Fixed
