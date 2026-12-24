@@ -6,6 +6,7 @@ package com.codeforge.libs.terminal_engine
 
 import com.codeforge.core.domain.repository.LinuxDistro
 import com.codeforge.shared.termux.TermuxConstants
+import com.codeforge.shared.termux.shell.command.environment.CfLinuxEnvironment
 import java.io.File
 
 /**
@@ -26,6 +27,10 @@ object UbuntuEnvironment {
     private const val ACTIVE_FILE = ".cfm-linux"
 
     private const val BIND = "--bind="
+    private val STRIP_ENV = listOf(
+        "LD_LIBRARY_PATH", "LD_PRELOAD", "PROOT_LOADER", "PROOT_LOADER_32", "PROOT_TMP_DIR", "PREFIX",
+        "TERMUX_VERSION", "BOOTCLASSPATH", "DEX2OATBOOTCLASSPATH", "SYSTEMSERVERCLASSPATH",
+    )
 
     // Ersatz für /proc-Dateien, die Android Apps nicht lesen lässt (wie proot-distro).
     private val FAKE_PROC = listOf(
@@ -74,16 +79,20 @@ object UbuntuEnvironment {
         set(value) {
             runCatching { File(TermuxConstants.TERMUX_FILES_DIR_PATH, ACTIVE_FILE).writeText(value.name) }
             cachedActive = value
+            CfLinuxEnvironment.invalidate()
         }
 
     /** Ubuntu ist gewählt und eingerichtet – nur dann laufen Prozesse in Ubuntu. */
-    val isActive: Boolean get() = active == LinuxDistro.UBUNTU && isInstalled()
+    val isActive: Boolean get() = CfLinuxEnvironment.isUbuntu() && prootBin.isFile
 
     /** Ob PRoot und das Rootfs vollständig eingerichtet sind. */
-    fun isInstalled(): Boolean = File(rootfs, MARKER).isFile && prootBin.isFile && File(rootfs, "usr/bin/bash").exists()
+    fun isInstalled(): Boolean = File(rootfs, MARKER).isFile && prootBin.isFile
 
     /** Markiert die Einrichtung als abgeschlossen. */
-    internal fun markInstalled(version: String) = File(rootfs, MARKER).writeText(version)
+    internal fun markInstalled(version: String) {
+        File(rootfs, MARKER).writeText(version)
+        CfLinuxEnvironment.invalidate()
+    }
 
     private fun read(): LinuxDistro = runCatching {
         LinuxDistro.valueOf(File(TermuxConstants.TERMUX_FILES_DIR_PATH, ACTIVE_FILE).readText().trim())
@@ -98,18 +107,32 @@ object UbuntuEnvironment {
         ).joinToString(":")
 
     /**
-     * Startbeschreibung für [command] in Ubuntu. [workingDirectory] ist ein Pfad, der innen und außen gleich ist
-     * (eingebunden); das Termux-Home wird zu `/root`.
+     * Startbeschreibung für [command] in Ubuntu mit der Umgebung [env] der Aufrufer (JAVA_HOME, GRADLE_OPTS … gehen
+     * in den Gast). [workingDirectory] ist innen und außen gleich (eingebunden); das Termux-Home wird zu `/root`.
+     * Programme im Rootfs (Host-Pfad) werden zu Gast-Pfaden.
      */
-    fun launchSpec(command: List<String>, workingDirectory: String, extraPath: List<String> = emptyList()): ShellLaunchSpec {
-        val guestCwd = if (workingDirectory.isBlank() || workingDirectory == TermuxConstants.TERMUX_HOME_DIR_PATH) {
-            GUEST_HOME
-        } else {
-            workingDirectory
-        }
-        val full = prootArgs(guestCwd) + guestEnvArgs(extraPath) + command
+    fun wrap(command: List<String>, env: Map<String, String>, workingDirectory: String?): ShellLaunchSpec {
+        val cwd = workingDirectory?.takeIf { it.isNotBlank() && it != TermuxConstants.TERMUX_HOME_DIR_PATH && File(it).isDirectory }
+            ?: GUEST_HOME
+        val program = command.firstOrNull()?.let(::guestProgram)
+        val full = prootArgs(cwd) + guestEnvArgs(env) + listOfNotNull(program) + command.drop(1)
         baseDir.mkdirs()
-        return ShellLaunchSpec(full, prootProcessEnv(), baseDir.path)
+        return ShellLaunchSpec(full, env + prootProcessEnv(), baseDir.path)
+    }
+
+    /** Wie [wrap] mit Standard-Umgebung (Installer, Terminal). */
+    fun launchSpec(command: List<String>, workingDirectory: String, extraPath: List<String> = emptyList()): ShellLaunchSpec =
+        wrap(command, mapOf("PATH" to guestPath(extraPath)), workingDirectory)
+
+    /** Host-Pfad im Rootfs → Gast-Pfad; Termux-Programme (`$PREFIX/bin/x`) → `/usr/bin/x`. */
+    fun guestProgram(program: String): String {
+        val root = rootfs.path
+        return when {
+            program.startsWith("$root/") -> program.removePrefix(root)
+            program.startsWith(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH + "/") ->
+                "/usr/bin/" + program.removePrefix(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH + "/")
+            else -> program
+        }
     }
 
     /** Umgebung des `proot`-Prozesses selbst (Bibliotheken und Loader aus [prootDir]). */
@@ -157,19 +180,20 @@ object UbuntuEnvironment {
         "${fake.path}:/proc/$name"
     }
 
-    // Gast-Umgebung: Host-Variablen, die glibc-Programmen schaden, entfernen; Linux-Standardwerte setzen.
-    private fun guestEnvArgs(extraPath: List<String>): List<String> = buildList {
+    // Gast-Umgebung: Host-Variablen, die glibc-Programmen schaden, entfernen; PATH mit Gast-Pfaden zuerst,
+    // Linux-Standardwerte nur, wo der Aufrufer nichts setzt.
+    private fun guestEnvArgs(env: Map<String, String>): List<String> = buildList {
         add("/usr/bin/env")
-        listOf("LD_LIBRARY_PATH", "LD_PRELOAD", "PROOT_LOADER", "PROOT_LOADER_32", "PROOT_TMP_DIR", "PREFIX", "TERMUX_VERSION")
-            .forEach { add("-u"); add(it) }
-        add("HOME=$GUEST_HOME")
-        add("USER=root")
-        add("LANG=C.UTF-8")
-        add("TERM=xterm-256color")
+        STRIP_ENV.forEach { add("-u"); add(it) }
+        val callerPath = env["PATH"].orEmpty().split(':').filter { it.isNotBlank() && !it.startsWith("/system") }
+        add("PATH=" + (guestPath() .split(':') + callerPath).distinct().joinToString(":"))
         add("TMPDIR=/tmp")
-        add("PATH=${guestPath(extraPath)}")
-        add("ANDROID_HOME=$GUEST_SDK")
-        add("ANDROID_SDK_ROOT=$GUEST_SDK")
+        if (env["HOME"].isNullOrBlank()) add("HOME=$GUEST_HOME")
+        if (env["LANG"].isNullOrBlank()) add("LANG=C.UTF-8")
+        if (env["TERM"].isNullOrBlank()) add("TERM=xterm-256color")
+        if (env["ANDROID_HOME"].isNullOrBlank()) add("ANDROID_HOME=$GUEST_SDK")
+        if (env["ANDROID_SDK_ROOT"].isNullOrBlank()) add("ANDROID_SDK_ROOT=$GUEST_SDK")
+        add("USER=root")
         add("CODEFORGE_LINUX=ubuntu")
     }
 }

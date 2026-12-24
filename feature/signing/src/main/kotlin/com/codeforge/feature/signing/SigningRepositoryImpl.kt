@@ -1,6 +1,7 @@
 // Modul: :feature:signing
 package com.codeforge.feature.signing
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import android.content.Context
 import com.codeforge.core.domain.model.ApkSignResult
 import com.codeforge.core.domain.model.ApkVerificationResult
@@ -64,6 +65,12 @@ open class SigningRepositoryImpl internal constructor(
 
     private val assignmentsFile = File(keystoresDir, "project_assignments.json")
     private val _projectAssignments = MutableStateFlow<List<ProjectSigningAssignment>>(loadAssignments())
+
+    // Testbarer Launcher
+    /** Startet Prozesse (in Tests ersetzbar). */
+    internal var processLauncher: (command: List<String>, env: Map<String, String>, workingDir: File) -> Process = { cmd, env, dir ->
+        LinuxProcess.builder(cmd, env, dir, clearEnvironment = true).redirectErrorStream(true).start()
+    }
 
     private fun loadAssignments(): List<ProjectSigningAssignment> {
         return try {
@@ -204,16 +211,6 @@ open class SigningRepositoryImpl internal constructor(
         Result.success(Unit)
     }
 
-    // Testbarer Launcher
-    /** Startet Prozesse (in Tests ersetzbar). */
-    internal var processLauncher: (command: List<String>, env: Map<String, String>, workingDir: File) -> Process = { cmd, env, dir ->
-        ProcessBuilder(cmd).apply {
-            directory(dir)
-            environment().clear()
-            environment().putAll(env)
-            redirectErrorStream(true)
-        }.start()
-    }
 
     override fun isJdkAvailable(): Boolean = resolveKeytoolBinary() != null
 

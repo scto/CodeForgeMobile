@@ -46,8 +46,30 @@ unverändert aus dem Mirror – die Binaries sind statisch gelinkt und laufen in
 
 Geprüft (Arbeitsumgebung, amd64): Ubuntu Base in PRoot, apt, `codeforge-env list`, `install gradle|kotlin|jdk;21`.
 
-## Offen (Phase B)
+## Werkzeug-Prozesse (Phase B)
 
-Gradle-Builds, Sprachserver, Compose-Vorschau und Plugins nutzen noch Termux-Pfade (`TermuxDevEnvironment`:
-JAVA_HOME, SDK-Root, aapt2-Override, Init-Skripte). Für Ubuntu müssen diese Aufrufer Gast-Pfade verwenden und
-Host-Dateiprüfungen über `UbuntuEnvironment.rootfs` laufen. Umschalten der Umgebung in den Einstellungen fehlt noch.
+- `CfLinuxEnvironment` (termux-shared, Java) liest die Wahl (`files/.cfm-linux`) und den Marker
+  `rootfs/.cf-installed`. `TermuxDevEnvironment` nutzt ihn: Prefix, JDK-Ordner (`java-N-openjdk-<arch>`), SDK-Root
+  (`rootfs/opt/android-sdk`) und Plugin-PATH sind im Ubuntu-Modus Host-Pfade im Rootfs. `TermuxEnvironment.prefix`,
+  `bashPath`, `termuxAapt2`, `kotlinHome` folgen.
+- Weil `files/` in PRoot unter demselben Pfad eingebunden ist, sind diese Pfade außen (Dateiprüfungen) und innen
+  (Prozesse) gültig. Gradle liegt in Ubuntu unter `/opt/codeforge/gradle`; `codeforge-env` legt zusätzlich den
+  relativen Link `/usr/opt/gradle` an, damit `LocalGradle.installedHome(prefix)` ihn findet.
+- `LinuxProcess` (core:domain) ist der zentrale Prozessstart: `LinuxProcess.builder(command, env, dir)`. Die App
+  registriert `UbuntuProcessWrapper` (terminal-engine); solange Ubuntu aktiv ist, wird jeder Start in PRoot
+  eingewickelt (`UbuntuEnvironment.wrap`): Programme im Rootfs werden zu Gast-Pfaden, `$PREFIX/bin/x` zu
+  `/usr/bin/x`, die Umgebung der Aufrufer geht ohne `LD_*`, `PROOT_*`, `PREFIX` in den Gast. `/system/…` und
+  `/apex/…` laufen immer direkt. `LinuxProcess.which` sucht Programme zusätzlich in den Linux-Verzeichnissen des
+  Rootfs.
+- Angebunden: Gradle-Builds, Signierung, Sprachserver, ProcessExecutor (Formatter u. a.), Plugin-Werkzeuge,
+  Compose-Vorschau (Daemon, kotlinc, d8, Warmup), Debug-Adapter, MCP-Server, alle `TermuxEnvironment.launchSpec`-Aufrufer.
+- Plugin-Downloads (`opt/plugin-deps`) bleiben im Termux-Prefix und werden in beiden Umgebungen genutzt.
+- Umschalten: Einstellungen → Terminal → Linux-Umgebung (Termux/Ubuntu, Ubuntu installieren).
+
+## Offen
+
+- `PreviewGlibc` (glibc-Laufzeit der Vorschau unter Termux) ist in Ubuntu überflüssig, wird aber noch geladen.
+- x2c-Prüfer (`ProcessX2cBuildChecker`) startet `gradlew` noch direkt.
+- APT-Repo `terminal-packages-codeforge`: `proot`, `libtalloc`, `libandroid-shmem` sind noch nicht enthalten; der
+  Installer fällt auf `packages-cf.termux.dev` zurück. Aufnahme in `build_codeforge_repo.sh` (Paketliste) beim
+  nächsten Repo-Build.

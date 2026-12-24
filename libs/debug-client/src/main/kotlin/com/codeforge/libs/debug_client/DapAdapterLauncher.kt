@@ -9,6 +9,7 @@
  */
 package com.codeforge.libs.debug_client
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import android.content.Context
 import android.util.Log
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
@@ -33,10 +34,9 @@ class DapAdapterLauncher @Inject constructor(
             ?: throw IllegalStateException(NO_JDK_MESSAGE)
         ensureInstalled(env)
 
-        val process = ProcessBuilder(java, "-Xshare:auto", "-cp", installDir.absolutePath, ADAPTER_CLASS)
-            .directory(installDir)
-            .also { it.environment().clear(); it.environment().putAll(env) }
-            .start()
+        val process = LinuxProcess.builder(
+            listOf(java, "-Xshare:auto", "-cp", installDir.absolutePath, ADAPTER_CLASS), env, installDir, clearEnvironment = true,
+        ).start()
         Thread({
             runCatching {
                 process.errorStream.bufferedReader().forEachLine { Log.d(TAG, it) }
@@ -55,10 +55,9 @@ class DapAdapterLauncher @Inject constructor(
 
         val src = File(dir, "$ADAPTER_CLASS.java").apply { writeBytes(source) }
         val javac = findExecutable("javac", env) ?: throw IllegalStateException(NO_JDK_MESSAGE)
-        val proc = ProcessBuilder(javac, "-encoding", "UTF-8", "-d", dir.absolutePath, src.absolutePath)
-            .redirectErrorStream(true)
-            .also { it.environment().clear(); it.environment().putAll(env) }
-            .start()
+        val proc = LinuxProcess.builder(
+            listOf(javac, "-encoding", "UTF-8", "-d", dir.absolutePath, src.absolutePath), env, clearEnvironment = true,
+        ).redirectErrorStream(true).start()
         val output = proc.inputStream.bufferedReader().readText()
         if (!proc.waitFor(90, TimeUnit.SECONDS)) {
             proc.destroyForcibly()

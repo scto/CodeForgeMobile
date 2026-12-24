@@ -102,6 +102,9 @@ interface TermuxEnvironmentRepository {
     /** Ob Ubuntu (PRoot) vollständig eingerichtet ist. */
     fun isUbuntuInstalled(): Boolean = false
 
+    /** Ob die Termux-Umgebung (Bootstrap) eingerichtet ist – unabhängig von der aktiven Umgebung. */
+    fun isTermuxInstalled(): Boolean = isBootstrapInstalled()
+
     /**
      * Richtet Ubuntu (PRoot) ein: PRoot laden, Ubuntu-Base-Rootfs laden (SHA-256 aus Canonicals SHA256SUMS),
      * entpacken, konfigurieren, Basispakete per apt. Fortschritt wie bei SDK-Installationen (mit Download-Stand).

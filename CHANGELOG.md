@@ -11,6 +11,16 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Ubuntu (PRoot) für Builds, Sprachserver, Vorschau und Plugins** – Ist Ubuntu aktiv, laufen Gradle-Builds,
+  Sprachserver, Compose-Vorschau (kotlinc, d8), Signierung (keytool/apksigner), Debug-Adapter, MCP-Server und
+  Plugin-Werkzeuge im Ubuntu-Rootfs. Zentrale Pfade (SDK, JDK, aapt2, Kotlin, Gradle) zeigen dort ins Rootfs; da der
+  App-Ordner in PRoot unter demselben Pfad eingebunden ist, gelten sie innen und außen. Android-Systemprogramme
+  (logcat, adb vom System) laufen weiter direkt. Plugin-Anforderungen (`pkg`) werden in Ubuntu per apt installiert. /
+  Builds, language servers, Compose preview and plugin tools run inside Ubuntu when it is active.
+- **Einstellungen → Terminal → Linux-Umgebung** – Termux oder Ubuntu umschalten, Ubuntu nachträglich installieren
+  (mit Fortschritt). / Switch between Termux and Ubuntu and install Ubuntu from the terminal settings.
+
 ## [3.15.20] - 2026-12-22
 
 ### Hinzugefügt

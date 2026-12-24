@@ -3797,4 +3797,12 @@
     <string name="ob_env_detected_ubuntu">Ubuntu 24.04 klar</string>
     <string name="ob_linux_hint">Kun det valgte miljø installeres. Dine værktøjer (JDK, SDK, Gradle …) installeres i det.</string>
     <string name="ob_linux_ubuntu_text">Fuld Ubuntu med glibc og apt. JDK fra Ubuntu-arkivet, Gradle og Kotlin som officielle distributioner, Android-værktøjer som statiske aarch64-builds.</string>
+    <string name="settings_linux_env">Linux-miljø</string>
+    <string name="settings_linux_env_text">Terminal, codeforge-env, Gradle-builds, sprogservere, Compose-forhåndsvisning og plugin-værktøjer kører i det valgte miljø. Ubuntu kører via PRoot (glibc, apt).</string>
+    <string name="settings_linux_env_termux">Termux</string>
+    <string name="settings_linux_env_ubuntu">Ubuntu 24.04</string>
+    <string name="settings_linux_env_install_ubuntu">Installer Ubuntu</string>
+    <string name="settings_linux_env_ubuntu_active">Ubuntu er aktiv. Nye terminaler og processer starter i Ubuntu.</string>
+    <string name="settings_linux_env_termux_active">Termux er aktiv.</string>
+    <string name="settings_linux_env_termux_pending">Termux sættes op, næste gang du åbner terminalen.</string>
 </resources>

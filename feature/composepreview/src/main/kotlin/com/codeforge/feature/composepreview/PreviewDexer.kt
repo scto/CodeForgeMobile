@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.composepreview
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
@@ -34,7 +35,7 @@ internal class PreviewDexer {
     /** Schneller Weg: D8 im warmen Daemon; `null` bei jedem Problem (dann Einzelprozess). */
     private suspend fun dexWarm(classFiles: List<File>, outputDir: File, d8BinaryPath: String): DexResult? {
         val d8Jar = File(File(d8BinaryPath).parentFile, "lib/d8.jar").takeIf { it.isFile } ?: return null
-        val kotlinLib = File(TermuxEnvironment.prefix, "opt/kotlin/lib").takeIf { File(it, "kotlin-compiler.jar").isFile } ?: return null
+        val kotlinLib = File(TermuxEnvironment.kotlinHome, "lib").takeIf { File(it, "kotlin-compiler.jar").isFile } ?: return null
         val args = listOf("--min-api", "26", "--debug", "--output", outputDir.absolutePath) + classFiles.map { it.absolutePath }
         val run = KotlincDaemon.shared.dex(kotlinLib, d8Jar, args, 120_000L) ?: return null
         KotlincWarmupStore.shared.rememberD8(d8Jar)
@@ -42,8 +43,8 @@ internal class PreviewDexer {
         return if (run.exitCode == 0 && dexFile != null) DexResult(true, dexFile, run.output) else null
     }
 
-    private fun dexProcess(classFiles: List<File>, outputDir: File, d8BinaryPath: String): DexResult {
-        return try {
+    private fun dexProcess(classFiles: List<File>, outputDir: File, d8BinaryPath: String): DexResult =
+        try {
             val command = buildList {
                 add(d8BinaryPath)
                 // minSdk der App = 26: weniger Desugaring-Arbeit; Debug-Modus spart Optimierungsläufe.
@@ -57,14 +58,14 @@ internal class PreviewDexer {
             }
 
             // d8 ist ein Shell-Skript und braucht `java` im PATH bzw. JAVA_HOME (Termux-Umgebung, wie kotlinc).
-            val builder = ProcessBuilder(command)
-                .redirectErrorStream(true)
-                .redirectInput(File("/dev/null"))
             // JAVA_HOME/bin zuerst im PATH: unabhängig davon, ob update-alternatives `java` verlinkt hat
             // (gilt für jedes installierte JDK – 17, 21, 25; es wird das höchste installierte gewählt).
             val javaHome = TermuxEnvironment.environment()["JAVA_HOME"]
-            builder.environment().putAll(TermuxEnvironment.environment(extraPath = listOfNotNull(javaHome?.let { "$it/bin" })))
-            val process = builder.start()
+            val env = TermuxEnvironment.environment(extraPath = listOfNotNull(javaHome?.let { "$it/bin" }))
+            val process = LinuxProcess.builder(command, env)
+                .redirectErrorStream(true)
+                .redirectInput(File("/dev/null"))
+                .start()
 
             val output = process.inputStream.bufferedReader().readText()
             val exitCode = process.waitFor()
@@ -75,5 +76,4 @@ internal class PreviewDexer {
             val defaultMessage = Res.string(R.string.composepreview_d8_konnte_nicht_gestartet_werden)
             DexResult(success = false, dexFile = null, errorOutput = e.message ?: defaultMessage)
         }
-    }
 }

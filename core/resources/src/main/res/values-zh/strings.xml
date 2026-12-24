@@ -3779,4 +3779,12 @@
     <string name="ob_env_detected_ubuntu">Ubuntu 24.04 已就绪</string>
     <string name="ob_linux_hint">只安装所选的环境，你的工具（JDK、SDK、Gradle……）都装在其中。</string>
     <string name="ob_linux_ubuntu_text">带 glibc 和 apt 的完整 Ubuntu。JDK 来自 Ubuntu 仓库，Gradle 和 Kotlin 为官方发行版，Android 工具为静态 aarch64 构建。</string>
+    <string name="settings_linux_env">Linux 环境</string>
+    <string name="settings_linux_env_text">终端、codeforge-env、Gradle 构建、语言服务器、Compose 预览和插件工具都在所选环境中运行。Ubuntu 通过 PRoot 运行（glibc、apt）。</string>
+    <string name="settings_linux_env_termux">Termux</string>
+    <string name="settings_linux_env_ubuntu">Ubuntu 24.04</string>
+    <string name="settings_linux_env_install_ubuntu">安装 Ubuntu</string>
+    <string name="settings_linux_env_ubuntu_active">Ubuntu 已启用。新的终端和进程将在 Ubuntu 中启动。</string>
+    <string name="settings_linux_env_termux_active">Termux 已启用。</string>
+    <string name="settings_linux_env_termux_pending">下次打开终端时将设置 Termux。</string>
 </resources>

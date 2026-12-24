@@ -8,6 +8,7 @@
 package com.codeforge.libs.terminal_engine
 
 import com.codeforge.shared.termux.TermuxConstants
+import com.codeforge.shared.termux.shell.command.environment.CfLinuxEnvironment
 import com.codeforge.shared.termux.shell.command.environment.TermuxDevEnvironment
 import com.codeforge.core.domain.repository.LinuxDistro
 import java.io.File
@@ -27,7 +28,7 @@ object TermuxEnvironment {
     const val SDK_SCRIPT_NAME = "codeforge-env"
 
     /** Termux-`$PREFIX`. */
-    val prefix: String get() = TermuxConstants.TERMUX_PREFIX_DIR_PATH
+    val prefix: String get() = CfLinuxEnvironment.prefix()
     /** Termux-`$HOME`. */
     val home: String get() = TermuxConstants.TERMUX_HOME_DIR_PATH
 
@@ -40,11 +41,16 @@ object TermuxEnvironment {
     /** `ANDROID_USER_HOME` (`$HOME/.android`, u. a. `debug.keystore`). */
     val androidUserHome: String get() = TermuxDevEnvironment.getAndroidUserHome()
     /** aapt2 aus dem Termux-Paket `aapt2` (Rückfall ohne build-tools). */
-    val termuxAapt2: String get() = "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/aapt2"
+    /** Kotlin-Compiler-Verzeichnisse der aktiven Umgebung: Termux `$PREFIX/opt/kotlin`, Ubuntu `/opt/codeforge/kotlinc`. */
+    val kotlinHome: File get() =
+        if (UbuntuEnvironment.isActive) File(UbuntuEnvironment.rootfs, "opt/codeforge/kotlinc") else File(prefix, "opt/kotlin")
+
+    val termuxAapt2: String get() = "$prefix/bin/aapt2"
     /** Pfad des SDK-Skripts `codeforge-env`. */
-    val sdkScriptPath: String get() = "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/$SDK_SCRIPT_NAME"
+    val sdkScriptPath: String get() =
+        if (UbuntuEnvironment.isActive) "$prefix/local/bin/$SDK_SCRIPT_NAME" else "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/$SDK_SCRIPT_NAME"
     /** Pfad der Bash. */
-    val bashPath: String get() = "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/bash"
+    val bashPath: String get() = "$prefix/bin/bash"
 
     /**
      * Ob die aktive Linux-Umgebung bereit ist: bei Ubuntu (PRoot) das Rootfs, sonst das Termux-Bootstrap.
@@ -57,10 +63,11 @@ object TermuxEnvironment {
     }
 
     /** Ob das Termux-Bootstrap installiert ist (Bash vorhanden). */
-    fun isTermuxInstalled(): Boolean = File(bashPath).isFile
+    fun isTermuxInstalled(): Boolean = File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "bash").isFile
 
     /** Basis-Umgebung der Termux-Shell; [extraPath] wird dem PATH vorangestellt. */
     fun environment(extraPath: List<String> = emptyList(), systemPath: String = System.getenv("PATH").orEmpty()): Map<String, String> {
+        if (UbuntuEnvironment.isActive) return ubuntuEnvironment(extraPath)
         // $PREFIX/tmp fehlt in frischen Bootstraps; Gradle/JVM brechen sonst ab
         // ("java.io.tmpdir is set to a directory that doesn't exist").
         runCatching { File(TermuxConstants.TERMUX_TMP_PREFIX_DIR_PATH).mkdirs() }
@@ -85,6 +92,21 @@ object TermuxEnvironment {
         return env
     }
 
+    // Ubuntu (PRoot): Linux-Pfade im Gast, SDK/JDK als Host-Pfade im Rootfs (innen wie außen gültig).
+    private fun ubuntuEnvironment(extraPath: List<String>): Map<String, String> {
+        val env = linkedMapOf(
+            "HOME" to home.also { runCatching { File(it).mkdirs() } },
+            "TMPDIR" to "/tmp",
+            "PATH" to UbuntuEnvironment.guestPath(extraPath + TermuxDevEnvironment.getSdkPathEntries()),
+            "LANG" to "C.UTF-8",
+            "TERM" to "xterm-256color",
+            "CODEFORGE_LINUX" to "ubuntu",
+        )
+        TermuxDevEnvironment.putEnvironment(env, false)
+        env.remove("TERMUX_PKG_NO_MIRROR_SELECT")
+        return env
+    }
+
     /** Bibliothek von termux-exec (wie `login` sie setzt) oder `null`, wenn das Paket fehlt. */
     fun termuxExecPreload(): String? =
         listOf("libtermux-exec-ld-preload.so", "libtermux-exec.so")
@@ -98,8 +120,8 @@ object TermuxEnvironment {
         workingDirectory: String = home,
         extraPath: List<String> = emptyList(),
     ): ShellLaunchSpec = if (UbuntuEnvironment.isActive) {
-        // Ubuntu (PRoot): dieselben Aufrufe laufen im Rootfs; die Termux-Bash wird zur Ubuntu-Bash.
-        UbuntuEnvironment.launchSpec(command.mapIndexed { i, c -> if (i == 0 && c == bashPath) "/bin/bash" else c }, workingDirectory, extraPath)
+        // Ubuntu (PRoot): dieselben Aufrufe laufen im Rootfs.
+        UbuntuEnvironment.wrap(command, environment(extraPath), workingDirectory)
     } else {
         ShellLaunchSpec(command, environment(extraPath), workingDirectory)
     }

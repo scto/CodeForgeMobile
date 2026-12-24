@@ -48,7 +48,8 @@ class LspServerResolverImpl internal constructor(
         contributionRepository,
         lspSettings,
         TermuxEnvironment.home,
-        File(TermuxEnvironment.prefix, RequirementPolicy.DEPS_SUBDIR),
+        // Plugin-Downloads liegen für beide Umgebungen im Termux-Prefix (in Ubuntu unter demselben Pfad eingebunden).
+        File(com.codeforge.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH, RequirementPolicy.DEPS_SUBDIR),
         { configRepository.config.value },
         { LocalGradle.installedHome(File(TermuxEnvironment.prefix), File(TermuxEnvironment.gradleUserHome)) },
         { TermuxEnvironment.environment(configRepository.config.value.extraPath) },

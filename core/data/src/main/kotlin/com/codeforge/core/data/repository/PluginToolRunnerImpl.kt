@@ -1,5 +1,6 @@
 package com.codeforge.core.data.repository
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.core.domain.extension.expand
 import com.codeforge.core.common.io.ArchiveUtils
 import com.codeforge.core.common.io.FileDownloader
@@ -232,13 +233,12 @@ class PluginToolRunnerImpl internal constructor(
             return StreamResult(127)
         }
         val process = try {
-            ProcessBuilder(listOf(executable) + command.drop(1))
-                .directory(workDir)
+            // Aktive Linux-Umgebung: in Ubuntu eingewickelt (die Termux-Variablen entfernt der Wrapper im Gast).
+            LinuxProcess.builder(listOf(executable) + command.drop(1), withExtraEnv(termuxEnvironment(), extraEnv), workDir)
                 .redirectErrorStream(true)
                 // stdin bleibt ein gültiger Deskriptor (/dev/null): ein geschlossener fd 0 verschiebt
                 // die Nummern der von apt geöffneten Deskriptoren (fdsan-Abbruch, Exit 134).
                 .redirectInput(File("/dev/null"))
-                .also { it.environment().putAll(withExtraEnv(termuxEnvironment(), extraEnv)) }
                 .start()
         } catch (e: Exception) {
             send(ToolRunEvent.Line("Start fehlgeschlagen: ${e.message}"))
@@ -360,12 +360,9 @@ class PluginToolRunnerImpl internal constructor(
     }
 
     // [extraPath]: Suchpfad der Toolchains (API 6), wird zuerst durchsucht.
+    // In Ubuntu (PRoot) sucht LinuxProcess zusätzlich in den Linux-Verzeichnissen des Rootfs.
     private fun resolve(program: String, extraPath: String? = null): String? =
-        if (program.startsWith("/")) program.takeIf { File(it).canExecute() }
-        else (extraPath.orEmpty().split(':') + listOf("$TERMUX_PREFIX/bin") + System.getenv("PATH").orEmpty().split(':'))
-            .filter { it.isNotEmpty() }
-            .map { File(it, program) }
-            .firstOrNull { it.isFile && it.canExecute() }?.absolutePath
+        LinuxProcess.which(program, extraPath.orEmpty().split(':') + listOf("$TERMUX_PREFIX/bin") + System.getenv("PATH").orEmpty().split(':'))
 
     /** Ob das Programm im Termux-`bin` oder im `PATH` ausführbar ist. */
     internal fun isAvailable(program: String): Boolean = resolve(program) != null

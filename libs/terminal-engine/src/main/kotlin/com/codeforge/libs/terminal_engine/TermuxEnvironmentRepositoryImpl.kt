@@ -23,6 +23,8 @@ class TermuxEnvironmentRepositoryImpl @Inject constructor(
 
     override fun isBootstrapInstalled(): Boolean = TermuxEnvironment.isBootstrapInstalled()
 
+    override fun isTermuxInstalled(): Boolean = TermuxEnvironment.isTermuxInstalled()
+
     override suspend fun installSdkScript(): Result<Unit> = withContext(Dispatchers.IO) {
         ScriptInstaller(context).install()
     }

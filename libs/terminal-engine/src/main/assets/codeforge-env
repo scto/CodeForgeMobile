@@ -1800,6 +1800,8 @@ if [ "$CF_DISTRO" = ubuntu ]; then
     rm -f "$OPT_DIR/codeforge/gradle"
     ln -s "gradle-$v" "$OPT_DIR/codeforge/gradle"
     ln -sfn "$OPT_DIR/codeforge/gradle/bin/gradle" /usr/local/bin/gradle
+    # Relativ, damit der Pfad auch außerhalb von PRoot (Host-Sicht der App auf das Rootfs) stimmt.
+    mkdir -p /usr/opt && rm -rf /usr/opt/gradle && ln -s ../../opt/codeforge/gradle /usr/opt/gradle
     rm -f "$zip"
   }
 

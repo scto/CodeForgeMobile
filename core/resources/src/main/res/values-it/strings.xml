@@ -3771,4 +3771,12 @@
     <string name="ob_env_detected_ubuntu">Ubuntu 24.04 pronto</string>
     <string name="ob_linux_hint">Viene installato solo l’ambiente scelto. I tuoi strumenti (JDK, SDK, Gradle…) vanno lì.</string>
     <string name="ob_linux_ubuntu_text">Ubuntu completo con glibc e apt. JDK dall’archivio Ubuntu, Gradle e Kotlin ufficiali, strumenti Android in build aarch64 statiche.</string>
+    <string name="settings_linux_env">Ambiente Linux</string>
+    <string name="settings_linux_env_text">Terminale, codeforge-env, build Gradle, server di linguaggio, anteprima Compose e strumenti dei plugin girano nell\'ambiente scelto. Ubuntu gira tramite PRoot (glibc, apt).</string>
+    <string name="settings_linux_env_termux">Termux</string>
+    <string name="settings_linux_env_ubuntu">Ubuntu 24.04</string>
+    <string name="settings_linux_env_install_ubuntu">Installa Ubuntu</string>
+    <string name="settings_linux_env_ubuntu_active">Ubuntu è attivo. Nuovi terminali e processi partono in Ubuntu.</string>
+    <string name="settings_linux_env_termux_active">Termux è attivo.</string>
+    <string name="settings_linux_env_termux_pending">Termux verrà configurato alla prossima apertura del terminale.</string>
 </resources>
