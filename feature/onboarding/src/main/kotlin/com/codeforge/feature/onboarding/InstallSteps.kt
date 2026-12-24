@@ -223,8 +223,9 @@ private fun CurrentItem(item: QueueItem) {
     }
 }
 
+/** Download-Stand: Größe, Geschwindigkeit, Restzeit. */
 @Composable
-private fun DownloadLine(d: com.codeforge.core.domain.model.DownloadStats) {
+internal fun DownloadLine(d: com.codeforge.core.domain.model.DownloadStats) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
         Text(DownloadFormat.progress(d), style = monoSmall(), color = CfColors.text, modifier = Modifier.weight(1f))
         if (d.bytesPerSecond > 0) {

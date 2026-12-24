@@ -72,10 +72,14 @@ class TerminalSessionRepositoryImpl @Inject constructor(
                 )
             }
 
-            val homeDir = File(TermuxEnvironment.home).apply { mkdirs() }
-            val shellPath = TermuxEnvironment.bashPath
-            val argv = arrayOf(shellPath, "-l") // Login-Shell (lädt profile.d/codeforge-android.sh)
-            val env = TermuxEnvironment.environment().map { (k, v) -> "$k=$v" }.toTypedArray()
+            val ubuntu = UbuntuShellProvider.loginShell(TermuxEnvironment.home)
+            val homeDir = File(ubuntu?.workingDirectory ?: TermuxEnvironment.home).apply { mkdirs() }
+            val shellPath = ubuntu?.executable ?: TermuxEnvironment.bashPath
+            // Login-Shell (lädt profile.d/codeforge-android.sh); in Ubuntu über proot.
+            val argv = ubuntu?.let { arrayOf(it.executable, *it.arguments) } ?: arrayOf(shellPath, "-l")
+            val envMap = ubuntu?.let { mapOf("PATH" to "/system/bin", "ANDROID_ROOT" to "/system", "ANDROID_DATA" to "/data") + it.environment }
+                ?: TermuxEnvironment.environment()
+            val env = envMap.map { (k, v) -> "$k=$v" }.toTypedArray()
 
             withContext(Dispatchers.Main) {
                 val newSession = TerminalSession(

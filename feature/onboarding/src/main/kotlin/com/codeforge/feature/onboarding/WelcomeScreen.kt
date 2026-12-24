@@ -239,12 +239,12 @@ private fun LinuxPage(selected: LinuxEnvironment, onSelect: (LinuxEnvironment) -
         )
         LinuxCard(
             title = stringRes(R.string.ob_linux_ubuntu),
-            badge = stringRes(R.string.ob_soon),
+            badge = stringRes(R.string.ob_beta),
             text = stringRes(R.string.ob_linux_ubuntu_text),
             meta = stringRes(R.string.ob_linux_ubuntu_meta),
             selected = selected == LinuxEnvironment.UBUNTU,
-            enabled = false,
-            onClick = {},
+            enabled = true,
+            onClick = { onSelect(LinuxEnvironment.UBUNTU) },
         )
         Text(stringRes(R.string.ob_linux_hint), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
     }

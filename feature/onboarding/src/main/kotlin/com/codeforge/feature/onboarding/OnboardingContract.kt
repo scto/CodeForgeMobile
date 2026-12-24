@@ -13,7 +13,7 @@ enum class WelcomePage { PRIVACY, WELCOME, TERMINAL, AGENT, BUILD, LINUX, READY 
 enum class LinuxEnvironment { TERMUX, UBUNTU }
 
 /** Einrichtung der Umgebung: Termux-Bootstrap entpacken → Setup-Skript → Versionsliste laden. */
-enum class BootstrapPhase { IDLE, EXTRACTING, SCRIPT, CATALOG, DONE, FAILED }
+enum class BootstrapPhase { IDLE, DOWNLOADING, EXTRACTING, SCRIPT, CATALOG, DONE, FAILED }
 
 /** Farbwahl im Onboarding. */
 enum class ThemeChoice { SYSTEM, DARK, LIGHT, DYNAMIC }
@@ -38,6 +38,9 @@ data class OnboardingUiState(
     val notificationPermissionGranted: Boolean = false,
     val bootstrapPhase: BootstrapPhase = BootstrapPhase.IDLE,
     val bootstrapError: String? = null,
+    val bootstrapPercent: Int = 0,
+    val bootstrapMessage: String = "",
+    val bootstrapDownload: com.codeforge.core.domain.model.DownloadStats? = null,
     val architecture: String = "",
     val sdkRoot: String = "",
     val storage: StorageInfo = StorageInfo(),

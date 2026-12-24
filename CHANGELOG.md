@@ -41,6 +41,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **Ubuntu 24.04 per PRoot** (Beta, Ergänzung zur Termux-Umgebung) – im Onboarding wählbar; installiert wird nur die
+  gewählte Umgebung. PRoot aus Termux-Paketen, Ubuntu Base 24.04.x von Canonical (SHA-256 geprüft), Entpacken mit
+  Fortschritt, Geschwindigkeit und Restzeit, Basispakete per apt. Terminal und `codeforge-env` laufen in Ubuntu
+  (JDK aus dem Ubuntu-Archiv, Gradle und Kotlin als offizielle Distributionen, statische SDK-/NDK-Werkzeuge aus dem
+  Mirror). Builds und Sprachserver in Ubuntu folgen. Details `docs/dev/ubuntu-proot.md`. / Ubuntu 24.04 via PRoot as an
+  alternative environment in onboarding, terminal and codeforge-env.
 - **Download-Geschwindigkeit und Restzeit** – `codeforge-env` meldet bei Downloads Größe, Geschwindigkeit (gleitendes
   5-Sekunden-Fenster) und Restzeit (`CFSDK|DL|…`, im Text „12.3 MB / 85.0 MB · 3.2 MB/s · noch 0:23“); Onboarding und
   SDK-Manager zeigen sie an. / Download speed and remaining time in codeforge-env and the install UI.

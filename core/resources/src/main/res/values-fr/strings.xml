@@ -3688,9 +3688,7 @@
     <string name="ob_linux_termux_text">Paquets Android natifs du dépôt de CodeForge. Rapide, léger et prêt. Outils du SDK Android en builds aarch64.</string>
     <string name="ob_linux_termux_meta">Inclus dans l’appli · pkg / apt</string>
     <string name="ob_linux_ubuntu">Ubuntu 24.04 LTS (PRoot)</string>
-    <string name="ob_linux_ubuntu_text">Ubuntu complet avec glibc : les binaires officiels du SDK de Google et les paquets ARM64 d’Ubuntu fonctionnent directement. En complément de Termux.</string>
     <string name="ob_linux_ubuntu_meta">~30 Mo à télécharger · ~120 Mo installés · apt</string>
-    <string name="ob_linux_hint">Ubuntu arrive comme second environnement. Vous pourrez l’installer plus tard dans les réglages – Termux reste disponible.</string>
     <string name="ob_ready_title">Tout est prêt</string>
     <string name="ob_ready_text">Nous allons maintenant installer l’environnement Linux. Construisons quelque chose.</string>
     <string name="ob_ready_p1">Ensuite : quelques autorisations, puis les outils</string>
@@ -3780,4 +3778,11 @@
     <string name="ob_install_text">%1$d sur %2$d terminés. S’exécute en arrière-plan – vous pouvez quitter cet écran ou changer d’appli ; la progression reste dans la notification.</string>
     <string name="ob_install_notification">Installation %1$d/%2$d : %3$s</string>
     <string name="ob_install_remaining">encore %1$s</string>
+    <string name="ob_beta">Bêta</string>
+    <string name="ob_boot_download">Téléchargement</string>
+    <string name="ob_boot_title_ubuntu">Installation d’Ubuntu</string>
+    <string name="ob_boot_text_ubuntu">Téléchargement de PRoot et d’Ubuntu 24.04, vérification des sommes de contrôle, décompression et paquets de base. Seul Ubuntu est installé – pas Termux.</string>
+    <string name="ob_env_detected_ubuntu">Ubuntu 24.04 prêt</string>
+    <string name="ob_linux_hint">Seul l’environnement choisi est installé. Vos outils (JDK, SDK, Gradle…) y sont installés.</string>
+    <string name="ob_linux_ubuntu_text">Ubuntu complet avec glibc et apt. JDK de l’archive Ubuntu, Gradle et Kotlin officiels, outils Android en builds aarch64 statiques.</string>
 </resources>

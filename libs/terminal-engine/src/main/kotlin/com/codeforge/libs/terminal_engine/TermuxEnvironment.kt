@@ -9,6 +9,7 @@ package com.codeforge.libs.terminal_engine
 
 import com.codeforge.shared.termux.TermuxConstants
 import com.codeforge.shared.termux.shell.command.environment.TermuxDevEnvironment
+import com.codeforge.core.domain.repository.LinuxDistro
 import java.io.File
 
 /**
@@ -45,8 +46,18 @@ object TermuxEnvironment {
     /** Pfad der Bash. */
     val bashPath: String get() = "${TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH}/bash"
 
+    /**
+     * Ob die aktive Linux-Umgebung bereit ist: bei Ubuntu (PRoot) das Rootfs, sonst das Termux-Bootstrap.
+     * Nur für Termux selbst: [isTermuxInstalled].
+     */
+    fun isBootstrapInstalled(): Boolean = if (UbuntuEnvironment.active == LinuxDistro.UBUNTU) {
+        UbuntuEnvironment.isInstalled()
+    } else {
+        isTermuxInstalled()
+    }
+
     /** Ob das Termux-Bootstrap installiert ist (Bash vorhanden). */
-    fun isBootstrapInstalled(): Boolean = File(bashPath).isFile
+    fun isTermuxInstalled(): Boolean = File(bashPath).isFile
 
     /** Basis-Umgebung der Termux-Shell; [extraPath] wird dem PATH vorangestellt. */
     fun environment(extraPath: List<String> = emptyList(), systemPath: String = System.getenv("PATH").orEmpty()): Map<String, String> {
@@ -86,7 +97,12 @@ object TermuxEnvironment {
         command: List<String>,
         workingDirectory: String = home,
         extraPath: List<String> = emptyList(),
-    ): ShellLaunchSpec = ShellLaunchSpec(command, environment(extraPath), workingDirectory)
+    ): ShellLaunchSpec = if (UbuntuEnvironment.isActive) {
+        // Ubuntu (PRoot): dieselben Aufrufe laufen im Rootfs; die Termux-Bash wird zur Ubuntu-Bash.
+        UbuntuEnvironment.launchSpec(command.mapIndexed { i, c -> if (i == 0 && c == bashPath) "/bin/bash" else c }, workingDirectory, extraPath)
+    } else {
+        ShellLaunchSpec(command, environment(extraPath), workingDirectory)
+    }
 
     /** Startbeschreibung für ein Shell-Skript über `bash -lc`. */
     fun shellScriptSpec(script: String, workingDirectory: String = home): ShellLaunchSpec =

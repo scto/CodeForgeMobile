@@ -3840,9 +3840,7 @@
     <string name="ob_linux_termux_text">Native Android packages from CodeForge’s own repository. Fast, small and ready now. Android SDK tools as aarch64 builds.</string>
     <string name="ob_linux_termux_meta">Included in the app · pkg / apt</string>
     <string name="ob_linux_ubuntu">Ubuntu 24.04 LTS (PRoot)</string>
-    <string name="ob_linux_ubuntu_text">Full Ubuntu with glibc, so Google’s official SDK binaries and Ubuntu’s ARM64 packages run directly. Added alongside Termux.</string>
     <string name="ob_linux_ubuntu_meta">~30 MB download · ~120 MB installed · apt</string>
-    <string name="ob_linux_hint">Ubuntu is being added as a second environment. You can set it up later in the settings – Termux stays available.</string>
     <string name="ob_ready_title">You’re all set</string>
     <string name="ob_ready_text">Next we set up the Linux environment. Let’s build something.</string>
     <string name="ob_ready_p1">Next: a few permissions, then tool setup</string>
@@ -3932,4 +3930,11 @@
     <string name="ob_install_text">%1$d of %2$d complete. Runs in the background – you can leave this screen or switch apps; progress stays in the notification.</string>
     <string name="ob_install_notification">Setup %1$d/%2$d: %3$s</string>
     <string name="ob_install_remaining">%1$s left</string>
+    <string name="ob_beta">Beta</string>
+    <string name="ob_boot_download">Download</string>
+    <string name="ob_boot_title_ubuntu">Setting up Ubuntu</string>
+    <string name="ob_boot_text_ubuntu">Downloading PRoot and Ubuntu 24.04, checking the checksums, unpacking and installing the base packages. Only Ubuntu is installed – not Termux.</string>
+    <string name="ob_env_detected_ubuntu">Ubuntu 24.04 ready</string>
+    <string name="ob_linux_hint">Only the environment you pick is installed. Your tools (JDK, SDK, Gradle …) go into it.</string>
+    <string name="ob_linux_ubuntu_text">Full Ubuntu with glibc and apt. JDK from the Ubuntu archive, Gradle and Kotlin as official distributions, Android tools as static aarch64 builds.</string>
 </resources>

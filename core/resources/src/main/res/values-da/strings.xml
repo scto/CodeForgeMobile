@@ -3700,9 +3700,7 @@
     <string name="ob_linux_termux_text">Native Android-pakker fra CodeForges eget repository. Hurtigt, lille og klar nu. Android SDK-værktøjer som aarch64-builds.</string>
     <string name="ob_linux_termux_meta">Inkluderet i appen · pkg / apt</string>
     <string name="ob_linux_ubuntu">Ubuntu 24.04 LTS (PRoot)</string>
-    <string name="ob_linux_ubuntu_text">Fuld Ubuntu med glibc, så Googles officielle SDK-programmer og Ubuntus ARM64-pakker kører direkte. Supplerer Termux.</string>
     <string name="ob_linux_ubuntu_meta">~30 MB download · ~120 MB installeret · apt</string>
-    <string name="ob_linux_hint">Ubuntu tilføjes som andet miljø. Du kan opsætte det senere i indstillingerne – Termux forbliver tilgængelig.</string>
     <string name="ob_ready_title">Du er klar</string>
     <string name="ob_ready_text">Nu opsætter vi Linux-miljøet. Lad os bygge noget.</string>
     <string name="ob_ready_p1">Næste: et par tilladelser, derefter værktøjerne</string>
@@ -3792,4 +3790,11 @@
     <string name="ob_install_text">%1$d af %2$d færdige. Kører i baggrunden – du kan forlade skærmen eller skifte app; fremskridtet vises i notifikationen.</string>
     <string name="ob_install_notification">Opsætning %1$d/%2$d: %3$s</string>
     <string name="ob_install_remaining">%1$s tilbage</string>
+    <string name="ob_beta">Beta</string>
+    <string name="ob_boot_download">Download</string>
+    <string name="ob_boot_title_ubuntu">Ubuntu opsættes</string>
+    <string name="ob_boot_text_ubuntu">PRoot og Ubuntu 24.04 hentes, kontrolsummer tjekkes, pakkes ud og basispakker installeres. Kun Ubuntu installeres – ikke Termux.</string>
+    <string name="ob_env_detected_ubuntu">Ubuntu 24.04 klar</string>
+    <string name="ob_linux_hint">Kun det valgte miljø installeres. Dine værktøjer (JDK, SDK, Gradle …) installeres i det.</string>
+    <string name="ob_linux_ubuntu_text">Fuld Ubuntu med glibc og apt. JDK fra Ubuntu-arkivet, Gradle og Kotlin som officielle distributioner, Android-værktøjer som statiske aarch64-builds.</string>
 </resources>

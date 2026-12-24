@@ -76,6 +76,18 @@ set -u
 MACHINE=0
 if [ "${1:-}" = "--machine" ]; then MACHINE=1; shift; fi
 
+# ---------- Distribution ----------
+# Dasselbe Skript läuft in der Termux-Umgebung und in Ubuntu (PRoot, Ergänzung zu Termux). In Ubuntu gelten
+# Linux-Pfade (/usr, /opt/android-sdk, /usr/lib/jvm) und Pakete kommen aus dem Ubuntu-Archiv. Die SDK-Werkzeuge aus dem
+# Mirror (aapt2, adb, zipalign …) sind statisch gelinkt und laufen in beiden Umgebungen.
+CF_DISTRO=termux
+if [ -r /etc/os-release ] && grep -q '^ID=ubuntu' /etc/os-release 2>/dev/null; then
+  CF_DISTRO=ubuntu
+  PREFIX=/usr
+  HOME="${HOME:-/root}"
+  export TMPDIR="${TMPDIR:-/tmp}"
+  CODEFORGE_SDK_ROOT="${CODEFORGE_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}"
+fi
 PREFIX="${PREFIX:-@TERMUX_PREFIX@}"
 HOME="${HOME:-@TERMUX_HOME@}"
 # SDK-Root: CODEFORGE_SDK_ROOT > ANDROID_SDK_ROOT/ANDROID_HOME aus $PREFIX/etc/codeforge-environment.properties
@@ -102,6 +114,7 @@ TMP="${TMPDIR:-$PREFIX/tmp}"
 mkdir -p "$TMP" 2>/dev/null || true   # $PREFIX/tmp fehlt in frischen Bootstraps (JVM/Gradle brauchen es)
 ENV_FILE="$PREFIX/etc/profile.d/codeforge-android.sh"
 JVM_DIR="$PREFIX/lib/jvm"
+if [ "$CF_DISTRO" = ubuntu ]; then ENV_FILE=/etc/profile.d/codeforge-android.sh; fi
 LOG_DIR="$HOME/.codeforge/logs"
 LOG_FILE="$LOG_DIR/setup-$(date +%Y-%m-%d).log"
 CURRENT_SETUP_RETRY_CMD=""
@@ -168,6 +181,7 @@ fi
 # ---------- Toolchains (Flutter, Rust) ----------
 # Gespiegelt in $TOOLS_REPO (SHA-256 fest hinterlegt = GitHubs digest), Ausweich-URL beim Upstream.
 OPT_DIR="$PREFIX/opt"
+[ "$CF_DISTRO" = ubuntu ] && OPT_DIR=/opt
 FLUTTER_VER=3.47.8
 FLUTTER_TAG="flutter-$FLUTTER_VER-android-arm64-r1"
 FLUTTER_SHA=10062fb7fd7b54aed888e2104d4afeeb91436b3d33e1658ac7e1bc65a7d80f78
@@ -1742,6 +1756,82 @@ do_doctor() {
 }
 
 remove_legacy_ndk_bundle
+# ---------- Ubuntu (PRoot): Paketquelle Ubuntu-Archiv ----------
+if [ "$CF_DISTRO" = ubuntu ]; then
+  # /usr/lib/jvm/java-21-openjdk-arm64 (Ubuntu hängt die Architektur an)
+  jdk_home() {
+    local d
+    for d in "$JVM_DIR/java-$1-openjdk-$(dpkg --print-architecture 2>/dev/null)" "$JVM_DIR"/java-"$1"-openjdk*; do
+      [ -x "$d/bin/java" ] && { printf '%s' "$d"; return; }
+    done
+    printf '%s/java-%s-openjdk-%s' "$JVM_DIR" "$1" "$(dpkg --print-architecture 2>/dev/null || echo arm64)"
+  }
+  apt_base_url() { printf '%s' "Ubuntu-Archiv (ports.ubuntu.com)"; }
+
+  # Termux-Paketnamen → Ubuntu; Gradle und Kotlin als offizielle Distributionen (die Ubuntu-Pakete sind veraltet).
+  ubuntu_pkg_name() {
+    case "$1" in
+      openjdk-*) printf 'openjdk-%s-jdk-headless' "${1#openjdk-}" ;;
+      python) printf 'python3' ;;
+      ninja) printf 'ninja-build' ;;
+      xz-utils|coreutils|curl|git|zip|unzip|tar|jq|cmake|clang|make|p7zip|wget|file) printf '%s' "$1" ;;
+      p7zip-full) printf 'p7zip-full' ;;
+      *) printf '%s' "$1" ;;
+    esac
+  }
+
+  # gradle_latest: aktuelle Version laut services.gradle.org (Rückfall: feste Version)
+  gradle_latest() {
+    curl -fsSL -m 20 https://services.gradle.org/versions/current 2>/dev/null \
+      | sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' | head -n1
+  }
+
+  install_gradle_dist() {
+    local v url sha zip
+    v=$(gradle_latest); v=${v:-9.2.1}
+    url="https://services.gradle.org/distributions/gradle-$v-bin.zip"
+    zip="$TMP/gradle-$v-bin.zip"
+    progress 5 "Gradle $v"
+    sha=$(curl -fsSL -m 20 "$url.sha256" 2>/dev/null | tr -dc '0-9a-f')
+    download "$url" "$zip" 5 80 || return 1
+    if [ -n "$sha" ]; then file_sha256 "$zip" || return 1; [ "$GOT_SHA" = "$sha" ] || { err "SHA-256 von Gradle passt nicht"; return 1; }; fi
+    progress 88 "Entpacke Gradle $v …"
+    extract "$zip" "$OPT_DIR/codeforge/gradle-$v" 1 || return 1
+    rm -f "$OPT_DIR/codeforge/gradle"
+    ln -s "gradle-$v" "$OPT_DIR/codeforge/gradle"
+    ln -sfn "$OPT_DIR/codeforge/gradle/bin/gradle" /usr/local/bin/gradle
+    rm -f "$zip"
+  }
+
+  install_kotlin_dist() {
+    local tag url zip
+    tag=$(gh_api https://api.github.com/repos/JetBrains/kotlin/releases/latest 2>/dev/null | jq -r '.tag_name // empty' 2>/dev/null)
+    tag=${tag:-v2.3.0}
+    url="https://github.com/JetBrains/kotlin/releases/download/$tag/kotlin-compiler-${tag#v}.zip"
+    zip="$TMP/kotlin-compiler.zip"
+    progress 5 "Kotlin ${tag#v}"
+    download "$url" "$zip" 5 80 || return 1
+    progress 88 "Entpacke Kotlin ${tag#v} …"
+    extract "$zip" "$OPT_DIR/codeforge/kotlinc" 1 || return 1
+    local b; for b in kotlin kotlinc kotlinc-jvm; do
+      [ -x "$OPT_DIR/codeforge/kotlinc/bin/$b" ] && ln -sfn "$OPT_DIR/codeforge/kotlinc/bin/$b" "/usr/local/bin/$b"
+    done
+    rm -f "$zip"
+  }
+
+  install_repo_pkg() {
+    local want="${1:-}" name out="${PKG_INSTALL_OUT:-/dev/null}"
+    [ -n "$want" ] || return 1
+    case "$want" in
+      # Eigene Downloads: Fortschritt, Geschwindigkeit und Restzeit gehen direkt an die App (nicht ins Log).
+      gradle) install_gradle_dist; return $? ;;
+      kotlin) install_kotlin_dist; return $? ;;
+    esac
+    name=$(ubuntu_pkg_name "$want")
+    DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends "$name" >>"$out" 2>&1
+  }
+fi
+
 cmd=${1:-help}; [ $# -gt 0 ] && shift
 case "$cmd" in
   list|install|uninstall|setup)

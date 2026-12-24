@@ -3840,9 +3840,7 @@
     <string name="ob_linux_termux_text">Native Android-Pakete aus dem eigenen CodeForge-Repository. Schnell, klein und sofort bereit. Android-SDK-Werkzeuge als aarch64-Builds.</string>
     <string name="ob_linux_termux_meta">In der App enthalten · pkg / apt</string>
     <string name="ob_linux_ubuntu">Ubuntu 24.04 LTS (PRoot)</string>
-    <string name="ob_linux_ubuntu_text">Vollwertiges Ubuntu mit glibc – Googles offizielle SDK-Programme und Ubuntus ARM64-Pakete laufen direkt. Ergänzt Termux.</string>
     <string name="ob_linux_ubuntu_meta">~30 MB Download · ~120 MB installiert · apt</string>
-    <string name="ob_linux_hint">Ubuntu kommt als zweite Umgebung hinzu. Du kannst es später in den Einstellungen einrichten – Termux bleibt verfügbar.</string>
     <string name="ob_ready_title">Alles bereit</string>
     <string name="ob_ready_text">Als Nächstes richten wir die Linux-Umgebung ein. Lass uns etwas bauen.</string>
     <string name="ob_ready_p1">Weiter: ein paar Berechtigungen, dann die Werkzeuge</string>
@@ -3932,4 +3930,11 @@
     <string name="ob_install_text">%1$d von %2$d fertig. Läuft im Hintergrund – du kannst den Bildschirm verlassen oder die App wechseln; der Fortschritt steht in der Benachrichtigung.</string>
     <string name="ob_install_notification">Einrichtung %1$d/%2$d: %3$s</string>
     <string name="ob_install_remaining">noch %1$s</string>
+    <string name="ob_beta">Beta</string>
+    <string name="ob_boot_download">Download</string>
+    <string name="ob_boot_title_ubuntu">Ubuntu wird eingerichtet</string>
+    <string name="ob_boot_text_ubuntu">PRoot und Ubuntu 24.04 werden geladen, die Prüfsummen geprüft, entpackt und die Basispakete installiert. Installiert wird nur Ubuntu – nicht Termux.</string>
+    <string name="ob_env_detected_ubuntu">Ubuntu 24.04 bereit</string>
+    <string name="ob_linux_hint">Installiert wird nur die gewählte Umgebung. Deine Werkzeuge (JDK, SDK, Gradle …) kommen dort hinein.</string>
+    <string name="ob_linux_ubuntu_text">Vollwertiges Ubuntu mit glibc und apt. JDK aus dem Ubuntu-Archiv, Gradle und Kotlin als offizielle Distributionen, Android-Werkzeuge als statische aarch64-Builds.</string>
 </resources>

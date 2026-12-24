@@ -31,6 +31,10 @@ import java.util.List;
  */
 public class TermuxSession {
 
+    /** CodeForgeMobile: optionaler Ersatz der Login-Shell (siehe {@link SessionShellProvider}). */
+    public static volatile SessionShellProvider shellProvider;
+
+
     private final TerminalSession mTerminalSession;
     private final ExecutionCommand mExecutionCommand;
     private final TermuxSessionClient mTermuxSessionClient;
@@ -91,6 +95,17 @@ public class TermuxSession {
             defaultBinPath = "/system/bin";
 
         boolean isLoginShell = false;
+        // CodeForgeMobile: andere Login-Shell (Ubuntu per PRoot), wenn ein Provider gesetzt ist.
+        SessionShellProvider.Spec providedShell = null;
+        SessionShellProvider provider = shellProvider;
+        if (executionCommand.executable == null && !executionCommand.isFailsafe && provider != null) {
+            providedShell = provider.loginShell(executionCommand.workingDirectory);
+            if (providedShell != null) {
+                executionCommand.executable = providedShell.executable;
+                executionCommand.arguments = providedShell.arguments;
+                executionCommand.workingDirectory = providedShell.workingDirectory;
+            }
+        }
         if (executionCommand.executable == null) {
             if (!executionCommand.isFailsafe) {
                 for (String shellBinary : UnixShellEnvironment.LOGIN_SHELL_BINARIES) {
@@ -138,6 +153,8 @@ public class TermuxSession {
             executionCommand);
         if (additionalEnvironment != null)
             environment.putAll(additionalEnvironment);
+        if (providedShell != null)
+            environment.putAll(providedShell.environment);
         List<String> environmentList = ShellEnvironmentUtils.convertEnvironmentToEnviron(environment);
         Collections.sort(environmentList);
         String[] environmentArray = environmentList.toArray(new String[0]);

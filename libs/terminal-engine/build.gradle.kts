@@ -110,6 +110,9 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     implementation(libs.androidx.annotation)
+    // Ubuntu (PRoot): Rootfs (tar.gz) und Termux-.deb (ar + tar.xz) in Kotlin entpacken.
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
 
     // Termux-Vendoring: ersetzt die bisherige Termix-com.termux.terminal-Kopie in
     // diesem Modul als Backing für TerminalSessionRepositoryImpl. Siehe docs/sub/TERMUX-PORTING.md.

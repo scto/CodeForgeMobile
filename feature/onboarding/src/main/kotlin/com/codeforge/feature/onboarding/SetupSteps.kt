@@ -119,54 +119,77 @@ private fun PermissionCard(icon: ImageVector, title: Int, text: Int, required: B
 
 // ---------- Umgebung ----------
 
-/** Termux-Umgebung entpacken, `codeforge-env` einrichten, Versionsliste laden (drei Abschnitte). */
+/**
+ * Gewählte Umgebung einrichten: Termux (Entpacken → `codeforge-env` → Versionen) oder Ubuntu per PRoot
+ * (Download → Entpacken → Einrichten → Versionen, mit Prozent, Geschwindigkeit und Restzeit).
+ */
 @Composable
 internal fun BootstrapStep(state: OnboardingUiState, onEvent: (OnboardingUiEvent) -> Unit, modifier: Modifier = Modifier) {
-    val phase = state.bootstrapPhase
-    val active = when (phase) {
-        BootstrapPhase.IDLE, BootstrapPhase.EXTRACTING -> 0
-        BootstrapPhase.SCRIPT -> 1
-        BootstrapPhase.CATALOG -> 2
-        BootstrapPhase.DONE -> SEGMENTS
-        BootstrapPhase.FAILED -> -1
+    val ubuntu = state.linux == LinuxEnvironment.UBUNTU
+    val labels = if (ubuntu) {
+        listOf(R.string.ob_boot_download, R.string.ob_boot_extract, R.string.ob_boot_script, R.string.ob_boot_catalog)
+    } else {
+        listOf(R.string.ob_boot_extract, R.string.ob_boot_script, R.string.ob_boot_catalog)
     }
+    val active = activeSegment(state.bootstrapPhase, ubuntu, labels.size)
     StepScaffold(
         icon = Icons.Filled.Terminal,
-        title = stringRes(R.string.ob_boot_title),
-        subtitle = stringRes(R.string.ob_boot_text),
+        title = stringRes(if (ubuntu) R.string.ob_boot_title_ubuntu else R.string.ob_boot_title),
+        subtitle = stringRes(if (ubuntu) R.string.ob_boot_text_ubuntu else R.string.ob_boot_text),
         modifier = modifier,
         bottom = {
-            if (phase == BootstrapPhase.FAILED) {
+            if (state.bootstrapPhase == BootstrapPhase.FAILED) {
                 CfPrimaryButton(stringRes(R.string.ob_retry), { onEvent(OnboardingUiEvent.RetryBootstrap) }, Modifier.fillMaxWidth())
             }
         },
     ) {
         item(key = "segments") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CfSpace.S)) {
-                listOf(R.string.ob_boot_extract, R.string.ob_boot_script, R.string.ob_boot_catalog).forEachIndexed { i, label ->
+                labels.forEachIndexed { i, label ->
                     Segment(i + 1, stringRes(label), done = i < active, current = i == active, Modifier.weight(1f))
                 }
             }
         }
-        item(key = "progress") {
-            if (phase == BootstrapPhase.FAILED) {
-                ErrorLine(state.bootstrapError.orEmpty())
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(
-                        stringRes(
-                            when (phase) {
-                                BootstrapPhase.SCRIPT -> R.string.ob_boot_script_text
-                                BootstrapPhase.CATALOG -> R.string.ob_boot_catalog_text
-                                else -> R.string.ob_boot_extract_text
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                        color = CfColors.textSecondary,
-                    )
-                }
+        item(key = "progress") { BootstrapProgress(state, ubuntu) }
+    }
+}
+
+// Aktiver Abschnitt (−1 = Fehler, Anzahl = alle fertig).
+private fun activeSegment(phase: BootstrapPhase, ubuntu: Boolean, count: Int): Int {
+    val offset = if (ubuntu) 1 else 0
+    return when (phase) {
+        BootstrapPhase.IDLE, BootstrapPhase.DOWNLOADING -> 0
+        BootstrapPhase.EXTRACTING -> offset
+        BootstrapPhase.SCRIPT -> 1 + offset
+        BootstrapPhase.CATALOG -> 2 + offset
+        BootstrapPhase.DONE -> count
+        BootstrapPhase.FAILED -> -1
+    }
+}
+
+@Composable
+private fun BootstrapProgress(state: OnboardingUiState, ubuntu: Boolean) {
+    if (state.bootstrapPhase == BootstrapPhase.FAILED) {
+        ErrorLine(state.bootstrapError.orEmpty())
+        return
+    }
+    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+    Column(verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+        if (ubuntu && state.bootstrapPhase.ordinal < BootstrapPhase.CATALOG.ordinal) {
+            LinearProgressIndicator(progress = { state.bootstrapPercent / FULL_PERCENT }, modifier = Modifier.fillMaxWidth())
+            Text("${state.bootstrapPercent} %", style = MaterialTheme.typography.labelSmall, color = CfColors.blueprint)
+            state.bootstrapDownload?.let { DownloadLine(it) }
+            if (state.bootstrapMessage.isNotBlank()) {
+                Text(state.bootstrapMessage, style = mono, color = CfColors.textSecondary, maxLines = 2)
             }
+        } else {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            val text = when (state.bootstrapPhase) {
+                BootstrapPhase.SCRIPT -> R.string.ob_boot_script_text
+                BootstrapPhase.CATALOG -> R.string.ob_boot_catalog_text
+                else -> R.string.ob_boot_extract_text
+            }
+            Text(stringRes(text), style = mono, color = CfColors.textSecondary)
         }
     }
 }
@@ -216,7 +239,8 @@ internal fun ProfilesStep(state: OnboardingUiState, onEvent: (OnboardingUiEvent)
                     Icon(Icons.Filled.CheckCircle, null, Modifier.size(20.dp), tint = CfColors.success)
                     Spacer(Modifier.size(CfSpace.M))
                     Column(verticalArrangement = Arrangement.spacedBy(CfSpace.Xs)) {
-                        Text(stringRes(R.string.ob_env_detected), style = MaterialTheme.typography.titleSmall)
+                        val envTitle = if (state.linux == LinuxEnvironment.UBUNTU) R.string.ob_env_detected_ubuntu else R.string.ob_env_detected
+                        Text(stringRes(envTitle), style = MaterialTheme.typography.titleSmall)
                         Text(
                             stringRes(R.string.ob_env_detail, state.architecture, formatMb(state.storage.freeMb)),
                             style = MaterialTheme.typography.bodySmall,
@@ -377,7 +401,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.catalogStatus(state:
     }
 }
 
-private const val SEGMENTS = 3
+private const val FULL_PERCENT = 100f
 private const val DONE_ALPHA = 0.35f
 private const val TINT_ALPHA = 0.12f
 private val SEGMENT_RADIUS = 8.dp

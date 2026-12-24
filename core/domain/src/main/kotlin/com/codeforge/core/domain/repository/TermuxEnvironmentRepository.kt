@@ -4,8 +4,11 @@
  */
 package com.codeforge.core.domain.repository
 
+import com.codeforge.core.domain.model.SdkInstallEvent
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Zielumgebung der Ersteinrichtung. Standard: JDK 21, Android-SDK 37 (cmdline-tools, platform-tools und
@@ -89,4 +92,22 @@ interface TermuxEnvironmentRepository {
 
     /** Pfad des Android-SDK-Roots (ANDROID_HOME) im Termux-Prefix. */
     fun sdkRootPath(): String
+
+    /** Aktive Linux-Umgebung für Terminal, `codeforge-env`, Builds und Sprachserver. */
+    fun activeDistro(): LinuxDistro = LinuxDistro.TERMUX
+
+    /** Wählt die aktive Linux-Umgebung (wirkt sofort für neue Prozesse). */
+    fun setActiveDistro(distro: LinuxDistro) = Unit
+
+    /** Ob Ubuntu (PRoot) vollständig eingerichtet ist. */
+    fun isUbuntuInstalled(): Boolean = false
+
+    /**
+     * Richtet Ubuntu (PRoot) ein: PRoot laden, Ubuntu-Base-Rootfs laden (SHA-256 aus Canonicals SHA256SUMS),
+     * entpacken, konfigurieren, Basispakete per apt. Fortschritt wie bei SDK-Installationen (mit Download-Stand).
+     */
+    fun installUbuntu(): Flow<SdkInstallEvent> = emptyFlow()
 }
+
+/** Linux-Umgebung der App: mitgelieferte Termux-Umgebung oder Ubuntu 24.04 per PRoot (Ergänzung). */
+enum class LinuxDistro { TERMUX, UBUNTU }

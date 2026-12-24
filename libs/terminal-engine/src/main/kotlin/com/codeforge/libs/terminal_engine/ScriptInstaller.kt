@@ -19,7 +19,11 @@ internal class ScriptInstaller(private val context: Context) {
 
     /** Installiert das Skript `codeforge-env` nach `$PREFIX/bin`; schlägt fehl, wenn das Termux-Bootstrap fehlt. */
     fun install(): Result<Unit> = runCatching {
-        check(TermuxEnvironment.isBootstrapInstalled()) { Res.string(R.string.terminal_engine_termux_bootstrap_ist_nicht_installiert) }
+        if (UbuntuEnvironment.isActive) {
+            installInto(UbuntuEnvironment.rootfs, guest = true)
+            return@runCatching
+        }
+        check(TermuxEnvironment.isTermuxInstalled()) { Res.string(R.string.terminal_engine_termux_bootstrap_ist_nicht_installiert) }
         val target = File(TermuxEnvironment.sdkScriptPath)
         val template = context.assets.open(ASSET_NAME).bufferedReader().use { it.readText() }
         val content = render(template, repoUrl = null)
@@ -30,6 +34,31 @@ internal class ScriptInstaller(private val context: Context) {
         target.setExecutable(true, false)
         target.setReadable(true, false)
         installMotd()
+    }
+
+    /**
+     * Installiert `codeforge-env` in ein Ubuntu-Rootfs ([guest] = Pfade nach Linux-Konvention): Skript nach
+     * `/usr/local/bin`, Release-Liste nach `/usr/share/codeforge-env/`. Idempotent.
+     */
+    fun installInto(rootfs: File, guest: Boolean) {
+        check(guest) { "Nur Ubuntu-Rootfs" }
+        val template = context.assets.open(ASSET_NAME).bufferedReader().use { it.readText() }
+        val content = template.replace("@TERMUX_PREFIX@", "/usr").replace("@TERMUX_HOME@", UbuntuEnvironment.GUEST_HOME)
+        val target = File(rootfs, "usr/local/bin/$ASSET_NAME")
+        if (!(target.isFile && target.readText() == content)) {
+            target.parentFile?.mkdirs()
+            target.writeText(content)
+            target.setExecutable(true, false)
+            target.setReadable(true, false)
+        }
+        runCatching {
+            val body = context.assets.open(CATALOG_ASSET).use { it.readBytes() }
+            val file = File(rootfs, "usr/$CATALOG_TARGET")
+            if (body.size >= 2 && !(file.isFile && file.readBytes().contentEquals(body))) {
+                file.parentFile?.mkdirs()
+                file.writeBytes(body)
+            }
+        }
     }
 
     // Eingebaute Release-Liste des SDK-Mirrors nach $PREFIX/share/codeforge-env/ (Rückfall von codeforge-env ohne

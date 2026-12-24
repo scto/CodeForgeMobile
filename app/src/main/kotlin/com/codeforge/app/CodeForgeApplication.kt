@@ -57,6 +57,8 @@ class CodeForgeApplication : Application() {
         if (isSandboxProcess) return
         CustomInjection.inject(this)
         installCrashHandler()
+        // Terminal-Sitzungen in Ubuntu (PRoot) starten, wenn Ubuntu gewählt und eingerichtet ist.
+        com.codeforge.libs.terminal_engine.UbuntuShellProvider.install()
         observeLogSetting()
         TermuxApplication.initTermuxApplication(this)
         com.codeforge.app.keepalive.IdeKeepAliveController.start(this)

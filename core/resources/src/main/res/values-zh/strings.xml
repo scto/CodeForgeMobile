@@ -3682,9 +3682,7 @@
     <string name="ob_linux_termux_text">来自 CodeForge 自有仓库的原生 Android 软件包。快速、小巧、即刻可用。Android SDK 工具为 aarch64 构建。</string>
     <string name="ob_linux_termux_meta">已包含在应用中 · pkg / apt</string>
     <string name="ob_linux_ubuntu">Ubuntu 24.04 LTS（PRoot）</string>
-    <string name="ob_linux_ubuntu_text">带 glibc 的完整 Ubuntu，可直接运行 Google 官方 SDK 程序和 Ubuntu ARM64 软件包。作为 Termux 的补充。</string>
     <string name="ob_linux_ubuntu_meta">下载约 30 MB · 安装约 120 MB · apt</string>
-    <string name="ob_linux_hint">Ubuntu 将作为第二个环境加入。你之后可在设置中安装——Termux 仍可使用。</string>
     <string name="ob_ready_title">一切就绪</string>
     <string name="ob_ready_text">接下来设置 Linux 环境。开始构建吧。</string>
     <string name="ob_ready_p1">下一步：授予几项权限，然后设置工具</string>
@@ -3774,4 +3772,11 @@
     <string name="ob_install_text">已完成 %1$d / %2$d。在后台运行——你可以离开此页面或切换应用，进度会显示在通知中。</string>
     <string name="ob_install_notification">设置 %1$d/%2$d：%3$s</string>
     <string name="ob_install_remaining">剩余 %1$s</string>
+    <string name="ob_beta">测试版</string>
+    <string name="ob_boot_download">下载</string>
+    <string name="ob_boot_title_ubuntu">正在设置 Ubuntu</string>
+    <string name="ob_boot_text_ubuntu">正在下载 PRoot 和 Ubuntu 24.04、校验、解压并安装基础软件包。只安装 Ubuntu，不安装 Termux。</string>
+    <string name="ob_env_detected_ubuntu">Ubuntu 24.04 已就绪</string>
+    <string name="ob_linux_hint">只安装所选的环境，你的工具（JDK、SDK、Gradle……）都装在其中。</string>
+    <string name="ob_linux_ubuntu_text">带 glibc 和 apt 的完整 Ubuntu。JDK 来自 Ubuntu 仓库，Gradle 和 Kotlin 为官方发行版，Android 工具为静态 aarch64 构建。</string>
 </resources>

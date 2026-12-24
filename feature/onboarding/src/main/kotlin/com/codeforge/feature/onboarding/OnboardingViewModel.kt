@@ -10,7 +10,10 @@ import androidx.lifecycle.viewModelScope
 import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.datastore.proto.ThemeConfig
 import com.codeforge.core.datastore.proto.ThemeMode
+import com.codeforge.core.domain.model.SdkInstallEvent
 import com.codeforge.core.domain.model.ToolItem
+import com.codeforge.core.domain.repository.LinuxDistro
+import com.codeforge.core.domain.runtime.IdeActivityRegistry
 import com.codeforge.core.domain.repository.SdkRepository
 import com.codeforge.core.domain.repository.TermuxEnvironmentRepository
 import com.codeforge.core.resources.R
@@ -51,6 +54,7 @@ class OnboardingViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(restore())
     private val _effect = Channel<OnboardingUiEffect>(Channel.BUFFERED)
     private var catalog = emptyList<ToolItem>()
+    private var ubuntuJob: Job? = null
 
     /** UI-Zustand. */
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
@@ -85,9 +89,7 @@ class OnboardingViewModel @Inject constructor(
             is OnboardingUiEvent.PageChanged -> update(KEY_PAGE, event.page.name) { it.copy(page = event.page) }
             is OnboardingUiEvent.PrivacyAccepted -> update(KEY_PRIVACY, event.accepted) { it.copy(privacyAccepted = event.accepted) }
             is OnboardingUiEvent.ThemeSelected -> applyTheme(event.theme)
-            is OnboardingUiEvent.LinuxSelected -> if (event.linux == LinuxEnvironment.TERMUX) {
-                _uiState.update { it.copy(linux = event.linux) }
-            }
+            is OnboardingUiEvent.LinuxSelected -> update(KEY_LINUX, event.linux.name) { it.copy(linux = event.linux) }
             OnboardingUiEvent.WelcomeFinished -> if (_uiState.value.privacyAccepted) goTo(OnboardingStep.PERMISSIONS)
             is OnboardingUiEvent.PermissionsRefreshed -> _uiState.update {
                 it.copy(
@@ -133,13 +135,55 @@ class OnboardingViewModel @Inject constructor(
 
     // ---------- Umgebung ----------
 
+    // Installiert genau die gewählte Umgebung: Termux-Bootstrap oder Ubuntu (PRoot).
     private fun startBootstrap() {
+        if (_uiState.value.linux == LinuxEnvironment.UBUNTU) {
+            startUbuntu()
+            return
+        }
+        termuxEnvironment.setActiveDistro(LinuxDistro.TERMUX)
         if (termuxEnvironment.isBootstrapInstalled()) {
             onBootstrapDone(OnboardingUiEvent.TermuxBootstrapSetupCompleted(true))
             return
         }
         _uiState.update { it.copy(bootstrapPhase = BootstrapPhase.EXTRACTING, bootstrapError = null) }
         send(OnboardingUiEffect.RunTermuxBootstrapSetup)
+    }
+
+    private fun startUbuntu() {
+        if (termuxEnvironment.isUbuntuInstalled()) {
+            termuxEnvironment.setActiveDistro(LinuxDistro.UBUNTU)
+            onBootstrapDone(OnboardingUiEvent.TermuxBootstrapSetupCompleted(true))
+            return
+        }
+        if (ubuntuJob?.isActive == true) return
+        _uiState.update {
+            it.copy(bootstrapPhase = BootstrapPhase.DOWNLOADING, bootstrapError = null, bootstrapPercent = 0, bootstrapMessage = "")
+        }
+        ubuntuJob = viewModelScope.launch {
+            with(IdeActivityRegistry) {
+                termuxEnvironment.installUbuntu().trackedAs("Ubuntu").collect { ev -> onUbuntuEvent(ev) }
+            }
+        }
+    }
+
+    private fun onUbuntuEvent(ev: SdkInstallEvent) {
+        when (ev) {
+            is SdkInstallEvent.Progress -> _uiState.update {
+                it.copy(
+                    bootstrapPhase = ubuntuPhase(ev.percent),
+                    bootstrapPercent = ev.percent,
+                    bootstrapMessage = ev.message,
+                    bootstrapDownload = ev.download,
+                )
+            }
+            is SdkInstallEvent.Success -> {
+                termuxEnvironment.setActiveDistro(LinuxDistro.UBUNTU)
+                _uiState.update { it.copy(bootstrapDownload = null) }
+                onBootstrapDone(OnboardingUiEvent.TermuxBootstrapSetupCompleted(true))
+            }
+            is SdkInstallEvent.Error -> failBootstrap(ev.exception.message ?: Res.string(R.string.ob_install_failed))
+        }
     }
 
     private fun onBootstrapDone(event: OnboardingUiEvent.TermuxBootstrapSetupCompleted) {
@@ -288,6 +332,8 @@ class OnboardingViewModel @Inject constructor(
             page = page ?: WelcomePage.PRIVACY,
             privacyAccepted = savedState.get<Boolean>(KEY_PRIVACY) ?: false,
             profiles = profiles ?: setOf(SetupProfile.KOTLIN_JAVA),
+            linux = savedState.get<String>(KEY_LINUX)?.let { n -> LinuxEnvironment.entries.firstOrNull { it.name == n } }
+                ?: LinuxEnvironment.TERMUX,
         )
     }
 
@@ -300,6 +346,7 @@ class OnboardingViewModel @Inject constructor(
         const val KEY_PAGE = "page"
         const val KEY_PRIVACY = "privacy"
         const val KEY_PROFILES = "profiles"
+        const val KEY_LINUX = "linux"
         const val MB = 1_048_576L
     }
 }
@@ -310,4 +357,11 @@ private fun themeChoiceOf(t: ThemeConfig): ThemeChoice = when {
     t.mode == ThemeMode.DARK -> ThemeChoice.DARK
     t.mode == ThemeMode.LIGHT -> ThemeChoice.LIGHT
     else -> ThemeChoice.SYSTEM
+}
+
+// Abschnitt der Ubuntu-Einrichtung aus dem Fortschritt (Download bis 55 %, Entpacken bis 85 %, dann Einrichten).
+private fun ubuntuPhase(percent: Int): BootstrapPhase = when {
+    percent < 55 -> BootstrapPhase.DOWNLOADING
+    percent < 85 -> BootstrapPhase.EXTRACTING
+    else -> BootstrapPhase.SCRIPT
 }

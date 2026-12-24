@@ -3674,9 +3674,7 @@
     <string name="ob_linux_termux_text">Pacchetti Android nativi dal repository di CodeForge. Veloce, leggero e pronto. Strumenti SDK Android in build aarch64.</string>
     <string name="ob_linux_termux_meta">Incluso nell’app · pkg / apt</string>
     <string name="ob_linux_ubuntu">Ubuntu 24.04 LTS (PRoot)</string>
-    <string name="ob_linux_ubuntu_text">Ubuntu completo con glibc: i binari SDK ufficiali di Google e i pacchetti ARM64 di Ubuntu funzionano direttamente. Affianca Termux.</string>
     <string name="ob_linux_ubuntu_meta">~30 MB da scaricare · ~120 MB installati · apt</string>
-    <string name="ob_linux_hint">Ubuntu arriva come secondo ambiente. Potrai configurarlo più tardi nelle impostazioni – Termux resta disponibile.</string>
     <string name="ob_ready_title">Tutto pronto</string>
     <string name="ob_ready_text">Ora configuriamo l’ambiente Linux. Costruiamo qualcosa.</string>
     <string name="ob_ready_p1">Poi: alcune autorizzazioni, quindi gli strumenti</string>
@@ -3766,4 +3764,11 @@
     <string name="ob_install_text">%1$d di %2$d completati. Prosegue in background – puoi lasciare la schermata o cambiare app; l’avanzamento resta nella notifica.</string>
     <string name="ob_install_notification">Configurazione %1$d/%2$d: %3$s</string>
     <string name="ob_install_remaining">ancora %1$s</string>
+    <string name="ob_beta">Beta</string>
+    <string name="ob_boot_download">Download</string>
+    <string name="ob_boot_title_ubuntu">Configurazione di Ubuntu</string>
+    <string name="ob_boot_text_ubuntu">Download di PRoot e Ubuntu 24.04, verifica dei checksum, estrazione e pacchetti di base. Viene installato solo Ubuntu – non Termux.</string>
+    <string name="ob_env_detected_ubuntu">Ubuntu 24.04 pronto</string>
+    <string name="ob_linux_hint">Viene installato solo l’ambiente scelto. I tuoi strumenti (JDK, SDK, Gradle…) vanno lì.</string>
+    <string name="ob_linux_ubuntu_text">Ubuntu completo con glibc e apt. JDK dall’archivio Ubuntu, Gradle e Kotlin ufficiali, strumenti Android in build aarch64 statiche.</string>
 </resources>
