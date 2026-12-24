@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.21] - 2026-12-24
+
 ### Neu / Added
 - **Ubuntu (PRoot) für Builds, Sprachserver, Vorschau und Plugins** – Ist Ubuntu aktiv, laufen Gradle-Builds,
   Sprachserver, Compose-Vorschau (kotlinc, d8), Signierung (keytool/apksigner), Debug-Adapter, MCP-Server und
