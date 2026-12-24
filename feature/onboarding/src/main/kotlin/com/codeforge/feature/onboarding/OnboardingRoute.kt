@@ -84,10 +84,6 @@ fun OnboardingRoute(
         refreshPermissions()
     }
 
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { refreshPermissions() }
-
     fun requestStoragePermission() {
         if (context.isStoragePermissionGranted()) {
             refreshPermissions()
@@ -96,7 +92,7 @@ fun OnboardingRoute(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                Uri.parse("package:${context.packageName}")
+                context.packageUri()
             )
             runCatching { settingsStorageLauncher.launch(intent) }.onFailure {
                 runCatching {
@@ -120,20 +116,26 @@ fun OnboardingRoute(
         }
         val intent = Intent(
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-            Uri.parse("package:${context.packageName}")
+            context.packageUri()
         )
         runCatching { installPackagesLauncher.launch(intent) }
     }
 
+    // targetSdk 28: Android 13+ zeigt für solche Apps keinen POST_NOTIFICATIONS-Dialog (die Anfrage kehrt sofort
+    // zurück). Deshalb direkt die Benachrichtigungs-Einstellungen der App öffnen; Rückkehr liest den Status neu.
     fun requestNotificationPermission() {
         if (context.isNotificationPermissionGranted()) {
             refreshPermissions()
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            refreshPermissions()
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        runCatching { settingsStorageLauncher.launch(intent) }.onFailure {
+            runCatching {
+                settingsStorageLauncher.launch(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, context.packageUri()),
+                )
+            }
         }
     }
 
@@ -213,15 +215,15 @@ private fun Context.isStoragePermissionGranted(): Boolean =
             ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
     }
 
+// Bei targetSdk 28 meldet checkSelfPermission(POST_NOTIFICATIONS) immer „erteilt“; maßgeblich ist, ob der Nutzer
+// Benachrichtigungen für die App eingeschaltet hat.
 private fun Context.isNotificationPermissionGranted(): Boolean =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    } else {
-        true
-    }
+    androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
 }
+
+private fun Context.packageUri(): Uri = Uri.fromParts("package", packageName, null)

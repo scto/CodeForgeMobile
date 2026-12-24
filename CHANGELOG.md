@@ -23,6 +23,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Einstellungen → Terminal → Linux-Umgebung** – Termux oder Ubuntu umschalten, Ubuntu nachträglich installieren
   (mit Fortschritt). / Switch between Termux and Ubuntu and install Ubuntu from the terminal settings.
 
+### Behoben / Fixed
+- **Onboarding: Benachrichtigungen** – Der Status zeigte immer „Erteilt“ (bei targetSdk 28 meldet Android die
+  Berechtigung stets als erteilt), die Karte ließ sich daher nicht antippen. Jetzt zählt, ob Benachrichtigungen für die
+  App eingeschaltet sind; ein Tipp öffnet die Benachrichtigungs-Einstellungen der App. / Notification permission status
+  is now real; tapping opens the app's notification settings.
+
 ## [3.15.20] - 2026-12-22
 
 ### Hinzugefügt
