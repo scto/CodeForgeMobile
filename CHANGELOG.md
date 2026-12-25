@@ -11,6 +11,16 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Absturz „ForegroundServiceDidNotStartInTime“** – Der Hintergrunddienst (Benachrichtigung bei Builds, Terminals,
+  Installationen) beendete sich, wenn die Arbeit beim Start schon vorbei war, ohne vorher `startForeground` aufzurufen;
+  Android 17 brach die App dann ab. Er zeigt die Benachrichtigung jetzt immer zuerst und beendet sich danach. /
+  Fixed foreground service crash.
+- **Paketmanager unter Ubuntu lud endlos** – Die Paketliste lief je Paket durch eine Shell-Schleife mit
+  Unterprozessen; beim Ubuntu-Archiv (~60 000 Pakete in PRoot) dauerte das Minuten. Jetzt in einem awk-Lauf;
+  Aktualisierbares kommt aus `apt list --upgradable`. Ohne Paketlisten (frisches Rootfs) wird zuerst `apt update`
+  ausgeführt, installierte Pakete erscheinen immer. / Ubuntu package list loads quickly.
+
 ## [3.15.26] - 2026-12-25
 
 ### Geändert / Changed

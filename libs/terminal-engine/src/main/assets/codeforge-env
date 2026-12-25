@@ -1860,8 +1860,13 @@ do_pkglist() {
   trap "rm -rf '$d'" RETURN
   arch=$(dpkg --print-architecture 2>/dev/null || echo "${CF_ARCH:-aarch64}")
   base=$(apt_base_url)
-  if [ -n "$base" ] && [ ! -s "$man" ]; then
-    curl -fsSL --max-time 15 "$base/large-packages.txt" >"$man" 2>/dev/null || rm -f "$man"
+  case "$base" in
+    http*) [ -s "$man" ] || curl -fsSL --max-time 15 "$base/large-packages.txt" >"$man" 2>/dev/null || rm -f "$man" ;;
+  esac
+  # Frisches System (z. B. Ubuntu-Rootfs) ohne Paketlisten: einmal apt update, sonst bliebe die Liste leer.
+  if ! ls /var/lib/apt/lists/*_Packages >/dev/null 2>&1 && ! ls "$PREFIX"/var/lib/apt/lists/*_Packages >/dev/null 2>&1; then
+    progress 5 "Paketlisten laden …"
+    pkg_update_once || true
   fi
   # Index -> name, version, größe(KiB), geschützt, beschreibung
   apt-cache dumpavail 2>/dev/null | awk '
@@ -1881,29 +1886,24 @@ do_pkglist() {
   : >"$d/large.tsv"
   [ -s "$man" ] && awk -F'|' -v a="$arch" 'BEGIN{OFS="\t"} ($3==a || $3=="all") && $1!="" {print $1, $2, int($6/1024)}' "$man" >"$d/large.tsv"
   dpkg-query -W -f='${Package}\t${Version}\t${db:Status-Abbrev}\n' 2>/dev/null | awk -F'\t' 'BEGIN{OFS="\t"} $3 ~ /^ii/ {print $1, $2}' >"$d/inst.tsv"
-  # Zusammenführen: nur Pakete, die das Repo kennt (Index oder große Pakete)
-  # Ausgabe mit Trennzeichen U+001F: `read` verschluckt leere Felder nur bei Leerraum (Tab) als IFS.
-  awk -F'\t' -v OFS="$(printf '\037')" '
+  # Aktualisierbar laut apt (schnell, ohne Versionsvergleich je Paket in der Shell)
+  apt list --upgradable 2>/dev/null | sed -n 's|^\([^/]*\)/.*|\1|p' >"$d/upd.txt"
+  # Zusammenführen und ausgeben in einem awk-Lauf: nur Pakete, die das Repo kennt (Index oder große Pakete).
+  # Früher lief je Paket eine Shell-Schleife mit Unterprozessen – beim Ubuntu-Archiv (~60 000 Pakete, PRoot) dauerte
+  # das Minuten und der Paketmanager lud scheinbar endlos.
+  awk -F'\t' -v machine="${MACHINE:-0}" '
     FILENAME ~ /avail\.tsv$/ { av[$1]=$2; sz[$1]=$3; pr[$1]=$4; ds[$1]=$5; known[$1]=1; next }
     FILENAME ~ /large\.tsv$/ { av[$1]=$2; if ($3 > 0) sz[$1]=$3; lg[$1]=1; known[$1]=1; next }
-    FILENAME ~ /inst\.tsv$/ { ins[$1]=$2; next }
+    FILENAME ~ /inst\.tsv$/ { ins[$1]=$2; known[$1]=1; next }
+    FILENAME ~ /upd\.txt$/ { up[$1]=1; next }
     END { for (k in known) {
             p = pr[k]; if (k ~ /^(termux-|codeforge-env$|apt$|dpkg$|bash$|coreutils$)/) p = 1
-            print k, ins[k], av[k], sz[k]+0, (lg[k] ? 1 : 0), (p ? 1 : 0), ds[k] } }
-  ' "$d/avail.tsv" "$d/large.tsv" "$d/inst.tsv" | sort -t"$(printf '\037')" -k1,1 | {
-    local n i a kb l p desc flags
-    while IFS="$(printf '\037')" read -r n i a kb l p desc; do
-      flags=""
-      [ "$l" = 1 ] && flags="${flags}L"
-      [ "$p" = 1 ] && flags="${flags}P"
-      if [ -n "$i" ] && [ -n "$a" ] && [ "$i" != "$a" ] && dpkg --compare-versions "$a" gt "$i" 2>/dev/null; then flags="${flags}U"; fi
-      if [ "$MACHINE" = 1 ]; then
-        printf 'CFSDK|PKG|%s|%s|%s|%s|%s|%s\n' "$n" "$i" "$a" "$kb" "$flags" "$(clean "$desc")"
-      else
-        printf '%-32s %-14s %-14s %8s KiB %-3s %s\n' "$n" "${i:--}" "${a:--}" "$kb" "$flags" "$desc"
-      fi
-    done
-  }
+            fl = (lg[k] ? "L" : "") (p ? "P" : "") ((up[k] && ins[k] != "") ? "U" : "")
+            d = ds[k]; gsub(/[|\r\n]/, " ", d)
+            if (machine == 1) printf "CFSDK|PKG|%s|%s|%s|%d|%s|%s\n", k, ins[k], av[k], sz[k], fl, d
+            else printf "%-32s %-14s %-14s %8d KiB %-3s %s\n", k, (ins[k] == "" ? "-" : ins[k]), (av[k] == "" ? "-" : av[k]), sz[k], fl, d
+          } }
+  ' "$d/avail.tsv" "$d/large.tsv" "$d/inst.tsv" "$d/upd.txt" | sort
 }
 
 case "$cmd" in

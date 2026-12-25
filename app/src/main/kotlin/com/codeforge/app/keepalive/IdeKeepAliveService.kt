@@ -47,6 +47,10 @@ class IdeKeepAliveService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        // Mit startForegroundService gestartet: startForeground muss in jedem Fall kommen, auch wenn die Arbeit schon
+        // vorbei ist (sonst ForegroundServiceDidNotStartInTimeException). Darum zuerst die Benachrichtigung zeigen,
+        // erst danach den Zustand beobachten und gegebenenfalls sofort wieder beenden.
+        publish(IdeActivityRegistry.state.value)
         scope.launch {
             IdeActivityRegistry.state.collect { state ->
                 if (!state.needsForeground) {
@@ -65,9 +69,16 @@ class IdeKeepAliveService : Service() {
             ACTION_TOGGLE_WAKELOCK -> IdeActivityRegistry.setWakeLock(!IdeActivityRegistry.state.value.wakeLock)
             ACTION_CANCEL_BUILD -> BuildForegroundService.onCancelRequested?.invoke()
             ACTION_EXIT -> exitIde()
-            else -> publish(IdeActivityRegistry.state.value) // ACTION_START: sofort startForeground (5-s-Frist)
+            else -> startRequested()
         }
         return START_NOT_STICKY
+    }
+
+    // ACTION_START: sofort startForeground (Frist), bei erledigter Arbeit gleich wieder beenden.
+    private fun startRequested() {
+        val state = IdeActivityRegistry.state.value
+        publish(state)
+        if (!state.needsForeground) stopForegroundAndSelf()
     }
 
     private fun exitIde() {
@@ -81,11 +92,15 @@ class IdeKeepAliveService : Service() {
         val notification = buildNotification(state)
         if (!foregroundStarted) {
             foregroundStarted = true
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-            } else {
-                startForeground(NOTIFICATION_ID, notification)
+            // Verweigert Android den Vordergrund (Hintergrundstart), bleibt es bei der Registry ohne Benachrichtigung.
+            val started = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                } else {
+                    startForeground(NOTIFICATION_ID, notification)
+                }
             }
+            if (started.isFailure) stopSelf()
         } else {
             getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
         }
