@@ -251,12 +251,11 @@ fun ProjectWorkspaceRoute(
             topBar = {
                 TopAppBar(
                     title = {
-                        Text(
-                            rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) },
-                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                            color = CfColors.text,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        // Projektname ▾: Workspace-Profile wechseln, speichern, löschen.
+                        WorkspaceProfileTitle(
+                            rootPath = rootPath,
+                            title = rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) },
+                            onMessage = { msg -> coroutineScope.launch { snackbarHostState.showSnackbar(msg) } },
                         )
                     },
                     expandedHeight = CfSize.Bar,

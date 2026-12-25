@@ -102,7 +102,7 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
   Projekt) und überträgt `folders` und `settings` in die workspace.json (vorher `.bak`).
 - Profile: `<projekt>/.codeforge/profiles.json` speichert je Name offene Dateien, aktive Datei, Werkbank und die
   sichtbare Ansicht der Seitenleiste.
-  „Workspace: Profil speichern“ hält den aktuellen Stand fest, „Profil wechseln“ stellt ihn wieder her (offene
+  Im Arbeitsbereich: Tipp auf den Projektnamen (▾). In der Palette: „Workspace: Profil speichern“ hält den aktuellen Stand fest, „Profil wechseln“ stellt ihn wieder her (offene
   Dateien werden vorher gespeichert), „Profil löschen“ und „Profile anzeigen“.
 
 ## workbench (Layout der Rail)

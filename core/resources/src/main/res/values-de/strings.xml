@@ -3956,4 +3956,12 @@
     <string name="pkgmgr_failed_many">Fehlgeschlagen: %1$s</string>
     <string name="common_installiert_badge">Installiert</string>
     <string name="pkgmgr_remove">Deinstallieren</string>
+    <string name="ws_profile_menu">Workspace-Profile</string>
+    <string name="ws_profile_none">Keine Profile gespeichert</string>
+    <string name="ws_profile_save">Als Profil speichern…</string>
+    <string name="ws_profile_save_confirm">Speichern</string>
+    <string name="ws_profile_save_hint">Offene Dateien, aktive Datei, Seitenleisten-Ansicht und Layout</string>
+    <string name="ws_profile_name">Name</string>
+    <string name="ws_profile_delete">Profil löschen</string>
+    <string name="ws_profile_delete_title">Profil „%1$s“ löschen?</string>
 </resources>

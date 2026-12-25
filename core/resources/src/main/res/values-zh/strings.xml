@@ -3798,4 +3798,12 @@
     <string name="pkgmgr_failed_many">失败：%1$s</string>
     <string name="common_installiert_badge">已安装</string>
     <string name="pkgmgr_remove">卸载</string>
+    <string name="ws_profile_menu">工作区配置文件</string>
+    <string name="ws_profile_none">尚未保存配置文件</string>
+    <string name="ws_profile_save">另存为配置文件…</string>
+    <string name="ws_profile_save_confirm">保存</string>
+    <string name="ws_profile_save_hint">打开的文件、活动文件、侧边栏视图和布局</string>
+    <string name="ws_profile_name">名称</string>
+    <string name="ws_profile_delete">删除配置文件</string>
+    <string name="ws_profile_delete_title">删除配置文件“%1$s”？</string>
 </resources>

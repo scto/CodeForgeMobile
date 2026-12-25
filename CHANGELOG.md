@@ -25,6 +25,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Workspace: VS-Code-Workspace übernehmen“ für `.code-workspace`-Dateien (Ordner und Einstellungen);
   „Konfiguration anzeigen“ listet die Ordner. / Profiles restore the sidebar view, folder settings for tools and
   inlay hints, `.code-workspace` import.
+- **Profilmenü im Arbeitsbereich** – Tipp auf den Projektnamen (▾) zeigt die Workspace-Profile: wechseln, den
+  aktuellen Stand als Profil speichern, Profil löschen; das aktive Profil steht neben dem Projektnamen. / Workspace
+  profile menu in the header.
 
 ### Neu / Added
 - **Workspace wie in VS Code** – Profile je Projekt (`.codeforge/profiles.json`: offene Dateien, aktive Datei,

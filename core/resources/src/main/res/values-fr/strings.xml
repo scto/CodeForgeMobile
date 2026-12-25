@@ -3804,4 +3804,12 @@
     <string name="pkgmgr_failed_many">Échec : %1$s</string>
     <string name="common_installiert_badge">Installé</string>
     <string name="pkgmgr_remove">Désinstaller</string>
+    <string name="ws_profile_menu">Profils d\'espace de travail</string>
+    <string name="ws_profile_none">Aucun profil enregistré</string>
+    <string name="ws_profile_save">Enregistrer comme profil…</string>
+    <string name="ws_profile_save_confirm">Enregistrer</string>
+    <string name="ws_profile_save_hint">Fichiers ouverts, fichier actif, vue latérale et disposition</string>
+    <string name="ws_profile_name">Nom</string>
+    <string name="ws_profile_delete">Supprimer le profil</string>
+    <string name="ws_profile_delete_title">Supprimer le profil « %1$s » ?</string>
 </resources>

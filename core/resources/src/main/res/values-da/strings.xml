@@ -3816,4 +3816,12 @@
     <string name="pkgmgr_failed_many">Mislykkedes: %1$s</string>
     <string name="common_installiert_badge">Installeret</string>
     <string name="pkgmgr_remove">Afinstaller</string>
+    <string name="ws_profile_menu">Arbejdsområdeprofiler</string>
+    <string name="ws_profile_none">Ingen profiler gemt</string>
+    <string name="ws_profile_save">Gem som profil…</string>
+    <string name="ws_profile_save_confirm">Gem</string>
+    <string name="ws_profile_save_hint">Åbne filer, aktiv fil, sidepanelvisning og layout</string>
+    <string name="ws_profile_name">Navn</string>
+    <string name="ws_profile_delete">Slet profil</string>
+    <string name="ws_profile_delete_title">Slet profilen “%1$s”?</string>
 </resources>
