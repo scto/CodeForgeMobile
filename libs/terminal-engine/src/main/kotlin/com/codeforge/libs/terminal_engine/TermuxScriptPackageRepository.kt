@@ -45,9 +45,9 @@ class TermuxScriptPackageRepository @Inject constructor(
     /** dpkg/apt sperren ihre Datenbank: Aktionen laufen nacheinander. */
     private val lock = Mutex()
 
-    // Ist Ubuntu eingerichtet, verwaltet der Paketmanager die Pakete des Ubuntu-Rootfs (apt mit dem Ubuntu-Archiv),
-    // auch wenn das Terminal gerade Termux nutzt; Termux-Katalog und Termux-apt bleiben dann außen vor.
-    private val ubuntu: Boolean get() = UbuntuEnvironment.isInstalled()
+    // Der Paketmanager folgt der gewählten Umgebung (wie Terminal und Builds): Ubuntu gewählt → apt im Ubuntu-Rootfs
+    // (Ubuntu-Archiv), Termux-Katalog und Termux-apt bleiben dann außen vor.
+    private val ubuntu: Boolean get() = UbuntuEnvironment.isActive
 
     override val distro: LinuxDistro get() = if (ubuntu) LinuxDistro.UBUNTU else LinuxDistro.TERMUX
 

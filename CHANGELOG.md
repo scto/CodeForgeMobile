@@ -12,10 +12,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
-- **Paketmanager nutzt Ubuntu, sobald es eingerichtet ist** – Liste, Installieren, Entfernen, Paketlisten und Upgrade
-  laufen dann mit apt im Ubuntu-Rootfs (Ubuntu-Archiv) statt mit dem Termux-Repo; der Termux-Katalog wird weder
-  abgeglichen noch angezeigt. Unter der Suche steht die Quelle der Pakete. / The package manager uses Ubuntu's apt
-  whenever Ubuntu is installed.
+- **Paketmanager folgt der gewählten Linux-Umgebung** – Ist Ubuntu gewählt, laufen Liste, Installieren, Entfernen,
+  Paketlisten und Upgrade mit apt im Ubuntu-Rootfs (Ubuntu-Archiv) statt mit dem Termux-Repo; der Termux-Katalog wird
+  weder abgeglichen noch angezeigt. Unter der Suche steht die Quelle der Pakete. / The package manager follows the
+  selected Linux environment (Ubuntu apt when Ubuntu is selected).
 
 ### Geändert / Changed
 - **renovate.json neu** – Gruppen (Kotlin/KSP, AGP, Compose, Hilt, Kotlinx, Test-Bibliotheken, GitHub Actions, je
