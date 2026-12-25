@@ -1,163 +1,90 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "CodeForgeMobile: Gradle-Version-Catalog, Gradle-Wrapper und GitHub Actions. Kein Automerge, solange kein CI-Build die Änderungen prüft.",
   "extends": [
-    "config:recommended",
-    "group:monorepos"
+    "config:recommended"
   ],
-  "timezone": "Europe/Zurich",
-  "schedule": [
-    "before 6am on monday"
+  "enabledManagers": [
+    "gradle"
+  ],
+  "includePaths": [
+    "gradle/libs.versions.toml"
   ],
   "labels": [
-    "dependencies"
-  ],
-  "commitMessagePrefix": "build(deps):",
-  "prConcurrentLimit": 8,
-  "prHourlyLimit": 2,
-  "rebaseWhen": "conflicted",
-  "minimumReleaseAge": "3 days",
-  "ignorePaths": [
-    "**/node_modules/**",
-    "assets/**",
-    "libs/template-engine/src/main/assets/**",
-    "examples/**",
-    "terminal-packages-codeforge/**",
-    "output/**",
-    "github_repo_ready/**"
+    "dependencies",
+    "sdk-library"
   ],
   "osvVulnerabilityAlerts": true,
-  "vulnerabilityAlerts": {
-    "labels": [
-      "dependencies",
-      "security"
-    ],
-    "schedule": [
-      "at any time"
-    ],
-    "minimumReleaseAge": null
-  },
+  "prConcurrentLimit": 7,
+  "prHourlyLimit": 7,
+  "separateMajorMinor": false,
+  "rangeStrategy": "replace",
   "packageRules": [
     {
-      "description": "Major-Updates erst nach Freigabe im Dependency Dashboard (Android/Compose-Majors brechen oft den Build).",
-      "matchUpdateTypes": [
-        "major"
+      "matchManagers": [
+        "gradle"
       ],
-      "dependencyDashboardApproval": true,
-      "addLabels": [
-        "major"
+      "groupName": "Other Gradle SDK libraries",
+      "groupSlug": "other-gradle-sdk-libraries"
+    },
+    {
+      "groupName": "Kotlin & KSP",
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlin/",
+        "/^com\\.google\\.devtools\\.ksp/"
       ]
     },
     {
-      "description": "Übrige AndroidX-Bibliotheken (core, datastore, startup, annotation, preference, ...) gebündelt. Spätere Regeln überschreiben die Gruppe für Compose und Hilt.",
       "matchPackageNames": [
-        "/^androidx\\./"
+        "androidx.{/,}**"
       ],
-      "groupName": "AndroidX"
+      "registryUrls": [
+        "https://dl.google.com/dl/android/maven2/"
+      ]
     },
     {
-      "description": "Jetpack Compose, Navigation, Lifecycle, Activity gemeinsam.",
+      "groupName": "Jetpack Compose",
       "matchPackageNames": [
-        "/^androidx\\.(compose|navigation|lifecycle|activity)[.:]/"
-      ],
-      "groupName": "Jetpack Compose & AndroidX UI"
+        "/^androidx\\.compose\\./",
+        "/^androidx\\.activity:/",
+        "/^androidx\\.navigation3:/"
+      ]
     },
     {
-      "description": "Hilt/Dagger und androidx.hilt zusammen.",
-      "matchPackageNames": [
-        "/^com\\.google\\.dagger[.:]/",
-        "/^androidx\\.hilt[.:]/"
-      ],
-      "groupName": "Hilt"
-    },
-    {
-      "description": "Kotlin und KSP müssen zusammenpassen (KSP-Version = Kotlin-Version plus KSP-Version): ein gemeinsamer PR, nur nach Freigabe.",
-      "matchPackageNames": [
-        "/^org\\.jetbrains\\.kotlin[.:]/",
-        "/^com\\.google\\.devtools\\.ksp/"
-      ],
-      "groupName": "Kotlin & KSP",
-      "dependencyDashboardApproval": true
-    },
-    {
-      "description": "kotlinx (Coroutines, Serialization) gemeinsam.",
-      "matchPackageNames": [
-        "/^org\\.jetbrains\\.kotlinx[.:]/"
-      ],
-      "groupName": "kotlinx"
-    },
-    {
-      "description": "Android Gradle Plugin hängt an Gradle-Wrapper, Android Studio und SDK: nur nach Freigabe.",
+      "groupName": "Android Gradle Plugin",
       "matchPackageNames": [
         "com.android.tools.build:gradle",
-        "/^com\\.android\\.(application|library)/"
-      ],
-      "groupName": "Android Gradle Plugin",
-      "dependencyDashboardApproval": true,
-      "addLabels": [
-        "build-tooling"
+        "com.android.tools.build:gradle-api",
+        "com.android.tools.build:builder"
       ]
     },
     {
-      "description": "Gradle-Wrapper getrennt vom AGP, nur nach Freigabe.",
-      "matchManagers": [
-        "gradle-wrapper"
+      "groupName": "Google Maven",
+      "matchPackageNames": [
+        "/^com\\.android\\.tools:/",
+        "/^com\\.google\\.android\\./",
+        "/^com\\.google\\.firebase:/",
+        "/^com\\.google\\.mlkit:/"
       ],
-      "dependencyDashboardApproval": true,
-      "addLabels": [
-        "build-tooling"
+      "registryUrls": [
+        "https://dl.google.com/dl/android/maven2/"
       ]
     },
     {
-      "description": "Protobuf: protoc, javalite, kotlin-lite und Gradle-Plugin zusammen. Auf dem Gerät kommt protoc aus dem Termux-Paket 'protobuf': Version abgleichen.",
+      "groupName": "JitPack",
       "matchPackageNames": [
-        "/^com\\.google\\.protobuf/"
+        "com.github.{/,}**"
       ],
-      "groupName": "Protobuf",
-      "addLabels": [
-        "protobuf"
-      ]
-    },
-    {
-      "description": "Code-Qualität (ktlint, detekt).",
-      "matchPackageNames": [
-        "/^org\\.jlleitschuh\\.gradle\\.ktlint/",
-        "/^io\\.gitlab\\.arturbosch\\.detekt/",
-        "/^dev\\.detekt/",
-        "/^com\\.pinterest/"
-      ],
-      "groupName": "Code Quality"
-    },
-    {
-      "description": "Abhängigkeiten der gepatchten Termux-Vendoring-Module (:libs:termux-*): nur bewusst und nach Freigabe aktualisieren.",
-      "matchPackageNames": [
-        "com.google.android.material:material",
-        "/^io\\.noties\\.markwon/",
-        "/^org\\.lsposed\\.hiddenapibypass/",
-        "/^com\\.google\\.guava/"
-      ],
-      "groupName": "Termux-Libs Abhängigkeiten",
-      "dependencyDashboardApproval": true
-    },
-    {
-      "description": "gradle-tooling-api liegt auf repo.gradle.org (nicht Maven Central) und ist an die eingebettete Gradle-Version gebunden: manuell pflegen.",
-      "matchPackageNames": [
-        "org.gradle:gradle-tooling-api"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "GitHub Actions gebündelt, monatlich.",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "groupName": "GitHub Actions",
-      "schedule": [
-        "before 6am on the first day of the month"
-      ],
-      "addLabels": [
-        "ci"
+      "registryUrls": [
+        "https://jitpack.io"
       ]
     }
-  ]
+  ],
+  "ignorePaths": [
+    "testing/resources/**",
+    "gradle-plugin/src/test/resources/**"
+  ],
+  "ignoreDeps": [
+    "com.vanniktech:gradle-maven-publish-plugin"
+  ],
+  "branchConcurrentLimit": 7
 }
