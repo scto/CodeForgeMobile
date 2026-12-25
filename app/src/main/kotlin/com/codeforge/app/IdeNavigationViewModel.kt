@@ -4,6 +4,10 @@ package com.codeforge.app
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.codeforge.core.domain.model.CfmWorkspace
+import com.codeforge.core.domain.repository.WorkspaceRepository
+import kotlinx.coroutines.launch
 import androidx.navigation.NavController
 import com.codeforge.core.domain.extension.ide.IdeNavTarget
 import com.codeforge.core.domain.extension.ide.IdeNavigator
@@ -13,12 +17,30 @@ import javax.inject.Inject
 
 /** Adapter auf den Navigator der Plugin-API 5, damit der NavHost Wünsche von Plugins und Befehlen ausführt. */
 @HiltViewModel
-class IdeNavigationViewModel @Inject constructor(private val navigator: IdeNavigator) : ViewModel() {
+class IdeNavigationViewModel @Inject constructor(
+    private val navigator: IdeNavigator,
+    private val workspaceState: WorkspaceRepository? = null,
+) : ViewModel() {
     /** Navigationswünsche (Einstellungen, Terminal, Git, Build-Panel, Plugin-Bildschirme). */
     val requests: SharedFlow<IdeNavTarget> = navigator.requests
 
-    /** Sichtbare Ansicht der Seitenleiste melden (Workspace-Profile merken sie sich). */
-    fun reportActiveView(id: String?) = navigator.reportActiveView(id)
+    /**
+     * Sichtbare Ansicht der Seitenleiste melden: Workspace-Profile übernehmen sie, und der Workspace-Zustand von
+     * [rootPath] merkt sie sich für das nächste Öffnen.
+     */
+    fun reportActiveView(id: String?, rootPath: String? = null) {
+        navigator.reportActiveView(id)
+        val repo = workspaceState ?: return
+        if (rootPath.isNullOrBlank()) return
+        viewModelScope.launch {
+            val dir = java.io.File(rootPath)
+            val current = repo.loadWorkspace(dir) ?: CfmWorkspace(project = dir.name, updatedAt = "")
+            if (current.sidebarView != id) repo.saveWorkspace(dir, current.copy(sidebarView = id))
+        }
+    }
+
+    /** Zuletzt gemerkte Ansicht der Seitenleiste von [rootPath] oder `null`. */
+    suspend fun savedView(rootPath: String): String? = workspaceState?.loadWorkspace(java.io.File(rootPath))?.sidebarView
 }
 
 /** Route der Einstellungsseite [page] (Namen wie in `IdeSettingsPages`); `null` = Übersicht. */

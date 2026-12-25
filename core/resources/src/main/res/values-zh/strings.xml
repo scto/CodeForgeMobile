@@ -3808,4 +3808,21 @@
     <string name="ws_profile_delete_title">删除配置文件“%1$s”？</string>
     <string name="pkgmgr_source_ubuntu">来源：Ubuntu 软件源（Ubuntu 环境中的 apt）</string>
     <string name="pkgmgr_source_termux">来源：CodeForge Termux 软件库</string>
+    <string name="welcome_action_new_workspace">新建工作区</string>
+    <string name="welcome_action_open_workspace">打开工作区</string>
+    <string name="welcome_ws_new_title">新建工作区</string>
+    <string name="welcome_ws_create">创建并打开</string>
+    <string name="welcome_ws_name">名称</string>
+    <string name="welcome_ws_location">保存在 %1$s</string>
+    <string name="welcome_ws_folders_hint">文件夹（第一个选中的为主文件夹）</string>
+    <string name="welcome_ws_extra_folder">其他文件夹（路径）</string>
+    <string name="welcome_ws_open_title">打开工作区</string>
+    <string name="welcome_ws_folder_count">%1$d 个文件夹</string>
+    <string name="welcome_ws_path">工作区文件</string>
+    <string name="welcome_ws_path_hint">.cfm-workspace 文件路径</string>
+    <string name="welcome_ws_primary">主文件夹</string>
+    <string name="welcome_ws_badge">工作区</string>
+    <string name="welcome_ws_delete">删除工作区文件</string>
+    <string name="welcome_ws_delete_text">仅删除工作区文件 %1$s；其文件夹保持不变。</string>
+    <string name="config_editor_tab_folder">文件夹</string>
 </resources>

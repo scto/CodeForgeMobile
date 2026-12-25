@@ -3826,4 +3826,21 @@
     <string name="ws_profile_delete_title">Slet profilen “%1$s”?</string>
     <string name="pkgmgr_source_ubuntu">Kilde: Ubuntu-arkiv (apt i Ubuntu-miljøet)</string>
     <string name="pkgmgr_source_termux">Kilde: CodeForge Termux-repository</string>
+    <string name="welcome_action_new_workspace">Nyt arbejdsområde</string>
+    <string name="welcome_action_open_workspace">Åbn arbejdsområde</string>
+    <string name="welcome_ws_new_title">Nyt arbejdsområde</string>
+    <string name="welcome_ws_create">Opret og åbn</string>
+    <string name="welcome_ws_name">Navn</string>
+    <string name="welcome_ws_location">Gemmes i %1$s</string>
+    <string name="welcome_ws_folders_hint">Mapper (den først valgte er hovedmappen)</string>
+    <string name="welcome_ws_extra_folder">Yderligere mappe (sti)</string>
+    <string name="welcome_ws_open_title">Åbn arbejdsområde</string>
+    <string name="welcome_ws_folder_count">%1$d mapper</string>
+    <string name="welcome_ws_path">Arbejdsområdefil</string>
+    <string name="welcome_ws_path_hint">Sti til en .cfm-workspace-fil</string>
+    <string name="welcome_ws_primary">Hovedmappe</string>
+    <string name="welcome_ws_badge">Arbejdsområde</string>
+    <string name="welcome_ws_delete">Slet arbejdsområdefil</string>
+    <string name="welcome_ws_delete_text">Kun arbejdsområdefilen %1$s slettes; mapperne forbliver uændrede.</string>
+    <string name="config_editor_tab_folder">Mappe</string>
 </resources>

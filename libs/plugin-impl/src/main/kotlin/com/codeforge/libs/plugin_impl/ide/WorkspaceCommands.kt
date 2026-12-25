@@ -4,6 +4,9 @@ package com.codeforge.libs.plugin_impl.ide
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.JsoncEdit
 import com.codeforge.core.domain.config.VsCodeWorkspace
+import com.codeforge.core.domain.workspace.CfmWorkspaceFile
+import com.codeforge.core.domain.workspace.WorkspaceFolderRef
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
 import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.config.WorkspaceProfiles
 import com.codeforge.core.domain.extension.ide.IdeCommandHandler
@@ -12,7 +15,6 @@ import com.codeforge.core.domain.extension.ide.IdeEditorRequest
 import com.codeforge.core.domain.extension.ide.IdeNavTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -31,6 +33,7 @@ internal class WorkspaceCommands(
     private val host: IdeHost,
     private val config: IdeConfigRepository,
     private val projectRoot: () -> String?,
+    private val sessions: WorkspaceSessionRepository,
 ) {
     /** Meldet die Befehle über [add] an. */
     fun register(add: (IdeCommandInfo, IdeCommandHandler) -> Unit) {
@@ -39,13 +42,19 @@ internal class WorkspaceCommands(
         add(info("cfm.workspace.profile.switch", "Workspace: Profil wechseln", mapOf(NAME to "Profilname (leer = Liste)"))) { a -> switch(a[NAME]) }
         add(info("cfm.workspace.profile.delete", "Workspace: Profil löschen", name)) { a -> delete(a[NAME]) }
         add(info("cfm.workspace.profile.list", "Workspace: Profile anzeigen")) { WorkspaceProfiles.summary(readProfiles()) }
-        val path = mapOf(PATH to "Ordner (relativ zum Projekt oder absolut)")
+        val path = mapOf(PATH to "Ordner (relativ zum Workspace oder absolut)")
         add(info("cfm.workspace.folder.add", "Workspace: Ordner hinzufügen (Multi-Root)", path)) { a -> addFolder(a[PATH]) }
         add(info("cfm.workspace.folder.remove", "Workspace: Ordner entfernen", path)) { a -> removeFolder(a[PATH]) }
         add(info("cfm.workspace.folder.list", "Workspace: Ordner anzeigen")) { listFolders() }
         add(
             info("cfm.workspace.folder.settings", "Workspace: Ordner-Einstellungen öffnen (workspace.json im Ordner)", mapOf(PATH to "Ordner (leer = Ordner der aktiven Datei)")),
         ) { a -> openFolderSettings(a[PATH]) }
+        add(info("cfm.workspace.saveAs", "Workspace: speichern unter … (Workspace-Datei)", mapOf(NAME to "Name oder Pfad (.cfm-workspace)"))) { a ->
+            saveWorkspaceAs(a[NAME])
+        }
+        add(info("cfm.workspace.open", "Workspace: Workspace-Datei öffnen", mapOf(PATH to "Pfad der .cfm-workspace (leer = aktive Datei)"))) { a ->
+            openWorkspace(a[PATH])
+        }
         add(
             info("cfm.workspace.importVsCode", "Workspace: VS-Code-Workspace übernehmen (.code-workspace)", mapOf(PATH to "Datei (leer = aktive oder im Projekt)")),
         ) { a -> importCodeWorkspace(a[PATH]) }
@@ -117,40 +126,61 @@ internal class WorkspaceCommands(
     // ---- Ordner (Multi-Root) ----
 
     private suspend fun addFolder(raw: String?): String {
-        val root = root()
-        val path = raw?.trim()?.takeIf { it.isNotEmpty() } ?: throw IOException("Ordner fehlt")
-        val dir = WorkspaceFolders.resolve(root, listOf(path)).firstOrNull() ?: throw IOException("Kein Ordner: $path")
-        val current = currentFolders()
-        if (current.any { WorkspaceFolders.resolve(root, listOf(it)).firstOrNull() == dir }) return "Ordner ist schon im Workspace: $dir"
-        writeFolders(current + path)
-        return "Ordner hinzugefügt: $dir"
+        val dir = resolvePath(raw ?: throw IOException(FOLDER_MISSING))
+        val session = sessions.addFolder(dir).getOrThrow()
+        config.reload()
+        return "Ordner hinzugefügt: $dir (${session.folders.size} Ordner im Workspace)"
     }
 
     private suspend fun removeFolder(raw: String?): String {
-        val root = root()
-        val path = raw?.trim()?.takeIf { it.isNotEmpty() } ?: throw IOException("Ordner fehlt")
-        val dir = WorkspaceFolders.resolve(root, listOf(path)).firstOrNull()
-        val current = currentFolders()
-        val rest = current.filterNot { it == path || (dir != null && WorkspaceFolders.resolve(root, listOf(it)).firstOrNull() == dir) }
-        if (rest.size == current.size) throw IOException("Ordner nicht im Workspace: $path")
-        writeFolders(rest)
-        return "Ordner entfernt: $path"
+        val dir = resolvePath(raw ?: throw IOException(FOLDER_MISSING))
+        sessions.removeFolder(dir).getOrThrow()
+        config.reload()
+        return "Ordner entfernt: $dir"
     }
 
     private fun listFolders(): String {
-        val root = root()
-        val dirs = WorkspaceFolders.resolve(root, config.config.value.folders)
-        return (listOf("Projekt: $root") + dirs.map { "Ordner: ${it.path}" }).joinToString("\n")
+        val session = sessions.sessionFor(root()) ?: throw IOException(NO_PROJECT)
+        val head = session.file?.let { "Workspace: ${session.name} ($it)" } ?: "Ordner-Workspace: ${session.name}"
+        return (listOf(head) + session.folders.mapIndexed { i, f -> (if (i == 0) "Hauptordner: " else "Ordner: ") + "${f.label} – ${f.path}" })
+            .joinToString("\n")
     }
 
-    private fun currentFolders(): List<String> {
-        val text = config.workspaceFile()?.let(::File)?.takeIf { it.isFile }?.readText() ?: return emptyList()
-        val obj = com.codeforge.core.domain.config.IdeConfigParser.parseObject(text) ?: return emptyList()
-        return (obj["folders"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+    // Relativ zum Hauptordner bzw. zum Ordner der Workspace-Datei, sonst absolut.
+    private fun resolvePath(raw: String): String {
+        val p = raw.trim().ifEmpty { throw IOException(FOLDER_MISSING) }
+        val base = sessions.sessionFor(root())?.file?.let { File(it).absoluteFile.parentFile } ?: File(root())
+        return CfmWorkspaceFile.resolve(base, p)
     }
 
-    private suspend fun writeFolders(folders: List<String>) {
-        editWorkspace { text -> JsoncEdit.set(text, listOf(FOLDERS), JsonArray(folders.map(::JsonPrimitive))) }
+    // ---- Workspace-Datei ----
+
+    private suspend fun saveWorkspaceAs(raw: String?): String {
+        val target = workspaceTarget(raw ?: throw IOException("Name oder Pfad fehlt"))
+        val session = sessions.saveAs(target).getOrThrow()
+        config.reload()
+        host.navigator.navigate(IdeNavTarget.OpenProject(session.primary))
+        return "Workspace gespeichert: ${session.file}"
+    }
+
+    private suspend fun openWorkspace(raw: String?): String {
+        val file = raw?.trim()?.takeIf { it.isNotEmpty() } ?: host.editor.snapshot.value.path?.takeIf { CfmWorkspaceFile.isWorkspaceFile(it) }
+            ?: throw IOException("Workspace-Datei angeben oder im Editor öffnen")
+        val session = sessions.openWorkspace(workspaceTarget(file)).getOrThrow()
+        config.reload()
+        host.navigator.navigate(IdeNavTarget.OpenProject(session.primary))
+        return "Workspace ${session.name} geöffnet (${session.folders.size} Ordner)"
+    }
+
+    // Bloßer Name → Vorgabeordner (~/.codeforge/workspaces/<name>.cfm-workspace), sonst Pfad (relativ zum Hauptordner).
+    private fun workspaceTarget(raw: String): String {
+        val p = raw.trim()
+        val path = when {
+            p.startsWith("/") -> p
+            '/' !in p -> File(sessions.defaultDirectory, p).path
+            else -> File(root(), p).path
+        }
+        return if (CfmWorkspaceFile.isWorkspaceFile(path)) path else path + CfmWorkspaceFile.EXTENSION
     }
 
     private suspend fun editWorkspace(change: (String) -> String?) {
@@ -179,13 +209,21 @@ internal class WorkspaceCommands(
             val target = File(path)
             val r = VsCodeWorkspace.migrate(source.readText(), source.absoluteFile.parentFile, root, target.readText())
             target.copyTo(File(target.path + ".bak"), overwrite = true)
-            target.writeText(r.workspaceJson)
+            target.writeText(withFolders(r.workspaceJson, r.folders, target))
             r
         }
         config.reload()
         host.fileSync.notifyExternalChange(listOf(path))
         return "Übernommen aus ${source.name}: ${result.folders.size} Ordner, ${result.mapped.size} Einstellungen" +
             if (result.unmapped.isEmpty()) "." else ", ${result.unmapped.size} unter \"vscode\" abgelegt."
+    }
+
+    // Workspace-Datei: `folders` sind dort Objekte relativ zur Datei – die übernommenen Ordner werden angehängt.
+    private fun withFolders(json: String, imported: List<String>, target: File): String {
+        val session = sessions.sessionFor(root())?.takeIf { it.isFileBased } ?: return json
+        val refs = session.folders + imported.map { WorkspaceFolderRef(CfmWorkspaceFile.resolve(File(root()), it)) }
+            .filter { r -> session.folders.none { it.path == r.path } }
+        return JsoncEdit.set(json, listOf(FOLDERS), CfmWorkspaceFile.foldersJson(refs, target)) ?: json
     }
 
     // ---- Ordner-Einstellungen ----
@@ -196,7 +234,9 @@ internal class WorkspaceCommands(
             ?: host.editor.snapshot.value.path?.let { File(it).parentFile }
             ?: throw IOException("Keine aktive Datei – Ordner angeben")
         if (!dir.isDirectory) throw IOException("Kein Ordner: ${dir.path}")
-        if (dir.absoluteFile.normalize() == File(root).absoluteFile.normalize()) {
+        // Einzelner Ordner: dessen workspace.json ist die Workspace-Ebene. Bei einer Workspace-Datei ist sie Ordner-Ebene.
+        val fileBased = sessions.sessionFor(root)?.isFileBased == true
+        if (!fileBased && dir.absoluteFile.normalize() == File(root).absoluteFile.normalize()) {
             return open(config.workspaceFile()!!)
         }
         val file = File(dir, "${WorkspaceFolders.DIR}/${WorkspaceFolders.FILE}")
@@ -215,6 +255,7 @@ internal class WorkspaceCommands(
     private companion object {
         const val CATEGORY = "Workspace"
         const val NO_PROJECT = "Kein Projekt geöffnet"
+        const val FOLDER_MISSING = "Ordner fehlt"
         const val NAME = "name"
         const val PATH = "path"
         const val WORKBENCH = "workbench"

@@ -27,8 +27,21 @@ data class WelcomeUiState(
 
     // Task 55: Migration Dialog
     val showMigrationDialog: Boolean = false,
-    val legacyProjectsCount: Int = 0
+    val legacyProjectsCount: Int = 0,
+    /** Offener Workspace-Dialog (neu anlegen oder öffnen). */
+    val workspaceDialog: WorkspaceDialogMode? = null,
+    /** Vorgabeordner für neue Workspace-Dateien. */
+    val workspaceDirectory: String = "",
 )
+
+/** Art des Workspace-Dialogs. */
+enum class WorkspaceDialogMode {
+    /** Neue Workspace-Datei mit gewählten Ordnern. */
+    CREATE,
+
+    /** Vorhandene Workspace-Datei öffnen. */
+    OPEN,
+}
 
 /** Art eines Namensdialogs für einen Workspace. */
 enum class ProjectNameKind {
@@ -78,6 +91,21 @@ sealed interface WelcomeUiEvent {
 
     /** Namensdialog geschlossen. */
     data object ProjectNameDismissed : WelcomeUiEvent
+
+    /** „Neuer Workspace“ gewählt. */
+    data object NewWorkspaceClicked : WelcomeUiEvent
+
+    /** „Workspace öffnen“ gewählt. */
+    data object OpenWorkspaceClicked : WelcomeUiEvent
+
+    /** Workspace-Dialog geschlossen. */
+    data object WorkspaceDialogDismissed : WelcomeUiEvent
+
+    /** Neuen Workspace [name] mit [folders] anlegen und öffnen. */
+    data class CreateWorkspaceConfirmed(val name: String, val folders: List<String>) : WelcomeUiEvent
+
+    /** Workspace-Datei [path] öffnen. */
+    data class OpenWorkspaceConfirmed(val path: String) : WelcomeUiEvent
     /** Projekteinstellungen öffnen. */
     data class RecentProjectSettingsClicked(val projectId: String) : WelcomeUiEvent
 

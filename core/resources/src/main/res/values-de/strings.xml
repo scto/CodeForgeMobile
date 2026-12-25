@@ -3966,4 +3966,21 @@
     <string name="ws_profile_delete_title">Profil „%1$s“ löschen?</string>
     <string name="pkgmgr_source_ubuntu">Quelle: Ubuntu-Archiv (apt in der Ubuntu-Umgebung)</string>
     <string name="pkgmgr_source_termux">Quelle: CodeForge-Termux-Repository</string>
+    <string name="welcome_action_new_workspace">Neuer Workspace</string>
+    <string name="welcome_action_open_workspace">Workspace öffnen</string>
+    <string name="welcome_ws_new_title">Neuer Workspace</string>
+    <string name="welcome_ws_create">Anlegen und öffnen</string>
+    <string name="welcome_ws_name">Name</string>
+    <string name="welcome_ws_location">Wird gespeichert in %1$s</string>
+    <string name="welcome_ws_folders_hint">Ordner (der zuerst gewählte ist der Hauptordner)</string>
+    <string name="welcome_ws_extra_folder">Weiterer Ordner (Pfad)</string>
+    <string name="welcome_ws_open_title">Workspace öffnen</string>
+    <string name="welcome_ws_folder_count">%1$d Ordner</string>
+    <string name="welcome_ws_path">Workspace-Datei</string>
+    <string name="welcome_ws_path_hint">Pfad einer .cfm-workspace-Datei</string>
+    <string name="welcome_ws_primary">Hauptordner</string>
+    <string name="welcome_ws_badge">Workspace</string>
+    <string name="welcome_ws_delete">Workspace-Datei löschen</string>
+    <string name="welcome_ws_delete_text">Nur die Workspace-Datei %1$s wird gelöscht; ihre Ordner bleiben unverändert.</string>
+    <string name="config_editor_tab_folder">Ordner</string>
 </resources>

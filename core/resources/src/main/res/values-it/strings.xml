@@ -3800,4 +3800,21 @@
     <string name="ws_profile_delete_title">Eliminare il profilo “%1$s”?</string>
     <string name="pkgmgr_source_ubuntu">Origine: archivio Ubuntu (apt nell\'ambiente Ubuntu)</string>
     <string name="pkgmgr_source_termux">Origine: repository Termux di CodeForge</string>
+    <string name="welcome_action_new_workspace">Nuova area di lavoro</string>
+    <string name="welcome_action_open_workspace">Apri area di lavoro</string>
+    <string name="welcome_ws_new_title">Nuova area di lavoro</string>
+    <string name="welcome_ws_create">Crea e apri</string>
+    <string name="welcome_ws_name">Nome</string>
+    <string name="welcome_ws_location">Salvato in %1$s</string>
+    <string name="welcome_ws_folders_hint">Cartelle (la prima scelta è la cartella principale)</string>
+    <string name="welcome_ws_extra_folder">Cartella aggiuntiva (percorso)</string>
+    <string name="welcome_ws_open_title">Apri area di lavoro</string>
+    <string name="welcome_ws_folder_count">%1$d cartelle</string>
+    <string name="welcome_ws_path">File dell\'area di lavoro</string>
+    <string name="welcome_ws_path_hint">Percorso di un file .cfm-workspace</string>
+    <string name="welcome_ws_primary">Cartella principale</string>
+    <string name="welcome_ws_badge">Area di lavoro</string>
+    <string name="welcome_ws_delete">Elimina file dell\'area di lavoro</string>
+    <string name="welcome_ws_delete_text">Viene eliminato solo il file %1$s; le cartelle restano invariate.</string>
+    <string name="config_editor_tab_folder">Cartella</string>
 </resources>

@@ -33,5 +33,7 @@ data class CfmWorkspace(
     val updatedAt: String,
     val files: List<CfmFileInfo> = emptyList(),
     val openFiles: List<CfmOpenFile> = emptyList(),
-    val modifiedFiles: List<String> = emptyList()
+    val modifiedFiles: List<String> = emptyList(),
+    /** Zuletzt sichtbare Ansicht der Seitenleiste (`files`, `git`, … oder `pluginId/viewId`). */
+    val sidebarView: String? = null,
 )

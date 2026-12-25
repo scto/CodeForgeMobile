@@ -93,7 +93,7 @@ object CommandAvailability {
             id.startsWith("cfm.editor.") -> file
             id.startsWith("cfm.build.") || id.startsWith("cfm.run.") || id.startsWith("cfm.test.") -> project && hasBuild(scene)
             id == "cfm.navigate.build" -> project
-            id == "cfm.config.openWorkspace" || id == "cfm.file.new" || id.startsWith("cfm.workspace.") -> project
+            id == "cfm.config.openWorkspace" || id == "cfm.file.new" || id.startsWith("cfm.workspace.") || id.startsWith("cfm.task.") || id.startsWith("cfm.launch.") -> project
             else -> true
         }
     }

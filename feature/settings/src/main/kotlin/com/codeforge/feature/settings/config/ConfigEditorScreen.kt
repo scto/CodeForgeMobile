@@ -8,6 +8,8 @@
  */
 package com.codeforge.feature.settings.config
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -151,17 +153,33 @@ private fun FileTabs(state: ConfigEditorUiState, onEvent: (ConfigEditorUiEvent) 
         add(IdeConfigFileKind.SETTINGS)
         add(IdeConfigFileKind.LSP)
         if (state.projectOpen) add(IdeConfigFileKind.WORKSPACE)
+        if (state.folders.isNotEmpty()) add(IdeConfigFileKind.FOLDER)
     }
     val labels = mapOf(
         IdeConfigFileKind.SETTINGS to stringRes(R.string.config_editor_tab_settings),
         IdeConfigFileKind.LSP to stringRes(R.string.config_editor_tab_lsp),
-        IdeConfigFileKind.WORKSPACE to stringRes(R.string.config_editor_tab_workspace),
+        IdeConfigFileKind.WORKSPACE to (state.workspaceName ?: stringRes(R.string.config_editor_tab_workspace)),
+        IdeConfigFileKind.FOLDER to stringRes(R.string.config_editor_tab_folder),
     )
     CfTabs(
         tabs = files.map { CfTab(labels.getValue(it)) },
         selected = files.indexOf(state.file).coerceAtLeast(0),
         onSelect = { onEvent(ConfigEditorUiEvent.SelectFile(files[it])) },
     )
+    if (state.file == IdeConfigFileKind.FOLDER) FolderChips(state, onEvent)
+}
+
+// Ordner-Ebene: welcher Wurzelordner bearbeitet wird (seine `.codeforge/workspace.json` überschreibt den Workspace).
+@Composable
+private fun FolderChips(state: ConfigEditorUiState, onEvent: (ConfigEditorUiEvent) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = CfSpace.L, vertical = CfSpace.Xs),
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+    ) {
+        state.folders.forEach { f ->
+            CfChip(label = f.label, selected = f.path == state.folder, onClick = { onEvent(ConfigEditorUiEvent.SelectFolder(f.path)) })
+        }
+    }
 }
 
 @Composable

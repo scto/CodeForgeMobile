@@ -83,6 +83,28 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
 
+## Workspace-Datei (`*.cfm-workspace`)
+
+Eigener Workspace mit mehreren gleichrangigen Ordnern (Startseite → „Neuer Workspace“ / „Workspace öffnen“, Palette
+„Workspace: speichern unter …“ / „Workspace-Datei öffnen“). Aufbau wie `workspace.json`, dazu `folders` (alle
+Ordner, der erste ist der Hauptordner; relativ zur Datei), `tasks` und `launch`. Ist eine Workspace-Datei geöffnet,
+ist sie die Workspace-Ebene, und `<wurzelordner>/.codeforge/workspace.json` wird zur Ordner-Ebene. Vorgabeordner:
+`~/.codeforge/workspaces/`. Ausführlich: `docs/dev/workspace-konzept.md` Abschnitt 7.
+
+## Aufgaben und Start-Konfigurationen (`tasks.json`, `launch.json`)
+
+```jsonc
+// <ordner>/.codeforge/tasks.json
+{ "tasks": [ { "label": "Debug-APK bauen", "type": "gradle", "task": ":app:assembleDebug", "group": "build" },
+             { "label": "Lint", "type": "shell", "command": "./gradlew lint", "cwd": "${workspaceFolder}" } ] }
+// <ordner>/.codeforge/launch.json
+{ "configurations": [ { "name": "App installieren", "type": "gradle", "task": ":app:installDebug", "preLaunchTask": "Debug-APK bauen" } ] }
+```
+
+Dasselbe als `tasks`/`launch` direkt in der Workspace-Datei bzw. in `workspace.json`. `gradle` läuft im Build-Panel des
+Hauptordners, `shell` im Terminal. Palette: „Aufgabe ausführen“, „Standard-Build-Aufgabe“, „Standard-Test-Aufgabe“,
+„Aufgaben konfigurieren“, „Start-Konfiguration ausführen“, „Start-Konfigurationen bearbeiten“.
+
 ## Workspace: Ordner, Ordner-Einstellungen, Profile
 
 ```jsonc

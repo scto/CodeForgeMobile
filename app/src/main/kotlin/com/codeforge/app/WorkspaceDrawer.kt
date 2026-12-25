@@ -100,6 +100,39 @@ enum class DrawerSection(
     SETTINGS(R.string.settings_hub_title, Icons.Filled.Settings, isPanel = false),
 }
 
+// Seitenleisten-Ansicht: gemerkte Ansicht des Workspace wiederherstellen, danach jede Änderung melden (Profile,
+// Workspace-Zustand) und Wünsche `IdeNavTarget.SidebarView` (Profilwechsel) umsetzen. [onSelect] erhält Abschnitt oder
+// Plugin-Ansicht (`pluginId/viewId`).
+@Composable
+private fun SidebarViewSync(
+    rootPath: String,
+    selected: DrawerSection,
+    selectedPlugin: String?,
+    onSelect: (DrawerSection?, String?) -> Unit,
+) {
+    val ideNavigation = androidx.hilt.navigation.compose.hiltViewModel<IdeNavigationViewModel>()
+    var viewRestored by remember(rootPath) { mutableStateOf(false) }
+    val apply: (String) -> Unit = { view ->
+        val section = sidebarSectionOf(view)
+        when {
+            section != null -> onSelect(section, null)
+            '/' in view -> onSelect(null, view)
+        }
+    }
+    LaunchedEffect(rootPath) {
+        ideNavigation.savedView(rootPath)?.let(apply)
+        viewRestored = true
+    }
+    LaunchedEffect(selected, selectedPlugin, viewRestored) {
+        if (viewRestored) ideNavigation.reportActiveView(selectedPlugin ?: selected.name.lowercase(), rootPath)
+    }
+    LaunchedEffect(ideNavigation) {
+        ideNavigation.requests.collect { target ->
+            (target as? com.codeforge.core.domain.extension.ide.IdeNavTarget.SidebarView)?.id?.let(apply)
+        }
+    }
+}
+
 /** Eingebaute Panel-Ansicht zum Namen [id] (`files`, `git`, …), sonst `null`. */
 internal fun sidebarSectionOf(id: String): DrawerSection? =
     DrawerSection.entries.firstOrNull { it.isPanel && it.name.equals(id, ignoreCase = true) }
@@ -139,20 +172,10 @@ fun WorkspaceDrawer(
     val pluginViews by sidebarVm.views.collectAsState()
     val railOrder by sidebarVm.railOrder.collectAsState()
     val activePlugin = pluginViews.firstOrNull { it.sidebarKey == selectedPlugin }
-    // Workspace-Profile: sichtbare Ansicht melden und gespeicherte wiederherstellen.
-    val ideNavigation = androidx.hilt.navigation.compose.hiltViewModel<IdeNavigationViewModel>()
-    LaunchedEffect(selected, selectedPlugin) { ideNavigation.reportActiveView(selectedPlugin ?: selected.name.lowercase()) }
-    LaunchedEffect(ideNavigation) {
-        ideNavigation.requests.collect { target ->
-            val view = (target as? com.codeforge.core.domain.extension.ide.IdeNavTarget.SidebarView)?.id ?: return@collect
-            val section = sidebarSectionOf(view)
-            if (section != null) {
-                selected = section
-                selectedPlugin = null
-            } else if ('/' in view) {
-                selectedPlugin = view
-            }
-        }
+    // Workspace-Zustand und Profile: Ansicht wiederherstellen, melden und auf Wunsch wechseln.
+    SidebarViewSync(rootPath, selected, selectedPlugin) { section, plugin ->
+        if (section != null) selected = section
+        selectedPlugin = plugin
     }
     LaunchedEffect(agentAttachment) {
         if (agentAttachment != null) {

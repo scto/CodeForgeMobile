@@ -3814,4 +3814,21 @@
     <string name="ws_profile_delete_title">Supprimer le profil « %1$s » ?</string>
     <string name="pkgmgr_source_ubuntu">Source : archive Ubuntu (apt dans l\'environnement Ubuntu)</string>
     <string name="pkgmgr_source_termux">Source : dépôt Termux de CodeForge</string>
+    <string name="welcome_action_new_workspace">Nouvel espace de travail</string>
+    <string name="welcome_action_open_workspace">Ouvrir un espace de travail</string>
+    <string name="welcome_ws_new_title">Nouvel espace de travail</string>
+    <string name="welcome_ws_create">Créer et ouvrir</string>
+    <string name="welcome_ws_name">Nom</string>
+    <string name="welcome_ws_location">Enregistré dans %1$s</string>
+    <string name="welcome_ws_folders_hint">Dossiers (le premier choisi est le dossier principal)</string>
+    <string name="welcome_ws_extra_folder">Dossier supplémentaire (chemin)</string>
+    <string name="welcome_ws_open_title">Ouvrir un espace de travail</string>
+    <string name="welcome_ws_folder_count">%1$d dossiers</string>
+    <string name="welcome_ws_path">Fichier d\'espace de travail</string>
+    <string name="welcome_ws_path_hint">Chemin d\'un fichier .cfm-workspace</string>
+    <string name="welcome_ws_primary">Dossier principal</string>
+    <string name="welcome_ws_badge">Espace de travail</string>
+    <string name="welcome_ws_delete">Supprimer le fichier d\'espace de travail</string>
+    <string name="welcome_ws_delete_text">Seul le fichier %1$s est supprimé ; ses dossiers restent inchangés.</string>
+    <string name="config_editor_tab_folder">Dossier</string>
 </resources>

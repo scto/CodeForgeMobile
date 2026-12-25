@@ -818,7 +818,7 @@ class EditorViewModel @Inject constructor(
                             val restoredFiles = mutableListOf<OpenFile>()
                             var activeIndex = 0
                             for (openFile in workspace.openFiles) {
-                                val target = File(rootDir, openFile.path)
+                                val target = if (openFile.path.startsWith("/")) File(openFile.path) else File(rootDir, openFile.path)
                                 if (target.exists() && target.isFile) {
                                     fileSystemRepository.readFile(target.absolutePath).onSuccess { handle ->
                                         restoredFiles.add(OpenFile(path = handle.path, content = handle.content, isDirty = false))
@@ -2829,15 +2829,16 @@ class EditorViewModel @Inject constructor(
         }
     }
 
-    private fun toRelativePath(absolutePath: String, projectRootPath: String): String {
-        return try {
-            val rootCanonical = File(projectRootPath).canonicalPath
-            val fileCanonical = File(absolutePath).canonicalPath
-            fileCanonical.removePrefix(rootCanonical)
-                .trimStart(File.separatorChar)
-                .replace(File.separatorChar, '/')
-        } catch (_: Exception) {
-            absolutePath.substringAfterLast('/')
+    private fun toRelativePath(absolutePath: String, projectRootPath: String): String = try {
+        val rootCanonical = File(projectRootPath).canonicalPath
+        val fileCanonical = File(absolutePath).canonicalPath
+        // Dateien aus weiteren Wurzelordnern (Multi-Root) bleiben absolut.
+        if (!fileCanonical.startsWith(rootCanonical + File.separator)) {
+            fileCanonical
+        } else {
+            fileCanonical.removePrefix(rootCanonical).trimStart(File.separatorChar).replace(File.separatorChar, '/')
         }
+    } catch (_: Exception) {
+        absolutePath.substringAfterLast('/')
     }
 }

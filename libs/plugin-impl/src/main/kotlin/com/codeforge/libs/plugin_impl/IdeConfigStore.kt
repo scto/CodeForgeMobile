@@ -7,6 +7,9 @@ import com.codeforge.core.domain.config.IdeConfigParser
 import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.mergedWith
+import com.codeforge.core.domain.workspace.WorkspaceSession
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
+import com.codeforge.core.domain.workspace.rootOf
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +34,8 @@ class IdeConfigStore internal constructor(
     private val home: File,
     private val projectRoot: () -> String?,
     private val scope: CoroutineScope,
+    // Geöffneter Workspace: bei einer Workspace-Datei ist sie die Workspace-Ebene, die Ordner sind gleichrangig.
+    private val session: () -> WorkspaceSession? = { null },
 ) : IdeConfigRepository {
 
     private val _config = MutableStateFlow(IdeConfig())
@@ -52,13 +57,14 @@ class IdeConfigStore internal constructor(
         }
     }
 
-    @Inject constructor(hooks: PluginHooks) : this(
+    @Inject constructor(hooks: PluginHooks, sessions: WorkspaceSessionRepository) : this(
         File(TermuxEnvironment.home),
         { hooks.activeProjectRoot },
         CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        { sessions.sessionFor(hooks.activeProjectRoot) },
     )
 
-    override fun workspaceFile(): String? = projectRoot()?.let { File(it, "$DIR/$WORKSPACE").path }
+    override fun workspaceFile(): String? = session()?.file ?: projectRoot()?.let { File(it, "$DIR/$WORKSPACE").path }
 
     override suspend fun ensureFile(path: String): String = withContext(Dispatchers.IO) {
         val f = File(path)
@@ -79,7 +85,15 @@ class IdeConfigStore internal constructor(
         val base = _config.value
         val root = projectRoot()
         if (root == null || path.isNullOrBlank()) return base
-        return WorkspaceFolders.folderFiles(root, path).fold(base) { acc, file -> acc.mergedWith(folderConfig(file)) }
+        return folderFilesFor(root, path).fold(base) { acc, file -> acc.mergedWith(folderConfig(file)) }
+    }
+
+    // Ordner-Ebene: bei einer Workspace-Datei zählt auch `.codeforge/workspace.json` des Wurzelordners der Datei.
+    private fun folderFilesFor(root: String, path: String): List<File> {
+        val ws = session()?.takeIf { it.isFileBased } ?: return WorkspaceFolders.folderFiles(root, path)
+        val folder = ws.rootOf(path) ?: return emptyList()
+        val own = File(folder.path, "$DIR/$WORKSPACE").takeIf { it.isFile }
+        return listOfNotNull(own) + WorkspaceFolders.folderFiles(folder.path, path)
     }
 
     private fun folderConfig(file: File): IdeConfig {
@@ -96,8 +110,9 @@ class IdeConfigStore internal constructor(
     @Synchronized
     private fun reloadIfChanged() {
         val files = files()
+        val ws = session()
         val now = files.map { f -> f?.takeIf { it.isFile }?.let { it.lastModified() xor it.length() } ?: -1L } +
-            (projectRoot()?.hashCode()?.toLong() ?: 0L)
+            (projectRoot()?.hashCode()?.toLong() ?: 0L) + (ws?.hashCode()?.toLong() ?: 0L)
         if (now == stamp) return
         stamp = now
         val (settings, lsp, workspace) = files
@@ -105,6 +120,8 @@ class IdeConfigStore internal constructor(
         settings?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseSettings(it, settings.path)) }
         lsp?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseLsp(it, lsp.path)) }
         workspace?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseSettings(it, workspace.path)) }
+        // Workspace-Datei: `folders` nennt alle Wurzeln (relativ zur Datei); weitere Wurzeln = alle außer dem Hauptordner.
+        if (ws?.isFileBased == true) c = c.copy(folders = ws.folders.drop(1).map { it.path })
         _config.value = c
     }
 

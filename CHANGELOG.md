@@ -11,6 +11,20 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Eigenständiges Workspace-Modell nach VS-Code-Vorbild** – Workspace-Dateien `*.cfm-workspace` mit mehreren
+  gleichrangigen Ordnern (der erste ist der Hauptordner), Einstellungen, Aufgaben und Start-Konfigurationen:
+  - Startseite: „Neuer Workspace“ (Name, Ordner wählen) und „Workspace öffnen“; Workspaces stehen mit eigenem Symbol und
+    Ordnerzahl in „Zuletzt geöffnet“ und lassen sich umbenennen, kopieren und löschen (nur die Datei).
+  - Palette: „Workspace: speichern unter …“, „Workspace-Datei öffnen“, Ordner hinzufügen/entfernen.
+  - Einstellungs-Ebenen Benutzer < Workspace < Ordner, in der grafischen Konfiguration mit neuem Reiter „Ordner“.
+  - Workspace-Zustand: offene Editoren (auch aus weiteren Ordnern), aktive Datei und Seitenleisten-Ansicht werden je
+    Workspace gemerkt und beim Öffnen wiederhergestellt (Workspace-Dateien im App-Speicher).
+  - Aufgaben (`tasks.json`/`tasks`) und Start-Konfigurationen (`launch.json`/`launch`) mit `shell` (Terminal) und
+    `gradle` (Build-Panel), `preLaunchTask`, Platzhaltern und Befehlen zum Ausführen und Anlegen.
+  Der VS-Code-Import bleibt als optionaler Umstieg. / Standalone workspace model (multi-root workspace files, setting
+  scopes, workspace state, tasks and launch configurations).
+
 ### Behoben / Fixed
 - **Absturz „ForegroundServiceDidNotStartInTime“** – Der Hintergrunddienst (Benachrichtigung bei Builds, Terminals,
   Installationen) beendete sich, wenn die Arbeit beim Start schon vorbei war, ohne vorher `startForeground` aufzurufen;

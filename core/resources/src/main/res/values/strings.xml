@@ -3966,4 +3966,21 @@
     <string name="ws_profile_delete_title">Delete profile “%1$s”?</string>
     <string name="pkgmgr_source_ubuntu">Source: Ubuntu archive (apt in the Ubuntu environment)</string>
     <string name="pkgmgr_source_termux">Source: CodeForge Termux repository</string>
+    <string name="welcome_action_new_workspace">New workspace</string>
+    <string name="welcome_action_open_workspace">Open workspace</string>
+    <string name="welcome_ws_new_title">New workspace</string>
+    <string name="welcome_ws_create">Create and open</string>
+    <string name="welcome_ws_name">Name</string>
+    <string name="welcome_ws_location">Saved in %1$s</string>
+    <string name="welcome_ws_folders_hint">Folders (the first selected is the main folder)</string>
+    <string name="welcome_ws_extra_folder">Additional folder (path)</string>
+    <string name="welcome_ws_open_title">Open workspace</string>
+    <string name="welcome_ws_folder_count">%1$d folders</string>
+    <string name="welcome_ws_path">Workspace file</string>
+    <string name="welcome_ws_path_hint">Path of a .cfm-workspace file</string>
+    <string name="welcome_ws_primary">Main folder</string>
+    <string name="welcome_ws_badge">Workspace</string>
+    <string name="welcome_ws_delete">Delete workspace file</string>
+    <string name="welcome_ws_delete_text">Only the workspace file %1$s is deleted; its folders stay unchanged.</string>
+    <string name="config_editor_tab_folder">Folder</string>
 </resources>

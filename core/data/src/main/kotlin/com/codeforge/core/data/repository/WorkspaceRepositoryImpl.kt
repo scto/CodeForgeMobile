@@ -4,6 +4,7 @@ import com.codeforge.core.domain.model.CfmFileInfo
 import com.codeforge.core.domain.model.CfmOpenFile
 import com.codeforge.core.domain.model.CfmWorkspace
 import com.codeforge.core.domain.repository.WorkspaceRepository
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,9 +19,15 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Verwaltet den Workspace-Ordner `.cfm` eines Projekts und trägt ihn in `.git/info/exclude` ein. */
+/**
+ * Verwaltet den Zustand des Arbeitsbereichs (offene Editoren, geänderte Dateien, Seitenleisten-Ansicht): bei einem
+ * Ordner in `<ordner>/.cfm` (in `.git/info/exclude` eingetragen), bei einer Workspace-Datei im App-Speicher je
+ * Workspace (wie VS Code `workspaceStorage`), damit mehrere Workspaces mit demselben Hauptordner getrennt bleiben.
+ */
 @Singleton
-class WorkspaceRepositoryImpl @Inject constructor() : WorkspaceRepository {
+class WorkspaceRepositoryImpl @Inject constructor(
+    private val sessions: WorkspaceSessionRepository? = null,
+) : WorkspaceRepository {
 
     private val json = Json {
         prettyPrint = true
@@ -33,6 +40,13 @@ class WorkspaceRepositoryImpl @Inject constructor() : WorkspaceRepository {
     private fun getMutex(projectDir: File): Mutex {
         val key = try { projectDir.canonicalPath } catch (_: Exception) { projectDir.absolutePath }
         return mutexMap.computeIfAbsent(key) { Mutex() }
+    }
+
+    // Ablage: Workspace-Datei geöffnet und [projectDir] ist ihr Hauptordner → App-Speicher, sonst `<ordner>/.cfm`.
+    private fun stateDir(projectDir: File): File {
+        val session = sessions?.current?.value?.takeIf { it.isFileBased }
+        val dir = projectDir.absoluteFile.normalize()
+        return if (session != null && File(session.primary) == dir) sessions.stateDir(session) else File(dir, WorkspaceRepository.CFM_DIR_NAME)
     }
 
     private fun isoNow(): String {
@@ -64,7 +78,7 @@ class WorkspaceRepositoryImpl @Inject constructor() : WorkspaceRepository {
     override suspend fun loadWorkspace(projectDir: File): CfmWorkspace? = withContext(Dispatchers.IO) {
         val mutex = getMutex(projectDir)
         mutex.withLock {
-            val cfmFile = File(File(projectDir, WorkspaceRepository.CFM_DIR_NAME), WorkspaceRepository.WORKSPACE_FILE_NAME)
+            val cfmFile = File(stateDir(projectDir), WorkspaceRepository.WORKSPACE_FILE_NAME)
             if (!cfmFile.exists() || !cfmFile.isFile || cfmFile.length() == 0L) {
                 return@withLock null
             }
@@ -96,7 +110,7 @@ class WorkspaceRepositoryImpl @Inject constructor() : WorkspaceRepository {
             runCatching {
                 ensureGitExclude(projectDir)
 
-                val cfmDir = File(projectDir, WorkspaceRepository.CFM_DIR_NAME)
+                val cfmDir = stateDir(projectDir)
                 if (!cfmDir.exists()) {
                     cfmDir.mkdirs()
                 }
