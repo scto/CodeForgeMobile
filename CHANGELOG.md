@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.23] - 2026-12-25
+
 ### Behoben / Fixed
 - **Terminal unter Ubuntu: Eingaben erschienen erst nach Neuzeichnen** – Beim Start der Ubuntu-Sitzung fehlte der
   Session-Client der Terminal-Activity; Ausgaben kamen an, die Ansicht wurde aber erst bei Tastatur-/App-Wechsel
