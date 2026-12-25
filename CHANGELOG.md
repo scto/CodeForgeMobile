@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.24] - 2026-12-25
+
+### Behoben
+- lsp: Server-Meldungen kürzen, Wiederholungen und KLS-Rauschen ausblenden
+
 ## [3.15.23] - 2026-12-25
 
 ### Behoben / Fixed
