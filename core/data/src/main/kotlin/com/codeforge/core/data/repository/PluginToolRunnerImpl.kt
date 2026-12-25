@@ -48,7 +48,9 @@ class PluginToolRunnerImpl internal constructor(
     /** CPU-Architektur für `requires[].arch`; in Tests ersetzbar. */
     private val cpuArch: String = RequirementPolicy.currentArch(),
     /** settings.json/workspace.json: Programmpfade, Umgebung, PATH-Ordner. */
-    private val ideConfig: () -> com.codeforge.core.domain.config.IdeConfig = { com.codeforge.core.domain.config.IdeConfig() }
+    private val ideConfig: () -> com.codeforge.core.domain.config.IdeConfig = { com.codeforge.core.domain.config.IdeConfig() },
+    /** Ordner-Ebene (VS Code): Konfiguration für das Arbeitsverzeichnis eines Werkzeuglaufs. */
+    private val ideConfigFor: (String) -> com.codeforge.core.domain.config.IdeConfig = { ideConfig() },
 ) : PluginToolRunner {
 
     /** Dispatcher für Ein-/Ausgabe; in Tests ersetzbar. */
@@ -67,6 +69,7 @@ class PluginToolRunnerImpl internal constructor(
         downloader,
         File(TERMUX_PREFIX, RequirementPolicy.DEPS_SUBDIR),
         ideConfig = { config.config.value },
+        ideConfigFor = { path -> config.configFor(path) },
     )
 
     override suspend fun missingRequirements(pluginId: String): List<RequirementContribution> =
@@ -234,15 +237,16 @@ class PluginToolRunnerImpl internal constructor(
     ): StreamResult {
         var timedOut = false
         val program = command.first()
-        // settings.json → tools.paths ersetzt das Programm (z. B. eigenes java)
-        val executable = resolve(ideConfig().toolPaths[program] ?: program, extraEnv["PATH"])
+        // settings.json → tools.paths ersetzt das Programm (z. B. eigenes java); Ordner-Einstellungen des Arbeitsordners gehen vor.
+        val folderConfig = ideConfigFor(workDir.path)
+        val executable = resolve(folderConfig.toolPaths[program] ?: program, extraEnv["PATH"])
         if (executable == null) {
             send(ToolRunEvent.Line("Programm nicht gefunden: $program"))
             return StreamResult(127)
         }
         val process = try {
             // Aktive Linux-Umgebung: in Ubuntu eingewickelt (die Termux-Variablen entfernt der Wrapper im Gast).
-            LinuxProcess.builder(listOf(executable) + command.drop(1), withExtraEnv(termuxEnvironment(), extraEnv), workDir)
+            LinuxProcess.builder(listOf(executable) + command.drop(1), withExtraEnv(termuxEnvironment() + folderConfig.toolEnv, extraEnv), workDir)
                 .redirectErrorStream(true)
                 // stdin bleibt ein gültiger Deskriptor (/dev/null): ein geschlossener fd 0 verschiebt
                 // die Nummern der von apt geöffneten Deskriptoren (fdsan-Abbruch, Exit 134).

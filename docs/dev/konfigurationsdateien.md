@@ -96,8 +96,12 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
   als `workspaceFolders` an die Sprachserver. Palette: „Workspace: Ordner hinzufügen / entfernen / anzeigen“.
 - Ordner-Einstellungen: `<ordner>/.codeforge/workspace.json` innerhalb des Projekts gilt für Dateien in diesem Ordner
   und hat Vorrang vor der Projektdatei (die nähere gewinnt). Gleiche Abschnitte (`plugins`, `lsp`, `tools`, `editor`).
-  Palette: „Workspace: Ordner-Einstellungen öffnen“ (legt die Datei mit Vorlage an).
-- Profile: `<projekt>/.codeforge/profiles.json` speichert je Name offene Dateien, aktive Datei und Werkbank.
+  Palette: „Workspace: Ordner-Einstellungen öffnen“ (legt die Datei mit Vorlage an). Wirkt auf Sprachserver,
+  Werkzeugläufe (nach Arbeitsordner) und Inlay-Hinweise; die Editor-Darstellung bleibt global.
+- VS Code: „Workspace: VS-Code-Workspace übernehmen“ liest eine `.code-workspace` (aktive Datei, Pfad oder erste im
+  Projekt) und überträgt `folders` und `settings` in die workspace.json (vorher `.bak`).
+- Profile: `<projekt>/.codeforge/profiles.json` speichert je Name offene Dateien, aktive Datei, Werkbank und die
+  sichtbare Ansicht der Seitenleiste.
   „Workspace: Profil speichern“ hält den aktuellen Stand fest, „Profil wechseln“ stellt ihn wieder her (offene
   Dateien werden vorher gespeichert), „Profil löschen“ und „Profile anzeigen“.
 

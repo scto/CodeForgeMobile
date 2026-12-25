@@ -14,6 +14,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.25] - 2026-12-25
 
 ### Neu / Added
+- **Workspace, Teil 2** – Profile merken sich auch die sichtbare Ansicht der Seitenleiste und stellen sie beim Wechsel
+  wieder her; Ordner-Einstellungen wirken jetzt auch auf Werkzeugläufe (`tools`) und Inlay-Hinweise; neuer Befehl
+  „Workspace: VS-Code-Workspace übernehmen“ für `.code-workspace`-Dateien (Ordner und Einstellungen);
+  „Konfiguration anzeigen“ listet die Ordner. / Profiles restore the sidebar view, folder settings for tools and
+  inlay hints, `.code-workspace` import.
+
+### Neu / Added
 - **Workspace wie in VS Code** – Profile je Projekt (`.codeforge/profiles.json`: offene Dateien, aktive Datei,
   Werkbank) mit Speichern, Wechseln, Löschen und Liste in der Befehlspalette; Multi-Root über
   `workspace.json → folders` (weitere Wurzeln im Dateibaum und als `workspaceFolders` für Sprachserver);

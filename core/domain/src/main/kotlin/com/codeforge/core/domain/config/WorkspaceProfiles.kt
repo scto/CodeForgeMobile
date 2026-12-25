@@ -19,6 +19,8 @@ data class WorkspaceProfile(
     val rail: List<String>? = null,
     val hidden: List<String>? = null,
     val savedAt: String = "",
+    /** Sichtbare Ansicht der Seitenleiste (`files`, `git`, … oder `pluginId/viewId`). */
+    val activeView: String? = null,
 )
 
 /** Inhalt von `<projekt>/.codeforge/profiles.json`. */
@@ -54,6 +56,7 @@ object WorkspaceProfiles {
         activeFile: String?,
         workbench: WorkbenchLayoutConfig,
         savedAt: String,
+        activeView: String? = null,
     ): WorkspaceProfile {
         val prefix = projectRoot.trimEnd('/') + "/"
         fun rel(p: String) = p.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)
@@ -64,6 +67,7 @@ object WorkspaceProfiles {
             rail = workbench.rail,
             hidden = workbench.hidden?.sorted(),
             savedAt = savedAt,
+            activeView = activeView,
         )
     }
 
@@ -85,7 +89,7 @@ object WorkspaceProfiles {
         } else {
             file.profiles.entries.sortedBy { it.key.lowercase() }.joinToString("\n") { (name, p) ->
                 val mark = if (name == file.active) "▶" else "•"
-                "$mark $name (${p.openFiles.size} Dateien${p.layout?.let { l -> ", Layout $l" }.orEmpty()})"
+                "$mark $name (${p.openFiles.size} Dateien${p.layout?.let { l -> ", Layout $l" }.orEmpty()}${p.activeView?.let { v -> ", Ansicht $v" }.orEmpty()})"
             }
         }
 }

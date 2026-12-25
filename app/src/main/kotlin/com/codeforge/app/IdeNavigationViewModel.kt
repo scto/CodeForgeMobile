@@ -13,9 +13,12 @@ import javax.inject.Inject
 
 /** Adapter auf den Navigator der Plugin-API 5, damit der NavHost Wünsche von Plugins und Befehlen ausführt. */
 @HiltViewModel
-class IdeNavigationViewModel @Inject constructor(navigator: IdeNavigator) : ViewModel() {
+class IdeNavigationViewModel @Inject constructor(private val navigator: IdeNavigator) : ViewModel() {
     /** Navigationswünsche (Einstellungen, Terminal, Git, Build-Panel, Plugin-Bildschirme). */
     val requests: SharedFlow<IdeNavTarget> = navigator.requests
+
+    /** Sichtbare Ansicht der Seitenleiste melden (Workspace-Profile merken sie sich). */
+    fun reportActiveView(id: String?) = navigator.reportActiveView(id)
 }
 
 /** Route der Einstellungsseite [page] (Namen wie in `IdeSettingsPages`); `null` = Übersicht. */

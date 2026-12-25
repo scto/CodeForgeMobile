@@ -15,10 +15,11 @@ class WorkspaceProfilesTest {
     @Test
     fun captureMakesPathsRelative() {
         val wb = WorkbenchLayoutConfig(layout = "compact", rail = listOf("files", "git"), hidden = setOf("agent"))
-        val p = WorkspaceProfiles.capture("/p", listOf("/p/a.kt", "/other/x.kt", "/p/b/c.kt"), "/p/b/c.kt", wb, "t")
+        val p = WorkspaceProfiles.capture("/p", listOf("/p/a.kt", "/other/x.kt", "/p/b/c.kt"), "/p/b/c.kt", wb, "t", "git")
         assertEquals(listOf("a.kt", "b/c.kt"), p.openFiles)
         assertEquals("b/c.kt", p.activeFile)
         assertEquals(listOf("agent"), p.hidden)
+        assertEquals("git", p.activeView)
         assertEquals(listOf("/p/a.kt", "/p/b/c.kt"), WorkspaceProfiles.filesToOpen("/p/", p))
         assertEquals(wb, WorkspaceProfiles.workbenchOf(p))
     }

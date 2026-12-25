@@ -100,6 +100,10 @@ enum class DrawerSection(
     SETTINGS(R.string.settings_hub_title, Icons.Filled.Settings, isPanel = false),
 }
 
+/** Eingebaute Panel-Ansicht zum Namen [id] (`files`, `git`, …), sonst `null`. */
+internal fun sidebarSectionOf(id: String): DrawerSection? =
+    DrawerSection.entries.firstOrNull { it.isPanel && it.name.equals(id, ignoreCase = true) }
+
 private val MaxDrawerWidth = 420.dp
 private val PermanentDrawerWidth = 360.dp
 
@@ -135,6 +139,21 @@ fun WorkspaceDrawer(
     val pluginViews by sidebarVm.views.collectAsState()
     val railOrder by sidebarVm.railOrder.collectAsState()
     val activePlugin = pluginViews.firstOrNull { it.sidebarKey == selectedPlugin }
+    // Workspace-Profile: sichtbare Ansicht melden und gespeicherte wiederherstellen.
+    val ideNavigation = androidx.hilt.navigation.compose.hiltViewModel<IdeNavigationViewModel>()
+    LaunchedEffect(selected, selectedPlugin) { ideNavigation.reportActiveView(selectedPlugin ?: selected.name.lowercase()) }
+    LaunchedEffect(ideNavigation) {
+        ideNavigation.requests.collect { target ->
+            val view = (target as? com.codeforge.core.domain.extension.ide.IdeNavTarget.SidebarView)?.id ?: return@collect
+            val section = sidebarSectionOf(view)
+            if (section != null) {
+                selected = section
+                selectedPlugin = null
+            } else if ('/' in view) {
+                selectedPlugin = view
+            }
+        }
+    }
     LaunchedEffect(agentAttachment) {
         if (agentAttachment != null) {
             selected = DrawerSection.AGENT

@@ -95,6 +95,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -1645,12 +1646,16 @@ class EditorViewModel @Inject constructor(
             kotlinx.coroutines.flow.flowOf(0L),
             lspClient.inlayHintRefresh.map { System.nanoTime() },
         )
-        val filter = ideConfig?.config?.map { InlayHintRules.filterOf(it.editor) } ?: kotlinx.coroutines.flow.flowOf(InlayHintRules.Filter())
+        // Ordner-Einstellungen (`<ordner>/.codeforge/workspace.json → editor`) gelten für Dateien darin.
+        val config = ideConfig?.config ?: kotlinx.coroutines.flow.flowOf(null)
         combine(
             _uiState.map { s -> s.activeFile?.let { Triple(it.path, it.content, s.displaySettings.inlayHints) } }.distinctUntilChanged(),
-            filter.distinctUntilChanged(),
+            config,
             refresh,
-        ) { active, f, _ -> active to f }
+        ) { active, _, _ ->
+            active to (ideConfig?.configFor(active?.first)?.let { InlayHintRules.filterOf(it.editor) } ?: InlayHintRules.Filter())
+        }
+            .flowOn(kotlinx.coroutines.Dispatchers.IO)
             .debounce(INLAY_HINT_DEBOUNCE_MS)
             .collectLatest { (active, f) ->
                 val hints = if (active == null || !active.third) emptyList() else collectInlayHints(active.first, active.second, f)

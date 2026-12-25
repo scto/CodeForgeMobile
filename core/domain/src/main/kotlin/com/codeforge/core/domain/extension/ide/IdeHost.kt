@@ -245,6 +245,11 @@ sealed interface IdeNavTarget {
     data class PluginToolWindow(val pluginId: String, val toolWindowId: String) : IdeNavTarget
     /** Seit API 8: Projektordner [path] öffnen (wie aus der Projektliste). */
     data class OpenProject(val path: String) : IdeNavTarget
+    /**
+     * Ansicht der Seitenleiste im Arbeitsbereich öffnen: eingebaute Ansicht mit ihrem Namen (`files`, `search`,
+     * `agent`, `git`, `modules`, `layouts`, `assets`, `plugins`) oder Plugin-Ansicht als `pluginId/viewId`.
+     */
+    data class SidebarView(val id: String) : IdeNavTarget
 }
 
 /** Seitennamen für [IdeNavTarget.Settings]. */
@@ -259,16 +264,30 @@ object IdeSettingsPages {
 interface IdeNavigator {
     val requests: SharedFlow<IdeNavTarget>
 
+    /** Zuletzt gemeldete Ansicht der Seitenleiste (Namen wie [IdeNavTarget.SidebarView]) oder `null`. */
+    val activeView: String? get() = null
+
     /** Wunsch, [target] zu öffnen. */
     fun navigate(target: IdeNavTarget)
+
+    /** Der Arbeitsbereich meldet die sichtbare Ansicht der Seitenleiste (für Workspace-Profile). */
+    fun reportActiveView(id: String?) = Unit
 }
 
 /** Standardnavigator (einer je App-Prozess). */
 class IdeNavigatorImpl : IdeNavigator {
     private val _requests = MutableSharedFlow<IdeNavTarget>(extraBufferCapacity = 8)
     override val requests: SharedFlow<IdeNavTarget> = _requests.asSharedFlow()
+    @Volatile
+    private var current: String? = null
+    override val activeView: String? get() = current
+
     override fun navigate(target: IdeNavTarget) {
         _requests.tryEmit(target)
+    }
+
+    override fun reportActiveView(id: String?) {
+        current = id
     }
 }
 
