@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.Flow
  * Implementiert in :libs:terminal-engine, konsumiert von :feature:settings.
  */
 interface PackageRepository {
+    /** Umgebung, deren Pakete verwaltet werden (Ubuntu, sobald es eingerichtet ist; sonst Termux). */
+    val distro: LinuxDistro get() = LinuxDistro.TERMUX
+
     /** Alle Pakete des Repos mit lokalem Status. */
     suspend fun listPackages(): Result<List<AptPackage>>
 

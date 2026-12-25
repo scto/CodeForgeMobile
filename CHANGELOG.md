@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
+- **Paketmanager nutzt Ubuntu, sobald es eingerichtet ist** – Liste, Installieren, Entfernen, Paketlisten und Upgrade
+  laufen dann mit apt im Ubuntu-Rootfs (Ubuntu-Archiv) statt mit dem Termux-Repo; der Termux-Katalog wird weder
+  abgeglichen noch angezeigt. Unter der Suche steht die Quelle der Pakete. / The package manager uses Ubuntu's apt
+  whenever Ubuntu is installed.
+
+### Geändert / Changed
 - **renovate.json neu** – Gruppen (Kotlin/KSP, AGP, Compose, Hilt, Kotlinx, Test-Bibliotheken, GitHub Actions, je
   Rust-Sprachserver eine PR), wöchentlich montags, Sicherheits-Updates sofort; Vorlagen, Fremdcode und der
   sora-editor-Fork bleiben ausgenommen, JGit bleibt auf 6.x, verbotene Crates werden nie vorgeschlagen. /

@@ -37,10 +37,10 @@ class LspServerResolverImpl internal constructor(
     private val depsDir: File,
     private val ideConfig: () -> IdeConfig = { IdeConfig() },
     private val localGradleHome: () -> File? = { null },
-    private val baseEnvironment: () -> Map<String, String>,
     // Ordner-Ebene (VS Code): Konfiguration für eine Datei; Projektwurzel für `folders` (Multi-Root).
     private val ideConfigFor: (String?) -> IdeConfig = { ideConfig() },
     private val projectRoot: () -> String? = { null },
+    private val baseEnvironment: () -> Map<String, String>,
 ) : LspServerResolver {
 
     @Inject
@@ -56,9 +56,9 @@ class LspServerResolverImpl internal constructor(
         File(com.codeforge.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH, RequirementPolicy.DEPS_SUBDIR),
         { configRepository.config.value },
         { LocalGradle.installedHome(File(TermuxEnvironment.prefix), File(TermuxEnvironment.gradleUserHome)) },
-        { TermuxEnvironment.environment(configRepository.config.value.extraPath) },
-        { path -> configRepository.configFor(path) },
-        { configRepository.workspaceFile()?.let { File(it).parentFile?.parent } },
+        ideConfigFor = { path -> configRepository.configFor(path) },
+        projectRoot = { configRepository.workspaceFile()?.let { File(it).parentFile?.parent } },
+        baseEnvironment = { TermuxEnvironment.environment(configRepository.config.value.extraPath) },
     )
 
     override suspend fun resolve(languageId: String): LspServerLaunch? {

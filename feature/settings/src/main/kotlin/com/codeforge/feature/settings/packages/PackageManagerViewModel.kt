@@ -67,7 +67,7 @@ class PackageManagerViewModel @Inject constructor(
 
     private fun reload() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isLoading = true, distro = repository.distro) }
             repository.listPackages()
                 .onSuccess { list -> _uiState.update { it.copy(packages = list) } }
                 .onFailure { say(it.message ?: Res.string(R.string.pkgmgr_load_failed)) }

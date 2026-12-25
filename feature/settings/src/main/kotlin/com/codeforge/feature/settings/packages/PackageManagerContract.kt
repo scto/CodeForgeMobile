@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.settings.packages
 
+import com.codeforge.core.domain.repository.LinuxDistro
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.model.AptPackage
 import java.util.Locale
@@ -24,6 +25,8 @@ data class PackageManagerState(
     val pendingRemove: List<String> = emptyList(),
     /** Mehrfachauswahl: gewählte Paketnamen. */
     val selected: Set<String> = emptySet(),
+    /** Herkunft der Pakete: Ubuntu-Archiv (Rootfs) oder CodeForge-Termux-Repo. */
+    val distro: LinuxDistro = LinuxDistro.TERMUX,
 ) {
     /** Gewählte, noch nicht installierte (oder aktualisierbare) Pakete. */
     val selectedToInstall: List<String>

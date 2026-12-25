@@ -13,6 +13,7 @@ import com.codeforge.core.common.io.CatalogSync
 import com.codeforge.core.datastore.SettingsRepository
 import com.codeforge.core.domain.model.AptPackage
 import com.codeforge.core.domain.model.PackageEvent
+import com.codeforge.core.domain.repository.LinuxDistro
 import com.codeforge.core.domain.repository.PackageRepository
 import com.codeforge.core.domain.runtime.IdeActivityRegistry.trackedAs
 import com.codeforge.core.domain.runtime.IdeProgressKind
@@ -44,17 +45,33 @@ class TermuxScriptPackageRepository @Inject constructor(
     /** dpkg/apt sperren ihre Datenbank: Aktionen laufen nacheinander. */
     private val lock = Mutex()
 
+    // Ist Ubuntu eingerichtet, verwaltet der Paketmanager die Pakete des Ubuntu-Rootfs (apt mit dem Ubuntu-Archiv),
+    // auch wenn das Terminal gerade Termux nutzt; Termux-Katalog und Termux-apt bleiben dann außen vor.
+    private val ubuntu: Boolean get() = UbuntuEnvironment.isInstalled()
+
+    override val distro: LinuxDistro get() = if (ubuntu) LinuxDistro.UBUNTU else LinuxDistro.TERMUX
+
     // Je Umgebung eine eigene Liste: Termux- und Ubuntu-Pakete heißen verschieden (openjdk-21 ↔ openjdk-21-jdk-headless).
     private val listCache get() =
-        java.io.File(context.filesDir, if (UbuntuEnvironment.isActive) "pkg-list-ubuntu.cache" else "pkg-list.cache")
+        java.io.File(context.filesDir, if (ubuntu) "pkg-list-ubuntu.cache" else "pkg-list.cache")
 
     private fun prepare(): Result<Unit> = runCatching {
-        check(TermuxEnvironment.isBootstrapInstalled()) { Res.string(R.string.common_termux_umgebung_ist_noch_nicht) }
-        ScriptInstaller(context).install().getOrThrow()
+        if (ubuntu) {
+            ScriptInstaller(context).installInto(UbuntuEnvironment.rootfs, guest = true)
+        } else {
+            check(TermuxEnvironment.isBootstrapInstalled()) { Res.string(R.string.common_termux_umgebung_ist_noch_nicht) }
+            ScriptInstaller(context).install().getOrThrow()
+        }
     }
 
     private fun start(args: String): Process {
-        val spec = TermuxEnvironment.shellScriptSpec("codeforge-env --machine $args")
+        val script = "codeforge-env --machine $args"
+        // Ubuntu: Login-Shell im Rootfs (PRoot), damit codeforge-env das Ubuntu-apt nutzt (CF_DISTRO=ubuntu).
+        val spec = if (ubuntu) {
+            UbuntuEnvironment.launchSpec(listOf(UBUNTU_BASH, "-lc", script), UbuntuEnvironment.GUEST_HOME)
+        } else {
+            TermuxEnvironment.shellScriptSpec(script)
+        }
         return ProcessBuilder(spec.command)
             .directory(java.io.File(spec.workingDirectory))
             .redirectErrorStream(true)
@@ -65,7 +82,7 @@ class TermuxScriptPackageRepository @Inject constructor(
     override suspend fun cachedPackages(): List<AptPackage>? = withContext(Dispatchers.IO) {
         val last = runCatching { PackagesCatalog.decode(listCache.readText()) }.getOrNull().orEmpty()
         // Ubuntu: nur der letzte Stand aus dem Rootfs; der Katalog des CodeForge-Repos gilt für Termux.
-        if (UbuntuEnvironment.isActive) return@withContext last.sortedBy { it.name }.takeIf { it.isNotEmpty() }
+        if (ubuntu) return@withContext last.sortedBy { it.name }.takeIf { it.isNotEmpty() }
         catalogs.seed(CatalogStore.PACKAGES) { PackagesCatalog.bundled(context) }
         val listed = runCatching { PackagesCatalog.parse(catalogs.file(CatalogStore.PACKAGES).readText(), SdkManagerCatalog.arch()) }
             .getOrNull()
@@ -76,8 +93,10 @@ class TermuxScriptPackageRepository @Inject constructor(
 
     override suspend fun listPackages(): Result<List<AptPackage>> = withContext(Dispatchers.IO) {
         // Paketliste auf GitHub abgleichen (Intervall aus den Einstellungen) – für die nächste Sofortansicht.
-        val code = runCatching { settings.appSettings.first().updates.packagesInterval }.getOrDefault(0)
-        catalogSync.sync(CatalogStore.PACKAGES, PackagesCatalog.URL, CatalogInterval.fromCode(code), validate = PackagesCatalog::isValid)
+        if (!ubuntu) {
+            val code = runCatching { settings.appSettings.first().updates.packagesInterval }.getOrDefault(0)
+            catalogSync.sync(CatalogStore.PACKAGES, PackagesCatalog.URL, CatalogInterval.fromCode(code), validate = PackagesCatalog::isValid)
+        }
         runCatching {
             prepare().getOrThrow()
             val process = start("pkglist")
@@ -164,5 +183,9 @@ class TermuxScriptPackageRepository @Inject constructor(
             emit(PackageEvent.Error(e))
         }
         return false
+    }
+
+    private companion object {
+        const val UBUNTU_BASH = "/bin/bash"
     }
 }

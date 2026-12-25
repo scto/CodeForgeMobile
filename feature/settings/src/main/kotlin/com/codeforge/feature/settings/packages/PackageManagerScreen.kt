@@ -55,6 +55,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.codeforge.core.domain.model.AptPackage
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.core.domain.repository.LinuxDistro
 import com.codeforge.core.ui.SettingsScaffold
 import kotlinx.coroutines.flow.collectLatest
 
@@ -118,14 +119,7 @@ fun PackageManagerScreen(
             if (state.running.containsKey(PackageManagerState.ACTION_INDEX) || state.running.containsKey(PackageManagerState.ACTION_UPGRADE)) {
                 LinearProgressIndicator(progress = { (global ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
             }
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = { onEvent(PackageManagerEvent.QueryChanged(it)) },
-                singleLine = true,
-                label = { Text(stringRes(R.string.pkgmgr_search_hint)) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-            FilterChips(state = state, onSelect = { onEvent(PackageManagerEvent.FilterChanged(it)) })
+            SearchAndSource(state = state, onEvent = onEvent)
             if (state.isLoading && state.packages.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else if (visible.isEmpty()) {
@@ -270,4 +264,23 @@ private fun InstalledActions(pkg: AptPackage, busy: Boolean, onEvent: (PackageMa
     } else {
         OutlinedButton(enabled = !busy, onClick = { onEvent(PackageManagerEvent.RemoveRequested(pkg.name)) }) { Text(stringRes(R.string.pkgmgr_remove)) }
     }
+}
+
+// Suchfeld, Herkunft der Pakete (Ubuntu-Archiv oder Termux-Repo) und Filter.
+@Composable
+private fun SearchAndSource(state: PackageManagerState, onEvent: (PackageManagerEvent) -> Unit) {
+    OutlinedTextField(
+        value = state.query,
+        onValueChange = { onEvent(PackageManagerEvent.QueryChanged(it)) },
+        singleLine = true,
+        label = { Text(stringRes(R.string.pkgmgr_search_hint)) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+    Text(
+        stringRes(if (state.distro == LinuxDistro.UBUNTU) R.string.pkgmgr_source_ubuntu else R.string.pkgmgr_source_termux),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+    FilterChips(state = state, onSelect = { onEvent(PackageManagerEvent.FilterChanged(it)) })
 }

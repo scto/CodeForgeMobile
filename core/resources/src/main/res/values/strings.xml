@@ -3964,4 +3964,6 @@
     <string name="ws_profile_name">Name</string>
     <string name="ws_profile_delete">Delete profile</string>
     <string name="ws_profile_delete_title">Delete profile “%1$s”?</string>
+    <string name="pkgmgr_source_ubuntu">Source: Ubuntu archive (apt in the Ubuntu environment)</string>
+    <string name="pkgmgr_source_termux">Source: CodeForge Termux repository</string>
 </resources>

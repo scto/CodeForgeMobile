@@ -3806,4 +3806,6 @@
     <string name="ws_profile_name">名称</string>
     <string name="ws_profile_delete">删除配置文件</string>
     <string name="ws_profile_delete_title">删除配置文件“%1$s”？</string>
+    <string name="pkgmgr_source_ubuntu">来源：Ubuntu 软件源（Ubuntu 环境中的 apt）</string>
+    <string name="pkgmgr_source_termux">来源：CodeForge Termux 软件库</string>
 </resources>

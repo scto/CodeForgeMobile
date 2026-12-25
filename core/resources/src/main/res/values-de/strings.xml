@@ -3964,4 +3964,6 @@
     <string name="ws_profile_name">Name</string>
     <string name="ws_profile_delete">Profil löschen</string>
     <string name="ws_profile_delete_title">Profil „%1$s“ löschen?</string>
+    <string name="pkgmgr_source_ubuntu">Quelle: Ubuntu-Archiv (apt in der Ubuntu-Umgebung)</string>
+    <string name="pkgmgr_source_termux">Quelle: CodeForge-Termux-Repository</string>
 </resources>

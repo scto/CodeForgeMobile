@@ -2,6 +2,7 @@ package com.codeforge.feature.settings.packages
 
 import com.codeforge.core.domain.model.AptPackage
 import com.codeforge.core.domain.model.PackageEvent
+import com.codeforge.core.domain.repository.LinuxDistro
 import com.codeforge.core.domain.repository.PackageRepository
 import com.codeforge.core.testing.TestRes
 import java.util.Locale
@@ -33,7 +34,7 @@ class PackageManagerViewModelTest {
         desc: String = "",
     ) = AptPackage(name, installed, "2.0", 2048, large, update, protectedPkg, desc)
 
-    private class FakeRepo(var list: List<AptPackage>) : PackageRepository {
+    private class FakeRepo(var list: List<AptPackage>, override val distro: LinuxDistro = LinuxDistro.TERMUX) : PackageRepository {
         val calls = mutableListOf<String>()
         override suspend fun listPackages() = Result.success(list)
         override fun install(name: String): Flow<PackageEvent> {
@@ -67,6 +68,12 @@ class PackageManagerViewModelTest {
         assertEquals(listOf("git"), filterPackages(all, "", PackageFilter.UPDATES).map { it.name })
         assertEquals(listOf("openjdk-21"), filterPackages(all, "", PackageFilter.LARGE).map { it.name })
         assertEquals(listOf("jq"), filterPackages(all, " JSON ", PackageFilter.ALL).map { it.name })
+    }
+
+    @Test fun showsUbuntuSource() = runTest {
+        val vm = PackageManagerViewModel(FakeRepo(listOf(pkg("git")), LinuxDistro.UBUNTU))
+        advanceUntilIdle()
+        assertEquals(LinuxDistro.UBUNTU, vm.uiState.value.distro)
     }
 
     @Test fun formatsSizes() {

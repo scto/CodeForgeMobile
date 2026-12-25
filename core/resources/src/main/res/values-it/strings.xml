@@ -3798,4 +3798,6 @@
     <string name="ws_profile_name">Nome</string>
     <string name="ws_profile_delete">Elimina profilo</string>
     <string name="ws_profile_delete_title">Eliminare il profilo “%1$s”?</string>
+    <string name="pkgmgr_source_ubuntu">Origine: archivio Ubuntu (apt nell\'ambiente Ubuntu)</string>
+    <string name="pkgmgr_source_termux">Origine: repository Termux di CodeForge</string>
 </resources>

@@ -3812,4 +3812,6 @@
     <string name="ws_profile_name">Nom</string>
     <string name="ws_profile_delete">Supprimer le profil</string>
     <string name="ws_profile_delete_title">Supprimer le profil « %1$s » ?</string>
+    <string name="pkgmgr_source_ubuntu">Source : archive Ubuntu (apt dans l\'environnement Ubuntu)</string>
+    <string name="pkgmgr_source_termux">Source : dépôt Termux de CodeForge</string>
 </resources>
