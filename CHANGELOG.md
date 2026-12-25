@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.26] - 2026-12-25
+
 ### Geändert / Changed
 - **Paketmanager folgt der gewählten Linux-Umgebung** – Ist Ubuntu gewählt, laufen Liste, Installieren, Entfernen,
   Paketlisten und Upgrade mit apt im Ubuntu-Rootfs (Ubuntu-Archiv) statt mit dem Termux-Repo; der Termux-Katalog wird
