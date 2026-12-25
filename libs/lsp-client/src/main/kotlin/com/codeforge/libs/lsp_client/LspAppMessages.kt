@@ -17,6 +17,7 @@ import kotlinx.serialization.json.intOrNull
 internal object LspAppMessages {
     private const val TYPE_ERROR = 1
     private const val TYPE_WARNING = 2
+    private val filter = LspLogFilter()
 
     fun started(server: String, millis: Long) =
         note(server, Res.string(R.string.appmsg_lsp_started, millis), OutputLevel.SUCCESS)
@@ -41,7 +42,7 @@ internal object LspAppMessages {
             else -> OutputLevel.INFO
         }
         if (method == "window/logMessage" && level == OutputLevel.INFO) return
-        text.lineSequence().filter { it.isNotBlank() }.forEach { note(server, it, level) }
+        filter.lines(server, text).forEach { note(server, it, level) }
     }
 
     private fun note(server: String, text: String, level: OutputLevel) =

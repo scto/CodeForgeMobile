@@ -14,6 +14,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.23] - 2026-12-25
 
 ### Behoben / Fixed
+- **Sprachserver-Meldungen ohne Stacktrace-Flut** – Stacktraces in der Meldungsleiste sind auf erste Zeile und
+  Ursache gekürzt, gleiche Meldungen eines Servers erscheinen höchstens einmal pro Minute. Bekanntes Rauschen des
+  kotlin-language-server (Fehler beim Analysieren von Gradle-Skripten, die er trotz Einstellung beim Start einliest,
+  „URI is excluded“ während der Indizierung) wird ausgeblendet. / LSP messages are shortened and deduplicated.
 - **Terminal unter Ubuntu: Eingaben erschienen erst nach Neuzeichnen** – Beim Start der Ubuntu-Sitzung fehlte der
   Session-Client der Terminal-Activity; Ausgaben kamen an, die Ansicht wurde aber erst bei Tastatur-/App-Wechsel
   aktualisiert. / Ubuntu terminal now redraws on every keystroke.
