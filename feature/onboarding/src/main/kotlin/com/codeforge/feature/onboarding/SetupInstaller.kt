@@ -2,6 +2,7 @@
 package com.codeforge.feature.onboarding
 
 import androidx.compose.runtime.Immutable
+import com.codeforge.core.domain.extension.StorePluginSetup
 import com.codeforge.core.domain.model.DownloadStats
 import com.codeforge.core.domain.model.SdkInstallEvent
 import com.codeforge.core.domain.repository.SdkRepository
@@ -36,7 +37,10 @@ data class InstallRun(
  * Hintergrund am Leben und zeigt Fortschritt, Geschwindigkeit und Restzeit in seiner Benachrichtigung.
  */
 @Singleton
-class SetupInstaller @Inject constructor(private val sdkRepository: SdkRepository) {
+class SetupInstaller @Inject constructor(
+    private val sdkRepository: SdkRepository,
+    private val storePlugins: StorePluginSetup,
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _run = MutableStateFlow(InstallRun())
     private var job: Job? = null
@@ -105,7 +109,9 @@ class SetupInstaller @Inject constructor(private val sdkRepository: SdkRepositor
         notify(activity, item, null)
         var failed: String? = null
         try {
-            sdkRepository.installSdkTool(item.id).collect { ev ->
+            // Sprach-Suiten kommen aus dem Store (samt Sprachserver), alles andere über codeforge-env.
+            val events = if (item.key.plugin != null) storePlugins.install(item.id) else sdkRepository.installSdkTool(item.id)
+            events.collect { ev ->
                 when (ev) {
                     is SdkInstallEvent.Progress -> {
                         setItem(item.id) { it.copy(percent = ev.percent.coerceIn(0, FULL), message = ev.message, download = ev.download) }
@@ -140,7 +146,7 @@ class SetupInstaller @Inject constructor(private val sdkRepository: SdkRepositor
     private fun notify(activity: Long, item: QueueItem, download: DownloadStats?) {
         val queue = _run.value.queue
         val position = queue.indexOfFirst { it.id == item.id } + 1
-        val name = Res.string(item.key.title) + if (item.version == SetupPlan.PACKAGE_VERSION) "" else " ${item.version}"
+        val name = Res.string(item.key.title) + if (SetupPlan.showsVersion(item.version)) " ${item.version}" else ""
         val speed = download?.let { DownloadFormat.short(it) }?.let { " · $it" }.orEmpty()
         IdeActivityRegistry.rename(activity, Res.string(R.string.ob_install_notification, position, queue.size, name) + speed)
     }

@@ -154,6 +154,7 @@ private fun OptionBadge(option: ComponentOption?, recommendedId: String, showRec
 private fun versionLabel(option: ComponentOption?): String = when {
     option == null -> "–"
     option.version == SetupPlan.PACKAGE_VERSION -> stringRes(R.string.ob_version_package)
+    option.version == SetupPlan.PLUGIN_VERSION -> stringRes(R.string.ob_version_plugin)
     else -> option.version
 }
 
@@ -207,7 +208,7 @@ private fun CurrentItem(item: QueueItem) {
     CfCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringRes(item.key.title) + if (item.version == SetupPlan.PACKAGE_VERSION) "" else " ${item.version}",
+                stringRes(item.key.title) + if (SetupPlan.showsVersion(item.version)) " ${item.version}" else "",
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
@@ -254,7 +255,7 @@ private fun QueueRow(item: QueueItem) {
 
 @Composable
 private fun QueueRowText(item: QueueItem, modifier: Modifier = Modifier) {
-    val version = if (item.version == SetupPlan.PACKAGE_VERSION) "" else " ${item.version}"
+    val version = if (SetupPlan.showsVersion(item.version)) " ${item.version}" else ""
     val skipped = stringRes(R.string.ob_install_skipped)
     val note = when (item.state) {
         QueueState.RUNNING -> item.download?.let { listOf(DownloadFormat.progress(it), DownloadFormat.short(it)).filter(String::isNotBlank).joinToString(" · ") }

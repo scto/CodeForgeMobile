@@ -15,12 +15,14 @@ enum class SetupProfile(@StringRes val title: Int, @StringRes val subtitle: Int,
 
 /**
  * Komponente der Einrichtung. [prefix] = Kategorie der Paket-IDs von `codeforge-env` (`jdk;21`), [pkg] = Paketname für
- * Werkzeuge ohne Versionswahl (`codeforge-env install gradle`). Größen in MB sind Richtwerte für die Speicherprüfung.
+ * Werkzeuge ohne Versionswahl (`codeforge-env install gradle`), [plugin] = Store-Plugin (Sprach-Suite samt Sprachserver).
+ * Größen in MB sind Richtwerte für die Speicherprüfung.
  */
 enum class ComponentKey(
     @StringRes val title: Int,
     val prefix: String? = null,
     val pkg: String? = null,
+    val plugin: String? = null,
     val required: Boolean = true,
     val downloadMb: Int,
     val installedMb: Int,
@@ -34,8 +36,11 @@ enum class ComponentKey(
     KOTLIN(R.string.ob_comp_kotlin, pkg = "kotlin", required = false, downloadMb = 60, installedMb = 80),
     GIT(R.string.ob_comp_git, pkg = "git", downloadMb = 10, installedMb = 35),
     FLUTTER(R.string.ob_comp_flutter, prefix = "flutter", downloadMb = 900, installedMb = 2_400),
-    NDK(R.string.ob_comp_ndk, prefix = "ndk", downloadMb = 650, installedMb = 1_900),
-    CMAKE(R.string.ob_comp_cmake, prefix = "cmake", downloadMb = 30, installedMb = 90),
+    NDK(R.string.ob_comp_ndk, prefix = "ndk", required = false, downloadMb = 650, installedMb = 1_900),
+    CMAKE(R.string.ob_comp_cmake, prefix = "cmake", required = false, downloadMb = 30, installedMb = 90),
+    KOTLIN_SUITE(R.string.ob_comp_kotlin_suite, plugin = "com.codeforge.plugin.kotlin-suite", required = false, downloadMb = 160, installedMb = 320),
+    JAVA_SUITE(R.string.ob_comp_java_suite, plugin = "com.codeforge.plugin.java-suite", required = false, downloadMb = 60, installedMb = 130),
+    XML_SUITE(R.string.ob_comp_xml_suite, plugin = "com.codeforge.plugin.xml-suite", required = false, downloadMb = 25, installedMb = 40),
 }
 
 /** Wählbare Version einer Komponente; [id] ist die Installations-ID für `codeforge-env install`. */
@@ -81,6 +86,9 @@ object SetupPlan {
     /** Anzeige-Version für Werkzeuge ohne Versionswahl (Termux-Paket). */
     const val PACKAGE_VERSION = "pkg"
 
+    /** Anzeige-Version für Store-Plugins (Suite + Sprachserver). */
+    const val PLUGIN_VERSION = "plugin"
+
     private const val LATEST = "latest"
     private const val FULL = 100
 
@@ -95,20 +103,32 @@ object SetupPlan {
         ComponentKey.CMAKE to listOf("4.1.2", "3.31.6", "3.22.1"),
     )
 
+    // NDK und CMake direkt nach dem Android-SDK: immer wählbar, vorausgewählt nur im Profil „Native“.
     private val ANDROID_BASE = listOf(
         ComponentKey.JDK, ComponentKey.CMDLINE_TOOLS, ComponentKey.PLATFORM, ComponentKey.BUILD_TOOLS,
-        ComponentKey.PLATFORM_TOOLS, ComponentKey.GRADLE, ComponentKey.GIT,
+        ComponentKey.PLATFORM_TOOLS, ComponentKey.NDK, ComponentKey.CMAKE, ComponentKey.GRADLE, ComponentKey.GIT,
     )
 
-    /** Komponenten für [profiles] in Installationsreihenfolge. */
+    private val SUITES = listOf(ComponentKey.KOTLIN_SUITE, ComponentKey.JAVA_SUITE, ComponentKey.XML_SUITE)
+
+    /** Komponenten für [profiles] in Installationsreihenfolge (Suiten zuletzt: ihre Sprachserver brauchen das JDK). */
     fun keysFor(profiles: Set<SetupProfile>): List<ComponentKey> {
         if (profiles.isEmpty()) return emptyList()
         val keys = ANDROID_BASE.toMutableList()
         if (SetupProfile.KOTLIN_JAVA in profiles) keys += ComponentKey.KOTLIN
         if (SetupProfile.FLUTTER in profiles) keys += ComponentKey.FLUTTER
-        if (SetupProfile.NATIVE in profiles) keys += listOf(ComponentKey.NDK, ComponentKey.CMAKE)
+        if (SetupProfile.KOTLIN_JAVA in profiles || SetupProfile.NATIVE in profiles) keys += SUITES
         return keys
     }
+
+    /** Ob [key] ohne frühere Auswahl vorausgewählt ist. */
+    fun enabledByDefault(key: ComponentKey, profiles: Set<SetupProfile>): Boolean = when (key) {
+        ComponentKey.NDK, ComponentKey.CMAKE -> SetupProfile.NATIVE in profiles
+        else -> true
+    }
+
+    /** Ob zu [version] eine Versionsnummer angezeigt wird (nicht bei Paketen und Plugins). */
+    fun showsVersion(version: String): Boolean = version != PACKAGE_VERSION && version != PLUGIN_VERSION
 
     /**
      * Komponenten für [profiles] mit den Versionen aus [catalog] (Ausgabe von `codeforge-env list`). Eine bestehende
@@ -118,26 +138,32 @@ object SetupPlan {
         profiles: Set<SetupProfile>,
         catalog: List<ToolItem>,
         previous: List<SetupComponent> = emptyList(),
+        installedPlugins: Set<String> = emptySet(),
     ): List<SetupComponent> = keysFor(profiles).mapNotNull { key ->
-        val options = optionsFor(key, catalog)
+        val options = optionsFor(key, catalog, installedPlugins)
         if (options.isEmpty()) return@mapNotNull null
         val before = previous.firstOrNull { it.key == key }
         val selected = before?.selectedId?.takeIf { id -> options.any { it.id == id } }
             ?: (options.firstOrNull { it.installed } ?: recommended(key, options))?.id.orEmpty()
-        SetupComponent(key, options, selected, enabled = before?.enabled ?: true)
+        SetupComponent(key, options, selected, enabled = before?.enabled ?: enabledByDefault(key, profiles))
     }
 
     /** Versionen einer Komponente, neueste zuerst; Werkzeuge ohne Versionswahl haben genau eine Option. */
-    fun optionsFor(key: ComponentKey, catalog: List<ToolItem>): List<ComponentOption> {
-        key.pkg?.let { return listOf(ComponentOption(it, PACKAGE_VERSION)) }
-        val prefix = key.prefix.orEmpty()
-        return catalog.asSequence()
+    fun optionsFor(key: ComponentKey, catalog: List<ToolItem>, installedPlugins: Set<String> = emptySet()): List<ComponentOption> =
+        when {
+            key.pkg != null -> listOf(ComponentOption(key.pkg, PACKAGE_VERSION))
+            key.plugin != null -> listOf(ComponentOption(key.plugin, PLUGIN_VERSION, installed = key.plugin in installedPlugins))
+            else -> catalogOptions(key.prefix.orEmpty(), catalog)
+        }
+
+    // Alle Versionen der Kategorie [prefix] aus dem Katalog, neueste zuerst.
+    private fun catalogOptions(prefix: String, catalog: List<ToolItem>): List<ComponentOption> =
+        catalog.asSequence()
             .filter { prefix.isNotEmpty() && it.id.contains(';') && it.id.substringBefore(';') == prefix }
             .distinctBy { it.id }
             .map { ComponentOption(it.id, it.version.ifBlank { it.id.substringAfter(';') }, it.isInstalled) }
             .sortedWith { a, b -> compareVersions(b.version, a.version) }
             .toList()
-    }
 
     /** Empfohlene Option: bevorzugte Version, sonst die neueste stabile. */
     fun recommended(key: ComponentKey, options: List<ComponentOption>): ComponentOption? {

@@ -3,6 +3,7 @@ package com.codeforge.feature.onboarding
 
 import com.codeforge.core.domain.model.ToolItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,15 +11,28 @@ class SetupPlanTest {
 
     @Test
     fun kotlinProfileKeys() {
-        val keys = SetupPlan.components(setOf(SetupProfile.KOTLIN_JAVA), CATALOG).map { it.key }
-        assertTrue(ComponentKey.JDK in keys && ComponentKey.GRADLE in keys && ComponentKey.KOTLIN in keys)
-        assertTrue(ComponentKey.NDK !in keys && ComponentKey.FLUTTER !in keys)
+        val c = SetupPlan.components(setOf(SetupProfile.KOTLIN_JAVA), CATALOG).associateBy { it.key }
+        assertTrue(ComponentKey.JDK in c && ComponentKey.GRADLE in c && ComponentKey.KOTLIN in c)
+        assertTrue(ComponentKey.FLUTTER !in c)
+        // NDK/CMake nach dem SDK wählbar, aber nicht vorausgewählt; Suiten vorausgewählt.
+        assertFalse(c.getValue(ComponentKey.NDK).enabled)
+        assertTrue(c.getValue(ComponentKey.KOTLIN_SUITE).enabled && c.getValue(ComponentKey.XML_SUITE).enabled)
+    }
+
+    @Test
+    fun suitesArePlugins() {
+        val opts = SetupPlan.optionsFor(ComponentKey.JAVA_SUITE, CATALOG, setOf("com.codeforge.plugin.java-suite"))
+        assertEquals(listOf("com.codeforge.plugin.java-suite"), opts.map { it.id })
+        assertTrue(opts.single().installed)
+        assertFalse(SetupPlan.showsVersion(SetupPlan.PLUGIN_VERSION))
     }
 
     @Test
     fun nativeProfileKeys() {
         val keys = SetupPlan.components(setOf(SetupProfile.NATIVE), CATALOG).map { it.key }
         assertTrue(ComponentKey.NDK in keys && ComponentKey.CMAKE in keys)
+        val c = SetupPlan.components(setOf(SetupProfile.NATIVE), CATALOG).associateBy { it.key }
+        assertTrue(c.getValue(ComponentKey.NDK).enabled && c.getValue(ComponentKey.CMAKE).enabled)
     }
 
     @Test

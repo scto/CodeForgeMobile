@@ -3731,7 +3731,6 @@
     <string name="ob_env_sdk">SDK installeres i %1$s</string>
     <string name="ob_profile_kotlin">Kotlin + Java</string>
     <string name="ob_profile_kotlin_sub">Android-apps med Compose eller Views</string>
-    <string name="ob_profile_kotlin_tools">JDK · Android SDK · Build-Tools · Gradle · Kotlin</string>
     <string name="ob_profile_flutter">Flutter</string>
     <string name="ob_profile_flutter_sub">Flutter-apps</string>
     <string name="ob_profile_flutter_tools">Flutter · Dart · JDK · Android SDK · Gradle</string>
@@ -3805,4 +3804,9 @@
     <string name="settings_linux_env_ubuntu_active">Ubuntu er aktiv. Nye terminaler og processer starter i Ubuntu.</string>
     <string name="settings_linux_env_termux_active">Termux er aktiv.</string>
     <string name="settings_linux_env_termux_pending">Termux sættes op, næste gang du åbner terminalen.</string>
+    <string name="ob_profile_kotlin_tools">JDK · Android SDK · Build-Tools · Gradle · Kotlin · Kotlin/Java/XML-suiter</string>
+    <string name="ob_comp_kotlin_suite">Kotlin Suite (Kotlin-sprogserver)</string>
+    <string name="ob_comp_java_suite">Java Suite (Java-sprogserver)</string>
+    <string name="ob_comp_xml_suite">XML Suite (XML-sprogserver)</string>
+    <string name="ob_version_plugin">Plugin fra butikken, inkl. sprogserver</string>
 </resources>
