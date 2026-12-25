@@ -1,4 +1,171 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"]
+  "description": "Renovate für CodeForgeMobile: Gradle-Version-Catalog, Gradle-Wrapper, GitHub Actions und Cargo (lsp-servers). Vorlagen für Nutzerprojekte und Fremdcode bleiben unberührt.",
+  "extends": [
+    "config:recommended",
+    ":semanticCommitTypeAll(chore)",
+    ":semanticCommitScope(deps)",
+    ":timezone(Europe/Zurich)",
+    ":dependencyDashboard",
+    ":enableVulnerabilityAlertsWithLabel(security)"
+  ],
+  "baseBranchPatterns": ["main"],
+  "labels": ["dependencies"],
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 6,
+  "prHourlyLimit": 2,
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "rebaseWhen": "conflicted",
+  "osvVulnerabilityAlerts": true,
+  "enabledManagers": ["gradle", "gradle-wrapper", "github-actions", "cargo"],
+  "ignorePaths": [
+    "**/build/**",
+    "**/.gradle/**",
+    "project-templates/**",
+    "templates/**",
+    "third_party/**",
+    "examples/**",
+    "store-site/**",
+    "docs/**"
+  ],
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"],
+    "commitMessageAction": "Lockfiles aktualisieren"
+  },
+  "packageRules": [
+    {
+      "description": "Kotlin-Compiler, Compose-Compiler-Plugin, Serialization-Plugin und KSP nur gemeinsam (KSP folgt der Kotlin-Version).",
+      "groupName": "Kotlin und KSP",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin{/,}**",
+        "com.google.devtools.ksp{/,}**"
+      ]
+    },
+    {
+      "description": "Android Gradle Plugin: eigene PR, nie automatisch; Major (neue AGP-Generation) bewusst prüfen.",
+      "groupName": "Android Gradle Plugin",
+      "matchPackageNames": ["com.android.tools.build{/,}**", "com.android.application", "com.android.library"],
+      "dependencyDashboardApproval": true,
+      "matchUpdateTypes": ["major"]
+    },
+    {
+      "groupName": "Android Gradle Plugin",
+      "matchPackageNames": ["com.android.tools.build{/,}**", "com.android.application", "com.android.library"],
+      "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "groupName": "Compose",
+      "matchPackageNames": ["androidx.compose{/,}**", "androidx.activity:activity-compose", "androidx.navigation:navigation-compose"]
+    },
+    {
+      "groupName": "AndroidX Lifecycle",
+      "matchPackageNames": ["androidx.lifecycle{/,}**"]
+    },
+    {
+      "groupName": "Hilt / Dagger",
+      "matchPackageNames": ["com.google.dagger{/,}**", "androidx.hilt{/,}**"]
+    },
+    {
+      "groupName": "Kotlinx (Coroutines, Serialization)",
+      "matchPackageNames": ["org.jetbrains.kotlinx{/,}**"]
+    },
+    {
+      "groupName": "Protobuf",
+      "matchPackageNames": ["com.google.protobuf{/,}**"]
+    },
+    {
+      "groupName": "Tree-sitter",
+      "matchPackageNames": ["com.itsaky.androidide.treesitter{/,}**"]
+    },
+    {
+      "groupName": "Code-Qualität (Detekt, ktlint)",
+      "matchPackageNames": ["dev.detekt{/,}**", "io.gitlab.arturbosch.detekt{/,}**", "org.jlleitschuh.gradle.ktlint{/,}**"]
+    },
+    {
+      "description": "Detekt läuft bewusst als 2.0-Alpha (Detekt-Regeln, Baselines): Vorabversionen dieser Reihe zulassen.",
+      "matchPackageNames": ["dev.detekt{/,}**", "io.gitlab.arturbosch.detekt{/,}**"],
+      "ignoreUnstable": false
+    },
+    {
+      "groupName": "Dokka",
+      "matchPackageNames": ["org.jetbrains.dokka{/,}**", "**dokka-mermaid**"]
+    },
+    {
+      "groupName": "Test-Bibliotheken",
+      "matchPackageNames": ["junit:junit", "org.robolectric{/,}**", "io.github.takahirom.roborazzi{/,}**", "org.json:json"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Eigener sora-editor-Fork (scto/codeforgemobile-sora-editor, Versionen -cfm.N): nur von Hand.",
+      "matchPackageNames": ["io.github.rosemoe{/,}**"],
+      "enabled": false
+    },
+    {
+      "description": "JGit 7 braucht Java-17-APIs, die Android nicht vollständig bietet: auf 6.x bleiben.",
+      "matchPackageNames": ["org.eclipse.jgit{/,}**"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Gradle Tooling API muss auch ältere Gradle-Versionen der Nutzerprojekte auf dem Gerät bedienen: Major nur von Hand.",
+      "matchPackageNames": ["org.gradle:gradle-tooling-api"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Guava nur in der Android-Variante.",
+      "matchPackageNames": ["com.google.guava:guava"],
+      "allowedVersions": "/-android$/"
+    },
+    {
+      "description": "Gradle-Wrapper: eigene PR (Build-Logik und Tooling-Bridge prüfen).",
+      "matchManagers": ["gradle-wrapper"],
+      "groupName": "Gradle-Wrapper"
+    },
+    {
+      "description": "GitHub Actions gesammelt; Minor/Patch automatisch, wenn CI grün ist.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "minimumReleaseAge": null
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Rust-Sprachserver (lsp-servers/*): je Server eine PR. tower-lsp-server, logos und rowan können API-Brüche bringen.",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["lsp-servers/aidl-lsp/**"],
+      "groupName": "aidl-lsp (Rust)"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["lsp-servers/log-lsp/**"],
+      "groupName": "log-lsp (Rust)"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["lsp-servers/properties-lsp/**"],
+      "groupName": "properties-lsp (Rust)"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["lsp-servers/smali-lsp/**"],
+      "groupName": "smali-lsp (Rust)"
+    },
+    {
+      "description": "Verbotene oder ersetzte Crates nie wieder einführen (siehe Skills rust-*-lsp).",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["tower-lsp", "lalrpop", "aidl-parser", "async-trait"],
+      "enabled": false
+    }
+  ]
 }

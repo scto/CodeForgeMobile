@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **renovate.json neu** – Gruppen (Kotlin/KSP, AGP, Compose, Hilt, Kotlinx, Test-Bibliotheken, GitHub Actions, je
+  Rust-Sprachserver eine PR), wöchentlich montags, Sicherheits-Updates sofort; Vorlagen, Fremdcode und der
+  sora-editor-Fork bleiben ausgenommen, JGit bleibt auf 6.x, verbotene Crates werden nie vorgeschlagen. /
+  New Renovate configuration.
+
 ## [3.15.25] - 2026-12-25
 
 ### Neu / Added
