@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.22] - 2026-12-25
+
+### Hinzugefügt
+- onboarding: Kotlin-/Java-/XML-Suite mit Sprachserver, NDK/CMake mit allen Versionen
+
+### Behoben
+- onboarding: Benachrichtigungs-Status echt prüfen, Einstellungen öffnen
+
 ## [3.15.21] - 2026-12-24
 
 ### Neu / Added
