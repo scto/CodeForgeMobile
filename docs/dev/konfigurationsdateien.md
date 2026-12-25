@@ -83,6 +83,24 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
 
+## Workspace: Ordner, Ordner-Einstellungen, Profile
+
+```jsonc
+// <projekt>/.codeforge/workspace.json
+{
+  "folders": ["../shared-lib", "/storage/emulated/0/Projekte/gemeinsam"]
+}
+```
+
+- `folders`: weitere Wurzelordner (Multi-Root wie in VS Code). Sie stehen im Dateibaum unter dem Projekt und gehen
+  als `workspaceFolders` an die Sprachserver. Palette: „Workspace: Ordner hinzufügen / entfernen / anzeigen“.
+- Ordner-Einstellungen: `<ordner>/.codeforge/workspace.json` innerhalb des Projekts gilt für Dateien in diesem Ordner
+  und hat Vorrang vor der Projektdatei (die nähere gewinnt). Gleiche Abschnitte (`plugins`, `lsp`, `tools`, `editor`).
+  Palette: „Workspace: Ordner-Einstellungen öffnen“ (legt die Datei mit Vorlage an).
+- Profile: `<projekt>/.codeforge/profiles.json` speichert je Name offene Dateien, aktive Datei und Werkbank.
+  „Workspace: Profil speichern“ hält den aktuellen Stand fest, „Profil wechseln“ stellt ihn wieder her (offene
+  Dateien werden vorher gespeichert), „Profil löschen“ und „Profile anzeigen“.
+
 ## workbench (Layout der Rail)
 
 Abschnitt `workbench` in `settings.json` (global) oder `workspace.json` (nur dieses Projekt). Nicht gesetzte Felder

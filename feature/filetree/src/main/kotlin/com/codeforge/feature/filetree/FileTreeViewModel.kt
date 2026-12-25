@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.codeforge.core.common.FileHeaderContext
 import com.codeforge.core.common.FileHeaderRenderer
 import com.codeforge.core.datastore.SettingsRepository
+import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.model.LspFileRename
 import com.codeforge.core.domain.model.SnippetVariableResolver
 import com.codeforge.core.domain.refactoring.RenameRefactorPlan
@@ -31,7 +32,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,6 +55,8 @@ class FileTreeViewModel @Inject constructor(
     private val ideCommands: com.codeforge.core.domain.extension.ide.IdeCommandRegistry? = null,
     // Virtuelles Dateisystem: meldet neue/gelöschte Dateien (auch aus Terminal, Git, Agent) → Baum aktualisiert sich.
     private val vfs: ProjectVfs? = null,
+    // workspace.json → folders: zusätzliche Wurzelordner (Multi-Root) unter dem Projekt im Baum.
+    private val ideConfig: com.codeforge.core.domain.config.IdeConfigRepository? = null,
 ) : ViewModel() {
 
     // Einträge der Plugins mit `registerMenuItem` (API 2); dazu kommen je Ziel die aus contributes.menus (API 5).
@@ -67,6 +73,7 @@ class FileTreeViewModel @Inject constructor(
     private var initialized = false
     private var expanded: Set<String> = emptySet()
     private var rebuildJob: Job? = null
+    private var foldersJob: Job? = null
     private var toolJob: Job? = null
     private var watchJob: Job? = null
 
@@ -130,7 +137,20 @@ class FileTreeViewModel @Inject constructor(
         rebuildEntries()
         refreshGitStatus()
         watchProject(rootPath)
+        watchFolders()
     }
+
+    // Geänderte Wurzelordner (Befehl „Workspace: Ordner hinzufügen“ oder Bearbeiten der workspace.json) → Baum neu.
+    private fun watchFolders() {
+        val source = ideConfig ?: return
+        foldersJob?.cancel()
+        foldersJob = viewModelScope.launch {
+            source.config.map { it.folders }.distinctUntilChanged().drop(1).collect { rebuildEntries() }
+        }
+    }
+
+    private fun extraRoots(root: String): List<File> =
+        ideConfig?.let { WorkspaceFolders.resolve(root, it.config.value.folders) }.orEmpty()
 
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     private fun watchProject(rootPath: String) {
@@ -170,7 +190,7 @@ class FileTreeViewModel @Inject constructor(
         val open = expanded
         rebuildJob?.cancel()
         rebuildJob = viewModelScope.launch {
-            val entries = withContext(Dispatchers.IO) { FileTreeBuilder.build(File(root), options, open) }
+            val entries = withContext(Dispatchers.IO) { FileTreeBuilder.build(File(root), options, open, extraRoots(root)) }
             _uiState.update { it.copy(entries = entries) }
         }
     }

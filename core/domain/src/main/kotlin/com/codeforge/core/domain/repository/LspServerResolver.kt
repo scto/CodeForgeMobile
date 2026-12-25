@@ -21,4 +21,10 @@ interface LspServerResolver {
 
     /** Hauptserver und alle zusätzlich zu startenden Server (Einstellung „Zusätzlich starten“) für [languageId]. */
     suspend fun resolveAll(languageId: String): List<LspServerLaunch> = listOfNotNull(resolve(languageId))
+
+    /**
+     * Wie [resolveAll], mit der Ordner-Ebene der Konfiguration für [filePath] (`.codeforge/workspace.json` in
+     * Unterordnern überschreibt Sprachserver-Einstellungen des Projekts).
+     */
+    suspend fun resolveAll(languageId: String, filePath: String?): List<LspServerLaunch> = resolveAll(languageId)
 }

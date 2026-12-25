@@ -4,6 +4,7 @@ package com.codeforge.libs.plugin_impl
 import com.codeforge.core.domain.config.EditorConfigKeys
 import com.codeforge.core.domain.config.IdeConfig
 import com.codeforge.core.domain.config.IdeConfigParser
+import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.mergedWith
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
@@ -34,6 +35,9 @@ class IdeConfigStore internal constructor(
 
     private val _config = MutableStateFlow(IdeConfig())
     private var stamp: List<Long> = emptyList()
+
+    // Ordner-Ebene: gelesene `.codeforge/workspace.json` in Unterordnern (Pfad → Änderungsstempel, Konfiguration).
+    private val folderCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, IdeConfig>>()
 
     override val config: StateFlow<IdeConfig> = _config.asStateFlow()
     override val settingsFile: String get() = File(home, "$DIR/$SETTINGS").path
@@ -69,6 +73,22 @@ class IdeConfigStore internal constructor(
     override suspend fun reload() = withContext(Dispatchers.IO) {
         stamp = emptyList()
         reloadIfChanged()
+    }
+
+    override fun configFor(path: String?): IdeConfig {
+        val base = _config.value
+        val root = projectRoot()
+        if (root == null || path.isNullOrBlank()) return base
+        return WorkspaceFolders.folderFiles(root, path).fold(base) { acc, file -> acc.mergedWith(folderConfig(file)) }
+    }
+
+    private fun folderConfig(file: File): IdeConfig {
+        val key = file.path
+        val mark = file.lastModified() xor file.length()
+        folderCache[key]?.takeIf { it.first == mark }?.let { return it.second }
+        val parsed = file.readOrNull()?.let { IdeConfigParser.parseSettings(it, key) } ?: IdeConfig()
+        folderCache[key] = mark to parsed
+        return parsed
     }
 
     private fun files(): List<File?> = listOf(File(settingsFile), File(lspFile), workspaceFile()?.let(::File))
@@ -143,8 +163,11 @@ class IdeConfigStore internal constructor(
 
         private val WORKSPACE_TEMPLATE = """
             // CodeForgeMobile – Projekteinstellungen. Gleiche Abschnitte wie ~/.codeforge/settings.json und lsp.json;
-            // Werte hier gelten nur für dieses Projekt und haben Vorrang.
+            // Werte hier gelten nur für dieses Projekt und haben Vorrang. Eine workspace.json in einem Unterordner
+            // (<ordner>/.codeforge/workspace.json) überschreibt sie für Dateien darin (Ordner-Ebene, z. B. ein Modul).
             {
+              // Zusätzliche Wurzelordner (Multi-Root), relativ zum Projekt oder absolut, z. B. "../shared-lib"
+              "folders": [],
               "plugins": {},
               "lsp": {},
               "tools": { "paths": {}, "env": {}, "path": [] },

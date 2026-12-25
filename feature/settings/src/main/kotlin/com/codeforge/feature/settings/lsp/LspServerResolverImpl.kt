@@ -4,6 +4,7 @@ package com.codeforge.feature.settings.lsp
 import com.codeforge.core.domain.build.LocalGradle
 import com.codeforge.core.domain.extension.mergeInto
 import com.codeforge.core.domain.config.IdeConfig
+import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.lspFor
 import com.codeforge.core.domain.extension.ContributionRepository
@@ -37,6 +38,9 @@ class LspServerResolverImpl internal constructor(
     private val ideConfig: () -> IdeConfig = { IdeConfig() },
     private val localGradleHome: () -> File? = { null },
     private val baseEnvironment: () -> Map<String, String>,
+    // Ordner-Ebene (VS Code): Konfiguration für eine Datei; Projektwurzel für `folders` (Multi-Root).
+    private val ideConfigFor: (String?) -> IdeConfig = { ideConfig() },
+    private val projectRoot: () -> String? = { null },
 ) : LspServerResolver {
 
     @Inject
@@ -53,6 +57,8 @@ class LspServerResolverImpl internal constructor(
         { configRepository.config.value },
         { LocalGradle.installedHome(File(TermuxEnvironment.prefix), File(TermuxEnvironment.gradleUserHome)) },
         { TermuxEnvironment.environment(configRepository.config.value.extraPath) },
+        { path -> configRepository.configFor(path) },
+        { configRepository.workspaceFile()?.let { File(it).parentFile?.parent } },
     )
 
     override suspend fun resolve(languageId: String): LspServerLaunch? {
@@ -72,13 +78,16 @@ class LspServerResolverImpl internal constructor(
      * Hauptserver (erster eingeschalteter, startbarer Nicht-Zusatzserver, sonst der erste startbare) und alle
      * startbaren Server mit „Zusätzlich starten“.
      */
-    override suspend fun resolveAll(languageId: String): List<LspServerLaunch> {
+    override suspend fun resolveAll(languageId: String): List<LspServerLaunch> = resolveAll(languageId, null)
+
+    override suspend fun resolveAll(languageId: String, filePath: String?): List<LspServerLaunch> {
+        val cfg = ideConfigFor(filePath)
         val wanted = languageId.lowercase()
         val launches = contributionRepository.contributions.value.lspServers
             .filter { r -> r.item.languages.any { it.equals(wanted, ignoreCase = true) } }
             .mapNotNull { hit ->
                 val key = LspServerDefaults.keyFor(hit.item.id)
-                if (!isEnabled(key, hit.item.id, hit.pluginId)) null else launchOf(hit.item, hit.pluginDir, key, hit.pluginId)
+                if (!isEnabled(key, hit.item.id, hit.pluginId, cfg)) null else launchOf(hit.item, hit.pluginDir, key, hit.pluginId, cfg)
             }
             .distinctBy { it.serverId }
         val primary = launches.firstOrNull { !it.alongside } ?: launches.firstOrNull() ?: return emptyList()
@@ -86,17 +95,22 @@ class LspServerResolverImpl internal constructor(
     }
 
     // lsp.json/workspace.json ("enabled": false) schaltet ab; sonst die Einstellung der App.
-    private suspend fun isEnabled(key: String, serverId: String, pluginId: String): Boolean =
-        ideConfig().lspFor(serverId, pluginId)?.enabled ?: lspSettings.of(key).enabled
+    private suspend fun isEnabled(key: String, serverId: String, pluginId: String, cfg: IdeConfig = ideConfig()): Boolean =
+        cfg.lspFor(serverId, pluginId)?.enabled ?: lspSettings.of(key).enabled
 
     // initializationOptions aus dem Manifest: Pfade und `${'$'}{setting:key}` ersetzt.
     private fun manifestInitOptions(server: LspServerContribution, pluginDir: String, pluginId: String): String? =
         server.expandInitializationOptions(pluginDir, home, depsDir.absolutePath)
             ?.let { contributionRepository.withSettings(pluginId, listOf(it)).single() }
 
-    private suspend fun launchOf(server: LspServerContribution, pluginDir: String, key: String, pluginId: String): LspServerLaunch? {
+    private suspend fun launchOf(
+        server: LspServerContribution,
+        pluginDir: String,
+        key: String,
+        pluginId: String,
+        cfg: IdeConfig = ideConfig(),
+    ): LspServerLaunch? {
         val jvmArgs = if (server.acceptsJvmOptions) lspSettings.jvmOptions(key)?.toArgs().orEmpty() else emptyList()
-        val cfg = ideConfig()
         val override = cfg.lspFor(server.id, pluginId)
         // lsp.json: Kommando ersetzen, Argumente anhängen, Umgebung ergänzen (Platzhalter wie im Manifest).
         val effective = server.copy(
@@ -139,6 +153,7 @@ class LspServerResolverImpl internal constructor(
             initializationOptions = mergeJsonObjects(manifestInitOptions(server, pluginDir, pluginId), override?.initializationOptions),
             settings = override?.settings,
             localGradleHome = localGradleHome()?.absolutePath,
+            workspaceFolders = projectRoot()?.let { WorkspaceFolders.resolve(it, cfg.folders).map(File::getPath) }.orEmpty(),
         )
     }
 }

@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Workspace wie in VS Code** – Profile je Projekt (`.codeforge/profiles.json`: offene Dateien, aktive Datei,
+  Werkbank) mit Speichern, Wechseln, Löschen und Liste in der Befehlspalette; Multi-Root über
+  `workspace.json → folders` (weitere Wurzeln im Dateibaum und als `workspaceFolders` für Sprachserver);
+  Ordner-Einstellungen über `<ordner>/.codeforge/workspace.json` mit Vorrang für Dateien darin. / Workspace profiles,
+  multi-root folders and folder-level settings.
+
 ## [3.15.24] - 2026-12-25
 
 ### Behoben
