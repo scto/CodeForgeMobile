@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.git-graph.code",
   "name": "Git Graph",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von Git Graph (mhutchie.git-graph): Commit-Graph des Repositorys mit farbigen Spuren für Branches und Merges, Schildchen für HEAD, Branches, Remotes und Tags, umschaltbar auf den aktuellen Branch. Antippen eines Commits zeigt Nachricht, Autor, Datum und geänderte Dateien und bietet Auschecken, Branch oder Tag erstellen, Cherry-Pick, Revert und Reset (soft, mixed, hard – mit Rückfrage).",

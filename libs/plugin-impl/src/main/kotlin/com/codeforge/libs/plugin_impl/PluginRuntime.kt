@@ -92,11 +92,9 @@ internal class PluginRuntime(
                 Res.string(R.string.common_termux_umgebung_ist_noch_nicht)
             }
             gitRootOf(workingDirectory)?.let { safeDirectory?.ensure(it) }
-            return ShellLaunchSpec(
-                command = listOf(TermuxEnvironment.bashPath, "-lc", script),
-                processEnv = TermuxEnvironment.environment(extraPathEntries),
-                workingDirectory = workingDirectory
-            )
+            // Ubuntu gewählt: die Bash liegt im Rootfs und läuft nur über PRoot – launchSpec wickelt den Aufruf ein
+            // (direkt gestartet: „Cannot run program …/ubuntu/rootfs/usr/bin/bash“).
+            return TermuxEnvironment.launchSpec(listOf(TermuxEnvironment.bashPath, "-lc", script), workingDirectory, extraPathEntries)
         }
 
         override fun jdkInstallPath(version: String): String = TermuxEnvironment.jdkHome(version)

@@ -16,6 +16,17 @@ data class ShellResult(val exit: Int, val out: String, val err: String) {
 class Shell(private val context: PluginContext) {
     suspend fun run(script: String, dir: String, timeoutMs: Long = TIMEOUT_MS): ShellResult =
         withTimeoutOrNull(timeoutMs) {
+            // Startfehler (Programm fehlt, Umgebung nicht eingerichtet) als Ergebnis melden, nicht als Absturz.
+            try {
+                exec(script, dir)
+            } catch (e: java.io.IOException) {
+                ShellResult(-1, "", e.message ?: e.toString())
+            } catch (e: IllegalStateException) {
+                ShellResult(-1, "", e.message ?: e.toString())
+            }
+        } ?: ShellResult(-1, "", "Zeitüberschreitung")
+
+    private suspend fun exec(script: String, dir: String): ShellResult =
             runInterruptible(Dispatchers.IO) {
                 val spec = context.hostServices.buildShellCommand(script, dir)
                 val p = ProcessBuilder(spec.command).directory(File(spec.workingDirectory))
@@ -32,7 +43,6 @@ class Shell(private val context: PluginContext) {
                     p.destroy()
                 }
             }
-        } ?: ShellResult(-1, "", "Zeitüberschreitung")
 
     companion object {
         const val TIMEOUT_MS = 30_000L

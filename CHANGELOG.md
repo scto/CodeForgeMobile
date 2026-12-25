@@ -11,6 +11,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Absturz von Plugins mit Shell-Befehlen unter Ubuntu (z. B. Git Graph)** – Die Shell für Plugins startete die
+  Bash aus dem Ubuntu-Rootfs direkt statt über PRoot („Cannot run program …/ubuntu/rootfs/usr/bin/bash“). Sie läuft
+  jetzt in der gewählten Umgebung; Git Graph 1.0.1 meldet Startfehler, statt die App abstürzen zu lassen. / Plugin
+  shell commands run through PRoot under Ubuntu.
+
 ### Neu / Added
 - **Eigenständiges Workspace-Modell nach VS-Code-Vorbild** – Workspace-Dateien `*.cfm-workspace` mit mehreren
   gleichrangigen Ordnern (der erste ist der Hauptordner), Einstellungen, Aufgaben und Start-Konfigurationen:
