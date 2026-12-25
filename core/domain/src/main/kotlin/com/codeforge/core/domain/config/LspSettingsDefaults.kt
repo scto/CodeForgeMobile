@@ -21,6 +21,7 @@ object LspSettingsDefaults {
         """.trimIndent(),
         "kotlin-language-server" to """
             {"kotlin":{"indexing":{"enabled":true},"completion":{"snippets":{"enabled":true}},
+            "scripts":{"enabled":false,"buildScriptsEnabled":false},
             "diagnostics":{"enabled":true,"debounceTime":250},
             "inlayHints":{"typeHints":true,"parameterHints":true,"chainedHints":true}}}
         """.trimIndent(),

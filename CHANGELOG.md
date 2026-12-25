@@ -12,6 +12,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben / Fixed
+- **Terminal unter Ubuntu: Eingaben erschienen erst nach Neuzeichnen** – Beim Start der Ubuntu-Sitzung fehlte der
+  Session-Client der Terminal-Activity; Ausgaben kamen an, die Ansicht wurde aber erst bei Tastatur-/App-Wechsel
+  aktualisiert. / Ubuntu terminal now redraws on every keystroke.
+- **Sprachserver: nicht umgesetzte Methoden** – Meldet ein Server eine Fähigkeit, die er nicht umsetzt
+  (kotlin-language-server: codeLens, documentLink), fragt die Sitzung sie nach der ersten Fehlerantwort nicht mehr;
+  das Protokoll bleibt frei von Stacktraces. kotlin-language-server analysiert Gradle-Skripte (`*.kts`) standardmäßig
+  nicht mehr (Absturz „Failed to analyze declaration Build_gradle“, langsame Indizierung). / LSP stops repeating
+  unsupported requests; KLS scripts disabled by default.
 - **Ubuntu: Installiert-Status und JAVA_HOME** – Voraussetzungen wie `openjdk-21` gelten in Ubuntu als vorhanden, wenn
   das JDK im Rootfs liegt (`/usr/lib/jvm/java-21-openjdk-<arch>`); der Paketmanager zeigt in Ubuntu die Ubuntu-Pakete mit
   ihrem Installationsstand statt der Termux-Liste. Termux-JDK-Pfade in der Umgebung von Sprachservern und Werkzeugen

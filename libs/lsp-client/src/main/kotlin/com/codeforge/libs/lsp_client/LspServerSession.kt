@@ -81,6 +81,7 @@ class LspServerSession(
 
     private var process: Process? = null
     private var connection: LspRpcConnection? = null
+    private val unsupported = LspUnsupported.Tracker()
     private val documentVersions = ConcurrentHashMap<String, Int>()
 
     private val _serverState = MutableStateFlow(LspServerState.STOPPED)
@@ -617,7 +618,8 @@ class LspServerSession(
     internal suspend fun positionRequest(method: String, path: String, position: LspPosition): JsonElement? {
         touch()
         val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
-        return activeConnection.sendRequest(
+        return unsupported.request(
+            activeConnection,
             method,
             buildJsonObject {
                 put("textDocument", buildJsonObject { put("uri", "file://$path") })
@@ -626,23 +628,24 @@ class LspServerSession(
                     put("character", position.character)
                 })
             }
-        )["result"]
+        )
     }
 
     /** Anfrage nur mit Dokument; liefert `result`. */
     internal suspend fun documentRequest(method: String, path: String): JsonElement? {
         touch()
         val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
-        return activeConnection.sendRequest(
+        return unsupported.request(
+            activeConnection,
             method,
             buildJsonObject { put("textDocument", buildJsonObject { put("uri", "file://$path") }) }
-        )["result"]
+        )
     }
 
     /** Beliebige Anfrage mit fertigen Parametern; liefert `result`. */
     internal suspend fun rawRequest(method: String, params: JsonObject): JsonElement? {
         val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
-        return activeConnection.sendRequest(method, params)["result"]
+        return unsupported.request(activeConnection, method, params)
     }
 
     /**
