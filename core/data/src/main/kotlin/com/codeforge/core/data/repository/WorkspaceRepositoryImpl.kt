@@ -26,7 +26,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class WorkspaceRepositoryImpl @Inject constructor(
-    private val sessions: WorkspaceSessionRepository? = null,
+    private val sessions: WorkspaceSessionRepository?,
 ) : WorkspaceRepository {
 
     private val json = Json {
