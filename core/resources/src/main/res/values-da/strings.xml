@@ -2359,7 +2359,6 @@
     <string name="pkgmgr_filter_large">Store pakninger</string>
     <string name="pkgmgr_install">Installer</string>
     <string name="pkgmgr_update">Opdatér</string>
-    <string name="pkgmgr_remove">Fjern</string>
     <string name="pkgmgr_protected">Systempakning</string>
     <string name="pkgmgr_large_badge">Stor</string>
     <string name="pkgmgr_update_all">Opdatér alle</string>
@@ -3810,4 +3809,11 @@
     <string name="ob_comp_xml_suite">XML Suite (XML-sprogserver)</string>
     <string name="ob_version_plugin">Plugin fra butikken, inkl. sprogserver</string>
     <string name="ob_version_legacy">ældre</string>
+    <string name="pkgmgr_selected_count">%1$d valgt</string>
+    <string name="pkgmgr_clear_selection">Ryd valg</string>
+    <string name="pkgmgr_install_n">Installer (%1$d)</string>
+    <string name="pkgmgr_remove_n">Afinstaller (%1$d)</string>
+    <string name="pkgmgr_failed_many">Mislykkedes: %1$s</string>
+    <string name="common_installiert_badge">Installeret</string>
+    <string name="pkgmgr_remove">Afinstaller</string>
 </resources>

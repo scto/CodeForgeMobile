@@ -93,14 +93,27 @@ class PackageManagerViewModelTest {
         val vm = PackageManagerViewModel(repo)
         advanceUntilIdle()
         vm.onEvent(PackageManagerEvent.RemoveRequested("git"))
-        assertEquals("git", vm.uiState.value.pendingRemove)
+        assertEquals(listOf("git"), vm.uiState.value.pendingRemove)
         assertTrue(repo.calls.isEmpty())
         vm.onEvent(PackageManagerEvent.RemoveDismissed)
-        assertNull(vm.uiState.value.pendingRemove)
+        assertTrue(vm.uiState.value.pendingRemove.isEmpty())
         vm.onEvent(PackageManagerEvent.RemoveRequested("git"))
         vm.onEvent(PackageManagerEvent.RemoveConfirmed)
         advanceUntilIdle()
         assertEquals(listOf("remove:git"), repo.calls)
         assertNull(vm.uiState.value.packages.single().installedVersion)
+    }
+
+    @Test fun installSelectedRunsInOrder() = runTest {
+        val repo = FakeRepo(listOf(pkg("jq"), pkg("zip"), pkg("git", "1")))
+        val vm = PackageManagerViewModel(repo)
+        advanceUntilIdle()
+        listOf("jq", "zip", "git").forEach { vm.onEvent(PackageManagerEvent.ToggleSelected(it)) }
+        assertEquals(listOf("jq", "zip"), vm.uiState.value.selectedToInstall)
+        assertEquals(listOf("git"), vm.uiState.value.selectedToRemove)
+        vm.onEvent(PackageManagerEvent.InstallSelected)
+        advanceUntilIdle()
+        assertEquals(listOf("install:jq", "install:zip"), repo.calls)
+        assertEquals(setOf("git"), vm.uiState.value.selected)
     }
 }

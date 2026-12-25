@@ -83,13 +83,21 @@ class PluginToolRunnerImpl internal constructor(
         val dir = File(depsDir, r.name)
         return when {
             // JDKs liegen parallel unter $PREFIX/lib/jvm; `java` im PATH sagt nichts über die Version (JDT LS braucht 21).
-            jdk != null -> File("$TERMUX_PREFIX/lib/jvm/java-$jdk-openjdk/bin/java").canExecute()
+            jdk != null -> jdkInstalled(jdk)
             r.manager != RequirementManager.DOWNLOAD -> isAvailable(r.check)
             else -> (File(dir, r.check).exists() &&
                 runCatching { File(dir, RequirementPolicy.SHA_MARKER).readText().trim() }.getOrNull() == r.sha256)
                 // ältere Installationen ohne Verweis im PATH nachziehen
                 .also { present -> if (present) linkProgram(r) }
         }
+    }
+
+    // Termux: $PREFIX/lib/jvm/java-N-openjdk; Ubuntu (PRoot): /usr/lib/jvm/java-N-openjdk-<arch> im Rootfs.
+    private fun jdkInstalled(version: String): Boolean {
+        if (File("$TERMUX_PREFIX/lib/jvm/java-$version-openjdk/bin/java").canExecute()) return true
+        val root = LinuxProcess.guestRoot() ?: return false
+        return File(root, "usr/lib/jvm").listFiles().orEmpty()
+            .any { it.name.startsWith("java-$version-openjdk") && File(it, "bin/java").canExecute() }
     }
 
     override suspend fun releaseDownloads(pluginId: String) = withContext(ioDispatcher) { releaseDownloadsNow(pluginId) }

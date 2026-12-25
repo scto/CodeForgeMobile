@@ -2346,7 +2346,6 @@
     <string name="pkgmgr_filter_large">大型软件包包</string>
     <string name="pkgmgr_install">安装安装</string>
     <string name="pkgmgr_update">更新更新更新</string>
-    <string name="pkgmgr_remove">删除删除</string>
     <string name="pkgmgr_protected">系统软件包软件包</string>
     <string name="pkgmgr_large_badge">大型</string>
     <string name="pkgmgr_update_all">全部更新全部更新</string>
@@ -3792,4 +3791,11 @@
     <string name="ob_comp_xml_suite">XML 套件（XML 语言服务器）</string>
     <string name="ob_version_plugin">来自商店的插件，含语言服务器</string>
     <string name="ob_version_legacy">旧版</string>
+    <string name="pkgmgr_selected_count">已选 %1$d 个</string>
+    <string name="pkgmgr_clear_selection">清除选择</string>
+    <string name="pkgmgr_install_n">安装（%1$d）</string>
+    <string name="pkgmgr_remove_n">卸载（%1$d）</string>
+    <string name="pkgmgr_failed_many">失败：%1$s</string>
+    <string name="common_installiert_badge">已安装</string>
+    <string name="pkgmgr_remove">卸载</string>
 </resources>

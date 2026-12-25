@@ -2481,7 +2481,6 @@
     <string name="pkgmgr_filter_large">Große Pakete</string>
     <string name="pkgmgr_install">Installieren</string>
     <string name="pkgmgr_update">Aktualisieren</string>
-    <string name="pkgmgr_remove">Entfernen</string>
     <string name="pkgmgr_protected">Systempaket</string>
     <string name="pkgmgr_large_badge">Groß</string>
     <string name="pkgmgr_update_all">Alle aktualisieren</string>
@@ -3950,4 +3949,11 @@
     <string name="ob_comp_xml_suite">XML-Suite (XML-Sprachserver)</string>
     <string name="ob_version_plugin">Plugin aus dem Store, inkl. Sprachserver</string>
     <string name="ob_version_legacy">älter</string>
+    <string name="pkgmgr_selected_count">%1$d ausgewählt</string>
+    <string name="pkgmgr_clear_selection">Auswahl aufheben</string>
+    <string name="pkgmgr_install_n">Installieren (%1$d)</string>
+    <string name="pkgmgr_remove_n">Deinstallieren (%1$d)</string>
+    <string name="pkgmgr_failed_many">Fehlgeschlagen: %1$s</string>
+    <string name="common_installiert_badge">Installiert</string>
+    <string name="pkgmgr_remove">Deinstallieren</string>
 </resources>

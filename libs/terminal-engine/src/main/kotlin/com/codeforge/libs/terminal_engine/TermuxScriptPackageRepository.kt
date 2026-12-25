@@ -44,7 +44,9 @@ class TermuxScriptPackageRepository @Inject constructor(
     /** dpkg/apt sperren ihre Datenbank: Aktionen laufen nacheinander. */
     private val lock = Mutex()
 
-    private val listCache get() = java.io.File(context.filesDir, "pkg-list.cache")
+    // Je Umgebung eine eigene Liste: Termux- und Ubuntu-Pakete heißen verschieden (openjdk-21 ↔ openjdk-21-jdk-headless).
+    private val listCache get() =
+        java.io.File(context.filesDir, if (UbuntuEnvironment.isActive) "pkg-list-ubuntu.cache" else "pkg-list.cache")
 
     private fun prepare(): Result<Unit> = runCatching {
         check(TermuxEnvironment.isBootstrapInstalled()) { Res.string(R.string.common_termux_umgebung_ist_noch_nicht) }
@@ -61,8 +63,10 @@ class TermuxScriptPackageRepository @Inject constructor(
     }
 
     override suspend fun cachedPackages(): List<AptPackage>? = withContext(Dispatchers.IO) {
-        catalogs.seed(CatalogStore.PACKAGES) { PackagesCatalog.bundled(context) }
         val last = runCatching { PackagesCatalog.decode(listCache.readText()) }.getOrNull().orEmpty()
+        // Ubuntu: nur der letzte Stand aus dem Rootfs; der Katalog des CodeForge-Repos gilt für Termux.
+        if (UbuntuEnvironment.isActive) return@withContext last.sortedBy { it.name }.takeIf { it.isNotEmpty() }
+        catalogs.seed(CatalogStore.PACKAGES) { PackagesCatalog.bundled(context) }
         val listed = runCatching { PackagesCatalog.parse(catalogs.file(CatalogStore.PACKAGES).readText(), SdkManagerCatalog.arch()) }
             .getOrNull()
             .orEmpty()

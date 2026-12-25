@@ -50,8 +50,14 @@ class PackageManagerViewModel @Inject constructor(
             is PackageManagerEvent.QueryChanged -> _uiState.update { it.copy(query = event.query) }
             is PackageManagerEvent.FilterChanged -> _uiState.update { it.copy(filter = event.filter) }
             is PackageManagerEvent.Install -> install(event.name)
-            is PackageManagerEvent.RemoveRequested -> _uiState.update { it.copy(pendingRemove = event.name) }
-            PackageManagerEvent.RemoveDismissed -> _uiState.update { it.copy(pendingRemove = null) }
+            is PackageManagerEvent.RemoveRequested -> _uiState.update { it.copy(pendingRemove = listOf(event.name)) }
+            PackageManagerEvent.RemoveDismissed -> _uiState.update { it.copy(pendingRemove = emptyList()) }
+            is PackageManagerEvent.ToggleSelected -> _uiState.update {
+                it.copy(selected = if (event.name in it.selected) it.selected - event.name else it.selected + event.name)
+            }
+            PackageManagerEvent.ClearSelection -> _uiState.update { it.copy(selected = emptySet()) }
+            PackageManagerEvent.InstallSelected -> installSelected()
+            PackageManagerEvent.RemoveSelectedRequested -> _uiState.update { it.copy(pendingRemove = it.selectedToRemove) }
             PackageManagerEvent.RemoveConfirmed -> confirmRemove()
             PackageManagerEvent.RefreshIndex -> refreshIndex()
             PackageManagerEvent.UpgradeAll -> upgradeAll()
@@ -79,9 +85,44 @@ class PackageManagerViewModel @Inject constructor(
     }
 
     private fun confirmRemove() {
-        val name = _uiState.value.pendingRemove ?: return
-        _uiState.update { it.copy(pendingRemove = null) }
-        launchAction(name, repository.remove(name), Res.string(R.string.pkgmgr_removed, name))
+        val names = _uiState.value.pendingRemove
+        if (names.isEmpty()) return
+        _uiState.update { it.copy(pendingRemove = emptyList(), selected = it.selected - names.toSet()) }
+        if (names.size == 1) {
+            launchAction(names.single(), repository.remove(names.single()), Res.string(R.string.pkgmgr_removed, names.single()))
+        } else {
+            runSequence(names, { repository.remove(it) }, R.string.pkgmgr_removed)
+        }
+    }
+
+    private fun installSelected() {
+        val names = _uiState.value.selectedToInstall
+        if (names.isEmpty()) return
+        _uiState.update { it.copy(selected = it.selected - names.toSet()) }
+        runSequence(names, { repository.install(it) }, R.string.common_installiert)
+    }
+
+    // Mehrere Pakete nacheinander (apt sperrt die Datenbank); danach einmal den echten Stand lesen.
+    private fun runSequence(names: List<String>, action: (String) -> Flow<PackageEvent>, doneRes: Int) {
+        val todo = names.filter { it !in _uiState.value.running }
+        _uiState.update { s -> s.copy(running = s.running + todo.associateWith { 0 }) }
+        viewModelScope.launch {
+            val failed = mutableListOf<String>()
+            todo.forEach { name ->
+                action(name).collect { event ->
+                    when (event) {
+                        is PackageEvent.Progress -> _uiState.update { it.copy(running = it.running + (name to event.percent)) }
+                        is PackageEvent.Success -> Unit
+                        is PackageEvent.Error -> failed += name
+                    }
+                }
+                _uiState.update { it.copy(running = it.running - name) }
+            }
+            val ok = todo - failed.toSet()
+            if (ok.isNotEmpty()) say(Res.string(doneRes, ok.joinToString(", ")))
+            if (failed.isNotEmpty()) say(Res.string(R.string.pkgmgr_failed_many, failed.joinToString(", ")))
+            reload()
+        }
     }
 
     private fun refreshIndex() =

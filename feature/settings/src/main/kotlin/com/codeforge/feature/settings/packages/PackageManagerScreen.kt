@@ -4,6 +4,11 @@
  */
 package com.codeforge.feature.settings.packages
 
+import com.codeforge.ui3.CfBadge
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.CardDefaults
@@ -82,7 +87,7 @@ fun PackageManagerScreen(
     val visible = remember(state.packages, state.query, state.filter) { filterPackages(state.packages, state.query, state.filter) }
     val busy = state.running.isNotEmpty()
 
-    state.pendingRemove?.let { name ->
+    state.pendingRemove.takeIf { it.isNotEmpty() }?.joinToString(", ")?.let { name ->
         CfDialog(
             title = stringRes(R.string.pkgmgr_remove_title),
             confirmLabel = stringRes(R.string.pkgmgr_remove),
@@ -127,15 +132,22 @@ fun PackageManagerScreen(
                 Text(stringRes(R.string.pkgmgr_empty), modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(visible, key = { it.name }) { pkg ->
-                        PackageCard(pkg = pkg, progress = state.running[pkg.name], busy = busy, onEvent = onEvent)
+                        PackageCard(
+                            pkg = pkg,
+                            progress = state.running[pkg.name],
+                            busy = busy,
+                            selected = pkg.name in state.selected,
+                            onEvent = onEvent,
+                        )
                     }
                 }
             }
+            if (state.selected.isNotEmpty()) SelectionBar(state, busy, onEvent)
         }
     }
 }
@@ -159,12 +171,57 @@ private fun FilterChips(state: PackageManagerState, onSelect: (PackageFilter) ->
     }
 }
 
+// Leiste unter der Liste: Anzahl, Auswahl aufheben, gewählte installieren bzw. entfernen.
 @Composable
-private fun PackageCard(pkg: AptPackage, progress: Int?, busy: Boolean, onEvent: (PackageManagerEvent) -> Unit, modifier: Modifier = Modifier) {
-    Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border), modifier = modifier.fillMaxWidth()) {
+private fun SelectionBar(state: PackageManagerState, busy: Boolean, onEvent: (PackageManagerEvent) -> Unit) {
+    val install = state.selectedToInstall
+    val remove = state.selectedToRemove
+    Surface(color = CfColors.panel, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringRes(R.string.pkgmgr_selected_count, state.selected.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { onEvent(PackageManagerEvent.ClearSelection) }) { Text(stringRes(R.string.pkgmgr_clear_selection)) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                if (remove.isNotEmpty()) {
+                    OutlinedButton(enabled = !busy, onClick = { onEvent(PackageManagerEvent.RemoveSelectedRequested) }, modifier = Modifier.weight(1f)) {
+                        Text(stringRes(R.string.pkgmgr_remove_n, remove.size))
+                    }
+                }
+                Button(
+                    enabled = !busy && install.isNotEmpty(),
+                    onClick = { onEvent(PackageManagerEvent.InstallSelected) },
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringRes(R.string.pkgmgr_install_n, install.size)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PackageCard(
+    pkg: AptPackage,
+    progress: Int?,
+    busy: Boolean,
+    selected: Boolean,
+    onEvent: (PackageManagerEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = if (selected) CfColors.hover else CfColors.panel),
+        border = BorderStroke(CfSize.Hairline, if (selected) CfColors.brand else CfColors.border),
+        modifier = modifier.fillMaxWidth().clickable(enabled = progress == null) { onEvent(PackageManagerEvent.ToggleSelected(pkg.name)) },
+    ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Checkbox(checked = selected, onCheckedChange = { onEvent(PackageManagerEvent.ToggleSelected(pkg.name)) }, enabled = progress == null)
                 Text(pkg.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (pkg.isInstalled) CfBadge(stringRes(R.string.common_installiert_badge), CfColors.success)
                 if (pkg.isLarge) AssistChip(onClick = {}, label = { Text(stringRes(R.string.pkgmgr_large_badge)) })
             }
             if (pkg.description.isNotBlank()) {
@@ -180,26 +237,37 @@ private fun PackageCard(pkg: AptPackage, progress: Int?, busy: Boolean, onEvent:
                 if (size.isNotEmpty()) append(" · ").append(size)
             }
             Text(versions, style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
-            if (progress != null) {
-                LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    if (!pkg.isInstalled) {
-                        Button(enabled = !busy && pkg.availableVersion != null, onClick = { onEvent(PackageManagerEvent.Install(pkg.name)) }) {
-                            Text(stringRes(R.string.pkgmgr_install))
-                        }
-                    } else {
-                        if (pkg.hasUpdate) {
-                            Button(enabled = !busy, onClick = { onEvent(PackageManagerEvent.Install(pkg.name)) }) { Text(stringRes(R.string.pkgmgr_update)) }
-                        }
-                        if (pkg.isProtected) {
-                            Text(stringRes(R.string.pkgmgr_protected), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
-                        } else {
-                            OutlinedButton(enabled = !busy, onClick = { onEvent(PackageManagerEvent.RemoveRequested(pkg.name)) }) { Text(stringRes(R.string.pkgmgr_remove)) }
-                        }
-                    }
+            PackageActions(pkg, progress, busy, onEvent)
+        }
+    }
+}
+
+// Fortschritt oder Aktionen: Installieren, sonst Aktualisieren + Deinstallieren (geschützte Pakete nicht).
+@Composable
+private fun PackageActions(pkg: AptPackage, progress: Int?, busy: Boolean, onEvent: (PackageManagerEvent) -> Unit) {
+    if (progress != null) {
+        LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            if (!pkg.isInstalled) {
+                Button(enabled = !busy && pkg.availableVersion != null, onClick = { onEvent(PackageManagerEvent.Install(pkg.name)) }) {
+                    Text(stringRes(R.string.pkgmgr_install))
                 }
+            } else {
+                InstalledActions(pkg, busy, onEvent)
             }
         }
+    }
+}
+
+@Composable
+private fun InstalledActions(pkg: AptPackage, busy: Boolean, onEvent: (PackageManagerEvent) -> Unit) {
+    if (pkg.hasUpdate) {
+        Button(enabled = !busy, onClick = { onEvent(PackageManagerEvent.Install(pkg.name)) }) { Text(stringRes(R.string.pkgmgr_update)) }
+    }
+    if (pkg.isProtected) {
+        Text(stringRes(R.string.pkgmgr_protected), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
+    } else {
+        OutlinedButton(enabled = !busy, onClick = { onEvent(PackageManagerEvent.RemoveRequested(pkg.name)) }) { Text(stringRes(R.string.pkgmgr_remove)) }
     }
 }

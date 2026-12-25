@@ -7,6 +7,7 @@ package com.codeforge.libs.terminal_engine
 import com.codeforge.core.domain.repository.LinuxDistro
 import com.codeforge.shared.termux.TermuxConstants
 import com.codeforge.shared.termux.shell.command.environment.CfLinuxEnvironment
+import com.codeforge.shared.termux.shell.command.environment.TermuxDevEnvironment
 import java.io.File
 
 /**
@@ -27,6 +28,7 @@ object UbuntuEnvironment {
     private const val ACTIVE_FILE = ".cfm-linux"
 
     private const val BIND = "--bind="
+    private val JVM_PATH = Regex("""[^:\s]*/lib/jvm/java-(\d+)-openjdk(?:-[a-z0-9]+)?""")
     private val STRIP_ENV = listOf(
         "LD_LIBRARY_PATH", "LD_PRELOAD", "PROOT_LOADER", "PROOT_LOADER_32", "PROOT_TMP_DIR", "PREFIX",
         "TERMUX_VERSION", "BOOTCLASSPATH", "DEX2OATBOOTCLASSPATH", "SYSTEMSERVERCLASSPATH",
@@ -111,13 +113,30 @@ object UbuntuEnvironment {
      * in den Gast). [workingDirectory] ist innen und außen gleich (eingebunden); das Termux-Home wird zu `/root`.
      * Programme im Rootfs (Host-Pfad) werden zu Gast-Pfaden.
      */
-    fun wrap(command: List<String>, env: Map<String, String>, workingDirectory: String?): ShellLaunchSpec {
+    fun wrap(command: List<String>, callerEnv: Map<String, String>, workingDirectory: String?): ShellLaunchSpec {
+        val env = fixJvmPaths(callerEnv)
         val cwd = workingDirectory?.takeIf { it.isNotBlank() && it != TermuxConstants.TERMUX_HOME_DIR_PATH && File(it).isDirectory }
             ?: GUEST_HOME
         val program = command.firstOrNull()?.let(::guestProgram)
         val full = prootArgs(cwd) + guestEnvArgs(env) + listOfNotNull(program) + command.drop(1)
         baseDir.mkdirs()
         return ShellLaunchSpec(full, env + prootProcessEnv(), baseDir.path)
+    }
+
+    /**
+     * Plugins und Einstellungen nennen oft den Termux-Pfad eines JDK (`$PREFIX/lib/jvm/java-21-openjdk`, auch als
+     * `~/../usr/…`). In Ubuntu heißt er `/usr/lib/jvm/java-21-openjdk-<arch>`: nicht vorhandene JDK-Pfade in Werten
+     * werden durch das JDK derselben Version der aktiven Umgebung ersetzt.
+     */
+    fun fixJvmPaths(env: Map<String, String>): Map<String, String> = env.mapValues { (_, value) ->
+        if ("/lib/jvm/java-" !in value) {
+            value
+        } else {
+            JVM_PATH.replace(value) { m ->
+                val path = File(m.value).normalize()
+                if (path.isDirectory) m.value else TermuxDevEnvironment.getJdkHome(m.groupValues[1])
+            }
+        }
     }
 
     /** Wie [wrap] mit Standard-Umgebung (Installer, Terminal). */

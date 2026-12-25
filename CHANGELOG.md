@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Ubuntu: Installiert-Status und JAVA_HOME** – Voraussetzungen wie `openjdk-21` gelten in Ubuntu als vorhanden, wenn
+  das JDK im Rootfs liegt (`/usr/lib/jvm/java-21-openjdk-<arch>`); der Paketmanager zeigt in Ubuntu die Ubuntu-Pakete mit
+  ihrem Installationsstand statt der Termux-Liste. Termux-JDK-Pfade in der Umgebung von Sprachservern und Werkzeugen
+  (z. B. `JAVA_HOME` der Kotlin-/Java-Suite) werden in Ubuntu auf das JDK derselben Version umgeschrieben – der Kotlin
+  Language Server startet wieder. / Ubuntu: correct installed state, JAVA_HOME rewritten for language servers.
+
 ## [3.15.22] - 2026-12-25
 
 ### Hinzugefügt
