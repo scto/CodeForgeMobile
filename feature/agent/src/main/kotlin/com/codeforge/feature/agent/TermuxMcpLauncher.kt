@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.agent
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.libs.mcp.McpProcessLauncher
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import java.io.File
@@ -16,11 +17,9 @@ object TermuxMcpLauncher : McpProcessLauncher {
             throw IOException("Die Termux-Umgebung ist noch nicht eingerichtet – stdio-Server brauchen sie.")
         }
         val script = "exec " + (listOf(command) + args).joinToString(" ") { shellQuote(it) }
-        return ProcessBuilder(TermuxEnvironment.bashPath, "-lc", script).apply {
-            environment().putAll(TermuxEnvironment.environment())
-            environment().putAll(env)
-            directory(File(TermuxEnvironment.home))
-        }.start()
+        return LinuxProcess.builder(
+            listOf(TermuxEnvironment.bashPath, "-lc", script), TermuxEnvironment.environment() + env, File(TermuxEnvironment.home),
+        ).start()
     }
 
     /** Einfache Anführungszeichen-Quotierung für die Shell. */

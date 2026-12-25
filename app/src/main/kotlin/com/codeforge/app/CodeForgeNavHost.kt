@@ -169,15 +169,10 @@ fun CodeForgeNavHost(
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.ONBOARDING) {
             OnboardingRoute(
-                onFinished = { setupCommand ->
-                    // Termux startet und führt das Setup-Skript sichtbar aus; danach zurück zur Startseite.
+                onFinished = {
+                    // Die Werkzeuge sind bereits in der Einrichtung installiert (Warteschlange) – direkt zur Startseite.
                     navController.navigate(Routes.WELCOME) {
                         popUpTo(Routes.ONBOARDING) { inclusive = true }
-                    }
-                    if (useCompactTerminal) {
-                        navController.navigate(Routes.terminalWith(setupCommand))
-                    } else {
-                        launchTermuxActivity(setupCommand)
                     }
                 }
             )

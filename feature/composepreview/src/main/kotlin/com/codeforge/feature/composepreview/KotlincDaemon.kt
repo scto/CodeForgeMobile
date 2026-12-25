@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.composepreview
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import java.io.BufferedReader
 import java.io.File
@@ -139,9 +140,9 @@ internal class KotlincDaemon(
             add("-Djansi.passthrough=true"); add(source.absolutePath); add(libDir.absolutePath)
         }
         val p = runCatching {
-            ProcessBuilder(command).redirectError(File("/dev/null")).also {
-                it.environment().clear(); it.environment().putAll(TermuxEnvironment.environment())
-            }.start()
+            LinuxProcess.builder(command, TermuxEnvironment.environment(), clearEnvironment = true)
+                .redirectError(File("/dev/null"))
+                .start()
         }.getOrNull() ?: return null
         val r = BufferedReader(InputStreamReader(p.inputStream, Charsets.UTF_8))
         val ready = runCatching { r.readLine() }.getOrNull()?.trim() == READY_MARK

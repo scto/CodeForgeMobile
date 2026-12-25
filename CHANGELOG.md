@@ -11,9 +11,40 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.21] - 2026-12-24
+
+### Neu / Added
+- **Ubuntu (PRoot) für Builds, Sprachserver, Vorschau und Plugins** – Ist Ubuntu aktiv, laufen Gradle-Builds,
+  Sprachserver, Compose-Vorschau (kotlinc, d8), Signierung (keytool/apksigner), Debug-Adapter, MCP-Server und
+  Plugin-Werkzeuge im Ubuntu-Rootfs. Zentrale Pfade (SDK, JDK, aapt2, Kotlin, Gradle) zeigen dort ins Rootfs; da der
+  App-Ordner in PRoot unter demselben Pfad eingebunden ist, gelten sie innen und außen. Android-Systemprogramme
+  (logcat, adb vom System) laufen weiter direkt. Plugin-Anforderungen (`pkg`) werden in Ubuntu per apt installiert. /
+  Builds, language servers, Compose preview and plugin tools run inside Ubuntu when it is active.
+- **Einstellungen → Terminal → Linux-Umgebung** – Termux oder Ubuntu umschalten, Ubuntu nachträglich installieren
+  (mit Fortschritt). / Switch between Termux and Ubuntu and install Ubuntu from the terminal settings.
+
+### Behoben / Fixed
+- **Onboarding: Benachrichtigungen** – Der Status zeigte immer „Erteilt“ (bei targetSdk 28 meldet Android die
+  Berechtigung stets als erteilt), die Karte ließ sich daher nicht antippen. Jetzt zählt, ob Benachrichtigungen für die
+  App eingeschaltet sind; ein Tipp öffnet die Benachrichtigungs-Einstellungen der App. / Notification permission status
+  is now real; tapping opens the app's notification settings.
+
+## [3.15.20] - 2026-12-22
+
+### Hinzugefügt
+- onboarding: neues Onboarding mit Profilen, Versionswahl und Warteschlange
+
+### Behoben
+- plugins: GitHub Actions/PRs 1.1.1 – Log laufender Jobs, Remote-Suche
+- welcome: Projekt im Hintergrund löschen, mit Fortschritt
+
 ## [3.15.19] - 2026-12-22
 
 ### Behoben / Fixed
+- **GitHub Actions / GitHub PRs 1.1.1** – Log eines laufenden Jobs zeigt einen Hinweis statt „HTTP 404 BlobNotFound“
+  (GitHub liefert Logs erst nach Ende des Jobs). Das Repository wird auch gefunden, wenn das Projekt ein Unterordner ist
+  oder `.git` eine Datei ist (Worktree, Submodul); die Meldung nennt den gefundenen Remote. „API-Adresse“ ist als „für
+  github.com so lassen“ beschriftet. / Friendlier log message for running jobs, better remote detection.
 - **Projekt löschen ohne Einfrieren** – Der Ordner wandert sofort in `.cfm/trash` und verschwindet aus der Liste; das
   eigentliche Löschen läuft im Hintergrund mit vier Threads (auf dem gemeinsamen Speicher deutlich schneller) und zeigt oben
   im Startbildschirm einen Fortschritt mit Anzahl gelöschter Einträge. Reste abgebrochener Läufe werden beim nächsten Start
@@ -28,6 +59,26 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   normale Builds behalten den Cache. / Exact preview works with configuration cache enabled in the project.
 
 ### Neu / Added
+- **Ubuntu 24.04 per PRoot** (Beta, Ergänzung zur Termux-Umgebung) – im Onboarding wählbar; installiert wird nur die
+  gewählte Umgebung. PRoot aus Termux-Paketen, Ubuntu Base 24.04.x von Canonical (SHA-256 geprüft), Entpacken mit
+  Fortschritt, Geschwindigkeit und Restzeit, Basispakete per apt. Terminal und `codeforge-env` laufen in Ubuntu
+  (JDK aus dem Ubuntu-Archiv, Gradle und Kotlin als offizielle Distributionen, statische SDK-/NDK-Werkzeuge aus dem
+  Mirror). Builds und Sprachserver in Ubuntu folgen. Details `docs/dev/ubuntu-proot.md`. / Ubuntu 24.04 via PRoot as an
+  alternative environment in onboarding, terminal and codeforge-env.
+- **Download-Geschwindigkeit und Restzeit** – `codeforge-env` meldet bei Downloads Größe, Geschwindigkeit (gleitendes
+  5-Sekunden-Fenster) und Restzeit (`CFSDK|DL|…`, im Text „12.3 MB / 85.0 MB · 3.2 MB/s · noch 0:23“); Onboarding und
+  SDK-Manager zeigen sie an. / Download speed and remaining time in codeforge-env and the install UI.
+- **Einrichtung läuft im Hintergrund weiter** – die Installations-Warteschlange des Onboardings läuft in einem eigenen,
+  bildschirmunabhängigen Installer; der Vordergrunddienst hält die App am Leben und zeigt „Einrichtung 3/9: JDK 21 ·
+  3.2 MB/s · 0:23“ in seiner Benachrichtigung. Zurück im Onboarding geht es bei der laufenden Installation weiter. /
+  Onboarding installation continues when leaving the screen or backgrounding the app.
+- **Neues Onboarding** (Vorbild PhoneIDE, im CodeForge-UI3-Design): Datenschutzerklärung mit Zustimmung, Farbschema-Wahl
+  auf jeder Seite, Einführung (Terminal, KI-Agent, APK-Build), Wahl der Linux-Umgebung (Termux; Ubuntu 24.04 per PRoot als
+  Ergänzung angekündigt), Berechtigungen als Karten, Einrichtung der Umgebung in drei Abschnitten, Profile (Kotlin + Java,
+  Flutter, Native C/C++), Speicherprüfung, Versionswahl für jedes Werkzeug (JDK, cmdline-tools, Plattform, Build-Tools,
+  Platform-Tools, Gradle, Kotlin, Git, Flutter, NDK, CMake) und eine Installations-Warteschlange mit Fortschritt je
+  Komponente und Live-Konsole statt des sichtbaren Terminal-Skripts. Texte in sechs Sprachen. / New onboarding with privacy
+  consent, theme choice, profiles, storage check, per-tool version choice and an install queue.
 - **Plugin GitLens 1.0.0** – Nach dem Vorbild von eamodio.gitlens: Blame der Cursorzeile am Zeilenende („Autor, vor 3 Tagen
   • Nachricht“, eigener Name als „Du“), Commit-Details als Hover, geänderte Zeilen gegenüber HEAD farbig hinterlegt (auch
   ungespeichert), Seitenleiste mit Commit der Zeile, Zeilenverlauf (`git log -L`), Dateiverlauf und Diffs je Commit bzw.

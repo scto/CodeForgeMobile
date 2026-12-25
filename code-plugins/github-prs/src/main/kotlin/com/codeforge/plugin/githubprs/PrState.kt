@@ -132,7 +132,7 @@ class PrState(private val scope: CoroutineScope, private val context: PluginCont
         val repo = GitHub.parseSlug(s.getString("repo"))
             ?: projectRoot()?.let { GitHub.originUrl(File(it)) }?.let(GitHub::parseRemote)
         if (repo == null) {
-            _ui.update { it.copy(error = "Kein GitHub-Remote gefunden – Repository in den Einstellungen eintragen") }
+            _ui.update { it.copy(error = "Kein github.com-Remote gefunden – im Plugin unter „Repository“ owner/name eintragen") }
             return@launch
         }
         _ui.update { it.copy(repo = repo, loading = true, error = null) }

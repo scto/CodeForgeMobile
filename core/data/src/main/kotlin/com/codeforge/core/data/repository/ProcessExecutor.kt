@@ -1,5 +1,6 @@
 package com.codeforge.core.data.repository
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -39,8 +40,7 @@ class DefaultProcessExecutor @Inject constructor() : ProcessExecutor {
         timeoutSeconds: Long,
         environment: Map<String, String>
     ): ProcessExecutionResult = withContext(Dispatchers.IO) {
-        val processBuilder = ProcessBuilder(command)
-        processBuilder.environment().putAll(environment)
+        val processBuilder = LinuxProcess.builder(command, environment)
         processBuilder.redirectErrorStream(false)
 
         val process = processBuilder.start()

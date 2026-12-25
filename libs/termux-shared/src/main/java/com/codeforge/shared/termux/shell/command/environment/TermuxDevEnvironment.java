@@ -48,13 +48,13 @@ public final class TermuxDevEnvironment {
     public static final String ENV_PROPERTIES_RELATIVE_PATH = "etc/codeforge-environment.properties";
 
     private static final Pattern VAR_REF = Pattern.compile("\\$\\{(\\w+)\\}|\\$(\\w+)");
-    private static final Pattern JDK_DIR = Pattern.compile("java-(\\d+)-openjdk");
+    private static final Pattern JDK_DIR = Pattern.compile("java-(\\d+)-openjdk(-[a-z0-9]+)?");
 
     private TermuxDevEnvironment() {}
 
     @NonNull
     public static File getEnvPropertiesFile() {
-        return new File(TermuxConstants.TERMUX_PREFIX_DIR_PATH, ENV_PROPERTIES_RELATIVE_PATH);
+        return new File(CfLinuxEnvironment.prefix(), ENV_PROPERTIES_RELATIVE_PATH);
     }
 
     /**
@@ -98,7 +98,7 @@ public final class TermuxDevEnvironment {
             switch (name) {
                 case "HOME": replacement = TermuxConstants.TERMUX_HOME_DIR_PATH; break;
                 case "PREFIX":
-                case "SYSROOT": replacement = TermuxConstants.TERMUX_PREFIX_DIR_PATH; break;
+                case "SYSROOT": replacement = CfLinuxEnvironment.prefix(); break;
                 default: replacement = known.get(name);
             }
             m.appendReplacement(sb, Matcher.quoteReplacement(replacement != null ? replacement : m.group()));
@@ -116,7 +116,7 @@ public final class TermuxDevEnvironment {
         Map<String, String> props = readEnvProperties();
         String fromProps = props.get("ANDROID_SDK_ROOT");
         if (fromProps == null) fromProps = props.get("ANDROID_HOME");
-        return fromProps != null ? fromProps : TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/" + SDK_ROOT_RELATIVE_PATH;
+        return fromProps != null ? fromProps : CfLinuxEnvironment.defaultSdkRoot();
     }
 
     @NonNull
@@ -134,10 +134,23 @@ public final class TermuxDevEnvironment {
         return TermuxConstants.TERMUX_FILES_DIR_PATH + "/projects";
     }
 
-    /** JDK-Verzeichnis eines Termux-{@code openjdk-N}-Pakets. */
+    /**
+     * JDK-Verzeichnis von {@code openjdk-N}: Termux {@code java-N-openjdk}, Ubuntu {@code java-N-openjdk-<arch>}
+     * (erstes vorhandenes, sonst der Termux-Name).
+     */
     @NonNull
     public static String getJdkHome(@NonNull String version) {
-        return TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/lib/jvm/java-" + version + "-openjdk";
+        String base = CfLinuxEnvironment.jvmDir() + "/java-" + version + "-openjdk";
+        if (new File(base, "bin/java").isFile()) return base;
+        File[] dirs = new File(CfLinuxEnvironment.jvmDir()).listFiles();
+        if (dirs != null) {
+            for (File dir : dirs) {
+                if (dir.getName().startsWith("java-" + version + "-openjdk") && new File(dir, "bin/java").isFile()) {
+                    return dir.getAbsolutePath();
+                }
+            }
+        }
+        return base;
     }
 
     /** JDK-Hauptversion, die bevorzugt wird (Ziel des Terminal-Setups und höchste, die der Kotlin Language Server versteht). */
@@ -150,7 +163,7 @@ public final class TermuxDevEnvironment {
      */
     @Nullable
     public static String findJavaHome() {
-        File[] dirs = new File(TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/lib/jvm").listFiles();
+        File[] dirs = new File(CfLinuxEnvironment.jvmDir()).listFiles();
         if (dirs == null) return null;
         java.util.Map<Integer, File> found = new java.util.TreeMap<>();
         for (File dir : dirs) {
@@ -187,7 +200,7 @@ public final class TermuxDevEnvironment {
         String cmdlineTools = getSdkRoot() + "/cmdline-tools/latest/bin";
         if (new File(cmdlineTools).isDirectory()) entries.add(cmdlineTools);
         // Programme aus Plugin-Downloads (kmp-lsp, ktfmt-Starter …): Verweise in $PREFIX/opt/plugin-deps/bin
-        String pluginBin = com.codeforge.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/opt/plugin-deps/bin";
+        String pluginBin = CfLinuxEnvironment.prefix() + "/opt/plugin-deps/bin";
         if (new File(pluginBin).isDirectory()) entries.add(pluginBin);
         return entries;
     }
@@ -203,7 +216,7 @@ public final class TermuxDevEnvironment {
         env.put("ANDROID_SDK_ROOT", sdkRoot);
         env.put("ANDROID_USER_HOME", getAndroidUserHome());
         env.put("GRADLE_USER_HOME", getGradleUserHome());
-        env.put("SYSROOT", TermuxConstants.TERMUX_PREFIX_DIR_PATH);
+        env.put("SYSROOT", CfLinuxEnvironment.prefix());
         env.put("PROJECTS", getProjectsDir());
 
         String javaHome = findJavaHome();

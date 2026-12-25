@@ -4,6 +4,7 @@
  */
 package com.codeforge.libs.gradle_tooling_bridge
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.core.domain.build.LocalGradle
 import android.content.Context
 import com.codeforge.core.domain.model.BuildProblem
@@ -78,6 +79,13 @@ class ProcessGradleBuildRepository(
     /** Ausgabe des laufenden Builds (letzte 20.000 Zeilen). */
     val outputBuffer = CircularLineBuffer(maxLines = 20_000)
 
+    // Für JVM-Unit-Tests überschreibbar
+    /** Startet den Build-Prozess; in Tests ersetzbar. */
+    internal var processLauncher: (command: List<String>, env: Map<String, String>, workingDir: File) -> Process = { cmd, env, dir ->
+        // Aktive Linux-Umgebung: in Ubuntu (PRoot) eingewickelt.
+        LinuxProcess.builder(cmd, env, dir).redirectErrorStream(true).start()
+    }
+
     override fun setExtraEnvironment(env: Map<String, String>) {
         extraEnvironment.clear()
         extraEnvironment.putAll(env)
@@ -85,15 +93,6 @@ class ProcessGradleBuildRepository(
 
     override fun getExtraEnvironment(): Map<String, String> = extraEnvironment.toMap()
 
-    // Für JVM-Unit-Tests überschreibbar
-    /** Startet den Build-Prozess; in Tests ersetzbar. */
-    internal var processLauncher: (command: List<String>, env: Map<String, String>, workingDir: File) -> Process = { cmd, env, dir ->
-        ProcessBuilder(cmd).apply {
-            directory(dir)
-            environment().putAll(env)
-            redirectErrorStream(true)
-        }.start()
-    }
 
     override suspend fun connect(projectRootPath: String): Result<Unit> = withContext(Dispatchers.IO) {
         val dir = File(projectRootPath)

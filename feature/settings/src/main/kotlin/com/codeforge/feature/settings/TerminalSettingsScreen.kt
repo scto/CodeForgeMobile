@@ -304,6 +304,9 @@ private fun TerminalSettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            LinuxEnvironmentCard()
+            Spacer(modifier = Modifier.height(16.dp))
+
             TerminalThemeCard(uiState = uiState, onEvent = onEvent)
 
             Spacer(modifier = Modifier.height(16.dp))

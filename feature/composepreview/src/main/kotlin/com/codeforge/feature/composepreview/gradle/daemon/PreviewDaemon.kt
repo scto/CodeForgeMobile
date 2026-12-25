@@ -1,6 +1,7 @@
 // Modul: :feature:composepreview
 package com.codeforge.feature.composepreview.gradle.daemon
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -260,9 +261,7 @@ class PreviewDaemon private constructor(
             val argfile = File(argDir, "classpath.argfile").apply { writeText(descriptor.argfileContent()) }
             val command = listOf(java) + descriptor.javaArguments(argfile, EDITOR_DEFAULTS + extraProperties)
             val process = withContext(Dispatchers.IO) {
-                ProcessBuilder(command)
-                    .directory(File(descriptor.workingDirectory).takeIf { it.isDirectory })
-                    .also { it.environment().clear(); it.environment().putAll(env) }
+                LinuxProcess.builder(command, env, File(descriptor.workingDirectory).takeIf { it.isDirectory }, clearEnvironment = true)
                     .start()
             }
             val daemon = PreviewDaemon(process, descriptor, argDir)

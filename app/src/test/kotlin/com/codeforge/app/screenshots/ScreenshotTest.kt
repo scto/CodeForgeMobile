@@ -201,9 +201,21 @@ class ScreenshotTest {
     )
 
     @Composable
-    private fun Toolchain() = com.codeforge.feature.onboarding.ToolchainScreen(
-        choice = com.codeforge.feature.onboarding.ToolchainChoice(),
-        onChange = {},
-        onInstall = {},
-    )
+    private fun Toolchain() {
+        val catalog = listOf("jdk;21", "jdk;17", "cmdline-tools;latest", "platforms;android-37.0", "build-tools;37.0.0",
+            "platform-tools;37.0.0", "ndk;r29", "cmake;4.1.2").map { id ->
+            com.codeforge.core.domain.model.ToolItem(id, id.substringAfter(';').removePrefix("android-"), false, null)
+        }
+        val profiles = setOf(com.codeforge.feature.onboarding.SetupProfile.KOTLIN_JAVA, com.codeforge.feature.onboarding.SetupProfile.NATIVE)
+        com.codeforge.feature.onboarding.OnboardingScreen(
+            state = com.codeforge.feature.onboarding.OnboardingUiState(
+                step = com.codeforge.feature.onboarding.OnboardingStep.VERSIONS,
+                privacyAccepted = true,
+                profiles = profiles,
+                components = com.codeforge.feature.onboarding.SetupPlan.components(profiles, catalog),
+                expanded = com.codeforge.feature.onboarding.ComponentKey.JDK,
+            ),
+            onEvent = {},
+        )
+    }
 }

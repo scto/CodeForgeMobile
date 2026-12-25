@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.composepreview
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
@@ -122,12 +123,8 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
             put("JAVA_TOOL_OPTIONS", "")
         }
 
-        val processBuilder = ProcessBuilder(command)
-            .directory(workingDirectory)
+        val processBuilder = LinuxProcess.builder(command, env, workingDirectory, clearEnvironment = true)
             .redirectErrorStream(true)
-
-        processBuilder.environment().clear()
-        processBuilder.environment().putAll(env)
 
         val process = try {
             processBuilder.start()
@@ -243,7 +240,7 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
     /** Pfad zu `kotlinc` oder `null`. */
     internal open fun resolveKotlincBinary(): File? {
         val candidates = listOf(
-            File(TermuxEnvironment.prefix, "opt/kotlin/bin/kotlinc"),
+            File(TermuxEnvironment.kotlinHome, "bin/kotlinc"),
             File(TermuxEnvironment.prefix, "bin/kotlinc")
         )
         return candidates.firstOrNull { it.isFile && it.canExecute() }
@@ -252,7 +249,7 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
     /** Pfad zum Compose-Compiler-Plugin oder `null`. */
     internal open fun resolveComposePluginJar(): File? {
         val candidates = listOf(
-            File(TermuxEnvironment.prefix, "opt/kotlin/lib/compose-compiler-plugin.jar"),
+            File(TermuxEnvironment.kotlinHome, "lib/compose-compiler-plugin.jar"),
             File(TermuxEnvironment.prefix, "lib/compose-compiler-plugin.jar")
         )
         return candidates.firstOrNull { it.isFile }
@@ -261,7 +258,7 @@ internal open class KotlincProcessCompiler @Inject constructor() : PreviewCompil
     /** Pfad zur Kotlin-Stdlib oder `null`. */
     internal open fun resolveKotlinStdlibJar(): File? {
         val candidates = listOf(
-            File(TermuxEnvironment.prefix, "opt/kotlin/lib/kotlin-stdlib.jar"),
+            File(TermuxEnvironment.kotlinHome, "lib/kotlin-stdlib.jar"),
             File(TermuxEnvironment.prefix, "lib/kotlin-stdlib.jar")
         )
         return candidates.firstOrNull { it.isFile }

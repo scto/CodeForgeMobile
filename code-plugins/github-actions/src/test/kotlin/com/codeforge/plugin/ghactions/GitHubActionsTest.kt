@@ -58,4 +58,21 @@ class GitHubActionsTest {
         assertEquals(listOf("plain"), GitHubActions.cleanLog(raw, 1))
         assertEquals("Bad credentials", GitHubActions.apiMessage("""{"message":"Bad credentials"}"""))
     }
+
+    @Test
+    fun findsRemoteInParentAndWorktree() {
+        val repo = java.nio.file.Files.createTempDirectory("gh").toFile()
+        java.io.File(repo, ".git").mkdirs()
+        java.io.File(repo, ".git/config").writeText("[remote \"origin\"]\n\turl = git@github.com:scto/demo.git\n")
+        val sub = java.io.File(repo, "app/src").apply { mkdirs() }
+        assertEquals("git@github.com:scto/demo.git", GitHubActions.originUrl(sub))
+
+        val wt = java.nio.file.Files.createTempDirectory("wt").toFile()
+        val wtGit = java.io.File(repo, ".git/worktrees/wt").apply { mkdirs() }
+        java.io.File(wtGit, "commondir").writeText("../..\n")
+        java.io.File(wt, ".git").writeText("gitdir: ${wtGit.absolutePath}\n")
+        assertEquals("git@github.com:scto/demo.git", GitHubActions.originUrl(wt))
+        repo.deleteRecursively()
+        wt.deleteRecursively()
+    }
 }

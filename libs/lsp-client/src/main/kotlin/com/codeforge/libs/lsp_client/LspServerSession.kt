@@ -1,6 +1,7 @@
 // Modul: :libs:lsp-client
 package com.codeforge.libs.lsp_client
 
+import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.core.domain.model.LspCodeAction
 import com.codeforge.core.domain.model.LspCompletionItem
 import com.codeforge.core.domain.model.LspDiagnostic
@@ -155,10 +156,8 @@ class LspServerSession(
             _serverState.value = LspServerState.STARTING
 
             logI("Starte LSP-Server ($workspaceRootPath): ${serverCommand.joinToString(" ")}")
-            val processBuilder = ProcessBuilder(serverCommand).redirectErrorStream(false)
-            if (extraProcessEnv.isNotEmpty()) {
-                processBuilder.environment().putAll(extraProcessEnv)
-            }
+            // Aktive Linux-Umgebung: in Ubuntu (PRoot) eingewickelt, sonst direkt.
+            val processBuilder = LinuxProcess.builder(serverCommand, extraProcessEnv).redirectErrorStream(false)
             val startedProcess = processBuilder.start()
             process = startedProcess
             startedAtMillis = System.currentTimeMillis()
