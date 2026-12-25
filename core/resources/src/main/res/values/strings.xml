@@ -3949,4 +3949,5 @@
     <string name="ob_comp_java_suite">Java Suite (Java language server)</string>
     <string name="ob_comp_xml_suite">XML Suite (XML language server)</string>
     <string name="ob_version_plugin">Plugin from the store, incl. language server</string>
+    <string name="ob_version_legacy">older</string>
 </resources>

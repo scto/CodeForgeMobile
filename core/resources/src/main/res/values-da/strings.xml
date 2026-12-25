@@ -3809,4 +3809,5 @@
     <string name="ob_comp_java_suite">Java Suite (Java-sprogserver)</string>
     <string name="ob_comp_xml_suite">XML Suite (XML-sprogserver)</string>
     <string name="ob_version_plugin">Plugin fra butikken, inkl. sprogserver</string>
+    <string name="ob_version_legacy">ældre</string>
 </resources>

@@ -124,3 +124,21 @@ Befehl „Konfiguration: VS-Code-settings.json übernehmen“. Quelle: die gerad
 `java.*`, `python.*`, `yaml.*`, `gopls`, `dart.*`, `clangd.*`, …) landen in `lsp.json`, Pfade (`java.jdt.ls.java.home`,
 `dart.flutterSdkPath`, `rust-analyzer.server.path`, `clangd.path`) in `tools`, Editor-Werte in `editor`; alles andere
 unverändert unter `vscode`. Die bisherigen Dateien werden als `.bak` gesichert.
+
+## Werkzeugkatalog (`tool-catalog.json`)
+
+Eingebaut in `libs/terminal-engine/src/main/assets/tool-catalog.json`, zur Laufzeit in `files/catalogs/tool-catalog.json`
+(Abgleich mit `main` auf GitHub im Intervall des SDK-Katalogs; es gilt die neuere Fassung nach `updated`).
+
+```json
+{ "formatVersion": 1, "updated": "2026-12-25", "tools": [
+  { "id": "ndk", "title": "Android NDK", "releases": [
+    { "id": "ndk;r29", "version": "r29", "label": "r29", "channel": "stable", "recommended": true,
+      "distros": ["termux", "ubuntu"], "abis": ["arm64-v8a", "armeabi-v7a"],
+      "downloadBytes": { "aarch64": 162502068, "arm": 168024556 }, "installedBytes": { "aarch64": 520006617 },
+      "notes": "…", "requires": [{ "tool": "jdk", "min": "17" }] } ] } ] }
+```
+
+- `id` = Installations-ID von `codeforge-env install` (bei `"kind": "plugin"` die Store-ID).
+- `distros` leer = überall; `channel` `lts`/`stable`/`legacy`/`preview`.
+- Aktualisieren: `python3 scripts/update_tool_catalog.py` (Workflow „Update tool catalog“, montags).

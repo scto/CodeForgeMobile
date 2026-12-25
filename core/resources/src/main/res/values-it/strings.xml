@@ -3783,4 +3783,5 @@
     <string name="ob_comp_java_suite">Suite Java (server di linguaggio Java)</string>
     <string name="ob_comp_xml_suite">Suite XML (server di linguaggio XML)</string>
     <string name="ob_version_plugin">Plugin dallo store, server di linguaggio incluso</string>
+    <string name="ob_version_legacy">precedente</string>
 </resources>

@@ -89,6 +89,9 @@ private fun ComponentCard(c: SetupComponent, open: Boolean, onEvent: (Onboarding
     val choosable = c.options.size > 1
     CfCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(CfSpace.M)) {
         ComponentHeader(c, open, choosable, onEvent)
+        c.selected?.notes?.takeIf { it.isNotBlank() }?.let {
+            Text(it, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.padding(start = 48.dp))
+        }
         AnimatedVisibility(open && choosable) { VersionOptions(c, onEvent) }
     }
 }
@@ -134,10 +137,23 @@ private fun VersionOptions(c: SetupComponent, onEvent: (OnboardingUiEvent) -> Un
             ) {
                 RadioButton(selected = option.id == c.selectedId, onClick = null)
                 Spacer(Modifier.size(CfSpace.S))
-                Text(versionLabel(option), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                OptionText(option, Modifier.weight(1f))
                 OptionBadge(option, c.recommendedId, showRecommended = true)
             }
         }
+    }
+}
+
+// Version, darunter Größe und (bei der gewählten) der Hinweis aus dem Werkzeugkatalog.
+@Composable
+private fun OptionText(option: ComponentOption, modifier: Modifier = Modifier) {
+    Column(modifier.padding(vertical = 4.dp)) {
+        Text(versionLabel(option), style = MaterialTheme.typography.bodyMedium)
+        val meta = buildList {
+            if (option.downloadMb > 0) add(formatMb(option.downloadMb.toLong()))
+            if (option.legacy) add(stringRes(R.string.ob_version_legacy))
+        }.joinToString(" · ")
+        if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
     }
 }
 
@@ -153,8 +169,10 @@ private fun OptionBadge(option: ComponentOption?, recommendedId: String, showRec
 @Composable
 private fun versionLabel(option: ComponentOption?): String = when {
     option == null -> "–"
-    option.version == SetupPlan.PACKAGE_VERSION -> stringRes(R.string.ob_version_package)
+    option.version == SetupPlan.PACKAGE_VERSION ->
+        stringRes(R.string.ob_version_package) + option.label.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     option.version == SetupPlan.PLUGIN_VERSION -> stringRes(R.string.ob_version_plugin)
+    option.label.isNotBlank() && option.label != option.version -> "${option.version} · ${option.label}"
     else -> option.version
 }
 

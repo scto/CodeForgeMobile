@@ -117,6 +117,9 @@ class CatalogStore internal constructor(
         const val STORE = "store.json"
         /** Einträge des SDK-Managers. */
         const val SDK_MANAGER = "sdk-manager.json"
+
+        /** Werkzeugkatalog (Versionen, Empfehlungen, Größen) für Onboarding und SDK-Manager. */
+        const val TOOL_CATALOG = "tool-catalog.json"
         /** Paketliste des Paketmanagers. */
         const val PACKAGES = "packages.json"
         /** App-Version (update.json). */

@@ -20,6 +20,23 @@ class SetupPlanTest {
     }
 
     @Test
+    fun toolCatalogDrivesOptions() {
+        val tools = com.codeforge.core.domain.model.ToolCatalog.parse(
+            """
+                {"tools":[{"id":"ndk","releases":[
+                {"id":"ndk;r31","version":"r31","downloadBytes":209715200},
+                {"id":"ndk;r28","version":"r28","recommended":true,"notes":"n"},
+                {"id":"ndk;r27","version":"r27","distros":["termux"]}]}]}
+            """.trimIndent(),
+        )
+        val opts = SetupPlan.optionsFor(ComponentKey.NDK, CATALOG, tools = tools, distro = SetupPlan.DISTRO_UBUNTU)
+        // r31 nur aus dem Katalog, r27 für Ubuntu ausgeschlossen, Empfehlung laut Katalog.
+        assertTrue(opts.any { it.id == "ndk;r31" && it.downloadMb == 200 })
+        assertFalse(opts.any { it.id == "ndk;r27" })
+        assertEquals("ndk;r28", SetupPlan.recommended(ComponentKey.NDK, opts)?.id)
+    }
+
+    @Test
     fun suitesArePlugins() {
         val opts = SetupPlan.optionsFor(ComponentKey.JAVA_SUITE, CATALOG, setOf("com.codeforge.plugin.java-suite"))
         assertEquals(listOf("com.codeforge.plugin.java-suite"), opts.map { it.id })

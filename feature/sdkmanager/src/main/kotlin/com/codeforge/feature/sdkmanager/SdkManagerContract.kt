@@ -30,6 +30,8 @@ data class SdkManagerState(
     val queue: SdkQueueState = SdkQueueState(),
     /** Ansicht der Kette offen. */
     val queueSheetOpen: Boolean = false,
+    /** Werkzeugkatalog (Bezeichnung, Empfehlung, Größe, Hinweise je Paket-ID). */
+    val tools: com.codeforge.core.domain.model.ToolCatalog = com.codeforge.core.domain.model.ToolCatalog.EMPTY,
 ) {
     /** Einträge eines Reiters. */
     fun itemsOf(type: ToolType): List<ToolItem> = when (type) {

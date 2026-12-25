@@ -3,7 +3,10 @@ package com.codeforge.feature.onboarding
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.codeforge.core.domain.model.ToolCatalog
 import com.codeforge.core.domain.model.ToolItem
+import com.codeforge.core.domain.model.ToolRelease
+import com.codeforge.core.domain.model.availableIn
 import com.codeforge.core.resources.R
 
 /** Entwicklungsprofile der Einrichtung (mehrere wählbar). */
@@ -43,9 +46,22 @@ enum class ComponentKey(
     XML_SUITE(R.string.ob_comp_xml_suite, plugin = "com.codeforge.plugin.xml-suite", required = false, downloadMb = 25, installedMb = 40),
 }
 
-/** Wählbare Version einer Komponente; [id] ist die Installations-ID für `codeforge-env install`. */
+/**
+ * Wählbare Version einer Komponente; [id] ist die Installations-ID für `codeforge-env install`. [label], [notes],
+ * [recommended], [legacy] und die Größen kommen aus dem Werkzeugkatalog (`tool-catalog.json`).
+ */
 @Immutable
-data class ComponentOption(val id: String, val version: String, val installed: Boolean = false)
+data class ComponentOption(
+    val id: String,
+    val version: String,
+    val installed: Boolean = false,
+    val label: String = "",
+    val notes: String = "",
+    val recommended: Boolean = false,
+    val legacy: Boolean = false,
+    val downloadMb: Int = 0,
+    val installedMb: Int = 0,
+)
 
 /** Komponente mit Versionen, Auswahl und ob sie installiert werden soll. */
 @Immutable
@@ -58,7 +74,7 @@ data class SetupComponent(
     /** Gewählte Version (oder die erste). */
     val selected: ComponentOption? get() = options.firstOrNull { it.id == selectedId } ?: options.firstOrNull()
 
-    /** Empfohlene Version (Standard der Einrichtung). */
+    /** Empfohlene Version (Werkzeugkatalog, sonst Standard der Einrichtung). */
     val recommendedId: String get() = SetupPlan.recommended(key, options)?.id.orEmpty()
 }
 
@@ -89,7 +105,14 @@ object SetupPlan {
     /** Anzeige-Version für Store-Plugins (Suite + Sprachserver). */
     const val PLUGIN_VERSION = "plugin"
 
+    /** Umgebungen im Werkzeugkatalog. */
+    const val DISTRO_TERMUX = "termux"
+
+    /** Ubuntu (PRoot). */
+    const val DISTRO_UBUNTU = "ubuntu"
+
     private const val LATEST = "latest"
+    private const val BYTES_PER_MB = 1_048_576L
     private const val FULL = 100
 
     // Bevorzugte Versionen (wie `codeforge-env setup`).
@@ -139,8 +162,10 @@ object SetupPlan {
         catalog: List<ToolItem>,
         previous: List<SetupComponent> = emptyList(),
         installedPlugins: Set<String> = emptySet(),
+        tools: ToolCatalog = ToolCatalog.EMPTY,
+        distro: String = DISTRO_TERMUX,
     ): List<SetupComponent> = keysFor(profiles).mapNotNull { key ->
-        val options = optionsFor(key, catalog, installedPlugins)
+        val options = optionsFor(key, catalog, installedPlugins, tools, distro)
         if (options.isEmpty()) return@mapNotNull null
         val before = previous.firstOrNull { it.key == key }
         val selected = before?.selectedId?.takeIf { id -> options.any { it.id == id } }
@@ -148,36 +173,65 @@ object SetupPlan {
         SetupComponent(key, options, selected, enabled = before?.enabled ?: enabledByDefault(key, profiles))
     }
 
-    /** Versionen einer Komponente, neueste zuerst; Werkzeuge ohne Versionswahl haben genau eine Option. */
-    fun optionsFor(key: ComponentKey, catalog: List<ToolItem>, installedPlugins: Set<String> = emptySet()): List<ComponentOption> =
-        when {
-            key.pkg != null -> listOf(ComponentOption(key.pkg, PACKAGE_VERSION))
-            key.plugin != null -> listOf(ComponentOption(key.plugin, PLUGIN_VERSION, installed = key.plugin in installedPlugins))
-            else -> catalogOptions(key.prefix.orEmpty(), catalog)
-        }
+    /**
+     * Versionen einer Komponente, neueste zuerst; Werkzeuge ohne Versionswahl haben genau eine Option. Versionen aus der
+     * Liste von `codeforge-env` und aus dem Werkzeugkatalog werden vereinigt; was der Katalog für [distro] ausschließt,
+     * fällt weg. Bezeichnung, Hinweis, Empfehlung und Größe liefert der Katalog.
+     */
+    fun optionsFor(
+        key: ComponentKey,
+        catalog: List<ToolItem>,
+        installedPlugins: Set<String> = emptySet(),
+        tools: ToolCatalog = ToolCatalog.EMPTY,
+        distro: String = DISTRO_TERMUX,
+    ): List<ComponentOption> = when {
+        key.pkg != null -> listOf(enrich(ComponentOption(key.pkg, PACKAGE_VERSION), tools.release(key.pkg)))
+        key.plugin != null -> listOf(enrich(ComponentOption(key.plugin, PLUGIN_VERSION, installed = key.plugin in installedPlugins), tools.release(key.plugin)))
+        else -> catalogOptions(key.prefix.orEmpty(), catalog, tools, distro)
+    }
 
-    // Alle Versionen der Kategorie [prefix] aus dem Katalog, neueste zuerst.
-    private fun catalogOptions(prefix: String, catalog: List<ToolItem>): List<ComponentOption> =
-        catalog.asSequence()
-            .filter { prefix.isNotEmpty() && it.id.contains(';') && it.id.substringBefore(';') == prefix }
-            .distinctBy { it.id }
+    // Alle Versionen der Kategorie [prefix]: Skript-Liste (mit Installationsstand) ∪ Werkzeugkatalog, neueste zuerst.
+    private fun catalogOptions(prefix: String, catalog: List<ToolItem>, tools: ToolCatalog, distro: String): List<ComponentOption> {
+        if (prefix.isEmpty()) return emptyList()
+        val listed = catalog.asSequence()
+            .filter { it.id.contains(';') && it.id.substringBefore(';') == prefix }
             .map { ComponentOption(it.id, it.version.ifBlank { it.id.substringAfter(';') }, it.isInstalled) }
+        val fromTools = tools.tool(prefix)?.releases.orEmpty().asSequence().map { ComponentOption(it.id, it.version) }
+        return (listed + fromTools)
+            .distinctBy { it.id }
+            .filter { o -> tools.release(o.id)?.availableIn(distro) != false || o.installed }
+            .map { enrich(it, tools.release(it.id)) }
             .sortedWith { a, b -> compareVersions(b.version, a.version) }
             .toList()
-
-    /** Empfohlene Option: bevorzugte Version, sonst die neueste stabile. */
-    fun recommended(key: ComponentKey, options: List<ComponentOption>): ComponentOption? {
-        PREFERRED[key].orEmpty().forEach { want ->
-            options.firstOrNull { it.version == want || it.id.substringAfter(';').removePrefix("android-") == want }
-                ?.let { return it }
-        }
-        return options.firstOrNull { it.version.none(Char::isLetter) || key == ComponentKey.NDK } ?: options.firstOrNull()
     }
+
+    private fun enrich(option: ComponentOption, release: ToolRelease?): ComponentOption = release?.let {
+        option.copy(
+            label = it.label,
+            notes = it.notes,
+            recommended = it.recommended,
+            legacy = it.isLegacy,
+            downloadMb = (it.downloadBytes / BYTES_PER_MB).toInt(),
+            installedMb = (it.installedBytes / BYTES_PER_MB).toInt(),
+        )
+    } ?: option
+
+    /** Empfohlene Option: laut Werkzeugkatalog, sonst bevorzugte Version, sonst die neueste stabile. */
+    fun recommended(key: ComponentKey, options: List<ComponentOption>): ComponentOption? =
+        options.firstOrNull { it.recommended }
+            ?: PREFERRED[key].orEmpty().firstNotNullOfOrNull { want ->
+                options.firstOrNull { it.version == want || it.id.substringAfter(';').removePrefix("android-") == want }
+            }
+            ?: options.firstOrNull { it.version.none(Char::isLetter) || key == ComponentKey.NDK }
+            ?: options.firstOrNull()
 
     /** Platzbedarf der gewählten, noch nicht installierten Komponenten. */
     fun estimate(components: List<SetupComponent>): SizeEstimate {
         val pending = components.filter { it.enabled && it.selected?.installed != true }
-        return SizeEstimate(pending.sumOf { it.key.downloadMb }, pending.sumOf { it.key.installedMb })
+        return SizeEstimate(
+            pending.sumOf { c -> c.selected?.downloadMb?.takeIf { it > 0 } ?: c.key.downloadMb },
+            pending.sumOf { c -> c.selected?.installedMb?.takeIf { it > 0 } ?: c.key.installedMb },
+        )
     }
 
     /** Warteschlange in Installationsreihenfolge; bereits installierte Versionen sind übersprungen. */

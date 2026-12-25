@@ -3791,4 +3791,5 @@
     <string name="ob_comp_java_suite">Java 套件（Java 语言服务器）</string>
     <string name="ob_comp_xml_suite">XML 套件（XML 语言服务器）</string>
     <string name="ob_version_plugin">来自商店的插件，含语言服务器</string>
+    <string name="ob_version_legacy">旧版</string>
 </resources>
