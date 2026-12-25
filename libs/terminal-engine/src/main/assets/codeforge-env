@@ -1864,7 +1864,7 @@ do_pkglist() {
     http*) [ -s "$man" ] || curl -fsSL --max-time 15 "$base/large-packages.txt" >"$man" 2>/dev/null || rm -f "$man" ;;
   esac
   # Frisches System (z. B. Ubuntu-Rootfs) ohne Paketlisten: einmal apt update, sonst bliebe die Liste leer.
-  if ! ls /var/lib/apt/lists/*_Packages >/dev/null 2>&1 && ! ls "$PREFIX"/var/lib/apt/lists/*_Packages >/dev/null 2>&1; then
+  if ! ls /var/lib/apt/lists/*_Packages* >/dev/null 2>&1 && ! ls "$PREFIX"/var/lib/apt/lists/*_Packages* >/dev/null 2>&1; then
     progress 5 "Paketlisten laden …"
     pkg_update_once || true
   fi
