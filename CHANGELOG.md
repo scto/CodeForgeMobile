@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.27] - 2026-12-25
+
 ### Behoben / Fixed
 - **Absturz von Plugins mit Shell-Befehlen unter Ubuntu (z. B. Git Graph)** – Die Shell für Plugins startete die
   Bash aus dem Ubuntu-Rootfs direkt statt über PRoot („Cannot run program …/ubuntu/rootfs/usr/bin/bash“). Sie läuft
