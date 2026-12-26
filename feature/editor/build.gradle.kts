@@ -55,7 +55,7 @@ dependencies {
     // Für androidx.core.content.FileProvider (content://-URIs zum Teilen/Öffnen von Dateien
     // aus dem Editor heraus, z.B. "Öffnen mit..." / Teilen-Intent).
     implementation(libs.androidx.core.ktx)
-    implementation("androidx.vectordrawable:vectordrawable:1.1.0")
+    implementation("androidx.vectordrawable:vectordrawable:1.2.0")
 
 
     implementation(project(":libs:lsp-client"))
