@@ -11,6 +11,129 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **KI-Agent: Skills aus Repositorys, Marketplaces und Sammelarchiven** – Skills lassen sich jetzt auch aus
+  Git-Repositorys (GitHub, GitLab, Codeberg/Gitea, Bitbucket; auch `…/tree/<zweig>/<ordner>`, geladen als Archiv),
+  aus `marketplace.json`/`plugin.json` bzw. Listen mit `plugins` (Format von Claude Code; relative und
+  GitHub-/Git-Quellen) und aus ZIP-Archiven mit vielen Skills in Unterordnern installieren. Jeder Ordner mit
+  `SKILL.md` wird ein Skill; die Meldung nennt alle installierten und nicht installierbaren Einträge. / Agent skills
+  from git repositories, marketplace/plugin manifests and multi-skill archives.
+
+### Neu / Added
+- **Workspace nach VS-Code-Vorbild abgeschlossen** – Suche und Ersetzen über alle Workspace-Ordner; Git mit Auswahl je
+  Repository; „Terminal hier öffnen“ und Ordner zum Workspace hinzufügen/entfernen im Kontextmenü des Dateibaums;
+  Workspace-Vertrauen mit eingeschränktem Modus (Werkzeugpfade, Sprachserver-Kommandos und Aufgaben fremder Workspaces
+  erst nach Rückfrage, Hinweis „Eingeschränkt“ im Kopf); Editor-Darstellung je Ordner (Schrift, Tabs, Umbruch …
+  aus `<ordner>/.codeforge/workspace.json`). / Multi-root search, git and terminal, folder management in the file
+  tree, workspace trust and per-folder editor settings.
+
+### Behoben / Fixed
+- **Plugin-Voraussetzungen unter Ubuntu** – Programme, die Ubuntu anders nennt oder gar nicht paketiert, werden jetzt
+  automatisch richtig installiert: `openssh` → openssh-client, `librsvg` → librsvg2-bin, `sqlite` → sqlite3,
+  `android-tools` → adb; `ruff`, `taplo`, `marksman`, `neocmakelsp` aus dem neuesten GitHub-Release der Projekte
+  (passend zur Architektur); Rust über rustup (stable mit rustfmt, clippy, rust-analyzer), Dart als offizielles SDK,
+  Flutter stable aus Git. Fehlt ein Paket ganz, nennt die Meldung den Grund. / Plugin requirements install correctly
+  under Ubuntu (name mapping, upstream releases, rustup, Dart/Flutter SDKs).
+
+## [3.15.27] - 2026-12-25
+
+### Behoben / Fixed
+- **Absturz von Plugins mit Shell-Befehlen unter Ubuntu (z. B. Git Graph)** – Die Shell für Plugins startete die
+  Bash aus dem Ubuntu-Rootfs direkt statt über PRoot („Cannot run program …/ubuntu/rootfs/usr/bin/bash“). Sie läuft
+  jetzt in der gewählten Umgebung; Git Graph 1.0.1 meldet Startfehler, statt die App abstürzen zu lassen. / Plugin
+  shell commands run through PRoot under Ubuntu.
+
+### Neu / Added
+- **Eigenständiges Workspace-Modell nach VS-Code-Vorbild** – Workspace-Dateien `*.cfm-workspace` mit mehreren
+  gleichrangigen Ordnern (der erste ist der Hauptordner), Einstellungen, Aufgaben und Start-Konfigurationen:
+  - Startseite: „Neuer Workspace“ (Name, Ordner wählen) und „Workspace öffnen“; Workspaces stehen mit eigenem Symbol und
+    Ordnerzahl in „Zuletzt geöffnet“ und lassen sich umbenennen, kopieren und löschen (nur die Datei).
+  - Palette: „Workspace: speichern unter …“, „Workspace-Datei öffnen“, Ordner hinzufügen/entfernen.
+  - Einstellungs-Ebenen Benutzer < Workspace < Ordner, in der grafischen Konfiguration mit neuem Reiter „Ordner“.
+  - Workspace-Zustand: offene Editoren (auch aus weiteren Ordnern), aktive Datei und Seitenleisten-Ansicht werden je
+    Workspace gemerkt und beim Öffnen wiederhergestellt (Workspace-Dateien im App-Speicher).
+  - Aufgaben (`tasks.json`/`tasks`) und Start-Konfigurationen (`launch.json`/`launch`) mit `shell` (Terminal) und
+    `gradle` (Build-Panel), `preLaunchTask`, Platzhaltern und Befehlen zum Ausführen und Anlegen.
+  Der VS-Code-Import bleibt als optionaler Umstieg. / Standalone workspace model (multi-root workspace files, setting
+  scopes, workspace state, tasks and launch configurations).
+
+### Behoben / Fixed
+- **Absturz „ForegroundServiceDidNotStartInTime“** – Der Hintergrunddienst (Benachrichtigung bei Builds, Terminals,
+  Installationen) beendete sich, wenn die Arbeit beim Start schon vorbei war, ohne vorher `startForeground` aufzurufen;
+  Android 17 brach die App dann ab. Er zeigt die Benachrichtigung jetzt immer zuerst und beendet sich danach. /
+  Fixed foreground service crash.
+- **Paketmanager unter Ubuntu lud endlos** – Die Paketliste lief je Paket durch eine Shell-Schleife mit
+  Unterprozessen; beim Ubuntu-Archiv (~60 000 Pakete in PRoot) dauerte das Minuten. Jetzt in einem awk-Lauf;
+  Aktualisierbares kommt aus `apt list --upgradable`. Ohne Paketlisten (frisches Rootfs) wird zuerst `apt update`
+  ausgeführt, installierte Pakete erscheinen immer. / Ubuntu package list loads quickly.
+
+## [3.15.26] - 2026-12-25
+
+### Geändert / Changed
+- **Paketmanager folgt der gewählten Linux-Umgebung** – Ist Ubuntu gewählt, laufen Liste, Installieren, Entfernen,
+  Paketlisten und Upgrade mit apt im Ubuntu-Rootfs (Ubuntu-Archiv) statt mit dem Termux-Repo; der Termux-Katalog wird
+  weder abgeglichen noch angezeigt. Unter der Suche steht die Quelle der Pakete. / The package manager follows the
+  selected Linux environment (Ubuntu apt when Ubuntu is selected).
+
+### Geändert / Changed
+- **renovate.json neu** – Gruppen (Kotlin/KSP, AGP, Compose, Hilt, Kotlinx, Test-Bibliotheken, GitHub Actions, je
+  Rust-Sprachserver eine PR), wöchentlich montags, Sicherheits-Updates sofort; Vorlagen, Fremdcode und der
+  sora-editor-Fork bleiben ausgenommen, JGit bleibt auf 6.x, verbotene Crates werden nie vorgeschlagen. /
+  New Renovate configuration.
+
+## [3.15.25] - 2026-12-25
+
+### Neu / Added
+- **Workspace, Teil 2** – Profile merken sich auch die sichtbare Ansicht der Seitenleiste und stellen sie beim Wechsel
+  wieder her; Ordner-Einstellungen wirken jetzt auch auf Werkzeugläufe (`tools`) und Inlay-Hinweise; neuer Befehl
+  „Workspace: VS-Code-Workspace übernehmen“ für `.code-workspace`-Dateien (Ordner und Einstellungen);
+  „Konfiguration anzeigen“ listet die Ordner. / Profiles restore the sidebar view, folder settings for tools and
+  inlay hints, `.code-workspace` import.
+- **Profilmenü im Arbeitsbereich** – Tipp auf den Projektnamen (▾) zeigt die Workspace-Profile: wechseln, den
+  aktuellen Stand als Profil speichern, Profil löschen; das aktive Profil steht neben dem Projektnamen. / Workspace
+  profile menu in the header.
+
+### Neu / Added
+- **Workspace wie in VS Code** – Profile je Projekt (`.codeforge/profiles.json`: offene Dateien, aktive Datei,
+  Werkbank) mit Speichern, Wechseln, Löschen und Liste in der Befehlspalette; Multi-Root über
+  `workspace.json → folders` (weitere Wurzeln im Dateibaum und als `workspaceFolders` für Sprachserver);
+  Ordner-Einstellungen über `<ordner>/.codeforge/workspace.json` mit Vorrang für Dateien darin. / Workspace profiles,
+  multi-root folders and folder-level settings.
+
+## [3.15.24] - 2026-12-25
+
+### Behoben
+- lsp: Server-Meldungen kürzen, Wiederholungen und KLS-Rauschen ausblenden
+
+## [3.15.23] - 2026-12-25
+
+### Behoben / Fixed
+- **Sprachserver-Meldungen ohne Stacktrace-Flut** – Stacktraces in der Meldungsleiste sind auf erste Zeile und
+  Ursache gekürzt, gleiche Meldungen eines Servers erscheinen höchstens einmal pro Minute. Bekanntes Rauschen des
+  kotlin-language-server (Fehler beim Analysieren von Gradle-Skripten, die er trotz Einstellung beim Start einliest,
+  „URI is excluded“ während der Indizierung) wird ausgeblendet. / LSP messages are shortened and deduplicated.
+- **Terminal unter Ubuntu: Eingaben erschienen erst nach Neuzeichnen** – Beim Start der Ubuntu-Sitzung fehlte der
+  Session-Client der Terminal-Activity; Ausgaben kamen an, die Ansicht wurde aber erst bei Tastatur-/App-Wechsel
+  aktualisiert. / Ubuntu terminal now redraws on every keystroke.
+- **Sprachserver: nicht umgesetzte Methoden** – Meldet ein Server eine Fähigkeit, die er nicht umsetzt
+  (kotlin-language-server: codeLens, documentLink), fragt die Sitzung sie nach der ersten Fehlerantwort nicht mehr;
+  das Protokoll bleibt frei von Stacktraces. kotlin-language-server analysiert Gradle-Skripte (`*.kts`) standardmäßig
+  nicht mehr (Absturz „Failed to analyze declaration Build_gradle“, langsame Indizierung). / LSP stops repeating
+  unsupported requests; KLS scripts disabled by default.
+- **Ubuntu: Installiert-Status und JAVA_HOME** – Voraussetzungen wie `openjdk-21` gelten in Ubuntu als vorhanden, wenn
+  das JDK im Rootfs liegt (`/usr/lib/jvm/java-21-openjdk-<arch>`); der Paketmanager zeigt in Ubuntu die Ubuntu-Pakete mit
+  ihrem Installationsstand statt der Termux-Liste. Termux-JDK-Pfade in der Umgebung von Sprachservern und Werkzeugen
+  (z. B. `JAVA_HOME` der Kotlin-/Java-Suite) werden in Ubuntu auf das JDK derselben Version umgeschrieben – der Kotlin
+  Language Server startet wieder. / Ubuntu: correct installed state, JAVA_HOME rewritten for language servers.
+
+## [3.15.22] - 2026-12-25
+
+### Hinzugefügt
+- onboarding: Kotlin-/Java-/XML-Suite mit Sprachserver, NDK/CMake mit allen Versionen
+
+### Behoben
+- onboarding: Benachrichtigungs-Status echt prüfen, Einstellungen öffnen
+
 ## [3.15.21] - 2026-12-24
 
 ### Neu / Added

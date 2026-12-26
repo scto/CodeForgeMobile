@@ -47,6 +47,7 @@ class OnboardingViewModel @Inject constructor(
     private val termuxEnvironment: TermuxEnvironmentRepository,
     private val sdkRepository: SdkRepository,
     private val installer: SetupInstaller,
+    private val storePlugins: com.codeforge.core.domain.extension.StorePluginSetup,
     // Überlebt den Prozesstod: Android beendet die App, wenn „Zugriff auf alle Dateien“ erteilt wird.
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -54,6 +55,8 @@ class OnboardingViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(restore())
     private val _effect = Channel<OnboardingUiEffect>(Channel.BUFFERED)
     private var catalog = emptyList<ToolItem>()
+    private var installedPlugins = emptySet<String>()
+    private var tools = com.codeforge.core.domain.model.ToolCatalog.EMPTY
     private var ubuntuJob: Job? = null
 
     /** UI-Zustand. */
@@ -212,12 +215,15 @@ class OnboardingViewModel @Inject constructor(
     private fun toggleProfile(profile: SetupProfile) {
         val profiles = _uiState.value.profiles.let { if (profile in it) it - profile else it + profile }
         savedState[KEY_PROFILES] = profiles.joinToString(",") { it.name }
-        _uiState.update { it.copy(profiles = profiles, components = SetupPlan.components(profiles, catalog, it.components)) }
+        _uiState.update { it.copy(profiles = profiles, components = plan(profiles, catalog, it.components)) }
     }
 
 
     private fun loadCatalog(refresh: Boolean): Job = viewModelScope.launch {
         _uiState.update { it.copy(catalogLoading = true, catalogError = null) }
+        installedPlugins = runCatching { storePlugins.installedPluginIds() }.getOrDefault(emptySet())
+        // Werkzeugkatalog zuerst (sofort aus Speicher/Assets): Empfehlungen, Größen, Hinweise, Umgebung.
+        tools = runCatching { sdkRepository.toolCatalog(refresh) }.getOrDefault(tools)
         val cached = if (refresh) null else sdkRepository.cachedPackages()
         cached?.let(::applyCatalog)
         sdkRepository.listAvailablePackages(refresh)
@@ -228,7 +234,12 @@ class OnboardingViewModel @Inject constructor(
 
     private fun applyCatalog(items: List<ToolItem>) {
         catalog = items
-        _uiState.update { it.copy(components = SetupPlan.components(it.profiles, items, it.components), catalogError = null) }
+        _uiState.update { it.copy(components = plan(it.profiles, items, it.components), catalogError = null) }
+    }
+
+    private fun plan(profiles: Set<SetupProfile>, items: List<ToolItem>, previous: List<SetupComponent>): List<SetupComponent> {
+        val distro = if (_uiState.value.linux == LinuxEnvironment.UBUNTU) SetupPlan.DISTRO_UBUNTU else SetupPlan.DISTRO_TERMUX
+        return SetupPlan.components(profiles, items, previous, installedPlugins, tools, distro)
     }
 
     private fun updateComponent(key: ComponentKey, change: (SetupComponent) -> SetupComponent) =

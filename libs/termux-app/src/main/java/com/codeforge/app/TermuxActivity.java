@@ -468,11 +468,11 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
             // CodeForgeMobile: Ubuntu (PRoot) aktiv → kein Termux-Bootstrap installieren, direkt die Ubuntu-Shell.
             com.codeforge.shared.termux.shell.command.runner.terminal.SessionShellProvider shellProvider =
                 com.codeforge.shared.termux.shell.command.runner.terminal.TermuxSession.shellProvider;
+            // Kein return: unten muss der Session-Client der Activity gesetzt werden, sonst erscheinen Eingaben erst
+            // nach einem Neuzeichnen (Tastatur zu, App-Wechsel).
             if (mIsVisible && shellProvider != null && shellProvider.loginShell("/") != null) {
                 setupTermuxSessionOnServiceConnected(intent, workingDir, sessionName, null, launchFailsafe);
-                return;
-            }
-            if (mIsVisible) {
+            } else if (mIsVisible) {
                 TermuxInstaller.setupBootstrapIfNeeded(TermuxActivity.this, () -> {
                     if (mTermuxService == null) return; // Activity might have been destroyed.
                     try {

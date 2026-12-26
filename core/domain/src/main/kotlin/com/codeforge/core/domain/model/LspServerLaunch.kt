@@ -16,4 +16,6 @@ data class LspServerLaunch(
     val settings: String? = null,
     /** Installiertes Gradle (Ordner mit `bin/gradle`) für Projekte ohne Wrapper, sonst `null`. */
     val localGradleHome: String? = null,
+    /** Zusätzliche Wurzelordner des Workspace (Multi-Root) für `workspaceFolders`. */
+    val workspaceFolders: List<String> = emptyList(),
 )

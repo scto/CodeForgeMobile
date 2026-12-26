@@ -92,6 +92,22 @@ class TermuxScriptSdkRepository @Inject constructor(
         (last + listed.filter { it.id !in known }).takeIf { it.isNotEmpty() }
     }
 
+    // Werkzeugkatalog: sofort aus files/catalogs (beim ersten Start die eingebaute Fassung), Abgleich mit GitHub im
+    // Intervall des SDK-Katalogs. Eine kaputte oder ältere Fassung im Speicher ersetzt die eingebaute.
+    override suspend fun toolCatalog(refresh: Boolean): com.codeforge.core.domain.model.ToolCatalog = withContext(Dispatchers.IO) {
+        val name = com.codeforge.core.common.io.CatalogStore.TOOL_CATALOG
+        catalogs.seed(name) { ToolCatalogSource.bundled(context) }
+        val interval = runCatching {
+            com.codeforge.core.common.io.CatalogInterval.fromCode(settings.appSettings.first().updates.sdkInterval)
+        }.getOrDefault(com.codeforge.core.common.io.CatalogInterval.DAILY)
+        runCatching {
+            catalogSync.sync(name, ToolCatalogSource.URL, interval, force = refresh, validate = com.codeforge.core.domain.model.ToolCatalog::isValid)
+        }
+        val stored = runCatching { ToolCatalogSource.parse(catalogs.file(name).readText()) }.getOrNull()
+        val bundled = ToolCatalogSource.bundled(context)?.let(ToolCatalogSource::parse)
+        listOfNotNull(stored, bundled).filter { !it.isEmpty }.maxByOrNull { it.updated } ?: com.codeforge.core.domain.model.ToolCatalog.EMPTY
+    }
+
     override suspend fun listAvailablePackages(refresh: Boolean): Result<List<ToolItem>> = withContext(Dispatchers.IO) {
         memo?.takeIf { !refresh && System.currentTimeMillis() - it.first < MEMO_MS }?.let { return@withContext Result.success(it.second) }
         // Liste auf GitHub abgleichen (Intervall aus den Einstellungen); ist sie neu, lädt auch das Skript frisch.

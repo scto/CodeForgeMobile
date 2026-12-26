@@ -95,6 +95,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -295,6 +296,10 @@ class EditorViewModel @Inject constructor(
 
     /** Gecachte AppSettings für Format on Save etc. */
     private var currentAppSettings: AppSettings? = null
+    // Editor-Darstellung je Ordner: App-Einstellungen als Basis, darüber `editor` der Ordner-Ebene der aktiven Datei.
+    @Volatile private var baseDisplay: EditorDisplaySettings? = null
+    @Volatile private var folderEditor: Map<String, String> = emptyMap()
+
 
     /** Zuletzt gemeldete, nicht dismissed Updates des Projekts (Basis für „Update All“). */
     private var pendingUpdates: List<DependencyUpdate> = emptyList()
@@ -345,6 +350,7 @@ class EditorViewModel @Inject constructor(
         observeUpdateAnnotations()
         observePluginTests()
         observeInlayHints()
+        observeFolderEditor()
         observeLspExtras()
         observeServerCapabilities()
         setupApplyEditHandler()
@@ -651,7 +657,7 @@ class EditorViewModel @Inject constructor(
                     symbolBarEntries = SymbolBarConfig.decode(settings.editor.symbolBarJson),
                     symbolBarEnabled = !settings.editor.symbolBarHidden,
                     symbolBarLanguageExtras = !settings.editor.symbolBarLanguageExtrasDisabled,
-                    displaySettings = EditorDisplaySettings(
+                    displaySettings = withFolderOverrides(EditorDisplaySettings(
                         tabSize = settings.editor.tabSize.takeIf { v -> v > 0 } ?: 4,
                         useTreeSitter = settings.editor.useTreeSitter,
                         textmateTheme = settings.editor.textmateTheme.ifBlank { TextMateAssetLoader.DEFAULT_DARK_THEME },
@@ -702,10 +708,27 @@ class EditorViewModel @Inject constructor(
                         colorPreviewsEnabled = !settings.editor.colorPreviewsDisabled,
                         disableSoftKeyboardWithHardwareKeyboard = settings.editor.disableSoftKeyboardWithHardwareKeyboard,
                         keyboardSuggestions = settings.editor.keyboardSuggestions
-                    )
+                    ))
                 )
             }
         }
+    }
+
+    private fun withFolderOverrides(base: EditorDisplaySettings): EditorDisplaySettings {
+        baseDisplay = base
+        return FolderEditorOverrides.apply(base, folderEditor)
+    }
+
+    private fun observeFolderEditor() = viewModelScope.launch {
+        val repo = ideConfig ?: return@launch
+        combine(_uiState.map { it.activeFile?.path }.distinctUntilChanged(), repo.config) { path, _ -> path }
+            .map { path -> withContext(Dispatchers.IO) { repo.configFor(path).editor } }
+            .distinctUntilChanged()
+            .collect { values ->
+                folderEditor = values
+                val base = baseDisplay ?: return@collect
+                _uiState.update { it.copy(displaySettings = FolderEditorOverrides.apply(base, values)) }
+            }
     }
 
     /**
@@ -817,7 +840,7 @@ class EditorViewModel @Inject constructor(
                             val restoredFiles = mutableListOf<OpenFile>()
                             var activeIndex = 0
                             for (openFile in workspace.openFiles) {
-                                val target = File(rootDir, openFile.path)
+                                val target = if (openFile.path.startsWith("/")) File(openFile.path) else File(rootDir, openFile.path)
                                 if (target.exists() && target.isFile) {
                                     fileSystemRepository.readFile(target.absolutePath).onSuccess { handle ->
                                         restoredFiles.add(OpenFile(path = handle.path, content = handle.content, isDirty = false))
@@ -1645,12 +1668,16 @@ class EditorViewModel @Inject constructor(
             kotlinx.coroutines.flow.flowOf(0L),
             lspClient.inlayHintRefresh.map { System.nanoTime() },
         )
-        val filter = ideConfig?.config?.map { InlayHintRules.filterOf(it.editor) } ?: kotlinx.coroutines.flow.flowOf(InlayHintRules.Filter())
+        // Ordner-Einstellungen (`<ordner>/.codeforge/workspace.json → editor`) gelten für Dateien darin.
+        val config = ideConfig?.config ?: kotlinx.coroutines.flow.flowOf(null)
         combine(
             _uiState.map { s -> s.activeFile?.let { Triple(it.path, it.content, s.displaySettings.inlayHints) } }.distinctUntilChanged(),
-            filter.distinctUntilChanged(),
+            config,
             refresh,
-        ) { active, f, _ -> active to f }
+        ) { active, _, _ ->
+            active to (ideConfig?.configFor(active?.first)?.let { InlayHintRules.filterOf(it.editor) } ?: InlayHintRules.Filter())
+        }
+            .flowOn(kotlinx.coroutines.Dispatchers.IO)
             .debounce(INLAY_HINT_DEBOUNCE_MS)
             .collectLatest { (active, f) ->
                 val hints = if (active == null || !active.third) emptyList() else collectInlayHints(active.first, active.second, f)
@@ -2824,15 +2851,16 @@ class EditorViewModel @Inject constructor(
         }
     }
 
-    private fun toRelativePath(absolutePath: String, projectRootPath: String): String {
-        return try {
-            val rootCanonical = File(projectRootPath).canonicalPath
-            val fileCanonical = File(absolutePath).canonicalPath
-            fileCanonical.removePrefix(rootCanonical)
-                .trimStart(File.separatorChar)
-                .replace(File.separatorChar, '/')
-        } catch (_: Exception) {
-            absolutePath.substringAfterLast('/')
+    private fun toRelativePath(absolutePath: String, projectRootPath: String): String = try {
+        val rootCanonical = File(projectRootPath).canonicalPath
+        val fileCanonical = File(absolutePath).canonicalPath
+        // Dateien aus weiteren Wurzelordnern (Multi-Root) bleiben absolut.
+        if (!fileCanonical.startsWith(rootCanonical + File.separator)) {
+            fileCanonical
+        } else {
+            fileCanonical.removePrefix(rootCanonical).trimStart(File.separatorChar).replace(File.separatorChar, '/')
         }
+    } catch (_: Exception) {
+        absolutePath.substringAfterLast('/')
     }
 }

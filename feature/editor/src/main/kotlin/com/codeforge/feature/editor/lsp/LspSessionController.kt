@@ -147,7 +147,7 @@ class LspSessionController @Inject constructor(
         }
 
         val launches = try {
-            serverResolver.resolveAll(languageId)
+            serverResolver.resolveAll(languageId, path ?: workspaceRoot)
         } catch (e: Exception) {
             _errors.tryEmit(e.message ?: "Failed to resolve LSP server")
             return
@@ -207,7 +207,8 @@ class LspSessionController @Inject constructor(
                     java.io.File(spec.root),
                     launch.localGradleHome?.let { java.io.File(it) },
                 ),
-                settings = launch.settings
+                settings = launch.settings,
+                workspaceFolders = launch.workspaceFolders,
             )
         }
 

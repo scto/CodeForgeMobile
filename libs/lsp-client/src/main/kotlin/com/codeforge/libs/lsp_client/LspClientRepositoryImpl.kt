@@ -150,7 +150,8 @@ class LspClientRepositoryImpl(
         workspaceRootPath: String,
         extraProcessEnv: Map<String, String>,
         initializationOptions: String?,
-        settings: String?
+        settings: String?,
+        workspaceFolders: List<String>,
     ): Result<Unit> {
         val existing = sessions[sessionId]
         if (existing != null && (existing.serverState.value == LspServerState.RUNNING || existing.serverState.value == LspServerState.STARTING)) {
@@ -164,6 +165,7 @@ class LspClientRepositoryImpl(
             serverId = serverId,
             workspaceRootPath = workspaceRootPath,
             languageIds = languageIds,
+            extraWorkspaceFolders = workspaceFolders,
             onDiagnostics = ::publish,
             onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false },
             onInlayHintRefresh = ::refreshInlayHints,

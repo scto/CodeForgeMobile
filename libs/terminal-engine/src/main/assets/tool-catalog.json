@@ -1,0 +1,3502 @@
+{
+  "formatVersion": 1,
+  "updated": "2026-12-25",
+  "note": "CodeForgeMobile-Werkzeugkatalog. Eingebaute Fassung; zur Laufzeit ersetzt durch die Fassung auf GitHub (main), damit neue Versionen ohne App-Update erscheinen. release.id = Installations-ID von `codeforge-env install` (bei kind=plugin die Store-ID). distros = Umgebungen, in denen die Version installierbar ist (termux, ubuntu). downloadBytes/installedBytes je Architektur (aarch64, arm). Erzeugt von scripts/update_tool_catalog.py.",
+  "tools": [
+    {
+      "id": "jdk",
+      "title": "JDK",
+      "releases": [
+        {
+          "id": "jdk;25",
+          "version": "25",
+          "label": "25 LTS",
+          "channel": "lts",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "arm": 116680704,
+            "aarch64": 116680704
+          },
+          "downloadBytes": {
+            "arm": 58340352,
+            "aarch64": 58340352
+          },
+          "notes": "Neueste LTS. Ältere Gradle-Versionen (< 9.1) starten damit nicht."
+        },
+        {
+          "id": "jdk;21",
+          "version": "21",
+          "label": "21 LTS",
+          "channel": "lts",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "arm": 105840640,
+            "aarch64": 105840640
+          },
+          "downloadBytes": {
+            "arm": 52920320,
+            "aarch64": 52920320
+          },
+          "notes": "Empfohlen: AGP 8.x und 9.x, Gradle 9, Sprachserver.",
+          "recommended": true
+        },
+        {
+          "id": "jdk;17",
+          "version": "17",
+          "label": "17 LTS",
+          "channel": "lts",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "arm": 96092160,
+            "aarch64": 96092160
+          },
+          "downloadBytes": {
+            "arm": 48046080,
+            "aarch64": 48046080
+          },
+          "notes": "Mindestens für Android Gradle Plugin 8.x."
+        }
+      ]
+    },
+    {
+      "id": "cmdline-tools",
+      "title": "Android SDK Command-line Tools",
+      "releases": [
+        {
+          "id": "cmdline-tools;latest",
+          "version": "19.0",
+          "label": "aktuell",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 320302958,
+            "arm": 320302958
+          },
+          "downloadBytes": {
+            "aarch64": 139262156,
+            "arm": 139262156
+          },
+          "notes": "sdkmanager, avdmanager, apkanalyzer – nativ aus dem Mirror (scto/codeforge-tools).",
+          "recommended": true,
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platforms",
+      "title": "Android SDK Platform",
+      "releases": [
+        {
+          "id": "platforms;android-37.2",
+          "version": "37.2",
+          "label": "API 37.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 129379785,
+            "arm": 129379785
+          },
+          "downloadBytes": {
+            "aarch64": 68094624,
+            "arm": 68094624
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-37.1",
+          "version": "37.1",
+          "label": "API 37.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 128251244,
+            "arm": 128251244
+          },
+          "downloadBytes": {
+            "aarch64": 67500655,
+            "arm": 67500655
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-37.0",
+          "version": "37.0",
+          "label": "API 37.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 127835611,
+            "arm": 127835611
+          },
+          "downloadBytes": {
+            "aarch64": 67281901,
+            "arm": 67281901
+          },
+          "recommended": true,
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-36.1",
+          "version": "36.1",
+          "label": "API 36.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 125914597,
+            "arm": 125914597
+          },
+          "downloadBytes": {
+            "aarch64": 66270841,
+            "arm": 66270841
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-36",
+          "version": "36",
+          "label": "API 36",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 125168979,
+            "arm": 125168979
+          },
+          "downloadBytes": {
+            "aarch64": 65878410,
+            "arm": 65878410
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-35",
+          "version": "35",
+          "label": "API 35",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 122120197,
+            "arm": 122120197
+          },
+          "downloadBytes": {
+            "aarch64": 64273788,
+            "arm": 64273788
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-34",
+          "version": "34",
+          "label": "API 34",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 120042153,
+            "arm": 120042153
+          },
+          "downloadBytes": {
+            "aarch64": 63180081,
+            "arm": 63180081
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-33",
+          "version": "33",
+          "label": "API 33",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 127935050,
+            "arm": 127935050
+          },
+          "downloadBytes": {
+            "aarch64": 67334237,
+            "arm": 67334237
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-32",
+          "version": "32",
+          "label": "API 32",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 125605768,
+            "arm": 125605768
+          },
+          "downloadBytes": {
+            "aarch64": 66108299,
+            "arm": 66108299
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-31",
+          "version": "31",
+          "label": "API 31",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 107303499,
+            "arm": 107303499
+          },
+          "downloadBytes": {
+            "aarch64": 56475526,
+            "arm": 56475526
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-30",
+          "version": "30",
+          "label": "API 30",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 99423885,
+            "arm": 99423885
+          },
+          "downloadBytes": {
+            "aarch64": 52328361,
+            "arm": 52328361
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-29",
+          "version": "29",
+          "label": "API 29",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 148758434,
+            "arm": 148758434
+          },
+          "downloadBytes": {
+            "aarch64": 78293913,
+            "arm": 78293913
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "platforms;android-28",
+          "version": "28",
+          "label": "API 28",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 143573659,
+            "arm": 143573659
+          },
+          "downloadBytes": {
+            "aarch64": 75565084,
+            "arm": 75565084
+          },
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "build-tools",
+      "title": "Android SDK Build-Tools",
+      "releases": [
+        {
+          "id": "build-tools;37.0.3",
+          "version": "37.0.3",
+          "label": "37.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 126106506,
+            "arm": 124164326
+          },
+          "downloadBytes": {
+            "aarch64": 63053253,
+            "arm": 62082163
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;37.0.0",
+          "version": "37.0.0",
+          "label": "37.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 126104914,
+            "arm": 124163212
+          },
+          "downloadBytes": {
+            "aarch64": 63052457,
+            "arm": 62081606
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "recommended": true,
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;36.1.0",
+          "version": "36.1.0",
+          "label": "36.1.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;36.0.2",
+          "version": "36.0.2",
+          "label": "36.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 120212214,
+            "arm": 118304152
+          },
+          "downloadBytes": {
+            "aarch64": 60106107,
+            "arm": 59152076
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;36.0.1",
+          "version": "36.0.1",
+          "label": "36.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 120230382,
+            "arm": 118324514
+          },
+          "downloadBytes": {
+            "aarch64": 60115191,
+            "arm": 59162257
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;36.0.0",
+          "version": "36.0.0",
+          "label": "36.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 120230382,
+            "arm": 118324514
+          },
+          "downloadBytes": {
+            "aarch64": 60115191,
+            "arm": 59162257
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;35.0.2",
+          "version": "35.0.2",
+          "label": "35.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 116567124,
+            "arm": 114623226
+          },
+          "downloadBytes": {
+            "aarch64": 58283562,
+            "arm": 57311613
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;35.0.1",
+          "version": "35.0.1",
+          "label": "35.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 116526352,
+            "arm": 114597532
+          },
+          "downloadBytes": {
+            "aarch64": 58263176,
+            "arm": 57298766
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;35.0.0",
+          "version": "35.0.0",
+          "label": "35.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 116526346,
+            "arm": 114597526
+          },
+          "downloadBytes": {
+            "aarch64": 58263173,
+            "arm": 57298763
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;34.0.5",
+          "version": "34.0.5",
+          "label": "34.0.5",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 114941794,
+            "arm": 113059604
+          },
+          "downloadBytes": {
+            "aarch64": 57470897,
+            "arm": 56529802
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;34.0.4",
+          "version": "34.0.4",
+          "label": "34.0.4",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 114828996,
+            "arm": 112967202
+          },
+          "downloadBytes": {
+            "aarch64": 57414498,
+            "arm": 56483601
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;34.0.3",
+          "version": "34.0.3",
+          "label": "34.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 114821016,
+            "arm": 112956542
+          },
+          "downloadBytes": {
+            "aarch64": 57410508,
+            "arm": 56478271
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;34.0.1",
+          "version": "34.0.1",
+          "label": "34.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 114812832,
+            "arm": 112950810
+          },
+          "downloadBytes": {
+            "aarch64": 57406416,
+            "arm": 56475405
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;34.0.0",
+          "version": "34.0.0",
+          "label": "34.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 114740666,
+            "arm": 112901862
+          },
+          "downloadBytes": {
+            "aarch64": 57370333,
+            "arm": 56450931
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;33.0.3",
+          "version": "33.0.3",
+          "label": "33.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 108582740,
+            "arm": 106760334
+          },
+          "downloadBytes": {
+            "aarch64": 54291370,
+            "arm": 53380167
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;33.0.2",
+          "version": "33.0.2",
+          "label": "33.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 108576726,
+            "arm": 106811122
+          },
+          "downloadBytes": {
+            "aarch64": 54288363,
+            "arm": 53405561
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;33.0.1",
+          "version": "33.0.1",
+          "label": "33.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 108565776,
+            "arm": 106801938
+          },
+          "downloadBytes": {
+            "aarch64": 54282888,
+            "arm": 53400969
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;33.0.0",
+          "version": "33.0.0",
+          "label": "33.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 108723760,
+            "arm": 106917712
+          },
+          "downloadBytes": {
+            "aarch64": 54361880,
+            "arm": 53458856
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;32.0.0",
+          "version": "32.0.0",
+          "label": "32.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 106946114,
+            "arm": 105080070
+          },
+          "downloadBytes": {
+            "aarch64": 53473057,
+            "arm": 52540035
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;31.0.3",
+          "version": "31.0.3",
+          "label": "31.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 106657376,
+            "arm": 104808618
+          },
+          "downloadBytes": {
+            "aarch64": 53328688,
+            "arm": 52404309
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;31.0.2",
+          "version": "31.0.2",
+          "label": "31.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 106634460,
+            "arm": 104788410
+          },
+          "downloadBytes": {
+            "aarch64": 53317230,
+            "arm": 52394205
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;31.0.1",
+          "version": "31.0.1",
+          "label": "31.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 106635134,
+            "arm": 104789672
+          },
+          "downloadBytes": {
+            "aarch64": 53317567,
+            "arm": 52394836
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;31.0.0",
+          "version": "31.0.0",
+          "label": "31.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 106579484,
+            "arm": 104799516
+          },
+          "downloadBytes": {
+            "aarch64": 53289742,
+            "arm": 52399758
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;30.0.5",
+          "version": "30.0.5",
+          "label": "30.0.5",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 105855500,
+            "arm": 104134602
+          },
+          "downloadBytes": {
+            "aarch64": 52927750,
+            "arm": 52067301
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;30.0.4",
+          "version": "30.0.4",
+          "label": "30.0.4",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 105098712,
+            "arm": 103482896
+          },
+          "downloadBytes": {
+            "aarch64": 52549356,
+            "arm": 51741448
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;30.0.3",
+          "version": "30.0.3",
+          "label": "30.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 105088230,
+            "arm": 103473778
+          },
+          "downloadBytes": {
+            "aarch64": 52544115,
+            "arm": 51736889
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;30.0.2",
+          "version": "30.0.2",
+          "label": "30.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 104146398,
+            "arm": 102531946
+          },
+          "downloadBytes": {
+            "aarch64": 52073199,
+            "arm": 51265973
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;30.0.1",
+          "version": "30.0.1",
+          "label": "30.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 104142870,
+            "arm": 102527998
+          },
+          "downloadBytes": {
+            "aarch64": 52071435,
+            "arm": 51263999
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;30.0.0",
+          "version": "30.0.0",
+          "label": "30.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 136389950,
+            "arm": 134778524
+          },
+          "downloadBytes": {
+            "aarch64": 68194975,
+            "arm": 67389262
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.6",
+          "version": "29.0.6",
+          "label": "29.0.6",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 109547844,
+            "arm": 107957034
+          },
+          "downloadBytes": {
+            "aarch64": 54773922,
+            "arm": 53978517
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.5",
+          "version": "29.0.5",
+          "label": "29.0.5",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 109534814,
+            "arm": 107946024
+          },
+          "downloadBytes": {
+            "aarch64": 54767407,
+            "arm": 53973012
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.4",
+          "version": "29.0.4",
+          "label": "29.0.4",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 109479636,
+            "arm": 107889878
+          },
+          "downloadBytes": {
+            "aarch64": 54739818,
+            "arm": 53944939
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.3",
+          "version": "29.0.3",
+          "label": "29.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 109479636,
+            "arm": 107889878
+          },
+          "downloadBytes": {
+            "aarch64": 54739818,
+            "arm": 53944939
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.2",
+          "version": "29.0.2",
+          "label": "29.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 85212336,
+            "arm": 83624926
+          },
+          "downloadBytes": {
+            "aarch64": 42606168,
+            "arm": 41812463
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.1",
+          "version": "29.0.1",
+          "label": "29.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 85202362,
+            "arm": 83615004
+          },
+          "downloadBytes": {
+            "aarch64": 42601181,
+            "arm": 41807502
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;29.0.0",
+          "version": "29.0.0",
+          "label": "29.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 119177384,
+            "arm": 117592726
+          },
+          "downloadBytes": {
+            "aarch64": 59588692,
+            "arm": 58796363
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;28.0.3",
+          "version": "28.0.3",
+          "label": "28.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 117934842,
+            "arm": 116429994
+          },
+          "downloadBytes": {
+            "aarch64": 58967421,
+            "arm": 58214997
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;28.0.2",
+          "version": "28.0.2",
+          "label": "28.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 117781366,
+            "arm": 116276518
+          },
+          "downloadBytes": {
+            "aarch64": 58890683,
+            "arm": 58138259
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;28.0.1",
+          "version": "28.0.1",
+          "label": "28.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 117493346,
+            "arm": 115988498
+          },
+          "downloadBytes": {
+            "aarch64": 58746673,
+            "arm": 57994249
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "build-tools;28.0.0",
+          "version": "28.0.0",
+          "label": "28.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 76354082,
+            "arm": 74875652
+          },
+          "downloadBytes": {
+            "aarch64": 38177041,
+            "arm": 37437826
+          },
+          "notes": "aapt2, d8, zipalign, apksigner als native ARM-Builds; die App setzt android.aapt2FromMavenOverride.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platform-tools",
+      "title": "Android SDK Platform-Tools",
+      "releases": [
+        {
+          "id": "platform-tools;37.0.3",
+          "version": "37.0.3",
+          "label": "37.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 17377694,
+            "arm": 14833346
+          },
+          "downloadBytes": {
+            "aarch64": 8688847,
+            "arm": 7416673
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;37.0.2",
+          "version": "37.0.2",
+          "label": "37.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 17380654,
+            "arm": 14839590
+          },
+          "downloadBytes": {
+            "aarch64": 8690327,
+            "arm": 7419795
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;37.0.1",
+          "version": "37.0.1",
+          "label": "37.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 17380638,
+            "arm": 14839644
+          },
+          "downloadBytes": {
+            "aarch64": 8690319,
+            "arm": 7419822
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;37.0.0",
+          "version": "37.0.0",
+          "label": "37.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 17383058,
+            "arm": 14843824
+          },
+          "downloadBytes": {
+            "aarch64": 8691529,
+            "arm": 7421912
+          },
+          "notes": "adb, fastboot – native ARM-Builds.",
+          "recommended": true
+        },
+        {
+          "id": "platform-tools;36.1.0",
+          "version": "36.1.0",
+          "label": "36.1.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;36.0.2",
+          "version": "36.0.2",
+          "label": "36.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 16362084,
+            "arm": 13911208
+          },
+          "downloadBytes": {
+            "aarch64": 8181042,
+            "arm": 6955604
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;36.0.1",
+          "version": "36.0.1",
+          "label": "36.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 16328918,
+            "arm": 13872434
+          },
+          "downloadBytes": {
+            "aarch64": 8164459,
+            "arm": 6936217
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;36.0.0",
+          "version": "36.0.0",
+          "label": "36.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 16263664,
+            "arm": 13815828
+          },
+          "downloadBytes": {
+            "aarch64": 8131832,
+            "arm": 6907914
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;35.0.2",
+          "version": "35.0.2",
+          "label": "35.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15953194,
+            "arm": 13586284
+          },
+          "downloadBytes": {
+            "aarch64": 7976597,
+            "arm": 6793142
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;35.0.1",
+          "version": "35.0.1",
+          "label": "35.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15573980,
+            "arm": 13217818
+          },
+          "downloadBytes": {
+            "aarch64": 7786990,
+            "arm": 6608909
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;35.0.0",
+          "version": "35.0.0",
+          "label": "35.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15570630,
+            "arm": 13209160
+          },
+          "downloadBytes": {
+            "aarch64": 7785315,
+            "arm": 6604580
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;34.0.5",
+          "version": "34.0.5",
+          "label": "34.0.5",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15496760,
+            "arm": 13130334
+          },
+          "downloadBytes": {
+            "aarch64": 7748380,
+            "arm": 6565167
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;34.0.4",
+          "version": "34.0.4",
+          "label": "34.0.4",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15387722,
+            "arm": 13024658
+          },
+          "downloadBytes": {
+            "aarch64": 7693861,
+            "arm": 6512329
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;34.0.3",
+          "version": "34.0.3",
+          "label": "34.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15428440,
+            "arm": 13068630
+          },
+          "downloadBytes": {
+            "aarch64": 7714220,
+            "arm": 6534315
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;34.0.1",
+          "version": "34.0.1",
+          "label": "34.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15317680,
+            "arm": 13006576
+          },
+          "downloadBytes": {
+            "aarch64": 7658840,
+            "arm": 6503288
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;34.0.0",
+          "version": "34.0.0",
+          "label": "34.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15298034,
+            "arm": 12992256
+          },
+          "downloadBytes": {
+            "aarch64": 7649017,
+            "arm": 6496128
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;33.0.4",
+          "version": "33.0.4",
+          "label": "33.0.4",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15208486,
+            "arm": 12906110
+          },
+          "downloadBytes": {
+            "aarch64": 7604243,
+            "arm": 6453055
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;33.0.3",
+          "version": "33.0.3",
+          "label": "33.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 14946646,
+            "arm": 12694534
+          },
+          "downloadBytes": {
+            "aarch64": 7473323,
+            "arm": 6347267
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;33.0.2",
+          "version": "33.0.2",
+          "label": "33.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 14571420,
+            "arm": 12711190
+          },
+          "downloadBytes": {
+            "aarch64": 7285710,
+            "arm": 6355595
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;33.0.1",
+          "version": "33.0.1",
+          "label": "33.0.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 14547472,
+            "arm": 12666080
+          },
+          "downloadBytes": {
+            "aarch64": 7273736,
+            "arm": 6333040
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;33.0.0",
+          "version": "33.0.0",
+          "label": "33.0.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 24891796,
+            "arm": 23006842
+          },
+          "downloadBytes": {
+            "aarch64": 12445898,
+            "arm": 11503421
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;32.0.0",
+          "version": "32.0.0",
+          "label": "32.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 24706232,
+            "arm": 22833624
+          },
+          "downloadBytes": {
+            "aarch64": 12353116,
+            "arm": 11416812
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;31.0.3",
+          "version": "31.0.3",
+          "label": "31.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 24357680,
+            "arm": 22496738
+          },
+          "downloadBytes": {
+            "aarch64": 12178840,
+            "arm": 11248369
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;31.0.2",
+          "version": "31.0.2",
+          "label": "31.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 25559642,
+            "arm": 23704964
+          },
+          "downloadBytes": {
+            "aarch64": 12779821,
+            "arm": 11852482
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;31.0.1",
+          "version": "31.0.1",
+          "label": "31.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 25114986,
+            "arm": 23290738
+          },
+          "downloadBytes": {
+            "aarch64": 12557493,
+            "arm": 11645369
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;31.0.0",
+          "version": "31.0.0",
+          "label": "31.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 24903436,
+            "arm": 23163594
+          },
+          "downloadBytes": {
+            "aarch64": 12451718,
+            "arm": 11581797
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;30.0.5",
+          "version": "30.0.5",
+          "label": "30.0.5",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 24838654,
+            "arm": 23052482
+          },
+          "downloadBytes": {
+            "aarch64": 12419327,
+            "arm": 11526241
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;30.0.4",
+          "version": "30.0.4",
+          "label": "30.0.4",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 18837254,
+            "arm": 17051962
+          },
+          "downloadBytes": {
+            "aarch64": 9418627,
+            "arm": 8525981
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;30.0.3",
+          "version": "30.0.3",
+          "label": "30.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 18394168,
+            "arm": 16573416
+          },
+          "downloadBytes": {
+            "aarch64": 9197084,
+            "arm": 8286708
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;30.0.2",
+          "version": "30.0.2",
+          "label": "30.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 18394046,
+            "arm": 16573686
+          },
+          "downloadBytes": {
+            "aarch64": 9197023,
+            "arm": 8286843
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;30.0.1",
+          "version": "30.0.1",
+          "label": "30.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 18390442,
+            "arm": 16566094
+          },
+          "downloadBytes": {
+            "aarch64": 9195221,
+            "arm": 8283047
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;30.0.0",
+          "version": "30.0.0",
+          "label": "30.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 18377022,
+            "arm": 16560450
+          },
+          "downloadBytes": {
+            "aarch64": 9188511,
+            "arm": 8280225
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.6",
+          "version": "29.0.6",
+          "label": "29.0.6",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 16199466,
+            "arm": 14612362
+          },
+          "downloadBytes": {
+            "aarch64": 8099733,
+            "arm": 7306181
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.5",
+          "version": "29.0.5",
+          "label": "29.0.5",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 16213098,
+            "arm": 14621580
+          },
+          "downloadBytes": {
+            "aarch64": 8106549,
+            "arm": 7310790
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.4",
+          "version": "29.0.4",
+          "label": "29.0.4",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15421448,
+            "arm": 13819018
+          },
+          "downloadBytes": {
+            "aarch64": 7710724,
+            "arm": 6909509
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.3",
+          "version": "29.0.3",
+          "label": "29.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 15420638,
+            "arm": 13818128
+          },
+          "downloadBytes": {
+            "aarch64": 7710319,
+            "arm": 6909064
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.2",
+          "version": "29.0.2",
+          "label": "29.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 25141692,
+            "arm": 23543392
+          },
+          "downloadBytes": {
+            "aarch64": 12570846,
+            "arm": 11771696
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.1",
+          "version": "29.0.1",
+          "label": "29.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 25025362,
+            "arm": 23446040
+          },
+          "downloadBytes": {
+            "aarch64": 12512681,
+            "arm": 11723020
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;29.0.0",
+          "version": "29.0.0",
+          "label": "29.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 25037772,
+            "arm": 23454632
+          },
+          "downloadBytes": {
+            "aarch64": 12518886,
+            "arm": 11727316
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;28.0.3",
+          "version": "28.0.3",
+          "label": "28.0.3",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 23715014,
+            "arm": 22172172
+          },
+          "downloadBytes": {
+            "aarch64": 11857507,
+            "arm": 11086086
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;28.0.2",
+          "version": "28.0.2",
+          "label": "28.0.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 23714990,
+            "arm": 22172430
+          },
+          "downloadBytes": {
+            "aarch64": 11857495,
+            "arm": 11086215
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;28.0.1",
+          "version": "28.0.1",
+          "label": "28.0.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 14813866,
+            "arm": 13271790
+          },
+          "downloadBytes": {
+            "aarch64": 7406933,
+            "arm": 6635895
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        },
+        {
+          "id": "platform-tools;28.0.0",
+          "version": "28.0.0",
+          "label": "28.0.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 12802536,
+            "arm": 11255696
+          },
+          "downloadBytes": {
+            "aarch64": 6401268,
+            "arm": 5627848
+          },
+          "notes": "adb, fastboot – native ARM-Builds."
+        }
+      ]
+    },
+    {
+      "id": "ndk",
+      "title": "Android NDK",
+      "releases": [
+        {
+          "id": "ndk;r30",
+          "version": "r30",
+          "label": "r30",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 560919795,
+            "arm": 588484006
+          },
+          "downloadBytes": {
+            "aarch64": 175287436,
+            "arm": 183901252
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r29",
+          "version": "r29",
+          "label": "r29",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 520006617,
+            "arm": 537678579
+          },
+          "downloadBytes": {
+            "aarch64": 162502068,
+            "arm": 168024556
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation.",
+          "recommended": true
+        },
+        {
+          "id": "ndk;r28",
+          "version": "r28",
+          "label": "r28",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 437947366,
+            "arm": 429511820
+          },
+          "downloadBytes": {
+            "aarch64": 136858552,
+            "arm": 134222444
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r27",
+          "version": "r27",
+          "label": "r27",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 419932275,
+            "arm": 389754572
+          },
+          "downloadBytes": {
+            "aarch64": 131228836,
+            "arm": 121798304
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r26",
+          "version": "r26",
+          "label": "r26",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 378059763,
+            "arm": 371356019
+          },
+          "downloadBytes": {
+            "aarch64": 118143676,
+            "arm": 116048756
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r25",
+          "version": "r25",
+          "label": "r25",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 707811852,
+            "arm": 736830796
+          },
+          "downloadBytes": {
+            "aarch64": 221191204,
+            "arm": 230259624
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r24",
+          "version": "r24",
+          "label": "r24",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 435715161,
+            "arm": 434301926
+          },
+          "downloadBytes": {
+            "aarch64": 136160988,
+            "arm": 135719352
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r23",
+          "version": "r23",
+          "label": "r23",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 447616435,
+            "arm": 435650252
+          },
+          "downloadBytes": {
+            "aarch64": 139880136,
+            "arm": 136140704
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r22",
+          "version": "r22",
+          "label": "r22",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 711044288,
+            "arm": 695802828
+          },
+          "downloadBytes": {
+            "aarch64": 222201340,
+            "arm": 217438384
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r21",
+          "version": "r21",
+          "label": "r21",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 641206604,
+            "arm": 640885644
+          },
+          "downloadBytes": {
+            "aarch64": 200377064,
+            "arm": 200276764
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        },
+        {
+          "id": "ndk;r20",
+          "version": "r20",
+          "label": "r20",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 576489254,
+            "arm": 521044032
+          },
+          "downloadBytes": {
+            "aarch64": 180152892,
+            "arm": 162826260
+          },
+          "notes": "Natives ARM-NDK (aarch64/armv7a, HomuHomu833/android-ndk-custom) – kompiliert direkt auf dem Gerät, ohne x86_64-Emulation."
+        }
+      ]
+    },
+    {
+      "id": "cmake",
+      "title": "CMake",
+      "releases": [
+        {
+          "id": "cmake;termux",
+          "version": "termux",
+          "label": "Paketmanager (aktuell)",
+          "channel": "stable",
+          "distros": [
+            "termux"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "arm": 57192448,
+            "aarch64": 57192448
+          },
+          "downloadBytes": {
+            "arm": 19064149,
+            "aarch64": 19064149
+          },
+          "notes": "CMake aus dem Paketmanager der Umgebung (immer aktuell); die anderen Versionen sind native ARM-Builds im SDK-Layout."
+        },
+        {
+          "id": "cmake;4.1.2",
+          "version": "4.1.2",
+          "label": "4.1.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 41636275,
+            "arm": 38869303
+          },
+          "downloadBytes": {
+            "aarch64": 16013952,
+            "arm": 14949732
+          }
+        },
+        {
+          "id": "cmake;4.1.1",
+          "version": "4.1.1",
+          "label": "4.1.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 41718123,
+            "arm": 38891330
+          },
+          "downloadBytes": {
+            "aarch64": 16045432,
+            "arm": 14958204
+          }
+        },
+        {
+          "id": "cmake;4.1.0",
+          "version": "4.1.0",
+          "label": "4.1.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 41700266,
+            "arm": 38875137
+          },
+          "downloadBytes": {
+            "aarch64": 16038564,
+            "arm": 14951976
+          }
+        },
+        {
+          "id": "cmake;4.0.3",
+          "version": "4.0.3",
+          "label": "4.0.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 41291588,
+            "arm": 38724701
+          },
+          "downloadBytes": {
+            "aarch64": 15881380,
+            "arm": 14894116
+          }
+        },
+        {
+          "id": "cmake;4.0.2",
+          "version": "4.0.2",
+          "label": "4.0.2",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 41364481,
+            "arm": 38637185
+          },
+          "downloadBytes": {
+            "aarch64": 15909416,
+            "arm": 14860456
+          }
+        },
+        {
+          "id": "cmake;3.31.6",
+          "version": "3.31.6",
+          "label": "3.31.6",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 40840664,
+            "arm": 38230556
+          },
+          "downloadBytes": {
+            "aarch64": 15707948,
+            "arm": 14704060
+          }
+        },
+        {
+          "id": "cmake;3.31.5",
+          "version": "3.31.5",
+          "label": "3.31.5",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 40306344,
+            "arm": 37606275
+          },
+          "downloadBytes": {
+            "aarch64": 15502440,
+            "arm": 14463952
+          }
+        },
+        {
+          "id": "cmake;3.31.4",
+          "version": "3.31.4",
+          "label": "3.31.4",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 40307176,
+            "arm": 37576416
+          },
+          "downloadBytes": {
+            "aarch64": 15502760,
+            "arm": 14452468
+          }
+        },
+        {
+          "id": "cmake;3.31.1",
+          "version": "3.31.1",
+          "label": "3.31.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 40371926,
+            "arm": 37665430
+          },
+          "downloadBytes": {
+            "aarch64": 15527664,
+            "arm": 14486704
+          }
+        },
+        {
+          "id": "cmake;3.31.0",
+          "version": "3.31.0",
+          "label": "3.31.0",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 40302953,
+            "arm": 37597112
+          },
+          "downloadBytes": {
+            "aarch64": 15501136,
+            "arm": 14460428
+          }
+        },
+        {
+          "id": "cmake;3.30.5",
+          "version": "3.30.5",
+          "label": "3.30.5",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 38450807,
+            "arm": 36000317
+          },
+          "downloadBytes": {
+            "aarch64": 14788772,
+            "arm": 13846276
+          }
+        },
+        {
+          "id": "cmake;3.30.4",
+          "version": "3.30.4",
+          "label": "3.30.4",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 38414864,
+            "arm": 35953642
+          },
+          "downloadBytes": {
+            "aarch64": 14774948,
+            "arm": 13828324
+          }
+        },
+        {
+          "id": "cmake;3.30.3",
+          "version": "3.30.3",
+          "label": "3.30.3",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 38324915,
+            "arm": 35960964
+          },
+          "downloadBytes": {
+            "aarch64": 14740352,
+            "arm": 13831140
+          }
+        },
+        {
+          "id": "cmake;3.22.1",
+          "version": "3.22.1",
+          "label": "3.22.1",
+          "channel": "stable",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 34647558,
+            "arm": 32466480
+          },
+          "downloadBytes": {
+            "aarch64": 13325984,
+            "arm": 12487108
+          },
+          "recommended": true
+        },
+        {
+          "id": "cmake;3.18.1",
+          "version": "3.18.1",
+          "label": "3.18.1",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 35303600,
+            "arm": 32914065
+          },
+          "downloadBytes": {
+            "aarch64": 13578308,
+            "arm": 12659256
+          }
+        },
+        {
+          "id": "cmake;3.10.2",
+          "version": "3.10.2",
+          "label": "3.10.2",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 31924266,
+            "arm": 29327594
+          },
+          "downloadBytes": {
+            "aarch64": 12278564,
+            "arm": 11279844
+          }
+        },
+        {
+          "id": "cmake;3.6.0",
+          "version": "3.6.0",
+          "label": "3.6.0",
+          "channel": "legacy",
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "installedBytes": {
+            "aarch64": 30113803,
+            "arm": 27690093
+          },
+          "downloadBytes": {
+            "aarch64": 11582232,
+            "arm": 10650036
+          }
+        }
+      ]
+    },
+    {
+      "id": "gradle",
+      "title": "Gradle",
+      "releases": [
+        {
+          "id": "gradle",
+          "version": "9.8.0",
+          "label": "9.8.0",
+          "channel": "stable",
+          "recommended": true,
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "downloadBytes": {
+            "aarch64": 74565632,
+            "arm": 74565632
+          },
+          "installedBytes": {
+            "aarch64": 149131264,
+            "arm": 149131264
+          },
+          "notes": "Termux: Paket gradle; Ubuntu: offizielle Distribution 9.9.4 (services.gradle.org, SHA-256 geprüft).",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ],
+          "ubuntuVersion": "9.9.4"
+        }
+      ]
+    },
+    {
+      "id": "kotlin",
+      "title": "Kotlin-Compiler",
+      "releases": [
+        {
+          "id": "kotlin",
+          "version": "2.4.20",
+          "label": "2.4.20",
+          "channel": "stable",
+          "recommended": true,
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "downloadBytes": {
+            "aarch64": 43864576,
+            "arm": 43864576
+          },
+          "installedBytes": {
+            "aarch64": 87729152,
+            "arm": 87729152
+          },
+          "notes": "Kotlin-Compiler (kotlinc) für Skripte und die Compose-Vorschau. Ubuntu: neueste JetBrains-Distribution.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "title": "Git",
+      "releases": [
+        {
+          "id": "git",
+          "version": "2.56.0",
+          "label": "2.56.0",
+          "channel": "stable",
+          "recommended": true,
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "downloadBytes": {
+            "aarch64": 12838912,
+            "arm": 12838912
+          },
+          "installedBytes": {
+            "aarch64": 25677824,
+            "arm": 25677824
+          },
+          "notes": "Versionsverwaltung; Grundlage für Git-Panel und Projekt-Klonen."
+        }
+      ]
+    },
+    {
+      "id": "suites",
+      "title": "Sprach-Suiten",
+      "releases": [
+        {
+          "id": "com.codeforge.plugin.kotlin-suite",
+          "version": "1.6.2",
+          "label": "Kotlin-Suite",
+          "kind": "plugin",
+          "channel": "stable",
+          "recommended": true,
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "downloadBytes": {
+            "aarch64": 169201099,
+            "arm": 169201099
+          },
+          "installedBytes": {
+            "aarch64": 338402198,
+            "arm": 338402198
+          },
+          "notes": "Kotlin LSP (JetBrains), kotlin-language-server oder kmp-lsp – Vervollständigung, Diagnosen, Navigation.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "com.codeforge.plugin.java-suite",
+          "version": "1.6.0",
+          "label": "Java-Suite",
+          "kind": "plugin",
+          "channel": "stable",
+          "recommended": true,
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "downloadBytes": {
+            "aarch64": 63189238,
+            "arm": 63189238
+          },
+          "installedBytes": {
+            "aarch64": 126378476,
+            "arm": 126378476
+          },
+          "notes": "Java Language Server (java-language-server) oder Eclipse JDT LS.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        },
+        {
+          "id": "com.codeforge.plugin.xml-suite",
+          "version": "1.6.0",
+          "label": "XML-Suite",
+          "kind": "plugin",
+          "channel": "stable",
+          "recommended": true,
+          "distros": [
+            "termux",
+            "ubuntu"
+          ],
+          "abis": [
+            "arm64-v8a",
+            "armeabi-v7a"
+          ],
+          "downloadBytes": {
+            "aarch64": 26250384,
+            "arm": 26250384
+          },
+          "installedBytes": {
+            "aarch64": 52500768,
+            "arm": 52500768
+          },
+          "notes": "LemMinX – Tag-/Attribut-Vervollständigung und Validierung für Layouts und Manifeste.",
+          "requires": [
+            {
+              "tool": "jdk",
+              "min": "17"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

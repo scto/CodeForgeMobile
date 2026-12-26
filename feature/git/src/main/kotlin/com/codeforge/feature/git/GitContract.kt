@@ -173,6 +173,8 @@ data class GitUiState(
     /** Beschriftung der laufenden Operation („Push…“), `null` = idle. */
     val busy: String? = null,
     val isLoading: Boolean = true,
+    /** Git-Repositorys der Workspace-Ordner (Auswahl erscheint ab zwei). */
+    val repositories: List<GitRepositoryRef> = emptyList(),
 ) {
     /** Ob ein Commit möglich ist (nichts läuft, Nachricht vorhanden, etwas vorgemerkt oder Amend). */
     val canCommit: Boolean
@@ -186,10 +188,16 @@ data class GitUiState(
     val rebasing: Boolean get() = status?.state == GitRepoState.REBASING
 }
 
+/** Repository eines Workspace-Ordners: Anzeigename [label], Ordner [path]. */
+@Immutable
+data class GitRepositoryRef(val label: String, val path: String)
+
 /** Aktionen des Nutzers in der Git-Ansicht. */
 sealed interface GitUiEvent {
     /** Status und Listen neu laden. */
     data object Refresh : GitUiEvent
+    /** Anderes Repository des Workspace anzeigen. */
+    data class SelectRepository(val path: String) : GitUiEvent
     /** Ein anderer Tab wurde gewählt. */
     data class TabSelected(val tab: GitTab) : GitUiEvent
     /** Die Commit-Nachricht wurde geändert. */

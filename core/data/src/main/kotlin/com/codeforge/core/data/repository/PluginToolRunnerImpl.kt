@@ -48,7 +48,9 @@ class PluginToolRunnerImpl internal constructor(
     /** CPU-Architektur für `requires[].arch`; in Tests ersetzbar. */
     private val cpuArch: String = RequirementPolicy.currentArch(),
     /** settings.json/workspace.json: Programmpfade, Umgebung, PATH-Ordner. */
-    private val ideConfig: () -> com.codeforge.core.domain.config.IdeConfig = { com.codeforge.core.domain.config.IdeConfig() }
+    private val ideConfig: () -> com.codeforge.core.domain.config.IdeConfig = { com.codeforge.core.domain.config.IdeConfig() },
+    /** Ordner-Ebene (VS Code): Konfiguration für das Arbeitsverzeichnis eines Werkzeuglaufs. */
+    private val ideConfigFor: (String) -> com.codeforge.core.domain.config.IdeConfig = { ideConfig() },
 ) : PluginToolRunner {
 
     /** Dispatcher für Ein-/Ausgabe; in Tests ersetzbar. */
@@ -67,6 +69,7 @@ class PluginToolRunnerImpl internal constructor(
         downloader,
         File(TERMUX_PREFIX, RequirementPolicy.DEPS_SUBDIR),
         ideConfig = { config.config.value },
+        ideConfigFor = { path -> config.configFor(path) },
     )
 
     override suspend fun missingRequirements(pluginId: String): List<RequirementContribution> =
@@ -83,13 +86,21 @@ class PluginToolRunnerImpl internal constructor(
         val dir = File(depsDir, r.name)
         return when {
             // JDKs liegen parallel unter $PREFIX/lib/jvm; `java` im PATH sagt nichts über die Version (JDT LS braucht 21).
-            jdk != null -> File("$TERMUX_PREFIX/lib/jvm/java-$jdk-openjdk/bin/java").canExecute()
+            jdk != null -> jdkInstalled(jdk)
             r.manager != RequirementManager.DOWNLOAD -> isAvailable(r.check)
             else -> (File(dir, r.check).exists() &&
                 runCatching { File(dir, RequirementPolicy.SHA_MARKER).readText().trim() }.getOrNull() == r.sha256)
                 // ältere Installationen ohne Verweis im PATH nachziehen
                 .also { present -> if (present) linkProgram(r) }
         }
+    }
+
+    // Termux: $PREFIX/lib/jvm/java-N-openjdk; Ubuntu (PRoot): /usr/lib/jvm/java-N-openjdk-<arch> im Rootfs.
+    private fun jdkInstalled(version: String): Boolean {
+        if (File("$TERMUX_PREFIX/lib/jvm/java-$version-openjdk/bin/java").canExecute()) return true
+        val root = LinuxProcess.guestRoot() ?: return false
+        return File(root, "usr/lib/jvm").listFiles().orEmpty()
+            .any { it.name.startsWith("java-$version-openjdk") && File(it, "bin/java").canExecute() }
     }
 
     override suspend fun releaseDownloads(pluginId: String) = withContext(ioDispatcher) { releaseDownloadsNow(pluginId) }
@@ -226,15 +237,16 @@ class PluginToolRunnerImpl internal constructor(
     ): StreamResult {
         var timedOut = false
         val program = command.first()
-        // settings.json → tools.paths ersetzt das Programm (z. B. eigenes java)
-        val executable = resolve(ideConfig().toolPaths[program] ?: program, extraEnv["PATH"])
+        // settings.json → tools.paths ersetzt das Programm (z. B. eigenes java); Ordner-Einstellungen des Arbeitsordners gehen vor.
+        val folderConfig = ideConfigFor(workDir.path)
+        val executable = resolve(folderConfig.toolPaths[program] ?: program, extraEnv["PATH"])
         if (executable == null) {
             send(ToolRunEvent.Line("Programm nicht gefunden: $program"))
             return StreamResult(127)
         }
         val process = try {
             // Aktive Linux-Umgebung: in Ubuntu eingewickelt (die Termux-Variablen entfernt der Wrapper im Gast).
-            LinuxProcess.builder(listOf(executable) + command.drop(1), withExtraEnv(termuxEnvironment(), extraEnv), workDir)
+            LinuxProcess.builder(listOf(executable) + command.drop(1), withExtraEnv(termuxEnvironment() + folderConfig.toolEnv, extraEnv), workDir)
                 .redirectErrorStream(true)
                 // stdin bleibt ein gültiger Deskriptor (/dev/null): ein geschlossener fd 0 verschiebt
                 // die Nummern der von apt geöffneten Deskriptoren (fdsan-Abbruch, Exit 134).

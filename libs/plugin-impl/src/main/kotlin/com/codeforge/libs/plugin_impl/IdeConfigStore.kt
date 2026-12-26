@@ -4,8 +4,14 @@ package com.codeforge.libs.plugin_impl
 import com.codeforge.core.domain.config.EditorConfigKeys
 import com.codeforge.core.domain.config.IdeConfig
 import com.codeforge.core.domain.config.IdeConfigParser
+import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.mergedWith
+import com.codeforge.core.domain.workspace.WorkspaceSession
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
+import com.codeforge.core.domain.workspace.WorkspaceTrustPolicy
+import com.codeforge.core.domain.workspace.WorkspaceTrustRepository
+import com.codeforge.core.domain.workspace.rootOf
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,10 +36,17 @@ class IdeConfigStore internal constructor(
     private val home: File,
     private val projectRoot: () -> String?,
     private val scope: CoroutineScope,
+    // Geöffneter Workspace: bei einer Workspace-Datei ist sie die Workspace-Ebene, die Ordner sind gleichrangig.
+    private val session: () -> WorkspaceSession? = { null },
+    // Eingeschränkter Modus: ohne Vertrauen gelten Werkzeugpfade und Sprachserver-Kommandos des Workspace nicht.
+    private val trusted: (WorkspaceSession) -> Boolean = { true },
 ) : IdeConfigRepository {
 
     private val _config = MutableStateFlow(IdeConfig())
     private var stamp: List<Long> = emptyList()
+
+    // Ordner-Ebene: gelesene `.codeforge/workspace.json` in Unterordnern (Pfad → Änderungsstempel, Konfiguration).
+    private val folderCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, IdeConfig>>()
 
     override val config: StateFlow<IdeConfig> = _config.asStateFlow()
     override val settingsFile: String get() = File(home, "$DIR/$SETTINGS").path
@@ -48,13 +61,18 @@ class IdeConfigStore internal constructor(
         }
     }
 
-    @Inject constructor(hooks: PluginHooks) : this(
+    @Inject constructor(hooks: PluginHooks, sessions: WorkspaceSessionRepository, trust: WorkspaceTrustRepository) : this(
         File(TermuxEnvironment.home),
         { hooks.activeProjectRoot },
         CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    )
+        { sessions.sessionFor(hooks.activeProjectRoot) },
+        trust::isTrusted,
+    ) {
+        // Vertrauen geändert → Workspace-Ebene neu zusammensetzen.
+        scope.launch { trust.revision.collect { stamp = emptyList(); reloadIfChanged() } }
+    }
 
-    override fun workspaceFile(): String? = projectRoot()?.let { File(it, "$DIR/$WORKSPACE").path }
+    override fun workspaceFile(): String? = session()?.file ?: projectRoot()?.let { File(it, "$DIR/$WORKSPACE").path }
 
     override suspend fun ensureFile(path: String): String = withContext(Dispatchers.IO) {
         val f = File(path)
@@ -71,20 +89,54 @@ class IdeConfigStore internal constructor(
         reloadIfChanged()
     }
 
+    override fun configFor(path: String?): IdeConfig {
+        val base = _config.value
+        val root = projectRoot()
+        if (root == null || path.isNullOrBlank()) return base
+        val restricted = session()?.let { !trusted(it) } ?: false
+        return folderFilesFor(root, path).fold(base) { acc, file ->
+            acc.mergedWith(folderConfig(file).let { if (restricted) WorkspaceTrustPolicy.restrict(it) else it })
+        }
+    }
+
+    // Ordner-Ebene: bei einer Workspace-Datei zählt auch `.codeforge/workspace.json` des Wurzelordners der Datei.
+    private fun folderFilesFor(root: String, path: String): List<File> {
+        val ws = session()?.takeIf { it.isFileBased } ?: return WorkspaceFolders.folderFiles(root, path)
+        val folder = ws.rootOf(path) ?: return emptyList()
+        val own = File(folder.path, "$DIR/$WORKSPACE").takeIf { it.isFile }
+        return listOfNotNull(own) + WorkspaceFolders.folderFiles(folder.path, path)
+    }
+
+    private fun folderConfig(file: File): IdeConfig {
+        val key = file.path
+        val mark = file.lastModified() xor file.length()
+        folderCache[key]?.takeIf { it.first == mark }?.let { return it.second }
+        val parsed = file.readOrNull()?.let { IdeConfigParser.parseSettings(it, key) } ?: IdeConfig()
+        folderCache[key] = mark to parsed
+        return parsed
+    }
+
     private fun files(): List<File?> = listOf(File(settingsFile), File(lspFile), workspaceFile()?.let(::File))
 
     @Synchronized
     private fun reloadIfChanged() {
         val files = files()
+        val ws = session()
         val now = files.map { f -> f?.takeIf { it.isFile }?.let { it.lastModified() xor it.length() } ?: -1L } +
-            (projectRoot()?.hashCode()?.toLong() ?: 0L)
+            (projectRoot()?.hashCode()?.toLong() ?: 0L) + (ws?.hashCode()?.toLong() ?: 0L) + (ws?.let { if (trusted(it)) 1L else 0L } ?: 0L)
         if (now == stamp) return
         stamp = now
         val (settings, lsp, workspace) = files
         var c = IdeConfig()
         settings?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseSettings(it, settings.path)) }
         lsp?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseLsp(it, lsp.path)) }
-        workspace?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseSettings(it, workspace.path)) }
+        val restricted = ws != null && !trusted(ws)
+        workspace?.readOrNull()?.let { text ->
+            val parsed = IdeConfigParser.parseSettings(text, workspace.path)
+            c = c.mergedWith(if (restricted) WorkspaceTrustPolicy.restrict(parsed) else parsed)
+        }
+        // Workspace-Datei: `folders` nennt alle Wurzeln (relativ zur Datei); weitere Wurzeln = alle außer dem Hauptordner.
+        if (ws?.isFileBased == true) c = c.copy(folders = ws.folders.drop(1).map { it.path })
         _config.value = c
     }
 
@@ -143,8 +195,11 @@ class IdeConfigStore internal constructor(
 
         private val WORKSPACE_TEMPLATE = """
             // CodeForgeMobile – Projekteinstellungen. Gleiche Abschnitte wie ~/.codeforge/settings.json und lsp.json;
-            // Werte hier gelten nur für dieses Projekt und haben Vorrang.
+            // Werte hier gelten nur für dieses Projekt und haben Vorrang. Eine workspace.json in einem Unterordner
+            // (<ordner>/.codeforge/workspace.json) überschreibt sie für Dateien darin (Ordner-Ebene, z. B. ein Modul).
             {
+              // Zusätzliche Wurzelordner (Multi-Root), relativ zum Projekt oder absolut, z. B. "../shared-lib"
+              "folders": [],
               "plugins": {},
               "lsp": {},
               "tools": { "paths": {}, "env": {}, "path": [] },

@@ -15,6 +15,7 @@ internal object IdeConfigSummary {
         line("Umgebung", c.toolEnv.keys.toList()),
         line("PATH", c.extraPath),
         line("Editor", c.editor.entries.map { "${it.key}=${it.value}" }),
+        line("Ordner", c.folders),
     ).filter { it.isNotEmpty() }.plus(c.errors)
         .joinToString("\n")
         .ifBlank { "Keine Einträge in settings.json, lsp.json oder workspace.json." }

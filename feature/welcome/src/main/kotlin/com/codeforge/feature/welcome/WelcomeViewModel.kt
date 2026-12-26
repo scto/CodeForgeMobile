@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.codeforge.core.domain.repository.GitSafeDirectoryRepository
+import com.codeforge.core.domain.workspace.CfmWorkspaceFile
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
 import java.io.File
 import javax.inject.Inject
 
@@ -35,9 +37,11 @@ class WelcomeViewModel @Inject constructor(
     private val projectsDirectoryProvider: ProjectsDirectoryProvider? = null,
     private val legacyProjectMigrator: LegacyProjectMigrator? = null,
     private val safeDirectory: GitSafeDirectoryRepository? = null,
+    // Workspace-Dateien (*.cfm-workspace) und einzelne Ordner öffnen.
+    private val sessions: WorkspaceSessionRepository? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(WelcomeUiState())
+    private val _uiState = MutableStateFlow(WelcomeUiState(workspaceDirectory = sessions?.defaultDirectory.orEmpty()))
     /** UI-Zustand. */
     val uiState: StateFlow<WelcomeUiState> = _uiState.asStateFlow()
 
@@ -68,9 +72,10 @@ class WelcomeViewModel @Inject constructor(
 
     /** Liest `CodeForgeMobileProjects` neu ein; neue Ordner erscheinen automatisch in der Liste. */
     private fun refreshDiscoveredProjects() = viewModelScope.launch(Dispatchers.IO) {
-        val root = projectsDirectoryProvider?.getProjectsRoot() ?: return@launch
-        discovered.value = ProjectDiscovery.scan(root)
-        ProjectTrash.purgeLeftovers(root)
+        val workspaces = sessions?.let { WelcomeWorkspaces.scan(File(it.defaultDirectory)) }.orEmpty()
+        val root = projectsDirectoryProvider?.getProjectsRoot()
+        discovered.value = root?.let(ProjectDiscovery::scan).orEmpty() + workspaces
+        root?.let(ProjectTrash::purgeLeftovers)
     }
 
     private fun checkForCrashLogs() = viewModelScope.launch(Dispatchers.IO) {
@@ -126,6 +131,11 @@ class WelcomeViewModel @Inject constructor(
             is WelcomeUiEvent.ProjectNameConfirmed -> confirmName(event.name)
             WelcomeUiEvent.ProjectNameDismissed -> _uiState.update { it.copy(pendingName = null) }
             is WelcomeUiEvent.RecentProjectSettingsClicked -> openProjectSettings(event.projectId)
+            WelcomeUiEvent.NewWorkspaceClicked -> _uiState.update { it.copy(workspaceDialog = WorkspaceDialogMode.CREATE) }
+            WelcomeUiEvent.OpenWorkspaceClicked -> _uiState.update { it.copy(workspaceDialog = WorkspaceDialogMode.OPEN) }
+            WelcomeUiEvent.WorkspaceDialogDismissed -> _uiState.update { it.copy(workspaceDialog = null) }
+            is WelcomeUiEvent.CreateWorkspaceConfirmed -> createWorkspace(event.name, event.folders)
+            is WelcomeUiEvent.OpenWorkspaceConfirmed -> openWorkspaceFile(event.path)
 
             // Task 55 Crash-Log Events
             WelcomeUiEvent.ViewCrashLogClicked -> viewCrashDetails()
@@ -199,13 +209,54 @@ class WelcomeViewModel @Inject constructor(
 
     private fun openRecentProject(projectId: String) = viewModelScope.launch {
         val project = _uiState.value.recentProjects.find { it.id == projectId }
-        if (project != null) {
-            recentProjectsRepository.addOrUpdate(
-                project.copy(lastOpenedEpochMillis = System.currentTimeMillis())
-            )
-            _effect.emit(WelcomeUiEffect.NavigateToEditor(project.path))
-        } else {
-            _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_projekt_nicht_gefunden)))
+        when {
+            project == null -> {
+                _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_projekt_nicht_gefunden)))
+            }
+            WelcomeWorkspaces.isWorkspace(project) -> {
+                openWorkspaceFile(project.path)
+            }
+            else -> {
+                recentProjectsRepository.addOrUpdate(project.copy(lastOpenedEpochMillis = System.currentTimeMillis()))
+                // Ordner allein öffnen (ein zuvor offener Workspace mit demselben Hauptordner gilt dann nicht mehr).
+                sessions?.openFolder(project.path)
+                _effect.emit(WelcomeUiEffect.NavigateToEditor(project.path))
+            }
+        }
+    }
+
+    // Workspace-Datei öffnen: in die Liste eintragen und zum Hauptordner navigieren.
+    private fun openWorkspaceFile(path: String) {
+        val repo = sessions ?: return
+        _uiState.update { it.copy(workspaceDialog = null) }
+        viewModelScope.launch {
+            repo.openWorkspace(path.trim())
+                .onSuccess { session ->
+                    val file = File(session.file ?: path)
+                    recentProjectsRepository.addOrUpdate(WelcomeWorkspaces.entry(file, System.currentTimeMillis()))
+                    _effect.emit(WelcomeUiEffect.NavigateToEditor(session.primary))
+                }
+                .onFailure { _effect.emit(WelcomeUiEffect.ShowSnackbar(it.message ?: path)) }
+        }
+    }
+
+    // Neue Workspace-Datei im Vorgabeordner anlegen und öffnen.
+    private fun createWorkspace(name: String, folders: List<String>) {
+        val repo = sessions ?: return
+        val file = WelcomeWorkspaces.fileFor(File(repo.defaultDirectory), name)
+        if (file == null) {
+            emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_workspace_name_fehler, name)))
+            return
+        }
+        _uiState.update { it.copy(workspaceDialog = null) }
+        viewModelScope.launch {
+            repo.createWorkspace(file.path, folders)
+                .onSuccess { session ->
+                    recentProjectsRepository.addOrUpdate(WelcomeWorkspaces.entry(File(session.file ?: file.path), System.currentTimeMillis()))
+                    refreshDiscoveredProjects()
+                    _effect.emit(WelcomeUiEffect.NavigateToEditor(session.primary))
+                }
+                .onFailure { _effect.emit(WelcomeUiEffect.ShowSnackbar(it.message ?: name)) }
         }
     }
 
@@ -223,6 +274,17 @@ class WelcomeViewModel @Inject constructor(
     private fun deletePendingProject() {
         val project = _uiState.value.pendingDelete ?: return
         _uiState.update { it.copy(pendingDelete = null) }
+        // Workspace-Datei: nur die Datei löschen, die Ordner bleiben unberührt.
+        if (WelcomeWorkspaces.isWorkspace(project)) {
+            viewModelScope.launch {
+                val deleted = withContext(Dispatchers.IO) { File(project.path).delete() }
+                recentProjectsRepository.remove(project.id)
+                refreshDiscoveredProjects()
+                val msg = if (deleted) Res.string(R.string.welcome_projekt_geloescht, project.name) else Res.string(R.string.welcome_projekt_loeschen_fehlgeschlagen)
+                _effect.emit(WelcomeUiEffect.ShowSnackbar(msg))
+            }
+            return
+        }
         viewModelScope.launch {
             val root = projectsDirectoryProvider?.getProjectsRoot()
             val started = root != null && withContext(Dispatchers.IO) { ProjectTrash.delete(root, File(project.path)) }
@@ -252,9 +314,10 @@ class WelcomeViewModel @Inject constructor(
         val project = _uiState.value.recentProjects.find { it.id == event.projectId } ?: return
         viewModelScope.launch {
             val root = projectsDirectoryProvider?.getProjectsRoot()
-            val suggested = when (event.kind) {
-                ProjectNameKind.RENAME -> project.name
-                ProjectNameKind.DUPLICATE -> root?.let { ProjectOperations.copyName(it, project.name) } ?: "${project.name}-kopie"
+            val suggested = when {
+                event.kind == ProjectNameKind.RENAME -> project.name
+                WelcomeWorkspaces.isWorkspace(project) -> WelcomeWorkspaces.copyName(File(project.path))
+                else -> root?.let { ProjectOperations.copyName(it, project.name) } ?: "${project.name}-kopie"
             }
             _uiState.update { it.copy(pendingName = ProjectNameAction(project, event.kind, suggested)) }
         }
@@ -265,28 +328,35 @@ class WelcomeViewModel @Inject constructor(
         val action = _uiState.value.pendingName ?: return
         _uiState.update { it.copy(pendingName = null) }
         viewModelScope.launch {
-            val root = projectsDirectoryProvider?.getProjectsRoot()
             val source = File(action.project.path)
-            val result = root?.takeIf { ProjectOperations.isValidName(name) }?.let {
-                withContext(Dispatchers.IO) {
-                    when (action.kind) {
-                        ProjectNameKind.RENAME -> ProjectOperations.rename(it, source, name)
-                        ProjectNameKind.DUPLICATE -> ProjectOperations.duplicate(it, source, name)
-                    }
-                }
-            }
+            val result = withContext(Dispatchers.IO) { renamed(action.kind, source, name) }
             if (result == null) {
                 _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(R.string.welcome_workspace_name_fehler, name)))
                 return@launch
             }
             if (action.kind == ProjectNameKind.RENAME) recentProjectsRepository.remove(action.project.id)
-            recentProjectsRepository.addOrUpdate(
-                action.project.copy(id = result.absolutePath, name = result.name, path = result.absolutePath, lastOpenedEpochMillis = System.currentTimeMillis()),
-            )
+            val entry = if (result.isFile) {
+                WelcomeWorkspaces.entry(result, System.currentTimeMillis())
+            } else {
+                action.project.copy(id = result.absolutePath, name = result.name, path = result.absolutePath, lastOpenedEpochMillis = System.currentTimeMillis())
+            }
+            recentProjectsRepository.addOrUpdate(entry)
             if (File(result, ".git").exists()) safeDirectory?.ensure(result.absolutePath)
             refreshDiscoveredProjects()
             val done = if (action.kind == ProjectNameKind.RENAME) R.string.welcome_workspace_umbenannt else R.string.welcome_workspace_dupliziert
             _effect.emit(WelcomeUiEffect.ShowSnackbar(Res.string(done, result.name)))
+        }
+    }
+
+    // Umbenennen/Duplizieren: Workspace-Datei im selben Ordner, Projektordner nur im Projektstamm.
+    private fun renamed(kind: ProjectNameKind, source: File, name: String): File? {
+        if (CfmWorkspaceFile.isWorkspaceFile(source.path)) {
+            return if (kind == ProjectNameKind.RENAME) WelcomeWorkspaces.rename(source, name) else WelcomeWorkspaces.duplicate(source, name)
+        }
+        val root = projectsDirectoryProvider?.getProjectsRoot()?.takeIf { ProjectOperations.isValidName(name) } ?: return null
+        return when (kind) {
+            ProjectNameKind.RENAME -> ProjectOperations.rename(root, source, name)
+            ProjectNameKind.DUPLICATE -> ProjectOperations.duplicate(root, source, name)
         }
     }
 

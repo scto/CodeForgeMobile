@@ -5,7 +5,10 @@ import com.codeforge.core.domain.model.CfmOpenFile
 import com.codeforge.core.domain.model.CfmWorkspace
 import java.io.File
 
-/** Persistenz des Projekt-Arbeitsbereichs in `<Projekt>/.cfm/cfm.json` (offene Dateien, geänderte Dateien, Dateiliste). */
+/**
+ * Persistenz des Arbeitsbereichs-Zustands `cfm.json` (offene Dateien, geänderte Dateien, Dateiliste, Seitenleiste): bei
+ * einem Ordner in `<Projekt>/.cfm`, bei einer Workspace-Datei im App-Speicher je Workspace.
+ */
 interface WorkspaceRepository {
     companion object {
         /** Name des IDE-Verzeichnisses im Projekt. */

@@ -40,10 +40,12 @@ internal fun WelcomeDialogs(uiState: WelcomeUiState, onEvent: (WelcomeUiEvent) -
             dismissLabel = stringRes(R.string.common_abbrechen),
             destructive = true,
         ) {
-            Text(stringRes(R.string.welcome_projekt_loeschen_text, project.path), style = MaterialTheme.typography.bodyMedium)
+            val text = if (WelcomeWorkspaces.isWorkspace(project)) R.string.welcome_ws_delete_text else R.string.welcome_projekt_loeschen_text
+            Text(stringRes(text, project.path), style = MaterialTheme.typography.bodyMedium)
         }
     }
     uiState.pendingName?.let { ProjectNameDialog(it, onEvent) }
+    WorkspaceDialogs(uiState, onEvent)
     uiState.pendingCrashLog?.let { log -> CrashLogDialog(log.name, onEvent) }
     if (uiState.showCrashDetails) {
         CfDialog(

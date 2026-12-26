@@ -80,13 +80,106 @@ Deinstallieren wieder entfernt (siehe `docs/dev/konfigurationsdateien.md`).
 - Erweiterungen bleiben global installiert. Ein Workspace aktiviert oder empfiehlt sie (`.codeforge/extensions.json`).
 - Anlegen, Umbenennen, Duplizieren und Löschen eines Workspace als Aktionen mit Bestätigung.
 
-## 7. Umsetzungsstand
+## 7. Eigenständiges Workspace-Modell (Stand 2026-12-25)
+
+CodeForgeMobile hat ein eigenes Workspace-Modell nach dem Vorbild von VS Code. Der VS-Code-Import (`settings.json`,
+`.code-workspace`) bleibt nur als Umstiegshilfe.
+
+### Zwei Arten von Workspaces
+
+| Art | Öffnen | Workspace-Einstellungen | Weitere Ordner |
+|---|---|---|---|
+| Ordner | Startseite → Projekt, „Projekt importieren“, Assistent, Klonen | `<ordner>/.codeforge/workspace.json` | `workspace.json → folders` |
+| Workspace-Datei | Startseite → „Neuer Workspace“ / „Workspace öffnen“, Palette „Workspace: Workspace-Datei öffnen“ | die Datei `*.cfm-workspace` selbst | `folders` der Datei (alle Ordner gleichrangig, der erste ist der Hauptordner) |
+
+Workspace-Dateien liegen standardmäßig in `~/.codeforge/workspaces/`, können aber überall liegen (relative Ordner
+beziehen sich auf den Ordner der Datei). Format: wie `workspace.json` (Abschnitte `editor`, `tools`, `lsp`,
+`plugins`, `workbench`), dazu `folders`, `tasks` und `launch`.
+
+```jsonc
+{
+  "folders": [{ "path": "../app" }, { "path": "../shared-lib", "name": "Gemeinsam" }],
+  "editor": { "tabSize": 2 },
+  "tasks": [{ "label": "Alles bauen", "type": "gradle", "task": "assemble", "group": "build" }],
+  "launch": [{ "name": "App installieren", "type": "gradle", "task": ":app:installDebug", "preLaunchTask": "Alles bauen" }]
+}
+```
+
+### Einstellungs-Ebenen
+
+Benutzer (`~/.codeforge/settings.json`, `lsp.json`) < Workspace (Workspace-Datei bzw. `workspace.json` des Ordners)
+< Ordner (`<wurzelordner>/.codeforge/workspace.json` bei einer Workspace-Datei, dazu verschachtelte
+`.codeforge/workspace.json` in Unterordnern). Die grafische Konfiguration (Einstellungen → Konfiguration) hat die
+Reiter Benutzer · Sprachserver · Workspace · Ordner; der Reiter „Ordner“ erscheint bei einer Workspace-Datei und
+wählt den Wurzelordner über Chips.
+
+### Workspace-Zustand
+
+Offene Editoren, aktive Datei, geänderte Dateien und die Ansicht der Seitenleiste werden automatisch gespeichert und
+beim Öffnen wiederhergestellt: bei einem Ordner in `<ordner>/.cfm/cfm.json`, bei einer Workspace-Datei im App-Speicher
+`~/.codeforge/workspaceStorage/<hash>/cfm.json` (wie VS Code `workspaceStorage`), damit zwei Workspaces mit
+demselben Hauptordner getrennt bleiben. Dateien aus weiteren Wurzelordnern stehen mit absolutem Pfad darin. Benannte
+Zustände (Profile) speichert `.codeforge/profiles.json` (Menü am Projektnamen).
+
+### Aufgaben und Start-Konfigurationen
+
+`tasks`/`launch` der Workspace-Ebene und je Ordner `.codeforge/tasks.json` (`{ "tasks": [...] }`) bzw.
+`.codeforge/launch.json` (`{ "configurations": [...] }`). `type`: `shell` (Terminal) oder `gradle` (Build-Panel).
+Felder: `label`/`name`, `command`, `task`, `cwd`, `env`, `group` (`build`, `test` …), `preLaunchTask`. Platzhalter
+`${workspaceFolder}`, `${primaryFolder}`, `${file}`. Befehle: „Aufgabe ausführen“, „Standard-Build-/Test-Aufgabe“,
+„Aufgaben konfigurieren“, „Start-Konfiguration ausführen“, „Start-Konfigurationen bearbeiten“.
+
+### Mehrere Ordner in allen Werkzeugen
+
+- Dateibaum: weitere Ordner als eigene Wurzeln; Kontextmenü eines Ordners: „Terminal hier öffnen“, „Ordner zum
+  Workspace hinzufügen“ bzw. „Ordner aus dem Workspace entfernen“.
+- Suche: durchsucht und ersetzt in allen Ordnern (Treffer weiterer Ordner unter „<Ordnername>/…“); mit Modul- oder
+  Art-Filter nur der Hauptordner.
+- Git: Auswahl-Chips für jedes Repository der Workspace-Ordner (wie die Quellcodeverwaltung in VS Code).
+- Terminal: „Workspace: Terminal in Ordner öffnen“ (Palette, Dateibaum).
+- Sprachserver: alle Ordner als `workspaceFolders`.
+
+### Workspace-Vertrauen (eingeschränkter Modus)
+
+Enthält ein Workspace Ausführbares (eigene `tools`, Sprachserver-`command`/`args`/`env`, `tasks`, `launch`), fragt
+die App beim ersten Öffnen, ob sie ihm vertrauen soll. Ohne Vertrauen gelten diese Teile der Workspace- und
+Ordner-Ebene nicht, Aufgaben und Start-Konfigurationen laufen nicht, und im Kopf steht „Eingeschränkt“ (antippen →
+Entscheidung ändern). Palette: „Workspace: vertrauen“, „Workspace: eingeschränkter Modus“, „Vertrauensstatus
+anzeigen“. Liste: `~/.codeforge/trusted-workspaces.json`. Wer Aufgaben selbst anlegt („Aufgaben konfigurieren“),
+vertraut dem Workspace damit.
+
+### Editor-Darstellung je Ordner
+
+`editor`-Schlüssel der Ordner-Ebene (`fontSize`, `tabSize`, `wordWrap`, `hardTabs`, `minimap`, `stickyScroll`,
+`lineNumbers`, `ligatures`, `codeFolding`, `indentGuides` …) gelten für Dateien des Ordners, ohne die App-Einstellungen
+zu ändern (`FolderEditorOverrides`).
+
+### Code
+
+| Baustein | Ort |
+|---|---|
+| Modell, Dateiformat | `core/domain/.../workspace/WorkspaceSession.kt` (`WorkspaceSession`, `CfmWorkspaceFile`, `WorkspaceSessionRepository`) |
+| Aufgaben/Start | `core/domain/.../workspace/WorkspaceTasks.kt`, Befehle `libs/plugin-impl/.../ide/TaskCommands.kt` |
+| Sitzung | `libs/plugin-impl/.../WorkspaceSessionStore.kt` |
+| Konfig-Ebenen | `IdeConfigStore` (`workspaceFile()`, `configFor`), Editor `feature/settings/.../config/` |
+| Zustand | `core/data/.../WorkspaceRepositoryImpl.kt`, Seitenleiste `app/.../WorkspaceDrawer.kt` |
+| Startseite | `feature/welcome/.../WelcomeWorkspaces.kt`, `WorkspaceDialogs.kt` |
+| Befehle | `libs/plugin-impl/.../ide/WorkspaceCommands.kt` (`cfm.workspace.*`) |
+
+## 8. Umsetzungsstand
 
 | Ziel | Stand |
 |---|---|
-| Anlegen (Vorlage, Import, Klonen), Löschen mit Bestätigung | ✅ vorher schon vorhanden |
-| Umbenennen und Duplizieren (Startbildschirm, ⋮ an der Projektkarte) | ✅ `feature/welcome/.../ProjectOperations.kt`; Duplizieren ohne `build`, `.gradle`, `.cxx`, `node_modules`; `safe.directory` wird für den neuen Pfad gesetzt |
-| Empfehlungen `.codeforge/extensions.json` | ✅ `WorkspaceExtensions` (core:domain), Abschnitt „Empfohlen für dieses Projekt“ in der Plugins-Seitenleiste, Menüeintrag „Für dieses Projekt empfehlen“ |
-| Workspace-Profil: Layout der Rail je Projekt | ✅ `workspace.json → workbench` (Reihenfolge, ausgeblendete Ansichten, Layout-Vorlage); global in `settings.json` |
-| Workspace als eigene Entität mit gespeicherten offenen Editoren und aktiven Werkzeugen | teilweise: offene Dateien liegen in `.cfm/cfm.json`; ein Profilwechsel fehlt noch |
-| Ordner-Ebene (Multi-Root) | offen |
+| Eigenständige Workspace-Datei mit gleichrangigen Ordnern | ✅ `*.cfm-workspace` |
+| Startseite: anlegen, öffnen, zuletzt, umbenennen, kopieren, löschen | ✅ |
+| Ordner hinzufügen/entfernen, „Speichern unter“ | ✅ Palette `cfm.workspace.folder.add|remove|list`, `cfm.workspace.saveAs` |
+| Einstellungs-Ebenen Benutzer/Workspace/Ordner mit Oberfläche | ✅ |
+| Workspace-Zustand automatisch | ✅ offene Editoren, aktive Datei, Seitenleiste |
+| Profile | ✅ Menü am Projektnamen |
+| Aufgaben und Start-Konfigurationen | ✅ |
+| Empfehlungen `.codeforge/extensions.json` | ✅ (vorher) |
+| VS-Code-Import | ✅ optional (`cfm.config.importVsCode`, `cfm.workspace.importVsCode`) |
+| Workspace-Vertrauen (Restricted Mode) | ✅ |
+| Suche, Git, Terminal über alle Ordner | ✅ |
+| Ordner im Dateibaum verwalten | ✅ |
+| Editor-Darstellung je Ordner | ✅ |

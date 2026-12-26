@@ -49,6 +49,8 @@ class LspServerSession(
     val serverId: String,
     val workspaceRootPath: String,
     val languageIds: Set<String> = emptySet(),
+    /** Zusätzliche Wurzelordner des Workspace (Multi-Root). */
+    private val extraWorkspaceFolders: List<String> = emptyList(),
     private val onDiagnostics: (sessionId: String, path: String, diagnostics: List<LspDiagnostic>) -> Unit = { _, _, _ -> },
     private val onApplyEdit: (suspend (LspWorkspaceEdit) -> Boolean)? = null,
     /** Server bittet um neue Inlay-Hints (`workspace/inlayHint/refresh`). */
@@ -60,10 +62,8 @@ class LspServerSession(
     private val pullDiagnostics = LspPullDiagnostics(
         scope = scope,
         request = { path ->
-            connection?.sendRequest(
-                "textDocument/diagnostic",
-                buildJsonObject { put("textDocument", buildJsonObject { put("uri", "file://$path") }) }
-            )?.get("result")
+            val params = buildJsonObject { put("textDocument", buildJsonObject { put("uri", "file://$path") }) }
+            connection?.sendRequest("textDocument/diagnostic", params)?.get("result")
         },
         publish = { path, list -> onDiagnostics(sessionId, path, list) },
     )
@@ -81,6 +81,7 @@ class LspServerSession(
 
     private var process: Process? = null
     private var connection: LspRpcConnection? = null
+    private val unsupported = LspUnsupported.Tracker()
     private val documentVersions = ConcurrentHashMap<String, Int>()
 
     private val _serverState = MutableStateFlow(LspServerState.STOPPED)
@@ -174,7 +175,7 @@ class LspServerSession(
                 // Die Server enden trotzdem mit der App, weil stdin geschlossen wird.
                 put("processId", JsonNull)
                 put("rootUri", "file://$workspaceRootPath")
-                put("workspaceFolders", workspaceFoldersJson(workspaceRootPath))
+                put("workspaceFolders", workspaceFoldersJson(workspaceRootPath, extraWorkspaceFolders))
                 // lsp.json / workspace.json → "initializationOptions"
                 initializationOptions?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
                     ?.let { put("initializationOptions", it) }
@@ -617,7 +618,8 @@ class LspServerSession(
     internal suspend fun positionRequest(method: String, path: String, position: LspPosition): JsonElement? {
         touch()
         val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
-        return activeConnection.sendRequest(
+        return unsupported.request(
+            activeConnection,
             method,
             buildJsonObject {
                 put("textDocument", buildJsonObject { put("uri", "file://$path") })
@@ -626,23 +628,24 @@ class LspServerSession(
                     put("character", position.character)
                 })
             }
-        )["result"]
+        )
     }
 
     /** Anfrage nur mit Dokument; liefert `result`. */
     internal suspend fun documentRequest(method: String, path: String): JsonElement? {
         touch()
         val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
-        return activeConnection.sendRequest(
+        return unsupported.request(
+            activeConnection,
             method,
             buildJsonObject { put("textDocument", buildJsonObject { put("uri", "file://$path") }) }
-        )["result"]
+        )
     }
 
     /** Beliebige Anfrage mit fertigen Parametern; liefert `result`. */
     internal suspend fun rawRequest(method: String, params: JsonObject): JsonElement? {
         val activeConnection = connection ?: error(Res.string(R.string.lsp_lsp_server_nicht_gestartet))
-        return activeConnection.sendRequest(method, params)["result"]
+        return unsupported.request(activeConnection, method, params)
     }
 
     /**
@@ -769,7 +772,7 @@ class LspServerSession(
                 com.codeforge.core.domain.config.lspSettingsSection(configSettings, section) ?: JsonNull
             })
         }
-        if (method == "workspace/workspaceFolders") return workspaceFoldersJson(workspaceRootPath)
+        if (method == "workspace/workspaceFolders") return workspaceFoldersJson(workspaceRootPath, extraWorkspaceFolders)
         if (method == "workspace/inlayHint/refresh") {
             onInlayHintRefresh?.invoke()
             return JsonNull

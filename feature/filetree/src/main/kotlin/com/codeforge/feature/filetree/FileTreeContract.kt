@@ -52,6 +52,8 @@ sealed interface ToolDialogState {
 @Immutable
 data class FileTreeUiState(
     val rootPath: String = "",
+    /** Weitere Wurzelordner des Workspace (absolute Pfade). */
+    val workspaceRoots: Set<String> = emptySet(),
     val pendingAction: FileTreeAction? = null,
     val contextTarget: FileTreeContextTarget? = null,
     val deleteConfirmTarget: FileTreeContextTarget? = null,
@@ -81,6 +83,8 @@ data class RenamePlanState(val plan: com.codeforge.core.domain.refactoring.Renam
 
 /** Aktionen im Dateibaum. */
 sealed interface FileTreeUiEvent {
+    /** Workspace-Befehl [commandId] (`cfm.workspace.*`) für den Eintrag des Kontextmenüs. */
+    data class WorkspaceAction(val commandId: String) : FileTreeUiEvent
     /** Werkzeug eines Plugins gewählt. */
     data class ToolClicked(val pluginId: String, val toolId: String) : FileTreeUiEvent
     /** Eingabe des Werkzeugs geändert. */

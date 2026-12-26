@@ -83,6 +83,50 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
 
+## Workspace-Datei (`*.cfm-workspace`)
+
+Eigener Workspace mit mehreren gleichrangigen Ordnern (Startseite → „Neuer Workspace“ / „Workspace öffnen“, Palette
+„Workspace: speichern unter …“ / „Workspace-Datei öffnen“). Aufbau wie `workspace.json`, dazu `folders` (alle
+Ordner, der erste ist der Hauptordner; relativ zur Datei), `tasks` und `launch`. Ist eine Workspace-Datei geöffnet,
+ist sie die Workspace-Ebene, und `<wurzelordner>/.codeforge/workspace.json` wird zur Ordner-Ebene. Vorgabeordner:
+`~/.codeforge/workspaces/`. Ausführlich: `docs/dev/workspace-konzept.md` Abschnitt 7.
+
+## Aufgaben und Start-Konfigurationen (`tasks.json`, `launch.json`)
+
+```jsonc
+// <ordner>/.codeforge/tasks.json
+{ "tasks": [ { "label": "Debug-APK bauen", "type": "gradle", "task": ":app:assembleDebug", "group": "build" },
+             { "label": "Lint", "type": "shell", "command": "./gradlew lint", "cwd": "${workspaceFolder}" } ] }
+// <ordner>/.codeforge/launch.json
+{ "configurations": [ { "name": "App installieren", "type": "gradle", "task": ":app:installDebug", "preLaunchTask": "Debug-APK bauen" } ] }
+```
+
+Dasselbe als `tasks`/`launch` direkt in der Workspace-Datei bzw. in `workspace.json`. `gradle` läuft im Build-Panel des
+Hauptordners, `shell` im Terminal. Palette: „Aufgabe ausführen“, „Standard-Build-Aufgabe“, „Standard-Test-Aufgabe“,
+„Aufgaben konfigurieren“, „Start-Konfiguration ausführen“, „Start-Konfigurationen bearbeiten“.
+
+## Workspace: Ordner, Ordner-Einstellungen, Profile
+
+```jsonc
+// <projekt>/.codeforge/workspace.json
+{
+  "folders": ["../shared-lib", "/storage/emulated/0/Projekte/gemeinsam"]
+}
+```
+
+- `folders`: weitere Wurzelordner (Multi-Root wie in VS Code). Sie stehen im Dateibaum unter dem Projekt und gehen
+  als `workspaceFolders` an die Sprachserver. Palette: „Workspace: Ordner hinzufügen / entfernen / anzeigen“.
+- Ordner-Einstellungen: `<ordner>/.codeforge/workspace.json` innerhalb des Projekts gilt für Dateien in diesem Ordner
+  und hat Vorrang vor der Projektdatei (die nähere gewinnt). Gleiche Abschnitte (`plugins`, `lsp`, `tools`, `editor`).
+  Palette: „Workspace: Ordner-Einstellungen öffnen“ (legt die Datei mit Vorlage an). Wirkt auf Sprachserver,
+  Werkzeugläufe (nach Arbeitsordner) und Inlay-Hinweise; die Editor-Darstellung bleibt global.
+- VS Code: „Workspace: VS-Code-Workspace übernehmen“ liest eine `.code-workspace` (aktive Datei, Pfad oder erste im
+  Projekt) und überträgt `folders` und `settings` in die workspace.json (vorher `.bak`).
+- Profile: `<projekt>/.codeforge/profiles.json` speichert je Name offene Dateien, aktive Datei, Werkbank und die
+  sichtbare Ansicht der Seitenleiste.
+  Im Arbeitsbereich: Tipp auf den Projektnamen (▾). In der Palette: „Workspace: Profil speichern“ hält den aktuellen Stand fest, „Profil wechseln“ stellt ihn wieder her (offene
+  Dateien werden vorher gespeichert), „Profil löschen“ und „Profile anzeigen“.
+
 ## workbench (Layout der Rail)
 
 Abschnitt `workbench` in `settings.json` (global) oder `workspace.json` (nur dieses Projekt). Nicht gesetzte Felder
@@ -124,3 +168,21 @@ Befehl „Konfiguration: VS-Code-settings.json übernehmen“. Quelle: die gerad
 `java.*`, `python.*`, `yaml.*`, `gopls`, `dart.*`, `clangd.*`, …) landen in `lsp.json`, Pfade (`java.jdt.ls.java.home`,
 `dart.flutterSdkPath`, `rust-analyzer.server.path`, `clangd.path`) in `tools`, Editor-Werte in `editor`; alles andere
 unverändert unter `vscode`. Die bisherigen Dateien werden als `.bak` gesichert.
+
+## Werkzeugkatalog (`tool-catalog.json`)
+
+Eingebaut in `libs/terminal-engine/src/main/assets/tool-catalog.json`, zur Laufzeit in `files/catalogs/tool-catalog.json`
+(Abgleich mit `main` auf GitHub im Intervall des SDK-Katalogs; es gilt die neuere Fassung nach `updated`).
+
+```json
+{ "formatVersion": 1, "updated": "2026-12-25", "tools": [
+  { "id": "ndk", "title": "Android NDK", "releases": [
+    { "id": "ndk;r29", "version": "r29", "label": "r29", "channel": "stable", "recommended": true,
+      "distros": ["termux", "ubuntu"], "abis": ["arm64-v8a", "armeabi-v7a"],
+      "downloadBytes": { "aarch64": 162502068, "arm": 168024556 }, "installedBytes": { "aarch64": 520006617 },
+      "notes": "…", "requires": [{ "tool": "jdk", "min": "17" }] } ] } ] }
+```
+
+- `id` = Installations-ID von `codeforge-env install` (bei `"kind": "plugin"` die Store-ID).
+- `distros` leer = überall; `channel` `lts`/`stable`/`legacy`/`preview`.
+- Aktualisieren: `python3 scripts/update_tool_catalog.py` (Workflow „Update tool catalog“, montags).

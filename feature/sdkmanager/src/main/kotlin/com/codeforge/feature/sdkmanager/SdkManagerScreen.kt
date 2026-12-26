@@ -190,6 +190,7 @@ private fun VersionList(tab: CategoryTab, uiState: SdkManagerState, onEvent: (Sd
                 VersionRow(
                     tab = tab,
                     item = item,
+                    release = uiState.tools.release(item.id),
                     selected = item.id == uiState.selectedId,
                     progress = uiState.activeDownloads[item.id] ?: uiState.queue.stepFor(item.id)?.runningPercent(),
                     step = uiState.queue.stepFor(item.id),
@@ -222,7 +223,8 @@ private fun VersionRow(
     step: SdkQueueStep?,
     shape: RoundedCornerShape,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    release: com.codeforge.core.domain.model.ToolRelease? = null,
 ) {
     Column(
         modifier
@@ -232,7 +234,11 @@ private fun VersionRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             SelectionAccent(selected)
-            RowContent(tab, item, step, Modifier.weight(1f))
+            RowContent(tab, item, step, Modifier.weight(1f), release)
+        }
+        // Hinweis aus dem Werkzeugkatalog beim gewählten Eintrag.
+        release?.notes?.takeIf { selected && it.isNotBlank() }?.let {
+            Text(it, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, modifier = Modifier.padding(start = 56.dp, end = CfSpace.M, bottom = 8.dp))
         }
         progress?.let { RowProgress(it) }
     }
@@ -250,7 +256,13 @@ private fun SelectionAccent(selected: Boolean) {
 }
 
 @Composable
-private fun RowContent(tab: CategoryTab, item: ToolItem, step: SdkQueueStep?, modifier: Modifier = Modifier) {
+private fun RowContent(
+    tab: CategoryTab,
+    item: ToolItem,
+    step: SdkQueueStep?,
+    modifier: Modifier = Modifier,
+    release: com.codeforge.core.domain.model.ToolRelease? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CfSpace.M),
@@ -260,16 +272,28 @@ private fun RowContent(tab: CategoryTab, item: ToolItem, step: SdkQueueStep?, mo
         Column(Modifier.weight(1f)) {
             Text(stringRes(tab.labelRes), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                stringRes(R.string.sdkmanager_version, item.version),
+                versionLine(item, release),
                 style = MaterialTheme.typography.labelSmall,
                 color = CfColors.textSecondary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         step?.let { StepBadge(it) }
+        if (release?.recommended == true && !item.isInstalled) CfBadge(stringRes(R.string.ob_recommended), CfColors.blueprint)
         if (item.isInstalled) CfBadge(stringRes(R.string.sdkmanager_installiert), CfColors.success)
     }
 }
+
+// „Version 37.0 · API 37.0 · 64 MB“ – Bezeichnung und Download-Größe aus dem Werkzeugkatalog.
+@Composable
+private fun versionLine(item: ToolItem, release: com.codeforge.core.domain.model.ToolRelease?): String = buildList {
+    add(stringRes(R.string.sdkmanager_version, item.version))
+    release?.label?.takeIf { it.isNotBlank() && it != item.version }?.let(::add)
+    release?.downloadBytes?.takeIf { it > 0 }?.let { add("${it / BYTES_PER_MB} MB") }
+}.joinToString(" · ")
+
+private const val BYTES_PER_MB = 1_048_576L
 
 // Fortschritt: Prozent, 0 = unbestimmt.
 @Composable

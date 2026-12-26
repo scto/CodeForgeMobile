@@ -33,6 +33,11 @@ data class IdeConfig(
     val editor: Map<String, String> = emptyMap(),
     /** Anordnung der Werkbank (Abschnitt `workbench`: Layout-Vorlage, Rail-Reihenfolge, ausgeblendete Ansichten). */
     val workbench: WorkbenchLayoutConfig = WorkbenchLayoutConfig(),
+    /**
+     * Zusätzliche Wurzelordner des Workspace (Multi-Root, Abschnitt `folders` in workspace.json; relativ zum Projekt
+     * oder absolut). Erscheinen im Dateibaum und als `workspaceFolders` der Sprachserver.
+     */
+    val folders: List<String> = emptyList(),
     /** Lesefehler je Datei (für die Anzeige). */
     val errors: List<String> = emptyList(),
 )
@@ -57,6 +62,7 @@ fun IdeConfig.mergedWith(other: IdeConfig): IdeConfig = IdeConfig(
     extraPath = other.extraPath + extraPath,
     editor = editor + other.editor,
     workbench = workbench.mergedWith(other.workbench),
+    folders = (folders + other.folders).distinct(),
     errors = errors + other.errors,
 )
 
@@ -107,6 +113,13 @@ interface IdeConfigRepository {
 
     /** Werte für [pluginId] aus den Dateien (überschreiben die Plugin-Einstellungsseite). */
     fun pluginValues(pluginId: String): Map<String, String> = config.value.plugins[pluginId].orEmpty()
+
+    /**
+     * Konfiguration für eine Datei oder einen Ordner [path] (Ordner-Ebene wie in VS Code): wie [config], zusätzlich
+     * überschrieben von jeder `.codeforge/workspace.json` in Unterordnern des Projekts zwischen Wurzel und [path]
+     * (die nähere gewinnt). `null` oder ein Pfad außerhalb des Projekts liefern [config].
+     */
+    fun configFor(path: String?): IdeConfig = config.value
 }
 
 /** Liest settings.json, lsp.json und workspace.json (JSONC). */
@@ -127,6 +140,8 @@ object IdeConfigParser {
             extraPath = strings(tools?.get("path")),
             editor = (root["editor"] as? JsonObject)?.mapNotNull { (k, v) -> scalar(v)?.let { k to it } }?.toMap().orEmpty(),
             workbench = WorkbenchLayout.parse(root["workbench"] as? JsonObject),
+            folders = strings(root["folders"]) + (root["folders"] as? JsonArray).orEmpty()
+                .mapNotNull { ((it as? JsonObject)?.get("path") as? JsonPrimitive)?.content },
         )
     }
 

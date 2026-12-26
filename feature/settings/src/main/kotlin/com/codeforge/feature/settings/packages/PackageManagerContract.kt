@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.settings.packages
 
+import com.codeforge.core.domain.repository.LinuxDistro
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.model.AptPackage
 import java.util.Locale
@@ -20,9 +21,21 @@ data class PackageManagerState(
     val filter: PackageFilter = PackageFilter.ALL,
     /** Laufende Aktionen: Paketname (oder [ACTION_INDEX]/[ACTION_UPGRADE]) → Fortschritt in Prozent. */
     val running: Map<String, Int> = emptyMap(),
-    /** Paket, dessen Entfernen bestätigt werden soll. */
-    val pendingRemove: String? = null,
+    /** Pakete, deren Entfernen bestätigt werden soll (leer = kein Dialog). */
+    val pendingRemove: List<String> = emptyList(),
+    /** Mehrfachauswahl: gewählte Paketnamen. */
+    val selected: Set<String> = emptySet(),
+    /** Herkunft der Pakete: Ubuntu-Archiv (Rootfs) oder CodeForge-Termux-Repo. */
+    val distro: LinuxDistro = LinuxDistro.TERMUX,
 ) {
+    /** Gewählte, noch nicht installierte (oder aktualisierbare) Pakete. */
+    val selectedToInstall: List<String>
+        get() = packages.filter { it.name in selected && (!it.isInstalled || it.hasUpdate) && it.availableVersion != null }.map { it.name }
+
+    /** Gewählte, installierte und entfernbare Pakete. */
+    val selectedToRemove: List<String>
+        get() = packages.filter { it.name in selected && it.isInstalled && !it.isProtected }.map { it.name }
+
     /** Anzahl Pakete mit Update (für den Filter-Chip). */
     val updateCount: Int get() = packages.count { it.hasUpdate }
 
@@ -44,6 +57,14 @@ sealed interface PackageManagerEvent {
     data class Install(val name: String) : PackageManagerEvent
     /** Entfernen anfordern (öffnet die Bestätigung). */
     data class RemoveRequested(val name: String) : PackageManagerEvent
+    /** Paket für die Mehrfachauswahl an- oder abwählen. */
+    data class ToggleSelected(val name: String) : PackageManagerEvent
+    /** Auswahl aufheben. */
+    data object ClearSelection : PackageManagerEvent
+    /** Alle gewählten (nicht installierten bzw. aktualisierbaren) Pakete nacheinander installieren. */
+    data object InstallSelected : PackageManagerEvent
+    /** Entfernen der gewählten installierten Pakete anfordern. */
+    data object RemoveSelectedRequested : PackageManagerEvent
     /** Entfernen bestätigt. */
     data object RemoveConfirmed : PackageManagerEvent
     /** Entfernen abgebrochen. */

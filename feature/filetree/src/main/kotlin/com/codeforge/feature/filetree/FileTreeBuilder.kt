@@ -11,6 +11,8 @@ import java.io.File
  * Liest nur expandierte Ordner ein; läuft blockierend → vom Aufrufer auf einen IO-Dispatcher legen.
  */
 object FileTreeBuilder {
+    // Schlüssel-Präfix der zusätzlichen Wurzelordner (gleicher Pfad kann auch im Projekt vorkommen).
+    private const val ROOT_KEY = "root:"
 
     private val SOURCE_DIRS = listOf("java", "kotlin")
     private val GRADLE_SCRIPT_NAMES = setOf(
@@ -22,7 +24,7 @@ object FileTreeBuilder {
     private val PROJECT_HIDDEN_DIRS = setOf("build", ".gradle", ".idea", ".git", ".kotlin", ".cxx", ".externalNativeBuild")
 
     /** Baut die flache Liste der sichtbaren Einträge ab [root] (aufgeklappte Ordner, Sortierung, Ansicht). */
-    fun build(root: File, options: FileTreeOptions, expanded: Set<String>): List<FileTreeEntry> {
+    fun build(root: File, options: FileTreeOptions, expanded: Set<String>, extraRoots: List<File> = emptyList()): List<FileTreeEntry> {
         if (!root.isDirectory) return emptyList()
         val out = ArrayList<FileTreeEntry>()
         when (options.view) {
@@ -32,6 +34,10 @@ object FileTreeBuilder {
                 appendDir(out, root, 0, options, expanded, moduleDirs, hideBuildDirs = true)
             }
             FileTreeView.MODULES -> appendModulesView(out, root, options, expanded)
+        }
+        // Multi-Root (workspace.json → folders): weitere Wurzeln als eigene Knoten unter dem Projekt.
+        for (extra in extraRoots.filter { it.isDirectory }) {
+            appendNode(out, extra, 0, options, expanded, emptySet(), hideBuildDirs = false, detail = extra.parent, keyPrefix = ROOT_KEY)
         }
         return out
     }

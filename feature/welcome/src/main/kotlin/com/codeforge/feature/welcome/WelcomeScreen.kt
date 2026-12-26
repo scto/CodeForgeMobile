@@ -27,6 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
@@ -101,6 +103,8 @@ private val actions = listOf(
     WelcomeAction(R.string.welcome_action_new_project, Icons.Filled.Add, { CfColors.brand }) { it.onEvent(WelcomeUiEvent.CreateProjectClicked) },
     WelcomeAction(R.string.welcome_action_import, Icons.Filled.FolderOpen, { CfColors.success }) { it.onEvent(WelcomeUiEvent.ImportProjectClicked) },
     WelcomeAction(R.string.welcome_action_clone, Icons.Filled.CloudDownload, { CfColors.blueprint }) { it.onEvent(WelcomeUiEvent.CloneProjectClicked) },
+    WelcomeAction(R.string.welcome_action_new_workspace, Icons.Filled.Workspaces, { CfColors.brand }) { it.onEvent(WelcomeUiEvent.NewWorkspaceClicked) },
+    WelcomeAction(R.string.welcome_action_open_workspace, Icons.Filled.FileOpen, { CfColors.success }) { it.onEvent(WelcomeUiEvent.OpenWorkspaceClicked) },
     WelcomeAction(R.string.settings_hub_terminal, Icons.Filled.Terminal, { CfColors.rating }) { it.onEvent(WelcomeUiEvent.TerminalClicked) },
     WelcomeAction(R.string.settings_hub_title, Icons.Filled.Settings, { CfColors.textSecondary }) { it.onEvent(WelcomeUiEvent.SettingsClicked) },
 )
@@ -349,7 +353,8 @@ private fun RecentProjectCard(
     val relativeTime = formatRelativeTime(project.lastOpenedEpochMillis)
     CfCard(modifier = modifier, onClick = onClick, contentPadding = androidx.compose.foundation.layout.PaddingValues(CfSpace.M)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
-            ProjectInitials(project.name, INITIALS_SIZE)
+            val workspace = WelcomeWorkspaces.isWorkspace(project)
+            if (workspace) CfIconTile(Icons.Filled.Workspaces, tint = CfColors.brand) else ProjectInitials(project.name, INITIALS_SIZE)
             Column(modifier = Modifier.weight(1f)) {
                 Text(project.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -361,7 +366,12 @@ private fun RecentProjectCard(
                     overflow = TextOverflow.StartEllipsis,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), modifier = Modifier.padding(top = CfSpace.Xs)) {
-                    CfBadge(stringRes(R.string.welcome_module, project.moduleCount), CfColors.blueprint)
+                    if (workspace) {
+                        CfBadge(stringRes(R.string.welcome_ws_badge), CfColors.brand)
+                        CfBadge(stringRes(R.string.welcome_ws_folder_count, project.moduleCount), CfColors.blueprint)
+                    } else {
+                        CfBadge(stringRes(R.string.welcome_module, project.moduleCount), CfColors.blueprint)
+                    }
                     if (relativeTime.isNotBlank()) {
                         Text(relativeTime, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1)
                     }
@@ -375,11 +385,12 @@ private fun RecentProjectCard(
 // Einträge des Kontextmenüs: Öffnen, Einstellungen, Umbenennen, Duplizieren, Löschen, aus der Liste entfernen.
 private fun projectMenuEntries(project: RecentProject, canRemove: Boolean, canDelete: Boolean): List<Pair<Int, WelcomeUiEvent>> = buildList {
     add(R.string.welcome_oeffnen to WelcomeUiEvent.RecentProjectOpened(project.id))
-    add(R.string.welcome_projekteinstellungen to WelcomeUiEvent.RecentProjectSettingsClicked(project.id))
+    if (!WelcomeWorkspaces.isWorkspace(project)) add(R.string.welcome_projekteinstellungen to WelcomeUiEvent.RecentProjectSettingsClicked(project.id))
     if (canDelete) {
         add(R.string.welcome_workspace_umbenennen to WelcomeUiEvent.ProjectNameRequested(project.id, ProjectNameKind.RENAME))
         add(R.string.welcome_workspace_duplizieren to WelcomeUiEvent.ProjectNameRequested(project.id, ProjectNameKind.DUPLICATE))
-        add(R.string.welcome_projekt_loeschen to WelcomeUiEvent.RecentProjectDeleteRequested(project.id))
+        val deleteLabel = if (WelcomeWorkspaces.isWorkspace(project)) R.string.welcome_ws_delete else R.string.welcome_projekt_loeschen
+        add(deleteLabel to WelcomeUiEvent.RecentProjectDeleteRequested(project.id))
     }
     if (canRemove) add(R.string.welcome_aus_liste_entfernen to WelcomeUiEvent.RecentProjectRemoved(project.id))
 }

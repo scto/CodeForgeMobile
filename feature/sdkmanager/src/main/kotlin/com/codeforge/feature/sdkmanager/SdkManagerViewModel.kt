@@ -44,6 +44,10 @@ class SdkManagerViewModel @Inject constructor(
             sdkRepository.cachedPackages()?.let(::applyItems)
             refresh()
         }
+        viewModelScope.launch {
+            val tools = runCatching { sdkRepository.toolCatalog() }.getOrNull() ?: return@launch
+            _uiState.update { it.copy(tools = tools) }
+        }
         viewModelScope.launch { queueRunner.state.collect { q -> _uiState.update { it.copy(queue = q) } } }
         viewModelScope.launch {
             queueRunner.finished.collect { result ->

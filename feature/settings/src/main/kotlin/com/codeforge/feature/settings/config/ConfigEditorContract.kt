@@ -10,6 +10,7 @@ import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.config.ConfigGroup
 import com.codeforge.core.domain.config.ConfigSettingDef
 import com.codeforge.core.domain.config.IdeConfigFileKind
+import com.codeforge.core.domain.workspace.WorkspaceFolderRef
 import kotlinx.serialization.json.JsonElement
 
 /** Eine Zeile: Einstellung mit dem Wert aus der Datei ([explicit] `null` = Vorgabe gilt). */
@@ -40,6 +41,12 @@ data class ConfigEditorUiState(
     val path: String = "",
     /** Ein Projekt ist geöffnet (sonst kein Reiter „Projekt“). */
     val projectOpen: Boolean = false,
+    /** Name des Workspace (Datei) oder `null` bei einem einzelnen Ordner. */
+    val workspaceName: String? = null,
+    /** Wurzelordner des Workspace (Reiter „Ordner“ nur bei einer Workspace-Datei). */
+    val folders: List<WorkspaceFolderRef> = emptyList(),
+    /** Gewählter Ordner für den Reiter „Ordner“. */
+    val folder: String? = null,
     /** Datei ist kein gültiges JSONC: nur über „Als JSON öffnen“ reparierbar. */
     val invalid: Boolean = false,
     val loading: Boolean = true,
@@ -49,6 +56,8 @@ data class ConfigEditorUiState(
 sealed interface ConfigEditorUiEvent {
     /** Datei (Reiter) wählen. */
     data class SelectFile(val file: IdeConfigFileKind) : ConfigEditorUiEvent
+    /** Ordner für den Reiter „Ordner“ wählen. */
+    data class SelectFolder(val path: String) : ConfigEditorUiEvent
     /** Suchtext. */
     data class Query(val query: String) : ConfigEditorUiEvent
     /** Nur geänderte Einstellungen zeigen. */

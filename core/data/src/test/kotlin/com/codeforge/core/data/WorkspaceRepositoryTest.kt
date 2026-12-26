@@ -28,7 +28,7 @@ class WorkspaceRepositoryTest {
     @Before
     fun setup() {
         projectDir = tempFolder.newFolder("TestProject")
-        repository = WorkspaceRepositoryImpl()
+        repository = WorkspaceRepositoryImpl(null)
     }
 
     @Test

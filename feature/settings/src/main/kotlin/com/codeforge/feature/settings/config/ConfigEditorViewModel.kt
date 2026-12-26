@@ -13,6 +13,7 @@ import com.codeforge.core.domain.config.ConfigSchema
 import com.codeforge.core.domain.config.ConfigSchemaInput
 import com.codeforge.core.domain.config.ConfigSettingDef
 import com.codeforge.core.domain.config.IdeConfigFileKind
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.JsoncEdit
 import com.codeforge.core.domain.config.SuiteConfigSource
@@ -40,6 +41,7 @@ class ConfigEditorViewModel @Inject constructor(
     private val config: IdeConfigRepository,
     private val contributions: ContributionRepository,
     private val commands: IdeCommandRegistry,
+    private val sessions: WorkspaceSessionRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ConfigEditorUiState(projectOpen = config.workspaceFile() != null))
@@ -64,6 +66,10 @@ class ConfigEditorViewModel @Inject constructor(
         when (event) {
             is ConfigEditorUiEvent.SelectFile -> {
                 _uiState.update { it.copy(file = event.file) }
+                load()
+            }
+            is ConfigEditorUiEvent.SelectFolder -> {
+                _uiState.update { it.copy(folder = event.path) }
                 load()
             }
             is ConfigEditorUiEvent.Query -> {
@@ -93,6 +99,16 @@ class ConfigEditorViewModel @Inject constructor(
         IdeConfigFileKind.SETTINGS -> config.settingsFile
         IdeConfigFileKind.LSP -> config.lspFile
         IdeConfigFileKind.WORKSPACE -> config.workspaceFile()
+        IdeConfigFileKind.FOLDER -> _uiState.value.folder?.let { File(it, FOLDER_FILE).path }
+    }
+
+    // Workspace-Datei geöffnet: Ordner für den Reiter „Ordner“ (Vorgabe: Hauptordner).
+    private fun workspaceInfo(s: ConfigEditorUiState): ConfigEditorUiState {
+        val session = sessions?.current?.value?.takeIf { it.isFileBased && config.workspaceFile() == it.file }
+        val folders = session?.folders.orEmpty()
+        val folder = s.folder?.takeIf { f -> folders.any { it.path == f } } ?: folders.firstOrNull()?.path
+        val file = if (s.file == IdeConfigFileKind.FOLDER && folder == null) IdeConfigFileKind.WORKSPACE else s.file
+        return s.copy(workspaceName = session?.name, folders = folders, folder = folder, file = file)
     }
 
     private fun load() = viewModelScope.launch {
@@ -102,10 +118,11 @@ class ConfigEditorViewModel @Inject constructor(
     }
 
     private suspend fun reloadText() {
+        _uiState.update(::workspaceInfo)
         val path = pathOf(_uiState.value.file)
         text = path?.let { p -> withContext(Dispatchers.IO) { File(p).takeIf { it.isFile }?.readText() } } ?: "{}\n"
         _uiState.update {
-            it.copy(path = path.orEmpty(), projectOpen = config.workspaceFile() != null, invalid = JsoncEdit.parse(text) == null)
+            workspaceInfo(it).copy(path = path.orEmpty(), projectOpen = config.workspaceFile() != null, invalid = JsoncEdit.parse(text) == null)
         }
         publish()
     }
@@ -133,8 +150,10 @@ class ConfigEditorViewModel @Inject constructor(
             IdeConfigFileKind.SETTINGS -> "cfm.config.openSettings"
             IdeConfigFileKind.LSP -> "cfm.config.openLsp"
             IdeConfigFileKind.WORKSPACE -> "cfm.config.openWorkspace"
+            IdeConfigFileKind.FOLDER -> "cfm.workspace.folder.settings"
         }
-        commands.execute(id).onSuccess { msg -> msg?.let { _effect.emit(ConfigEditorUiEffect.Message(it)) } }
+        val args = _uiState.value.folder?.takeIf { _uiState.value.file == IdeConfigFileKind.FOLDER }?.let { mapOf("path" to it) }.orEmpty()
+        commands.execute(id, args).onSuccess { msg -> msg?.let { _effect.emit(ConfigEditorUiEffect.Message(it)) } }
             .onFailure { _effect.emit(ConfigEditorUiEffect.Message(it.message ?: id)) }
     }
 
@@ -146,6 +165,7 @@ class ConfigEditorViewModel @Inject constructor(
     )
 
     private companion object {
+        const val FOLDER_FILE = ".codeforge/workspace.json"
         const val INVALID_MESSAGE = "Die Datei ist kein gültiges JSON – bitte als JSON öffnen und korrigieren."
     }
 }

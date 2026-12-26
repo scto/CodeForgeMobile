@@ -80,7 +80,8 @@ object ConfigSchema {
     fun build(kind: IdeConfigFileKind, input: ConfigSchemaInput): List<ConfigSettingDef> = when (kind) {
         IdeConfigFileKind.SETTINGS -> editor() + tools() + plugins(input.plugins)
         IdeConfigFileKind.LSP -> servers(input.servers, prefix = emptyList())
-        IdeConfigFileKind.WORKSPACE -> editor() + tools() + plugins(input.plugins) + servers(input.servers, listOf("lsp"))
+        IdeConfigFileKind.WORKSPACE, IdeConfigFileKind.FOLDER ->
+            editor() + tools() + plugins(input.plugins) + servers(input.servers, listOf("lsp"))
     }
 
     /** Wert von [def] in [text] (nur wenn er dort steht) oder `null`. */

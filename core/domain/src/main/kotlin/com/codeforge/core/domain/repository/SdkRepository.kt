@@ -32,6 +32,13 @@ interface SdkRepository {
 
     /** Zuletzt geladene Liste ohne Netz und ohne Skriptstart (für die sofortige Anzeige); `null` = keine. */
     suspend fun cachedPackages(): List<ToolItem>? = null
+
+    /**
+     * Werkzeugkatalog (`tool-catalog.json`): Versionen mit Empfehlung, Größe, Hinweisen und Umgebung. Sofort aus dem
+     * Zwischenspeicher bzw. der eingebauten Fassung; mit [refresh] (oder fälligem Intervall) vorher von GitHub.
+     */
+    suspend fun toolCatalog(refresh: Boolean = false): com.codeforge.core.domain.model.ToolCatalog =
+        com.codeforge.core.domain.model.ToolCatalog.EMPTY
     /**
      * Installiert ein SDK-Paket und streamt den Fortschritt.
      *

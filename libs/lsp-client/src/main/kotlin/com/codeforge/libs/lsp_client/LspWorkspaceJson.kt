@@ -18,11 +18,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** `workspaceFolders` mit dem Projektordner als einzigem Ordner. */
-internal fun workspaceFoldersJson(rootPath: String): JsonArray = buildJsonArray {
-    add(buildJsonObject {
-        put("uri", fileUri(rootPath))
-        put("name", File(rootPath).name)
-    })
+internal fun workspaceFoldersJson(rootPath: String, extra: List<String> = emptyList()): JsonArray = buildJsonArray {
+    (listOf(rootPath) + extra).distinct().forEach { path ->
+        add(buildJsonObject {
+            put("uri", fileUri(path))
+            put("name", File(path).name)
+        })
+    }
 }
 
 /** Parameter von `workspace/didChangeWatchedFiles`: Pfad → Art (1 angelegt, 2 geändert, 3 gelöscht). */

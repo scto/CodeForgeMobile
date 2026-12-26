@@ -5,7 +5,6 @@
 package com.codeforge.feature.filetree
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import com.codeforge.ui3.CfDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -28,7 +27,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Check
@@ -43,15 +44,14 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Transform
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -91,6 +91,7 @@ import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.TooltipIconButton
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
 import com.codeforge.ui3.CfIconButton
 import com.codeforge.ui3.CfPanelHeader
 import java.io.File
@@ -208,6 +209,7 @@ private fun FileTreeScreen(
             },
             pluginEntries = uiState.pluginMenuEntries,
             onPluginEntry = { onEvent(FileTreeUiEvent.RunPluginEntry(it.pluginId, it.commandId)) },
+            workspaceActions = workspaceActionsFor(target, uiState).map { (label, id) -> label to { onEvent(FileTreeUiEvent.WorkspaceAction(id)) } },
             onDismiss = { onEvent(FileTreeUiEvent.DismissContextMenu) }
         )
     }
@@ -673,6 +675,7 @@ private fun FileTreeContextMenuDialog(
     onOpenWith: (() -> Unit)? = null,
     pluginEntries: List<com.codeforge.core.domain.extension.PluginMenuEntry> = emptyList(),
     onPluginEntry: (com.codeforge.core.domain.extension.PluginMenuEntry) -> Unit = {},
+    workspaceActions: List<Pair<Int, () -> Unit>> = emptyList(),
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -687,6 +690,13 @@ private fun FileTreeContextMenuDialog(
                     color = CfColors.textSecondary,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
+                workspaceActions.forEach { (label, action) ->
+                    ListItem(
+                        headlineContent = { Text(stringRes(label)) },
+                        leadingContent = { Icon(Icons.Default.Workspaces, contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = action),
+                    )
+                }
                 if (!target.isDirectory && target.path.endsWith(".apk", ignoreCase = true)) {
                     ListItem(
                         headlineContent = { Text(stringRes(R.string.apk_analyzer_kontextmenue)) },
@@ -874,4 +884,18 @@ private fun dialogTitle(type: FileTreeActionType): String = when (type) {
     FileTreeActionType.CREATE_FILE -> Res.string(R.string.filetree_neue_datei)
     FileTreeActionType.CREATE_DIRECTORY -> Res.string(R.string.filetree_neuer_ordner)
     FileTreeActionType.RENAME -> Res.string(R.string.common_umbenennen)
+}
+
+// Workspace-Einträge für Ordner: weiteren Wurzelordner hinzufügen bzw. entfernen, Terminal im Ordner öffnen.
+private fun workspaceActionsFor(target: FileTreeContextTarget, state: FileTreeUiState): List<Pair<Int, String>> {
+    if (!target.isDirectory) return emptyList()
+    val path = File(target.path).absoluteFile.normalize().path
+    val isRoot = path == File(state.rootPath).absoluteFile.normalize().path
+    return buildList {
+        add(R.string.filetree_ws_terminal to "cfm.workspace.terminal")
+        when {
+            path in state.workspaceRoots -> add(R.string.filetree_ws_remove to "cfm.workspace.folder.remove")
+            !isRoot -> add(R.string.filetree_ws_add to "cfm.workspace.folder.add")
+        }
+    }
 }
