@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.28] - 2026-12-26
+
 ### Geändert / Changed
 - **Editor-Werkzeugleiste aufgeräumt** – statt rund 35 Symbolen in einer scrollenden Leiste stehen fest nur noch
   Befehlspalette, Build-Stand, KI, Glühbirne (nur wenn die Datei Meldungen hat), Sprachserver-Zustand,
