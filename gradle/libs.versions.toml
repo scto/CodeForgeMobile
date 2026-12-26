@@ -146,7 +146,7 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 androidx-window = { group = "androidx.window", name = "window", version.ref = "androidxWindow" }
 
 ktfmt = { module = "com.facebook:ktfmt", version = "0.64" }
-google-java-format = { module = "com.google.googlejavaformat:google-java-format", version = "1.20.0" }
+google-java-format = { module = "com.google.googlejavaformat:google-java-format", version = "1.37.0" }
 
 sora-editor = { group = "io.github.rosemoe", name = "editor", version.ref = "sora" }
 sora-language-textmate = { group = "io.github.rosemoe", name = "language-textmate", version.ref = "sora" }
