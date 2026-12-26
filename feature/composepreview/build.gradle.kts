@@ -83,7 +83,7 @@ dependencies {
     // Für ComposeViewBitmapRenderer: Compose-Hosting außerhalb einer Activity.
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycleVersion")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion")
-    implementation("androidx.savedstate:savedstate-ktx:1.2.1")
+    implementation("androidx.savedstate:savedstate-ktx:1.5.0")
 
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
