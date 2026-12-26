@@ -14,6 +14,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **Kotlin: Tree-sitter-Hervorhebung lief nie** – die Query nutzte `(null_literal)`, das die mitgelieferte
+  Grammatik (tree-sitter-kotlin 0.3.x) nicht kennt; die ganze Query wurde abgelehnt und der Editor fiel auf TextMate
+  zurück. Jetzt Queries und TextMate-Grammatik vom Autor von kmp-lsp, gegen die Grammatik geprüft (Funktionsnamen auch
+  hinter Annotationen). / Kotlin tree-sitter highlighting never worked (unknown node `null_literal`); now uses the
+  kmp-lsp author's queries and TextMate grammar, validated against the bundled grammar.
 - **Hover-Karten aufgeräumt** – Markdown in Karten von Sprachservern und Plugins wird formatiert (fett, kursiv,
   Code, Links) statt als Rohtext mit `**` und Backticks; Steuerzeichen wie ANSI-Folgen in Git-Autorennamen
   verschwinden. Meldungen der getippten Stelle stehen oben in derselben Karte – das zweite, überlappende
@@ -76,6 +81,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **lsp.json versteht Zed-Schreibweise** – `binary: { path, arguments, env }` und `initialization_options`; eine
+  ganze Zed-settings.json (z. B. die kmp-lsp-Vorlage) kann direkt als lsp.json dienen. Beispiel für kmp-lsp in
+  `docs/dev/konfigurationsdateien.md`. / lsp.json reads Zed-style server entries and whole Zed settings files.
 - **Plugin „Composable Map“** – Visuelle Übersicht aller `@Composable`-Funktionen eines Projekts: Seitenleiste mit
   Aufrufbaum (Wurzeln zuerst, aufklappbar), Suche, Modulfilter und Sprung zur Definition; Export als SVG und PNG
   (Spalten von den Screens bis zu den kleinsten Bausteinen, farbig nach Modul, Kurve je Aufruf, hell/dunkel,

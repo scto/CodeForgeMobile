@@ -57,6 +57,24 @@ class TreeSitterColorsTest {
         assertNull(TsCaptureMapping.groupFor("_internal"))
     }
 
+    // tree-sitter-kotlin 0.3.x der App hat kein `null_literal`: ein unbekannter Knoten macht die ganze Query ungültig.
+    @Test
+    fun kotlinQueryUsesOnlyKnownNodes() {
+        val text = File(assets, "treesitter/kotlin/highlights.scm").readLines().joinToString("\n") { it.substringBefore(';') }
+        assertTrue("(null_literal) gibt es in der Grammatik nicht", !text.contains("(null_literal)"))
+    }
+
+    @Test
+    fun helixStyleCaptures() {
+        assertEquals(TsColorGroup.KEYWORD, TsCaptureMapping.groupFor("keyword.control.return"))
+        assertEquals(TsColorGroup.NUMBER, TsCaptureMapping.groupFor("constant.numeric.integer"))
+        assertEquals(TsColorGroup.STRING, TsCaptureMapping.groupFor("constant.character"))
+        assertEquals(TsColorGroup.ESCAPE, TsCaptureMapping.groupFor("constant.character.escape"))
+        assertEquals(TsColorGroup.CONSTANT, TsCaptureMapping.groupFor("constant.builtin.boolean"))
+        assertEquals(TsColorGroup.PROPERTY, TsCaptureMapping.groupFor("variable.other.member"))
+        assertEquals(TsColorGroup.PARAMETER, TsCaptureMapping.groupFor("variable.parameter"))
+    }
+
     @Test
     fun colorIdsDoNotCollide() {
         val ids = TsColorGroup.entries.map { it.colorId }

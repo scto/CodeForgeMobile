@@ -86,4 +86,33 @@ class IdeConfigTest {
         assertFalse("workbench.colorTheme" in r.mapped)
         assertTrue(r.settingsJson.contains("\"vscode\""))
     }
+
+    @Test
+    fun readsZedSettingsAsLspJson() {
+        val zed = """
+            {
+              "languages": { "Kotlin": { "language_servers": ["kmp-lsp"], "format_on_save": "off" } },
+              "lsp": {
+                "kmp-lsp": {
+                  "binary": { "path": "kmp-lsp", "arguments": ["--stdio"], "env": { "A": "1" } },
+                  "initialization_options": { "indexingOptions": { "jarPaths": [] } }
+                }
+              }
+            }
+        """.trimIndent()
+        val kmp = IdeConfigParser.parseLsp(zed, "lsp.json").lsp.getValue("kmp-lsp")
+        assertEquals(listOf("kmp-lsp"), kmp.command)
+        assertEquals(listOf("--stdio"), kmp.args)
+        assertEquals(mapOf("A" to "1"), kmp.env)
+        assertTrue(kmp.initializationOptions!!.contains("indexingOptions"))
+    }
+
+    @Test
+    fun codeForgeKeysWinOverZedBinary() {
+        val text = """{ "kmp-lsp": { "command": ["/x/kmp-lsp"], "binary": { "path": "kmp-lsp" } }, "lsp": { "binary": {} } }"""
+        val lsp = IdeConfigParser.parseLsp(text, "lsp.json").lsp
+        assertEquals(listOf("/x/kmp-lsp"), lsp.getValue("kmp-lsp").command)
+        // Ein Server mit der ID „lsp“ bleibt ein Server, wenn die Datei kein Zed-Format ist.
+        assertTrue("lsp" in lsp)
+    }
 }

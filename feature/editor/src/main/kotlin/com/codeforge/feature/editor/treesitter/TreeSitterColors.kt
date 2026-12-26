@@ -101,6 +101,12 @@ internal object TsCaptureMapping {
         "delimiter" to TsColorGroup.PUNCTUATION,
         "markup.heading" to TsColorGroup.HEADING,
         "error" to TsColorGroup.ERROR,
+        // Namen im Helix/Zed-Stil (z. B. Kotlin-Queries von kmp-lsp), deren Rückfall sonst falsch färben würde.
+        "constant.numeric" to TsColorGroup.NUMBER,
+        "constant.character" to TsColorGroup.STRING,
+        "constant.character.escape" to TsColorGroup.ESCAPE,
+        "variable.other.member" to TsColorGroup.PROPERTY,
+        "variable.other" to TsColorGroup.VARIABLE,
     )
 
     /** Gruppe für einen Capture-Namen wie `keyword.function` (mit Rückfall auf `keyword`). */
