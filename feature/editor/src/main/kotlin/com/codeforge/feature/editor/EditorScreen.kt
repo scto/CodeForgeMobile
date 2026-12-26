@@ -155,6 +155,12 @@ fun EditorRoute(
 
     val scope = rememberCoroutineScope()
     var showGoToLine by remember { mutableStateOf(false) }
+    // Blatt „Weitere Aktionen“: aus der Werkzeugleiste und – beim Tippen – aus der Symbolleiste erreichbar.
+    var actionsOpen by remember { mutableStateOf(false) }
+    // Eine Leiste: Tastatur offen → Symboltasten unten, Werkzeugleiste oben ausgeblendet; Hardware-Tastatur → keine Symboltasten.
+    val hardKeyboard = androidx.compose.ui.platform.LocalConfiguration.current.hardKeyboardHidden ==
+        android.content.res.Configuration.HARDKEYBOARDHIDDEN_NO
+    val symbolBarShown = WindowInsets.isImeVisible && uiState.symbolBarEnabled && !hardKeyboard && uiState.activeFile != null
 
     LaunchedEffect(projectRootPath) { viewModel.onEvent(EditorUiEvent.SetProjectRoot(projectRootPath)) }
 
@@ -443,6 +449,9 @@ fun EditorRoute(
             }
 
             EditorToolbar(
+                showBar = !symbolBarShown,
+                actionsOpen = actionsOpen,
+                onActionsOpenChange = { actionsOpen = it },
                 controller = controller,
                 activePath = uiState.activeFile?.path,
                 isLspConnected = uiState.isLspConnected,
@@ -618,17 +627,31 @@ fun EditorRoute(
                                     onClick = { id -> viewModel.onEvent(EditorUiEvent.RunIdeCommand(id)) }
                                 )
                             }
-                            if (WindowInsets.isImeVisible && uiState.symbolBarEnabled) {
-                                EditorSymbolBar(
-                                    entries = uiState.symbolBarEntries,
-                                    filePath = active.path,
-                                    languageExtras = uiState.symbolBarLanguageExtras,
-                                    onInsertText = { text, offset ->
-                                        controller?.insertText(text, offset)
-                                        viewModel.onEvent(EditorUiEvent.InsertText(text))
-                                    },
-                                    onAction = ::runSymbolAction
-                                )
+                            if (symbolBarShown) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    EditorSymbolBar(
+                                        entries = uiState.symbolBarEntries,
+                                        filePath = active.path,
+                                        languageExtras = uiState.symbolBarLanguageExtras,
+                                        onInsertText = { text, offset ->
+                                            controller?.insertText(text, offset)
+                                            viewModel.onEvent(EditorUiEvent.InsertText(text))
+                                        },
+                                        onAction = ::runSymbolAction,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    // Werkzeugleiste ist beim Tippen ausgeblendet: Rückgängig und ⋮ bleiben erreichbar.
+                                    TooltipIconButton(
+                                        onClick = { controller?.undo() },
+                                        enabled = controller?.canUndoState ?: false,
+                                        label = stringRes(R.string.editor_rueckgaengig),
+                                    ) {
+                                        Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringRes(R.string.editor_rueckgaengig))
+                                    }
+                                    TooltipIconButton(onClick = { actionsOpen = true }, label = stringRes(R.string.editor_more_actions)) {
+                                        Icon(Icons.Filled.MoreVert, contentDescription = stringRes(R.string.editor_more_actions))
+                                    }
+                                }
                             }
                         }
                         }
@@ -936,6 +959,9 @@ internal fun buildPluginToolbarItems(
 
 @Composable
 private fun EditorToolbar(
+    showBar: Boolean,
+    actionsOpen: Boolean,
+    onActionsOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     controller: EditorController?,
     activePath: String?,
@@ -969,35 +995,36 @@ private fun EditorToolbar(
     onPluginCommand: (PluginToolbarItem) -> Unit = {}
 ) {
     val isImage = activePath?.let { isImageFilePath(it) } == true
-    var actionsOpen by remember { mutableStateOf(false) }
     val showLightbulb = EditorToolbarPolicy.showLightbulb(isLspConnected, capabilities?.codeActionProvider, hasDiagnostics, isImage)
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Fest: Befehlspalette, Build-Stand, KI, Glühbirne (nur bei Meldungen), Sprachserver-Zustand.
-        TooltipIconButton(onClick = onOpenPalette, label = stringRes(R.string.palette_open)) {
-            Icon(Icons.Filled.KeyboardCommandKey, contentDescription = stringRes(R.string.palette_open))
-        }
-        com.codeforge.feature.editor.ui.BuildStatusIndicator()
-        TooltipIconButton(onClick = onOpenAiAssistant, label = stringRes(R.string.ai_assistant_title)) {
-            Icon(Icons.Filled.AutoAwesome, contentDescription = stringRes(R.string.ai_assistant_title), tint = CfColors.brand)
-        }
-        if (showLightbulb) {
-            TooltipIconButton(onClick = onQuickFix, label = stringRes(R.string.lsp_quick_fix)) {
-                Icon(Icons.Default.Lightbulb, contentDescription = stringRes(R.string.lsp_quick_fix), tint = CfColors.blueprint)
+    if (showBar) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Fest: Befehlspalette, Build-Stand, KI, Glühbirne (nur bei Meldungen), Sprachserver-Zustand.
+            TooltipIconButton(onClick = onOpenPalette, label = stringRes(R.string.palette_open)) {
+                Icon(Icons.Filled.KeyboardCommandKey, contentDescription = stringRes(R.string.palette_open))
             }
-        }
-        LspStatusBadge(state = lspServerState, modifier = Modifier.padding(start = 8.dp, end = 4.dp), onClick = onToggleLspSessions)
-        Spacer(Modifier.weight(1f))
-        TooltipIconButton(onClick = { controller?.undo() }, enabled = !isImage && (controller?.canUndoState ?: false), label = stringRes(R.string.editor_rueckgaengig)) {
-            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringRes(R.string.editor_rueckgaengig))
-        }
-        TooltipIconButton(onClick = { controller?.redo() }, enabled = !isImage && (controller?.canRedoState ?: false), label = stringRes(R.string.editor_wiederholen)) {
-            Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = stringRes(R.string.editor_wiederholen))
-        }
-        TooltipIconButton(onClick = { actionsOpen = true }, label = stringRes(R.string.editor_more_actions)) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringRes(R.string.editor_more_actions))
+            com.codeforge.feature.editor.ui.BuildStatusIndicator()
+            TooltipIconButton(onClick = onOpenAiAssistant, label = stringRes(R.string.ai_assistant_title)) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = stringRes(R.string.ai_assistant_title), tint = CfColors.brand)
+            }
+            if (showLightbulb) {
+                TooltipIconButton(onClick = onQuickFix, label = stringRes(R.string.lsp_quick_fix)) {
+                    Icon(Icons.Default.Lightbulb, contentDescription = stringRes(R.string.lsp_quick_fix), tint = CfColors.blueprint)
+                }
+            }
+            LspStatusBadge(state = lspServerState, modifier = Modifier.padding(start = 8.dp, end = 4.dp), onClick = onToggleLspSessions)
+            Spacer(Modifier.weight(1f))
+            TooltipIconButton(onClick = { controller?.undo() }, enabled = !isImage && (controller?.canUndoState ?: false), label = stringRes(R.string.editor_rueckgaengig)) {
+                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringRes(R.string.editor_rueckgaengig))
+            }
+            TooltipIconButton(onClick = { controller?.redo() }, enabled = !isImage && (controller?.canRedoState ?: false), label = stringRes(R.string.editor_wiederholen)) {
+                Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = stringRes(R.string.editor_wiederholen))
+            }
+            TooltipIconButton(onClick = { onActionsOpenChange(true) }, label = stringRes(R.string.editor_more_actions)) {
+                Icon(Icons.Filled.MoreVert, contentDescription = stringRes(R.string.editor_more_actions))
+            }
         }
     }
     if (actionsOpen) {
@@ -1010,7 +1037,7 @@ private fun EditorToolbar(
             onImplementation = onImplementation, onSignatureHelp = onSignatureHelp, onBreakpoints = onBreakpoints,
             onOpenAiQuickActions = onOpenAiQuickActions, onPluginCommand = onPluginCommand,
         )
-        com.codeforge.feature.editor.ui.EditorActionsSheet(groups = editorActionGroups(inputs), onDismiss = { actionsOpen = false })
+        com.codeforge.feature.editor.ui.EditorActionsSheet(groups = editorActionGroups(inputs), onDismiss = { onActionsOpenChange(false) })
     }
 }
 

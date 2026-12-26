@@ -17,6 +17,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Rückgängig/Wiederholen und „Weitere Aktionen“. Dieses ⋮ öffnet ein Blatt mit Kacheln in Gruppen: Datei, Bearbeiten
   (inkl. Imports), Zeilen, Navigation, Ändern, KI & Debug, Plugins. / Editor toolbar reduced to the essentials;
   everything else in a grouped “More actions” sheet.
+- **Eine Leiste beim Tippen** – ist die Tastatur offen, blendet sich die Werkzeugleiste aus und die Symboltasten unten
+  bekommen Rückgängig und „Weitere Aktionen“; mit Hardware-Tastatur entfallen die Symboltasten. / While typing only the
+  symbol bar (with undo and more actions) is shown; hidden with a hardware keyboard.
 
 ### Geändert / Changed
 - **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem
