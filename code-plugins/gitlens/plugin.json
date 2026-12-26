@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.gitlens.code",
   "name": "GitLens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 8,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von GitLens (eamodio.gitlens): zeigt am Ende der Cursorzeile, wer sie wann mit welchem Commit geändert hat („Autor, vor 3 Tagen • Nachricht“), mit vollständiger Commit-Nachricht als Hover. Geänderte Zeilen gegenüber HEAD werden farbig hinterlegt – hinzugefügt grün, geändert blau, gelöscht rot – auch bevor die Datei gespeichert ist. Die Seitenleiste zeigt den Commit der Zeile, den Verlauf genau dieser Zeile (git log -L) und den Dateiverlauf; jeder Commit öffnet seinen Diff oder den Vergleich mit dem aktuellen Stand.",
@@ -11,6 +11,7 @@
   "categories": ["git/history", "editors/annotations"],
   "tags": ["git", "blame", "history", "diff", "gitlens", "annotations", "inline"],
   "contributes": {
+    "views": [{"id":  "gitlens", "container":  "git"}],
     "requires": [{ "manager": "pkg", "name": "git", "check": "git" }],
     "settings": {
       "title": "GitLens",

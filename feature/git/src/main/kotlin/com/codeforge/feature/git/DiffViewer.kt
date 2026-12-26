@@ -122,8 +122,9 @@ private fun DiffBody(
     onHunkAction: ((hunkIndex: Int, action: GitHunkAction) -> Unit)?,
 ) {
     LazyColumn(Modifier.fillMaxSize()) {
-        files.forEach { file ->
-            item(key = "f-" + file.displayPath) {
+        // Index im Schlüssel: dieselbe Datei kann im Diff mehrfach vorkommen (z. B. neu angelegt und zugleich geändert).
+        files.forEachIndexed { fileIndex, file ->
+            item(key = "f-$fileIndex-${file.displayPath}") {
                 Row(Modifier.fillMaxWidth().background(CfColors.elevated).padding(horizontal = 12.dp, vertical = 6.dp)) {
                     Text(file.displayPath, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (file.isBinary) Text(stringRes(R.string.git_binaerdatei), style = MaterialTheme.typography.labelSmall)
@@ -134,7 +135,7 @@ private fun DiffBody(
                 }
             }
             file.hunks.forEachIndexed { hunkIndex, hunk ->
-                item(key = "h-${file.displayPath}-$hunkIndex") {
+                item(key = "h-$fileIndex-${file.displayPath}-$hunkIndex") {
                     Row(Modifier.fillMaxWidth().background(HUNK_BG).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             hunk.header,
@@ -155,7 +156,7 @@ private fun DiffBody(
                         }
                     }
                 }
-                items(hunk.lines.size, key = { "l-${file.displayPath}-$hunkIndex-$it" }) { i -> DiffLineRow(hunk.lines[i]) }
+                items(hunk.lines.size, key = { "l-$fileIndex-${file.displayPath}-$hunkIndex-$it" }) { i -> DiffLineRow(hunk.lines[i]) }
             }
         }
     }

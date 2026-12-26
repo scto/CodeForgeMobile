@@ -8,6 +8,7 @@ import com.codeforge.core.domain.config.WorkbenchLayoutPreset
 import com.codeforge.libs.plugin_api.WorkbenchPoints
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,8 @@ class PluginSidebarViewModel @Inject constructor(
     config: IdeConfigRepository,
     builtinViews: BuiltinWorkbenchViews,
     builtinEditors: BuiltinEditors,
+    private val pins: RailPinStore,
+    contributions: com.codeforge.core.domain.extension.ContributionRepository,
 ) : ViewModel() {
     val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
 
@@ -77,12 +80,26 @@ class PluginSidebarViewModel @Inject constructor(
         val presets = layouts.map { WorkbenchLayoutPreset(it.value.id, it.value.rail, it.value.hidden) }
         val byId = entries.associateBy { it.id }
         WorkbenchLayout.arrange(entries.map { it.id }, c.workbench, presets).mapNotNull(byId::get)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel }.map { RailEntry(it.railId) })
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel && it != DrawerSection.TOOLS }.map { RailEntry(it.railId) })
+
+    /** Angeheftete Rail-Einträge (höchstens [RailPolicy.MAX_PINNED]). */
+    val pinned: StateFlow<Set<String>> = pins.pinned
+
+    /** In `workbench.rail` ausdrücklich genannte Einträge (bleiben in der Rail). */
+    val explicitRail: StateFlow<List<String>?> = config.config.map { it.workbench.rail }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Seit API 10: Orte der Plugin-Ansichten (`contributes.views`). */
+    val placements: StateFlow<List<com.codeforge.core.domain.extension.Resolved<com.codeforge.core.domain.extension.ViewPlacement>>> =
+        contributions.contributions.map { it.views }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Reiter des unteren Panels aus Plugin-Ansichten ([WorkbenchViewLocation.BOTTOM_PANEL]). */
     val bottomViews: StateFlow<List<BottomViewEntry>> = combine(registry.observe(WorkbenchPoints.VIEW), toolWindows) { v, windows ->
         WorkbenchRail.bottomViews(v, windows.mapTo(HashSet()) { "${it.pluginId}/${it.value.id}" })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Heftet [id] an die Leiste an oder löst sie; `false` = Höchstzahl erreicht. */
+    fun togglePin(id: String): Boolean = pins.toggle(id)
 }
 
 /** ID eines eingebauten Panels im Layout (`files`, `search`, `agent`, `git` …). */

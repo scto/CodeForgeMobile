@@ -278,44 +278,24 @@ fun ProjectWorkspaceRoute(
                         }
                     },
                     actions = {
-                        if (converters.x2c) {
-                            TooltipIconButton(onClick = {
-                                x2cViewModel.handleIntent(
-                                    X2cIntent.ScanProject(
-                                        projectPath = rootPath,
-                                        manualTrigger = true
-                                    )
-                                )
-                            },
-                                label = stringRes(R.string.x2c_menu_convert_layouts)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Transform,
-                                    contentDescription = stringRes(R.string.x2c_menu_convert_layouts)
-                                )
-                            }
-                        }
-                        if (converters.x2c && x2cState.hasHiddenResult()) {
-                            TooltipIconButton(onClick = { x2cViewModel.handleIntent(X2cIntent.ShowResult) }, label = stringRes(R.string.x2c_result_title)) {
-                                Icon(
-                                    imageVector = Icons.Default.Description,
-                                    contentDescription = stringRes(R.string.x2c_result_title)
-                                )
-                            }
-                        }
-                        if (debuggerEnabled) {
-                            TooltipIconButton(onClick = { showDebugSheet = true }, label = stringRes(R.string.debug_title)) {
-                                Icon(
-                                    imageVector = Icons.Default.BugReport,
-                                    contentDescription = stringRes(R.string.debug_title)
-                                )
-                            }
-                        }
                         // Start (Variante bauen, installieren, starten), Tasks, Ausgabe – kein Platz im Editor nötig.
                         BuildToolbarActions(
                             state = buildState,
                             onIntent = buildViewModel::handleIntent,
                             onOpenOutput = { showBuildSheet = true }
+                        )
+                        // Seltene Aktionen im ⋮-Menü statt eigener Symbole (docs/design/UI-AUFRAEUMEN.md, Abschnitt 3).
+                        WorkspaceOverflowMenu(
+                            listOfNotNull(
+                                OverflowAction(stringRes(R.string.x2c_menu_convert_layouts), Icons.Default.Transform) {
+                                    x2cViewModel.handleIntent(X2cIntent.ScanProject(projectPath = rootPath, manualTrigger = true))
+                                }.takeIf { converters.x2c },
+                                OverflowAction(stringRes(R.string.x2c_result_title), Icons.Default.Description) {
+                                    x2cViewModel.handleIntent(X2cIntent.ShowResult)
+                                }.takeIf { converters.x2c && x2cState.hasHiddenResult() },
+                                OverflowAction(stringRes(R.string.debug_title), Icons.Default.BugReport) { showDebugSheet = true }
+                                    .takeIf { debuggerEnabled },
+                            ),
                         )
                     }
                 )

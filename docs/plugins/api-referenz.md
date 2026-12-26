@@ -287,6 +287,35 @@ mit 1 erscheint er unter „Öffnen mit …“ im Kontextmenü des Dateibaums (n
 `fontFamily`, `headingWeight`) und `shapes` (`ThemeShapes`: Radien in dp je Material-3-Stufe) – dieselben Regeln wie
 bei Farbschema-Dateien (`manifest-referenz.md`, Abschnitt `colorThemes`).
 
+
+## 5d. Orte für Seitenleisten-Ansichten (API 10)
+
+Seitenleisten-Ansichten (`PluginUiPoints.SIDEBAR`) bekommen standardmäßig **kein eigenes Rail-Symbol** mehr, sondern
+eine Kachel im Panel „Werkzeuge“; Nutzer können bis zu drei Einträge an die Rail anheften. Mit `contributes.views`
+legt ein Plugin fest, wohin seine Ansicht gehört und wann sie sichtbar ist:
+
+```json
+"contributes": {
+  "views": [
+    { "id": "git-graph", "container": "git" },
+    { "id": "composables", "container": "files", "when": "gradleProject" }
+  ]
+}
+```
+
+| `container` | Ort |
+|---|---|
+| `files` | Reiter im Panel „Dateien“ |
+| `search` | Reiter im Panel „Suche“ |
+| `git` | Reiter im Git-Panel |
+| `rail` | eigenes Symbol in der Rail (zählt nicht zu den angehefteten) |
+| `tools` (Standard) | Kachel im Panel „Werkzeuge“ |
+
+`id` ist die ID der `PluginSidebarView`. `when` nutzt die Syntax der Menüs (`!`, `&&`, `||`, `==`, `!=`, `=~`) mit
+den Schlüsseln `projectOpen`, `gitRepository`, `gradleProject`, `flutterProject`, `nodeProject`, `rustProject`,
+`pythonProject` und `projectHas:<pfad>` (Datei oder Ordner relativ zum Projekt). Ältere App-Versionen ignorieren
+`views`; die Ansicht erscheint dort wie bisher in der Rail. Plan und Hintergrund: `docs/design/UI-AUFRAEUMEN.md`.
+
 ## 6. Menüs, Tastenkürzel, Bedingungen (`plugin.json` → `contributes`)
 
 Neben `hostServices.registerMenuItem` (Code) gibt es die deklarative Form. Sie gilt für alle Stufen, auch für

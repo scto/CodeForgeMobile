@@ -204,6 +204,7 @@ object PluginManifestParser {
             commands = obj.objects("commands").map { parseCommand(it) },
             treeSitterGrammars = obj.objects("treeSitterGrammars").map { parseTreeSitterGrammar(it) },
             workbenchStyles = obj.objects("workbenchStyles").map(WorkbenchStyles::parse),
+            views = obj.objects("views").map { parseViewPlacement(it) },
             toolchains = obj.objects(TOOLCHAINS).map { parseToolchain(it) }.also { list ->
                 require(list.map { t -> t.id }.toSet().size == list.size) { "toolchains: doppelte ID" }
             },
@@ -537,6 +538,13 @@ object PluginManifestParser {
                 com.codeforge.core.domain.extension.ide.MenuContribution(place, it.req("command"), it.string(TITLE), it.whenClause())
             }
         }
+    }
+
+    // contributes.views: { "id", "container", "when"? }
+    private fun parseViewPlacement(obj: JsonObject): ViewPlacement {
+        val container = obj.string("container") ?: ViewContainers.TOOLS
+        require(container in ViewContainers.ALL) { "views: unbekannter Ort '$container'" }
+        return ViewPlacement(obj.req("id"), container, obj.whenClause())
     }
 
     private fun JsonObject.whenClause(): String? = string("when")?.also {

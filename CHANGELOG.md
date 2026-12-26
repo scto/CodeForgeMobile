@@ -11,6 +11,67 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.29] - 2026-12-26
+
+### Behoben / Fixed
+- **Absturz im Diff-Viewer** – erschien dieselbe Datei mehrfach im Diff (z. B. neu angelegt und geändert), stürzte die
+  Liste mit „Key … was already used“ ab; die Einträge haben jetzt eindeutige Schlüssel. / Diff viewer no longer crashes
+  on duplicate file entries.
+- **Composable Map 1.0.1** – der PNG-Export brach mit „quality must be 0..100“ ab; Composables mit kleinem
+  Anfangsbuchstaben (liefern Werte, z. B. `rememberX()`) sind standardmäßig ausgeblendet (Einstellung). / PNG export
+  fixed; value-returning composables hidden by default.
+- **Voraussetzungen über npm/pip** – fehlen `npm` oder `pip`, installiert die App zuerst `nodejs` bzw. `python-pip`
+  (in Ubuntu `npm`/`python3-pip`) und erlaubt pip dort globale Installationen (PEP 668). In Ubuntu bringt `clang` jetzt
+  auch `clangd` mit, `nodejs` auch `npm`. / npm/pip are installed on demand; Ubuntu gets clangd with clang.
+
+## [3.15.28] - 2026-12-26
+
+### Geändert / Changed
+- **Editor-Werkzeugleiste aufgeräumt** – statt rund 35 Symbolen in einer scrollenden Leiste stehen fest nur noch
+  Befehlspalette, Build-Stand, KI, Glühbirne (nur wenn die Datei Meldungen hat), Sprachserver-Zustand,
+  Rückgängig/Wiederholen und „Weitere Aktionen“. Dieses ⋮ öffnet ein Blatt mit Kacheln in Gruppen: Datei, Bearbeiten
+  (inkl. Imports), Zeilen, Navigation, Ändern, KI & Debug, Plugins. / Editor toolbar reduced to the essentials;
+  everything else in a grouped “More actions” sheet.
+- **Eine Leiste beim Tippen** – ist die Tastatur offen, blendet sich die Werkzeugleiste aus und die Symboltasten unten
+  bekommen Rückgängig und „Weitere Aktionen“; mit Hardware-Tastatur entfallen die Symboltasten. / While typing only the
+  symbol bar (with undo and more actions) is shown; hidden with a hardware keyboard.
+- **Aufgeräumte Seitenleiste** – die Rail zeigt nur noch Dateien, Suche, Agent, Git und Plugins, bis zu drei
+  angeheftete Einträge, „Werkzeuge“ und Terminal. Module, Layouts, Asset Studio, Theme, Projekt-Info, Abhängigkeiten
+  und alle Plugin-Ansichten liegen als Kacheln im neuen Panel „Werkzeuge“; lange drücken heftet an die Rail an
+  (gilt für alle Projekte). In `workbench.rail` genannte Einträge bleiben in der Rail. / Calmer rail: core panels,
+  up to three pinned items and a new “Tools” panel for everything else.
+- **Plugin-API 10: Orte für Plugin-Ansichten** – `contributes.views` ordnet eine Seitenleisten-Ansicht einem Ort zu
+  (Reiter in Dateien, Suche oder Git, eigenes Rail-Symbol oder Werkzeuge) und blendet sie mit `when` ein
+  (`gitRepository`, `gradleProject`, `flutterProject`, `projectHas:<pfad>` …). Die mitgelieferten Plugins nutzen das:
+  Git Graph, GitLens, Datei-Historie, GitHub Actions und PRs als Reiter im Git-Panel, Todo Tree und Lesezeichen unter
+  Suche, Composable Map, Lokale Historie, Bildergalerie und String-Editor unter Dateien. / Plugin API 10: view
+  containers and `when` for sidebar views; bundled plugins become tabs in Files, Search and Git.
+- **Statusleiste, Auswahl-Leiste, eigene Werkzeugleiste** – Statuseinträge der Plugins zeigen nur den wichtigsten
+  Eintrag, der Rest steckt im Chip „+n“. Die Leiste bei markiertem Text hat „KI fragen“, „Mehr“ öffnet das Blatt
+  „Weitere Aktionen“. Im Blatt holt langes Drücken eine Aktion fest in die Werkzeugleiste (bis zu vier). Die
+  Kopfzeile zeigt nur noch ☰, Projekt, Start/Tasks/Ausgabe und ⋮ (Layout-Umwandlung, Debugger). / Collapsed plugin
+  status, AI in the selection bar, pinnable toolbar actions, slimmer header.
+
+### Geändert / Changed
+- **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem
+  aktuellen Stand; Screenshots aller Bildschirme neu erzeugt, neu dazu Projekt-Assistent und KI-Agent
+  (Screenshot-Tests auf Robolectric-SDK 35), Beispielbild der Composable Map. / Rewritten README (DE/EN) with fresh
+  screenshots.
+- **Vorschläge für eine aufgeräumte Oberfläche** – `docs/design/UI-AUFRAEUMEN.md`: Rail mit fünf Kern-Einträgen,
+  Plugin-Ansichten gesammelt und anheftbar, eine Leiste unter dem Editor je nach Tastatur, Werkzeugleiste mit vier
+  Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
+
+### Neu / Added
+- **Plugin „Composable Map“** – Visuelle Übersicht aller `@Composable`-Funktionen eines Projekts: Seitenleiste mit
+  Aufrufbaum (Wurzeln zuerst, aufklappbar), Suche, Modulfilter und Sprung zur Definition; Export als SVG und PNG
+  (Spalten von den Screens bis zu den kleinsten Bausteinen, farbig nach Modul, Kurve je Aufruf, hell/dunkel,
+  Zielordner einstellbar). / New plugin that maps all composables of a project and exports the overview as SVG and PNG.
+- **README für jedes Plugin** – `scripts/generate_plugin_readmes.py` erzeugt aus `plugin.json` (und bei Code-Plugins
+  aus dem Quelltext) eine README mit Beschreibung, Bedienung (Seitenleiste, Befehle, Menüs, Tastenkürzel, Werkzeuge,
+  Sprachserver, Farbschemata, Vorlagen), Einstellungen, Voraussetzungen, Berechtigungen und Installation – für alle
+  201 Plugins im Repo; `README.extra.md` ergänzt eigene Abschnitte, `--check` meldet veraltete. Die README liegt im
+  Paket und dient im Store als Langbeschreibung. / Generated README for every plugin.
+
 ### Neu / Added
 - **KI-Agent: Skills aus Repositorys, Marketplaces und Sammelarchiven** – Skills lassen sich jetzt auch aus
   Git-Repositorys (GitHub, GitLab, Codeberg/Gitea, Bitbucket; auch `…/tree/<zweig>/<ordner>`, geladen als Archiv),

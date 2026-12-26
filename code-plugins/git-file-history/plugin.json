@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.git-file-history.code",
   "name": "Dateiverlauf",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von Git History und dem Dateiverlauf von GitLens: Seitenleiste mit allen Commits der aktiven Datei – auch über Umbenennungen hinweg (git log --follow) – mit Autor, Zeit und Nachricht. Antippen zeigt die Änderungen des Commits als farbigen Diff, ein Knopf vergleicht die Version mit dem aktuellen Stand, ein weiterer setzt die Datei nach Rückfrage auf diese Version zurück. Wechselt automatisch mit der aktiven Datei.",
@@ -11,6 +11,7 @@
   "categories": ["git/history"],
   "tags": ["git", "history", "log", "diff", "restore", "gitlens"],
   "contributes": {
+    "views": [{"id":  "file-history", "container":  "git"}],
     "requires": [{ "manager": "pkg", "name": "git", "check": "git" }],
     "settings": {
       "title": "Dateiverlauf",

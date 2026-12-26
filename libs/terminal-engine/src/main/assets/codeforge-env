@@ -1781,6 +1781,7 @@ if [ "$CF_DISTRO" = ubuntu ]; then
       librsvg) printf 'librsvg2-bin' ;;
       sqlite) printf 'sqlite3' ;;
       android-tools) printf 'adb' ;;
+      python-pip) printf 'python3-pip' ;;
       *) printf '%s' "$1" ;;
     esac
   }
@@ -1928,6 +1929,14 @@ if [ "$CF_DISTRO" = ubuntu ]; then
       taplo) install_gh_tool tamasfe/taplo taplo; return $? ;;
       marksman) install_gh_tool artempyanykh/marksman marksman; return $? ;;
       neocmakelsp) install_gh_tool neocmakelsp/neocmakelsp neocmakelsp || install_gh_tool Decodetalkers/neocmakelsp neocmakelsp; return $? ;;
+    esac
+    # Termux-Pakete, die in Ubuntu auf mehrere Pakete verteilt sind: clang enthält dort kein clangd, nodejs kein npm.
+    case "$want" in
+      clang|nodejs)
+        local extra=clangd; [ "$want" = nodejs ] && extra=npm
+        DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends "$want" "$extra" >>"$out" 2>&1
+        return $?
+        ;;
     esac
     name=$(ubuntu_pkg_name "$want")
     if ! apt-cache show "$name" >/dev/null 2>&1; then

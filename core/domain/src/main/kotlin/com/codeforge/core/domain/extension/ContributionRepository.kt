@@ -43,6 +43,8 @@ data class ActiveContributions(
     val settingsLayouts: List<Resolved<SettingsLayout>> = emptyList(),
     /** Seit API 9: Werkbank-Stile (IDs je Plugin eindeutig). */
     val workbenchStyles: List<Resolved<WorkbenchStyleContribution>> = emptyList(),
+    /** Seit API 10: Orte der Seitenleisten-Ansichten aktiver Plugins. */
+    val views: List<Resolved<ViewPlacement>> = emptyList(),
 ) {
 
     companion object {
@@ -80,6 +82,7 @@ data class ActiveContributions(
                 treeSitterGrammars = collect({ it.treeSitterGrammars }, { it.languageId }),
                 settingsLayouts = entries.mapNotNull { (m, dir) -> m.hasSettings?.let { Resolved(m.id, dir, it) } },
                 workbenchStyles = entries.flatMap { (m, dir) -> m.contributes.workbenchStyles.map { Resolved(m.id, dir, it) } },
+                views = entries.flatMap { (m, dir) -> m.contributes.views.map { Resolved(m.id, dir, it) } },
             )
         }
     }

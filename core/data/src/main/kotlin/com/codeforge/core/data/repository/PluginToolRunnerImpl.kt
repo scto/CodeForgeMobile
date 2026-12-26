@@ -151,20 +151,53 @@ class PluginToolRunnerImpl internal constructor(
         send(ToolRunEvent.Finished(0))
     }.reportedAs(IdeProgressKind.INSTALL, "Uninstall $pluginId").flowOn(ioDispatcher)
 
-    private suspend fun kotlinx.coroutines.channels.ProducerScope<ToolRunEvent>.installOne(r: RequirementContribution): StreamResult =
-        if (r.manager == RequirementManager.DOWNLOAD) {
-            StreamResult(downloadAndExtract(r))
-        } else {
-            // Flutter/Rust kommen als Toolchain (mehrere hundert MB) – länger warten
-            val timeout = if (r.name in TOOLCHAIN_PACKAGES) TOOLCHAIN_TIMEOUT_SECONDS else INSTALL_TIMEOUT_SECONDS
-            stream(installCommand(r), File(TERMUX_HOME), timeout, extraEnv = mapOf("DEBIAN_FRONTEND" to "noninteractive"))
+    private suspend fun kotlinx.coroutines.channels.ProducerScope<ToolRunEvent>.installOne(r: RequirementContribution): StreamResult {
+        if (r.manager == RequirementManager.DOWNLOAD) return StreamResult(downloadAndExtract(r))
+        // npm/pip fehlen in einer frischen Umgebung (Termux wie Ubuntu): zuerst den Paketmanager selbst installieren.
+        val prepared = ensureManager(r.manager)
+        if (prepared.exitCode != 0) return prepared
+        // Flutter/Rust kommen als Toolchain (mehrere hundert MB) – länger warten
+        val timeout = if (r.name in TOOLCHAIN_PACKAGES) TOOLCHAIN_TIMEOUT_SECONDS else INSTALL_TIMEOUT_SECONDS
+        return stream(installCommand(r), File(TERMUX_HOME), timeout, extraEnv = INSTALL_ENV)
+    }
+
+    // Stellt npm bzw. pip bereit (Pakete nodejs/python-pip; codeforge-env übersetzt die Namen für Ubuntu).
+    private suspend fun kotlinx.coroutines.channels.ProducerScope<ToolRunEvent>.ensureManager(manager: RequirementManager): StreamResult {
+        val missing = when (manager) {
+            RequirementManager.NPM -> if (resolve("npm") == null) listOf("nodejs") else emptyList()
+            RequirementManager.PIP -> when {
+                resolve(PYTHON) == null -> listOf("python", PIP_PACKAGE)
+                exitCodeOf(listOf(PYTHON, "-m", "pip", "--version")) != 0 -> listOf(PIP_PACKAGE)
+                else -> emptyList()
+            }
+            else -> emptyList()
         }
+        for (pkg in missing) {
+            send(ToolRunEvent.Line("${manager.id} fehlt – installiere $pkg"))
+            val res = stream(packageInstallCommand(pkg), File(TERMUX_HOME), INSTALL_TIMEOUT_SECONDS, extraEnv = INSTALL_ENV)
+            if (res.exitCode != 0) return res
+        }
+        return StreamResult(0)
+    }
+
+    // Exit-Code ohne Ausgabe (Prüfungen wie `python3 -m pip --version`); -1, wenn das Programm fehlt.
+    private fun exitCodeOf(command: List<String>): Int {
+        val executable = resolve(command.first()) ?: return -1
+        return runCatching {
+            val process = LinuxProcess.builder(listOf(executable) + command.drop(1), termuxEnvironment(), File(TERMUX_HOME))
+                .redirectErrorStream(true)
+                .redirectInput(File("/dev/null"))
+                .start()
+            process.inputStream.bufferedReader().use { it.readText() }
+            if (process.waitFor(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS)) process.exitValue() else -1.also { process.destroyForcibly() }
+        }.getOrDefault(-1)
+    }
 
     // dpkg -r entfernt nur dieses Paket und scheitert, wenn andere davon abhängen (apt-get remove nähme sie mit).
     private fun uninstallCommand(manager: RequirementManager, name: String): List<String> = when (manager) {
         RequirementManager.PKG -> listOf("dpkg", "-r", name)
         RequirementManager.NPM -> listOf("npm", "uninstall", "-g", name)
-        RequirementManager.PIP -> listOf("python3", "-m", "pip", "uninstall", "-y", name)
+        RequirementManager.PIP -> listOf(PYTHON, "-m", "pip", "uninstall", "-y", name)
         RequirementManager.DOWNLOAD -> error("Downloads werden gelöscht, nicht deinstalliert")
     }
 
@@ -363,13 +396,14 @@ class PluginToolRunnerImpl internal constructor(
     private fun installCommand(r: RequirementContribution): List<String> = when (r.manager) {
         // Wie im Terminal: `codeforge-env pkg` aktualisiert die Paketlisten, kennt die „großen Pakete“ des
         // CodeForge-Repos und nutzt dessen apt-Einstellungen. Ein nackter `apt-get install` kennt das alles nicht.
-        RequirementManager.PKG ->
-            if (resolve(ENV_SCRIPT) != null) listOf(ENV_SCRIPT, "pkg", r.name)
-            else listOf("apt-get", "install", "-y", r.name)
+        RequirementManager.PKG -> packageInstallCommand(r.name)
         RequirementManager.NPM -> listOf("npm", "install", "-g", r.name)
-        RequirementManager.PIP -> listOf("python3", "-m", "pip", "install", r.name)
+        RequirementManager.PIP -> listOf(PYTHON, "-m", "pip", "install", r.name)
         RequirementManager.DOWNLOAD -> error("Downloads laufen nicht über einen Paketmanager")
     }
+
+    private fun packageInstallCommand(name: String): List<String> =
+        if (resolve(ENV_SCRIPT) != null) listOf(ENV_SCRIPT, "pkg", name) else listOf("apt-get", "install", "-y", name)
 
     // [extraPath]: Suchpfad der Toolchains (API 6), wird zuerst durchsucht.
     // In Ubuntu (PRoot) sucht LinuxProcess zusätzlich in den Linux-Verzeichnissen des Rootfs.
@@ -408,6 +442,12 @@ class PluginToolRunnerImpl internal constructor(
         val JDK_PACKAGE = Regex("openjdk-(\\d+)")
         val PERCENT = Regex("(\\d{1,3}) ?%")
         private const val INSTALL_TIMEOUT_SECONDS = 900L
+        private const val CHECK_TIMEOUT_SECONDS = 30L
+        const val PYTHON = "python3"
+        const val PIP_PACKAGE = "python-pip"
+
+        // pip ab 23 verweigert sonst in Ubuntu 23.04+ (PEP 668) globale Installationen; ältere pip ignorieren die Variable.
+        val INSTALL_ENV = mapOf("DEBIAN_FRONTEND" to "noninteractive", "PIP_BREAK_SYSTEM_PACKAGES" to "1")
         private const val TOOLCHAIN_TIMEOUT_SECONDS = 3600L
         const val TERMUX_PREFIX = "/data/data/com.codeforge.app/files/usr"
         const val TERMUX_HOME = "/data/data/com.codeforge.app/files/home"

@@ -3991,4 +3991,20 @@
     <string name="ws_trust_yes">Trust</string>
     <string name="ws_trust_no">Stay restricted</string>
     <string name="agent_skills_url_hint">https://… (Git repo, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
+    <string name="editor_more_actions">More actions</string>
+    <string name="editor_group_edit">Edit</string>
+    <string name="editor_group_lines">Lines</string>
+    <string name="editor_group_navigate">Navigate</string>
+    <string name="editor_group_change">Refactor</string>
+    <string name="editor_group_more">AI &amp; debug</string>
+    <string name="drawer_tools">Tools</string>
+    <string name="tools_extensions">Extensions</string>
+    <string name="tools_no_extensions">No plugin views installed.</string>
+    <string name="tools_pin_hint">Long-press a tile to pin it to the bar (up to %1$d).</string>
+    <string name="tools_pinned">Pinned to the bar</string>
+    <string name="tools_unpinned">Removed from the bar</string>
+    <string name="tools_pin_limit">At most %1$d items can be pinned</string>
+    <string name="editor_ta_ai">Ask AI</string>
+    <string name="editor_pin_hint">Long-press a tile to pin it to the toolbar (up to %1$d).</string>
+    <string name="editor_status_more">%1$d more status entries</string>
 </resources>

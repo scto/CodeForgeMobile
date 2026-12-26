@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.todo-tree.code",
   "name": "Todo Tree",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von Todo Tree (Gruntfuggly.todo-tree, MIT): sammelt TODO, FIXME, HACK, BUG, XXX und NOTE aus allen Kommentaren des Projekts in einer Seitenleiste – nach Datei gruppiert, mit Filter je Markierung, Suche und Sprung an die Zeile. Markierungen und ausgeschlossene Ordner einstellbar.",
@@ -11,6 +11,7 @@
   "categories": ["tools/navigation", "editors/annotations"],
   "tags": ["todo", "fixme", "hack", "tasks", "comments", "todo tree"],
   "contributes": {
+    "views": [{"id":  "todos", "container":  "search"}],
     "commands": [
       { "id": "refresh", "title": "TODOs neu einlesen", "category": "Todo Tree" }
     ],
