@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.kotlin-suite",
   "name": "Kotlin Suite",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp, Kotlin Language Server oder Kotlin LSP von JetBrains – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen unter „Sprachen“.",
@@ -232,6 +232,56 @@
         "requiresActiveFile": true
       },
       {
+        "id": "kotlin.suite.kmpSources",
+        "title": "Kotlin: Quellwurzeln prüfen (kmp-lsp sources)",
+        "category": "Kotlin",
+        "keywords": [
+          "kmp-lsp",
+          "sources",
+          "quellen",
+          "workspace.json"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "\"${PREFIX:-/data/data/com.codeforge.app/files/usr}/opt/plugin-deps/bin/kmp-lsp\" sources --root \"${projectRoot}\""
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.kmpExtract",
+        "title": "Kotlin: Bibliotheksquellen entpacken (kmp-lsp extract-sources)",
+        "category": "Kotlin",
+        "keywords": [
+          "kmp-lsp",
+          "extract-sources",
+          "sources-jar",
+          "gradle"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "\"${PREFIX:-/data/data/com.codeforge.app/files/usr}/opt/plugin-deps/bin/kmp-lsp\" extract-sources --gradle-home \"${GRADLE_USER_HOME:-$HOME/.gradle}\""
+          }
+        }
+      },
+      {
+        "id": "kotlin.suite.kmpExtractDry",
+        "title": "Kotlin: Bibliotheksquellen – Probelauf (extract-sources --dry-run)",
+        "category": "Kotlin",
+        "keywords": [
+          "kmp-lsp",
+          "extract-sources",
+          "dry-run"
+        ],
+        "run": {
+          "command": "cfm.terminal.run",
+          "args": {
+            "command": "\"${PREFIX:-/data/data/com.codeforge.app/files/usr}/opt/plugin-deps/bin/kmp-lsp\" extract-sources --dry-run --gradle-home \"${GRADLE_USER_HOME:-$HOME/.gradle}\""
+          }
+        }
+      },
+      {
         "id": "kotlin.suite.lsp",
         "title": "Kotlin: Sprachserver konfigurieren (lsp.json)",
         "category": "Kotlin",
@@ -406,7 +456,7 @@
     "tree-sitter",
     "compose"
   ],
-  "minHostVersion": "3.15.12",
+  "minHostVersion": "3.15.30",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {

@@ -81,6 +81,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Kotlin Suite 1.6.4: kmp-lsp-Werkzeuge in der Befehlspalette** – „Quellwurzeln prüfen“ (`kmp-lsp sources --root`
+  mit der Projektwurzel; zeigt, welche Quellordner aus `workspace.json` bzw. dem Gradle-/Maven-Layout gefunden werden)
+  sowie „Bibliotheksquellen entpacken“ und dessen Probelauf (`kmp-lsp extract-sources --gradle-home` mit dem
+  `GRADLE_USER_HOME` der App). Terminal-Befehle von Plugins kennen dafür den Platzhalter `${projectRoot}`.
+  / Kotlin Suite commands for `kmp-lsp sources` and `extract-sources`; `${projectRoot}` in terminal commands.
 - **Semantic Tokens (Färbung nach Bedeutung)** – Der LSP-Client fragt `textDocument/semanticTokens/full` ab
   (Legende des Servers, `workspace/semanticTokens/refresh`) und legt die Farben über Tree-sitter/TextMate: Typen,
   Parameter, Properties, Funktionen, Enum-Konstanten und Annotationen so, wie der Server sie auflöst; veraltete Symbole

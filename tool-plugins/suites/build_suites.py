@@ -262,6 +262,10 @@ def _store(*names):
     return [f"com.codeforge.plugin.{n}" for n in names]
 
 
+# kmp-lsp aus den Plugin-Downloads (auch im Ubuntu-Terminal gültig, dort fehlt $PREFIX).
+KMP_LSP = '"${PREFIX:-/data/data/com.codeforge.app/files/usr}/opt/plugin-deps/bin/kmp-lsp"'
+
+
 def kotlin():
     kmp, kmp_req = _lsp("kmp-lsp", ["kotlin"])
     kmp["label"] = "kmp-lsp (Kotlin)"
@@ -284,7 +288,8 @@ def kotlin():
         "formatter": {"id": "ktfmt", "label": label, "extensions": exts, "command": command, "timeoutSeconds": 60},
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
-        "version": "1.6.3", "minHost": kotlin_lsp.MIN_HOST, "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
+        # 3.15.30: `${projectRoot}` in Terminal-Befehlen (kmp-lsp sources).
+        "version": "1.6.4", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),
@@ -299,6 +304,16 @@ def kotlin():
                  {"command": "./gradlew :app:dependencies --configuration debugRuntimeClasspath"}, ["dependencies", "abhängigkeiten"]),
             _cmd("kotlin.suite.script", "Kotlin: Skript ausführen (kotlinc -script)", "cfm.terminal.run",
                  {"command": "kotlinc -script \"${file}\""}, ["kts", "skript", "run"], file=True),
+            _cmd("kotlin.suite.kmpSources", "Kotlin: Quellwurzeln prüfen (kmp-lsp sources)", "cfm.terminal.run",
+                 {"command": KMP_LSP + " sources --root \"${projectRoot}\""},
+                 ["kmp-lsp", "sources", "quellen", "workspace.json"]),
+            _cmd("kotlin.suite.kmpExtract", "Kotlin: Bibliotheksquellen entpacken (kmp-lsp extract-sources)", "cfm.terminal.run",
+                 {"command": KMP_LSP + " extract-sources --gradle-home \"${GRADLE_USER_HOME:-$HOME/.gradle}\""},
+                 ["kmp-lsp", "extract-sources", "sources-jar", "gradle"]),
+            _cmd("kotlin.suite.kmpExtractDry", "Kotlin: Bibliotheksquellen – Probelauf (extract-sources --dry-run)",
+                 "cfm.terminal.run",
+                 {"command": KMP_LSP + " extract-sources --dry-run --gradle-home \"${GRADLE_USER_HOME:-$HOME/.gradle}\""},
+                 ["kmp-lsp", "extract-sources", "dry-run"]),
             _cmd("kotlin.suite.lsp", "Kotlin: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
                  keywords=["kmp-lsp", "kotlin-language-server", "kotlin-lsp", "jetbrains", "lsp", "sprachserver"]),
         ],
