@@ -11,6 +11,23 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.30] - 2026-12-26
+
+### Hinzugefügt
+- suites: Kotlin Suite 1.6.4 mit kmp-lsp sources/extract-sources; ${projectRoot} in Terminal-Befehlen
+- editor: Semantic Tokens im LSP-Client, in Sora und xedit; xedit mit Tree-sitter, Vorkommen, Code-Lens, Links, Linked Editing, Zeilenhinweisen und Auswahlleiste
+
+### Geändert
+- sdk: Plugin-SDK der Code-Vorlagen aktualisiert (Semantic-Token-Modelle)
+- suites: Kotlin Suite 1.6.3 (Queries und Grammatik von kmp-lsp, codeforge-env-Pfad für kotlin-lsp)
+- update kmp-lsp-settings.json
+- create kmp-lsp-settings.json
+
+### Behoben
+- editor: Kotlin-Tree-sitter-Query lauffähig, Grammatik und Queries von kmp-lsp, lsp.json liest Zed-Format
+- editor: Hover-Karten mit Markdown, Meldungen in derselben Karte, kein Blame-Popup bei jedem Tipp
+- codeforge-env auch mit Ubuntu auf der Android-Seite, Kotlin-LSP-Start, keine falschen Plugin-Zeitlimits
+
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
