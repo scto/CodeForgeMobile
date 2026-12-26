@@ -65,7 +65,7 @@ dependencies {
     implementation(project(":libs:indexing-api"))
 
     testImplementation(libs.junit)
-    testImplementation("com.google.code.gson:gson:2.11.0")
+    testImplementation("com.google.code.gson:gson:2.15.0")
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(project(":core:testing"))
 
