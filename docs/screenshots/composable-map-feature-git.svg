@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1805.2" height="1046" viewBox="0 0 1805.2 1046" font-family="Inter, Roboto, 'Segoe UI', sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="32" y="54" font-size="22" fill="#1e1e1e" font-weight="600">Composables – CodeForgeMobile · feature/git</text>
+<text x="32" y="76" font-size="12" fill="#6e6e73">77 Composables · 71 Aufrufe</text>
+<rect x="32" y="96" width="12" height="12" rx="2" fill="#e8590c"/>
+<text x="50" y="107" font-size="12" fill="#1e1e1e">feature/git</text>
+<path d="M1257.2,420 C1318.4,420 1318.4,196 1379.6,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,420 C1318.4,420 1318.4,140 1379.6,140" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,420 C1318.4,420 1318.4,252 1379.6,252" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,420 C1318.4,420 1318.4,308 1379.6,308" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,700 C1318.4,700 1318.4,644 1379.6,644" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,700 C1318.4,700 1318.4,700 1379.6,700" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M182,252 C243.2,252 243.2,364 304.4,364" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,364 C512,364 512,308 569.6,308" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,364 C512,364 512,252 569.6,252" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M719.6,252 C777.2,252 777.2,140 834.8,140" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M200,196 C252.2,196 252.2,308 304.4,308" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M200,196 C252.2,196 252.2,252 304.4,252" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M479.6,252 C524.6,252 524.6,196 569.6,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M479.6,252 C524.6,252 524.6,140 569.6,140" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M719.6,756 C777.2,756 777.2,980 834.8,980" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M200,308 C252.2,308 252.2,420 304.4,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M472.4,420 C521,420 521,364 569.6,364" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,364 C789.8,364 789.8,308 834.8,308" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,364 C789.8,364 789.8,252 834.8,252" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,364 C789.8,364 789.8,196 834.8,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M723.2,588 C513.8,588 513.8,196 304.4,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M723.2,588 C779,588 779,756 834.8,756" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M723.2,588 C779,588 779,812 834.8,812" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M723.2,644 C513.8,644 513.8,196 304.4,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M185.6,140 C245,140 245,196 304.4,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M185.6,140 C245,140 245,140 304.4,140" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,476 C1318.4,476 1318.4,532 1379.6,532" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,476 C1318.4,476 1318.4,364 1379.6,364" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,476 C1318.4,476 1318.4,588 1379.6,588" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,476 C1318.4,476 1318.4,476 1379.6,476" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,476 C1318.4,476 1318.4,644 1379.6,644" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1257.2,476 C1318.4,476 1318.4,420 1379.6,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1529.6,364 C1576.4,364 1576.4,140 1623.2,140" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1529.6,476 C1454.6,476 1454.6,588 1379.6,588" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M185.6,420 C245,420 245,588 304.4,588" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M185.6,420 C245,420 245,644 304.4,644" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M458,588 C513.8,588 513.8,476 569.6,476" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M465.2,644 C517.4,644 517.4,420 569.6,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M465.2,644 C517.4,644 517.4,532 569.6,532" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,420 834.8,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,700 834.8,700" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,476 834.8,476" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,588 834.8,588" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,644 834.8,644" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,532 834.8,532" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M744.8,532 C789.8,532 789.8,364 834.8,364" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1010,420 C789.8,420 789.8,420 569.6,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1010,420 C1058.6,420 1058.6,140 1107.2,140" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1017.2,700 C1062.2,700 1062.2,308 1107.2,308" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1017.2,476 C1062.2,476 1062.2,196 1107.2,196" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M1017.2,644 C1062.2,644 1062.2,252 1107.2,252" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M185.6,364 C245,364 245,532 304.4,532" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M185.6,364 C245,364 245,476 304.4,476" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M465.2,532 C517.4,532 517.4,420 569.6,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M182,476 C243.2,476 243.2,700 304.4,700" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,700 C512,700 512,812 569.6,812" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,700 C512,700 512,700 569.6,700" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,700 C512,700 512,644 569.6,644" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,700 C512,700 512,588 569.6,588" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M454.4,700 C512,700 512,756 569.6,756" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M719.6,700 C777.2,700 777.2,924 834.8,924" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M719.6,700 C777.2,700 777.2,868 834.8,868" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,588 1107.2,588" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,364 1107.2,364" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,644 1107.2,644" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,532 1107.2,532" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,476 1107.2,476" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,420 1107.2,420" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M984.8,868 C1046,868 1046,700 1107.2,700" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M182,532 C243.2,532 243.2,756 304.4,756" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<path d="M182,532 C243.2,532 243.2,812 304.4,812" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
+<rect x="32" y="118" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="136" font-size="13" fill="#1e1e1e" font-weight="600">BlameDialog</text>
+<text x="44" y="152" font-size="10.5" fill="#6e6e73">CommitViews.kt:222</text>
+<rect x="32" y="174" width="168" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="192" font-size="13" fill="#1e1e1e" font-weight="600">ConflictEditorDialog</text>
+<text x="44" y="208" font-size="10.5" fill="#6e6e73">ConflictEditor.kt:82</text>
+<rect x="32" y="230" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="248" font-size="13" fill="#1e1e1e" font-weight="600">DiffViewerDialog</text>
+<text x="44" y="264" font-size="10.5" fill="#6e6e73">DiffViewer.kt:60</text>
+<rect x="32" y="286" width="168" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="304" font-size="13" fill="#1e1e1e" font-weight="600">GitCloneRoute</text>
+<text x="44" y="320" font-size="10.5" fill="#6e6e73">GitCloneScreen.kt:52</text>
+<rect x="32" y="342" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="360" font-size="13" fill="#1e1e1e" font-weight="600">GitHubDrawer</text>
+<text x="44" y="376" font-size="10.5" fill="#6e6e73">GitHubDrawer.kt:69</text>
+<rect x="32" y="398" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="416" font-size="13" fill="#1e1e1e" font-weight="600">GitHubManagerRoute</text>
+<text x="44" y="432" font-size="10.5" fill="#6e6e73">GitHubScreen.kt:62</text>
+<rect x="32" y="454" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="472" font-size="13" fill="#1e1e1e" font-weight="600">GitRoute</text>
+<text x="44" y="488" font-size="10.5" fill="#6e6e73">GitPanel.kt:75</text>
+<rect x="32" y="510" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="528" font-size="13" fill="#1e1e1e" font-weight="600">GraphTab</text>
+<text x="44" y="544" font-size="10.5" fill="#6e6e73">GraphTab.kt:47</text>
+<rect x="32" y="566" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="584" font-size="13" fill="#1e1e1e" font-weight="600">ageText</text>
+<text x="44" y="600" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:249</text>
+<rect x="32" y="622" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="640" font-size="13" fill="#1e1e1e" font-weight="600">connectionLabel</text>
+<text x="44" y="656" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:303</text>
+<rect x="32" y="678" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="696" font-size="13" fill="#1e1e1e" font-weight="600">item</text>
+<text x="44" y="712" font-size="10.5" fill="#6e6e73">BranchesTab.kt:167</text>
+<rect x="32" y="734" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="44" y="752" font-size="13" fill="#1e1e1e" font-weight="600">item</text>
+<text x="44" y="768" font-size="10.5" fill="#6e6e73">ChangesTab.kt:215</text>
+<rect x="304.4" y="118" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="136" font-size="13" fill="#1e1e1e" font-weight="600">BlameRow</text>
+<text x="316.4" y="152" font-size="10.5" fill="#6e6e73">CommitViews.kt:251</text>
+<rect x="304.4" y="174" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="192" font-size="13" fill="#1e1e1e" font-weight="600">DialogHeader</text>
+<text x="316.4" y="208" font-size="10.5" fill="#6e6e73">CommitViews.kt:60</text>
+<rect x="304.4" y="230" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="248" font-size="13" fill="#1e1e1e" font-weight="600">ConflictBlock</text>
+<text x="316.4" y="264" font-size="10.5" fill="#6e6e73">ConflictEditor.kt:332</text>
+<rect x="304.4" y="286" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="304" font-size="13" fill="#1e1e1e" font-weight="600">PlainBlock</text>
+<text x="316.4" y="320" font-size="10.5" fill="#6e6e73">ConflictEditor.kt:312</text>
+<rect x="304.4" y="342" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="360" font-size="13" fill="#1e1e1e" font-weight="600">DiffBody</text>
+<text x="316.4" y="376" font-size="10.5" fill="#6e6e73">DiffViewer.kt:119</text>
+<rect x="304.4" y="398" width="168" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="416" font-size="13" fill="#1e1e1e" font-weight="600">GitCloneScreen</text>
+<text x="316.4" y="432" font-size="10.5" fill="#6e6e73">GitCloneScreen.kt:76</text>
+<rect x="304.4" y="454" width="160.8" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="472" font-size="13" fill="#1e1e1e" font-weight="600">DrawerFooter</text>
+<text x="316.4" y="488" font-size="10.5" fill="#6e6e73">GitHubDrawer.kt:117</text>
+<rect x="304.4" y="510" width="160.8" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="528" font-size="13" fill="#1e1e1e" font-weight="600">DrawerHeader</text>
+<text x="316.4" y="544" font-size="10.5" fill="#6e6e73">GitHubDrawer.kt:101</text>
+<rect x="304.4" y="566" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="584" font-size="13" fill="#1e1e1e" font-weight="600">GitHubLoginScreen</text>
+<text x="316.4" y="600" font-size="10.5" fill="#6e6e73">GitHubScreen.kt:86</text>
+<rect x="304.4" y="622" width="160.8" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="640" font-size="13" fill="#1e1e1e" font-weight="600">GitHubManagerScreen</text>
+<text x="316.4" y="656" font-size="10.5" fill="#6e6e73">GitHubScreen.kt:162</text>
+<rect x="304.4" y="678" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="696" font-size="13" fill="#1e1e1e" font-weight="600">GitPanel</text>
+<text x="316.4" y="712" font-size="10.5" fill="#6e6e73">GitPanel.kt:92</text>
+<rect x="304.4" y="734" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="752" font-size="13" fill="#1e1e1e" font-weight="600">GraphLanes</text>
+<text x="316.4" y="768" font-size="10.5" fill="#6e6e73">GraphTab.kt:116</text>
+<rect x="304.4" y="790" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="316.4" y="808" font-size="13" fill="#1e1e1e" font-weight="600">RefChip</text>
+<text x="316.4" y="824" font-size="10.5" fill="#6e6e73">GraphTab.kt:88</text>
+<rect x="569.6" y="118" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="136" font-size="13" fill="#1e1e1e" font-weight="600">Choice</text>
+<text x="581.6" y="152" font-size="10.5" fill="#6e6e73">ConflictEditor.kt:452</text>
+<rect x="569.6" y="174" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="192" font-size="13" fill="#1e1e1e" font-weight="600">Side</text>
+<text x="581.6" y="208" font-size="10.5" fill="#6e6e73">ConflictEditor.kt:461</text>
+<rect x="569.6" y="230" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="248" font-size="13" fill="#1e1e1e" font-weight="600">DiffLineRow</text>
+<text x="581.6" y="264" font-size="10.5" fill="#6e6e73">DiffViewer.kt:170</text>
+<rect x="569.6" y="286" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="304" font-size="13" fill="#1e1e1e" font-weight="600">HunkButton</text>
+<text x="581.6" y="320" font-size="10.5" fill="#6e6e73">DiffViewer.kt:165</text>
+<rect x="569.6" y="342" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="360" font-size="13" fill="#1e1e1e" font-weight="600">CloneBranchField</text>
+<text x="581.6" y="376" font-size="10.5" fill="#6e6e73">GitCloneScreen.kt:179</text>
+<rect x="569.6" y="398" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="416" font-size="13" fill="#1e1e1e" font-weight="600">GitHubAvatar</text>
+<text x="581.6" y="432" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:86</text>
+<rect x="569.6" y="454" width="160.8" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="472" font-size="13" fill="#1e1e1e" font-weight="600">TokenField</text>
+<text x="581.6" y="488" font-size="10.5" fill="#6e6e73">GitHubScreen.kt:137</text>
+<rect x="569.6" y="510" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="528" font-size="13" fill="#1e1e1e" font-weight="600">GitHubDashboard</text>
+<text x="581.6" y="544" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:65</text>
+<rect x="569.6" y="566" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="584" font-size="13" fill="#1e1e1e" font-weight="600">CommitDetailDialog</text>
+<text x="581.6" y="600" font-size="10.5" fill="#6e6e73">CommitViews.kt:74</text>
+<rect x="569.6" y="622" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="640" font-size="13" fill="#1e1e1e" font-weight="600">FileHistoryDialog</text>
+<text x="581.6" y="656" font-size="10.5" fill="#6e6e73">CommitViews.kt:187</text>
+<rect x="569.6" y="678" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="696" font-size="13" fill="#1e1e1e" font-weight="600">GitContent</text>
+<text x="581.6" y="712" font-size="10.5" fill="#6e6e73">GitPanel.kt:137</text>
+<rect x="569.6" y="734" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="752" font-size="13" fill="#1e1e1e" font-weight="600">GitDialogs</text>
+<text x="581.6" y="768" font-size="10.5" fill="#6e6e73">GitDialogs.kt:33</text>
+<rect x="569.6" y="790" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="581.6" y="808" font-size="13" fill="#1e1e1e" font-weight="600">GitTopBar</text>
+<text x="581.6" y="824" font-size="10.5" fill="#6e6e73">GitPanel.kt:202</text>
+<rect x="834.8" y="118" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="136" font-size="13" fill="#1e1e1e" font-weight="600">LineNo</text>
+<text x="846.8" y="152" font-size="10.5" fill="#6e6e73">DiffViewer.kt:195</text>
+<rect x="834.8" y="174" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="192" font-size="13" fill="#1e1e1e" font-weight="600">BranchInfo</text>
+<text x="846.8" y="208" font-size="10.5" fill="#6e6e73">GitCloneScreen.kt:238</text>
+<rect x="834.8" y="230" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="248" font-size="13" fill="#1e1e1e" font-weight="600">BranchMenuItems</text>
+<text x="846.8" y="264" font-size="10.5" fill="#6e6e73">GitCloneScreen.kt:215</text>
+<rect x="834.8" y="286" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="304" font-size="13" fill="#1e1e1e" font-weight="600">LoadBranchesButton</text>
+<text x="846.8" y="320" font-size="10.5" fill="#6e6e73">GitCloneScreen.kt:227</text>
+<rect x="834.8" y="342" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="360" font-size="13" fill="#1e1e1e" font-weight="600">ComingSoonCard</text>
+<text x="846.8" y="376" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:289</text>
+<rect x="834.8" y="398" width="175.2" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="416" font-size="13" fill="#1e1e1e" font-weight="600">ProfileCard</text>
+<text x="846.8" y="432" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:98</text>
+<rect x="834.8" y="454" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="472" font-size="13" fill="#1e1e1e" font-weight="600">QuickActionsCard</text>
+<text x="846.8" y="488" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:173</text>
+<rect x="834.8" y="510" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="528" font-size="13" fill="#1e1e1e" font-weight="600">RateLimitCard</text>
+<text x="846.8" y="544" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:263</text>
+<rect x="834.8" y="566" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="584" font-size="13" fill="#1e1e1e" font-weight="600">RecentHeader</text>
+<text x="846.8" y="600" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:205</text>
+<rect x="834.8" y="622" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="640" font-size="13" fill="#1e1e1e" font-weight="600">RepoCard</text>
+<text x="846.8" y="656" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:216</text>
+<rect x="834.8" y="678" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="696" font-size="13" fill="#1e1e1e" font-weight="600">SnapshotCard</text>
+<text x="846.8" y="712" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:134</text>
+<rect x="834.8" y="734" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="752" font-size="13" fill="#1e1e1e" font-weight="600">ActionChip</text>
+<text x="846.8" y="768" font-size="10.5" fill="#6e6e73">CommitViews.kt:151</text>
+<rect x="834.8" y="790" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="808" font-size="13" fill="#1e1e1e" font-weight="600">ChangedFileRow</text>
+<text x="846.8" y="824" font-size="10.5" fill="#6e6e73">CommitViews.kt:161</text>
+<rect x="834.8" y="846" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="864" font-size="13" fill="#1e1e1e" font-weight="600">GitBody</text>
+<text x="846.8" y="880" font-size="10.5" fill="#6e6e73">GitPanel.kt:163</text>
+<rect x="834.8" y="902" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="920" font-size="13" fill="#1e1e1e" font-weight="600">RepositoryChips</text>
+<text x="846.8" y="936" font-size="10.5" fill="#6e6e73">GitPanel.kt:151</text>
+<rect x="834.8" y="958" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="846.8" y="976" font-size="13" fill="#1e1e1e" font-weight="600">ResetOption</text>
+<text x="846.8" y="992" font-size="10.5" fill="#6e6e73">GitDialogs.kt:292</text>
+<rect x="1107.2" y="118" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="136" font-size="13" fill="#1e1e1e" font-weight="600">Stat</text>
+<text x="1119.2" y="152" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:126</text>
+<rect x="1107.2" y="174" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="192" font-size="13" fill="#1e1e1e" font-weight="600">QuickAction</text>
+<text x="1119.2" y="208" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:193</text>
+<rect x="1107.2" y="230" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="248" font-size="13" fill="#1e1e1e" font-weight="600">Counter</text>
+<text x="1119.2" y="264" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:240</text>
+<rect x="1107.2" y="286" width="182.4" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="304" font-size="13" fill="#1e1e1e" font-weight="600">TileRow</text>
+<text x="1119.2" y="320" font-size="10.5" fill="#6e6e73">GitHubDashboard.kt:160</text>
+<rect x="1107.2" y="342" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="360" font-size="13" fill="#1e1e1e" font-weight="600">BranchRow</text>
+<text x="1119.2" y="376" font-size="10.5" fill="#6e6e73">GitPanel.kt:232</text>
+<rect x="1107.2" y="398" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="416" font-size="13" fill="#1e1e1e" font-weight="600">BranchesTab</text>
+<text x="1119.2" y="432" font-size="10.5" fill="#6e6e73">BranchesTab.kt:50</text>
+<rect x="1107.2" y="454" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="472" font-size="13" fill="#1e1e1e" font-weight="600">ChangesTab</text>
+<text x="1119.2" y="488" font-size="10.5" fill="#6e6e73">ChangesTab.kt:62</text>
+<rect x="1107.2" y="510" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="528" font-size="13" fill="#1e1e1e" font-weight="600">IdentityBanner</text>
+<text x="1119.2" y="544" font-size="10.5" fill="#6e6e73">GitPanel.kt:311</text>
+<rect x="1107.2" y="566" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="584" font-size="13" fill="#1e1e1e" font-weight="600">NotARepository</text>
+<text x="1119.2" y="600" font-size="10.5" fill="#6e6e73">GitPanel.kt:326</text>
+<rect x="1107.2" y="622" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="640" font-size="13" fill="#1e1e1e" font-weight="600">OperationBanner</text>
+<text x="1119.2" y="656" font-size="10.5" fill="#6e6e73">GitPanel.kt:263</text>
+<rect x="1107.2" y="678" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1119.2" y="696" font-size="13" fill="#1e1e1e" font-weight="600">StashTab</text>
+<text x="1119.2" y="712" font-size="10.5" fill="#6e6e73">StashTab.kt:38</text>
+<rect x="1379.6" y="118" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="136" font-size="13" fill="#1e1e1e" font-weight="600">BranchRow</text>
+<text x="1391.6" y="152" font-size="10.5" fill="#6e6e73">BranchesTab.kt:139</text>
+<rect x="1379.6" y="174" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="192" font-size="13" fill="#1e1e1e" font-weight="600">RemoteCard</text>
+<text x="1391.6" y="208" font-size="10.5" fill="#6e6e73">BranchesTab.kt:98</text>
+<rect x="1379.6" y="230" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="248" font-size="13" fill="#1e1e1e" font-weight="600">SectionTitle</text>
+<text x="1391.6" y="264" font-size="10.5" fill="#6e6e73">BranchesTab.kt:93</text>
+<rect x="1379.6" y="286" width="153.6" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="304" font-size="13" fill="#1e1e1e" font-weight="600">TagRow</text>
+<text x="1391.6" y="320" font-size="10.5" fill="#6e6e73">BranchesTab.kt:185</text>
+<rect x="1379.6" y="342" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="360" font-size="13" fill="#1e1e1e" font-weight="600">ChangeRow</text>
+<text x="1391.6" y="376" font-size="10.5" fill="#6e6e73">ChangesTab.kt:173</text>
+<rect x="1379.6" y="398" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="416" font-size="13" fill="#1e1e1e" font-weight="600">CommitBox</text>
+<text x="1391.6" y="432" font-size="10.5" fill="#6e6e73">ChangesTab.kt:113</text>
+<rect x="1379.6" y="454" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="472" font-size="13" fill="#1e1e1e" font-weight="600">FileMenu</text>
+<text x="1391.6" y="488" font-size="10.5" fill="#6e6e73">ChangesTab.kt:205</text>
+<rect x="1379.6" y="510" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="528" font-size="13" fill="#1e1e1e" font-weight="600">GitSectionHeader</text>
+<text x="1391.6" y="544" font-size="10.5" fill="#6e6e73">GitUi3.kt:28</text>
+<rect x="1379.6" y="566" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="584" font-size="13" fill="#1e1e1e" font-weight="600">RowAction</text>
+<text x="1391.6" y="600" font-size="10.5" fill="#6e6e73">ChangesTab.kt:199</text>
+<rect x="1379.6" y="622" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="640" font-size="13" fill="#1e1e1e" font-weight="600">GitEmptyHint</text>
+<text x="1391.6" y="656" font-size="10.5" fill="#6e6e73">GitUi3.kt:51</text>
+<rect x="1379.6" y="678" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1391.6" y="696" font-size="13" fill="#1e1e1e" font-weight="600">StashRow</text>
+<text x="1391.6" y="712" font-size="10.5" fill="#6e6e73">StashTab.kt:74</text>
+<rect x="1623.2" y="118" width="150" height="44" rx="8" fill="#f5e3db" stroke="#e8590c" stroke-width="1.5"/>
+<text x="1635.2" y="136" font-size="13" fill="#1e1e1e" font-weight="600">StatusBadge</text>
+<text x="1635.2" y="152" font-size="10.5" fill="#6e6e73">ChangesTab.kt:238</text>
+</svg>

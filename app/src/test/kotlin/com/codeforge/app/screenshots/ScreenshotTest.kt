@@ -45,7 +45,7 @@ private const val FRAME_MS = 500L
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class ScreenshotTest {
 
     @get:Rule
@@ -218,4 +218,59 @@ class ScreenshotTest {
             onEvent = {},
         )
     }
+
+    // ---- Projekt-Assistent, KI-Agent ----
+
+    @Test fun projectWizardLight() = shot("project-wizard", false) { Wizard() }
+
+    @Test fun projectWizardDark() = shot("project-wizard", true) { Wizard() }
+
+    @Test fun agentLight() = shot("agent", false) { Agent() }
+
+    @Test fun agentDark() = shot("agent", true) { Agent() }
+
+    @Composable
+    private fun Wizard() {
+        fun template(id: String, label: String, description: String, flutter: Boolean = false) =
+            com.codeforge.core.domain.model.ProjectTemplateDescriptor(
+                id = id,
+                plugin = com.codeforge.core.domain.model.PluginTemplateRef(
+                    pluginId = "com.codeforge.plugin.$id.template", label = label, description = description,
+                    templateDir = "/t/$id", builtin = true, flutter = flutter,
+                ),
+            )
+        com.codeforge.feature.projectwizard.ProjectWizardScreen(
+            state = com.codeforge.feature.projectwizard.ProjectWizardUiState(
+                templatesLoaded = true,
+                openGroups = setOf(com.codeforge.core.domain.model.TemplateGroups.ANDROID_COMPOSE, com.codeforge.core.domain.model.TemplateGroups.OTHER),
+                templates = listOf(
+                    template("compose-activity", "Empty Compose Activity", "Jetpack Compose mit Material 3"),
+                    template("compose-multimodule", "Compose Multi-Module", "Clean Architecture mit :core und :feature"),
+                    template("basic-activity", "Basic Activity", "Toolbar, FAB und Inhaltsbereich"),
+                    template("kotlin-library", "Kotlin/JVM-Bibliothek", "Reines Kotlin ohne Android"),
+                    template("flutter-app", "Flutter-App", "Dart mit Material 3", flutter = true),
+                ),
+            ),
+            onEvent = {},
+        )
+    }
+
+    @Composable
+    private fun Agent() = com.codeforge.feature.agent.AgentScreen(
+        state = com.codeforge.feature.agent.AgentUiState(
+            rootPath = "/storage/emulated/0/CodeForgeMobileProjects/ComposeSamples",
+            items = listOf(
+                com.codeforge.feature.agent.AgentChatItem.User(1, "Füge dem HomeScreen eine Suchleiste hinzu, die die Liste filtert."),
+                com.codeforge.feature.agent.AgentChatItem.ToolCall(2, "c1", "Datei gelesen: ui/HomeScreen.kt", com.codeforge.feature.agent.ToolCallStatus.OK),
+                com.codeforge.feature.agent.AgentChatItem.ToolCall(3, "c2", "Datei geändert: ui/HomeScreen.kt (+18 −2)", com.codeforge.feature.agent.ToolCallStatus.OK),
+                com.codeforge.feature.agent.AgentChatItem.Assistant(4, "Erledigt: `HomeScreen` hat jetzt ein `SearchBar` über der Liste. Der Suchtext liegt im `HomeViewModel` als `StateFlow`, gefiltert wird mit `derivedStateOf`."),
+            ),
+            todos = listOf(
+                com.codeforge.feature.agent.AgentTodo("HomeScreen lesen", "done"),
+                com.codeforge.feature.agent.AgentTodo("Suchleiste und Filter einbauen", "done"),
+                com.codeforge.feature.agent.AgentTodo("Build prüfen", "in_progress"),
+            ),
+        ),
+        onEvent = {},
+    )
 }

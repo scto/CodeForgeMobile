@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem
+  aktuellen Stand; Screenshots aller Bildschirme neu erzeugt, neu dazu Projekt-Assistent und KI-Agent
+  (Screenshot-Tests auf Robolectric-SDK 35), Beispielbild der Composable Map. / Rewritten README (DE/EN) with fresh
+  screenshots.
+- **Vorschläge für eine aufgeräumte Oberfläche** – `docs/design/UI-AUFRAEUMEN.md`: Rail mit fünf Kern-Einträgen,
+  Plugin-Ansichten gesammelt und anheftbar, eine Leiste unter dem Editor je nach Tastatur, Werkzeugleiste mit vier
+  Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
+
 ### Neu / Added
 - **Plugin „Composable Map“** – Visuelle Übersicht aller `@Composable`-Funktionen eines Projekts: Seitenleiste mit
   Aufrufbaum (Wurzeln zuerst, aufklappbar), Suche, Modulfilter und Sprung zur Definition; Export als SVG und PNG

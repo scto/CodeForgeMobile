@@ -1,218 +1,210 @@
-# 🛠️ CodeForge Mobile
-
 <div align="center">
 
-# 🚀 CodeForge Mobile IDE
-### *Native development environment for Android – with an on-device Termux shell*
+<img src="docs/assets/basti.gif" alt="Basti, a pixel-art Golden Retriever wagging his tail" width="96" height="96">
 
-A native Android IDE featuring **Sora Editor**, a **Termux-based shell** (JDK, Android SDK, NDK via `codeforge-env`), **Git (JGit)**, **Language Server Protocol**, **Compose live preview**, a **visual layout designer**, a **plugin store**, and the **UI3 design** (Figma UI3 structure in CodeForge colours).
+# CodeForge Mobile
+
+### A full Android IDE for your phone – editor, terminal, Git, language servers, build and plugins
 
 [![Version](https://img.shields.io/badge/Version-3.15.27-blueviolet.svg?style=for-the-badge)](CHANGELOG.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF.svg?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
-[![Android](https://img.shields.io/badge/Android-AGP_9.5.3-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
-[![Compose](https://img.shields.io/badge/Jetpack_Compose-BOM_2025.09.00-4285F4.svg?style=for-the-badge&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![Design](https://img.shields.io/badge/Design-UI3_(Material_3)-6366F1.svg?style=for-the-badge)](docs/design/UI3-DESIGNSYSTEM.md)
+[![Android](https://img.shields.io/badge/AGP-9.5.3-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
+[![Compose](https://img.shields.io/badge/Compose_BOM-2026.08.00-4285F4.svg?style=for-the-badge&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
+[![Design](https://img.shields.io/badge/Design-UI3-6366F1.svg?style=for-the-badge)](docs/design/UI3-DESIGNSYSTEM.md)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
-[![Build](https://img.shields.io/badge/Build-unverified-orange.svg?style=for-the-badge)](STATUS.md)
 
-[About](#-about-the-project) • [Features](#-key-features) • [Architecture](#-system-architecture) • [Tech Stack](#-tech-stack--libraries) • [Getting Started](#-getting-started) • [Documentation](#-documentation--references) • [🇩🇪 Deutsche Version](README_DE.md)
+[Download](https://github.com/scto/CodeForgeMobile/releases) • [Website](https://scto.github.io/CodeForgeMobile/) • [Plugin store](https://scto.github.io/codeforge-store/) • [User guide](docs/user/Anwenderhandbuch.md) • [🇩🇪 Deutsch](README_DE.md)
 
 </div>
 
-**Website:** [scto.github.io/CodeForgeMobile](https://scto.github.io/CodeForgeMobile/) – App, Store, APT-Repo and documentation in one place.
+CodeForge Mobile is a native Android IDE written in Kotlin and Jetpack Compose. It brings the tools of a desktop
+IDE to phones, tablets and foldables: the Sora code editor with TextMate highlighting, a real Termux shell with JDK,
+Android SDK, NDK and Gradle, Git, language servers, a debugger, Compose preview, a layout designer, an AI agent and a
+plugin system modelled on VS Code – all on the device, no PC required.
 
-**Dedication:** CodeForge Mobile is dedicated to Basti, a male Golden Retriever – [meet him](https://scto.github.io/CodeForgeMobile/basti/) (or in the app: Settings → About Basti).
+*Dedicated to Basti, my Golden Retriever – [meet him](https://scto.github.io/CodeForgeMobile/basti/) (in the app:
+Settings → About Basti).*
 
----
-
-> ⚠️ **Development status:** The code was written without an Android SDK/Gradle run. There is **no verified build yet**; only pure JVM logic (Git, code tools, layout model) is tested. See [STATUS.md](STATUS.md) for details.
-
-## 📌 About the Project
-
-**CodeForge Mobile** is a highly modular integrated development environment (IDE) for Android phones, tablets, and foldables. It follows **Clean Architecture** (UI → Domain → Data), MVI/MVVM, Kotlin coroutines/Flow, and Jetpack Compose with Material 3 in the **UI3 design** (`:libs:ui3-kit`). The UI is adaptive (compact/medium/expanded) and edge-to-edge.
-
-The development environment (shell, JDK, Android SDK, NDK) runs inside a **Termux prefix** at `/data/data/com.codeforge.app/files/usr`; PRoot, rootfs, and multi-distro support have been removed. Because of the bundled Termux modules the project is **GPLv3**.
+> **Status:** active development. Releases are published as pre-releases on
+> [GitHub Releases](https://github.com/scto/CodeForgeMobile/releases); every push to `main` builds a debug APK in CI.
 
 ---
 
 ## 📸 Screenshots
 
+| Start | New project | Setup |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/welcome-dark.png" width="230" alt="Start screen with recent projects"> | <img src="docs/screenshots/project-wizard-light.png" width="230" alt="Project wizard with template groups"> | <img src="docs/screenshots/toolchain-dark.png" width="230" alt="Setup: choose JDK, SDK and NDK versions"> |
+| *Recent projects, workspaces, terminal* | *Templates for Compose, Views, Flutter, Kotlin/JVM* | *JDK, SDK, build tools and NDK in one step* |
+
+| Editor | Problems | AI agent |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/editor-tabs-dark.png" width="230" alt="Editor with tabs"> | <img src="docs/screenshots/build-problems-dark.png" width="230" alt="Bottom panel with build problems"> | <img src="docs/screenshots/agent-light.png" width="230" alt="AI agent with tool calls and plan"> |
+| *Tabs, unsaved marker, folding* | *Clickable errors with filters* | *Reads and edits files, plans, asks before acting* |
+
+| Debugger | Appearance | Theme builder |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/debug-dark.png" width="230" alt="Debug panel"> | <img src="docs/screenshots/appearance-light.png" width="230" alt="Appearance settings with colour schemes"> | <img src="docs/screenshots/theme-builder-dark.png" width="230" alt="Theme builder for your own projects"> |
+| *Call stack, variables, breakpoints* | *App colour schemes from the store* | *Material 3 themes for your apps* |
+
+<details>
+<summary>Light and dark variants of every screen</summary>
+
 | Light | Dark |
 |:---:|:---:|
-| <img src="docs/screenshots/welcome-light.png" width="260" alt="Welcome screen with recent projects (Light)"> | <img src="docs/screenshots/welcome-dark.png" width="260" alt="Welcome screen with recent projects (Dark)"> |
-| *Welcome screen with recent projects* | *Welcome screen with recent projects* |
-| <img src="docs/screenshots/welcome-empty-light.png" width="260" alt="Welcome screen without projects (Light)"> | <img src="docs/screenshots/welcome-empty-dark.png" width="260" alt="Welcome screen without projects (Dark)"> |
-| *Welcome screen without projects* | *Welcome screen without projects* |
-| <img src="docs/screenshots/about-light.png" width="260" alt="About CodeForge Mobile (Light)"> | <img src="docs/screenshots/about-dark.png" width="260" alt="About CodeForge Mobile (Dark)"> |
-| *About CodeForge Mobile* | *About CodeForge Mobile* |
-| <img src="docs/screenshots/theme-builder-light.png" width="260" alt="Theme builder (light preview)"> | <img src="docs/screenshots/theme-builder-dark.png" width="260" alt="Theme builder (dark preview)"> |
-| *Theme builder (project tool)* | *Theme builder (project tool)* |
-| <img src="docs/screenshots/appearance-light.png" width="260" alt="Appearance settings (Light)"> | <img src="docs/screenshots/appearance-dark.png" width="260" alt="Appearance settings (Dark)"> |
-| *Settings → Appearance* | *Settings → Appearance* |
-| <img src="docs/screenshots/editor-folding-dark.png" width="260" alt="Editor with fold markers"> | |
-| *Editor: code folding (fold markers in the gutter)* | |
-| <img src="docs/screenshots/editor-tabs-light.png" width="260" alt="Editor tabs (UI3): ✕ on the active tab, dot for unsaved files (Light)"> | <img src="docs/screenshots/editor-tabs-dark.png" width="260" alt="Editor tabs (UI3): ✕ on the active tab, dot for unsaved files (Dark)"> |
-| *Editor tabs (UI3): ✕ on the active tab, dot for unsaved files* | *Editor tabs (UI3): ✕ on the active tab, dot for unsaved files* |
-| <img src="docs/screenshots/build-problems-light.png" width="260" alt="Bottom panel: Problems with counters and filter chips (Light)"> | <img src="docs/screenshots/build-problems-dark.png" width="260" alt="Bottom panel: Problems with counters and filter chips (Dark)"> |
-| *Bottom panel: Problems with counters and filter chips* | *Bottom panel: Problems with counters and filter chips* |
-| <img src="docs/screenshots/debug-light.png" width="260" alt="Debug panel: call stack, variables, evaluate, breakpoints (Light)"> | <img src="docs/screenshots/debug-dark.png" width="260" alt="Debug panel: call stack, variables, evaluate, breakpoints (Dark)"> |
-| *Debug panel: call stack, variables, evaluate, breakpoints* | *Debug panel: call stack, variables, evaluate, breakpoints* |
-| <img src="docs/screenshots/toolchain-light.png" width="260" alt="Setup: choose SDK, JDK and NDK (Light)"> | <img src="docs/screenshots/toolchain-dark.png" width="260" alt="Setup: choose SDK, JDK and NDK (Dark)"> |
-| *Setup: choose SDK, JDK and NDK* | *Setup: choose SDK, JDK and NDK* |
+| <img src="docs/screenshots/welcome-light.png" width="200" alt="Start (light)"> | <img src="docs/screenshots/welcome-dark.png" width="200" alt="Start (dark)"> |
+| <img src="docs/screenshots/welcome-empty-light.png" width="200" alt="First start (light)"> | <img src="docs/screenshots/welcome-empty-dark.png" width="200" alt="First start (dark)"> |
+| <img src="docs/screenshots/project-wizard-light.png" width="200" alt="Project wizard (light)"> | <img src="docs/screenshots/project-wizard-dark.png" width="200" alt="Project wizard (dark)"> |
+| <img src="docs/screenshots/toolchain-light.png" width="200" alt="Setup (light)"> | <img src="docs/screenshots/toolchain-dark.png" width="200" alt="Setup (dark)"> |
+| <img src="docs/screenshots/editor-tabs-light.png" width="200" alt="Editor (light)"> | <img src="docs/screenshots/editor-tabs-dark.png" width="200" alt="Editor (dark)"> |
+| | <img src="docs/screenshots/editor-folding-dark.png" width="200" alt="Code folding"> |
+| <img src="docs/screenshots/build-problems-light.png" width="200" alt="Problems (light)"> | <img src="docs/screenshots/build-problems-dark.png" width="200" alt="Problems (dark)"> |
+| <img src="docs/screenshots/agent-light.png" width="200" alt="AI agent (light)"> | <img src="docs/screenshots/agent-dark.png" width="200" alt="AI agent (dark)"> |
+| <img src="docs/screenshots/debug-light.png" width="200" alt="Debugger (light)"> | <img src="docs/screenshots/debug-dark.png" width="200" alt="Debugger (dark)"> |
+| <img src="docs/screenshots/appearance-light.png" width="200" alt="Appearance (light)"> | <img src="docs/screenshots/appearance-dark.png" width="200" alt="Appearance (dark)"> |
+| <img src="docs/screenshots/theme-builder-light.png" width="200" alt="Theme builder (light)"> | <img src="docs/screenshots/theme-builder-dark.png" width="200" alt="Theme builder (dark)"> |
+| <img src="docs/screenshots/about-light.png" width="200" alt="About (light)"> | <img src="docs/screenshots/about-dark.png" width="200" alt="About (dark)"> |
+| <img src="docs/screenshots/about-basti-light.png" width="200" alt="About Basti (light)"> | <img src="docs/screenshots/about-basti-dark.png" width="200" alt="About Basti (dark)"> |
 
-> Generated with Compose screenshot tests (Roborazzi + Robolectric, sample data): `./gradlew :app:recordRoborazziDebug`. Fonts and system bars may differ from a real device.
+</details>
 
-## ✨ Key Features
-
-Legend: ✅ implemented (unbuilt) · 🧪 logic JVM-tested · 🟡 partial
-
-### ⚡ 1. Sora Code Editor (`:feature:editor`) 🟡
-* 🔍 Sora editor wrapper for Compose with magnifier, sticky scroll, word wrap, and LSP integration (decorator `LspAwareLanguage`).
-* 🌈 TextMate and Tree-Sitter scaffolding; **grammars and native libs still need to be sourced** (`.agents/agy/01`, `02`).
-* 🧩 Overlays: version hints (`4.0.1 → 4.0.3`) in TOML catalogs with Update/Update All, color swatches next to color values.
-* 🔎 Find & replace (file and project, regex/case/word) 🧪, formatter/highlighter logic 🧪 (`:libs:code-tools`).
-* 🧹 **Unified Code Formatter** 🧪: Single action for document & range formatting across Kotlin, Java, XML, and JSON with 3-tier strategy (LSP → CLI `ktlint`/`google-java-format` with 10s timeout & syntax guard → built-in `CodeFormatter` fallback), `.editorconfig` resolution, format-on-save per language, and cursor/scroll position preservation (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
-* ⚡ **Code Snippets & Live-Templates** 🧪: Keyboard shortcuts (`fun`, `composable`, `fori`, `linearlayout` etc.) in autocompletion, tabstop navigation (`Tab`/`Shift+Tab`/`Esc`), dynamic variable resolution (`$TM_FILENAME`, `$PACKAGE`, `$CLASSNAME`, etc.), pure Kotlin validator with line/column tracking, VS Code JSON import/export, and snippet management UI in Settings (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
-
-### 💻 2. Terminal & Environment (`:feature:terminal`, `:libs:terminal-engine`, `:libs:termux-*`) ✅
-* 🐚 A real Termux shell (vendored from `scto/AndroidIDE`, package `com.codeforge`).
-* 🧰 **`codeforge-env`**: installs JDK 17/21, the Android SDK (`$PREFIX/opt/android-sdk`), cmdline-tools, platform-tools, CMake, and the NDK; the SDK manager is a GUI on top of it.
-* 🚀 Onboarding: intro → permissions → bootstrap → setup script in the terminal.
-
-### 🎨 3. Compose Preview & Layout Designer (`:feature:composepreview`, `:feature:layoutdesigner`)
-* 👁️ Compose live preview for `@Composable` functions 🟡 (Compilation via Termux `kotlinc` process, runtime package via `packCompilerRuntime` as GitHub Release asset, offscreen frame recording via `GraphicsLayer`, see [docs/dev/compose-vorschau.md](docs/dev/compose-vorschau.md), [docs/dev/compose-vorschau.md](docs/dev/compose-vorschau.md), and [docs/dev/compose-vorschau.md](docs/dev/compose-vorschau.md)).
-* ✏️ **Layout designer** ✅🧪: visual editor for Android layout XML with palette, preview (4 device sizes), structure tree, properties, XML tab, undo/redo, and a “Layouts” drawer section. Approximate preview, no drag-and-drop – see [docs/dev/layout-designer.md](docs/dev/layout-designer.md).
-
-### 🚀 4. Project Wizard, Workspace & Template Engine (`:feature:projectwizard`, `:libs:template-engine`, `:core:domain`, `:core:data`) ✅
-* 🧙 2-step wizard with 9 templates (Compose app, empty activity, multi-module, …), typed validation, SAF import; `git init` on project creation.
-* 📁 Standard projects directory on external storage (`/storage/emulated/0/CodeForgeMobileProjects/`), `.cfm/` IDE directory for rotating logs (`cfm-YYYY-MM-DD.log`) & synchronous crash logs (`crash/`), and `<project>/.cfm/cfm.json` workspace persistence with Save-on-Close dialog (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
-
-### 🌿 5. Git (`:feature:git`, `:feature:settings`) ✅🧪
-* 🐙 JGit panel: diff, merge, commit, push/pull, graph, stash, tags, rebase, cherry-pick, revert, reset, amend, blame, hunk-wise staging, conflict editor; settings for name/email/token.
-
-### 🔌 6. Language Server & Plugins (`:libs:lsp-client`, `:libs:plugin-api`) ✅🧪
-* 🔌 LSP client (JSON-RPC) with code completion, hover, formatting, diagnostics, Quick-Fixes/Code Actions, atomic multi-file rename with preview & undo, document outline with fallback, definition & references, and `workspace/applyEdit` response support. See [docs/dev/sprachserver.md](docs/dev/sprachserver.md).
-* 🧩 Plugin API 6 (shared toolchains, tree-sitter grammars from plugins, grouped settings pages, command keywords) on top of API 5 (IDE access via `context.ide()`: commands, event bus, settings, editor, files, Git, navigation, status bar; Compose UIs in UI3; plus API 4 project/build services, previews, activation events, signatures) with eleven VS Code-style code plugins in `code-plugins/` (Markdown, CSV/JSON, SQLite, REST client, project scripts, Gradle tasks, pytest, text tools, session stats, string editor, IDE showcase). Docs: [plugin system](docs/plugins/plugin-system.md), [developer guide](docs/plugins/entwickler-leitfaden.md). Code plugins with `"sandbox": true` run in an isolated process without permissions and can be installed from the store. Declarative plugins (themes, LSP, formatters, grammars, snippets, language packs) in the store with a category tree, tags, ratings and downloads; VS Code extensions via converter (`tool-plugins/scripts/vscode_import.py`). List: [plugin list](docs/plugins/katalog.md).
-
-### 📐 7. Indexing & Dependency Updater (`:libs:indexing-*`, `:libs:dependency-updater-*`) ✅
-* 🔄 Project indexing and version check (TOML catalog or `build.gradle(.kts)` of all modules) with a Dismiss / Ask later / Update dialog.
-
-### 🎭 8. Theme & Design (`:core:designsystem`, `:feature:themebuilder`) ✅
-* 🎨 **UI3 design** across app, terminal and web (compact 48 dp bars, hairlines instead of shadows, `:libs:ui3-kit`; terminal session tabs and key tiles follow the app theme), CodeForge's own color scheme (indigo/cyan from the icon), dynamic color, more color schemes from the store (follow light/dark); **theme builder** for your projects like materialkolor.com (seed color or image, 9 palette styles, contrast, live preview, applies to Compose `ui/theme` and XML `themes.xml`, can also be installed as app color scheme); adaptive layouts and edge-to-edge. The Fluent 2 guide ([FLUENT2_JETPACK_COMPOSE_GUIDE.md](FLUENT2_JETPACK_COMPOSE_GUIDE.md)) is a design direction only and not yet implemented.
-
-### 🌍 9. Centralized Strings (`:core:resources`) ✅🧪
-* 📝 All visible texts in one `strings.xml` (~880 entries), accessed via `Res`/`stringRes`; `TestRes` for JVM tests.
-
-### 🔨 10. Gradle Build, Problems, APK Install & Logcat (`:feature:build`, `:core:data`, `:core:domain`) ✅🧪
-* 📦 On-device Gradle build execution via Termux process (`./gradlew <task> --console=plain`) and Android Foreground Service.
-* 📜 Live streaming console output with 20,000-line ring buffer (`CircularLineBuffer`), auto-scroll, search, copy, clear, and colored syntax.
-* 🚨 Clickable "Problems" tab (`BuildProblem`) parsing Kotlin, Java javac multi-line, AAPT2, and Gradle execution errors; direct jump to `line:column` in the editor via `OpenFileRequestBridge`.
-* 📲 One-tap APK installation via Android `PackageInstaller` session and direct app launching; "Build & Run" (`StartBuildAndRun`), auto-launch option, ABI-split matching, self-update protection, and signing conflict resolution (see [docs/apk/APK-Dokumentation.md](docs/apk/APK-Dokumentation.md)).
-* 📋 Integrated Logcat viewer with filtering by log level, package, tag, and query; crash grouping and clickable stack traces navigating straight into Sora Editor; support for 3 log sources (`OWN_PROCESS`, `READ_LOGS_PERMISSION`, and `ADB_LOOPBACK`) with clear permission instructions (see [docs/user/Anwenderhandbuch.md](docs/user/Anwenderhandbuch.md)).
-
-### 🔐 11. Keystore Management & Release Signing (`:feature:signing`, `:core:domain`, `:core:data`) ✅🧪
-* 🔑 Manage keystores stored securely in private app storage (`filesDir/keystores/`), encrypted passwords in `SecretStorage` via AES-256-GCM.
-* 🛡️ Zero argument leakage: passwords passed exclusively via child process environment variables (`-storepass:env`, `--ks-pass env:`).
-* 🛠️ Creation via `keytool -genkeypair` (PKCS12, RSA 4096 / EC) with live password strength meter, import with pre-validation via `keytool -list`, and export with loss warning.
-* ✍️ APK signing via `apksigner sign` (v1–v4 schemes) and automatic verification (`apksigner verify --print-certs`), SHA-1/SHA-256 fingerprint copying, debug key detection.
-* 📦 Gradle build signing integration setting temporary `CODEFORGE_KEYSTORE_*` variables and copy-ready `signingConfigs` block. See [docs/dev/Signing.md](docs/dev/Signing.md).
+Generated with Compose screenshot tests (Roborazzi + Robolectric, sample data, English locale):
+`./gradlew :app:recordRoborazziDebug --tests '*ScreenshotTest*'`. Fonts and system bars differ slightly from a real
+device.
 
 ---
 
-## 🏗️ System Architecture
+## ✨ Features
 
-44 Gradle modules with a strict dependency direction (`:feature:*` → only `:core:*`/`:libs:*-api`; feature modules do not know each other, communication goes through bridges in `:core:navigation`):
+**Editor** – Sora editor (own fork with code folding), TextMate grammars and themes from plugins, tabs, find and replace across files and workspace folders, snippets and live templates, formatter (language server →
+ktlint/google-java-format → built-in), outline, magnifier, sticky scroll, symbol keys above the keyboard.
+
+**Language servers** – completion, hover, diagnostics, quick fixes, rename across files with preview, definition,
+references and document outline. Servers for Kotlin, Java, XML, Python, TypeScript, Rust, Go, C/C++, Dart and many
+more come as store plugins and install their programs automatically.
+
+**Terminal and toolchain** – a real Termux shell (`com.codeforge.app` prefix) and optionally Ubuntu via PRoot.
+`codeforge-env` installs JDK 17/21/25, Android SDK platforms, build tools, NDK, CMake and Gradle; the SDK manager
+and package manager are graphical front ends that follow the selected environment.
+
+**Build, run and debug** – Gradle builds on the device with live output, a problems tab that jumps to the line,
+one-tap APK install and launch, Logcat with crash grouping, keystore management and APK signing, and a debugger with
+breakpoints, call stack, variables and expression evaluation.
+
+**Git** – JGit panel with staging per hunk, commit, push/pull, branches, stash, tags, rebase, cherry-pick, blame,
+conflict editor, GitHub login and repository selection in multi-root workspaces.
+
+**Workspaces** – modelled on VS Code: `.code-workspace`-style workspace files with several folders, settings per
+user/workspace/folder, tasks and launch configurations, profiles, workspace trust and per-folder editor settings.
+
+**AI agent** – chat with tool calls that read, search and edit project files, plans with to-dos, approval modes
+(ask/auto/plan), MCP servers and skills (installable from Git repositories, marketplaces or ZIP archives).
+
+**Design tools** – Compose preview, visual layout designer for XML layouts, Asset Studio (icons and drawables),
+theme builder for Material 3 themes (seed colour or image, Compose and XML output), module maker.
+
+**Design** – the whole app follows the [UI3 design system](docs/design/UI3-DESIGNSYSTEM.md) (`:libs:ui3-kit`):
+compact 48 dp bars, hairlines instead of shadows, CodeForge colours, light/dark, dynamic colour and store colour
+schemes. Suggestions for a calmer workspace: [docs/design/UI-AUFRAEUMEN.md](docs/design/UI-AUFRAEUMEN.md).
+
+---
+
+## 🧩 Plugins
+
+The plugin system is modelled on VS Code: declarative plugins (colour schemes, grammars, snippets, language servers,
+formatters, tools, project templates) and code plugins in Kotlin with their own Compose UI (sidebar views, tool
+windows, editor views, status bar, commands, menus, key bindings, settings pages). Code plugins either run in the app
+process or, with `"sandbox": true`, in an isolated process.
+
+| Kind | In this repo | Examples |
+|---|---:|---|
+| Code plugins (`code-plugins/`) | 60 | Git Graph, GitLens, Error Lens, Todo Tree, REST client, Hex editor, Composable Map |
+| Tool, language server and formatter plugins (`tool-plugins/`) | 60 | AGP 9 migration, Kotlin/Java/Python/Rust language servers, ktlint |
+| Colour schemes (`theme-plugins/`, `textmate-plugins/`) | 31 | Dracula, Catppuccin, Ayu, One Dark |
+| Terminal colour schemes (`terminal-plugins/`) | 11 | Solarized, Gruvbox |
+| Project templates (`project-templates/`) | 39 | Compose, multi-module, Flutter, plugin templates |
+
+Every plugin has its own README with features, usage, settings, requirements and permissions – generated from its
+`plugin.json` by `python3 scripts/generate_plugin_readmes.py` and shown in the store as the long description.
+Developer docs: [plugin system](docs/plugins/plugin-system.md), [developer guide](docs/plugins/entwickler-leitfaden.md),
+[UI3 for plugins](docs/plugins/oberflaechen-ui3.md), [catalogue](docs/plugins/katalog.md).
+
+**New: Composable Map** – maps every `@Composable` of a project and exports the overview as SVG and PNG
+([README](code-plugins/composable-map/README.md)). Example for `feature/git` of this repository:
+
+<img src="docs/screenshots/composable-map-feature-git.svg" alt="Composable Map of feature/git: columns from screens to small building blocks, one curve per call" width="100%">
+
+---
+
+## 🏗️ Architecture
+
+Clean Architecture (UI → Domain → Data), MVI per screen with immutable UI states, Kotlin coroutines and Flow, Hilt,
+Proto DataStore and Gradle convention plugins. About 130 Gradle modules:
 
 ```text
-CodeForgeMobile/
-├── app/                          # Entry point, Hilt, navigation, workspace/drawer
-├── build-logic/                  # Convention plugins
-├── core/
-│   ├── common/ data/ datastore/  # Utilities · repositories · Proto DataStore
-│   ├── designsystem/ ui/         # Theme (Material 3 + UI3) · WidthClass/Compose helpers
-│   ├── domain/ navigation/       # UseCases/models · bridges
-│   ├── resources/ testing/       # Central strings · test helpers
-├── feature/
-│   ├── build/ composepreview/ dependencyupdates/ editor/ filetree/ git/
-│   ├── layoutdesigner/ modulemaker/ onboarding/ plugins/ projectwizard/
-│   └── sdkmanager/ search/ settings/ terminal/ themebuilder/ welcome/
-├── libs/
-│   ├── code-tools/               # Format, search, module maker (pure JVM)
-│   ├── indexing-api|impl/ dependency-updater-api|impl/
-│   ├── lsp-client/ plugin-api/ gradle-tooling-bridge/ template-engine/
-│   ├── terminal-engine/          # Termux integration, `codeforge-env`
-│   └── termux-emulator|view|shared|app/   # Vendored, GPLv3
-├── .agents/agy/                    # Tasks for the AI coding agent agy
-├── docs/                         # Architecture, features, `sub/` with Termux/license documents
-├── code-plugins/                 # Code plugins (API 4, sideload)
-└── examples/                     # Example plugins of the guide
+app/                 entry point, navigation, workspace (rail, panels, editor tabs, bottom panel)
+core/                domain, data, datastore, designsystem, ui, resources (strings in 6 languages), navigation
+feature/             26 features: editor, filetree, terminal, git, agent, search, build, debug, sdkmanager,
+                     projectwizard, settings (incl. store), plugins, themebuilder, layoutdesigner, assetstudio …
+libs/                31 engines without screens: terminal-engine, lsp-client, plugin-api/-impl/-sandbox,
+                     ui3-kit, agent, gradle-tooling-bridge, code-tools, termux-* (vendored, GPLv3) …
+code-plugins/        bundled code plugins (Kotlin, Compose)
+tool-plugins/ theme-plugins/ textmate-plugins/ terminal-plugins/ project-templates/   declarative plugins
+lsp-servers/         own language servers in Rust (AIDL, .properties, logs, Smali)
+store-site/          plugin store (catalogue, web store, publishing)
 ```
 
----
-
-## 🛠️ Tech Stack & Libraries
-
 | Category | Technology | Version |
-| :--- | :--- | :--- |
-| Language | Kotlin | `2.2.21` |
-| Build | Gradle / AGP / KSP | `9.9.4` / `9.5.3` / `2.3.15` |
-| UI | Jetpack Compose BOM / Material 3 Adaptive | `2025.09.00` / `1.1.0` |
-| DI | Dagger Hilt | `2.56.2` |
-| Persistence | Proto DataStore / Protobuf | `1.1.1` / `3.25.3` |
-| Editor | Rosemoe Sora-Editor (`editor`, `language-textmate`, `language-treesitter`) | `0.23.4` |
-| Git | Eclipse JGit | `6.10.0` |
-| LSP | Eclipse LSP4J | `0.24.0` |
-| File tree | Bonsai | `1.2.0` |
-| SDK | minSdk / targetSdk / compileSdk | `26` / `35` / `36` |
-| Quality | ktlint plugin / detekt | `14.2.0` / `2.0.0-alpha.5` |
-
-> Versions come from `gradle/libs.versions.toml`; some are **not yet verified against Maven/Google** (see [STATUS.md](STATUS.md)).
+|---|---|---|
+| Language | Kotlin | 2.2.21 |
+| Build | Gradle / AGP / KSP | 9.9.4 / 9.5.3 / 2.3.15 |
+| UI | Jetpack Compose BOM, Material 3 | 2026.08.00 |
+| DI | Hilt | 2.59.2 |
+| Editor | Sora Editor (fork `codeforgemobile-sora-editor`) | 0.24.7-cfm.1 |
+| Git | Eclipse JGit | 6.10.0 |
+| SDK | minSdk / targetSdk / compileSdk | 26 / 28 (Termux exec) / 37 |
+| Quality | detekt / ktlint / Roborazzi | 2.0.0-alpha.5 / 14.2.0 / 1.81.0 |
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting started
 
-### Prerequisites
-* **Android Studio** (current) with Android SDK platform 36
-* **JDK 17** or 21
-* Device/emulator running Android 8.0 (API 26) or newer
+**Use the app:** download the APK from [Releases](https://github.com/scto/CodeForgeMobile/releases), install it on
+Android 8.0 or newer and follow the setup (permissions → environment → choose JDK/SDK/NDK). The app updates itself
+from `update.json`.
 
-### Build
+**Build it yourself:**
+
 ```bash
 git clone https://github.com/scto/CodeForgeMobile.git
 cd CodeForgeMobile
-./gradlew :app:assembleDebug     # never run so far – expect errors
-./gradlew ktlintCheck
-./gradlew detekt                 # Gate: neue Verstöße brechen ab; Regeln config/detekt/detekt.yml, Bestand config/detekt/baseline/
+./gradlew :app:assembleDebug
+./gradlew detekt                                   # quality gate (config/detekt)
+./gradlew :code-plugins:<name>:packagePlugin       # build a code plugin → code-plugins/out/<name>/
 ```
 
-### Termux Bootstrap & Large Packages (`> 30 MiB`)
-The app needs a bootstrap built for `com.codeforge.app`. Build and publish it with `build_codeforge_repo.sh` ([guide](build_codeforge_repo.md)); the GPG passphrase is read from the `CODEFORGE_GPG_PASSPHRASE` environment variable.
-
-Packages exceeding the threshold defined in `apt-limits.conf` (`> 30 MiB`, such as `gradle`, `openjdk-*`, `*-source`, `libllvm`) are automatically split out by `.github/workflows/build-bootstrap-repo.yml` into the `large-packages` GitHub Release to stay well within GitHub Pages' 1 GB repository size limit and listed in `<apt-url>/large-packages.txt` (with detached signature `large-packages.txt.asc`). On the device, `codeforge-env` (`install_repo_pkg` / `pkg_install`, e.g. `codeforge-env pkg openjdk-17` or `codeforge-env setup --gradle`) transparently downloads these `.deb` assets from `https://github.com/`, verifies their SHA-256 checksum, and installs them via `apt install -y`. See [docs/infra/bootstrap-workflow.md](docs/infra/bootstrap-workflow.md#große-pakete--30-mib--release-assets--seitenlimit) for details.
+Requirements: JDK 21, Android SDK platform 37. The Termux bootstrap for the `com.codeforge.app` prefix comes from
+the APT repository [terminal-packages-codeforge](https://github.com/scto/terminal-packages-codeforge)
+([guide](build_codeforge_repo.md)).
 
 ---
 
-## 📚 Documentation & References
+## 📚 Documentation
 
-* 📊 [STATUS.md](STATUS.md) – implemented and open features
-* 📜 [CHANGELOG.md](CHANGELOG.md) – release history
-* 🤖 [.agents/agy/README.md](.agents/agy/README.md) – verification and implementation tasks (01–16)
-* 🏛️ [docs/dev/architektur-entscheidungen.md](docs/dev/architektur-entscheidungen.md), [docs/dev/termux-integration.md](docs/dev/termux-integration.md)
-* 🧱 [docs/dev/build-logic.md](docs/dev/build-logic.md), [docs/dev/strings-und-ressourcen.md](docs/dev/strings-und-ressourcen.md), [docs/dev/modul-pflichtdateien.md](docs/dev/modul-pflichtdateien.md)
-* 📱 [docs/dev/adaptive-layouts.md](docs/dev/adaptive-layouts.md), [docs/dev/layout-designer.md](docs/dev/layout-designer.md)
-* ✍️ [docs/dev/editor-werkzeuge-git.md](docs/dev/editor-werkzeuge-git.md), [docs/dev/editor-sora-bonsai.md](docs/dev/editor-sora-bonsai.md), [docs/dev/indexierung-und-updater.md](docs/dev/indexierung-und-updater.md), [docs/dev/projekt-assistent.md](docs/dev/projekt-assistent.md)
-* 🐧 [docs/sub/TERMUX-PORTING.md](docs/sub/TERMUX-PORTING.md), [libs/terminal-engine/BOOTSTRAP.md](libs/terminal-engine/BOOTSTRAP.md), [docs/sub/NOTICE.md](docs/sub/NOTICE.md)
-* 🎨 [FLUENT2_JETPACK_COMPOSE_GUIDE.md](FLUENT2_JETPACK_COMPOSE_GUIDE.md), [Flutter.md](Flutter.md) (Flutter setup under Termux, notes)
+* [User guide](docs/user/Anwenderhandbuch.md) and [website](https://scto.github.io/CodeForgeMobile/)
+* [CHANGELOG.md](CHANGELOG.md) · [STATUS.md](STATUS.md)
+* Design: [UI3 design system](docs/design/UI3-DESIGNSYSTEM.md), [migration plan](docs/design/UI3-MIGRATIONSPLAN.md),
+  [cleaner UI proposals](docs/design/UI-AUFRAEUMEN.md)
+* Development: [architecture decisions](docs/dev/architektur-entscheidungen.md),
+  [configuration files](docs/dev/konfigurationsdateien.md), [workspace concept](docs/dev/workspace-konzept.md),
+  [language servers](docs/dev/sprachserver.md), [Termux integration](docs/dev/termux-integration.md)
+* Plugins: [plugin system](docs/plugins/plugin-system.md), [API reference](docs/plugins/api-referenz.md),
+  [store](docs/store.md)
 
 ---
 
 ## 📄 License
 
-**GNU GPL v3** – see [LICENSE](LICENSE); Termux provenance and consequences in [docs/sub/NOTICE.md](docs/sub/NOTICE.md) and [docs/sub/LICENSE.termux](docs/sub/LICENSE.termux).
+**GNU GPL v3** – see [LICENSE](LICENSE). Termux provenance and consequences: [docs/sub/NOTICE.md](docs/sub/NOTICE.md).
 
----
-
-<div align="center">
-  <sub>Built with ❤️ for the mobile developer community.</sub>
-</div>
+<div align="center"><sub>Built with ❤️ for developers who code on the go.</sub></div>
