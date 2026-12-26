@@ -114,6 +114,11 @@ internal class AgentSkillsController(
                 is SkillInstallResult.Installed ->
                     AgentSkillsState(message = (if (result.replaced) "Aktualisiert: " else "Installiert: ") + result.skill.name)
                 is SkillInstallResult.Failed -> AgentSkillsState(message = result.reason, messageIsError = true)
+                is SkillInstallResult.Batch -> AgentSkillsState(
+                    message = "Installiert: ${result.installed.size} Skills (" + result.installed.joinToString { it.skill.name } + ")" +
+                        if (result.failed.isEmpty()) "" else "\nNicht installiert: " + result.failed.joinToString("; "),
+                    messageIsError = result.failed.isNotEmpty() && result.installed.isEmpty(),
+                )
             }
             refresh(next)
         }
@@ -152,7 +157,7 @@ internal fun AgentSkillsDialog(state: AgentSkillsState, onEvent: (AgentUiEvent) 
             Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), verticalAlignment = Alignment.CenterVertically) {
                 CfPrimaryButton(
                     stringRes(R.string.agent_skills_install_file),
-                    { picker.launch(arrayOf("application/zip", "application/octet-stream", "text/markdown", "text/plain")) },
+                    { picker.launch(arrayOf("application/zip", "application/octet-stream", "text/markdown", "text/plain", "application/json")) },
                     enabled = !state.busy,
                 )
             }
@@ -173,7 +178,7 @@ internal fun AgentSkillsDialog(state: AgentSkillsState, onEvent: (AgentUiEvent) 
                         onEvent(AgentSkillsEvent.InstallUrl(url))
                         url = ""
                     },
-                    enabled = !state.busy && url.startsWith("https://"),
+                    enabled = !state.busy && url.trim().startsWith("https://"),
                 )
             }
             state.message?.let {

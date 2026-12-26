@@ -54,9 +54,12 @@ class SkillInstallerTest {
         assertTrue(installer.installBytes(zip("../evil/SKILL.md" to skillMd)) is SkillInstallResult.Failed)
         assertFalse(File(root.parentFile, "evil").exists())
         assertTrue(installer.installBytes(zip("readme.txt" to "nix")) is SkillInstallResult.Failed)
-        assertTrue(installer.installBytes(zip("a/SKILL.md" to skillMd, "b/SKILL.md" to skillMd)) is SkillInstallResult.Failed)
+        // Zweimal derselbe Name: einer wird installiert, der andere als doppelt gemeldet.
+        val dup = installer.installBytes(zip("a/SKILL.md" to skillMd, "b/SKILL.md" to skillMd)) as SkillInstallResult.Batch
+        assertEquals(1, dup.installed.size)
+        assertEquals(1, dup.failed.size)
         assertTrue(installer.installMarkdown("") is SkillInstallResult.Failed)
-        assertTrue(installer.installed().isEmpty())
+        assertEquals(listOf("code-review"), installer.installed().map { it.name })
     }
 
     @Test
@@ -65,5 +68,30 @@ class SkillInstallerTest {
         assertTrue(installer.remove("code-review"))
         assertFalse(installer.remove("code-review"))
         assertTrue(installer.installed().isEmpty())
+    }
+
+    private fun skill(name: String) = """
+        |---
+        |name: $name
+        |description: Test $name
+        |---
+        |Text
+        |
+    """.trimMargin()
+
+    @Test
+    fun installsRepositoryArchive() {
+        val bytes = zip(
+            "repo-main/README.md" to "x",
+            "repo-main/plugins/a/skills/one/SKILL.md" to skill("one"),
+            "repo-main/plugins/a/skills/one/examples/inner/SKILL.md" to skill("inner"),
+            "repo-main/plugins/b/skills/two/SKILL.md" to skill("two"),
+            "repo-main/skills/three/SKILL.md" to skill("three"),
+        )
+        val all = installer.installArchive(bytes) as SkillInstallResult.Batch
+        assertEquals(setOf("one", "two", "three"), all.installed.map { it.skill.name }.toSet())
+        assertTrue(File(root, "one/examples/inner/SKILL.md").isFile)
+        val only = installer.installArchive(bytes, listOf("plugins/b")) as SkillInstallResult.Installed
+        assertEquals("two", only.skill.name)
     }
 }

@@ -3532,7 +3532,6 @@
     <string name="agent_skills_hint">Skills are instructions (SKILL.md) the agent loads for matching tasks. Project skills live in .codeforge/skills or .claude/skills; installed skills apply to all projects. Tap a skill to use it in your next request.</string>
     <string name="agent_skills_install_file">Install from file</string>
     <string name="agent_skills_install_url">Install from address</string>
-    <string name="agent_skills_url_hint">https://… (ZIP, .skill or SKILL.md)</string>
     <string name="agent_skills_empty">No skills</string>
     <string name="agent_skills_empty_hint">Install a skill from a file or an address.</string>
     <string name="agent_skills_source_project">Project</string>
@@ -3991,4 +3990,5 @@
     <string name="ws_trust_text">This workspace can start programs: its own tool paths, language server commands or tasks. In restricted mode they stay off until you trust it (palette: Workspace: trust).</string>
     <string name="ws_trust_yes">Trust</string>
     <string name="ws_trust_no">Stay restricted</string>
+    <string name="agent_skills_url_hint">https://… (Git repo, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
 </resources>

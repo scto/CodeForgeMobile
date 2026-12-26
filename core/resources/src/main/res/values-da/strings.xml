@@ -3392,7 +3392,6 @@
     <string name="agent_skills_hint">Skills er instruktioner (SKILL.md) agent belastninger for matching opgaver. Projekt færdigheder lever i .codeforge/færdigheder eller .claude/færdigheder; installerede færdigheder gælder for alle projekter. Tryk på en færdighed til at bruge det i din næste anmodning.</string>
     <string name="agent_skills_install_file">Installer fra fil</string>
     <string name="agent_skills_install_url">Installer fra adresse</string>
-    <string name="agent_skills_url_hint">https://… (ZIP, .skill eller SKILL.md)</string>
     <string name="agent_skills_empty">Ingen færdigheder</string>
     <string name="agent_skills_empty_hint">Installer en færdighed fra en fil eller en adresse.</string>
     <string name="agent_skills_source_project">Projekt</string>
@@ -3851,4 +3850,5 @@
     <string name="ws_trust_text">Dette arbejdsområde kan starte programmer: egne værktøjsstier, sprogserver-kommandoer eller opgaver. I begrænset tilstand forbliver de slået fra, indtil du stoler på det.</string>
     <string name="ws_trust_yes">Hav tillid</string>
     <string name="ws_trust_no">Forbliv begrænset</string>
+    <string name="agent_skills_url_hint">https://… (Git-repo, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
 </resources>

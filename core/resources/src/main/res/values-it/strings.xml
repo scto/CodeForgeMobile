@@ -3367,7 +3367,6 @@
     <string name="agent_skills_hint">Le abilità sono istruzioni (SKILL.md) i carichi dell\'agente per le attività corrispondenti. Le abilità del progetto vivono in .codeforge/skills o .claude/skills; le abilità installate si applicano a tutti i progetti. Toccare una abilità per usarlo nella vostra prossima richiesta.</string>
     <string name="agent_skills_install_file">Installa dal file</string>
     <string name="agent_skills_install_url">Installa dall\'indirizzo</string>
-    <string name="agent_skills_url_hint">https://… (ZIP, .skill o SKILL.md)</string>
     <string name="agent_skills_empty">Nessuna abilità</string>
     <string name="agent_skills_empty_hint">Installare un\'abilità da un file o un indirizzo.</string>
     <string name="agent_skills_source_project">Progetto</string>
@@ -3825,4 +3824,5 @@
     <string name="ws_trust_text">Quest\'area può avviare programmi: percorsi degli strumenti, comandi dei server di linguaggio o attività. In modalità limitata restano disattivati finché non la consideri attendibile.</string>
     <string name="ws_trust_yes">Considera attendibile</string>
     <string name="ws_trust_no">Resta limitato</string>
+    <string name="agent_skills_url_hint">https://… (repo Git, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
 </resources>

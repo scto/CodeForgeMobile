@@ -12,6 +12,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **KI-Agent: Skills aus Repositorys, Marketplaces und Sammelarchiven** – Skills lassen sich jetzt auch aus
+  Git-Repositorys (GitHub, GitLab, Codeberg/Gitea, Bitbucket; auch `…/tree/<zweig>/<ordner>`, geladen als Archiv),
+  aus `marketplace.json`/`plugin.json` bzw. Listen mit `plugins` (Format von Claude Code; relative und
+  GitHub-/Git-Quellen) und aus ZIP-Archiven mit vielen Skills in Unterordnern installieren. Jeder Ordner mit
+  `SKILL.md` wird ein Skill; die Meldung nennt alle installierten und nicht installierbaren Einträge. / Agent skills
+  from git repositories, marketplace/plugin manifests and multi-skill archives.
+
+### Neu / Added
 - **Workspace nach VS-Code-Vorbild abgeschlossen** – Suche und Ersetzen über alle Workspace-Ordner; Git mit Auswahl je
   Repository; „Terminal hier öffnen“ und Ordner zum Workspace hinzufügen/entfernen im Kontextmenü des Dateibaums;
   Workspace-Vertrauen mit eingeschränktem Modus (Werkzeugpfade, Sprachserver-Kommandos und Aufgaben fremder Workspaces

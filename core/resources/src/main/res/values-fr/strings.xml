@@ -3381,7 +3381,6 @@
     <string name="agent_skills_hint">Compétences sont des instructions (SKILL.md) l\'agent charge pour les tâches correspondantes. Compétences du projet vivent dans .codeforge/compétences ou .claude/compétences; compétences installées s\'appliquent à tous les projets. Tapez une compétence pour l\'utiliser dans votre prochaine demande.</string>
     <string name="agent_skills_install_file">Installer à partir du fichier</string>
     <string name="agent_skills_install_url">Installer à partir de l\'adresse</string>
-    <string name="agent_skills_url_hint">https://… (ZIP, .skill ou SKILL.md)</string>
     <string name="agent_skills_empty">Pas de compétences</string>
     <string name="agent_skills_empty_hint">Installez une compétence à partir d\'un fichier ou d\'une adresse.</string>
     <string name="agent_skills_source_project">Projet</string>
@@ -3839,4 +3838,5 @@
     <string name="ws_trust_text">Cet espace peut lancer des programmes : chemins d\'outils, commandes de serveurs de langage ou tâches. En mode restreint, ils restent désactivés jusqu\'à ce que vous lui fassiez confiance.</string>
     <string name="ws_trust_yes">Faire confiance</string>
     <string name="ws_trust_no">Rester en mode restreint</string>
+    <string name="agent_skills_url_hint">https://… (dépôt Git, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
 </resources>
