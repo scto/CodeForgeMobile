@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Plugin-Voraussetzungen unter Ubuntu** – Programme, die Ubuntu anders nennt oder gar nicht paketiert, werden jetzt
+  automatisch richtig installiert: `openssh` → openssh-client, `librsvg` → librsvg2-bin, `sqlite` → sqlite3,
+  `android-tools` → adb; `ruff`, `taplo`, `marksman`, `neocmakelsp` aus dem neuesten GitHub-Release der Projekte
+  (passend zur Architektur); Rust über rustup (stable mit rustfmt, clippy, rust-analyzer), Dart als offizielles SDK,
+  Flutter stable aus Git. Fehlt ein Paket ganz, nennt die Meldung den Grund. / Plugin requirements install correctly
+  under Ubuntu (name mapping, upstream releases, rustup, Dart/Flutter SDKs).
+
 ## [3.15.27] - 2026-12-25
 
 ### Behoben / Fixed

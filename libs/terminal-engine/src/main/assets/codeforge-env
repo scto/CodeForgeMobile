@@ -1776,8 +1776,100 @@ if [ "$CF_DISTRO" = ubuntu ]; then
       ninja) printf 'ninja-build' ;;
       xz-utils|coreutils|curl|git|zip|unzip|tar|jq|cmake|clang|make|p7zip|wget|file) printf '%s' "$1" ;;
       p7zip-full) printf 'p7zip-full' ;;
+      # Termux-Namen, die in Ubuntu anders heißen
+      openssh) printf 'openssh-client' ;;
+      librsvg) printf 'librsvg2-bin' ;;
+      sqlite) printf 'sqlite3' ;;
+      android-tools) printf 'adb' ;;
       *) printf '%s' "$1" ;;
     esac
+  }
+
+  # Architektur als Namensteil in Release-Dateien (aarch64/arm64, x86_64/x64 …)
+  arch_pattern() {
+    case "$(dpkg --print-architecture 2>/dev/null || uname -m)" in
+      arm64|aarch64) printf 'aarch64|arm64' ;;
+      amd64|x86_64) printf 'x86_64|amd64|x64' ;;
+      armhf|armv7l) printf 'armv7|armhf|arm-' ;;
+      *) uname -m ;;
+    esac
+  }
+
+  # Programm aus dem neuesten GitHub-Release installieren (für Werkzeuge, die Ubuntu nicht paketiert):
+  # passende Linux-Datei für die Architektur wählen (glibc vor musl), entpacken, nach /usr/local/bin legen.
+  install_gh_tool() { # repo programm
+    local repo=$1 bin=$2 arch asset url f dir found
+    command -v jq >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends jq >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1
+    arch=$(arch_pattern)
+    asset=$(gh_api "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null | jq -r '.assets[] | .name + "\t" + .browser_download_url' 2>/dev/null \
+      | grep -iE "linux" | grep -iE "($arch)" | grep -viE '\.(sha256|sha512|sig|asc|deb|rpm|vsix|apk)([[:space:]]|$)|sha256sum' \
+      | awk -F'\t' '{ score = ($1 ~ /musl/) ? 1 : 0; print score "\t" $0 }' | sort -n | cut -f2- | head -n1)
+    [ -n "$asset" ] || { err "$bin: keine Linux-Datei für $(uname -m) im neuesten Release von $repo"; return 1; }
+    url=${asset#*$'\t'}; f="$TMP/${asset%%$'\t'*}"
+    progress 5 "$bin aus $repo"
+    download "$url" "$f" 5 80 || return 1
+    dir="$TMP/gh-$bin"; rm -rf "$dir"; mkdir -p "$dir"
+    case "$f" in
+      *.tar.gz|*.tgz|*.tar.xz|*.tar.zst|*.zip) extract "$f" "$dir/x" 0 || return 1
+        found=$(find "$dir/x" -type f -name "$bin" | head -n1) ;;
+      *.gz) gunzip -c "$f" >"$dir/$bin" || return 1; found="$dir/$bin" ;;
+      *) found="$f" ;;
+    esac
+    [ -n "$found" ] && [ -f "$found" ] || { err "$bin nicht im Archiv gefunden"; return 1; }
+    install -m 755 "$found" "/usr/local/bin/$bin" || return 1
+    rm -rf "$dir" "$f"
+    ok "$bin installiert ($repo)"
+  }
+
+  # Rust über rustup (aktuelles stable mit rustfmt, clippy, rust-analyzer); Ubuntus Pakete sind alt und
+  # rust-analyzer fehlt. Programme als Wrapper in /usr/local/bin, damit sie ohne passendes HOME laufen und die
+  # App sie auch von außen (Rootfs-Pfad) findet.
+  install_rust_toolchain() {
+    local triple init w
+    case "$(uname -m)" in aarch64|arm64) triple=aarch64-unknown-linux-gnu ;; x86_64) triple=x86_64-unknown-linux-gnu ;; armv7l) triple=armv7-unknown-linux-gnueabihf ;; *) err "Rust: Architektur $(uname -m) nicht unterstützt"; return 1 ;; esac
+    DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends gcc libc6-dev ca-certificates >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1 || true
+    init="$TMP/rustup-init"
+    progress 5 "rustup ($triple)"
+    download "https://static.rust-lang.org/rustup/dist/$triple/rustup-init" "$init" 5 20 || return 1
+    chmod +x "$init"
+    progress 30 "Rust stable installieren …"
+    RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo "$init" -y --no-modify-path --profile minimal \
+      --component rustfmt,clippy,rust-analyzer >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1 || { err "rustup fehlgeschlagen"; return 1; }
+    rm -f "$init"
+    for w in cargo rustc rustup rustfmt cargo-fmt cargo-clippy clippy-driver rust-analyzer rustdoc; do
+      [ -e "/usr/local/cargo/bin/$w" ] || continue
+      printf '#!/bin/sh\nexport RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo\nexec /usr/local/cargo/bin/%s "$@"\n' "$w" >"/usr/local/bin/$w"
+      chmod 755 "/usr/local/bin/$w"
+    done
+    ok "Rust installiert ($(/usr/local/bin/rustc --version 2>/dev/null))"
+  }
+
+  # Dart-SDK (offizielles ZIP) und Flutter (stable aus Git; für Linux/arm64 gibt es kein fertiges Archiv).
+  install_dart_sdk() {
+    local a zip
+    case "$(uname -m)" in aarch64|arm64) a=arm64 ;; x86_64) a=x64 ;; armv7l) a=arm ;; *) err "Dart: Architektur nicht unterstützt"; return 1 ;; esac
+    zip="$TMP/dartsdk.zip"
+    progress 5 "Dart-SDK ($a)"
+    download "https://storage.googleapis.com/dart-archive/channels/stable/release/latest/sdk/dartsdk-linux-$a-release.zip" "$zip" 5 80 || return 1
+    extract "$zip" "$OPT_DIR/codeforge/dart-sdk" 1 || return 1
+    # Relativ, damit die App den Verweis auch von außen (Rootfs-Pfad) auflösen kann.
+    ln -sfn ../../..$OPT_DIR/codeforge/dart-sdk/bin/dart /usr/local/bin/dart
+    rm -f "$zip"
+  }
+
+  install_flutter_sdk() {
+    command -v git >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends git >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1
+    DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends unzip xz-utils curl ca-certificates >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1 || true
+    progress 10 "Flutter stable (git clone) …"
+    if [ -d "$OPT_DIR/codeforge/flutter/.git" ]; then
+      git -C "$OPT_DIR/codeforge/flutter" pull --ff-only >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1 || true
+    else
+      mkdir -p "$OPT_DIR/codeforge"
+      git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$OPT_DIR/codeforge/flutter" >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1 || return 1
+    fi
+    ln -sfn ../../..$OPT_DIR/codeforge/flutter/bin/flutter /usr/local/bin/flutter
+    progress 60 "Flutter einrichten (Dart-SDK laden) …"
+    "$OPT_DIR/codeforge/flutter/bin/flutter" --version >>"${PKG_INSTALL_OUT:-/dev/null}" 2>&1 || true
   }
 
   # gradle_latest: aktuelle Version laut services.gradle.org (Rückfall: feste Version)
@@ -1828,8 +1920,21 @@ if [ "$CF_DISTRO" = ubuntu ]; then
       # Eigene Downloads: Fortschritt, Geschwindigkeit und Restzeit gehen direkt an die App (nicht ins Log).
       gradle) install_gradle_dist; return $? ;;
       kotlin) install_kotlin_dist; return $? ;;
+      # Nicht (oder zu alt) in Ubuntu: offizielle Quellen der Projekte
+      rust|rust-analyzer|rustfmt) install_rust_toolchain; return $? ;;
+      dart) install_dart_sdk; return $? ;;
+      flutter) install_flutter_sdk; return $? ;;
+      ruff) install_gh_tool astral-sh/ruff ruff; return $? ;;
+      taplo) install_gh_tool tamasfe/taplo taplo; return $? ;;
+      marksman) install_gh_tool artempyanykh/marksman marksman; return $? ;;
+      neocmakelsp) install_gh_tool neocmakelsp/neocmakelsp neocmakelsp || install_gh_tool Decodetalkers/neocmakelsp neocmakelsp; return $? ;;
     esac
     name=$(ubuntu_pkg_name "$want")
+    if ! apt-cache show "$name" >/dev/null 2>&1; then
+      # Unbekannt im Ubuntu-Archiv: Hinweis statt stummem Fehler
+      err "$want: kein Ubuntu-Paket „$name“ (auch nicht in universe). Im Terminal mit apt search suchen oder Termux wählen."
+      return 1
+    fi
     DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-install-recommends "$name" >>"$out" 2>&1
   }
 fi
