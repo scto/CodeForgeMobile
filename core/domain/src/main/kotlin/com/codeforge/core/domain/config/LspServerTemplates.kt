@@ -69,6 +69,7 @@ object LspServerTemplates {
             "kmp-lsp (Rust, schnell, wenig Speicher) – Fähigkeiten immer aktiv, einstellbar ist nur die Indexierung",
             """
                 {
+                  // "args": ["--stdio"],   // wie in der Zed-Vorlage des Autors; stdio ist ohnehin Standard
                   "env": { "JDK_JAVA_OPTIONS": "-Xmx768m" },   // optional "KMP_LSP_WORKSPACE_ROOT": "/pfad" (sonst Projektordner)
                   "initializationOptions": {
                     "indexingOptions": {

@@ -124,6 +124,8 @@ interface IdeConfigRepository {
 
 /** Liest settings.json, lsp.json und workspace.json (JSONC). */
 object IdeConfigParser {
+    private const val ZED_LSP = "lsp"
+    private val ZED_ROOT_KEYS = setOf(ZED_LSP, "languages", "file_types", "\$schema")
     private val TRAILING_COMMA = Regex(""",(\s*[}\]])""")
 
     /** settings.json bzw. workspace.json: Abschnitte `plugins`, `lsp`, `tools`. */
@@ -145,23 +147,36 @@ object IdeConfigParser {
         )
     }
 
-    /** lsp.json: Objekt Server-ID → Einstellungen. */
+    /**
+     * lsp.json: Objekt Server-ID → Einstellungen. Eine ganze Zed-settings.json (`{"languages": …, "lsp": {…}}`) wird
+     * ebenfalls gelesen: dann gilt nur ihr Abschnitt `lsp`.
+     */
     fun parseLsp(text: String, source: String): IdeConfig {
         val root = parseObject(text) ?: return IdeConfig(errors = listOf("$source: kein gültiges JSON-Objekt"))
-        return IdeConfig(lsp = parseLspSection(root))
+        val section = (root[ZED_LSP] as? JsonObject)?.takeIf { root.keys.all { it in ZED_ROOT_KEYS } } ?: root
+        return IdeConfig(lsp = parseLspSection(section))
     }
 
+    // Einträge wie in VS Code/CodeForge (`command`, `args`, `env`) oder wie in Zed
+    // (`binary: { path, arguments, env }`, `initialization_options`); die CodeForge-Schlüssel haben Vorrang.
     private fun parseLspSection(o: JsonObject): Map<String, LspConfig> = o.mapNotNull { (id, v) ->
         val s = v as? JsonObject ?: return@mapNotNull null
+        val binary = s["binary"] as? JsonObject
+        val zedCommand = (binary?.get("path") as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }?.let(::listOf)
         id to LspConfig(
             enabled = (s["enabled"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull(),
-            command = (s["command"] as? JsonArray)?.let(::strings)?.takeIf { it.isNotEmpty() },
-            args = strings(s["args"] ?: s["arguments"]),
-            env = (s["env"] as? JsonObject)?.mapNotNull { (k, x) -> scalar(x)?.let { k to it } }?.toMap().orEmpty(),
-            initializationOptions = s["initializationOptions"]?.takeIf { it !is JsonNull }?.toString(),
+            command = (s["command"] as? JsonArray)?.let(::strings)?.takeIf { it.isNotEmpty() } ?: zedCommand,
+            args = strings(s["args"] ?: s["arguments"] ?: binary?.get("arguments")),
+            env = envOf(binary?.get("env")) + envOf(s["env"]),
+            initializationOptions = (s["initializationOptions"] ?: s["initialization_options"])
+                ?.takeIf { it !is JsonNull }
+                ?.toString(),
             settings = (s["settings"] as? JsonObject)?.toString(),
         )
     }.toMap()
+
+    private fun envOf(e: JsonElement?): Map<String, String> =
+        (e as? JsonObject)?.mapNotNull { (k, x) -> scalar(x)?.let { k to it } }?.toMap().orEmpty()
 
     /** JSONC → Objekt: Kommentare und abschließende Kommas entfernen; `null` bei Fehlern. */
     fun parseObject(text: String): JsonObject? = runCatching {

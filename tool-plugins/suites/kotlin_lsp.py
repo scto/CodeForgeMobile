@@ -53,7 +53,9 @@ P="${{PREFIX:-/data/data/com.codeforge.app/files/usr}}"
 G="$P/opt/preview-glibc/glibc/lib"
 if [ ! -e "$G/libz.so.1" ] || [ ! -e "$G/ld-linux-aarch64.so.1" ]; then
   echo "kotlin-lsp: richte die Linux-Laufzeit ein (codeforge-env install preview-glibc, ca. 85 MB) …" >&2
-  codeforge-env install preview-glibc 1>&2 </dev/null
+  # Der Sprachserver startet ohne Terminal-PATH: codeforge-env über den vollen Pfad aufrufen.
+  E="$P/bin/codeforge-env"; [ -x "$E" ] || E=codeforge-env
+  PATH="$P/bin:$PATH" "$E" install preview-glibc 1>&2 </dev/null
   [ -e "$G/libz.so.1" ] || {{ echo "kotlin-lsp: Linux-Laufzeit fehlt – im Terminal: codeforge-env install preview-glibc" >&2; exit 1; }}
 fi
 [ -x "$H/jbr/bin/java" ] || {{ echo "kotlin-lsp: Server fehlt unter $H" >&2; exit 1; }}

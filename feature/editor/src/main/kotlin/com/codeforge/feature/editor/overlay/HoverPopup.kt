@@ -8,6 +8,9 @@
  */
 package com.codeforge.feature.editor.overlay
 
+import com.codeforge.core.domain.model.DiagnosticSeverity
+import com.codeforge.core.domain.model.LspDiagnostic
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -56,6 +59,34 @@ data class HoverPopupState(
 object HoverPopupRules {
     /** Pause nach dem Tippen auf ein Symbol, bevor der Sprachserver gefragt wird. */
     const val DELAY_MS = 450L
+
+    private const val MAX_DIAGNOSTICS = 3
+    private val SEVERITY_ICON = mapOf(
+        DiagnosticSeverity.ERROR to "⛔",
+        DiagnosticSeverity.WARNING to "⚠️",
+        DiagnosticSeverity.INFORMATION to "ℹ️",
+        DiagnosticSeverity.HINT to "💡",
+    )
+
+    /**
+     * Meldungen an der getippten Stelle als Markdown (Schweregrad, Quelle fett, Text), höchstens drei; `null` ohne
+     * Treffer. So zeigt eine einzige Karte Meldung und Dokumentation statt zweier sich überdeckender Fenster.
+     */
+    fun diagnosticsText(diagnostics: List<LspDiagnostic>, line: Int, col: Int): String? = diagnostics
+        .filter { it.contains(line, col) }
+        .sortedBy { it.severity.ordinal }
+        .take(MAX_DIAGNOSTICS)
+        .map { d -> "${SEVERITY_ICON.getValue(d.severity)} " + (d.source?.let { "**$it**: " } ?: "") + d.message.trim() }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString("\n\n")
+
+    private fun LspDiagnostic.contains(line: Int, col: Int): Boolean {
+        val s = range.start
+        val e = range.end
+        val afterStart = line > s.line || (line == s.line && col >= s.character)
+        val beforeEnd = line < e.line || (line == e.line && col <= e.character)
+        return afterStart && beforeEnd
+    }
 
     /** `true`, wenn die Spalte [col] in [lineText] an oder direkt hinter einem Bezeichner-Zeichen steht. */
     fun isOnIdentifier(lineText: String, col: Int): Boolean {

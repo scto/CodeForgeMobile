@@ -14,6 +14,25 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **Kotlin: Tree-sitter-Hervorhebung lief nie** – die Query nutzte `(null_literal)`, das die mitgelieferte
+  Grammatik (tree-sitter-kotlin 0.3.x) nicht kennt; die ganze Query wurde abgelehnt und der Editor fiel auf TextMate
+  zurück. Jetzt Queries und TextMate-Grammatik vom Autor von kmp-lsp, gegen die Grammatik geprüft (Funktionsnamen auch
+  hinter Annotationen). / Kotlin tree-sitter highlighting never worked (unknown node `null_literal`); now uses the
+  kmp-lsp author's queries and TextMate grammar, validated against the bundled grammar.
+- **Hover-Karten aufgeräumt** – Markdown in Karten von Sprachservern und Plugins wird formatiert (fett, kursiv,
+  Code, Links) statt als Rohtext mit `**` und Backticks; Steuerzeichen wie ANSI-Folgen in Git-Autorennamen
+  verschwinden. Meldungen der getippten Stelle stehen oben in derselben Karte – das zweite, überlappende
+  Diagnose-Fenster ist aus. Plugin-Hover (z. B. GitLens-Blame) erscheinen nicht mehr bei jedem Tipp, sondern über
+  „Dokumentation“. / Hover cards render markdown, merge diagnostics into one card and no longer pop up plugin blame on
+  every tap.
+- **Kotlin LSP (JetBrains) startete mit Ubuntu nicht** – war Ubuntu die aktive Umgebung, fehlte `codeforge-env` auf
+  der Android-Seite; der Sprachserver konnte die Linux-Laufzeit nicht einrichten („codeforge-env: inaccessible or not
+  found“). Die App legt das Skript jetzt auch dann nach `$PREFIX/bin`; das Startskript der Kotlin Suite (1.6.3) ruft
+  es über den vollen Pfad. / Kotlin LSP now finds codeforge-env when Ubuntu is active.
+- **Keine falschen Zeitlimit-Fehler der Editor-Plugins** – wurde eine Anfrage an Plugins abgebrochen, weil sich Text
+  oder Datei änderten, stand im Log „Zeitlimit überschritten“ mit Stacktrace; Abbrüche werden jetzt weitergereicht, nur
+  echte Zeitüberschreitungen erscheinen als Warnung. / Cancelled plugin decoration requests are no longer logged as
+  timeouts.
 - **Absturz im Diff-Viewer** – erschien dieselbe Datei mehrfach im Diff (z. B. neu angelegt und geändert), stürzte die
   Liste mit „Key … was already used“ ab; die Einträge haben jetzt eindeutige Schlüssel. / Diff viewer no longer crashes
   on duplicate file entries.
@@ -62,6 +81,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **lsp.json versteht Zed-Schreibweise** – `binary: { path, arguments, env }` und `initialization_options`; eine
+  ganze Zed-settings.json (z. B. die kmp-lsp-Vorlage) kann direkt als lsp.json dienen. Beispiel für kmp-lsp in
+  `docs/dev/konfigurationsdateien.md`. / lsp.json reads Zed-style server entries and whole Zed settings files.
 - **Plugin „Composable Map“** – Visuelle Übersicht aller `@Composable`-Funktionen eines Projekts: Seitenleiste mit
   Aufrufbaum (Wurzeln zuerst, aufklappbar), Suche, Modulfilter und Sprung zur Definition; Export als SVG und PNG
   (Spalten von den Screens bis zu den kleinsten Bausteinen, farbig nach Modul, Kurve je Aufruf, hell/dunkel,

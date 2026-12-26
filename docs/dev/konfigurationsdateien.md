@@ -82,6 +82,42 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
   per `workspace/didChangeConfiguration` gesendet.
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
+- Zed-Schreibweise wird ebenfalls gelesen: `binary: { "path", "arguments", "env" }` und `initialization_options`.
+  Eine ganze Zed-`settings.json` (`languages` + `lsp`) kann als lsp.json dienen; dann zählt nur ihr Abschnitt `lsp`.
+
+### Beispiel: kmp-lsp (Kotlin/Java/Swift)
+
+Die Zed-Vorlage des Autors (`kmp-lsp-settings.json`) entspricht in CodeForge:
+
+```jsonc
+// ~/.codeforge/lsp.json
+{
+  "kmp-lsp": {
+    // "command" weglassen: das Plugin kennt den Pfad ($PREFIX/opt/plugin-deps/kmp-lsp/kmp-lsp).
+    "args": ["--stdio"],                       // optional, stdio ist Standard
+    "env": { "JDK_JAVA_OPTIONS": "-Xmx768m" },  // für den JAR-Indexer (Bibliotheken)
+    "initializationOptions": {
+      "indexingOptions": { "ignorePatterns": ["build/**"], "jarPaths": [] }
+    }
+  }
+}
+```
+
+```jsonc
+// ~/.codeforge/settings.json – Zed "format_on_save": "off", Vervollständigung bei Eingabe mit Doku
+{
+  "plugins": { "com.codeforge.plugin.kotlin-suite": { "lspServer": "kmp-lsp" } },   // Zed "language_servers"
+  "editor": { "formatOnSave": false, "inlayHints": true }
+}
+```
+
+- `language_servers` aus Zed wählt in CodeForge die Einstellung „Kotlin-Sprachserver“ der Kotlin Suite.
+- `formatOnSave` gilt in CodeForge für alle Sprachen zugleich (keine Werte je Sprache).
+- kmp-lsp hat keine Schalter für Fähigkeiten: Inlay-Hinweise sind nur Typen (`it`, Lambda-Parameter, `this`,
+  `val`/`var` ohne Typ), keine Parameternamen.
+- Hervorhebung: `feature/editor/src/main/assets/textmate/grammars/kotlin.tmLanguage.json` und
+  `…/treesitter/kotlin/highlights.scm` stammen vom Autor von kmp-lsp (Tree-sitter-Query an tree-sitter-kotlin 0.3.x
+  der App angepasst: `"null"` statt `(null_literal)`).
 
 ## Workspace-Datei (`*.cfm-workspace`)
 

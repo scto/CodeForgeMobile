@@ -254,8 +254,12 @@ private fun HoverBlockView(block: HoverBlock, colors: HoverPalette, compact: Boo
             )
         }
     } else {
+        // Inline-Markdown (fett, kursiv, Code, Links) formatiert statt als Rohtext.
+        val annotated = remember(block.text, colors) {
+            InlineMarkdown.annotate(block.text, code = colors.type, codeBackground = colors.background, link = colors.function)
+        }
         Text(
-            text = block.text,
+            text = annotated,
             style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(bottom = gap)
         )

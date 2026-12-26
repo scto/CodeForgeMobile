@@ -1,0 +1,23 @@
+{
+  "languages": {
+    "Kotlin": {
+      "language_servers": ["kmp-lsp"],
+      "format_on_save": "off",
+      "show_completions_on_input": true,
+      "show_completion_documentation": true
+    },
+    "Java": {
+      "language_servers": ["kmp-lsp"],
+      "format_on_save": "off"
+    },
+    "Swift": {
+      "language_servers": ["kmp-lsp"],
+      "format_on_save": "off"
+    }
+  },
+  "lsp": {
+    "kmp-lsp": {
+      "binary": { "path": "kmp-lsp", "arguments": ["--stdio"] }
+    }
+  }
+}

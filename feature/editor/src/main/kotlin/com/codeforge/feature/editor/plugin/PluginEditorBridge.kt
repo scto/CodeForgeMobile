@@ -7,29 +7,30 @@ import com.codeforge.core.domain.extension.PluginLogRepository
 import com.codeforge.core.domain.extension.registry.Contribution
 import com.codeforge.core.domain.extension.registry.ExtensionRegistry
 import com.codeforge.core.domain.model.LspCodeAction
-import com.codeforge.core.domain.model.LspCompletionItem
 import com.codeforge.core.domain.model.LspCommand
+import com.codeforge.core.domain.model.LspCompletionItem
 import com.codeforge.libs.command_palette_api.PaletteAction
 import com.codeforge.libs.command_palette_api.PaletteCategory
 import com.codeforge.libs.command_palette_api.PaletteItem
 import com.codeforge.libs.plugin_api.EditorAction
 import com.codeforge.libs.plugin_api.EditorContext
-import com.codeforge.libs.plugin_api.LineAnnotation
-import com.codeforge.libs.plugin_api.TextDecoration
-import com.codeforge.libs.plugin_api.PluginAnnotationPoints
 import com.codeforge.libs.plugin_api.EditorEffect
+import com.codeforge.libs.plugin_api.LineAnnotation
+import com.codeforge.libs.plugin_api.PluginAnnotationPoints
 import com.codeforge.libs.plugin_api.PluginDiagnostic
 import com.codeforge.libs.plugin_api.PluginExtensionPoints
 import com.codeforge.libs.plugin_api.PluginLanguagePoints
 import com.codeforge.libs.plugin_api.RunConsole
 import com.codeforge.libs.plugin_api.RunTask
+import com.codeforge.libs.plugin_api.TextDecoration
 import com.codeforge.libs.plugin_api.TextEdit
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 
 /**
  * Verbindet die Editor-Aktionen und Schnellkorrektur-Quellen aus dem [ExtensionRegistry] (Plugins und App) mit
@@ -185,9 +186,13 @@ class PluginEditorBridge(
         block: suspend () -> T
     ): Result<T> = try {
         Result.success(withContext(Dispatchers.Default) { withTimeout(timeoutMs) { block() } })
-    } catch (e: CancellationException) {
-        log(pluginId, PluginLogLevel.ERROR, "$what: Zeitlimit überschritten", e)
+    } catch (e: TimeoutCancellationException) {
+        // Nur das eigene Zeitlimit ist ein Problem des Plugins (Warnung ohne Stacktrace).
+        log(pluginId, PluginLogLevel.WARN, "$what: Zeitlimit von $timeoutMs ms überschritten", null)
         Result.failure(e)
+    } catch (e: CancellationException) {
+        // Abbruch durch den Aufrufer (Text geändert, Datei gewechselt): normal, kein Fehler – weiterreichen.
+        throw e
     } catch (e: Throwable) {
         log(pluginId, PluginLogLevel.ERROR, "$what fehlgeschlagen", e)
         Result.failure(e)

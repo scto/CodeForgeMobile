@@ -21,14 +21,22 @@ internal class ScriptInstaller(private val context: Context) {
     fun install(): Result<Unit> = runCatching {
         if (UbuntuEnvironment.isActive) {
             installInto(UbuntuEnvironment.rootfs, guest = true)
+            // Auch mit Ubuntu laufen Teile auf der Android-Seite (Sprachserver wie kotlin-lsp, Compose-Vorschau) und
+            // rufen `$PREFIX/bin/codeforge-env` – die Termux-Fassung daher ebenfalls aktuell halten.
+            if (TermuxEnvironment.isTermuxInstalled()) installHost()
             return@runCatching
         }
         check(TermuxEnvironment.isTermuxInstalled()) { Res.string(R.string.terminal_engine_termux_bootstrap_ist_nicht_installiert) }
+        installHost()
+    }
+
+    // Termux-Fassung nach $PREFIX/bin (mit Release-Liste und Begrüßung); nur schreiben, wenn sich etwas geändert hat.
+    private fun installHost() {
         val target = File(TermuxEnvironment.sdkScriptPath)
         val template = context.assets.open(ASSET_NAME).bufferedReader().use { it.readText() }
         val content = render(template, repoUrl = null)
         installCatalog()
-        if (target.isFile && target.readText() == content) return@runCatching
+        if (target.isFile && target.readText() == content) return
         target.parentFile?.mkdirs()
         target.writeText(content)
         target.setExecutable(true, false)
