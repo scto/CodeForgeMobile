@@ -344,8 +344,9 @@ fun SoraCodeEditor(
 
                 // --- Diagnose-UI & Tooltips ---
                 runCatching {
+                    // Meldungen zeigt die Hover-Karte der App (eine Karte statt zweier überlappender Fenster).
                     val tooltipWindow = getComponent(io.github.rosemoe.sora.widget.component.EditorDiagnosticTooltipWindow::class.java)
-                    tooltipWindow.isEnabled = true
+                    tooltipWindow.isEnabled = false
                 }
 
                 // sora-editor 0.24: Diagnosen kommen über Provider; unser Container wird bei jeder Aktualisierung übernommen.

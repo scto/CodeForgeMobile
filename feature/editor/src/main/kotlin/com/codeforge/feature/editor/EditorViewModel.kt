@@ -2327,19 +2327,25 @@ class EditorViewModel @Inject constructor(
             _uiState.update { it.copy(hoverPopup = popup) }
             return
         }
-        val active = hoverTarget(line, col) ?: return
+        // Meldungen der Stelle stehen oben in derselben Karte (das eigene Fenster von sora ist aus).
+        val problems = com.codeforge.feature.editor.overlay.HoverPopupRules.diagnosticsText(_uiState.value.activeDiagnostics, line, col)
+        val active = hoverTarget(line, col)
+        val file = active ?: _uiState.value.activeFile?.takeIf { problems != null } ?: return
         hoverPopupJob = viewModelScope.launch {
             delay(com.codeforge.feature.editor.overlay.HoverPopupRules.DELAY_MS)
-            val resource = resourceHover(active.path, active.content, line, col)
-            val text = lspClient.requestHover(active.path, LspPosition(line, col)).getOrNull()?.contents?.trim()
-                ?.takeIf { it.isNotEmpty() }
-                ?.let { listOfNotNull(resource, it).joinToString(InlayHintRules.HOVER_SEPARATOR) }
-                ?: resource
-                ?: pluginHover(active.path, line, col)?.takeIf { it.isNotBlank() }
-                ?: return@launch
-            if (_uiState.value.activeFile?.path != active.path) return@launch
+            // Plugin-Hover (z. B. Git-Blame) nur noch über „Dokumentation“ im Menü, nicht bei jedem Tipp.
+            val docs = active?.let { hoverDocs(it.path, it.content, line, col) }
+            val text = listOfNotNull(problems, docs).joinToString(InlayHintRules.HOVER_SEPARATOR).ifEmpty { return@launch }
+            if (_uiState.value.activeFile?.path != file.path) return@launch
             _uiState.update { it.copy(hoverPopup = com.codeforge.feature.editor.overlay.HoverPopupState(line, col, text)) }
         }
+    }
+
+    // Ressourcenwert und Hover des Sprachservers an der Stelle (null, wenn beide nichts liefern).
+    private suspend fun hoverDocs(path: String, content: String, line: Int, col: Int): String? {
+        val resource = resourceHover(path, content, line, col)
+        val server = lspClient.requestHover(path, LspPosition(line, col)).getOrNull()?.contents?.trim()?.takeIf { it.isNotEmpty() }
+        return listOfNotNull(resource, server).joinToString(InlayHintRules.HOVER_SEPARATOR).ifEmpty { null }
     }
 
     // Tipp auf einen Dokument-Link: Karte mit dem Ziel (Antippen öffnet es).

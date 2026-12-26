@@ -14,6 +14,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **Hover-Karten aufgeräumt** – Markdown in Karten von Sprachservern und Plugins wird formatiert (fett, kursiv,
+  Code, Links) statt als Rohtext mit `**` und Backticks; Steuerzeichen wie ANSI-Folgen in Git-Autorennamen
+  verschwinden. Meldungen der getippten Stelle stehen oben in derselben Karte – das zweite, überlappende
+  Diagnose-Fenster ist aus. Plugin-Hover (z. B. GitLens-Blame) erscheinen nicht mehr bei jedem Tipp, sondern über
+  „Dokumentation“. / Hover cards render markdown, merge diagnostics into one card and no longer pop up plugin blame on
+  every tap.
 - **Kotlin LSP (JetBrains) startete mit Ubuntu nicht** – war Ubuntu die aktive Umgebung, fehlte `codeforge-env` auf
   der Android-Seite; der Sprachserver konnte die Linux-Laufzeit nicht einrichten („codeforge-env: inaccessible or not
   found“). Die App legt das Skript jetzt auch dann nach `$PREFIX/bin`; das Startskript der Kotlin Suite (1.6.3) ruft
