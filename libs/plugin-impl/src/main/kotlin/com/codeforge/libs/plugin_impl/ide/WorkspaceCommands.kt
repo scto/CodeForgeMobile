@@ -7,6 +7,7 @@ import com.codeforge.core.domain.config.VsCodeWorkspace
 import com.codeforge.core.domain.workspace.CfmWorkspaceFile
 import com.codeforge.core.domain.workspace.WorkspaceFolderRef
 import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
+import com.codeforge.core.domain.workspace.WorkspaceTrustRepository
 import com.codeforge.core.domain.config.WorkspaceFolders
 import com.codeforge.core.domain.config.WorkspaceProfiles
 import com.codeforge.core.domain.extension.ide.IdeCommandHandler
@@ -34,6 +35,7 @@ internal class WorkspaceCommands(
     private val config: IdeConfigRepository,
     private val projectRoot: () -> String?,
     private val sessions: WorkspaceSessionRepository,
+    private val trust: WorkspaceTrustRepository,
 ) {
     /** Meldet die Befehle über [add] an. */
     fun register(add: (IdeCommandInfo, IdeCommandHandler) -> Unit) {
@@ -49,6 +51,19 @@ internal class WorkspaceCommands(
         add(
             info("cfm.workspace.folder.settings", "Workspace: Ordner-Einstellungen öffnen (workspace.json im Ordner)", mapOf(PATH to "Ordner (leer = Ordner der aktiven Datei)")),
         ) { a -> openFolderSettings(a[PATH]) }
+        add(info("cfm.workspace.trust", "Workspace: vertrauen (Aufgaben, Werkzeugpfade, Sprachserver-Kommandos erlauben)")) {
+            setTrust(true)
+        }
+        add(info("cfm.workspace.restrict", "Workspace: eingeschränkter Modus")) { setTrust(false) }
+        add(info("cfm.workspace.trustStatus", "Workspace: Vertrauensstatus anzeigen")) {
+            val s = sessions.sessionFor(root()) ?: throw IOException(NO_PROJECT)
+            "${s.name}: " + if (trust.isTrusted(s)) "vertraut" else "eingeschränkter Modus"
+        }
+        add(info("cfm.workspace.terminal", "Workspace: Terminal in Ordner öffnen", mapOf(PATH to "Ordner (leer = Hauptordner)"))) { a ->
+            val dir = a[PATH]?.trim()?.takeIf { it.isNotEmpty() }?.let(::resolvePath) ?: root()
+            host.navigator.navigate(IdeNavTarget.Terminal("cd '" + dir.replace("'", "'\\''") + "'"))
+            null
+        }
         add(info("cfm.workspace.saveAs", "Workspace: speichern unter … (Workspace-Datei)", mapOf(NAME to "Name oder Pfad (.cfm-workspace)"))) { a ->
             saveWorkspaceAs(a[NAME])
         }
@@ -151,6 +166,12 @@ internal class WorkspaceCommands(
         val p = raw.trim().ifEmpty { throw IOException(FOLDER_MISSING) }
         val base = sessions.sessionFor(root())?.file?.let { File(it).absoluteFile.parentFile } ?: File(root())
         return CfmWorkspaceFile.resolve(base, p)
+    }
+
+    private fun setTrust(trusted: Boolean): String {
+        val s = sessions.sessionFor(root()) ?: throw IOException(NO_PROJECT)
+        trust.setTrusted(s, trusted)
+        return if (trusted) "Workspace ${s.name} vertraut." else "Workspace ${s.name} im eingeschränkten Modus."
     }
 
     // ---- Workspace-Datei ----

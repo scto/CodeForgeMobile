@@ -3831,4 +3831,12 @@
     <string name="welcome_ws_delete">Supprimer le fichier d\'espace de travail</string>
     <string name="welcome_ws_delete_text">Seul le fichier %1$s est supprimé ; ses dossiers restent inchangés.</string>
     <string name="config_editor_tab_folder">Dossier</string>
+    <string name="filetree_ws_terminal">Ouvrir un terminal ici</string>
+    <string name="filetree_ws_add">Ajouter le dossier à l\'espace de travail</string>
+    <string name="filetree_ws_remove">Retirer le dossier de l\'espace de travail</string>
+    <string name="ws_trust_badge">Restreint</string>
+    <string name="ws_trust_title">Faire confiance à l\'espace « %1$s » ?</string>
+    <string name="ws_trust_text">Cet espace peut lancer des programmes : chemins d\'outils, commandes de serveurs de langage ou tâches. En mode restreint, ils restent désactivés jusqu\'à ce que vous lui fassiez confiance.</string>
+    <string name="ws_trust_yes">Faire confiance</string>
+    <string name="ws_trust_no">Rester en mode restreint</string>
 </resources>

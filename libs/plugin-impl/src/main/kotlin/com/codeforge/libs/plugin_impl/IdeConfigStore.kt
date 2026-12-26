@@ -9,6 +9,8 @@ import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.mergedWith
 import com.codeforge.core.domain.workspace.WorkspaceSession
 import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
+import com.codeforge.core.domain.workspace.WorkspaceTrustPolicy
+import com.codeforge.core.domain.workspace.WorkspaceTrustRepository
 import com.codeforge.core.domain.workspace.rootOf
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +38,8 @@ class IdeConfigStore internal constructor(
     private val scope: CoroutineScope,
     // Geöffneter Workspace: bei einer Workspace-Datei ist sie die Workspace-Ebene, die Ordner sind gleichrangig.
     private val session: () -> WorkspaceSession? = { null },
+    // Eingeschränkter Modus: ohne Vertrauen gelten Werkzeugpfade und Sprachserver-Kommandos des Workspace nicht.
+    private val trusted: (WorkspaceSession) -> Boolean = { true },
 ) : IdeConfigRepository {
 
     private val _config = MutableStateFlow(IdeConfig())
@@ -57,12 +61,16 @@ class IdeConfigStore internal constructor(
         }
     }
 
-    @Inject constructor(hooks: PluginHooks, sessions: WorkspaceSessionRepository) : this(
+    @Inject constructor(hooks: PluginHooks, sessions: WorkspaceSessionRepository, trust: WorkspaceTrustRepository) : this(
         File(TermuxEnvironment.home),
         { hooks.activeProjectRoot },
         CoroutineScope(SupervisorJob() + Dispatchers.IO),
         { sessions.sessionFor(hooks.activeProjectRoot) },
-    )
+        trust::isTrusted,
+    ) {
+        // Vertrauen geändert → Workspace-Ebene neu zusammensetzen.
+        scope.launch { trust.revision.collect { stamp = emptyList(); reloadIfChanged() } }
+    }
 
     override fun workspaceFile(): String? = session()?.file ?: projectRoot()?.let { File(it, "$DIR/$WORKSPACE").path }
 
@@ -85,7 +93,10 @@ class IdeConfigStore internal constructor(
         val base = _config.value
         val root = projectRoot()
         if (root == null || path.isNullOrBlank()) return base
-        return folderFilesFor(root, path).fold(base) { acc, file -> acc.mergedWith(folderConfig(file)) }
+        val restricted = session()?.let { !trusted(it) } ?: false
+        return folderFilesFor(root, path).fold(base) { acc, file ->
+            acc.mergedWith(folderConfig(file).let { if (restricted) WorkspaceTrustPolicy.restrict(it) else it })
+        }
     }
 
     // Ordner-Ebene: bei einer Workspace-Datei zählt auch `.codeforge/workspace.json` des Wurzelordners der Datei.
@@ -112,14 +123,18 @@ class IdeConfigStore internal constructor(
         val files = files()
         val ws = session()
         val now = files.map { f -> f?.takeIf { it.isFile }?.let { it.lastModified() xor it.length() } ?: -1L } +
-            (projectRoot()?.hashCode()?.toLong() ?: 0L) + (ws?.hashCode()?.toLong() ?: 0L)
+            (projectRoot()?.hashCode()?.toLong() ?: 0L) + (ws?.hashCode()?.toLong() ?: 0L) + (ws?.let { if (trusted(it)) 1L else 0L } ?: 0L)
         if (now == stamp) return
         stamp = now
         val (settings, lsp, workspace) = files
         var c = IdeConfig()
         settings?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseSettings(it, settings.path)) }
         lsp?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseLsp(it, lsp.path)) }
-        workspace?.readOrNull()?.let { c = c.mergedWith(IdeConfigParser.parseSettings(it, workspace.path)) }
+        val restricted = ws != null && !trusted(ws)
+        workspace?.readOrNull()?.let { text ->
+            val parsed = IdeConfigParser.parseSettings(text, workspace.path)
+            c = c.mergedWith(if (restricted) WorkspaceTrustPolicy.restrict(parsed) else parsed)
+        }
         // Workspace-Datei: `folders` nennt alle Wurzeln (relativ zur Datei); weitere Wurzeln = alle außer dem Hauptordner.
         if (ws?.isFileBased == true) c = c.copy(folders = ws.folders.drop(1).map { it.path })
         _config.value = c

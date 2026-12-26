@@ -3843,4 +3843,12 @@
     <string name="welcome_ws_delete">Slet arbejdsområdefil</string>
     <string name="welcome_ws_delete_text">Kun arbejdsområdefilen %1$s slettes; mapperne forbliver uændrede.</string>
     <string name="config_editor_tab_folder">Mappe</string>
+    <string name="filetree_ws_terminal">Åbn terminal her</string>
+    <string name="filetree_ws_add">Føj mappe til arbejdsområde</string>
+    <string name="filetree_ws_remove">Fjern mappe fra arbejdsområde</string>
+    <string name="ws_trust_badge">Begrænset</string>
+    <string name="ws_trust_title">Har du tillid til arbejdsområdet “%1$s”?</string>
+    <string name="ws_trust_text">Dette arbejdsområde kan starte programmer: egne værktøjsstier, sprogserver-kommandoer eller opgaver. I begrænset tilstand forbliver de slået fra, indtil du stoler på det.</string>
+    <string name="ws_trust_yes">Hav tillid</string>
+    <string name="ws_trust_no">Forbliv begrænset</string>
 </resources>

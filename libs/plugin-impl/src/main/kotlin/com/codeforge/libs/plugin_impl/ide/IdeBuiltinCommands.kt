@@ -36,6 +36,7 @@ class IdeBuiltinCommands @Inject constructor(
     private val suiteConfigSync: SuiteConfigSync,
     private val workbench: WorkbenchBridge,
     private val sessions: com.codeforge.core.domain.workspace.WorkspaceSessionRepository,
+    private val trust: com.codeforge.core.domain.workspace.WorkspaceTrustRepository,
 ) {
     private val installed = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -128,8 +129,8 @@ class IdeBuiltinCommands @Inject constructor(
             "cfm.config.importVsCode", "Konfiguration: VS-Code-settings.json übernehmen", CONFIG,
             mapOf(PATH to "VS-Code-settings.json (leer = offene Datei, .vscode/settings.json im Projekt oder Download/settings.json)"),
         ) { a -> importVsCode(a[PATH]) }
-        WorkspaceCommands(host, config, { hooks.activeProjectRoot }, sessions).register { info, handler -> host.commands.register(info, handler) }
-        TaskCommands(host, config, sessions, testRuns) { hooks.activeProjectRoot }.register { info, handler -> host.commands.register(info, handler) }
+        WorkspaceCommands(host, config, { hooks.activeProjectRoot }, sessions, trust).register { info, handler -> host.commands.register(info, handler) }
+        TaskCommands(host, config, sessions, testRuns, { hooks.activeProjectRoot }, trust).register { info, handler -> host.commands.register(info, handler) }
     }
 
     private suspend fun open(path: String): String? {

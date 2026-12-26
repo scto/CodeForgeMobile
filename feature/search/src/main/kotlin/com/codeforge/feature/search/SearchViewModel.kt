@@ -6,6 +6,7 @@ package com.codeforge.feature.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
 import com.codeforge.core.navigation.FileSyncBridge
 import com.codeforge.core.navigation.OpenFileRequestBridge
 import com.codeforge.core.resources.R
@@ -38,6 +39,8 @@ class SearchViewModel @Inject constructor(
     private val openFileBridge: OpenFileRequestBridge,
     private val fileSyncBridge: FileSyncBridge,
     private val vfs: ProjectVfs,
+    // Weitere Ordner des Workspace werden mit durchsucht (nur ohne Modul-Filter).
+    private val sessions: WorkspaceSessionRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchUiState())
@@ -129,6 +132,12 @@ class SearchViewModel @Inject constructor(
             val outcome = withContext(Dispatchers.IO) {
                 ProjectSearcher(isCancelled = { !job.isActive }, source = index?.let { VfsSearchSource(vfs, it, s.scopeModule, s.scopeKind) })
                     .search(File(s.rootPath), currentOptions(s))
+                    .map { primary ->
+                        val extras = extraRoots(s).mapNotNull { (label, dir) ->
+                            ProjectSearcher(isCancelled = { !job.isActive }).search(dir, currentOptions(s)).getOrNull()?.let { label to it }
+                        }
+                        MultiRootSearch.merge(primary, extras)
+                    }
             }
             outcome
                 .onSuccess { r -> _state.update { it.copy(result = r, isSearching = false, error = null) } }
@@ -157,7 +166,7 @@ class SearchViewModel @Inject constructor(
                         onFailure = { 0 to Res.string(R.string.search_ersetzen_fehlgeschlagen, it.message.orEmpty()) },
                     ).also { (n, _) -> if (n > 0) fileSyncBridge.notifyExternalChange(listOf(onlyFile)) }
                 } else {
-                    searcher.replaceAll(File(s.rootPath), options, s.replacement, onlyFile?.let { setOf(it) }).fold(
+                    replaceInAllRoots(searcher, s, options, onlyFile).fold(
                         onSuccess = { r ->
                             fileSyncBridge.notifyExternalChange(r.changedFiles)
                             r.replacements to buildString {
@@ -173,6 +182,19 @@ class SearchViewModel @Inject constructor(
             _effects.send(SearchUiEffect.ShowSnackbar(message.second))
             schedule(immediate = true)
         }
+    }
+
+    // Weitere Wurzelordner (Name → Ordner); bei Modul- oder Art-Filter nur der Hauptordner.
+    private fun extraRoots(s: SearchUiState): List<Pair<String, File>> {
+        if (s.scopeModule != null || s.scopeKind != SearchKind.ALL) return emptyList()
+        return sessions?.sessionFor(s.rootPath)?.folders?.drop(1).orEmpty().map { it.label to File(it.path) }.filter { it.second.isDirectory }
+    }
+
+    private fun replaceInAllRoots(searcher: ProjectSearcher, s: SearchUiState, options: ProjectSearchOptions, onlyFile: String?) = runCatching {
+        val files = onlyFile?.let { setOf(it) }
+        val results = listOf(searcher.replaceAll(File(s.rootPath), options, s.replacement, files).getOrThrow()) +
+            extraRoots(s).map { (_, dir) -> ProjectSearcher().replaceAll(dir, options, s.replacement, files).getOrThrow() }
+        MultiRootSearch.merge(results)
     }
 
     private companion object {

@@ -3825,4 +3825,12 @@
     <string name="welcome_ws_delete">删除工作区文件</string>
     <string name="welcome_ws_delete_text">仅删除工作区文件 %1$s；其文件夹保持不变。</string>
     <string name="config_editor_tab_folder">文件夹</string>
+    <string name="filetree_ws_terminal">在此打开终端</string>
+    <string name="filetree_ws_add">将文件夹添加到工作区</string>
+    <string name="filetree_ws_remove">从工作区移除文件夹</string>
+    <string name="ws_trust_badge">受限</string>
+    <string name="ws_trust_title">信任工作区“%1$s”？</string>
+    <string name="ws_trust_text">此工作区可以启动程序：自定义工具路径、语言服务器命令或任务。在受限模式下，这些功能保持关闭，直到你信任它。</string>
+    <string name="ws_trust_yes">信任</string>
+    <string name="ws_trust_no">保持受限</string>
 </resources>

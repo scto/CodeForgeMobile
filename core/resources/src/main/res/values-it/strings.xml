@@ -3817,4 +3817,12 @@
     <string name="welcome_ws_delete">Elimina file dell\'area di lavoro</string>
     <string name="welcome_ws_delete_text">Viene eliminato solo il file %1$s; le cartelle restano invariate.</string>
     <string name="config_editor_tab_folder">Cartella</string>
+    <string name="filetree_ws_terminal">Apri terminale qui</string>
+    <string name="filetree_ws_add">Aggiungi cartella all\'area di lavoro</string>
+    <string name="filetree_ws_remove">Rimuovi cartella dall\'area di lavoro</string>
+    <string name="ws_trust_badge">Limitato</string>
+    <string name="ws_trust_title">Considerare attendibile l\'area “%1$s”?</string>
+    <string name="ws_trust_text">Quest\'area può avviare programmi: percorsi degli strumenti, comandi dei server di linguaggio o attività. In modalità limitata restano disattivati finché non la consideri attendibile.</string>
+    <string name="ws_trust_yes">Considera attendibile</string>
+    <string name="ws_trust_no">Resta limitato</string>
 </resources>

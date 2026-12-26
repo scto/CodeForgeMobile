@@ -40,6 +40,8 @@ class GitViewModel @Inject constructor(
     private val openFileBridge: OpenFileRequestBridge,
     private val fileSync: FileSyncBridge,
     private val pluginEvents: com.codeforge.core.domain.extension.PluginEventSink = com.codeforge.core.domain.extension.NoOpPluginEventSink,
+    // Workspace mit mehreren Ordnern: jedes Git-Repository darin ist auswählbar (wie die Quellcodeverwaltung in VS Code).
+    private val sessions: com.codeforge.core.domain.workspace.WorkspaceSessionRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GitUiState())
@@ -54,11 +56,24 @@ class GitViewModel @Inject constructor(
     private var identityJob: Job? = null
     private var amendPrefill: String? = null
 
+    // Hauptordner und alle weiteren Ordner mit .git (Hauptordner immer, auch ohne Repository: dort lässt sich eins anlegen).
+    private fun repositoriesOf(primary: String): List<GitRepositoryRef> {
+        val folders = sessions?.sessionFor(primary)?.folders.orEmpty()
+        return folders.filterIndexed { i, f -> i == 0 || java.io.File(f.path, ".git").exists() }.map { GitRepositoryRef(it.label, it.path) }
+    }
+
+    private fun selectRepository(path: String) {
+        val cur = _uiState.value
+        if (path == cur.repoPath) return
+        _uiState.value = GitUiState(repoPath = path, repositories = cur.repositories, identityMissing = cur.identityMissing, tab = cur.tab)
+        refresh()
+    }
+
     /** Initialisiert das ViewModel für das Repository [repoPath] (wiederholte Aufrufe mit demselben Pfad werden ignoriert). */
     fun initialize(repoPath: String) {
         if (initializedFor == repoPath) return
         initializedFor = repoPath
-        _uiState.update { GitUiState(repoPath = repoPath) }
+        _uiState.update { GitUiState(repoPath = repoPath, repositories = repositoriesOf(repoPath)) }
         identityJob?.cancel()
         identityJob = viewModelScope.launch {
             gitSettings.identity.collect { id -> _uiState.update { it.copy(identityMissing = !id.isComplete) } }
@@ -70,6 +85,7 @@ class GitViewModel @Inject constructor(
     fun onEvent(event: GitUiEvent) {
         when (event) {
             GitUiEvent.Refresh -> refresh()
+            is GitUiEvent.SelectRepository -> selectRepository(event.path)
             is GitUiEvent.TabSelected -> { _uiState.update { it.copy(tab = event.tab) }; refresh() }
             is GitUiEvent.CommitMessageChanged -> _uiState.update { it.copy(commitMessage = event.text) }
             is GitUiEvent.AmendChanged -> setAmend(event.amend)

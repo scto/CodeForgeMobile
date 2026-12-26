@@ -3983,4 +3983,12 @@
     <string name="welcome_ws_delete">Workspace-Datei löschen</string>
     <string name="welcome_ws_delete_text">Nur die Workspace-Datei %1$s wird gelöscht; ihre Ordner bleiben unverändert.</string>
     <string name="config_editor_tab_folder">Ordner</string>
+    <string name="filetree_ws_terminal">Terminal hier öffnen</string>
+    <string name="filetree_ws_add">Ordner zum Workspace hinzufügen</string>
+    <string name="filetree_ws_remove">Ordner aus dem Workspace entfernen</string>
+    <string name="ws_trust_badge">Eingeschränkt</string>
+    <string name="ws_trust_title">Workspace „%1$s“ vertrauen?</string>
+    <string name="ws_trust_text">Dieser Workspace kann Programme starten: eigene Werkzeugpfade, Sprachserver-Kommandos oder Aufgaben. Im eingeschränkten Modus bleiben sie aus, bis du ihm vertraust (Palette: Workspace: vertrauen).</string>
+    <string name="ws_trust_yes">Vertrauen</string>
+    <string name="ws_trust_no">Eingeschränkt bleiben</string>
 </resources>

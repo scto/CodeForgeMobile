@@ -296,6 +296,10 @@ class EditorViewModel @Inject constructor(
 
     /** Gecachte AppSettings für Format on Save etc. */
     private var currentAppSettings: AppSettings? = null
+    // Editor-Darstellung je Ordner: App-Einstellungen als Basis, darüber `editor` der Ordner-Ebene der aktiven Datei.
+    @Volatile private var baseDisplay: EditorDisplaySettings? = null
+    @Volatile private var folderEditor: Map<String, String> = emptyMap()
+
 
     /** Zuletzt gemeldete, nicht dismissed Updates des Projekts (Basis für „Update All“). */
     private var pendingUpdates: List<DependencyUpdate> = emptyList()
@@ -346,6 +350,7 @@ class EditorViewModel @Inject constructor(
         observeUpdateAnnotations()
         observePluginTests()
         observeInlayHints()
+        observeFolderEditor()
         observeLspExtras()
         observeServerCapabilities()
         setupApplyEditHandler()
@@ -652,7 +657,7 @@ class EditorViewModel @Inject constructor(
                     symbolBarEntries = SymbolBarConfig.decode(settings.editor.symbolBarJson),
                     symbolBarEnabled = !settings.editor.symbolBarHidden,
                     symbolBarLanguageExtras = !settings.editor.symbolBarLanguageExtrasDisabled,
-                    displaySettings = EditorDisplaySettings(
+                    displaySettings = withFolderOverrides(EditorDisplaySettings(
                         tabSize = settings.editor.tabSize.takeIf { v -> v > 0 } ?: 4,
                         useTreeSitter = settings.editor.useTreeSitter,
                         textmateTheme = settings.editor.textmateTheme.ifBlank { TextMateAssetLoader.DEFAULT_DARK_THEME },
@@ -703,10 +708,27 @@ class EditorViewModel @Inject constructor(
                         colorPreviewsEnabled = !settings.editor.colorPreviewsDisabled,
                         disableSoftKeyboardWithHardwareKeyboard = settings.editor.disableSoftKeyboardWithHardwareKeyboard,
                         keyboardSuggestions = settings.editor.keyboardSuggestions
-                    )
+                    ))
                 )
             }
         }
+    }
+
+    private fun withFolderOverrides(base: EditorDisplaySettings): EditorDisplaySettings {
+        baseDisplay = base
+        return FolderEditorOverrides.apply(base, folderEditor)
+    }
+
+    private fun observeFolderEditor() = viewModelScope.launch {
+        val repo = ideConfig ?: return@launch
+        combine(_uiState.map { it.activeFile?.path }.distinctUntilChanged(), repo.config) { path, _ -> path }
+            .map { path -> withContext(Dispatchers.IO) { repo.configFor(path).editor } }
+            .distinctUntilChanged()
+            .collect { values ->
+                folderEditor = values
+                val base = baseDisplay ?: return@collect
+                _uiState.update { it.copy(displaySettings = FolderEditorOverrides.apply(base, values)) }
+            }
     }
 
     /**

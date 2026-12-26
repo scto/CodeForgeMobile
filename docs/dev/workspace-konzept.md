@@ -129,6 +129,31 @@ Felder: `label`/`name`, `command`, `task`, `cwd`, `env`, `group` (`build`, `test
 `${workspaceFolder}`, `${primaryFolder}`, `${file}`. Befehle: „Aufgabe ausführen“, „Standard-Build-/Test-Aufgabe“,
 „Aufgaben konfigurieren“, „Start-Konfiguration ausführen“, „Start-Konfigurationen bearbeiten“.
 
+### Mehrere Ordner in allen Werkzeugen
+
+- Dateibaum: weitere Ordner als eigene Wurzeln; Kontextmenü eines Ordners: „Terminal hier öffnen“, „Ordner zum
+  Workspace hinzufügen“ bzw. „Ordner aus dem Workspace entfernen“.
+- Suche: durchsucht und ersetzt in allen Ordnern (Treffer weiterer Ordner unter „<Ordnername>/…“); mit Modul- oder
+  Art-Filter nur der Hauptordner.
+- Git: Auswahl-Chips für jedes Repository der Workspace-Ordner (wie die Quellcodeverwaltung in VS Code).
+- Terminal: „Workspace: Terminal in Ordner öffnen“ (Palette, Dateibaum).
+- Sprachserver: alle Ordner als `workspaceFolders`.
+
+### Workspace-Vertrauen (eingeschränkter Modus)
+
+Enthält ein Workspace Ausführbares (eigene `tools`, Sprachserver-`command`/`args`/`env`, `tasks`, `launch`), fragt
+die App beim ersten Öffnen, ob sie ihm vertrauen soll. Ohne Vertrauen gelten diese Teile der Workspace- und
+Ordner-Ebene nicht, Aufgaben und Start-Konfigurationen laufen nicht, und im Kopf steht „Eingeschränkt“ (antippen →
+Entscheidung ändern). Palette: „Workspace: vertrauen“, „Workspace: eingeschränkter Modus“, „Vertrauensstatus
+anzeigen“. Liste: `~/.codeforge/trusted-workspaces.json`. Wer Aufgaben selbst anlegt („Aufgaben konfigurieren“),
+vertraut dem Workspace damit.
+
+### Editor-Darstellung je Ordner
+
+`editor`-Schlüssel der Ordner-Ebene (`fontSize`, `tabSize`, `wordWrap`, `hardTabs`, `minimap`, `stickyScroll`,
+`lineNumbers`, `ligatures`, `codeFolding`, `indentGuides` …) gelten für Dateien des Ordners, ohne die App-Einstellungen
+zu ändern (`FolderEditorOverrides`).
+
 ### Code
 
 | Baustein | Ort |
@@ -154,4 +179,7 @@ Felder: `label`/`name`, `command`, `task`, `cwd`, `env`, `group` (`build`, `test
 | Aufgaben und Start-Konfigurationen | ✅ |
 | Empfehlungen `.codeforge/extensions.json` | ✅ (vorher) |
 | VS-Code-Import | ✅ optional (`cfm.config.importVsCode`, `cfm.workspace.importVsCode`) |
-| Workspace-Vertrauen (Restricted Mode) | offen |
+| Workspace-Vertrauen (Restricted Mode) | ✅ |
+| Suche, Git, Terminal über alle Ordner | ✅ |
+| Ordner im Dateibaum verwalten | ✅ |
+| Editor-Darstellung je Ordner | ✅ |

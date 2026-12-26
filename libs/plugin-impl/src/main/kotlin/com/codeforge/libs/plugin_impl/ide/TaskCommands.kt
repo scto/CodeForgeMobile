@@ -12,6 +12,7 @@ import com.codeforge.core.domain.workspace.WorkspaceSession
 import com.codeforge.core.domain.workspace.WorkspaceSessionRepository
 import com.codeforge.core.domain.workspace.WorkspaceTask
 import com.codeforge.core.domain.workspace.WorkspaceTasks
+import com.codeforge.core.domain.workspace.WorkspaceTrustRepository
 import com.codeforge.core.navigation.TestRunRequestBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,6 +29,7 @@ internal class TaskCommands(
     private val sessions: WorkspaceSessionRepository,
     private val testRuns: TestRunRequestBridge,
     private val projectRoot: () -> String?,
+    private val trust: WorkspaceTrustRepository,
 ) {
     /** Meldet die Befehle über [add] an. */
     fun register(add: (IdeCommandInfo, IdeCommandHandler) -> Unit) {
@@ -93,6 +95,7 @@ internal class TaskCommands(
             else -> {
                 // Gemischt: beides als Shell-Zeile nacheinander (Gradle über den Wrapper des Hauptordners).
                 val line = listOf(shellOf(spec(pre)), shellOf(spec(launch)))
+                ensureTrusted()
                 host.navigator.navigate(IdeNavTarget.Terminal(line.joinToString(" && ") { "( $it )" }))
                 "Start: ${launch.name} (vorher ${pre.label})"
             }
@@ -106,7 +109,13 @@ internal class TaskCommands(
 
     private fun spec(l: LaunchConfiguration) = RunSpec(l.type, l.task, l.command, l.cwd, l.env)
 
+    // Eingeschränkter Modus: Aufgaben und Start-Konfigurationen eines fremden Workspace laufen erst nach Vertrauen.
+    private fun ensureTrusted() {
+        if (!trust.isTrusted(session())) throw IOException(RESTRICTED)
+    }
+
     private suspend fun run(spec: RunSpec, title: String): String {
+        ensureTrusted()
         if (spec.type == WorkspaceRunType.GRADLE && spec.command.isBlank()) {
             testRuns.requestRunTest(gradleCommand = spec.task)
             host.navigator.navigate(IdeNavTarget.BuildPanel)
@@ -138,6 +147,8 @@ internal class TaskCommands(
 
     // Ordnerdatei im Hauptordner anlegen (Vorlage) und öffnen.
     private suspend fun configure(relative: String, template: String): String? {
+        // Wer Aufgaben selbst anlegt, vertraut dem Workspace (sonst liefen sie im eingeschränkten Modus nicht).
+        session().let { if (!trust.isDecided(it)) trust.setTrusted(it, true) }
         val file = File(session().primary, relative)
         withContext(Dispatchers.IO) {
             if (!file.isFile) {
@@ -151,6 +162,7 @@ internal class TaskCommands(
 
     private companion object {
         const val CATEGORY = "Aufgaben"
+        const val RESTRICTED = "Eingeschränkter Modus: Aufgaben laufen erst, wenn du dem Workspace vertraust (Workspace: Vertrauen)."
         const val LAUNCH_CATEGORY = "Start"
         const val LABEL = "label"
         const val NAME = "name"

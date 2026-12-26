@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.CallSplit
@@ -54,6 +56,7 @@ import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.ui3.CfBadge
 import com.codeforge.ui3.CfCard
+import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfEmptyState
 import com.codeforge.ui3.CfIconButton
@@ -132,6 +135,32 @@ fun GitPanel(
 
 @Composable
 private fun GitContent(
+    state: GitUiState,
+    onEvent: (GitUiEvent) -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        if (state.repositories.size > 1) RepositoryChips(state, onEvent)
+        GitBody(state, onEvent, onOpenSettings, Modifier.weight(1f).fillMaxWidth())
+    }
+}
+
+// Repository-Auswahl bei mehreren Workspace-Ordnern mit Git.
+@Composable
+private fun RepositoryChips(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = CfSpace.L, vertical = CfSpace.Xs),
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+    ) {
+        state.repositories.forEach { r ->
+            CfChip(label = r.label, selected = r.path == state.repoPath, onClick = { onEvent(GitUiEvent.SelectRepository(r.path)) })
+        }
+    }
+}
+
+@Composable
+private fun GitBody(
     state: GitUiState,
     onEvent: (GitUiEvent) -> Unit,
     onOpenSettings: () -> Unit,

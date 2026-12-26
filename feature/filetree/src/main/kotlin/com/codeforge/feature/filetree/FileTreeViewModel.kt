@@ -191,7 +191,7 @@ class FileTreeViewModel @Inject constructor(
         rebuildJob?.cancel()
         rebuildJob = viewModelScope.launch {
             val entries = withContext(Dispatchers.IO) { FileTreeBuilder.build(File(root), options, open, extraRoots(root)) }
-            _uiState.update { it.copy(entries = entries) }
+            _uiState.update { it.copy(entries = entries, workspaceRoots = extraRoots(root).map { f -> f.path }.toSet()) }
         }
     }
 
@@ -239,6 +239,7 @@ class FileTreeViewModel @Inject constructor(
 
             FileTreeUiEvent.DismissContextMenu -> _uiState.update { it.copy(contextTarget = null) }
             is FileTreeUiEvent.RunPluginEntry -> runPluginEntry(event.pluginId, event.commandId)
+            is FileTreeUiEvent.WorkspaceAction -> runWorkspaceAction(event.commandId)
             FileTreeUiEvent.CreateFileClicked -> startAction(FileTreeActionType.CREATE_FILE)
             FileTreeUiEvent.CreateDirectoryClicked -> startAction(FileTreeActionType.CREATE_DIRECTORY)
             FileTreeUiEvent.RenameClicked -> startActionOnContextTarget(FileTreeActionType.RENAME)
@@ -256,6 +257,18 @@ class FileTreeViewModel @Inject constructor(
             is FileTreeUiEvent.ConfirmRenamePlan -> confirmRenamePlan(event.adjustReferences)
             FileTreeUiEvent.CancelRenamePlan -> _uiState.update { it.copy(renamePlan = null) }
             FileTreeUiEvent.Refresh -> bumpRefreshToken()
+        }
+    }
+
+    // Ordner zum Workspace hinzufügen/entfernen, Terminal im Ordner: Befehle `cfm.workspace.*` mit dem Pfad.
+    private fun runWorkspaceAction(commandId: String) {
+        val path = _uiState.value.contextTarget?.path ?: return
+        _uiState.update { it.copy(contextTarget = null) }
+        viewModelScope.launch {
+            val result = ideCommands?.execute(commandId, mapOf("path" to path)) ?: return@launch
+            val message = result.fold({ it }, { it.message })
+            message?.takeIf { it.isNotBlank() }?.let { _effect.emit(FileTreeUiEffect.ShowSnackbar(it)) }
+            rebuildEntries()
         }
     }
 

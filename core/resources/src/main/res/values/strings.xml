@@ -3983,4 +3983,12 @@
     <string name="welcome_ws_delete">Delete workspace file</string>
     <string name="welcome_ws_delete_text">Only the workspace file %1$s is deleted; its folders stay unchanged.</string>
     <string name="config_editor_tab_folder">Folder</string>
+    <string name="filetree_ws_terminal">Open terminal here</string>
+    <string name="filetree_ws_add">Add folder to workspace</string>
+    <string name="filetree_ws_remove">Remove folder from workspace</string>
+    <string name="ws_trust_badge">Restricted</string>
+    <string name="ws_trust_title">Trust workspace “%1$s”?</string>
+    <string name="ws_trust_text">This workspace can start programs: its own tool paths, language server commands or tasks. In restricted mode they stay off until you trust it (palette: Workspace: trust).</string>
+    <string name="ws_trust_yes">Trust</string>
+    <string name="ws_trust_no">Stay restricted</string>
 </resources>

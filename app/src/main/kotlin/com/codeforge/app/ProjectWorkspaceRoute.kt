@@ -11,15 +11,15 @@
 package com.codeforge.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -39,11 +39,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import com.codeforge.ui3.CfSize
-import com.codeforge.ui3.CfColors
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -54,8 +49,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -65,8 +64,8 @@ import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.TooltipIconButton
 import com.codeforge.core.ui.rememberIsExpandedWidth
 import com.codeforge.feature.build.BuildBottomSheet
-import com.codeforge.feature.build.BuildToolbarActions
 import com.codeforge.feature.build.BuildTab
+import com.codeforge.feature.build.BuildToolbarActions
 import com.codeforge.feature.build.BuildUiEffect
 import com.codeforge.feature.build.BuildUiIntent
 import com.codeforge.feature.build.BuildViewModel
@@ -85,6 +84,8 @@ import com.codeforge.feature.x2c.X2cViewModel
 import com.codeforge.feature.x2c.ui.X2cDialog
 import com.codeforge.feature.x2c.ui.X2cProgressScreen
 import com.codeforge.feature.x2c.ui.X2cResultScreen
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSize
 import kotlinx.coroutines.launch
 
 /** Route des Arbeitsbereichs: Editor, Dateibaum, Build, Terminal und Git. */
@@ -252,11 +253,16 @@ fun ProjectWorkspaceRoute(
                 TopAppBar(
                     title = {
                         // Projektname ▾: Workspace-Profile wechseln, speichern, löschen.
-                        WorkspaceProfileTitle(
-                            rootPath = rootPath,
-                            title = rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) },
-                            onMessage = { msg -> coroutineScope.launch { snackbarHostState.showSnackbar(msg) } },
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            WorkspaceProfileTitle(
+                                rootPath = rootPath,
+                                title = rootPath.substringAfterLast('/').ifBlank { Res.string(R.string.common_projekt) },
+                                onMessage = { msg -> coroutineScope.launch { snackbarHostState.showSnackbar(msg) } },
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            // Eingeschränkter Modus (Workspace-Vertrauen) und Rückfrage beim ersten Öffnen.
+                            WorkspaceTrustBadge(rootPath)
+                        }
                     },
                     expandedHeight = CfSize.Bar,
                     colors = TopAppBarDefaults.topAppBarColors(

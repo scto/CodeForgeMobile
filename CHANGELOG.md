@@ -11,6 +11,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Workspace nach VS-Code-Vorbild abgeschlossen** – Suche und Ersetzen über alle Workspace-Ordner; Git mit Auswahl je
+  Repository; „Terminal hier öffnen“ und Ordner zum Workspace hinzufügen/entfernen im Kontextmenü des Dateibaums;
+  Workspace-Vertrauen mit eingeschränktem Modus (Werkzeugpfade, Sprachserver-Kommandos und Aufgaben fremder Workspaces
+  erst nach Rückfrage, Hinweis „Eingeschränkt“ im Kopf); Editor-Darstellung je Ordner (Schrift, Tabs, Umbruch …
+  aus `<ordner>/.codeforge/workspace.json`). / Multi-root search, git and terminal, folder management in the file
+  tree, workspace trust and per-folder editor settings.
+
 ### Behoben / Fixed
 - **Plugin-Voraussetzungen unter Ubuntu** – Programme, die Ubuntu anders nennt oder gar nicht paketiert, werden jetzt
   automatisch richtig installiert: `openssh` → openssh-client, `librsvg` → librsvg2-bin, `sqlite` → sqlite3,
