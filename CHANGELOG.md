@@ -14,6 +14,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **Kotlin LSP (JetBrains) startete mit Ubuntu nicht** – war Ubuntu die aktive Umgebung, fehlte `codeforge-env` auf
+  der Android-Seite; der Sprachserver konnte die Linux-Laufzeit nicht einrichten („codeforge-env: inaccessible or not
+  found“). Die App legt das Skript jetzt auch dann nach `$PREFIX/bin`; das Startskript der Kotlin Suite (1.6.3) ruft
+  es über den vollen Pfad. / Kotlin LSP now finds codeforge-env when Ubuntu is active.
+- **Keine falschen Zeitlimit-Fehler der Editor-Plugins** – wurde eine Anfrage an Plugins abgebrochen, weil sich Text
+  oder Datei änderten, stand im Log „Zeitlimit überschritten“ mit Stacktrace; Abbrüche werden jetzt weitergereicht, nur
+  echte Zeitüberschreitungen erscheinen als Warnung. / Cancelled plugin decoration requests are no longer logged as
+  timeouts.
 - **Absturz im Diff-Viewer** – erschien dieselbe Datei mehrfach im Diff (z. B. neu angelegt und geändert), stürzte die
   Liste mit „Key … was already used“ ab; die Einträge haben jetzt eindeutige Schlüssel. / Diff viewer no longer crashes
   on duplicate file entries.
