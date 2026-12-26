@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Siebenundfünfzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Sechzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -24,6 +24,7 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `git-blame` | `com.codeforge.plugin.git-blame.code` | Git Blame der Cursorzeile am Zeilenende (`git blame --contents -`, auch ungespeichert) | `editor`, `shell` | Start |
 | `gitlens` | `com.codeforge.plugin.gitlens.code` | GitLens: Blame der Cursorzeile, Commit-Hover, geänderte Zeilen gegenüber HEAD, Seitenleiste mit Zeilen- und Dateiverlauf (API 8) | `editor`, `shell`, `ui`, `project-events` | Start |
 | `todo-tree` | `com.codeforge.plugin.todo-tree.code` | TODO/FIXME/HACK/BUG/XXX/NOTE des Projekts in der Seitenleiste, Filter, Suche, Sprung | `ui`, `editor`, `files.read`, `commands`, `file-events`, `project-events` | Start |
+| `composable-map` | `com.codeforge.plugin.composable-map.code` | Composable Map: Aufrufbaum aller `@Composable` des Projekts in der Seitenleiste (Suche, Modulfilter, Sprung), Export der Übersicht als SVG und PNG | `ui`, `editor`, `files.read`, `files.write`, `commands`, `file-events`, `project-events` | Start |
 | `editorconfig` | `com.codeforge.plugin.editorconfig.code` | `.editorconfig` anwenden: Einrückung je Datei, Zeilenenden/Leerraum/letzte Zeile beim Speichern, Statusleiste | `ui`, `editor`, `files.read`, `files.write`, `settings.read`, `settings.write`, `commands`, `file-events`, `project-events` | Start |
 | `local-history` | `com.codeforge.plugin.local-history.code` | Stand bei jedem Speichern, Seitenleiste „Historie“ mit Diff und Wiederherstellen | `ui`, `editor`, `files.read`, `files.write`, `commands`, `file-events` | Start |
 | `bookmarks` | `com.codeforge.plugin.bookmarks.code` | Lesezeichen in Zeilen (🔖), Sprung vor/zurück über Dateien, Seitenleiste | `ui`, `editor`, `commands`, `project-events` | Start |
@@ -96,3 +97,7 @@ Leitfaden: `docs/plugins/beispiele.md` (Kapitel 9.13, 10a, 10a.1, 10b).
 - Gebaut, gedext und mit Unit-Tests der Plugin-Logik geprüft; Manifeste mit dem App-Parser (`CodePluginsValidTest`).
 - Sandbox: Protokoll per Loopback-Test, Messenger-Transport per Robolectric geprüft.
 - **Nicht auf einem Gerät** installiert und ausprobiert (auch der isolierte Prozess nicht).
+
+Jedes Plugin hat eine eigene `README.md` (Funktionen, Bedienung, Einstellungen, Voraussetzungen), erzeugt mit
+`python3 scripts/generate_plugin_readmes.py` aus `plugin.json`; eigene Abschnitte kommen in `README.extra.md`.
+Die README landet im Paket und erscheint im Store als Langbeschreibung.

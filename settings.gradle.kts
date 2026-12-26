@@ -125,6 +125,7 @@ include(
     ":code-plugins:git-blame",
     ":code-plugins:gitlens",
     ":code-plugins:todo-tree",
+    ":code-plugins:composable-map",
     ":code-plugins:editorconfig",
     ":code-plugins:local-history",
     ":code-plugins:bookmarks",

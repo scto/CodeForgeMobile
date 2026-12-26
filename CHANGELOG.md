@@ -12,6 +12,17 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Plugin „Composable Map“** – Visuelle Übersicht aller `@Composable`-Funktionen eines Projekts: Seitenleiste mit
+  Aufrufbaum (Wurzeln zuerst, aufklappbar), Suche, Modulfilter und Sprung zur Definition; Export als SVG und PNG
+  (Spalten von den Screens bis zu den kleinsten Bausteinen, farbig nach Modul, Kurve je Aufruf, hell/dunkel,
+  Zielordner einstellbar). / New plugin that maps all composables of a project and exports the overview as SVG and PNG.
+- **README für jedes Plugin** – `scripts/generate_plugin_readmes.py` erzeugt aus `plugin.json` (und bei Code-Plugins
+  aus dem Quelltext) eine README mit Beschreibung, Bedienung (Seitenleiste, Befehle, Menüs, Tastenkürzel, Werkzeuge,
+  Sprachserver, Farbschemata, Vorlagen), Einstellungen, Voraussetzungen, Berechtigungen und Installation – für alle
+  201 Plugins im Repo; `README.extra.md` ergänzt eigene Abschnitte, `--check` meldet veraltete. Die README liegt im
+  Paket und dient im Store als Langbeschreibung. / Generated README for every plugin.
+
+### Neu / Added
 - **KI-Agent: Skills aus Repositorys, Marketplaces und Sammelarchiven** – Skills lassen sich jetzt auch aus
   Git-Repositorys (GitHub, GitLab, Codeberg/Gitea, Bitbucket; auch `…/tree/<zweig>/<ordner>`, geladen als Archiv),
   aus `marketplace.json`/`plugin.json` bzw. Listen mit `plugins` (Format von Claude Code; relative und
