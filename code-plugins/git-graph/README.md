@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.0.2 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.git-graph.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: git, graph, history, branches, commits, cherry-pick
 
 ## Bedienung
 
-* **Seitenleiste „Git Graph“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Git Graph“** als Reiter im Git-Panel.
 * **Vollbild-Ansicht „Commit“** – erscheint nach dem Aktivieren des Plugins.
 
 | Befehl | Wo | Tastenkürzel |

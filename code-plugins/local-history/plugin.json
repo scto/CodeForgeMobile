@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.local-history.code",
   "name": "Lokale Historie",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von Local History (xyz.local-history, MIT): legt bei jedem Speichern automatisch einen Stand der Datei an – außerhalb des Projekts, ohne Git – und zeigt die Stände der aktiven Datei in der Seitenleiste „Historie“: Zeit, Größe, Änderungen bis jetzt, Diff mit Zeilennummern und Wiederherstellen (der jetzige Inhalt bleibt dabei als Stand erhalten). Anzahl, Alter, Dateigröße und ausgeschlossene Ordner einstellbar.",
@@ -11,6 +11,7 @@
   "categories": ["tools/vcs", "editors/history"],
   "tags": ["history", "local-history", "backup", "diff", "restore", "undo"],
   "contributes": {
+    "views": [{"id":  "local-history", "container":  "files"}],
     "commands": [
       { "id": "snapshot", "title": "Lokale Historie: Stand jetzt sichern", "category": "Lokale Historie" },
       { "id": "open", "title": "Lokale Historie öffnen", "category": "Lokale Historie" }

@@ -13,7 +13,7 @@ Schlagwörter: compose, composable, jetpack compose, graph, svg, png, overview, 
 
 ## Bedienung
 
-* **Seitenleiste „Composables“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Composables“** als Reiter im Panel „Dateien“ – nur bei `gradleProject`.
 
 | Befehl | Wo | Tastenkürzel |
 |---|---|---|

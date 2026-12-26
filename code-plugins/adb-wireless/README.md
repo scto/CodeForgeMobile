@@ -14,7 +14,7 @@ Schlagwörter: adb, wireless debugging, wifi, pairing, install, android, logcat
 ## Bedienung
 
 * **Vollbild-Ansicht „ADB über WLAN“** – erscheint nach dem Aktivieren des Plugins.
-* **Seitenleiste „ADB“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „ADB“** als Kachel im Panel „Werkzeuge“ (lange drücken heftet an die Seitenleiste an).
 
 | Befehl | Wo | Tastenkürzel |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.image-gallery.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: images, gallery, assets, drawable, svg, png, viewer
 
 ## Bedienung
 
-* **Seitenleiste „Bilder“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Bilder“** als Reiter im Panel „Dateien“.
 * **Vollbild-Ansicht „Bild“** – erscheint nach dem Aktivieren des Plugins.
 
 | Befehl | Wo | Tastenkürzel |

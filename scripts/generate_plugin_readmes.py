@@ -167,8 +167,19 @@ def usage_lines(manifest: dict, family: str, plugin_dir: str) -> list[str]:
     out: list[str] = []
     if family == "code":
         points, code_commands = source_ui(plugin_dir)
+        places = {"files": "als Reiter im Panel „Dateien“", "search": "als Reiter im Panel „Suche“",
+                  "git": "als Reiter im Git-Panel", "rail": "mit eigenem Symbol in der Seitenleiste",
+                  "tools": "als Kachel im Panel „Werkzeuge“ (lange drücken heftet an die Seitenleiste an)"}
+        views = co.get("views", [])
         for p in points:
-            out.append(f"* **{p}** – erscheint nach dem Aktivieren des Plugins.")
+            if views and p.startswith(UI_POINTS["SIDEBAR"]):
+                for v in views:
+                    when = f" – nur bei `{v['when']}`" if v.get("when") else ""
+                    out.append(f"* **{p.replace(UI_POINTS['SIDEBAR'], 'Ansicht')}** {places.get(v.get('container', 'tools'), '')}{when}.")
+            elif p.startswith(UI_POINTS["SIDEBAR"]):
+                out.append(f"* **{p.replace(UI_POINTS['SIDEBAR'], 'Ansicht')}** {places['tools']}.")
+            else:
+                out.append(f"* **{p}** – erscheint nach dem Aktivieren des Plugins.")
         declared = {c["id"]: c for c in co.get("commands", [])}
         titles = {cid: c.get("title", cid) for cid, c in declared.items()}
         for cid, title in code_commands:

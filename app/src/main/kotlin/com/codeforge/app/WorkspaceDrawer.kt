@@ -175,8 +175,14 @@ fun WorkspaceDrawer(
     val sidebarVm = androidx.hilt.navigation.compose.hiltViewModel<PluginSidebarViewModel>()
     val pluginViews by sidebarVm.views.collectAsState()
     val railOrder by sidebarVm.railOrder.collectAsState()
-    val railSplit by sidebarVm.railSplit.collectAsState()
     val pinned by sidebarVm.pinned.collectAsState()
+    val explicitRail by sidebarVm.explicitRail.collectAsState()
+    val placements by sidebarVm.placements.collectAsState()
+    // API 10: Orte und `when` der Plugin-Ansichten (Reiter in Dateien/Suche/Git, Rail, verborgen).
+    val placementLayout = rememberPlacementLayout(rootPath, placements)
+    val railSplit = remember(railOrder, pinned, explicitRail, placementLayout) {
+        RailPolicy.split(railOrder, pinned, explicitRail, placementLayout)
+    }
     val activePlugin = pluginViews.firstOrNull { it.sidebarKey == selectedPlugin }
     // Workspace-Zustand und Profile: Ansicht wiederherstellen, melden und auf Wunsch wechseln.
     SidebarViewSync(rootPath, selected, selectedPlugin) { section, plugin ->
@@ -232,16 +238,19 @@ fun WorkspaceDrawer(
                     onSelect = openSection,
                 )
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                // Panels ohne eigene Kopfzeile bekommen den UI3-Kopf vom Drawer (bis zu ihrer eigenen Umstellung).
-                val header = when {
-                    activePlugin != null -> activePlugin.value.title
-                    selected.hasOwnHeader -> null
-                    else -> stringRes(selected.labelRes)
+                // Plugin-Ansichten mit `container: files|search|git` erscheinen als Reiter des eingebauten Panels.
+                val panelViews = if (activePlugin == null) panelViewsOf(selected, placementLayout, pluginViews) else emptyList()
+                var panelTab by rememberSaveable(selected) { mutableStateOf<String?>(null) }
+                val panelView = panelViews.firstOrNull { it.sidebarKey == panelTab }
+                if (panelViews.isNotEmpty()) {
+                    PanelTabs(stringRes(selected.labelRes), panelViews, panelView?.sidebarKey) { panelTab = it }
                 }
-                if (header != null) com.codeforge.ui3.CfPanelHeader(header)
+                // Panels ohne eigene Kopfzeile bekommen den UI3-Kopf vom Drawer (bis zu ihrer eigenen Umstellung).
+                panelHeader(selected, activePlugin?.value?.title, panelView != null)?.let { com.codeforge.ui3.CfPanelHeader(it) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    if (activePlugin != null) {
-                        PluginSidebarContent(activePlugin, rootPath, onCloseDrawer, onNavigate, Modifier.fillMaxSize())
+                    val pluginContent = activePlugin ?: panelView
+                    if (pluginContent != null) {
+                        PluginSidebarContent(pluginContent, rootPath, onCloseDrawer, onNavigate, Modifier.fillMaxSize())
                     } else {
                         when (selected) {
                             DrawerSection.FILES -> FileTreeRoute(
@@ -452,4 +461,48 @@ private fun pinMessage(changed: Boolean, wasPinned: Boolean): String = when {
     !changed -> Res.string(R.string.tools_pin_limit, RailPolicy.MAX_PINNED)
     wasPinned -> Res.string(R.string.tools_unpinned)
     else -> Res.string(R.string.tools_pinned)
+}
+
+// Orte der Plugin-Ansichten im aktuellen Projekt; Dateiprüfungen für `when` laufen im Hintergrund.
+@Composable
+private fun rememberPlacementLayout(
+    rootPath: String,
+    placements: List<com.codeforge.core.domain.extension.Resolved<com.codeforge.core.domain.extension.ViewPlacement>>,
+): com.codeforge.core.domain.extension.ViewPlacementLayout {
+    val layout by androidx.compose.runtime.produceState(com.codeforge.core.domain.extension.ViewPlacementLayout(), rootPath, placements) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val ctx = com.codeforge.core.domain.extension.ViewWhenContext.forProject(rootPath, placements.map { it.item.whenClause })
+            com.codeforge.core.domain.extension.ViewPlacementLayout.compute(placements, ctx)
+        }
+    }
+    return layout
+}
+
+// Plugin-Ansichten, die als Reiter im Panel [section] stehen.
+private fun panelViewsOf(
+    section: DrawerSection,
+    layout: com.codeforge.core.domain.extension.ViewPlacementLayout,
+    views: List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>>,
+): List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>> =
+    layout.panels[section.railId].orEmpty().mapNotNull { key -> views.firstOrNull { it.sidebarKey == key } }
+
+// Kopf des Panels: Plugin-Titel, keiner bei eigenem Kopf oder Plugin-Reiter, sonst Name des Abschnitts.
+@Composable
+private fun panelHeader(section: DrawerSection, pluginTitle: String?, pluginTab: Boolean): String? = when {
+    pluginTitle != null -> pluginTitle
+    pluginTab || section.hasOwnHeader -> null
+    else -> stringRes(section.labelRes)
+}
+
+// Reiter über einem eingebauten Panel: erst das Panel selbst, dann die zugeordneten Plugin-Ansichten.
+@Composable
+private fun PanelTabs(
+    builtinTitle: String,
+    views: List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>>,
+    selectedKey: String?,
+    onSelect: (String?) -> Unit,
+) {
+    val tabs = listOf(com.codeforge.ui3.CfTab(builtinTitle)) + views.map { com.codeforge.ui3.CfTab(it.value.title) }
+    val index = views.indexOfFirst { it.sidebarKey == selectedKey } + 1
+    com.codeforge.ui3.CfTabs(tabs = tabs, selected = index, onSelect = { i -> onSelect(views.getOrNull(i - 1)?.sidebarKey) })
 }

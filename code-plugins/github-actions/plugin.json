@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.github-actions.code",
   "name": "GitHub Actions",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "apiVersion": 9,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von GitHub Actions (GitHub.vscode-github-actions, MIT): zeigt die Workflow-Läufe des Repositorys (aus dem Git-Remote „origin“) mit Status, Branch und Auslöser, die Jobs und Schritte eines Laufs und das Log eines Jobs; Läufe neu starten (alle oder nur fehlgeschlagene Jobs) oder abbrechen. Braucht ein GitHub-Token (Einstellungen) mit Leserecht für Actions, für Neustart/Abbruch Schreibrecht.",
@@ -27,6 +27,7 @@
     "logs"
   ],
   "contributes": {
+    "views": [{"id":  "actions", "container":  "git", "when":  "gitRepository"}],
     "commands": [
       {
         "id": "open",

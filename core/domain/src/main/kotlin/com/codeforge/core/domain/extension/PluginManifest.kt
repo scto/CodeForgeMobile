@@ -10,11 +10,12 @@ package com.codeforge.core.domain.extension
  * v5 = IDE-Zugriff (`PluginContext.ide()`: Befehle, Ereignisbus, App-Einstellungen, Editor, Dateien, Git, Navigation,
  * Statusleiste) und Compose-Oberflächen (`:libs:plugin-ui-api`: Werkzeugfenster, Bildschirme, Einstellungsseiten),
  * v6 = UI3-Bausteine, v7 = Zeilenhinweise, v8 = Textfärbung (TextDecorationProvider) und Projekt öffnen,
- * v9 = Git-Zugangsdaten der App (`IdeGitApi.accessToken`, Berechtigung `git.credentials`).
+ * v9 = Git-Zugangsdaten der App (`IdeGitApi.accessToken`, Berechtigung `git.credentials`),
+ * v10 = Orte und `when` für Seitenleisten-Ansichten (`contributes.views`, siehe [ViewPlacement]).
  */
 object PluginApiVersion {
     /** Aktuelle Version des Plugin-API-Vertrags. */
-    const val CURRENT: Int = 9
+    const val CURRENT: Int = 10
 
     /**
      * Kleinste API-Version für Code-Plugins. API 1 (`shell` und `lsp` ohne Berechtigung im Manifest) wurde in 3.3
@@ -224,6 +225,8 @@ data class Contributes(
     val treeSitterGrammars: List<TreeSitterGrammarContribution> = emptyList(),
     /** Seit API 9: Werkbank-Stile (Farbschema, Editor, Rail im Paket). */
     val workbenchStyles: List<WorkbenchStyleContribution> = emptyList(),
+    /** Seit API 10: Orte der Seitenleisten-Ansichten (Reiter in Dateien/Suche/Git, Rail, Werkzeuge) mit `when`. */
+    val views: List<ViewPlacement> = emptyList(),
 ) {
     /** Ob das Plugin keinerlei Contributions enthält. */
     val isEmpty: Boolean
@@ -232,7 +235,7 @@ data class Contributes(
             formatters.isEmpty() && tools.isEmpty() && requires.isEmpty() &&
             agentTools.isEmpty() && mcpServers.isEmpty() && projectTemplates.isEmpty() && features.isEmpty() &&
             commands.isEmpty() && menus.isEmpty() && keybindings.isEmpty() && toolchains.isEmpty() &&
-            treeSitterGrammars.isEmpty() && workbenchStyles.isEmpty()
+            treeSitterGrammars.isEmpty() && workbenchStyles.isEmpty() && views.isEmpty()
 
     /** IDs aller Toolchains, die Sprachserver, Werkzeuge und Formatierer dieses Plugins nutzen (Feld oder Platzhalter). */
     val usedToolchains: Set<String>
@@ -592,5 +595,6 @@ fun Contributes.kinds(): List<String> = listOf(
     "toolchains" to toolchains.isNotEmpty(),
     "treeSitterGrammars" to treeSitterGrammars.isNotEmpty(),
     "workbenchStyles" to workbenchStyles.isNotEmpty(),
+    "views" to views.isNotEmpty(),
 ).filter { it.second }.map { it.first }
 

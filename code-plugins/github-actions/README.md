@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.1.1 · API 9 · ab CodeForgeMobile 3.15.18
+**Code-Plugin** · Version 1.1.2 · API 9 · ab CodeForgeMobile 3.15.18
 
 `com.codeforge.plugin.github-actions.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: github, actions, ci, workflow, runs, logs
 
 ## Bedienung
 
-* **Seitenleiste „Actions“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Actions“** als Reiter im Git-Panel – nur bei `gitRepository`.
 * **Vollbild-Ansicht „Workflow-Lauf“** – erscheint nach dem Aktivieren des Plugins.
 
 | Befehl | Wo | Tastenkürzel |

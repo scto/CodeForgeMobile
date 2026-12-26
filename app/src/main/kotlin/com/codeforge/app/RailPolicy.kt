@@ -8,6 +8,7 @@ package com.codeforge.app
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
+import com.codeforge.core.domain.extension.ViewPlacementLayout
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,12 +30,19 @@ object RailPolicy {
 
     /**
      * [arranged] = Rail-Einträge nach Layout; in der Leiste stehen Kern-Panels, die vom Nutzer in `workbench.rail`
-     * ausdrücklich genannten ([explicit]) und die ersten [MAX_PINNED] angehefteten ([pinned]). Reihenfolge bleibt.
+     * ausdrücklich genannten ([explicit]), Plugin-Ansichten mit `container: rail` und die ersten [MAX_PINNED]
+     * angehefteten ([pinned]). Ansichten, die per `when` verborgen oder Reiter eines Panels sind, fallen weg.
      */
-    fun split(arranged: List<RailEntry>, pinned: Set<String>, explicit: List<String>?): RailSplit {
-        val named = explicit.orEmpty().toSet()
-        val pins = arranged.map { it.id }.filter { it in pinned && it !in CORE && it !in named }.take(MAX_PINNED).toSet()
-        val (rail, more) = arranged.partition { it.id in CORE || it.id in named || it.id in pins }
+    fun split(
+        arranged: List<RailEntry>,
+        pinned: Set<String>,
+        explicit: List<String>?,
+        placements: ViewPlacementLayout = ViewPlacementLayout(),
+    ): RailSplit {
+        val named = explicit.orEmpty().toSet() + placements.rail
+        val shown = arranged.filter { it.id !in placements.excluded }
+        val pins = shown.map { it.id }.filter { it in pinned && it !in CORE && it !in named }.take(MAX_PINNED).toSet()
+        val (rail, more) = shown.partition { it.id in CORE || it.id in named || it.id in pins }
         return RailSplit(rail, more)
     }
 

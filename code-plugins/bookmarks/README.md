@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 7 · ab CodeForgeMobile 3.14.0
+**Code-Plugin** · Version 1.0.1 · API 7 · ab CodeForgeMobile 3.14.0
 
 `com.codeforge.plugin.bookmarks.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: bookmarks, navigation, marks, jump, lines
 
 ## Bedienung
 
-* **Seitenleiste „Lesezeichen“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Lesezeichen“** als Reiter im Panel „Suche“.
 
 | Befehl | Wo | Tastenkürzel |
 |---|---|---|

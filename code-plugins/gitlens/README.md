@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 8 · ab CodeForgeMobile 3.15.0
+**Code-Plugin** · Version 1.0.1 · API 8 · ab CodeForgeMobile 3.15.0
 
 `com.codeforge.plugin.gitlens.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: git, blame, history, diff, gitlens, annotations, inline
 
 ## Bedienung
 
-* **Seitenleiste „GitLens“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „GitLens“** als Reiter im Git-Panel.
 
 ## Einstellungen
 

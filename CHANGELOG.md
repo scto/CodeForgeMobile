@@ -25,6 +25,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   und alle Plugin-Ansichten liegen als Kacheln im neuen Panel „Werkzeuge“; lange drücken heftet an die Rail an
   (gilt für alle Projekte). In `workbench.rail` genannte Einträge bleiben in der Rail. / Calmer rail: core panels,
   up to three pinned items and a new “Tools” panel for everything else.
+- **Plugin-API 10: Orte für Plugin-Ansichten** – `contributes.views` ordnet eine Seitenleisten-Ansicht einem Ort zu
+  (Reiter in Dateien, Suche oder Git, eigenes Rail-Symbol oder Werkzeuge) und blendet sie mit `when` ein
+  (`gitRepository`, `gradleProject`, `flutterProject`, `projectHas:<pfad>` …). Die mitgelieferten Plugins nutzen das:
+  Git Graph, GitLens, Datei-Historie, GitHub Actions und PRs als Reiter im Git-Panel, Todo Tree und Lesezeichen unter
+  Suche, Composable Map, Lokale Historie, Bildergalerie und String-Editor unter Dateien. / Plugin API 10: view
+  containers and `when` for sidebar views; bundled plugins become tabs in Files, Search and Git.
 
 ### Geändert / Changed
 - **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem

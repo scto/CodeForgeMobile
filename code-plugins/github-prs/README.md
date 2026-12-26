@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.1.1 · API 9 · ab CodeForgeMobile 3.15.18
+**Code-Plugin** · Version 1.1.2 · API 9 · ab CodeForgeMobile 3.15.18
 
 `com.codeforge.plugin.github-prs.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: github, pull-request, issues, review, pr, checkout
 
 ## Bedienung
 
-* **Seitenleiste „Pull Requests“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Pull Requests“** als Reiter im Git-Panel – nur bei `gitRepository`.
 * **Vollbild-Ansicht „Pull Request / Issue“** – erscheint nach dem Aktivieren des Plugins.
 * **Vollbild-Ansicht „Neues Issue“** – erscheint nach dem Aktivieren des Plugins.
 

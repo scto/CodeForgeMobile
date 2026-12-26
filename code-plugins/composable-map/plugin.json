@@ -11,6 +11,7 @@
   "categories": ["tools/diagrams", "tools/navigation"],
   "tags": ["compose", "composable", "jetpack compose", "graph", "svg", "png", "overview", "architecture"],
   "contributes": {
+    "views": [{"id":  "composables", "container":  "files", "when":  "gradleProject"}],
     "commands": [
       { "id": "refresh", "title": "Composables neu einlesen", "category": "Composable Map" },
       { "id": "export", "title": "Composable-Übersicht als SVG und PNG exportieren", "category": "Composable Map" }

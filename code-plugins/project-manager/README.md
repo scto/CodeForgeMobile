@@ -13,7 +13,7 @@ Schlagwörter: projects, favorites, recent, workspace, switch
 
 ## Bedienung
 
-* **Seitenleiste „Projekte“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Projekte“** als Kachel im Panel „Werkzeuge“ (lange drücken heftet an die Seitenleiste an).
 * **Vollbild-Ansicht „Projekte“** – erscheint nach dem Aktivieren des Plugins.
 
 | Befehl | Wo | Tastenkürzel |

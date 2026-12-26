@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.lint-reports.code",
   "name": "Lint-Berichte",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 7,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild des SARIF Viewer: liest die Berichte von Android Lint (lint-results*.xml), Detekt und ktlint (Checkstyle-XML) sowie SARIF-Dateien aus build/reports aller Module. Funde erscheinen als Hinweis an der betroffenen Zeile (Fehler rot, Warnung gelb) und gesammelt in der Seitenleiste „Berichte“ – nach Werkzeug filterbar, nach Datei gruppiert, Antippen springt an die Stelle. Lädt nach jedem Build automatisch neu.",
@@ -11,6 +11,7 @@
   "categories": ["tools/quality", "editors/annotations"],
   "tags": ["lint", "detekt", "ktlint", "sarif", "checkstyle", "problems", "code-quality"],
   "contributes": {
+    "views": [{"id":  "reports", "container":  "tools", "when":  "gradleProject"}],
     "commands": [{ "id": "reload", "title": "Berichte neu laden", "category": "Lint-Berichte" }],
     "menus": { "commandPalette": [{ "command": "reload", "when": "projectOpen" }] },
     "settings": {

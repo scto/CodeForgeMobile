@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.string-editor.code`
 
@@ -13,7 +13,7 @@ Schlagwörter: strings, resources, translation, i18n, android, xml, editor
 
 ## Bedienung
 
-* **Seitenleiste „Strings“** – erscheint nach dem Aktivieren des Plugins.
+* **Ansicht „Strings“** als Reiter im Panel „Dateien“ – nur bei `gradleProject`.
 * **Vollbild-Ansicht „String-Editor“** – erscheint nach dem Aktivieren des Plugins.
 
 | Befehl | Wo | Tastenkürzel |

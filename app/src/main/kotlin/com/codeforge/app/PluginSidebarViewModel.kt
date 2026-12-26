@@ -8,6 +8,7 @@ import com.codeforge.core.domain.config.WorkbenchLayoutPreset
 import com.codeforge.libs.plugin_api.WorkbenchPoints
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
@@ -53,6 +54,7 @@ class PluginSidebarViewModel @Inject constructor(
     builtinViews: BuiltinWorkbenchViews,
     builtinEditors: BuiltinEditors,
     private val pins: RailPinStore,
+    contributions: com.codeforge.core.domain.extension.ContributionRepository,
 ) : ViewModel() {
     val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
 
@@ -83,10 +85,13 @@ class PluginSidebarViewModel @Inject constructor(
     /** Angeheftete Rail-Einträge (höchstens [RailPolicy.MAX_PINNED]). */
     val pinned: StateFlow<Set<String>> = pins.pinned
 
-    /** Rail-Einträge aufgeteilt in Leiste und Panel „Werkzeuge“. */
-    val railSplit: StateFlow<RailSplit> = combine(railOrder, pins.pinned, config.config) { order, pinnedIds, c ->
-        RailPolicy.split(order, pinnedIds, c.workbench.rail)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, RailSplit())
+    /** In `workbench.rail` ausdrücklich genannte Einträge (bleiben in der Rail). */
+    val explicitRail: StateFlow<List<String>?> = config.config.map { it.workbench.rail }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Seit API 10: Orte der Plugin-Ansichten (`contributes.views`). */
+    val placements: StateFlow<List<com.codeforge.core.domain.extension.Resolved<com.codeforge.core.domain.extension.ViewPlacement>>> =
+        contributions.contributions.map { it.views }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Reiter des unteren Panels aus Plugin-Ansichten ([WorkbenchViewLocation.BOTTOM_PANEL]). */
     val bottomViews: StateFlow<List<BottomViewEntry>> = combine(registry.observe(WorkbenchPoints.VIEW), toolWindows) { v, windows ->
