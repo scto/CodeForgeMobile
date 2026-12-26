@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.29] - 2026-12-26
+
 ### Behoben / Fixed
 - **Absturz im Diff-Viewer** – erschien dieselbe Datei mehrfach im Diff (z. B. neu angelegt und geändert), stürzte die
   Liste mit „Key … was already used“ ab; die Einträge haben jetzt eindeutige Schlüssel. / Diff viewer no longer crashes
