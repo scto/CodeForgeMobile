@@ -21,6 +21,7 @@ data class MapSettings(
     val scan: ScanOptions = ScanOptions(),
     val includePreviews: Boolean = false,
     val includePrivate: Boolean = true,
+    val includeValueFunctions: Boolean = false,
     val theme: MapTheme = MapTheme.LIGHT,
     val outputDir: String = DEFAULT_OUTPUT,
 ) {
@@ -101,6 +102,7 @@ class ComposableMapState(
         val options = LayoutOptions(
             includePreviews = s.includePreviews,
             includePrivate = s.includePrivate,
+            includeValueFunctions = s.includeValueFunctions,
             module = module,
             theme = s.theme,
             title = "Composables – ${root.name}" + (module?.let { " · $it" } ?: ""),

@@ -71,7 +71,13 @@ class ComposableSidebar(
         val filtered = remember(graph, module) {
             graph?.let {
                 val s = settings()
-                ComposableLayout.filter(it, LayoutOptions(includePreviews = s.includePreviews, includePrivate = s.includePrivate, module = module))
+                val options = LayoutOptions(
+                    includePreviews = s.includePreviews,
+                    includePrivate = s.includePrivate,
+                    includeValueFunctions = s.includeValueFunctions,
+                    module = module,
+                )
+                ComposableLayout.filter(it, options)
             }
         }
         val rows = remember(filtered, expanded, query) { filtered?.let { ComposableTree.rows(it, expanded, query) }.orEmpty() }

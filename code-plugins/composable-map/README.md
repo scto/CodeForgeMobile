@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.composable-map.code`
 
@@ -51,6 +51,7 @@ Einstellbar unter **Einstellungen → Plugins → Composable Map**, in `~/.codef
 | `theme` | Bild | Auswahl: `light` (Hell), `dark` (Dunkel) | light |
 | `includePreviews` | @Preview-Funktionen zeigen | Ja/Nein | false |
 | `includePrivate` | Private Composables zeigen | Ja/Nein | true |
+| `includeValueFunctions` | Composables mit kleinem Anfangsbuchstaben zeigen (liefern Werte, z. B. rememberX) | Ja/Nein | false |
 | `includeTests` | Testordner durchsuchen | Ja/Nein | false |
 | `exclude` | Ausgeschlossene Ordner | Text | build,.git,.gradle,node_modules,.idea,.kotlin,.cxx,out |
 

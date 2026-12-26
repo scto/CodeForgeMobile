@@ -11,6 +11,17 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Absturz im Diff-Viewer** – erschien dieselbe Datei mehrfach im Diff (z. B. neu angelegt und geändert), stürzte die
+  Liste mit „Key … was already used“ ab; die Einträge haben jetzt eindeutige Schlüssel. / Diff viewer no longer crashes
+  on duplicate file entries.
+- **Composable Map 1.0.1** – der PNG-Export brach mit „quality must be 0..100“ ab; Composables mit kleinem
+  Anfangsbuchstaben (liefern Werte, z. B. `rememberX()`) sind standardmäßig ausgeblendet (Einstellung). / PNG export
+  fixed; value-returning composables hidden by default.
+- **Voraussetzungen über npm/pip** – fehlen `npm` oder `pip`, installiert die App zuerst `nodejs` bzw. `python-pip`
+  (in Ubuntu `npm`/`python3-pip`) und erlaubt pip dort globale Installationen (PEP 668). In Ubuntu bringt `clang` jetzt
+  auch `clangd` mit, `nodejs` auch `npm`. / npm/pip are installed on demand; Ubuntu gets clangd with clang.
+
 ## [3.15.28] - 2026-12-26
 
 ### Geändert / Changed

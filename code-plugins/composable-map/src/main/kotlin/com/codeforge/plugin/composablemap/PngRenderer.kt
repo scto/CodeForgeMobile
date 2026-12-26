@@ -18,6 +18,7 @@ object PngRenderer {
     private const val CONTROL = 0.5f
     private const val EDGE_WIDTH = 1.2f
     private const val ALPHA_MAX = 255
+    private const val PNG_QUALITY = 100
 
     /** Schreibt die Szene nach [target]; liefert den verwendeten Maßstab. */
     fun render(scene: Scene, target: File): Float {
@@ -34,7 +35,7 @@ object PngRenderer {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             for (shape in scene.shapes) draw(canvas, paint, shape)
             target.parentFile?.mkdirs()
-            target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, ALPHA_MAX, it) }
+            target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
         } finally {
             bitmap.recycle()
         }

@@ -121,4 +121,11 @@ class ComposableScannerTest {
         assertEquals(2f, PngRendererScale.of(1000f, 800f))
         assertTrue(PngRendererScale.of(2000f, 40000f) < 1f)
     }
+
+    @Test
+    fun hidesValueComposables() {
+        val g = ComposableScanner.build("/p", listOf("/p/a.kt" to "@Composable\nfun Screen() { val c = rememberColor() }\n@Composable\nfun rememberColor(): Int = 1\n"))
+        assertEquals(listOf("Screen"), ComposableLayout.filter(g, LayoutOptions()).nodes.map { it.name })
+        assertEquals(2, ComposableLayout.filter(g, LayoutOptions(includeValueFunctions = true)).nodes.size)
+    }
 }

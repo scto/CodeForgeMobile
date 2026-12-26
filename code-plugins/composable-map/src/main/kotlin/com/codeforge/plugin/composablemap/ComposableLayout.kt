@@ -32,6 +32,8 @@ data class Scene(val width: Float, val height: Float, val background: Int, val s
 data class LayoutOptions(
     val includePreviews: Boolean = false,
     val includePrivate: Boolean = true,
+    /** Composables mit kleinem Anfangsbuchstaben (liefern Werte wie `rememberX()`, keine Oberfläche). */
+    val includeValueFunctions: Boolean = false,
     val module: String? = null,
     val theme: MapTheme = MapTheme.LIGHT,
     val title: String = "Composables",
@@ -67,6 +69,7 @@ object ComposableLayout {
     fun filter(graph: ComposableGraph, options: LayoutOptions): ComposableGraph {
         val nodes = graph.nodes.filter {
             (options.includePreviews || !it.preview) && (options.includePrivate || !it.private) &&
+                (options.includeValueFunctions || it.name.first().isUpperCase()) &&
                 (options.module == null || it.module == options.module)
         }
         val ids = nodes.mapTo(HashSet()) { it.id }

@@ -58,6 +58,7 @@ class ComposableMapPlugin : CodeForgePlugin {
             ),
             includePreviews = s.getBoolean("includePreviews"),
             includePrivate = s.getString("includePrivate").toBooleanStrictOrNull() ?: true,
+            includeValueFunctions = s.getBoolean("includeValueFunctions"),
             theme = if (s.getString("theme") == "dark") MapTheme.DARK else MapTheme.LIGHT,
             outputDir = s.getString("outputDir").ifBlank { MapSettings.DEFAULT_OUTPUT },
         )

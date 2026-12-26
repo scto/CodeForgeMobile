@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.composable-map.code",
   "name": "Composable Map",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Visuelle Übersicht aller @Composable-Funktionen eines Projekts: Seitenleiste mit Aufrufbaum (Wurzeln oben, aufklappbar), Suche, Filter nach Modul und Sprung an die Definition. Export als SVG und PNG – Spalten von den Einstiegs-Composables bis zu den kleinsten Bausteinen, farbig nach Modul, mit Kurven für jeden Aufruf. Vorschauen und private Composables ein- oder ausblendbar, helles oder dunkles Bild.",
@@ -32,6 +32,7 @@
         ] },
         { "key": "includePreviews", "type": "boolean", "title": "@Preview-Funktionen zeigen", "default": "false" },
         { "key": "includePrivate", "type": "boolean", "title": "Private Composables zeigen", "default": "true" },
+        { "key": "includeValueFunctions", "type": "boolean", "title": "Composables mit kleinem Anfangsbuchstaben zeigen (liefern Werte, z. B. rememberX)", "default": "false" },
         { "key": "includeTests", "type": "boolean", "title": "Testordner durchsuchen", "default": "false" },
         { "key": "exclude", "type": "text", "title": "Ausgeschlossene Ordner", "default": "build,.git,.gradle,node_modules,.idea,.kotlin,.cxx,out" }
       ]
