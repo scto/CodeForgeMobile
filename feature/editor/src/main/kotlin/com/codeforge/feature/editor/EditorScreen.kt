@@ -6,13 +6,8 @@ package com.codeforge.feature.editor
 
 import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.CardDefaults
-import com.codeforge.ui3.CfSize
-import com.codeforge.ui3.CfColors
-import com.codeforge.ui3.CfDialog
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,54 +24,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
-import androidx.compose.material.icons.automirrored.filled.FormatIndentDecrease
-import androidx.compose.material.icons.automirrored.filled.FormatIndentIncrease
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.Adjust
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.ControlPointDuplicate
-import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.FindInPage
-import androidx.compose.material.icons.filled.Handyman
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Numbers
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import com.codeforge.feature.editor.ui.EditorTabAction
-import com.codeforge.feature.editor.ui.EditorTabStrip
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -138,6 +104,8 @@ import com.codeforge.feature.editor.ui.ConflictBar
 import com.codeforge.feature.editor.ui.DocumentOutlineSheet
 import com.codeforge.feature.editor.ui.EditBreakpointDialog
 import com.codeforge.feature.editor.ui.EditorSymbolBar
+import com.codeforge.feature.editor.ui.EditorTabAction
+import com.codeforge.feature.editor.ui.EditorTabStrip
 import com.codeforge.feature.editor.ui.HoverSheet
 import com.codeforge.feature.editor.ui.ImageFilePreview
 import com.codeforge.feature.editor.ui.QuickFixSheet
@@ -153,6 +121,9 @@ import com.codeforge.libs.command_palette_api.PaletteAction
 import com.codeforge.libs.command_palette_api.PaletteItem
 import com.codeforge.libs.command_palette_api.PalettePluginCommand
 import com.codeforge.libs.plugin_ui_api.PanelHost
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfDialog
+import com.codeforge.ui3.CfSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -998,234 +969,48 @@ private fun EditorToolbar(
     onPluginCommand: (PluginToolbarItem) -> Unit = {}
 ) {
     val isImage = activePath?.let { isImageFilePath(it) } == true
+    var actionsOpen by remember { mutableStateOf(false) }
+    val showLightbulb = EditorToolbarPolicy.showLightbulb(isLspConnected, capabilities?.codeActionProvider, hasDiagnostics, isImage)
     Row(
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Befehlspalette: alle verfügbaren Befehle (eingebaut, Sprachserver, Plugins) durchsuchbar
+        // Fest: Befehlspalette, Build-Stand, KI, Glühbirne (nur bei Meldungen), Sprachserver-Zustand.
         TooltipIconButton(onClick = onOpenPalette, label = stringRes(R.string.palette_open)) {
             Icon(Icons.Filled.KeyboardCommandKey, contentDescription = stringRes(R.string.palette_open))
         }
-        // Build-Stand (Gradle): wackelt während des Builds, danach kurz Haken oder Kreuz.
         com.codeforge.feature.editor.ui.BuildStatusIndicator()
-
-        // KI-Assistent & Schnellaktionen
         TooltipIconButton(onClick = onOpenAiAssistant, label = stringRes(R.string.ai_assistant_title)) {
-            Icon(
-                Icons.Filled.AutoAwesome,
-                contentDescription = stringRes(R.string.ai_assistant_title),
-                tint = CfColors.brand
-            )
+            Icon(Icons.Filled.AutoAwesome, contentDescription = stringRes(R.string.ai_assistant_title), tint = CfColors.brand)
         }
-        TooltipIconButton(onClick = onOpenAiQuickActions, label = stringRes(R.string.ai_quick_actions)) {
-            Icon(
-                Icons.Filled.Psychology,
-                contentDescription = stringRes(R.string.ai_quick_actions)
-            )
-        }
-
-        LspStatusBadge(
-            state = lspServerState,
-            modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-            onClick = onToggleLspSessions
-        )
-
-        // Breakpoints-Übersicht (nur mit Debugger-Plugin)
-        if (!isImage && onBreakpoints != null) {
-            TooltipIconButton(onClick = onBreakpoints, label = stringRes(R.string.debug_tab_breakpoints)) {
-                Icon(
-                    imageVector = Icons.Default.Adjust,
-                    contentDescription = stringRes(R.string.debug_tab_breakpoints),
-                    tint = if (hasBreakpoints) androidx.compose.ui.graphics.Color(0xFFE53935) else CfColors.textSecondary
-                )
-            }
-        }
-
-        // Outline / Struktur: immer verfügbar (LSP oder Fallback)
-        if (!isImage) {
-            TooltipIconButton(onClick = onOutline, label = stringRes(R.string.lsp_outline)) {
-                Icon(Icons.Default.AccountTree, contentDescription = stringRes(R.string.lsp_outline))
-            }
-        }
-
-        // Quick-Fix (Glühbirne): wenn LSP aktiv und (Capabilities erlaubt oder null)
-        val allowCodeAction = isLspConnected && (capabilities == null || capabilities.codeActionProvider)
-        if (allowCodeAction && !isImage) {
+        if (showLightbulb) {
             TooltipIconButton(onClick = onQuickFix, label = stringRes(R.string.lsp_quick_fix)) {
-                Icon(
-                    Icons.Default.Lightbulb,
-                    contentDescription = stringRes(R.string.lsp_quick_fix),
-                    tint = if (hasDiagnostics) CfColors.blueprint else CfColors.textSecondary
-                )
+                Icon(Icons.Default.Lightbulb, contentDescription = stringRes(R.string.lsp_quick_fix), tint = CfColors.blueprint)
             }
         }
-
-        // Refactoring: Server-Refactorings (refactor.*, source.*) + „String-Ressource extrahieren“
-        if (!isImage && activePath != null) {
-            TooltipIconButton(onClick = onRefactor, label = stringRes(R.string.refactor_title)) {
-                Icon(Icons.Filled.Handyman, contentDescription = stringRes(R.string.refactor_title))
-            }
-        }
-
-        // Rename (Umbenennen): wenn LSP aktiv und (Capabilities erlaubt oder null)
-        val allowRename = isLspConnected && (capabilities == null || capabilities.renameProvider)
-        if (allowRename && !isImage) {
-            TooltipIconButton(onClick = onRename, label = stringRes(R.string.lsp_rename)) {
-                Icon(Icons.Default.DriveFileRenameOutline, contentDescription = stringRes(R.string.lsp_rename))
-            }
-        }
-
-        // Definition: wenn LSP aktiv und (Capabilities erlaubt oder null)
-        val allowDefinition = isLspConnected && (capabilities == null || capabilities.definitionProvider)
-        if (allowDefinition && !isImage) {
-            TooltipIconButton(onClick = onDefinition, label = stringRes(R.string.lsp_definition)) {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = stringRes(R.string.lsp_definition))
-            }
-        }
-
-        // References (Verwendungen): wenn LSP aktiv und (Capabilities erlaubt oder null)
-        val allowReferences = isLspConnected && (capabilities == null || capabilities.referencesProvider)
-        if (allowReferences && !isImage) {
-            TooltipIconButton(onClick = onReferences, label = stringRes(R.string.lsp_references)) {
-                Icon(Icons.Default.FindInPage, contentDescription = stringRes(R.string.lsp_references))
-            }
-        }
-
-        // Befehle aus Code-Plugins (nur sichtbar, wenn mindestens ein Plugin Befehle registriert hat)
-        if (pluginItems.isNotEmpty() && !isImage) {
-            var pluginMenuOpen by remember { mutableStateOf(false) }
-            Box {
-                TooltipIconButton(onClick = { pluginMenuOpen = true }, label = stringRes(R.string.editor_plugin_befehle)) {
-                    Icon(Icons.Default.Extension, contentDescription = stringRes(R.string.editor_plugin_befehle))
-                }
-                DropdownMenu(expanded = pluginMenuOpen, onDismissRequest = { pluginMenuOpen = false }) {
-                    pluginItems.forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text(item.title) },
-                            onClick = { pluginMenuOpen = false; onPluginCommand(item) }
-                        )
-                    }
-                }
-            }
-        }
-
-        // Weitere Sprachserver-Aktionen: Dokumentation (Hover), Typ-Definition, Implementierungen, Parameter-Info
-        if (isLspConnected && !isImage) {
-            var lspMenuOpen by remember { mutableStateOf(false) }
-            Box {
-                TooltipIconButton(onClick = { lspMenuOpen = true }, label = stringRes(R.string.lsp_more_actions)) {
-                    Icon(Icons.Default.Info, contentDescription = stringRes(R.string.lsp_more_actions))
-                }
-                DropdownMenu(expanded = lspMenuOpen, onDismissRequest = { lspMenuOpen = false }) {
-                    if (capabilities == null || capabilities.hoverProvider) {
-                        DropdownMenuItem(
-                            text = { Text(stringRes(R.string.lsp_hover)) },
-                            onClick = { lspMenuOpen = false; onHover() }
-                        )
-                    }
-                    if (capabilities == null || capabilities.typeDefinitionProvider) {
-                        DropdownMenuItem(
-                            text = { Text(stringRes(R.string.lsp_type_definition)) },
-                            onClick = { lspMenuOpen = false; onTypeDefinition() }
-                        )
-                    }
-                    if (capabilities == null || capabilities.implementationProvider) {
-                        DropdownMenuItem(
-                            text = { Text(stringRes(R.string.lsp_implementation)) },
-                            onClick = { lspMenuOpen = false; onImplementation() }
-                        )
-                    }
-                    if (capabilities == null || capabilities.signatureHelpProvider) {
-                        DropdownMenuItem(
-                            text = { Text(stringRes(R.string.lsp_signature_help)) },
-                            onClick = { lspMenuOpen = false; onSignatureHelp() }
-                        )
-                    }
-                }
-            }
-        }
-
+        LspStatusBadge(state = lspServerState, modifier = Modifier.padding(start = 8.dp, end = 4.dp), onClick = onToggleLspSessions)
+        Spacer(Modifier.weight(1f))
         TooltipIconButton(onClick = { controller?.undo() }, enabled = !isImage && (controller?.canUndoState ?: false), label = stringRes(R.string.editor_rueckgaengig)) {
             Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringRes(R.string.editor_rueckgaengig))
         }
         TooltipIconButton(onClick = { controller?.redo() }, enabled = !isImage && (controller?.canRedoState ?: false), label = stringRes(R.string.editor_wiederholen)) {
             Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = stringRes(R.string.editor_wiederholen))
         }
-        TooltipIconButton(onClick = { controller?.selectAll() }, enabled = !isImage, label = stringRes(R.string.editor_alles_auswaehlen)) {
-            Icon(Icons.Filled.SelectAll, contentDescription = stringRes(R.string.editor_alles_auswaehlen))
+        TooltipIconButton(onClick = { actionsOpen = true }, label = stringRes(R.string.editor_more_actions)) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringRes(R.string.editor_more_actions))
         }
-        TooltipIconButton(onClick = { controller?.cut() }, enabled = !isImage, label = stringRes(R.string.editor_ausschneiden)) {
-            Icon(Icons.Filled.ContentCut, contentDescription = stringRes(R.string.editor_ausschneiden))
-        }
-        TooltipIconButton(onClick = { controller?.copy() }, enabled = !isImage, label = stringRes(R.string.editor_kopieren)) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = stringRes(R.string.editor_kopieren))
-        }
-        TooltipIconButton(onClick = { controller?.paste() }, enabled = !isImage, label = stringRes(R.string.editor_einfuegen)) {
-            Icon(Icons.Filled.ContentPaste, contentDescription = stringRes(R.string.editor_einfuegen))
-        }
-        TooltipIconButton(onClick = onSave, enabled = !isImage, label = stringRes(R.string.common_speichern)) {
-            Icon(Icons.Filled.Save, contentDescription = stringRes(R.string.common_speichern))
-        }
-        val hasSelection = controller?.hasSelection() == true
-        val formatDesc = if (hasSelection) stringRes(R.string.editor_format_selection) else stringRes(R.string.editor_format_document)
-        TooltipIconButton(onClick = onFormat, enabled = !isImage, label = formatDesc) {
-            Icon(Icons.Filled.AutoFixHigh, contentDescription = formatDesc)
-        }
-        val isKotlin = activePath?.let { it.endsWith(".kt") || it.endsWith(".kts") } == true
-        if (isKotlin && !isImage) {
-            var importMenuOpen by remember { mutableStateOf(false) }
-            Box {
-                TooltipIconButton(onClick = { importMenuOpen = true }, label = stringRes(R.string.editor_imports)) {
-                    Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringRes(R.string.editor_imports))
-                }
-                DropdownMenu(expanded = importMenuOpen, onDismissRequest = { importMenuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringRes(R.string.editor_organize_imports)) },
-                        onClick = { importMenuOpen = false; controller?.organizeImports(removeUnused = false) }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringRes(R.string.editor_remove_unused_imports)) },
-                        onClick = { importMenuOpen = false; controller?.organizeImports(removeUnused = true) }
-                    )
-                }
-            }
-        }
-        val unit = " ".repeat(tabSize.coerceIn(1, 8))
-        val commentStyle = if (isImage) null else activePath?.let(LineEdits::commentStyleFor)
-        TooltipIconButton(
-            onClick = { commentStyle?.let { style -> controller?.runLineCommand { t, a, b -> LineEdits.toggleComment(t, a, b, style) } } },
-            enabled = commentStyle != null,
-            label = stringRes(R.string.editor_kommentar_umschalten)
-        ) {
-            Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = stringRes(R.string.editor_kommentar_umschalten))
-        }
-        TooltipIconButton(onClick = { controller?.runLineCommand { t, a, b -> LineEdits.indent(t, a, b, unit) } }, label = stringRes(R.string.editor_einruecken)) {
-            Icon(Icons.AutoMirrored.Filled.FormatIndentIncrease, contentDescription = stringRes(R.string.editor_einruecken))
-        }
-        TooltipIconButton(onClick = { controller?.runLineCommand { t, a, b -> LineEdits.dedent(t, a, b, unit) } }, label = stringRes(R.string.editor_ausruecken)) {
-            Icon(Icons.AutoMirrored.Filled.FormatIndentDecrease, contentDescription = stringRes(R.string.editor_ausruecken))
-        }
-        TooltipIconButton(onClick = { controller?.runLineCommand { t, a, b -> LineEdits.duplicateLines(t, a, b) } }, label = stringRes(R.string.editor_zeile_duplizieren)) {
-            Icon(Icons.Filled.ControlPointDuplicate, contentDescription = stringRes(R.string.editor_zeile_duplizieren))
-        }
-        TooltipIconButton(onClick = { controller?.runLineCommand { t, a, b -> LineEdits.deleteLines(t, a, b) } }, label = stringRes(R.string.editor_zeile_loeschen)) {
-            Icon(Icons.Filled.DeleteSweep, contentDescription = stringRes(R.string.editor_zeile_loeschen))
-        }
-        TooltipIconButton(onClick = { controller?.runLineCommand { t, a, b -> LineEdits.moveLines(t, a, b, up = true) } }, label = stringRes(R.string.editor_zeile_nach_oben)) {
-            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringRes(R.string.editor_zeile_nach_oben))
-        }
-        TooltipIconButton(onClick = { controller?.runLineCommand { t, a, b -> LineEdits.moveLines(t, a, b, up = false) } }, label = stringRes(R.string.editor_zeile_nach_unten)) {
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringRes(R.string.editor_zeile_nach_unten))
-        }
-        TooltipIconButton(onClick = onGoToLine, label = stringRes(R.string.editor_gehe_zu_zeile)) {
-            Icon(Icons.Filled.Numbers, contentDescription = stringRes(R.string.editor_gehe_zu_zeile))
-        }
-        TooltipIconButton(onClick = onToggleSearch, label = stringRes(R.string.editor_suchen_ersetzen)) {
-            Icon(Icons.Filled.Search, contentDescription = stringRes(R.string.editor_suchen_ersetzen))
-        }
-        TooltipIconButton(onClick = onShare, label = stringRes(R.string.editor_teilen)) {
-            Icon(Icons.Filled.Share, contentDescription = stringRes(R.string.editor_teilen))
-        }
+    }
+    if (actionsOpen) {
+        val inputs = EditorActionInputs(
+            controller = controller, activePath = activePath, isLspConnected = isLspConnected, capabilities = capabilities,
+            tabSize = tabSize, hasBreakpoints = hasBreakpoints, pluginItems = pluginItems,
+            onFormat = onFormat, onGoToLine = onGoToLine, onSave = onSave, onToggleSearch = onToggleSearch, onShare = onShare,
+            onQuickFix = onQuickFix, onRefactor = onRefactor, onRename = onRename, onOutline = onOutline,
+            onDefinition = onDefinition, onReferences = onReferences, onHover = onHover, onTypeDefinition = onTypeDefinition,
+            onImplementation = onImplementation, onSignatureHelp = onSignatureHelp, onBreakpoints = onBreakpoints,
+            onOpenAiQuickActions = onOpenAiQuickActions, onPluginCommand = onPluginCommand,
+        )
+        com.codeforge.feature.editor.ui.EditorActionsSheet(groups = editorActionGroups(inputs), onDismiss = { actionsOpen = false })
     }
 }
 

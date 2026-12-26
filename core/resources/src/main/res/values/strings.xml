@@ -3991,4 +3991,10 @@
     <string name="ws_trust_yes">Trust</string>
     <string name="ws_trust_no">Stay restricted</string>
     <string name="agent_skills_url_hint">https://… (Git repo, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
+    <string name="editor_more_actions">More actions</string>
+    <string name="editor_group_edit">Edit</string>
+    <string name="editor_group_lines">Lines</string>
+    <string name="editor_group_navigate">Navigate</string>
+    <string name="editor_group_change">Refactor</string>
+    <string name="editor_group_more">AI &amp; debug</string>
 </resources>

@@ -12,6 +12,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geändert / Changed
+- **Editor-Werkzeugleiste aufgeräumt** – statt rund 35 Symbolen in einer scrollenden Leiste stehen fest nur noch
+  Befehlspalette, Build-Stand, KI, Glühbirne (nur wenn die Datei Meldungen hat), Sprachserver-Zustand,
+  Rückgängig/Wiederholen und „Weitere Aktionen“. Dieses ⋮ öffnet ein Blatt mit Kacheln in Gruppen: Datei, Bearbeiten
+  (inkl. Imports), Zeilen, Navigation, Ändern, KI & Debug, Plugins. / Editor toolbar reduced to the essentials;
+  everything else in a grouped “More actions” sheet.
+
+### Geändert / Changed
 - **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem
   aktuellen Stand; Screenshots aller Bildschirme neu erzeugt, neu dazu Projekt-Assistent und KI-Agent
   (Screenshot-Tests auf Robolectric-SDK 35), Beispielbild der Composable Map. / Rewritten README (DE/EN) with fresh

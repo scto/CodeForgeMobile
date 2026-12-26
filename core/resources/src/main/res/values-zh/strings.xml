@@ -3833,4 +3833,10 @@
     <string name="ws_trust_yes">信任</string>
     <string name="ws_trust_no">保持受限</string>
     <string name="agent_skills_url_hint">https://…（Git 仓库、ZIP、marketplace.json、plugin.json、SKILL.md）</string>
+    <string name="editor_more_actions">更多操作</string>
+    <string name="editor_group_edit">编辑</string>
+    <string name="editor_group_lines">行</string>
+    <string name="editor_group_navigate">导航</string>
+    <string name="editor_group_change">重构</string>
+    <string name="editor_group_more">AI 与调试</string>
 </resources>

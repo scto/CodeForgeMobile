@@ -3825,4 +3825,10 @@
     <string name="ws_trust_yes">Considera attendibile</string>
     <string name="ws_trust_no">Resta limitato</string>
     <string name="agent_skills_url_hint">https://… (repo Git, ZIP, marketplace.json, plugin.json, SKILL.md)</string>
+    <string name="editor_more_actions">Altre azioni</string>
+    <string name="editor_group_edit">Modifica</string>
+    <string name="editor_group_lines">Righe</string>
+    <string name="editor_group_navigate">Navigazione</string>
+    <string name="editor_group_change">Refactoring</string>
+    <string name="editor_group_more">IA e debug</string>
 </resources>

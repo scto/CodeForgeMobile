@@ -57,7 +57,7 @@ Plugin und jeder Funktion mit: die **Rail** (Seitenleiste links) und die **Leist
 
 | Schritt | Inhalt | Aufwand |
 |---|---|---|
-| A | Editor: vier feste Plätze + gruppiertes ⋮-Menü, Glühbirne nur bei Bedarf | klein |
+| A | Editor: vier feste Plätze + gruppiertes ⋮-Menü, Glühbirne nur bei Bedarf | klein – **umgesetzt** (zusätzlich Rückgängig/Wiederholen fest, da beim Tippen ständig gebraucht) |
 | B | Eine Leiste für Symbol-Tasten/Werkzeuge je nach Tastatur (`WindowInsets.ime`) | klein |
 | C | Rail: „Werkzeuge“-Panel, Plugin-Ansichten in „Erweiterungen“, Anheften (DataStore) | mittel |
 | D | Manifest `views[].container` und `when`, Tabs im Git-/Suche-/Dateien-Panel; Plugin-API +1 | mittel |
