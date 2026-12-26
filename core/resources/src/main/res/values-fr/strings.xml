@@ -3845,4 +3845,11 @@
     <string name="editor_group_navigate">Navigation</string>
     <string name="editor_group_change">Refactoriser</string>
     <string name="editor_group_more">IA et débogage</string>
+    <string name="drawer_tools">Outils</string>
+    <string name="tools_extensions">Extensions</string>
+    <string name="tools_no_extensions">Aucune vue de plugin installée.</string>
+    <string name="tools_pin_hint">Appui long sur une tuile pour l’épingler à la barre (jusqu’à %1$d).</string>
+    <string name="tools_pinned">Épinglé à la barre</string>
+    <string name="tools_unpinned">Retiré de la barre</string>
+    <string name="tools_pin_limit">%1$d éléments au maximum peuvent être épinglés</string>
 </resources>

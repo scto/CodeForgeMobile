@@ -3839,4 +3839,11 @@
     <string name="editor_group_navigate">导航</string>
     <string name="editor_group_change">重构</string>
     <string name="editor_group_more">AI 与调试</string>
+    <string name="drawer_tools">工具</string>
+    <string name="tools_extensions">扩展</string>
+    <string name="tools_no_extensions">未安装插件视图。</string>
+    <string name="tools_pin_hint">长按图块即可固定到侧栏（最多 %1$d 个）。</string>
+    <string name="tools_pinned">已固定到侧栏</string>
+    <string name="tools_unpinned">已从侧栏移除</string>
+    <string name="tools_pin_limit">最多只能固定 %1$d 项</string>
 </resources>

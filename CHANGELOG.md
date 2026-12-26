@@ -20,6 +20,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Eine Leiste beim Tippen** – ist die Tastatur offen, blendet sich die Werkzeugleiste aus und die Symboltasten unten
   bekommen Rückgängig und „Weitere Aktionen“; mit Hardware-Tastatur entfallen die Symboltasten. / While typing only the
   symbol bar (with undo and more actions) is shown; hidden with a hardware keyboard.
+- **Aufgeräumte Seitenleiste** – die Rail zeigt nur noch Dateien, Suche, Agent, Git und Plugins, bis zu drei
+  angeheftete Einträge, „Werkzeuge“ und Terminal. Module, Layouts, Asset Studio, Theme, Projekt-Info, Abhängigkeiten
+  und alle Plugin-Ansichten liegen als Kacheln im neuen Panel „Werkzeuge“; lange drücken heftet an die Rail an
+  (gilt für alle Projekte). In `workbench.rail` genannte Einträge bleiben in der Rail. / Calmer rail: core panels,
+  up to three pinned items and a new “Tools” panel for everything else.
 
 ### Geändert / Changed
 - **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem

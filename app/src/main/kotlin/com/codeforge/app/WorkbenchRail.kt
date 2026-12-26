@@ -71,7 +71,7 @@ class BuiltinWorkbenchViews @Inject constructor(private val registry: ExtensionR
     /** Idempotent; wird beim ersten Aufbau der Rail aufgerufen. */
     fun ensureRegistered() {
         if (!done.compareAndSet(false, true)) return
-        DrawerSection.entries.filter { it.isPanel }.forEachIndexed { index, section ->
+        DrawerSection.entries.filter { it.isPanel && it != DrawerSection.TOOLS }.forEachIndexed { index, section ->
             registry.register(
                 WorkbenchPoints.VIEW,
                 ViewContribution(

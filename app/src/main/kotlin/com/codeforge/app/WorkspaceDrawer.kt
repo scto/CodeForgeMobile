@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -67,6 +68,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.codeforge.core.resources.R
+import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.feature.agent.AgentRoute
 import com.codeforge.feature.assetstudio.ui.AssetStudioPanel
@@ -93,6 +95,8 @@ enum class DrawerSection(
     LAYOUTS(R.string.drawer_layouts, Icons.Filled.GridView, hasOwnHeader = true),
     ASSETS(R.string.assetstudio_title, Icons.Filled.Brush),
     PLUGINS(R.string.drawer_plugins, Icons.Filled.Extension, hasOwnHeader = true),
+    /** Sammel-Panel für alles, was nicht in der Rail steht (Schritt C, docs/design/UI-AUFRAEUMEN.md). */
+    TOOLS(R.string.drawer_tools, Icons.Filled.Apps),
     THEME(R.string.drawer_themes, Icons.Filled.Palette, isPanel = false),
     PROJECT_INFO(R.string.projectinfo_title, Icons.Filled.Insights, isPanel = false),
     DEPENDENCIES(R.string.drawer_dependencies, Icons.Filled.AccountTree, isPanel = false),
@@ -171,6 +175,8 @@ fun WorkspaceDrawer(
     val sidebarVm = androidx.hilt.navigation.compose.hiltViewModel<PluginSidebarViewModel>()
     val pluginViews by sidebarVm.views.collectAsState()
     val railOrder by sidebarVm.railOrder.collectAsState()
+    val railSplit by sidebarVm.railSplit.collectAsState()
+    val pinned by sidebarVm.pinned.collectAsState()
     val activePlugin = pluginViews.firstOrNull { it.sidebarKey == selectedPlugin }
     // Workspace-Zustand und Profile: Ansicht wiederherstellen, melden und auf Wunsch wechseln.
     SidebarViewSync(rootPath, selected, selectedPlugin) { section, plugin ->
@@ -189,6 +195,17 @@ fun WorkspaceDrawer(
         message?.let { snackbar.showSnackbar(it); message = null }
     }
 
+    val openSection: (DrawerSection) -> Unit = { section ->
+        if (section.isPanel) {
+            selected = section
+            selectedPlugin = null
+        } else {
+            onCloseDrawer()
+            onNavigate(sectionRoute(section, rootPath))
+        }
+    }
+    val toolsActive = isToolsActive(selected, activePlugin?.sidebarKey, railSplit.rail.mapTo(HashSet()) { it.id })
+
     Surface(
         modifier = modifier.fillMaxHeight().width(drawerWidth),
         color = com.codeforge.ui3.CfColors.panel,
@@ -206,28 +223,13 @@ fun WorkspaceDrawer(
         ) {
             Row(Modifier.fillMaxSize()) {
                 SectionRail(
-                    selected = selected.takeIf { activePlugin == null },
-                    railOrder = railOrder,
+                    selected = selected.takeIf { activePlugin == null && !toolsActive },
+                    rail = railSplit.rail,
+                    toolsActive = toolsActive,
                     pluginViews = pluginViews,
                     selectedPlugin = activePlugin?.sidebarKey,
                     onSelectPlugin = { selectedPlugin = it },
-                    onSelect = { section ->
-                        if (section.isPanel) {
-                            selected = section
-                            selectedPlugin = null
-                        } else {
-                            onCloseDrawer()
-                            onNavigate(
-                                when (section) {
-                                    DrawerSection.TERMINAL -> Routes.TERMINAL
-                                    DrawerSection.DEPENDENCIES -> Routes.dependencies(rootPath)
-                                    DrawerSection.PROJECT_INFO -> Routes.projectInfo(rootPath)
-                                    DrawerSection.THEME -> Routes.themeBuilder(rootPath)
-                                    else -> Routes.SETTINGS
-                                }
-                            )
-                        }
-                    },
+                    onSelect = openSection,
                 )
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                 // Panels ohne eigene Kopfzeile bekommen den UI3-Kopf vom Drawer (bis zu ihrer eigenen Umstellung).
@@ -316,6 +318,15 @@ fun WorkspaceDrawer(
                                 },
                                 onMessage = { message = it },
                             )
+                            DrawerSection.TOOLS -> ToolsContent(
+                                railOrder = railOrder,
+                                more = railSplit.more,
+                                pinned = pinned,
+                                pluginViews = pluginViews,
+                                onOpenSection = openSection,
+                                onOpenPlugin = { selectedPlugin = it },
+                                onTogglePin = { id -> message = pinMessage(sidebarVm.togglePin(id), wasPinned = id in pinned) },
+                            )
                             DrawerSection.TERMINAL, DrawerSection.SETTINGS, DrawerSection.DEPENDENCIES, DrawerSection.PROJECT_INFO,
                             DrawerSection.THEME -> Unit
                         }
@@ -332,24 +343,23 @@ fun WorkspaceDrawer(
 @Composable
 private fun SectionRail(
     selected: DrawerSection?,
-    railOrder: List<RailEntry>,
+    rail: List<RailEntry>,
+    toolsActive: Boolean,
     pluginViews: List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>>,
     selectedPlugin: String?,
     onSelectPlugin: (String) -> Unit,
     onSelect: (DrawerSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Plugin-Symbole stehen hinter den eingebauten Panels, vor Themes/Projektinfo/Abhängigkeiten/Terminal.
-    val split = DrawerSection.entries.indexOf(DrawerSection.THEME)
-    val panels = DrawerSection.entries.take(split)
-    val routes = DrawerSection.entries.drop(split) - DrawerSection.SETTINGS
+    // Kern-Panels und angeheftete Einträge; alles andere im Panel „Werkzeuge“ (Theme, Projekt-Info, Abhängigkeiten dort).
+    val panels = DrawerSection.entries.filter { it.isPanel && it != DrawerSection.TOOLS }
     Row(modifier.fillMaxHeight()) {
         Column(
             Modifier.width(56.dp).fillMaxHeight().background(com.codeforge.ui3.CfColors.canvas),
         ) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
                 // Reihenfolge und Sichtbarkeit aus dem Layout (settings.json/workspace.json → workbench).
-                railOrder.forEach { entry ->
+                rail.forEach { entry ->
                     val section = panels.firstOrNull { it.railId == entry.id }
                     val view = pluginViews.firstOrNull { it.sidebarKey == entry.id }
                     when {
@@ -361,9 +371,10 @@ private fun SectionRail(
                         ) { onSelectPlugin(view.sidebarKey) }
                     }
                 }
+                RailButton(DrawerSection.TOOLS.icon, stringRes(DrawerSection.TOOLS.labelRes), toolsActive) { onSelect(DrawerSection.TOOLS) }
                 HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = com.codeforge.ui3.CfColors.border)
-                routes.forEach { section ->
-                    RailButton(section.icon, stringRes(section.labelRes), selected = false) { onSelect(section) }
+                RailButton(DrawerSection.TERMINAL.icon, stringRes(DrawerSection.TERMINAL.labelRes), selected = false) {
+                    onSelect(DrawerSection.TERMINAL)
                 }
             }
             RailButton(DrawerSection.SETTINGS.icon, stringRes(DrawerSection.SETTINGS.labelRes), selected = false) {
@@ -375,4 +386,70 @@ private fun SectionRail(
             Modifier.width(com.codeforge.ui3.CfSize.Hairline).fillMaxHeight().background(com.codeforge.ui3.CfColors.border),
         )
     }
+}
+
+// Kacheln des Werkzeuge-Panels: eingebaute Panels und Plugin-Ansichten außerhalb der Rail (angeheftete auch, damit sie sich
+// lösen lassen) sowie die Routen Theme, Projekt-Info und Abhängigkeiten.
+@Composable
+private fun ToolsContent(
+    railOrder: List<RailEntry>,
+    more: List<RailEntry>,
+    pinned: Set<String>,
+    pluginViews: List<com.codeforge.core.domain.extension.registry.Contribution<com.codeforge.libs.plugin_ui_api.PluginSidebarView>>,
+    onOpenSection: (DrawerSection) -> Unit,
+    onOpenPlugin: (String) -> Unit,
+    onTogglePin: (String) -> Unit,
+) {
+    val moreIds = more.mapTo(HashSet()) { it.id }
+    val candidates = railOrder.filter { it.id in moreIds || it.id in pinned }
+    val sections = DrawerSection.entries.associateBy { it.railId }
+    val tools = candidates.mapNotNull { entry ->
+        sections[entry.id]?.let { ToolTile(entry.id, stringRes(it.labelRes), it.icon, entry.id, entry.id in pinned, selected = false) }
+    } + listOf(DrawerSection.THEME, DrawerSection.PROJECT_INFO, DrawerSection.DEPENDENCIES).map {
+        ToolTile(it.railId, stringRes(it.labelRes), it.icon, pinId = null, pinned = false, selected = false)
+    }
+    val extensions = candidates.mapNotNull { entry ->
+        pluginViews.firstOrNull { it.sidebarKey == entry.id }?.let { view ->
+            ToolTile(
+                entry.id,
+                entry.title ?: view.value.title,
+                WorkbenchIcons.byName(entry.icon) ?: view.value.icon,
+                entry.id,
+                entry.id in pinned,
+                selected = false,
+            )
+        }
+    }
+    WorkspaceToolsPanel(
+        tools = tools,
+        extensions = extensions,
+        onOpen = { tile ->
+            val section = sections[tile.key]
+            if (section != null) onOpenSection(section) else onOpenPlugin(tile.key)
+        },
+        onTogglePin = { tile -> tile.pinId?.let(onTogglePin) },
+    )
+}
+
+// Route der Abschnitte, die kein Panel sind.
+private fun sectionRoute(section: DrawerSection, rootPath: String): String = when (section) {
+    DrawerSection.TERMINAL -> Routes.TERMINAL
+    DrawerSection.DEPENDENCIES -> Routes.dependencies(rootPath)
+    DrawerSection.PROJECT_INFO -> Routes.projectInfo(rootPath)
+    DrawerSection.THEME -> Routes.themeBuilder(rootPath)
+    else -> Routes.SETTINGS
+}
+
+// „Werkzeuge“ markiert, wenn es selbst offen ist oder die offene Ansicht nicht in der Rail steht.
+private fun isToolsActive(selected: DrawerSection, activePluginKey: String?, railIds: Set<String>): Boolean = when {
+    selected == DrawerSection.TOOLS && activePluginKey == null -> true
+    activePluginKey != null -> activePluginKey !in railIds
+    else -> selected.isPanel && selected.railId !in railIds
+}
+
+// Rückmeldung nach dem Anheften/Lösen.
+private fun pinMessage(changed: Boolean, wasPinned: Boolean): String = when {
+    !changed -> Res.string(R.string.tools_pin_limit, RailPolicy.MAX_PINNED)
+    wasPinned -> Res.string(R.string.tools_unpinned)
+    else -> Res.string(R.string.tools_pinned)
 }

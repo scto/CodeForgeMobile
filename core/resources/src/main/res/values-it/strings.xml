@@ -3831,4 +3831,11 @@
     <string name="editor_group_navigate">Navigazione</string>
     <string name="editor_group_change">Refactoring</string>
     <string name="editor_group_more">IA e debug</string>
+    <string name="drawer_tools">Strumenti</string>
+    <string name="tools_extensions">Estensioni</string>
+    <string name="tools_no_extensions">Nessuna vista plugin installata.</string>
+    <string name="tools_pin_hint">Tieni premuto un riquadro per fissarlo alla barra (fino a %1$d).</string>
+    <string name="tools_pinned">Fissato alla barra</string>
+    <string name="tools_unpinned">Rimosso dalla barra</string>
+    <string name="tools_pin_limit">Si possono fissare al massimo %1$d elementi</string>
 </resources>

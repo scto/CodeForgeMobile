@@ -52,6 +52,7 @@ class PluginSidebarViewModel @Inject constructor(
     config: IdeConfigRepository,
     builtinViews: BuiltinWorkbenchViews,
     builtinEditors: BuiltinEditors,
+    private val pins: RailPinStore,
 ) : ViewModel() {
     val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
 
@@ -77,12 +78,23 @@ class PluginSidebarViewModel @Inject constructor(
         val presets = layouts.map { WorkbenchLayoutPreset(it.value.id, it.value.rail, it.value.hidden) }
         val byId = entries.associateBy { it.id }
         WorkbenchLayout.arrange(entries.map { it.id }, c.workbench, presets).mapNotNull(byId::get)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel }.map { RailEntry(it.railId) })
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerSection.entries.filter { it.isPanel && it != DrawerSection.TOOLS }.map { RailEntry(it.railId) })
+
+    /** Angeheftete Rail-Einträge (höchstens [RailPolicy.MAX_PINNED]). */
+    val pinned: StateFlow<Set<String>> = pins.pinned
+
+    /** Rail-Einträge aufgeteilt in Leiste und Panel „Werkzeuge“. */
+    val railSplit: StateFlow<RailSplit> = combine(railOrder, pins.pinned, config.config) { order, pinnedIds, c ->
+        RailPolicy.split(order, pinnedIds, c.workbench.rail)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, RailSplit())
 
     /** Reiter des unteren Panels aus Plugin-Ansichten ([WorkbenchViewLocation.BOTTOM_PANEL]). */
     val bottomViews: StateFlow<List<BottomViewEntry>> = combine(registry.observe(WorkbenchPoints.VIEW), toolWindows) { v, windows ->
         WorkbenchRail.bottomViews(v, windows.mapTo(HashSet()) { "${it.pluginId}/${it.value.id}" })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Heftet [id] an die Leiste an oder löst sie; `false` = Höchstzahl erreicht. */
+    fun togglePin(id: String): Boolean = pins.toggle(id)
 }
 
 /** ID eines eingebauten Panels im Layout (`files`, `search`, `agent`, `git` …). */

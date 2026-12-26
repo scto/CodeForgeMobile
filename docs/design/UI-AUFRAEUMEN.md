@@ -59,7 +59,7 @@ Plugin und jeder Funktion mit: die **Rail** (Seitenleiste links) und die **Leist
 |---|---|---|
 | A | Editor: vier feste Plätze + gruppiertes ⋮-Menü, Glühbirne nur bei Bedarf | klein – **umgesetzt** (zusätzlich Rückgängig/Wiederholen fest, da beim Tippen ständig gebraucht) |
 | B | Eine Leiste für Symbol-Tasten/Werkzeuge je nach Tastatur (`WindowInsets.ime`) | klein – **umgesetzt** (beim Tippen Symboltasten + Rückgängig + ⋮) |
-| C | Rail: „Werkzeuge“-Panel, Plugin-Ansichten in „Erweiterungen“, Anheften (DataStore) | mittel |
+| C | Rail: „Werkzeuge“-Panel, Plugin-Ansichten in „Erweiterungen“, Anheften (DataStore) | mittel – **umgesetzt**: Rail = Dateien, Suche, Agent, Git, Plugins + bis zu drei angeheftete + Werkzeuge + Terminal; das Panel „Werkzeuge“ hat die Abschnitte Werkzeuge und Erweiterungen (Plugin-Ansichten), lange drücken heftet an; in `workbench.rail` genannte Einträge bleiben in der Rail |
 | D | Manifest `views[].container` und `when`, Tabs im Git-/Suche-/Dateien-Panel; Plugin-API +1 | mittel |
 | E | Statusleisten-Chip, Auswahl-Leiste, anpassbare Werkzeugleiste | mittel |
 
