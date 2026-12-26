@@ -39,8 +39,8 @@ Plugin und jeder Funktion mit: die **Rail** (Seitenleiste links) und die **Leist
    (Befehle der Erweiterungen), *Sprachserver* (Info, Neustart).
 3. **Auswahl-Leiste**: Bei markiertem Text erscheint die schwebende Textauswahl-Leiste mit Kopieren · Ausschneiden ·
    Einfügen · Umbenennen · Definition · KI fragen. Navigation braucht dann keinen Dauerplatz mehr.
-4. **Anpassbar**: Einstellungen → Editor → Werkzeugleiste: welche Aktionen fest stehen (Ziehen zum Sortieren,
-   höchstens vier). Plugins tragen Befehle mit `"menus": { "editor/toolbar": [...] }` ein; angezeigt werden sie im
+4. **Anpassbar**: im Blatt „Weitere Aktionen“ eine Kachel lange drücken holt sie fest in die Werkzeugleiste
+   (höchstens vier, gilt für alle Projekte). Plugins tragen Befehle mit `"menus": { "editor/toolbar": [...] }` ein; angezeigt werden sie im
    ⋮-Menü, fest nur nach Wahl des Nutzers.
 5. **Symbol-Tasten in Seiten**: erste Seite die zwölf häufigsten Zeichen der Sprache (aus der Nutzung gelernt, fester
    Start pro Sprache), Wischen zeigt die zweite Seite. Tab und Pfeiltasten bleiben links fest.
@@ -51,7 +51,8 @@ Plugin und jeder Funktion mit: die **Rail** (Seitenleiste links) und die **Leist
   Zustand, Zeile:Spalte und Git-Branch stehen dauerhaft.
 * Kopfzeile: ☰ · Projektname · Branch-Badge · ▶ · ⋮ – keine weiteren Symbole; Build-Varianten und Geräte ins ▶-Menü.
 * Meldungsleiste: nach Erfolg nach 6 s ausblenden (wie heute), bei Fehlern als roter Punkt am ⋮ der Kopfzeile statt
-  als dauerhafte Leiste.
+  als dauerhafte Leiste. *Offen – Fehler bleiben vorerst sichtbar, damit fehlgeschlagene Installationen nicht übersehen
+  werden.*
 
 ## 4. Umsetzung in Schritten
 
@@ -61,7 +62,7 @@ Plugin und jeder Funktion mit: die **Rail** (Seitenleiste links) und die **Leist
 | B | Eine Leiste für Symbol-Tasten/Werkzeuge je nach Tastatur (`WindowInsets.ime`) | klein – **umgesetzt** (beim Tippen Symboltasten + Rückgängig + ⋮) |
 | C | Rail: „Werkzeuge“-Panel, Plugin-Ansichten in „Erweiterungen“, Anheften (DataStore) | mittel – **umgesetzt**: Rail = Dateien, Suche, Agent, Git, Plugins + bis zu drei angeheftete + Werkzeuge + Terminal; das Panel „Werkzeuge“ hat die Abschnitte Werkzeuge und Erweiterungen (Plugin-Ansichten), lange drücken heftet an; in `workbench.rail` genannte Einträge bleiben in der Rail |
 | D | Manifest `views[].container` und `when`, Tabs im Git-/Suche-/Dateien-Panel; Plugin-API +1 | mittel – **umgesetzt** (API 10, `contributes.views`; Git Graph, GitLens, Datei-Historie, GitHub Actions/PRs → Git; Todo Tree, Lesezeichen → Suche; Composable Map, Lokale Historie, Bildergalerie, String-Editor → Dateien) |
-| E | Statusleisten-Chip, Auswahl-Leiste, anpassbare Werkzeugleiste | mittel |
+| E | Statusleisten-Chip, Auswahl-Leiste, anpassbare Werkzeugleiste | mittel – **umgesetzt**: Statuseinträge der Plugins als ein sichtbarer Eintrag + Chip „+n“; Auswahl-Leiste mit „KI fragen“, „Mehr“ öffnet das Aktionen-Blatt; Aktionen lassen sich im Blatt per langem Druck fest in die Werkzeugleiste holen (bis zu vier); Kopfzeile: Layout-Umwandlung und Debugger im ⋮-Menü |
 
 Schritte A und B ändern keine Plugin-API und bringen sofort den größten Platzgewinn; C und D lösen das Wachstum durch
 neue Plugins dauerhaft.

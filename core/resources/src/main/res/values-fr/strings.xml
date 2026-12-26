@@ -3852,4 +3852,7 @@
     <string name="tools_pinned">Épinglé à la barre</string>
     <string name="tools_unpinned">Retiré de la barre</string>
     <string name="tools_pin_limit">%1$d éléments au maximum peuvent être épinglés</string>
+    <string name="editor_ta_ai">Demander à l’IA</string>
+    <string name="editor_pin_hint">Appui long sur une tuile pour l’épingler à la barre d’outils (jusqu’à %1$d).</string>
+    <string name="editor_status_more">%1$d autres entrées d’état</string>
 </resources>

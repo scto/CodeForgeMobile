@@ -6,8 +6,9 @@
  */
 package com.codeforge.feature.editor.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,10 +47,12 @@ private val TILE_WIDTH = 76.dp
 private val ICON_BOX = 40.dp
 private val ICON_SIZE = 22.dp
 private const val DISABLED_ALPHA = 0.38f
+private val PIN_SIZE = 12.dp
 
-/** Eine Aktion im Blatt; [tint] `null` = Standardfarbe. */
+/** Eine Aktion im Blatt; [id] ist stabil (Anheften an die Werkzeugleiste), [tint] `null` = Standardfarbe. */
 @Immutable
 data class EditorAction(
+    val id: String,
     val label: String,
     val icon: ImageVector,
     val enabled: Boolean = true,
@@ -59,17 +64,42 @@ data class EditorAction(
 @Immutable
 data class EditorActionGroup(val title: String, val actions: List<EditorAction>)
 
-/** Unteres Blatt mit allen Gruppen; ein Tipp schließt das Blatt und führt die Aktion aus. */
+/**
+ * Unteres Blatt mit allen Gruppen; ein Tipp schließt das Blatt und führt die Aktion aus, lange drücken heftet sie an die
+ * Werkzeugleiste an bzw. löst sie ([pinned], [onTogglePin]).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditorActionsSheet(groups: List<EditorActionGroup>, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun EditorActionsSheet(
+    groups: List<EditorActionGroup>,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    pinned: Set<String> = emptySet(),
+    pinHint: String? = null,
+    onTogglePin: (String) -> Unit = {},
+) {
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, containerColor = CfColors.panel) {
         LazyColumn(contentPadding = PaddingValues(bottom = CfSpace.Xl)) {
             items(groups.filter { it.actions.isNotEmpty() }, key = { it.title }) { group ->
                 CfSectionHeader(group.title)
-                ActionTiles(group.actions) { action ->
-                    onDismiss()
-                    action.onClick()
+                ActionTiles(
+                    actions = group.actions,
+                    pinned = pinned,
+                    onClick = { action ->
+                        onDismiss()
+                        action.onClick()
+                    },
+                    onLongClick = { onTogglePin(it.id) },
+                )
+            }
+            if (pinHint != null) {
+                item(key = "hint") {
+                    Text(
+                        pinHint,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CfColors.textSecondary,
+                        modifier = Modifier.padding(horizontal = CfSpace.L, vertical = CfSpace.M),
+                    )
                 }
             }
         }
@@ -78,23 +108,29 @@ fun EditorActionsSheet(groups: List<EditorActionGroup>, onDismiss: () -> Unit, m
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionTiles(actions: List<EditorAction>, onClick: (EditorAction) -> Unit) {
+private fun ActionTiles(
+    actions: List<EditorAction>,
+    pinned: Set<String>,
+    onClick: (EditorAction) -> Unit,
+    onLongClick: (EditorAction) -> Unit,
+) {
     FlowRow(
         modifier = Modifier.padding(horizontal = CfSpace.M, vertical = CfSpace.Xs),
         horizontalArrangement = Arrangement.spacedBy(CfSpace.Xs),
         verticalArrangement = Arrangement.spacedBy(CfSpace.S),
     ) {
-        actions.forEach { action -> ActionTile(action) { onClick(action) } }
+        actions.forEach { action -> ActionTile(action, action.id in pinned, { onClick(action) }, { onLongClick(action) }) }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ActionTile(action: EditorAction, onClick: () -> Unit) {
+private fun ActionTile(action: EditorAction, pinned: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
     val alpha = if (action.enabled) 1f else DISABLED_ALPHA
     Column(
         modifier = Modifier
             .width(TILE_WIDTH)
-            .clickable(enabled = action.enabled, role = Role.Button, onClick = onClick)
+            .combinedClickable(enabled = action.enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = CfSpace.Xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -103,6 +139,9 @@ private fun ActionTile(action: EditorAction, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(action.icon, contentDescription = null, tint = (action.tint ?: CfColors.text).copy(alpha = alpha), modifier = Modifier.size(ICON_SIZE))
+            if (pinned) {
+                Icon(Icons.Filled.PushPin, contentDescription = null, tint = CfColors.brand, modifier = Modifier.align(Alignment.TopEnd).size(PIN_SIZE))
+            }
         }
         Text(
             action.label,

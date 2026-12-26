@@ -3846,4 +3846,7 @@
     <string name="tools_pinned">已固定到侧栏</string>
     <string name="tools_unpinned">已从侧栏移除</string>
     <string name="tools_pin_limit">最多只能固定 %1$d 项</string>
+    <string name="editor_ta_ai">询问 AI</string>
+    <string name="editor_pin_hint">长按图块即可固定到工具栏（最多 %1$d 个）。</string>
+    <string name="editor_status_more">另外 %1$d 个状态项</string>
 </resources>

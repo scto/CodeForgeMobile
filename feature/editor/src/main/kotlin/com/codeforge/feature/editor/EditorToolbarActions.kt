@@ -35,6 +35,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.codeforge.core.domain.model.LspServerCapabilities
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
@@ -46,6 +48,16 @@ import com.codeforge.ui3.CfColors
 
 /** Regeln, welche Aktionen fest in der Leiste stehen (rein, testbar). */
 object EditorToolbarPolicy {
+    /** Höchstzahl selbst angehefteter Aktionen in der Werkzeugleiste. */
+    const val MAX_PINNED = 4
+
+    /** Neue Menge nach Umschalten von [id]; `null`, wenn schon [MAX_PINNED] angeheftet sind. */
+    fun togglePin(pinned: Set<String>, id: String): Set<String>? = when {
+        id in pinned -> pinned - id
+        pinned.size >= MAX_PINNED -> null
+        else -> pinned + id
+    }
+
     /** Glühbirne nur mit Sprachserver, der Code-Aktionen kann, und wenn es in der Datei Meldungen gibt. */
     fun showLightbulb(isLspConnected: Boolean, codeActionProvider: Boolean?, hasDiagnostics: Boolean, isImage: Boolean): Boolean =
         isLspConnected && codeActionProvider != false && hasDiagnostics && !isImage
@@ -103,10 +115,10 @@ internal fun editorActionGroups(inputs: EditorActionInputs): List<EditorActionGr
 
 @Composable
 private fun fileActions(i: EditorActionInputs): List<EditorAction> = listOf(
-    EditorAction(stringRes(R.string.common_speichern), Icons.Filled.Save, enabled = !i.isImage, onClick = i.onSave),
-    EditorAction(stringRes(R.string.editor_suchen_ersetzen), Icons.Filled.Search, onClick = i.onToggleSearch),
-    EditorAction(stringRes(R.string.editor_gehe_zu_zeile), Icons.Filled.Numbers, onClick = i.onGoToLine),
-    EditorAction(stringRes(R.string.editor_teilen), Icons.Filled.Share, onClick = i.onShare),
+    EditorAction("save", stringRes(R.string.common_speichern), Icons.Filled.Save, enabled = !i.isImage, onClick = i.onSave),
+    EditorAction("search", stringRes(R.string.editor_suchen_ersetzen), Icons.Filled.Search, onClick = i.onToggleSearch),
+    EditorAction("goto-line", stringRes(R.string.editor_gehe_zu_zeile), Icons.Filled.Numbers, onClick = i.onGoToLine),
+    EditorAction("share", stringRes(R.string.editor_teilen), Icons.Filled.Share, onClick = i.onShare),
 )
 
 @Composable
@@ -116,14 +128,14 @@ private fun editActions(i: EditorActionInputs): List<EditorAction> {
     val format = if (c?.hasSelection() == true) R.string.editor_format_selection else R.string.editor_format_document
     val commentStyle = if (i.isImage) null else i.activePath?.let(LineEdits::commentStyleFor)
     return listOf(
-        EditorAction(stringRes(format), Icons.Filled.AutoFixHigh, enabled = enabled, onClick = i.onFormat),
-        EditorAction(stringRes(R.string.editor_kommentar_umschalten), Icons.AutoMirrored.Filled.Comment, enabled = commentStyle != null) {
+        EditorAction("format", stringRes(format), Icons.Filled.AutoFixHigh, enabled = enabled, onClick = i.onFormat),
+        EditorAction("comment", stringRes(R.string.editor_kommentar_umschalten), Icons.AutoMirrored.Filled.Comment, enabled = commentStyle != null) {
             commentStyle?.let { style -> c?.runLineCommand { t, a, b -> LineEdits.toggleComment(t, a, b, style) } }
         },
-        EditorAction(stringRes(R.string.editor_alles_auswaehlen), Icons.Filled.SelectAll, enabled = enabled) { c?.selectAll() },
-        EditorAction(stringRes(R.string.editor_ausschneiden), Icons.Filled.ContentCut, enabled = enabled) { c?.cut() },
-        EditorAction(stringRes(R.string.editor_kopieren), Icons.Filled.ContentCopy, enabled = enabled) { c?.copy() },
-        EditorAction(stringRes(R.string.editor_einfuegen), Icons.Filled.ContentPaste, enabled = enabled) { c?.paste() },
+        EditorAction("select-all", stringRes(R.string.editor_alles_auswaehlen), Icons.Filled.SelectAll, enabled = enabled) { c?.selectAll() },
+        EditorAction("cut", stringRes(R.string.editor_ausschneiden), Icons.Filled.ContentCut, enabled = enabled) { c?.cut() },
+        EditorAction("copy", stringRes(R.string.editor_kopieren), Icons.Filled.ContentCopy, enabled = enabled) { c?.copy() },
+        EditorAction("paste", stringRes(R.string.editor_einfuegen), Icons.Filled.ContentPaste, enabled = enabled) { c?.paste() },
     ) + importActions(i)
 }
 
@@ -132,10 +144,10 @@ private fun importActions(i: EditorActionInputs): List<EditorAction> {
     val kotlin = i.activePath?.let { it.endsWith(".kt") || it.endsWith(".kts") } == true
     if (!kotlin || i.isImage) return emptyList()
     return listOf(
-        EditorAction(stringRes(R.string.editor_organize_imports), Icons.AutoMirrored.Filled.Sort) {
+        EditorAction("organize-imports", stringRes(R.string.editor_organize_imports), Icons.AutoMirrored.Filled.Sort) {
             i.controller?.organizeImports(removeUnused = false)
         },
-        EditorAction(stringRes(R.string.editor_remove_unused_imports), Icons.AutoMirrored.Filled.Sort) {
+        EditorAction("remove-unused-imports", stringRes(R.string.editor_remove_unused_imports), Icons.AutoMirrored.Filled.Sort) {
             i.controller?.organizeImports(removeUnused = true)
         },
     )
@@ -147,22 +159,22 @@ private fun lineActions(i: EditorActionInputs): List<EditorAction> {
     val c = i.controller
     val unit = " ".repeat(i.tabSize.coerceIn(1, MAX_INDENT))
     return listOf(
-        EditorAction(stringRes(R.string.editor_einruecken), Icons.AutoMirrored.Filled.FormatIndentIncrease) {
+        EditorAction("indent", stringRes(R.string.editor_einruecken), Icons.AutoMirrored.Filled.FormatIndentIncrease) {
             c?.runLineCommand { t, a, b -> LineEdits.indent(t, a, b, unit) }
         },
-        EditorAction(stringRes(R.string.editor_ausruecken), Icons.AutoMirrored.Filled.FormatIndentDecrease) {
+        EditorAction("dedent", stringRes(R.string.editor_ausruecken), Icons.AutoMirrored.Filled.FormatIndentDecrease) {
             c?.runLineCommand { t, a, b -> LineEdits.dedent(t, a, b, unit) }
         },
-        EditorAction(stringRes(R.string.editor_zeile_duplizieren), Icons.Filled.ControlPointDuplicate) {
+        EditorAction("duplicate-line", stringRes(R.string.editor_zeile_duplizieren), Icons.Filled.ControlPointDuplicate) {
             c?.runLineCommand { t, a, b -> LineEdits.duplicateLines(t, a, b) }
         },
-        EditorAction(stringRes(R.string.editor_zeile_loeschen), Icons.Filled.DeleteSweep) {
+        EditorAction("delete-line", stringRes(R.string.editor_zeile_loeschen), Icons.Filled.DeleteSweep) {
             c?.runLineCommand { t, a, b -> LineEdits.deleteLines(t, a, b) }
         },
-        EditorAction(stringRes(R.string.editor_zeile_nach_oben), Icons.Filled.KeyboardArrowUp) {
+        EditorAction("move-line-up", stringRes(R.string.editor_zeile_nach_oben), Icons.Filled.KeyboardArrowUp) {
             c?.runLineCommand { t, a, b -> LineEdits.moveLines(t, a, b, up = true) }
         },
-        EditorAction(stringRes(R.string.editor_zeile_nach_unten), Icons.Filled.KeyboardArrowDown) {
+        EditorAction("move-line-down", stringRes(R.string.editor_zeile_nach_unten), Icons.Filled.KeyboardArrowDown) {
             c?.runLineCommand { t, a, b -> LineEdits.moveLines(t, a, b, up = false) }
         },
     )
@@ -170,29 +182,30 @@ private fun lineActions(i: EditorActionInputs): List<EditorAction> {
 
 @Composable
 private fun navigateActions(i: EditorActionInputs): List<EditorAction> = buildList {
-    if (!i.isImage) add(EditorAction(stringRes(R.string.lsp_outline), Icons.Filled.AccountTree, onClick = i.onOutline))
-    if (i.lsp { it.definitionProvider }) add(EditorAction(stringRes(R.string.lsp_definition), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onDefinition))
-    if (i.lsp { it.referencesProvider }) add(EditorAction(stringRes(R.string.lsp_references), Icons.Filled.FindInPage, onClick = i.onReferences))
-    if (i.lsp { it.typeDefinitionProvider }) add(EditorAction(stringRes(R.string.lsp_type_definition), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onTypeDefinition))
-    if (i.lsp { it.implementationProvider }) add(EditorAction(stringRes(R.string.lsp_implementation), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onImplementation))
-    if (i.lsp { it.hoverProvider }) add(EditorAction(stringRes(R.string.lsp_hover), Icons.Filled.Info, onClick = i.onHover))
-    if (i.lsp { it.signatureHelpProvider }) add(EditorAction(stringRes(R.string.lsp_signature_help), Icons.Filled.Info, onClick = i.onSignatureHelp))
+    if (!i.isImage) add(EditorAction("outline", stringRes(R.string.lsp_outline), Icons.Filled.AccountTree, onClick = i.onOutline))
+    if (i.lsp { it.definitionProvider }) add(EditorAction("definition", stringRes(R.string.lsp_definition), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onDefinition))
+    if (i.lsp { it.referencesProvider }) add(EditorAction("references", stringRes(R.string.lsp_references), Icons.Filled.FindInPage, onClick = i.onReferences))
+    if (i.lsp { it.typeDefinitionProvider }) add(EditorAction("type-definition", stringRes(R.string.lsp_type_definition), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onTypeDefinition))
+    if (i.lsp { it.implementationProvider }) add(EditorAction("implementation", stringRes(R.string.lsp_implementation), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onImplementation))
+    if (i.lsp { it.hoverProvider }) add(EditorAction("hover", stringRes(R.string.lsp_hover), Icons.Filled.Info, onClick = i.onHover))
+    if (i.lsp { it.signatureHelpProvider }) add(EditorAction("signature-help", stringRes(R.string.lsp_signature_help), Icons.Filled.Info, onClick = i.onSignatureHelp))
 }
 
 @Composable
 private fun changeActions(i: EditorActionInputs): List<EditorAction> = buildList {
-    if (i.lsp { it.renameProvider }) add(EditorAction(stringRes(R.string.lsp_rename), Icons.Filled.DriveFileRenameOutline, onClick = i.onRename))
-    if (!i.isImage && i.activePath != null) add(EditorAction(stringRes(R.string.refactor_title), Icons.Filled.Handyman, onClick = i.onRefactor))
-    if (i.lsp { it.codeActionProvider }) add(EditorAction(stringRes(R.string.lsp_quick_fix), Icons.Filled.Lightbulb, tint = CfColors.blueprint, onClick = i.onQuickFix))
+    if (i.lsp { it.renameProvider }) add(EditorAction("rename", stringRes(R.string.lsp_rename), Icons.Filled.DriveFileRenameOutline, onClick = i.onRename))
+    if (!i.isImage && i.activePath != null) add(EditorAction("refactor", stringRes(R.string.refactor_title), Icons.Filled.Handyman, onClick = i.onRefactor))
+    if (i.lsp { it.codeActionProvider }) add(EditorAction("quick-fix", stringRes(R.string.lsp_quick_fix), Icons.Filled.Lightbulb, tint = CfColors.blueprint, onClick = i.onQuickFix))
 }
 
 @Composable
 private fun extraActions(i: EditorActionInputs): List<EditorAction> = buildList {
-    add(EditorAction(stringRes(R.string.ai_quick_actions), Icons.Filled.Psychology, onClick = i.onOpenAiQuickActions))
+    add(EditorAction("ai-quick-actions", stringRes(R.string.ai_quick_actions), Icons.Filled.Psychology, onClick = i.onOpenAiQuickActions))
     val breakpoints = i.onBreakpoints
     if (breakpoints != null && !i.isImage) {
         add(
             EditorAction(
+                "breakpoints",
                 stringRes(R.string.debug_tab_breakpoints),
                 Icons.Filled.Adjust,
                 tint = if (i.hasBreakpoints) CfColors.error else null,
@@ -204,6 +217,36 @@ private fun extraActions(i: EditorActionInputs): List<EditorAction> = buildList 
 
 @Composable
 private fun pluginActions(i: EditorActionInputs): List<EditorAction> =
-    if (i.isImage) emptyList() else i.pluginItems.map { item -> EditorAction(item.title, Icons.Filled.Extension) { i.onPluginCommand(item) } }
+    if (i.isImage) emptyList() else i.pluginItems.map { item -> EditorAction("plugin:${item.pluginId}/${item.commandId}", item.title, Icons.Filled.Extension) { i.onPluginCommand(item) } }
 
 private const val MAX_INDENT = 8
+
+/** An die Werkzeugleiste angeheftete Aktionen (App-Einstellungen, gelten für alle Projekte). */
+@androidx.compose.runtime.Stable
+internal class ToolbarPins(context: android.content.Context) {
+    private val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    /** Aktuelle Menge der Aktions-IDs. */
+    var pinned: Set<String> by androidx.compose.runtime.mutableStateOf(prefs.getStringSet(KEY, emptySet()).orEmpty().toSet())
+        private set
+
+    /** Heftet [id] an oder löst sie; `false`, wenn schon [EditorToolbarPolicy.MAX_PINNED] angeheftet sind. */
+    fun toggle(id: String): Boolean {
+        val next = EditorToolbarPolicy.togglePin(pinned, id) ?: return false
+        prefs.edit().putStringSet(KEY, next).apply()
+        pinned = next
+        return true
+    }
+
+    private companion object {
+        const val PREFS = "editor_toolbar"
+        const val KEY = "pinned"
+    }
+}
+
+/** [ToolbarPins] für die aktuelle Komposition. */
+@Composable
+internal fun rememberToolbarPins(): ToolbarPins {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return androidx.compose.runtime.remember { ToolbarPins(context.applicationContext) }
+}

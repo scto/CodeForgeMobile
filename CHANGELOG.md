@@ -31,6 +31,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Git Graph, GitLens, Datei-Historie, GitHub Actions und PRs als Reiter im Git-Panel, Todo Tree und Lesezeichen unter
   Suche, Composable Map, Lokale Historie, Bildergalerie und String-Editor unter Dateien. / Plugin API 10: view
   containers and `when` for sidebar views; bundled plugins become tabs in Files, Search and Git.
+- **Statusleiste, Auswahl-Leiste, eigene Werkzeugleiste** – Statuseinträge der Plugins zeigen nur den wichtigsten
+  Eintrag, der Rest steckt im Chip „+n“. Die Leiste bei markiertem Text hat „KI fragen“, „Mehr“ öffnet das Blatt
+  „Weitere Aktionen“. Im Blatt holt langes Drücken eine Aktion fest in die Werkzeugleiste (bis zu vier). Die
+  Kopfzeile zeigt nur noch ☰, Projekt, Start/Tasks/Ausgabe und ⋮ (Layout-Umwandlung, Debugger). / Collapsed plugin
+  status, AI in the selection bar, pinnable toolbar actions, slimmer header.
 
 ### Geändert / Changed
 - **README neu (Deutsch und Englisch) mit neuen Screenshots** – Funktionen, Plugins, Architektur und Einstieg auf dem

@@ -3864,4 +3864,7 @@
     <string name="tools_pinned">Fastgjort til linjen</string>
     <string name="tools_unpinned">Fjernet fra linjen</string>
     <string name="tools_pin_limit">Højst %1$d elementer kan fastgøres</string>
+    <string name="editor_ta_ai">Spørg AI</string>
+    <string name="editor_pin_hint">Hold en flise nede for at fastgøre den til værktøjslinjen (op til %1$d).</string>
+    <string name="editor_status_more">%1$d flere statusposter</string>
 </resources>

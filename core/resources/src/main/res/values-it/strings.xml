@@ -3838,4 +3838,7 @@
     <string name="tools_pinned">Fissato alla barra</string>
     <string name="tools_unpinned">Rimosso dalla barra</string>
     <string name="tools_pin_limit">Si possono fissare al massimo %1$d elementi</string>
+    <string name="editor_ta_ai">Chiedi all’IA</string>
+    <string name="editor_pin_hint">Tieni premuto un riquadro per fissarlo alla barra degli strumenti (fino a %1$d).</string>
+    <string name="editor_status_more">Altre %1$d voci di stato</string>
 </resources>

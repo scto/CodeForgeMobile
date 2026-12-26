@@ -4004,4 +4004,7 @@
     <string name="tools_pinned">An die Leiste angeheftet</string>
     <string name="tools_unpinned">Von der Leiste gelöst</string>
     <string name="tools_pin_limit">Höchstens %1$d Einträge lassen sich anheften</string>
+    <string name="editor_ta_ai">KI fragen</string>
+    <string name="editor_pin_hint">Kachel lange drücken, um sie fest in die Werkzeugleiste zu holen (bis zu %1$d).</string>
+    <string name="editor_status_more">%1$d weitere Statuseinträge</string>
 </resources>

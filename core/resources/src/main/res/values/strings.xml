@@ -4004,4 +4004,7 @@
     <string name="tools_pinned">Pinned to the bar</string>
     <string name="tools_unpinned">Removed from the bar</string>
     <string name="tools_pin_limit">At most %1$d items can be pinned</string>
+    <string name="editor_ta_ai">Ask AI</string>
+    <string name="editor_pin_hint">Long-press a tile to pin it to the toolbar (up to %1$d).</string>
+    <string name="editor_status_more">%1$d more status entries</string>
 </resources>

@@ -614,7 +614,9 @@ fun EditorRoute(
                                         TEXT_ACTION_FORMAT -> formatCode()
                                         TEXT_ACTION_RENAME -> triggerRename()
                                         TEXT_ACTION_DEFINITION -> triggerDefinition()
-                                        TEXT_ACTION_MORE -> openPalette()
+                                        TEXT_ACTION_AI -> viewModel.onEvent(EditorUiEvent.ToggleAiAssistant(true))
+                                        // „Mehr“ öffnet dasselbe gruppierte Blatt wie ⋮ der Werkzeugleiste.
+                                        TEXT_ACTION_MORE -> actionsOpen = true
                                     }
                                 },
                                 onContentChanged = { text -> viewModel.onEvent(EditorUiEvent.TextChanged(text)) },
@@ -996,6 +998,19 @@ private fun EditorToolbar(
 ) {
     val isImage = activePath?.let { isImageFilePath(it) } == true
     val showLightbulb = EditorToolbarPolicy.showLightbulb(isLspConnected, capabilities?.codeActionProvider, hasDiagnostics, isImage)
+    val pins = rememberToolbarPins()
+    val inputs = EditorActionInputs(
+        controller = controller, activePath = activePath, isLspConnected = isLspConnected, capabilities = capabilities,
+        tabSize = tabSize, hasBreakpoints = hasBreakpoints, pluginItems = pluginItems,
+        onFormat = onFormat, onGoToLine = onGoToLine, onSave = onSave, onToggleSearch = onToggleSearch, onShare = onShare,
+        onQuickFix = onQuickFix, onRefactor = onRefactor, onRename = onRename, onOutline = onOutline,
+        onDefinition = onDefinition, onReferences = onReferences, onHover = onHover, onTypeDefinition = onTypeDefinition,
+        onImplementation = onImplementation, onSignatureHelp = onSignatureHelp, onBreakpoints = onBreakpoints,
+        onOpenAiQuickActions = onOpenAiQuickActions, onPluginCommand = onPluginCommand,
+    )
+    val groups = editorActionGroups(inputs)
+    // Selbst angeheftete Aktionen (lange drücken im Blatt) stehen zusätzlich fest in der Leiste.
+    val pinnedActions = groups.flatMap { it.actions }.filter { it.id in pins.pinned }
     if (showBar) {
         Row(
             modifier = modifier.fillMaxWidth(),
@@ -1015,6 +1030,11 @@ private fun EditorToolbar(
                 }
             }
             LspStatusBadge(state = lspServerState, modifier = Modifier.padding(start = 8.dp, end = 4.dp), onClick = onToggleLspSessions)
+            pinnedActions.forEach { action ->
+                TooltipIconButton(onClick = action.onClick, enabled = action.enabled, label = action.label) {
+                    Icon(action.icon, contentDescription = action.label, tint = action.tint ?: CfColors.textSecondary)
+                }
+            }
             Spacer(Modifier.weight(1f))
             TooltipIconButton(onClick = { controller?.undo() }, enabled = !isImage && (controller?.canUndoState ?: false), label = stringRes(R.string.editor_rueckgaengig)) {
                 Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringRes(R.string.editor_rueckgaengig))
@@ -1028,16 +1048,15 @@ private fun EditorToolbar(
         }
     }
     if (actionsOpen) {
-        val inputs = EditorActionInputs(
-            controller = controller, activePath = activePath, isLspConnected = isLspConnected, capabilities = capabilities,
-            tabSize = tabSize, hasBreakpoints = hasBreakpoints, pluginItems = pluginItems,
-            onFormat = onFormat, onGoToLine = onGoToLine, onSave = onSave, onToggleSearch = onToggleSearch, onShare = onShare,
-            onQuickFix = onQuickFix, onRefactor = onRefactor, onRename = onRename, onOutline = onOutline,
-            onDefinition = onDefinition, onReferences = onReferences, onHover = onHover, onTypeDefinition = onTypeDefinition,
-            onImplementation = onImplementation, onSignatureHelp = onSignatureHelp, onBreakpoints = onBreakpoints,
-            onOpenAiQuickActions = onOpenAiQuickActions, onPluginCommand = onPluginCommand,
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val limit = stringRes(R.string.tools_pin_limit, EditorToolbarPolicy.MAX_PINNED)
+        com.codeforge.feature.editor.ui.EditorActionsSheet(
+            groups = groups,
+            onDismiss = { onActionsOpenChange(false) },
+            pinned = pins.pinned,
+            pinHint = stringRes(R.string.editor_pin_hint, EditorToolbarPolicy.MAX_PINNED),
+            onTogglePin = { id -> if (!pins.toggle(id)) android.widget.Toast.makeText(context, limit, android.widget.Toast.LENGTH_SHORT).show() },
         )
-        com.codeforge.feature.editor.ui.EditorActionsSheet(groups = editorActionGroups(inputs), onDismiss = { onActionsOpenChange(false) })
     }
 }
 
@@ -1048,6 +1067,7 @@ private const val TEXT_ACTION_FORMAT = "format"
 private const val TEXT_ACTION_RENAME = "rename"
 private const val TEXT_ACTION_DEFINITION = "definition"
 private const val TEXT_ACTION_MORE = "more"
+private const val TEXT_ACTION_AI = "ai"
 
 // Zusätzliche Schaltflächen im Kontextmenü des Editors (Long-Click/Auswahl).
 @Composable
@@ -1058,7 +1078,8 @@ private fun editorTextActions(hasComment: Boolean): List<EditorTextAction> {
     val rename = stringRes(R.string.lsp_rename)
     val definition = stringRes(R.string.lsp_definition)
     val more = stringRes(R.string.editor_ta_more)
-    return remember(hasComment, comment, quickFix, format, rename, definition, more) {
+    val ai = stringRes(R.string.editor_ta_ai)
+    return remember(hasComment, comment, quickFix, format, rename, definition, more, ai) {
         listOfNotNull(
             EditorTextAction(TEXT_ACTION_COMMENT, comment, com.codeforge.feature.editor.R.drawable.cf_ta_comment, needsEditable = true)
                 .takeIf { hasComment },
@@ -1066,6 +1087,7 @@ private fun editorTextActions(hasComment: Boolean): List<EditorTextAction> {
             EditorTextAction(TEXT_ACTION_FORMAT, format, com.codeforge.feature.editor.R.drawable.cf_ta_format, needsEditable = true),
             EditorTextAction(TEXT_ACTION_RENAME, rename, com.codeforge.feature.editor.R.drawable.cf_ta_rename, needsEditable = true),
             EditorTextAction(TEXT_ACTION_DEFINITION, definition, com.codeforge.feature.editor.R.drawable.cf_ta_definition),
+            EditorTextAction(TEXT_ACTION_AI, ai, com.codeforge.feature.editor.R.drawable.cf_ta_ai),
             EditorTextAction(TEXT_ACTION_MORE, more, com.codeforge.feature.editor.R.drawable.cf_ta_more),
         )
     }
