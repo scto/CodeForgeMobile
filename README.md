@@ -118,7 +118,7 @@ process or, with `"sandbox": true`, in an isolated process.
 
 | Kind | In this repo | Examples |
 |---|---:|---|
-| Code plugins (`code-plugins/`) | 60 | Git Graph, GitLens, Error Lens, Todo Tree, REST client, Hex editor, Composable Map |
+| Code plugins (`code-plugins/`) | 59 | Git Graph, GitLens, Error Lens, Todo Tree, REST client, Hex editor, Composable Map |
 | Tool, language server and formatter plugins (`tool-plugins/`) | 60 | AGP 9 migration, Kotlin/Java/Python/Rust language servers, ktlint |
 | Colour schemes (`theme-plugins/`, `textmate-plugins/`) | 31 | Dracula, Catppuccin, Ayu, One Dark |
 | Terminal colour schemes (`terminal-plugins/`) | 11 | Solarized, Gruvbox |

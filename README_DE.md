@@ -122,7 +122,7 @@ Einstellungsseiten). Code-Plugins laufen im App-Prozess oder mit `"sandbox": tru
 
 | Art | Im Repo | Beispiele |
 |---|---:|---|
-| Code-Plugins (`code-plugins/`) | 60 | Git Graph, GitLens, Error Lens, Todo Tree, REST-Client, Hex-Editor, Composable Map |
+| Code-Plugins (`code-plugins/`) | 59 | Git Graph, GitLens, Error Lens, Todo Tree, REST-Client, Hex-Editor, Composable Map |
 | Werkzeug-, Sprachserver- und Formatierer-Plugins (`tool-plugins/`) | 60 | AGP-9-Migration, Sprachserver für Kotlin/Java/Python/Rust, ktlint |
 | Farbschemata (`theme-plugins/`, `textmate-plugins/`) | 31 | Dracula, Catppuccin, Ayu, One Dark |
 | Terminal-Farbschemata (`terminal-plugins/`) | 11 | Solarized, Gruvbox |

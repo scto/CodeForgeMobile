@@ -16,7 +16,7 @@ class CodePluginsValidTest {
 
     @Test
     fun `alle Manifeste sind gültig`() {
-        assertEquals(58, manifests.size)
+        assertEquals(59, manifests.size)
         manifests.forEach { (name, m) ->
             assertTrue(name, m.apiVersion in 4..PluginApiVersion.CURRENT)
             assertNotNull(name, m.entryPointClass)
