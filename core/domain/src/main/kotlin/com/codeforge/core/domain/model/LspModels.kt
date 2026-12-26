@@ -290,7 +290,13 @@ data class LspServerCapabilities(
     /** `documentLinkProvider`: Links im Dokument (Dateien, URLs, Schemata). */
     val documentLinkProvider: Boolean = false,
     /** `linkedEditingRangeProvider`: Start- und End-Tag gemeinsam bearbeiten. */
-    val linkedEditingRangeProvider: Boolean = false
+    val linkedEditingRangeProvider: Boolean = false,
+    /** `semanticTokensProvider.full`: Färbung nach Bedeutung für das ganze Dokument. */
+    val semanticTokensProvider: Boolean = false,
+    /** Legende der Token-Arten (`legend.tokenTypes`), Index = Wert im Datenstrom. */
+    val semanticTokenTypes: List<String> = emptyList(),
+    /** Legende der Modifikatoren (`legend.tokenModifiers`), Bit i = Eintrag i. */
+    val semanticTokenModifiers: List<String> = emptyList(),
 )
 
 /** `true`, wenn der Server Code-Actions der Art [kind] (oder einer Unter-/Oberart) anbietet bzw. keine Arten meldet. */
@@ -300,3 +306,44 @@ fun LspServerCapabilities.supportsCodeActionKind(kind: String): Boolean =
 
 /** Umbenennen oder Verschieben einer Datei bzw. eines Ordners (absolute Pfade). */
 data class LspFileRename(val oldPath: String, val newPath: String)
+
+/**
+ * Ein dekodiertes Semantic Token (`textDocument/semanticTokens/full`): Bereich innerhalb einer Zeile (Spalten in
+ * UTF-16 wie im LSP), Art aus der Legende des Servers (`class`, `parameter`, `property` …) und Modifikatoren.
+ */
+data class LspSemanticToken(
+    val line: Int,
+    val start: Int,
+    val length: Int,
+    val type: String,
+    val modifiers: Set<String> = emptySet(),
+)
+
+/** Dekodiert den relativen Datenstrom von `semanticTokens/full` (je 5 Zahlen pro Token) mit der Legende. */
+object SemanticTokenDecoder {
+    private const val STRIDE = 5
+
+    /** Unbekannte Arten werden übersprungen; ein unvollständiger Rest am Ende ebenso. */
+    fun decode(data: IntArray, types: List<String>, modifiers: List<String>): List<LspSemanticToken> {
+        val out = ArrayList<LspSemanticToken>(data.size / STRIDE)
+        var line = 0
+        var start = 0
+        var i = 0
+        while (i + STRIDE <= data.size) {
+            val deltaLine = data[i]
+            line += deltaLine
+            start = if (deltaLine == 0) start + data[i + 1] else data[i + 1]
+            val type = types.getOrNull(data[i + 3])
+            if (type != null && data[i + 2] > 0) {
+                out += LspSemanticToken(line, start, data[i + 2], type, modifierSet(data[i + 4], modifiers))
+            }
+            i += STRIDE
+        }
+        return out
+    }
+
+    private fun modifierSet(bits: Int, names: List<String>): Set<String> {
+        if (bits == 0) return emptySet()
+        return names.indices.filter { bits and (1 shl it) != 0 }.mapTo(HashSet()) { names[it] }
+    }
+}

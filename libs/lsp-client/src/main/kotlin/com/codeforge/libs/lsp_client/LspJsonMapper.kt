@@ -527,6 +527,8 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
     }
 
     val fileOperations = (capabilities["workspace"] as? JsonObject)?.get("fileOperations") as? JsonObject
+    val semantic = capabilities["semanticTokensProvider"] as? JsonObject
+    val legend = semantic?.get("legend") as? JsonObject
 
     return LspServerCapabilities(
         codeActionProvider = isEnabled("codeActionProvider"),
@@ -556,7 +558,16 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
             ?.booleanOrNull == true,
         documentLinkProvider = capabilities["documentLinkProvider"] is JsonObject,
         linkedEditingRangeProvider = isEnabled("linkedEditingRangeProvider"),
+        semanticTokensProvider = semantic?.get("full")?.let { it is JsonObject || (it as? JsonPrimitive)?.booleanOrNull == true } == true,
+        semanticTokenTypes = stringList(legend?.get("tokenTypes")),
+        semanticTokenModifiers = stringList(legend?.get("tokenModifiers")),
     )
+}
+
+/** `semanticTokens/full`: `{ data: [..] }`; `null`/unbekannt = keine Tokens. */
+internal fun parseSemanticTokenData(result: JsonElement?): IntArray {
+    val data = (result as? JsonObject)?.get("data") as? JsonArray ?: return IntArray(0)
+    return IntArray(data.size) { (data[it] as? JsonPrimitive)?.intOrNull ?: 0 }
 }
 
 /**

@@ -81,6 +81,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Semantic Tokens (Färbung nach Bedeutung)** – Der LSP-Client fragt `textDocument/semanticTokens/full` ab
+  (Legende des Servers, `workspace/semanticTokens/refresh`) und legt die Farben über Tree-sitter/TextMate: Typen,
+  Parameter, Properties, Funktionen, Enum-Konstanten und Annotationen so, wie der Server sie auflöst; veraltete Symbole
+  durchgestrichen. Beim Tippen wandern die Tokens mit, bis die neue Antwort da ist. Schalter unter Sprachserver →
+  Fähigkeiten. kmp-lsp liefert sie für Kotlin, Java und Swift. / Semantic highlighting from the language server in
+  both editors.
+- **xedit nutzt alle Fähigkeiten wie Sora** – Tree-sitter-Färbung (dieselbe Analyse und Queries wie Sora), Semantic
+  Tokens, Vorkommen des Symbols, Code-Lens, Dokument-Links, verknüpftes Bearbeiten, Test-/Vorschau-/Update-Hinweise am
+  Zeilenende, Plugin-Zeilenhinweise und -Färbungen, Merge-Konflikte und eine Auswahlleiste mit Kopieren/Einfügen und den
+  IDE-Textaktionen. xedit zeichnet jetzt auch Durchstreichungen; bei überlappenden Spans gewinnt der zuletzt gesetzte.
+  / xedit now supports tree-sitter, semantic tokens, highlights, code lens, links, linked editing, line hints and a
+  selection bar.
 - **lsp.json versteht Zed-Schreibweise** – `binary: { path, arguments, env }` und `initialization_options`; eine
   ganze Zed-settings.json (z. B. die kmp-lsp-Vorlage) kann direkt als lsp.json dienen. Beispiel für kmp-lsp in
   `docs/dev/konfigurationsdateien.md`. / lsp.json reads Zed-style server entries and whole Zed settings files.

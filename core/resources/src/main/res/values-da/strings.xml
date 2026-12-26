@@ -3867,4 +3867,10 @@
     <string name="editor_ta_ai">Spørg AI</string>
     <string name="editor_pin_hint">Hold en flise nede for at fastgøre den til værktøjslinjen (op til %1$d).</string>
     <string name="editor_status_more">%1$d flere statusposter</string>
+    <string name="lspfeat_semantic">Semantisk fremhævning</string>
+    <string name="lspfeat_semantic_sum">Farvelægger typer, parametre, egenskaber og funktioner som sprogserveren opløser dem</string>
+    <string name="xedit_sel_copy">Kopiér</string>
+    <string name="xedit_sel_cut">Klip</string>
+    <string name="xedit_sel_paste">Indsæt</string>
+    <string name="xedit_sel_all">Markér alt</string>
 </resources>

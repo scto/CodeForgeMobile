@@ -113,6 +113,9 @@ data class EditorUiState(
     /** Inlay-Hints des Sprachservers für [inlayHintsPath]. */
     val inlayHints: List<com.codeforge.core.domain.model.LspInlayHint> = emptyList(),
     val inlayHintsPath: String? = null,
+    /** Semantic Tokens des Sprachservers für [semanticTokensPath]. */
+    val semanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken> = emptyList(),
+    val semanticTokensPath: String? = null,
     /** Zeilenhinweise aus Plugins (API 7, z. B. Error Lens, Git Blame) für [lineAnnotationsPath]. */
     val lineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation> = emptyList(),
     val lineAnnotationsPath: String? = null,
@@ -222,6 +225,10 @@ data class EditorUiState(
     val activeLspExtras: com.codeforge.feature.editor.overlay.LspExtrasState
         get() = if (lspExtras.path != null && lspExtras.path == activeFile?.path) lspExtras
         else com.codeforge.feature.editor.overlay.LspExtrasState()
+
+    /** Semantic Tokens der aktiven Datei. */
+    val activeSemanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken>
+        get() = if (semanticTokensPath != null && semanticTokensPath == activeFile?.path) semanticTokens else emptyList()
 
     /** Inlay-Hints der aktiven Datei. */
     val activeInlayHints: List<com.codeforge.core.domain.model.LspInlayHint>

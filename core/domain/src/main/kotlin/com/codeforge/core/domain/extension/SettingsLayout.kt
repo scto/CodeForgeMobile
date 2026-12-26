@@ -72,6 +72,7 @@ object LspFeatureNames {
         "linkedEditing" to LspFeature.LINKED_EDITING,
         "codeLens" to LspFeature.CODE_LENS,
         "documentLinks" to LspFeature.DOCUMENT_LINKS,
+        "semanticTokens" to LspFeature.SEMANTIC_TOKENS,
     )
 }
 

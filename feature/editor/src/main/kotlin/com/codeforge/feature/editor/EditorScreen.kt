@@ -547,6 +547,20 @@ fun EditorRoute(
                             uiState.signatureHelp?.let { SignatureHelpBar(help = it) }
                             val commentStyle = remember(active.path) { LineEdits.commentStyleFor(active.path) }
                             val textActions = editorTextActions(hasComment = commentStyle != null)
+                            fun onEditorTextAction(id: String) {
+                                when (id) {
+                                    TEXT_ACTION_COMMENT -> commentStyle?.let { style ->
+                                        controller?.runLineCommand { t, a, b -> LineEdits.toggleComment(t, a, b, style) }
+                                    }
+                                    TEXT_ACTION_QUICK_FIX -> triggerQuickFix()
+                                    TEXT_ACTION_FORMAT -> formatCode()
+                                    TEXT_ACTION_RENAME -> triggerRename()
+                                    TEXT_ACTION_DEFINITION -> triggerDefinition()
+                                    TEXT_ACTION_AI -> viewModel.onEvent(EditorUiEvent.ToggleAiAssistant(true))
+                                    // „Mehr“ öffnet dasselbe gruppierte Blatt wie ⋮ der Werkzeugleiste.
+                                    TEXT_ACTION_MORE -> actionsOpen = true
+                                }
+                            }
                             if (uiState.displaySettings.engine == EditorEngines.XEDIT) {
                                 com.codeforge.feature.editor.xedit.XEditCodeEditor(
                                     path = active.path,
@@ -570,6 +584,22 @@ fun EditorRoute(
                                     pausedLine = uiState.activePausedLine,
                                     onToggleBreakpoint = { viewModel.onEvent(EditorUiEvent.ToggleBreakpoint(it)) },
                                     onEditBreakpoint = { viewModel.onEvent(EditorUiEvent.EditBreakpoint(it)) },
+                                    extras = com.codeforge.feature.editor.xedit.XEditEditorExtras(
+                                        semanticTokens = uiState.activeSemanticTokens,
+                                        lspExtras = uiState.activeLspExtras,
+                                        lineAnnotations = uiState.activeLineAnnotations,
+                                        textDecorations = uiState.activeTextDecorations,
+                                        updateAnnotations = uiState.activeUpdateAnnotations,
+                                        conflicts = conflicts,
+                                        pluginTests = uiState.activePluginTests,
+                                        previewTargets = uiState.previewGutter,
+                                        textActions = textActions,
+                                        onCodeLensClick = { viewModel.onEvent(EditorUiEvent.CodeLensClicked(it)) },
+                                        onTestTargetClick = { viewModel.onEvent(EditorUiEvent.RunTestTarget(it)) },
+                                        onPreviewGutterClick = { viewModel.onEvent(EditorUiEvent.ShowComposePreview(it)) },
+                                        onUpdateChipClick = { viewModel.onEvent(EditorUiEvent.UpdateChipClicked(it)) },
+                                        onTextAction = { id -> onEditorTextAction(id) },
+                                    ),
                                     onControllerReady = { controller = it },
                                 )
                             } else SoraCodeEditor(
@@ -598,6 +628,7 @@ fun EditorRoute(
                                 onCaretChanged = { viewModel.onEvent(EditorUiEvent.CaretChanged(it)) },
                                 hoverPopup = uiState.hoverPopup,
                                 lspExtras = uiState.activeLspExtras,
+                                semanticTokens = uiState.activeSemanticTokens,
                                 onCodeLensClick = { viewModel.onEvent(EditorUiEvent.CodeLensClicked(it)) },
                                 onTapAt = { line, col -> viewModel.onEvent(EditorUiEvent.TapAt(line, col)) },
                                 onExpandHover = { viewModel.onEvent(EditorUiEvent.ExpandHoverPopup) },
@@ -605,20 +636,7 @@ fun EditorRoute(
                                 onInlayHintClick = { viewModel.onEvent(EditorUiEvent.InlayHintTapped(it)) },
                                 pluginTests = uiState.activePluginTests,
                                 textActions = textActions,
-                                onTextAction = { id ->
-                                    when (id) {
-                                        TEXT_ACTION_COMMENT -> commentStyle?.let { style ->
-                                            controller?.runLineCommand { t, a, b -> LineEdits.toggleComment(t, a, b, style) }
-                                        }
-                                        TEXT_ACTION_QUICK_FIX -> triggerQuickFix()
-                                        TEXT_ACTION_FORMAT -> formatCode()
-                                        TEXT_ACTION_RENAME -> triggerRename()
-                                        TEXT_ACTION_DEFINITION -> triggerDefinition()
-                                        TEXT_ACTION_AI -> viewModel.onEvent(EditorUiEvent.ToggleAiAssistant(true))
-                                        // „Mehr“ öffnet dasselbe gruppierte Blatt wie ⋮ der Werkzeugleiste.
-                                        TEXT_ACTION_MORE -> actionsOpen = true
-                                    }
-                                },
+                                onTextAction = { id -> onEditorTextAction(id) },
                                 onContentChanged = { text -> viewModel.onEvent(EditorUiEvent.TextChanged(text)) },
                                 onControllerReady = { controller = it }
                             )

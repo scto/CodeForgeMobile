@@ -179,6 +179,7 @@ fun SoraCodeEditor(
     onCaretChanged: (CaretSnapshot) -> Unit = {},
     hoverPopup: com.codeforge.feature.editor.overlay.HoverPopupState? = null,
     lspExtras: com.codeforge.feature.editor.overlay.LspExtrasState = com.codeforge.feature.editor.overlay.LspExtrasState(),
+    semanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken> = emptyList(),
     onCodeLensClick: (com.codeforge.core.domain.model.LspCodeLens) -> Unit = {},
     onTapAt: (line: Int, col: Int) -> Unit = { _, _ -> },
     onExpandHover: () -> Unit = {},
@@ -282,6 +283,7 @@ fun SoraCodeEditor(
     InlayPalette.background = CfColors.textSecondary.copy(alpha = 0.12f).toArgb()
     val currentInlayClick by androidx.compose.runtime.rememberUpdatedState(onInlayHintClick)
     val decorationSource = remember(path) { SoraTextDecorationSource() }
+    val semanticSource = remember(path) { com.codeforge.feature.editor.semantic.SoraSemanticTokens() }
     val symbolHighlightSource = remember(path) { SoraSymbolHighlightSource() }
     // Verknüpftes Bearbeiten: aktuelle Sitzung und Schutz gegen das Spiegeln der eigenen Ersetzungen.
     val linkedMirror = remember(path) { arrayOfNulls<com.codeforge.feature.editor.overlay.LinkedEditMirror>(1) }
@@ -323,9 +325,11 @@ fun SoraCodeEditor(
                         useTreeSitter = settings.useTreeSitter,
                         completionProvider = completionProvider,
                         extensionScope = extensionScope,
-                        pluginTreeSitter = pluginTreeSitter
+                        pluginTreeSitter = pluginTreeSitter,
+                        semanticTokens = semanticSource,
                     )
                 )
+                semanticSource.attach(this)
 
                 // --- Code Block Indicators & Display Settings ---
                 isBlockLineEnabled = true
@@ -463,6 +467,7 @@ fun SoraCodeEditor(
             }
             inlaySource.update(editor, if (settings.inlayHints) inlayHints else emptyList(), colorMatches, lineAnnotations)
             decorationSource.update(editor, textDecorations)
+            semanticSource.update(semanticTokens)
             symbolHighlightSource.update(editor, lspExtras.highlights, highlightRead, highlightWrite)
             gutterIcons.update(editor, testTargets, previewTargets)
         }

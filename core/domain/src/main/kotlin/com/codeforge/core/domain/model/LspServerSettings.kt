@@ -11,6 +11,8 @@ enum class LspFeature {
     CODE_LENS,
     /** Links im Dokument. */
     DOCUMENT_LINKS,
+    /** Färbung nach Bedeutung (Semantic Tokens). */
+    SEMANTIC_TOKENS,
 }
 
 /**

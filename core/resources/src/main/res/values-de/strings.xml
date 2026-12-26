@@ -4007,4 +4007,10 @@
     <string name="editor_ta_ai">KI fragen</string>
     <string name="editor_pin_hint">Kachel lange drücken, um sie fest in die Werkzeugleiste zu holen (bis zu %1$d).</string>
     <string name="editor_status_more">%1$d weitere Statuseinträge</string>
+    <string name="lspfeat_semantic">Färbung nach Bedeutung</string>
+    <string name="lspfeat_semantic_sum">Färbt Typen, Parameter, Properties und Funktionen so, wie der Sprachserver sie auflöst</string>
+    <string name="xedit_sel_copy">Kopieren</string>
+    <string name="xedit_sel_cut">Ausschneiden</string>
+    <string name="xedit_sel_paste">Einfügen</string>
+    <string name="xedit_sel_all">Alles auswählen</string>
 </resources>

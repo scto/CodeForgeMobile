@@ -350,6 +350,7 @@ class EditorViewModel @Inject constructor(
         observeUpdateAnnotations()
         observePluginTests()
         observeInlayHints()
+        observeSemanticTokens()
         observeFolderEditor()
         observeLspExtras()
         observeServerCapabilities()
@@ -1685,6 +1686,24 @@ class EditorViewModel @Inject constructor(
             }
     }
 
+    // Semantic Tokens (Färbung nach Bedeutung): nach jeder Textänderung kurz warten, dann neu anfragen; neu auch bei
+    // workspace/semanticTokens/refresh. Ohne Serverunterstützung bleibt die Liste leer (Tree-sitter/TextMate färben).
+    private fun observeSemanticTokens() = viewModelScope.launch {
+        val refresh = kotlinx.coroutines.flow.merge(
+            kotlinx.coroutines.flow.flowOf(0L),
+            lspClient.semanticTokensRefresh.map { System.nanoTime() },
+        )
+        combine(
+            _uiState.map { s -> s.activeFile?.let { it.path to it.content } }.distinctUntilChanged(),
+            refresh,
+        ) { active, _ -> active }
+            .debounce(SEMANTIC_TOKENS_DEBOUNCE_MS)
+            .collectLatest { active ->
+                val tokens = active?.let { lspClient.requestSemanticTokens(it.first).getOrNull() }.orEmpty()
+                _uiState.update { it.copy(semanticTokens = tokens, semanticTokensPath = active?.first) }
+            }
+    }
+
     private suspend fun collectInlayHints(path: String, text: String, filter: InlayHintRules.Filter): List<com.codeforge.core.domain.model.LspInlayHint> {
         val lastLine = text.count { it == '\n' }
         val range = LspRange(LspPosition(0, 0), LspPosition(lastLine, text.length - text.lastIndexOf('\n') - 1))
@@ -2660,6 +2679,7 @@ class EditorViewModel @Inject constructor(
         private const val MAX_RUN_LINES = 2_000
         private const val TEST_DISCOVERY_DEBOUNCE_MS = 400L
         private const val INLAY_HINT_DEBOUNCE_MS = 600L
+        private const val SEMANTIC_TOKENS_DEBOUNCE_MS = 350L
         private val PARAMETER_HINT_EXTENSIONS = listOf(".kt", ".kts", ".java")
         private const val MAX_RUN_LINE = 2_000
         private const val CANCELLED_EXIT = 130

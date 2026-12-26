@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Highlight
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,4 +39,5 @@ internal val FEATURE_ROWS = listOf(
     FeatureRow(LspFeature.LINKED_EDITING, R.string.lspfeat_linked, R.string.lspfeat_linked_sum, Icons.Filled.Link),
     FeatureRow(LspFeature.CODE_LENS, R.string.lspfeat_codelens, R.string.lspfeat_codelens_sum, Icons.Filled.Insights),
     FeatureRow(LspFeature.DOCUMENT_LINKS, R.string.lspfeat_links, R.string.lspfeat_links_sum, Icons.AutoMirrored.Filled.OpenInNew),
+    FeatureRow(LspFeature.SEMANTIC_TOKENS, R.string.lspfeat_semantic, R.string.lspfeat_semantic_sum, Icons.Filled.Palette),
 )

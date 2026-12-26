@@ -106,6 +106,7 @@ internal fun clientCapabilities(): JsonObject = buildJsonObject {
         put("foldingRange", buildJsonObject {
             put("lineFoldingOnly", true)
         })
+        put("semanticTokens", semanticTokensCapability())
         put("inlayHint", buildJsonObject {
             put("dynamicRegistration", false)
             // Tooltip, Ziele und Änderungen darf der Server erst beim Antippen liefern (inlayHint/resolve).
@@ -120,6 +121,7 @@ internal fun clientCapabilities(): JsonObject = buildJsonObject {
         put("configuration", true)
         // Server darf neue Inlay-Hints anstoßen (z. B. nach der Indizierung): workspace/inlayHint/refresh.
         put("inlayHint", buildJsonObject { put("refreshSupport", true) })
+        put("semanticTokens", buildJsonObject { put("refreshSupport", true) })
         put("didChangeConfiguration", buildJsonObject { put("dynamicRegistration", false) })
         put("workspaceFolders", true)
         // Dateiänderungen von außen (Terminal, Git, Agent) meldet der Projektindex.
@@ -143,3 +145,28 @@ internal fun clientCapabilities(): JsonObject = buildJsonObject {
 }
 
 private fun fileUri(path: String): String = "file://$path"
+
+// Färbung nach Bedeutung: nur `full` (ohne Delta), relative Positionen; Standard-Arten und -Modifikatoren aus LSP 3.17
+// (Server dürfen eigene ergänzen, maßgeblich ist die Legende des Servers).
+private fun semanticTokensCapability(): JsonObject = buildJsonObject {
+    put("dynamicRegistration", false)
+    put("requests", buildJsonObject {
+        put("full", true)
+        put("range", false)
+    })
+    put("tokenTypes", JsonArray(SEMANTIC_TOKEN_TYPES.map(::JsonPrimitive)))
+    put("tokenModifiers", JsonArray(SEMANTIC_TOKEN_MODIFIERS.map(::JsonPrimitive)))
+    put("formats", JsonArray(listOf(JsonPrimitive("relative"))))
+    put("overlappingTokenSupport", false)
+    put("multilineTokenSupport", false)
+}
+
+private val SEMANTIC_TOKEN_TYPES = listOf(
+    "namespace", "type", "class", "enum", "interface", "struct", "typeParameter", "parameter", "variable", "property",
+    "enumMember", "event", "function", "method", "macro", "keyword", "modifier", "comment", "string", "number",
+    "regexp", "operator", "decorator",
+)
+private val SEMANTIC_TOKEN_MODIFIERS = listOf(
+    "declaration", "definition", "readonly", "static", "deprecated", "abstract", "async", "modification",
+    "documentation", "defaultLibrary",
+)

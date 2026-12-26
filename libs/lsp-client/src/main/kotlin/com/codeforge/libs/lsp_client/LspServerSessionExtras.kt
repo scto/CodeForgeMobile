@@ -43,3 +43,14 @@ suspend fun LspServerSession.requestCodeLenses(path: String, resolve: Boolean): 
         parseCodeLens(resolved)?.takeIf { it.title.isNotBlank() }
     }
 }
+
+/** Semantic Tokens des ganzen Dokuments (`textDocument/semanticTokens/full`), dekodiert mit der Legende des Servers. */
+suspend fun LspServerSession.requestSemanticTokens(path: String): Result<List<com.codeforge.core.domain.model.LspSemanticToken>> =
+    runCatching {
+        val caps = serverCapabilities.value ?: return@runCatching emptyList()
+        com.codeforge.core.domain.model.SemanticTokenDecoder.decode(
+            parseSemanticTokenData(documentRequest("textDocument/semanticTokens/full", path)),
+            caps.semanticTokenTypes,
+            caps.semanticTokenModifiers,
+        )
+    }

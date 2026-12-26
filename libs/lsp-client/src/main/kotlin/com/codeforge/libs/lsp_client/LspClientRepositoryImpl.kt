@@ -81,6 +81,16 @@ class LspClientRepositoryImpl(
     )
 
     override val inlayHintRefresh: kotlinx.coroutines.flow.Flow<Unit> get() = _inlayHintRefresh
+
+    @Volatile
+    private var semanticGeneration = 0
+
+    private val _semanticTokensRefresh = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
+    )
+
+    override val semanticTokensRefresh: kotlinx.coroutines.flow.Flow<Unit> get() = _semanticTokensRefresh
     private val documentToSession = ConcurrentHashMap<String, String>()
     private val documentSessions = ConcurrentHashMap<String, List<String>>()
     private val alongsideSessions: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -113,6 +123,7 @@ class LspClientRepositoryImpl(
             onDiagnostics = ::publish,
             onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false },
             onInlayHintRefresh = ::refreshInlayHints,
+            onSemanticTokensRefresh = ::refreshSemanticTokens,
         )
         session.attachConnection(rpcConnection)
         sessions[sessionId] = session
@@ -169,6 +180,7 @@ class LspClientRepositoryImpl(
             onDiagnostics = ::publish,
             onApplyEdit = { edit -> applyEditHandler?.invoke(edit) ?: false },
             onInlayHintRefresh = ::refreshInlayHints,
+            onSemanticTokensRefresh = ::refreshSemanticTokens,
         )
         sessions[sessionId] = session
         startedAt[sessionId] = startOrder.incrementAndGet()
@@ -395,6 +407,16 @@ class LspClientRepositoryImpl(
 
     override suspend fun resolveInlayHint(path: String, hint: LspInlayHint): Result<LspInlayHint> =
         first(path, LspFeature.INLAY_HINTS, { it.inlayHintResolveProvider }, hint) { it.resolveInlayHint(hint) }
+
+    // Ohne Zwischenspeicher: das Ergebnis hängt vom aktuellen Text ab (der Editor fragt nach jeder Änderung neu).
+    override suspend fun requestSemanticTokens(path: String): Result<List<com.codeforge.core.domain.model.LspSemanticToken>> =
+        first(path, LspFeature.SEMANTIC_TOKENS, { it.semanticTokensProvider }, emptyList(),
+            memo = "semantic:$semanticGeneration", cacheable = false) { it.requestSemanticTokens(path) }
+
+    private fun refreshSemanticTokens() {
+        semanticGeneration++
+        _semanticTokensRefresh.tryEmit(Unit)
+    }
 
     // workspace/inlayHint/refresh: neue Generation (umgeht den Zwischenspeicher) und Editor benachrichtigen.
     private fun refreshInlayHints() {
