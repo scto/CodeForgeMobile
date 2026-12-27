@@ -11,6 +11,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.32] - 2026-12-27
+
+### Hinzugefügt
+- xedit: Farbvorschau, Klammerpaare, Einrückungslinien, Folding, Auto-Paare und Editor-Einstellungen wie in Sora
+- plugins: SVG-Studio – SVG ansehen, bearbeiten, anlegen und exportieren (svg-tools 2.0.0)
+
+### Geändert
+- xedit: Einrückung im Raw-String
+- xedit: Detekt-Regeln im Farbvorschau-Test
+- plugins: kmp-lsp termux-8 in Plugin 1.2.0 und Kotlin Suite 1.6.6
+- Unable to import a Gradle project:
+
+### Behoben
+- svg-tools: CSS-Regex für Android (ICU) mit escapter Klammer
+- editor: Syntax-Farben wieder sichtbar (Semantic-Token-Hülle meldet sich als Absender)
+
 ## [3.15.31] - 2026-12-27
 
 ### Hinzugefügt
