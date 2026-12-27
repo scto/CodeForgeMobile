@@ -219,6 +219,13 @@ fun EditorRoute(
 
     fun cursorPos() = controller?.getCursorLineAndColumn() ?: (0 to 0)
 
+    fun openCallHierarchy(line: Int, col: Int) {
+        val path = uiState.activeFile?.path ?: return
+        viewModel.onEvent(
+            EditorUiEvent.CallHierarchy(com.codeforge.feature.editor.callhierarchy.CallHierarchyAction.Show(path, line, col)),
+        )
+    }
+
     fun runBuiltin(action: BuiltinPaletteAction) {
         val (line, col) = cursorPos()
         when (action) {
@@ -231,6 +238,7 @@ fun EditorRoute(
             BuiltinPaletteAction.FIX_ALL -> viewModel.onEvent(EditorUiEvent.RunSourceAction("source.fixAll"))
             BuiltinPaletteAction.DEFINITION -> triggerDefinition()
             BuiltinPaletteAction.TYPE_DEFINITION -> viewModel.onEvent(EditorUiEvent.GoToTypeDefinition(line, col))
+            BuiltinPaletteAction.CALL_HIERARCHY -> openCallHierarchy(line, col)
             BuiltinPaletteAction.IMPLEMENTATION ->
                 viewModel.onEvent(EditorUiEvent.GoToImplementation(line, col, controller?.getWordAtCursor().orEmpty()))
             BuiltinPaletteAction.REFERENCES -> triggerReferences()
@@ -477,6 +485,7 @@ fun EditorRoute(
                 onReferences = ::triggerReferences,
                 onHover = { cursorPos().let { (l, c) -> viewModel.onEvent(EditorUiEvent.ShowHover(l, c)) } },
                 onTypeDefinition = { cursorPos().let { (l, c) -> viewModel.onEvent(EditorUiEvent.GoToTypeDefinition(l, c)) } },
+                onCallHierarchy = { cursorPos().let { (l, c) -> openCallHierarchy(l, c) } },
                 onImplementation = {
                     cursorPos().let { (l, c) ->
                         viewModel.onEvent(
@@ -796,6 +805,17 @@ fun EditorRoute(
         )
     }
 
+    uiState.callHierarchy?.let { hierarchy ->
+        com.codeforge.feature.editor.callhierarchy.CallHierarchySheet(
+            state = hierarchy,
+            onAction = { viewModel.onEvent(EditorUiEvent.CallHierarchy(it)) },
+            onOpen = { path, range ->
+                viewModel.onEvent(EditorUiEvent.CallHierarchy(com.codeforge.feature.editor.callhierarchy.CallHierarchyAction.Dismiss))
+                viewModel.onEvent(EditorUiEvent.SelectLocation(com.codeforge.core.domain.model.LspLocation("file://$path", range)))
+            },
+        )
+    }
+
     if (uiState.isLspSessionsDialogVisible) {
         LspSessionsDialog(
             sessions = uiState.runningLspSessions,
@@ -1005,6 +1025,7 @@ private fun EditorToolbar(
     onHover: () -> Unit,
     onTypeDefinition: () -> Unit,
     onImplementation: () -> Unit,
+    onCallHierarchy: () -> Unit,
     onSignatureHelp: () -> Unit,
     onToggleLspSessions: () -> Unit,
     hasBreakpoints: Boolean,
@@ -1023,7 +1044,8 @@ private fun EditorToolbar(
         onFormat = onFormat, onGoToLine = onGoToLine, onSave = onSave, onToggleSearch = onToggleSearch, onShare = onShare,
         onQuickFix = onQuickFix, onRefactor = onRefactor, onRename = onRename, onOutline = onOutline,
         onDefinition = onDefinition, onReferences = onReferences, onHover = onHover, onTypeDefinition = onTypeDefinition,
-        onImplementation = onImplementation, onSignatureHelp = onSignatureHelp, onBreakpoints = onBreakpoints,
+        onImplementation = onImplementation, onCallHierarchy = onCallHierarchy, onSignatureHelp = onSignatureHelp,
+        onBreakpoints = onBreakpoints,
         onOpenAiQuickActions = onOpenAiQuickActions, onPluginCommand = onPluginCommand,
     )
     val groups = editorActionGroups(inputs)

@@ -3847,4 +3847,10 @@
     <string name="xedit_sel_cut">Taglia</string>
     <string name="xedit_sel_paste">Incolla</string>
     <string name="xedit_sel_all">Seleziona tutto</string>
+    <string name="lsp_call_hierarchy">Gerarchia delle chiamate</string>
+    <string name="call_hierarchy_incoming">Chiamanti</string>
+    <string name="call_hierarchy_outgoing">Chiamati</string>
+    <string name="call_hierarchy_none">Nessuna gerarchia delle chiamate qui</string>
+    <string name="call_hierarchy_empty">Nessuna chiamata trovata</string>
+    <string name="call_hierarchy_expand">Espandi</string>
 </resources>

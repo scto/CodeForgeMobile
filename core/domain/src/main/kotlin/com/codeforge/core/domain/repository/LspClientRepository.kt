@@ -244,6 +244,22 @@ interface LspClientRepository {
     suspend fun requestInlayHints(path: String, range: LspRange): Result<List<LspInlayHint>> =
         Result.success(emptyList())
 
+    /** `textDocument/prepareCallHierarchy` — Standard: nicht unterstützt (leere Liste). */
+    suspend fun prepareCallHierarchy(
+        path: String,
+        position: LspPosition,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyItem>> = Result.success(emptyList())
+
+    /** `callHierarchy/incomingCalls` (Aufrufer von [item]) — Standard: leer. */
+    suspend fun incomingCalls(
+        item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> = Result.success(emptyList())
+
+    /** `callHierarchy/outgoingCalls` (von [item] Aufgerufene) — Standard: leer. */
+    suspend fun outgoingCalls(
+        item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> = Result.success(emptyList())
+
     /** `textDocument/semanticTokens/full` — Standard: nicht unterstützt (leere Liste). */
     suspend fun requestSemanticTokens(path: String): Result<List<com.codeforge.core.domain.model.LspSemanticToken>> =
         Result.success(emptyList())

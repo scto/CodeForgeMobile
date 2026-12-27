@@ -291,6 +291,8 @@ data class LspServerCapabilities(
     val documentLinkProvider: Boolean = false,
     /** `linkedEditingRangeProvider`: Start- und End-Tag gemeinsam bearbeiten. */
     val linkedEditingRangeProvider: Boolean = false,
+    /** `callHierarchyProvider`: Aufrufer und Aufgerufene einer Funktion. */
+    val callHierarchyProvider: Boolean = false,
     /** `semanticTokensProvider.full`: Färbung nach Bedeutung für das ganze Dokument. */
     val semanticTokensProvider: Boolean = false,
     /** Legende der Token-Arten (`legend.tokenTypes`), Index = Wert im Datenstrom. */
@@ -347,3 +349,19 @@ object SemanticTokenDecoder {
         return names.indices.filter { bits and (1 shl it) != 0 }.mapTo(HashSet()) { names[it] }
     }
 }
+
+/**
+ * Eintrag der Aufrufhierarchie (`CallHierarchyItem`): Funktion/Methode mit Datei und Bereichen. [raw] ist das JSON des
+ * Servers und geht unverändert an `callHierarchy/incomingCalls`/`outgoingCalls` zurück.
+ */
+data class LspCallHierarchyItem(
+    val name: String,
+    val detail: String?,
+    val path: String,
+    val range: LspRange,
+    val selectionRange: LspRange,
+    val raw: String,
+)
+
+/** Ein Aufruf in der Hierarchie: [item] ruft bzw. wird gerufen, [fromRanges] = Stellen des Aufrufs. */
+data class LspCallHierarchyCall(val item: LspCallHierarchyItem, val fromRanges: List<LspRange>)

@@ -3873,4 +3873,10 @@
     <string name="xedit_sel_cut">Klip</string>
     <string name="xedit_sel_paste">Indsæt</string>
     <string name="xedit_sel_all">Markér alt</string>
+    <string name="lsp_call_hierarchy">Kaldehierarki</string>
+    <string name="call_hierarchy_incoming">Kaldere</string>
+    <string name="call_hierarchy_outgoing">Kaldte</string>
+    <string name="call_hierarchy_none">Intet kaldehierarki her</string>
+    <string name="call_hierarchy_empty">Ingen kald fundet</string>
+    <string name="call_hierarchy_expand">Udvid</string>
 </resources>

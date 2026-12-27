@@ -98,6 +98,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Aufrufhierarchie** – Befehlspalette bzw. Editor-Menü „Aufrufhierarchie“ (wenn der Sprachserver
+  `callHierarchyProvider` meldet, z. B. kmp-lsp): Sheet mit Umschalter Aufrufer/Aufgerufene und aufklappbarem Baum
+  (Kinder werden beim Aufklappen geladen), Antippen springt zur Funktion bzw. Aufrufstelle. / Call hierarchy view.
+- **kmp-lsp termux-6** – Plugin „kmp-lsp“ 1.1.0 und Kotlin Suite 1.6.5 laden den neuen Build (Parameternamen-Hints,
+  Call/Type Hierarchy, Code-Lens „N references“, Links, Typdefinition, „Implement members“, Paketzeile beim
+  Verschieben); installierte Fassungen laden ihn wegen der neuen Prüfsumme neu. `docs/dev/konfigurationsdateien.md`
+  beschreibt die Fähigkeiten, optionale Einträge und `sourceJarPatterns`. / kmp-lsp termux-6 build in the plugins.
 - **Kotlin Suite 1.6.4: kmp-lsp-Werkzeuge in der Befehlspalette** – „Quellwurzeln prüfen“ (`kmp-lsp sources --root`
   mit der Projektwurzel; zeigt, welche Quellordner aus `workspace.json` bzw. dem Gradle-/Maven-Layout gefunden werden)
   sowie „Bibliotheksquellen entpacken“ und dessen Probelauf (`kmp-lsp extract-sources --gradle-home` mit dem

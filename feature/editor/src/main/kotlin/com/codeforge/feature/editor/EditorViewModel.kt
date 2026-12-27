@@ -202,6 +202,16 @@ class EditorViewModel @Inject constructor(
         ?: MutableStateFlow(false)
 
     private val _effect = MutableSharedFlow<EditorUiEffect>()
+
+    private val callHierarchy by lazy {
+        com.codeforge.feature.editor.callhierarchy.CallHierarchyController(
+            scope = viewModelScope,
+            lsp = lspClient,
+            read = { _uiState.value.callHierarchy },
+            write = { change -> _uiState.update { it.copy(callHierarchy = change(it.callHierarchy)) } },
+            onMissing = { _effect.emit(EditorUiEffect.ShowSnackbar(Res.string(R.string.call_hierarchy_none))) },
+        )
+    }
     /** Einmalige Effekte. */
     val effect: SharedFlow<EditorUiEffect> = _effect.asSharedFlow()
 
@@ -981,6 +991,7 @@ class EditorViewModel @Inject constructor(
             is EditorUiEvent.TapAt -> requestHoverPopup(event.line, event.col)
             EditorUiEvent.DismissHoverPopup -> dismissHoverPopup()
             is EditorUiEvent.CodeLensClicked -> onCodeLens(event.lens)
+            is EditorUiEvent.CallHierarchy -> callHierarchy.onAction(event.action)
             EditorUiEvent.ExpandHoverPopup -> expandHoverPopup()
             is EditorUiEvent.InlayHintTapped -> onInlayHintTapped(event.hint)
             EditorUiEvent.InsertHoverEdits -> insertHoverEdits()

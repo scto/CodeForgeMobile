@@ -142,6 +142,8 @@ data class EditorUiState(
     /** Aktionsblatt eines Tests aus der Randspalte, sonst `null`. */
     val testActions: com.codeforge.feature.editor.overlay.TestActionsState? = null,
     val referencesList: List<LspLocation> = emptyList(),
+    /** Offene Aufrufhierarchie oder `null`. */
+    val callHierarchy: com.codeforge.feature.editor.callhierarchy.CallHierarchyState? = null,
     val referencesSymbol: String = "",
     /** Git-Gutter: Änderungen gegenüber HEAD je Dateipfad (nur gespeicherter Stand). */
     val gitChangesByPath: Map<String, List<com.codeforge.core.domain.model.GitLineChange>> = emptyMap(),
@@ -398,6 +400,8 @@ sealed interface EditorUiEvent {
     data class FindReferences(val line: Int, val col: Int, val symbolName: String) : EditorUiEvent
     /** Verwendungen schließen. */
     data object DismissReferences : EditorUiEvent
+    /** Aufrufhierarchie: öffnen, Richtung, Knoten, schließen. */
+    data class CallHierarchy(val action: com.codeforge.feature.editor.callhierarchy.CallHierarchyAction) : EditorUiEvent
     /** Hover-Info anzeigen. */
     data class ShowHover(val line: Int, val col: Int) : EditorUiEvent
     /** Tipp ins Editorfeld ohne Auswahl: nach kurzer Pause Hover-Karte für das Symbol anfragen. */

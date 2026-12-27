@@ -4013,4 +4013,10 @@
     <string name="xedit_sel_cut">Ausschneiden</string>
     <string name="xedit_sel_paste">Einfügen</string>
     <string name="xedit_sel_all">Alles auswählen</string>
+    <string name="lsp_call_hierarchy">Aufrufhierarchie</string>
+    <string name="call_hierarchy_incoming">Aufrufer</string>
+    <string name="call_hierarchy_outgoing">Aufgerufene</string>
+    <string name="call_hierarchy_none">An dieser Stelle gibt es keine Aufrufhierarchie</string>
+    <string name="call_hierarchy_empty">Keine Aufrufe gefunden</string>
+    <string name="call_hierarchy_expand">Aufklappen</string>
 </resources>

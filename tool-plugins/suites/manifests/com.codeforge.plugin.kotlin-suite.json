@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.kotlin-suite",
   "name": "Kotlin Suite",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Kotlin komplett: Sprachserver nach Wahl (kmp-lsp, Kotlin Language Server oder Kotlin LSP von JetBrains – die App fragt nach der Installation), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Compose, MVI, Tests), ktfmt als Formatierer, Befehle für Build, Tests, Lint und Skripte sowie Einstellungen unter „Sprachen“.",
@@ -377,8 +377,8 @@
       {
         "manager": "download",
         "name": "kmp-lsp",
-        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-aarch64.tar.gz",
-        "sha256": "c1f5ad310fc90f7f7019c0f8a988b010152a22cc8e59917f2f9a0543a3a9a08a",
+        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-6/kmp-lsp-termux-aarch64.tar.gz",
+        "sha256": "56a88ef48699d5d60fb03eab62c58bd8fce0a34f2879290623483c8c5badc6f2",
         "archive": "tar.gz",
         "check": "kmp-lsp",
         "arch": "aarch64",
@@ -388,8 +388,8 @@
       {
         "manager": "download",
         "name": "kmp-lsp",
-        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-x86_64.tar.gz",
-        "sha256": "b0a554fe44dbe07e2ca9c9d4871bb9dc05a9fe0b40ab3aa07b2b1596ed765c1a",
+        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-6/kmp-lsp-termux-x86_64.tar.gz",
+        "sha256": "2789071efd7bc03463a63d550f8ce4cd9dc0e84c5d22cdbda552b8cace114659",
         "archive": "tar.gz",
         "check": "kmp-lsp",
         "arch": "x86_64",

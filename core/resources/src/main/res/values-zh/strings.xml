@@ -3855,4 +3855,10 @@
     <string name="xedit_sel_cut">剪切</string>
     <string name="xedit_sel_paste">粘贴</string>
     <string name="xedit_sel_all">全选</string>
+    <string name="lsp_call_hierarchy">调用层次结构</string>
+    <string name="call_hierarchy_incoming">调用方</string>
+    <string name="call_hierarchy_outgoing">被调用方</string>
+    <string name="call_hierarchy_none">此处没有调用层次结构</string>
+    <string name="call_hierarchy_empty">未找到调用</string>
+    <string name="call_hierarchy_expand">展开</string>
 </resources>

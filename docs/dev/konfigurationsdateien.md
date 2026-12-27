@@ -113,11 +113,62 @@ Die Zed-Vorlage des Autors (`kmp-lsp-settings.json`) entspricht in CodeForge:
 
 - `language_servers` aus Zed wählt in CodeForge die Einstellung „Kotlin-Sprachserver“ der Kotlin Suite.
 - `formatOnSave` gilt in CodeForge für alle Sprachen zugleich (keine Werte je Sprache).
-- kmp-lsp hat keine Schalter für Fähigkeiten: Inlay-Hinweise sind nur Typen (`it`, Lambda-Parameter, `this`,
-  `val`/`var` ohne Typ), keine Parameternamen.
 - Hervorhebung: `feature/editor/src/main/assets/textmate/grammars/kotlin.tmLanguage.json` und
   `…/treesitter/kotlin/highlights.scm` stammen vom Autor von kmp-lsp (Tree-sitter-Query an tree-sitter-kotlin 0.3.x
   der App angepasst: `"null"` statt `(null_literal)`).
+
+#### Fähigkeiten von kmp-lsp (Build `termux-6`, Plugin 1.1.0 / Kotlin Suite 1.6.5)
+
+Für die Fähigkeiten braucht es **keine Einträge** in lsp.json oder settings.json: kmp-lsp meldet sie beim Start, die
+App nutzt alles, was gemeldet wird. Abschalten lässt sich jede Fähigkeit unter Einstellungen → Sprachserver →
+kmp-lsp → Fähigkeiten (bzw. in den Einstellungen der Kotlin Suite), Inlay-Arten über `editor` → `inlayHints.*`.
+
+| Fähigkeit | In der App |
+|---|---|
+| Inlay-Hinweise | Typen (`it`, Lambda-Parameter, `this`, `val`/`var` ohne Typ, Rückgabetyp bei `= …`) und Parameternamen `name:` vor Argumenten |
+| Semantic Tokens | Färbung nach Bedeutung über Tree-sitter/TextMate (Schalter „Färbung nach Bedeutung“) |
+| Call Hierarchy | Befehlspalette / Editor-Menü „Aufrufhierarchie“: Aufrufer und Aufgerufene |
+| Typdefinition | „Zur Typdefinition“ (Befehlspalette, Editor-Menü) |
+| Erweiterte Auswahl | Auswahl schrittweise vergrößern (`selectionRange`) |
+| Code-Lens | „N references“ über Klassen, Funktionen und Properties; Antippen zeigt die Verweise |
+| Dokument-Links | `http(s)://`-Adressen in Kommentaren und Strings |
+| Quick-Fixes | „Implement members“, „Import …“, ungenutzte Importe entfernen |
+| Datei verschieben | `package`-Zeile wird an den neuen Ordner angepasst (wenn sie vorher zum Ordner passte) |
+| Formatierung | nur mit `KMP_LSP_KTFMT_JAR` (s. u.); sonst formatiert der ktfmt-Formatierer der Kotlin Suite |
+
+Optionale Einstellungen:
+
+```jsonc
+// ~/.codeforge/lsp.json
+{
+  "kmp-lsp": {
+    "env": {
+      "JDK_JAVA_OPTIONS": "-Xmx768m",
+      // Formatieren über den Server statt über den Formatierer der Kotlin Suite (gleiches ktfmt):
+      // "KMP_LSP_KTFMT_JAR": "/data/data/com.codeforge.app/files/usr/opt/plugin-deps/ktfmt/ktfmt.jar"
+    },
+    "initializationOptions": {
+      "indexingOptions": {
+        "ignorePatterns": ["build/**"],   // gitignore-Globs
+        "jarPaths": [],                   // JARs/AARs ohne Gradle-Cache, z. B. "<WORKSPACE>/build/libs"
+        "sourcePaths": []                 // eigene Quellen/Stubs; [] schaltet Bibliotheksquellen ab
+      }
+    }
+  }
+}
+```
+
+**Speicher auf dem Telefon:** kmp-lsp liest die `*-sources.jar` aus dem Gradle-Cache (`GRADLE_USER_HOME` der App,
+`~/.gradle`). Bei vielen Projekten kostet das viel RAM. Begrenzen lässt sich das mit `sourceJarPatterns` – diesen
+Schlüssel liest kmp-lsp nur aus **`workspace.json` im Projektordner selbst** (nicht aus `.codeforge/workspace.json`):
+
+```json
+{ "sourceJarPatterns": ["androidx.compose", "org.jetbrains.kotlinx"] }
+```
+
+Prüfen, was gefunden wird: Befehlspalette → „Kotlin: Quellwurzeln prüfen (kmp-lsp sources)“ (`kmp-lsp sources --root
+<Projekt>`); entpacken für offline: „Kotlin: Bibliotheksquellen entpacken“ (`kmp-lsp extract-sources --gradle-home
+"$GRADLE_USER_HOME"`, mit Probelauf). Terminal-Befehle von Plugins kennen dafür `${projectRoot}`.
 
 ## Workspace-Datei (`*.cfm-workspace`)
 

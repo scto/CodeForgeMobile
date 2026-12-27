@@ -408,6 +408,28 @@ class LspClientRepositoryImpl(
     override suspend fun resolveInlayHint(path: String, hint: LspInlayHint): Result<LspInlayHint> =
         first(path, LspFeature.INLAY_HINTS, { it.inlayHintResolveProvider }, hint) { it.resolveInlayHint(hint) }
 
+    override suspend fun prepareCallHierarchy(
+        path: String,
+        position: LspPosition,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyItem>> =
+        first(path, LspFeature.NAVIGATION, { it.callHierarchyProvider }, emptyList(), cacheable = false) {
+            it.prepareCallHierarchy(path, position)
+        }
+
+    override suspend fun incomingCalls(
+        item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> =
+        first(item.path, LspFeature.NAVIGATION, { it.callHierarchyProvider }, emptyList(), cacheable = false) {
+            it.callHierarchyCalls(item, incoming = true)
+        }
+
+    override suspend fun outgoingCalls(
+        item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> =
+        first(item.path, LspFeature.NAVIGATION, { it.callHierarchyProvider }, emptyList(), cacheable = false) {
+            it.callHierarchyCalls(item, incoming = false)
+        }
+
     // Ohne Zwischenspeicher: das Ergebnis hängt vom aktuellen Text ab (der Editor fragt nach jeder Änderung neu).
     override suspend fun requestSemanticTokens(path: String): Result<List<com.codeforge.core.domain.model.LspSemanticToken>> =
         first(path, LspFeature.SEMANTIC_TOKENS, { it.semanticTokensProvider }, emptyList(),
