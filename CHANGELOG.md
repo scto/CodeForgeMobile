@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.33] - 2026-12-27
+
+### Hinzugefügt
+- xedit: Minimap, Sticky Scroll, Regenbogen-Klammern, Zeilenabstand und LSP-Folding
+
 ## [3.15.32] - 2026-12-27
 
 ### Hinzugefügt
