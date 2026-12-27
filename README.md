@@ -6,7 +6,7 @@
 
 ### A complete Android IDE on your phone: editor, terminal, Git, language servers, build, debugger, design tools and plugins
 
-[![Version](https://img.shields.io/badge/Version-3.15.34-blueviolet.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.15.35-blueviolet.svg?style=for-the-badge)](CHANGELOG.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF.svg?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
 [![AGP](https://img.shields.io/badge/AGP-9.5.3-3DDC84.svg?style=for-the-badge&logo=android)](https://developer.android.com/)
 [![Plugin API](https://img.shields.io/badge/Plugin_API-11-F97316.svg?style=for-the-badge)](docs/plugins/api-referenz.md)

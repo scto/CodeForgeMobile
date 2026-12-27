@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.35] - 2026-12-27
+
 ### Behoben / Fixed
 - **Absturz beim Öffnen eines Projekts**, wenn die zuletzt geöffnete `.cfm-workspace`-Datei gelöscht oder
   umbenannt wurde (`FileNotFoundException` in `WorkspaceSessionStore`): der Ordner öffnet jetzt allein.
