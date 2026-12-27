@@ -49,8 +49,8 @@ class XEditDecorationsTest {
     fun colorSwatchesBeforeLiterals() {
         val matches = com.codeforge.feature.editor.overlay.ColorLiteralScanner.scan(
             """
-            val a = Color(0xFF6750A4)
-            val b = "#00FF00"
+                val a = Color(0xFF6750A4)
+                val b = "#00FF00"
             """.trimIndent(),
         )
         val swatches = XEditDecorations.colorSwatches(matches)
