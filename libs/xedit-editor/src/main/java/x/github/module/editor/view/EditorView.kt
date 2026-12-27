@@ -2903,6 +2903,9 @@ open class EditorView @JvmOverloads constructor(
         return -(lineHeight / 2f + lineHeight + height / 2f)
     }
     
+    /** Whether a magnifier follows the finger while selecting (the default). Main thread. */
+    var isMagnifierEnabled: Boolean = true
+
     // x, y are relative to the view
     fun showMagnifierAt(x: Int, y: Int) {
         showMagnifierAt(x.toFloat(), y.toFloat())
@@ -2910,6 +2913,7 @@ open class EditorView @JvmOverloads constructor(
     
     // x, y are relative to the view
     fun showMagnifierAt(x: Float, y: Float) {
+        if (!isMagnifierEnabled) return
         val animator = magnifierAnimator ?: return
         animator.show(x, y, magnifierOffsetY())
         // once more when this frame has been drawn: what is under the magnifier has
@@ -2921,12 +2925,17 @@ open class EditorView @JvmOverloads constructor(
         magnifierAnimator?.dismiss()
     }
     
+    /** Whether a pinch changes the text size (the default). Main thread. */
+    var isPinchZoomEnabled: Boolean = true
+
     protected open fun onZoomBegin() {
+        if (!isPinchZoomEnabled) return
         // from here on the text must not change, until the zoom is over (see onZoomEnd)
         layoutCoordinator.beginZoom()
     }
 
     protected open fun onZoom(scaleFactor: Float, focusX: Float, focusY: Float) {
+        if (!isPinchZoomEnabled) return
         // Not while a relayout is measuring the text on another thread (a file is
         // being loaded, the text size was just set): it would measure some lines
         // at one size and the rest at another. The pinch simply has no effect until
@@ -2943,6 +2952,8 @@ open class EditorView @JvmOverloads constructor(
             
             // set the text size
             textPaint.textSize = pxSize
+            // inlay hints follow the text size, as with setTextSize
+            inlayHints.syncWith(textPaint)
             invalidateRenderNodes()
             updateDrawableBounds()
             

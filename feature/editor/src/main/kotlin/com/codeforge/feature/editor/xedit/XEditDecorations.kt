@@ -54,4 +54,8 @@ internal object XEditDecorations {
         val swatch = if (hint.kind == LspInlayHintKind.RESOURCE) AndroidResources.argb(hint.label)?.toInt() else null
         Inlay(hint.position.character + 1, hint.label.trim(), kind, swatch, hint)
     }
+
+    /** Farbkästchen vor Farbliteralen (Zeilen 1-basiert); ohne Text, nur das Kästchen. */
+    fun colorSwatches(matches: List<com.codeforge.feature.editor.overlay.ColorMatch>): Map<Int, List<Inlay>> =
+        matches.groupBy({ it.line + 1 }) { Inlay(it.column + 1, "", Inlay.KIND_VALUE, it.argb) }
 }

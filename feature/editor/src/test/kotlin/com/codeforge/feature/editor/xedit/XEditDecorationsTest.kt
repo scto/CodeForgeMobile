@@ -44,4 +44,14 @@ class XEditDecorationsTest {
         assertEquals(Inlay.KIND_VALUE, color?.kind)
         assertEquals(0xFF6366F1.toInt(), color?.swatch)
     }
+
+    @Test
+    fun colorSwatchesStandBeforeLiterals() {
+        val matches = com.codeforge.feature.editor.overlay.ColorLiteralScanner.scan("val a = Color(0xFF6750A4)\nval b = \"#00FF00\"")
+        val swatches = XEditDecorations.colorSwatches(matches)
+        assertEquals(setOf(1, 2), swatches.keys)
+        assertEquals(15, swatches.getValue(1).single().column)
+        assertEquals(0xFF6750A4.toInt(), swatches.getValue(1).single().swatch)
+        assertEquals("", swatches.getValue(2).single().label)
+    }
 }

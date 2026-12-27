@@ -41,6 +41,11 @@ class CfXEditView(context: Context) : EditorView(context) {
     /** Cursor als 0-basierte (Zeile, Spalte). */
     val cursorPosition: Pair<Int, Int> get() = getCursorLine() - 1 to getCursorColumn() - 1
 
+    /** Ligaturen der Schrift an/aus; wirkt mit dem nächsten `setTypeface` (das neu misst). */
+    fun setLigatures(enabled: Boolean) {
+        textPaint.fontFeatureSettings = if (enabled) null else NO_LIGATURES
+    }
+
     /** Schriftgröße in Pixeln. */
     fun textSizePx(): Float = textPaint.textSize
 
@@ -85,5 +90,9 @@ class CfXEditView(context: Context) : EditorView(context) {
         } finally {
             programmaticEdit = false
         }
+    }
+
+    private companion object {
+        const val NO_LIGATURES = "'liga' 0, 'calt' 0, 'clig' 0"
     }
 }

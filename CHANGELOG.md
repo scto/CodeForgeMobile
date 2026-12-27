@@ -36,6 +36,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **xedit: Inlay-Hinweise nach Pinch-Zoom zu groß** – die Hinweise wachsen und schrumpfen jetzt mit dem Text. /
+  Inlay hints now follow pinch zoom in xedit.
 - **Syntax-Farben im Editor fehlten** – seit den Semantic Tokens verwarf sora die Ergebnisse der Analyse (falscher
   Absender), dadurch fehlten Farben, Klammerpaare und Diagnosen der Analyse in Editor und Theme-Vorschau. /
   Syntax colors were missing in the editor and theme preview.
@@ -106,6 +108,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **xedit: Funktionen wie in Sora** – Farbvorschau (Kästchen vor Farbliteralen), Klammerpaare hervorheben,
+  Einrückungslinien, Code-Folding, automatische Klammer-/Anführungszeichen-Paare, Einrückung mit Leerzeichen oder Tab,
+  Zeilen-Hervorhebung, Ligaturen, Lupe, Pinch-Zoom und Tastatur-Vorschläge folgen jetzt den Editor-Einstellungen. /
+  xedit now supports color previews, bracket matching, indent guides, folding, auto pairs and more editor settings.
 - **SVG-Studio (Plugin `svg-tools` 2.0.0)** – `.svg` öffnet direkt im Studio: Vorschau mit Zoom, Hintergrund und
   Vollbild, Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen, Farben überall ersetzen, Elementbaum mit
   Attribut-Editor, Export als Vector Drawable, Compose-ImageVector, PNG (auch je Dichte) und Data-URI, neue Dateien

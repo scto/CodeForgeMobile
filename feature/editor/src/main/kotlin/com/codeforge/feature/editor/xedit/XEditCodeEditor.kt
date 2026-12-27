@@ -12,6 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import com.codeforge.feature.editor.lsp.LspCompletionProvider
@@ -41,6 +42,10 @@ import io.github.rosemoe.sora.langs.textmate.TextMateColorScheme
 import io.github.rosemoe.sora.langs.textmate.registry.GrammarRegistry
 import io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
+import x.github.module.editor.input.AutoPair
+import x.github.module.editor.structure.IndentationFoldingProvider
+import x.github.module.editor.structure.IndentationGuideProvider
+import x.github.module.editor.structure.PlainBracketMatcher
 
 /**
  * Zweiter Editor auf Basis von scto/xedit-app (Plugin-Basis-Plan, Phase 3c). Gleiche Grammatiken, Themes und
@@ -151,9 +156,20 @@ fun XEditCodeEditor(
     )
     }
 
+    // Farbvorschau (Kästchen vor Farbliteralen) wie in Sora; kurz verzögert, damit Tippen flüssig bleibt.
+    val colorMatches by androidx.compose.runtime.produceState(emptyList<com.codeforge.feature.editor.overlay.ColorMatch>(), content, settings.colorPreviewsEnabled) {
+        kotlinx.coroutines.delay(COLOR_SCAN_DELAY_MS)
+        value = if (settings.colorPreviewsEnabled) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                com.codeforge.feature.editor.overlay.ColorLiteralScanner.scanForPath(path, content)
+            }
+        } else {
+            emptyList()
+        }
+    }
     DecorationEffects(
         XEditParts(viewHolder, styler, gutter), ready.value, controller, settings,
-        XEditMarks(diagnostics, inlayHints, if (breakpointsEnabled) breakpoints else emptyList(), gitChanges, pausedLine),
+        XEditMarks(diagnostics, inlayHints, if (breakpointsEnabled) breakpoints else emptyList(), gitChanges, pausedLine, colorMatches),
         extras,
     )
     ExtraEffects(XEditParts(viewHolder, styler, gutter), ready.value, content, extras, linked)
@@ -172,7 +188,7 @@ fun XEditCodeEditor(
             }
             styler[0] = next
             view.setSyntaxHighlighter(next)
-            applyColors(view)
+            applyColors(view, settings)
         }
     }
 
@@ -201,6 +217,7 @@ private class XEditMarks(
     val breakpoints: List<Breakpoint>,
     val gitChanges: List<GitLineChange>,
     val pausedLine: Int?,
+    val colors: List<com.codeforge.feature.editor.overlay.ColorMatch>,
 )
 
 // Diagnosen, Inlay-Hinweise und Randmarken in die View übernehmen, wenn sie sich ändern.
@@ -243,33 +260,54 @@ private fun DecorationEffects(
     val lineEnd = XEditExtrasInput(
         extras.lspExtras.lenses, extras.pluginTests, extras.previewTargets, extras.updateAnnotations, extras.lineAnnotations,
     )
-    LaunchedEffect(marks.inlayHints, settings.inlayHints, lineEnd, ready) {
+    LaunchedEffect(marks.inlayHints, settings.inlayHints, lineEnd, marks.colors, ready) {
         val view = parts.view[0] ?: return@LaunchedEffect
         view.setInlayColors(inlayColors.first, inlayColors.second, inlayColors.third)
         val hints = if (settings.inlayHints) XEditDecorations.inlays(marks.inlayHints) else emptyMap()
         val ends = XEditExtras.lineEndInlays(lineEnd) { view.getLineLength(it + 1) }
-        view.setInlays((hints.keys + ends.keys).associateWith { hints[it].orEmpty() + ends[it].orEmpty() })
+        val colors = XEditDecorations.colorSwatches(marks.colors)
+        val lines = hints.keys + ends.keys + colors.keys
+        view.setInlays(lines.associateWith { (colors[it].orEmpty() + hints[it].orEmpty()).sortedBy { i -> i.column } + ends[it].orEmpty() })
     }
 }
 
 private fun applySettings(view: CfXEditView, settings: EditorDisplaySettings) {
     view.setTabSize(settings.tabSize)
     view.setTextSize(settings.fontSizeSp * view.resources.displayMetrics.scaledDensityCompat())
+    view.setLigatures(settings.fontLigatures)
     view.setTypeface(typefaceFor(view.context, settings.fontFamilyAssetPath))
     if (view.isWordwrap() != settings.wordWrap) view.setWordwrap(settings.wordWrap)
     view.setLineNumbersVisible(settings.showLineNumbers)
     // feste Randspalte (Haltepunkte, Git-Änderungen), wie die Zeilennummern in Sora
     view.setGutterEnabled(settings.showLineNumbers)
     view.setEditable(!settings.readOnlyDefault)
-    applyColors(view)
+    applyStructure(view, settings)
+    applyColors(view, settings)
 }
 
-private fun applyColors(view: CfXEditView) {
+// Klammerpaare, Einrückungslinien, Code-Folding, Auto-Paare und Einrückung wie in Sora (Einstellungen des Editors).
+private fun applyStructure(view: CfXEditView, settings: EditorDisplaySettings) {
+    view.setIndentUnit(if (settings.softTabs) " ".repeat(settings.tabSize.coerceAtLeast(1)) else "\t")
+    view.setAutoPairs(if (settings.symbolPairAutocompleteEnabled) AutoPair.DEFAULTS else emptyList())
+    view.setBracketMatcher(PlainBracketMatcher())
+    view.setIndentGuideProvider(if (settings.indentGuides) IndentationGuideProvider(settings.tabSize.coerceAtLeast(1)) else null)
+    view.setFoldingRangeProvider(if (settings.codeFoldingEnabled) IndentationFoldingProvider(settings.tabSize.coerceAtLeast(1)) else null)
+    view.isPinchZoomEnabled = settings.pinchToZoomEnabled
+    view.isMagnifierEnabled = settings.magnifierEnabled
+    val suggestions = if (settings.keyboardSuggestions) 0 else android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+    val inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or suggestions
+    if (view.getInputType() != inputType) view.setInputType(inputType)
+}
+
+private fun applyColors(view: CfXEditView, settings: EditorDisplaySettings) {
     val scheme = runCatching { TextMateColorScheme.create(ThemeRegistry.getInstance()) }.getOrNull() ?: return
     fun color(id: Int) = scheme.getColor(id)
     view.setBackgroundColor(color(EditorColorScheme.WHOLE_BACKGROUND))
     view.setTextColor(color(EditorColorScheme.TEXT_NORMAL))
-    view.setCurrentLineColor(color(EditorColorScheme.CURRENT_LINE))
+    view.setCurrentLineColor(if (settings.highlightCurrentLine) color(EditorColorScheme.CURRENT_LINE) else android.graphics.Color.TRANSPARENT)
+    view.setBracketMatchColor(color(EditorColorScheme.MATCHED_TEXT_BACKGROUND))
+    view.setBracketUnderlineColor(color(EditorColorScheme.BLOCK_LINE_CURRENT))
+    view.setFoldMarkerColor(color(EditorColorScheme.LINE_NUMBER))
     view.setSelectionColor(color(EditorColorScheme.SELECTED_TEXT_BACKGROUND))
     view.setLineNumberColor(color(EditorColorScheme.LINE_NUMBER))
     view.setCurrentLineNumberColor(color(EditorColorScheme.LINE_NUMBER_CURRENT))
@@ -364,6 +402,7 @@ private class SeverityColors(val error: Int, val warning: Int, val info: Int, va
 }
 
 private const val INLAY_ALPHA = 0.12f
+private const val COLOR_SCAN_DELAY_MS = 150L
 private const val SELECTED_ALPHA = 0.14f
 private const val POPUP_ACCENT = 5
 
