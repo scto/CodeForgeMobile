@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.kmp-lsp.lsp",
   "name": "kmp-lsp (Kotlin/Java/Swift) (Language Server)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Bindet kmp-lsp (Kotlin/Java/Swift) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download kmp-lsp termux-6 von GitHub (aarch64/x86_64)).",
+  "description": "Bindet kmp-lsp (Kotlin/Java/Swift) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download kmp-lsp termux-8 von GitHub (aarch64/x86_64)).",
   "permissions": [],
   "contributes": {
     "lspServers": [
@@ -28,8 +28,8 @@
       {
         "manager": "download",
         "name": "kmp-lsp",
-        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-6/kmp-lsp-termux-aarch64.tar.gz",
-        "sha256": "56a88ef48699d5d60fb03eab62c58bd8fce0a34f2879290623483c8c5badc6f2",
+        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-8/kmp-lsp-termux-aarch64.tar.gz",
+        "sha256": "6addee287ac55d72e90ec264fc77cec86a43d1561249223821bfaede16b09344",
         "archive": "tar.gz",
         "check": "kmp-lsp",
         "arch": "aarch64",
@@ -38,8 +38,8 @@
       {
         "manager": "download",
         "name": "kmp-lsp",
-        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-6/kmp-lsp-termux-x86_64.tar.gz",
-        "sha256": "2789071efd7bc03463a63d550f8ce4cd9dc0e84c5d22cdbda552b8cace114659",
+        "url": "https://github.com/scto/kmp-lsp/releases/download/termux-8/kmp-lsp-termux-x86_64.tar.gz",
+        "sha256": "5adc17a84667bfc099e99dc53d176841280e5de00cd73f238f0b87879811e827",
         "archive": "tar.gz",
         "check": "kmp-lsp",
         "arch": "x86_64",

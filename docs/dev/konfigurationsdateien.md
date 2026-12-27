@@ -117,7 +117,7 @@ Die Zed-Vorlage des Autors (`kmp-lsp-settings.json`) entspricht in CodeForge:
   `…/treesitter/kotlin/highlights.scm` stammen vom Autor von kmp-lsp (Tree-sitter-Query an tree-sitter-kotlin 0.3.x
   der App angepasst: `"null"` statt `(null_literal)`).
 
-#### Fähigkeiten von kmp-lsp (Build `termux-6`, Plugin 1.1.0 / Kotlin Suite 1.6.5)
+#### Fähigkeiten von kmp-lsp (Build `termux-8`, Plugin 1.2.0 / Kotlin Suite 1.6.6)
 
 Für die Fähigkeiten braucht es **keine Einträge** in lsp.json oder settings.json: kmp-lsp meldet sie beim Start, die
 App nutzt alles, was gemeldet wird. Abschalten lässt sich jede Fähigkeit unter Einstellungen → Sprachserver →
@@ -132,7 +132,7 @@ kmp-lsp → Fähigkeiten (bzw. in den Einstellungen der Kotlin Suite), Inlay-Art
 | Erweiterte Auswahl | Auswahl schrittweise vergrößern (`selectionRange`) |
 | Code-Lens | „N references“ über Klassen, Funktionen und Properties; Antippen zeigt die Verweise |
 | Dokument-Links | `http(s)://`-Adressen in Kommentaren und Strings |
-| Quick-Fixes | „Implement members“, „Import …“, ungenutzte Importe entfernen |
+| Quick-Fixes | „Implement members“, „Import …“, ungenutzte Importe entfernen, `@Suppress` für kmp-lsp-Warnungen (Deklaration oder Datei) |
 | Datei verschieben | `package`-Zeile wird an den neuen Ordner angepasst (wenn sie vorher zum Ordner passte) |
 | Formatierung | nur mit `KMP_LSP_KTFMT_JAR` (s. u.); sonst formatiert der ktfmt-Formatierer der Kotlin Suite |
 

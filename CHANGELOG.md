@@ -103,6 +103,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **kmp-lsp termux-8** – Plugin „kmp-lsp“ 1.2.0 und Kotlin Suite 1.6.6: `@Suppress` für kmp-lsp-Warnungen samt
+  Quick-Fixes, `}`-Einrückung, robuste Codeblöcke im Hover. / kmp-lsp termux-8 in the plugins.
 - **Aufrufhierarchie** – Befehlspalette bzw. Editor-Menü „Aufrufhierarchie“ (wenn der Sprachserver
   `callHierarchyProvider` meldet, z. B. kmp-lsp): Sheet mit Umschalter Aufrufer/Aufgerufene und aufklappbarem Baum
   (Kinder werden beim Aufklappen geladen), Antippen springt zur Funktion bzw. Aufrufstelle. / Call hierarchy view.

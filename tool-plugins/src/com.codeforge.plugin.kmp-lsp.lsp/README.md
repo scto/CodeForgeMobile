@@ -2,11 +2,11 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Sprachserver** · Version 1.1.0 · API 2
+**Sprachserver** · Version 1.2.0 · API 2
 
 `com.codeforge.plugin.kmp-lsp.lsp`
 
-Bindet kmp-lsp (Kotlin/Java/Swift) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download kmp-lsp termux-6 von GitHub (aarch64/x86_64)).
+Bindet kmp-lsp (Kotlin/Java/Swift) ein. Fehlende Programme installiert die App nach Bestätigung (sonst: Download kmp-lsp termux-8 von GitHub (aarch64/x86_64)).
 
 ## Bedienung
 

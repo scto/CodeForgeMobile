@@ -289,7 +289,7 @@ def kotlin():
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
         # 3.15.30: `${projectRoot}` in Terminal-Befehlen (kmp-lsp sources).
-        "version": "1.6.5", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
+        "version": "1.6.6", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),
