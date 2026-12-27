@@ -221,7 +221,21 @@ public abstract interface class com/codeforge/libs/plugin_api/HoverProvider {
 	public abstract fun hover (Lcom/codeforge/libs/plugin_api/EditorContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface class com/codeforge/libs/plugin_api/IdeAiApi {
+	public abstract fun complete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun complete$default (Lcom/codeforge/libs/plugin_api/IdeAiApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun isConfigured (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun stream (Ljava/lang/String;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun stream$default (Lcom/codeforge/libs/plugin_api/IdeAiApi;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeAiApi$DefaultImpls {
+	public static synthetic fun complete$default (Lcom/codeforge/libs/plugin_api/IdeAiApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun stream$default (Lcom/codeforge/libs/plugin_api/IdeAiApi;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
 public abstract interface class com/codeforge/libs/plugin_api/IdeApi {
+	public fun getAi ()Lcom/codeforge/libs/plugin_api/IdeAiApi;
 	public abstract fun getCommands ()Lcom/codeforge/libs/plugin_api/IdeCommandsApi;
 	public abstract fun getEditor ()Lcom/codeforge/libs/plugin_api/IdeEditorApi;
 	public abstract fun getEvents ()Lcom/codeforge/libs/plugin_api/IdeEventsApi;
@@ -230,6 +244,10 @@ public abstract interface class com/codeforge/libs/plugin_api/IdeApi {
 	public abstract fun getNavigation ()Lcom/codeforge/libs/plugin_api/IdeNavigationApi;
 	public abstract fun getSettings ()Lcom/codeforge/libs/plugin_api/IdeSettingsApi;
 	public abstract fun getStatusBar ()Lcom/codeforge/libs/plugin_api/IdeStatusBarApi;
+}
+
+public final class com/codeforge/libs/plugin_api/IdeApi$DefaultImpls {
+	public static fun getAi (Lcom/codeforge/libs/plugin_api/IdeApi;)Lcom/codeforge/libs/plugin_api/IdeAiApi;
 }
 
 public abstract interface class com/codeforge/libs/plugin_api/IdeCommandsApi {
@@ -350,6 +368,7 @@ public abstract interface class com/codeforge/libs/plugin_api/IdeNavigationApi {
 }
 
 public final class com/codeforge/libs/plugin_api/IdePermissions {
+	public static final field AI Ljava/lang/String;
 	public static final field COMMANDS_EXECUTE Ljava/lang/String;
 	public static final field EVENTS Ljava/lang/String;
 	public static final field FILES_READ Ljava/lang/String;
