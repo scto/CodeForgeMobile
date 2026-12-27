@@ -20,6 +20,9 @@ class CfXEditView(context: Context) : EditorView(context) {
     /** Während einer Änderung aus Code (Rückgängig, Formatieren, Synchronisieren) gesetzt. */
     var programmaticEdit: Boolean = false
 
+    /** Jede Änderung, sofort (noch in der Änderung, vor [onTextChanged]); für verknüpftes Bearbeiten. */
+    var onChanges: ((List<EditorDocument.AppliedChange>) -> Unit)? = null
+
     /** Nach Rückgängig/Wiederholen. */
     var onHistoryChanged: (() -> Unit)? = null
 
@@ -66,6 +69,7 @@ class CfXEditView(context: Context) : EditorView(context) {
     override fun afterTextChanged(changes: List<EditorDocument.AppliedChange>, lastLineNumber: Int, lastColumn: Int) {
         super.afterTextChanged(changes, lastLineNumber, lastColumn)
         val typed = !programmaticEdit
+        if (typed) onChanges?.invoke(changes)
         post { onTextChanged?.invoke(typed) }
     }
 

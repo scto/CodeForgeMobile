@@ -113,6 +113,9 @@ data class EditorUiState(
     /** Inlay-Hints des Sprachservers für [inlayHintsPath]. */
     val inlayHints: List<com.codeforge.core.domain.model.LspInlayHint> = emptyList(),
     val inlayHintsPath: String? = null,
+    /** Semantic Tokens des Sprachservers für [semanticTokensPath]. */
+    val semanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken> = emptyList(),
+    val semanticTokensPath: String? = null,
     /** Zeilenhinweise aus Plugins (API 7, z. B. Error Lens, Git Blame) für [lineAnnotationsPath]. */
     val lineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation> = emptyList(),
     val lineAnnotationsPath: String? = null,
@@ -139,6 +142,8 @@ data class EditorUiState(
     /** Aktionsblatt eines Tests aus der Randspalte, sonst `null`. */
     val testActions: com.codeforge.feature.editor.overlay.TestActionsState? = null,
     val referencesList: List<LspLocation> = emptyList(),
+    /** Offene Aufrufhierarchie oder `null`. */
+    val callHierarchy: com.codeforge.feature.editor.callhierarchy.CallHierarchyState? = null,
     val referencesSymbol: String = "",
     /** Git-Gutter: Änderungen gegenüber HEAD je Dateipfad (nur gespeicherter Stand). */
     val gitChangesByPath: Map<String, List<com.codeforge.core.domain.model.GitLineChange>> = emptyMap(),
@@ -222,6 +227,10 @@ data class EditorUiState(
     val activeLspExtras: com.codeforge.feature.editor.overlay.LspExtrasState
         get() = if (lspExtras.path != null && lspExtras.path == activeFile?.path) lspExtras
         else com.codeforge.feature.editor.overlay.LspExtrasState()
+
+    /** Semantic Tokens der aktiven Datei. */
+    val activeSemanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken>
+        get() = if (semanticTokensPath != null && semanticTokensPath == activeFile?.path) semanticTokens else emptyList()
 
     /** Inlay-Hints der aktiven Datei. */
     val activeInlayHints: List<com.codeforge.core.domain.model.LspInlayHint>
@@ -391,6 +400,8 @@ sealed interface EditorUiEvent {
     data class FindReferences(val line: Int, val col: Int, val symbolName: String) : EditorUiEvent
     /** Verwendungen schließen. */
     data object DismissReferences : EditorUiEvent
+    /** Aufrufhierarchie: öffnen, Richtung, Knoten, schließen. */
+    data class CallHierarchy(val action: com.codeforge.feature.editor.callhierarchy.CallHierarchyAction) : EditorUiEvent
     /** Hover-Info anzeigen. */
     data class ShowHover(val line: Int, val col: Int) : EditorUiEvent
     /** Tipp ins Editorfeld ohne Auswahl: nach kurzer Pause Hover-Karte für das Symbol anfragen. */

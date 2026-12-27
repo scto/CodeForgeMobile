@@ -202,6 +202,16 @@ class EditorViewModel @Inject constructor(
         ?: MutableStateFlow(false)
 
     private val _effect = MutableSharedFlow<EditorUiEffect>()
+
+    private val callHierarchy by lazy {
+        com.codeforge.feature.editor.callhierarchy.CallHierarchyController(
+            scope = viewModelScope,
+            lsp = lspClient,
+            read = { _uiState.value.callHierarchy },
+            write = { change -> _uiState.update { it.copy(callHierarchy = change(it.callHierarchy)) } },
+            onMissing = { _effect.emit(EditorUiEffect.ShowSnackbar(Res.string(R.string.call_hierarchy_none))) },
+        )
+    }
     /** Einmalige Effekte. */
     val effect: SharedFlow<EditorUiEffect> = _effect.asSharedFlow()
 
@@ -350,6 +360,7 @@ class EditorViewModel @Inject constructor(
         observeUpdateAnnotations()
         observePluginTests()
         observeInlayHints()
+        observeSemanticTokens()
         observeFolderEditor()
         observeLspExtras()
         observeServerCapabilities()
@@ -980,6 +991,7 @@ class EditorViewModel @Inject constructor(
             is EditorUiEvent.TapAt -> requestHoverPopup(event.line, event.col)
             EditorUiEvent.DismissHoverPopup -> dismissHoverPopup()
             is EditorUiEvent.CodeLensClicked -> onCodeLens(event.lens)
+            is EditorUiEvent.CallHierarchy -> callHierarchy.onAction(event.action)
             EditorUiEvent.ExpandHoverPopup -> expandHoverPopup()
             is EditorUiEvent.InlayHintTapped -> onInlayHintTapped(event.hint)
             EditorUiEvent.InsertHoverEdits -> insertHoverEdits()
@@ -1682,6 +1694,24 @@ class EditorViewModel @Inject constructor(
             .collectLatest { (active, f) ->
                 val hints = if (active == null || !active.third) emptyList() else collectInlayHints(active.first, active.second, f)
                 _uiState.update { it.copy(inlayHints = hints, inlayHintsPath = active?.first) }
+            }
+    }
+
+    // Semantic Tokens (Färbung nach Bedeutung): nach jeder Textänderung kurz warten, dann neu anfragen; neu auch bei
+    // workspace/semanticTokens/refresh. Ohne Serverunterstützung bleibt die Liste leer (Tree-sitter/TextMate färben).
+    private fun observeSemanticTokens() = viewModelScope.launch {
+        val refresh = kotlinx.coroutines.flow.merge(
+            kotlinx.coroutines.flow.flowOf(0L),
+            lspClient.semanticTokensRefresh.map { System.nanoTime() },
+        )
+        combine(
+            _uiState.map { s -> s.activeFile?.let { it.path to it.content } }.distinctUntilChanged(),
+            refresh,
+        ) { active, _ -> active }
+            .debounce(SEMANTIC_TOKENS_DEBOUNCE_MS)
+            .collectLatest { active ->
+                val tokens = active?.let { lspClient.requestSemanticTokens(it.first).getOrNull() }.orEmpty()
+                _uiState.update { it.copy(semanticTokens = tokens, semanticTokensPath = active?.first) }
             }
     }
 
@@ -2660,6 +2690,7 @@ class EditorViewModel @Inject constructor(
         private const val MAX_RUN_LINES = 2_000
         private const val TEST_DISCOVERY_DEBOUNCE_MS = 400L
         private const val INLAY_HINT_DEBOUNCE_MS = 600L
+        private const val SEMANTIC_TOKENS_DEBOUNCE_MS = 350L
         private val PARAMETER_HINT_EXTENSIONS = listOf(".kt", ".kts", ".java")
         private const val MAX_RUN_LINE = 2_000
         private const val CANCELLED_EXIT = 130

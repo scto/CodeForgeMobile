@@ -29,12 +29,42 @@ internal data class Squiggle(val startColumn: Int, val endColumn: Int, val color
  * wird gemerkt; eine Änderung verwirft ihn ab der geänderten Zeile. Fehlende Zustände werden beim Zeichnen
  * nachgeholt, höchstens [MAX_CATCH_UP] Zeilen auf einmal (große Dateien färben sich beim Scrollen nach).
  */
-internal class TextMateLineStyler(private val grammar: IGrammar?, private val theme: Theme?) : SyntaxHighlighter {
+internal class TextMateLineStyler(
+    private val grammar: IGrammar?,
+    private val theme: Theme?,
+    /** Farbe zu einer Farbkennung von Sora/Tree-sitter (Farbschema mit [com.codeforge.feature.editor.treesitter.TreeSitterColors]). */
+    private val colorOfId: (Int) -> Int = { 0 },
+) : SyntaxHighlighter {
     private var host: SyntaxHighlighter.Host? = null
+
+    /** Tree-sitter-Analyse; hat Vorrang vor TextMate, sobald sie Farbbereiche liefert. */
+    var treeSitter: XEditTreeSitter? = null
+
+    /** Semantic Tokens des Sprachservers über der Grundfärbung; Setzen färbt neu. */
+    var semantic: com.codeforge.feature.editor.semantic.SemanticTokenLines = com.codeforge.feature.editor.semantic.SemanticTokenLines()
+        set(value) {
+            field = value
+            host?.invalidateStyles()
+        }
 
     /** Unterstreichungen (Diagnosen) je 0-basierter Zeile; Setzen färbt neu. */
     var squiggles: Map<Int, List<Squiggle>> = emptyMap()
         set(value) {
+            field = value
+            host?.invalidateStyles()
+        }
+    /** Hinterlegte Bereiche (Vorkommen, Plugin-Färbungen, Konflikte) je 0-basierter Zeile; Setzen färbt neu. */
+    var backgrounds: Map<Int, List<LineBackground>> = emptyMap()
+        set(value) {
+            if (value == field) return
+            field = value
+            host?.invalidateStyles()
+        }
+
+    /** Unterstrichene Links je 0-basierter Zeile; Setzen färbt neu. */
+    var links: Map<Int, List<IntRange>> = emptyMap()
+        set(value) {
+            if (value == field) return
             field = value
             host?.invalidateStyles()
         }
@@ -50,13 +80,26 @@ internal class TextMateLineStyler(private val grammar: IGrammar?, private val th
         host = null
     }
 
+    /** Neue Farbbereiche der Tree-sitter-Analyse (beliebiger Thread). */
+    fun onTreeSitterStyles() {
+        host?.invalidateStyles()
+    }
+
     override fun onTextReplaced(buffer: EditorBuffer) {
         states.clear()
+        treeSitter?.replaceAll(buffer.getText())
+        semantic = com.codeforge.feature.editor.semantic.SemanticTokenLines()
     }
 
     override fun onTextChanged(change: EditorDocument.AppliedChange) {
         val firstLine = (change.range.startLine - 1).coerceAtLeast(0)
         if (firstLine < states.size) states.subList(firstLine, states.size).clear()
+        treeSitter?.apply(change)
+        val r = change.range
+        semantic.adjustDelete(r.startLine - 1, r.startColumn - 1, r.endLine - 1, r.endColumn - 1)
+        if (change.insertedTextLength > 0) {
+            semantic.adjustInsert(r.startLine - 1, r.startColumn - 1, change.finalLineNumber - 1, change.finalColumn - 1)
+        }
     }
 
     override fun onEditFinished() {
@@ -65,6 +108,74 @@ internal class TextMateLineStyler(private val grammar: IGrammar?, private val th
 
     override fun styleLine(text: String, bufferLine: Int, lineStartOffset: Int, start: Int, end: Int): Spanned? {
         val index = bufferLine - 1
+        val tsSpans = treeSitter?.spansOn(index).orEmpty()
+        val base = if (tsSpans.isNotEmpty()) treeSitterSpans(text, tsSpans) else textMateLine(text, index)
+        val tokens = semantic.line(index)
+        val marks = squiggles[index].orEmpty()
+        val fills = backgrounds[index].orEmpty()
+        val underlined = links[index].orEmpty()
+        val nothingExtra = listOf(tokens, marks, fills, underlined).all { it.isEmpty() }
+        if (base == null && nothingExtra) return null
+        val out = base ?: SpannableString(text)
+        tokens.forEach { token -> overlayToken(out, text, token) }
+        fills.forEach { f ->
+            val from = f.startColumn.coerceIn(0, text.length)
+            val to = f.endColumn.coerceIn(from, text.length)
+            if (to > from) out.setSpan(android.text.style.BackgroundColorSpan(f.color), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        underlined.forEach { r ->
+            val from = r.first.coerceIn(0, text.length)
+            val to = (r.last + 1).coerceIn(from, text.length)
+            if (to > from) out.setSpan(UnderlineSpan(), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        marks.forEach { mark ->
+            val from = mark.startColumn.coerceIn(0, text.length)
+            val to = mark.endColumn.coerceIn(from, text.length).let { if (it == from) (from + 1).coerceAtMost(text.length) else it }
+            if (to > from) out.setSpan(SquiggleSpan(mark.color, mark.straight), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return out
+    }
+
+    // Farbbereiche der Tree-sitter-Analyse (Spalte + Sora-Stil) als Spannable.
+    private fun treeSitterSpans(text: String, spans: List<io.github.rosemoe.sora.lang.styling.Span>): SpannableString {
+        val out = SpannableString(text)
+        spans.forEachIndexed { i, span ->
+            val from = span.column.coerceIn(0, text.length)
+            val to = (spans.getOrNull(i + 1)?.column ?: text.length).coerceIn(from, text.length)
+            if (to <= from) return@forEachIndexed
+            val style = span.style
+            val fg = io.github.rosemoe.sora.lang.styling.TextStyle.getForegroundColorId(style)
+            if (fg != 0) out.setSpan(ForegroundColorSpan(colorOfId(fg)), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val bold = io.github.rosemoe.sora.lang.styling.TextStyle.isBold(style)
+            val italic = io.github.rosemoe.sora.lang.styling.TextStyle.isItalics(style)
+            val face = typefaceOf(bold, italic)
+            if (face != Typeface.NORMAL) out.setSpan(StyleSpan(face), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (io.github.rosemoe.sora.lang.styling.TextStyle.isStrikeThrough(style)) {
+                out.setSpan(android.text.style.StrikethroughSpan(), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        return out
+    }
+
+    // Ein Semantic Token: Farbe seiner Gruppe (später gesetzte Spans gewinnen), veraltet = durchgestrichen.
+    private fun overlayToken(out: SpannableString, text: String, token: com.codeforge.core.domain.model.LspSemanticToken) {
+        val from = token.start.coerceIn(0, text.length)
+        val to = (token.start + token.length).coerceIn(from, text.length)
+        val group = com.codeforge.feature.editor.semantic.SemanticTokenColors.groupFor(token) ?: return
+        if (to <= from) return
+        out.setSpan(ForegroundColorSpan(colorOfId(group.colorId)), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if ("deprecated" in token.modifiers) out.setSpan(android.text.style.StrikethroughSpan(), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun typefaceOf(bold: Boolean, italic: Boolean): Int = when {
+        bold && italic -> Typeface.BOLD_ITALIC
+        bold -> Typeface.BOLD
+        italic -> Typeface.ITALIC
+        else -> Typeface.NORMAL
+    }
+
+    // TextMate-Färbung einer Zeile; null ohne Grammatik oder solange der Zustand fehlt.
+    private fun textMateLine(text: String, index: Int): SpannableString? {
         val g = grammar
         val result = if (g != null && catchUp(index)) {
             runCatching { g.tokenizeLine2(text, states.getOrNull(index - 1), TIME_LIMIT) }.getOrNull()
@@ -72,16 +183,7 @@ internal class TextMateLineStyler(private val grammar: IGrammar?, private val th
             null
         }
         result?.let { if (index == states.size) states.add(it.ruleStack) else if (index < states.size) states[index] = it.ruleStack }
-        val marks = squiggles[index].orEmpty()
-        val out = result?.let { spans(text, it.tokens) } ?: if (marks.isEmpty()) null else SpannableString(text)
-        marks.forEach { mark ->
-            val from = mark.startColumn.coerceIn(0, text.length)
-            val to = mark.endColumn.coerceIn(from, text.length).let { if (it == from) (from + 1).coerceAtMost(text.length) else it }
-            if (to > from && out != null) {
-                out.setSpan(SquiggleSpan(mark.color, mark.straight), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        }
-        return out
+        return result?.let { spans(text, it.tokens) }
     }
 
     // Zustände bis vor [index] berechnen; false, wenn zu weit entfernt.

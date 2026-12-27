@@ -3855,4 +3855,16 @@
     <string name="editor_ta_ai">Demander à l’IA</string>
     <string name="editor_pin_hint">Appui long sur une tuile pour l’épingler à la barre d’outils (jusqu’à %1$d).</string>
     <string name="editor_status_more">%1$d autres entrées d’état</string>
+    <string name="lspfeat_semantic">Coloration sémantique</string>
+    <string name="lspfeat_semantic_sum">Colore types, paramètres, propriétés et fonctions selon le serveur de langage</string>
+    <string name="xedit_sel_copy">Copier</string>
+    <string name="xedit_sel_cut">Couper</string>
+    <string name="xedit_sel_paste">Coller</string>
+    <string name="xedit_sel_all">Tout sélectionner</string>
+    <string name="lsp_call_hierarchy">Hiérarchie des appels</string>
+    <string name="call_hierarchy_incoming">Appelants</string>
+    <string name="call_hierarchy_outgoing">Appelés</string>
+    <string name="call_hierarchy_none">Aucune hiérarchie des appels ici</string>
+    <string name="call_hierarchy_empty">Aucun appel trouvé</string>
+    <string name="call_hierarchy_expand">Développer</string>
 </resources>

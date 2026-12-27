@@ -3841,4 +3841,16 @@
     <string name="editor_ta_ai">Chiedi all’IA</string>
     <string name="editor_pin_hint">Tieni premuto un riquadro per fissarlo alla barra degli strumenti (fino a %1$d).</string>
     <string name="editor_status_more">Altre %1$d voci di stato</string>
+    <string name="lspfeat_semantic">Evidenziazione semantica</string>
+    <string name="lspfeat_semantic_sum">Colora tipi, parametri, proprietà e funzioni come li risolve il server di linguaggio</string>
+    <string name="xedit_sel_copy">Copia</string>
+    <string name="xedit_sel_cut">Taglia</string>
+    <string name="xedit_sel_paste">Incolla</string>
+    <string name="xedit_sel_all">Seleziona tutto</string>
+    <string name="lsp_call_hierarchy">Gerarchia delle chiamate</string>
+    <string name="call_hierarchy_incoming">Chiamanti</string>
+    <string name="call_hierarchy_outgoing">Chiamati</string>
+    <string name="call_hierarchy_none">Nessuna gerarchia delle chiamate qui</string>
+    <string name="call_hierarchy_empty">Nessuna chiamata trovata</string>
+    <string name="call_hierarchy_expand">Espandi</string>
 </resources>

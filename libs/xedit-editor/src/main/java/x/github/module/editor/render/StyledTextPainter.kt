@@ -25,6 +25,7 @@ import android.text.style.BackgroundColorSpan
 import android.text.style.CharacterStyle
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
+import android.text.style.StrikethroughSpan
 import android.text.style.UnderlineSpan
 import x.github.module.editor.layout.Inlay
 import x.github.module.editor.layout.InlayHints
@@ -109,15 +110,15 @@ class StyledTextPainter {
                 runWidth += widths[index - start]
             }
 
-            // background color
-            spans.getSpans(runStart, runEnd, BackgroundColorSpan::class.java).firstOrNull()?.let {
+            // background color; a later span wins (a highlight drawn over a block color)
+            spans.getSpans(runStart, runEnd, BackgroundColorSpan::class.java).lastOrNull()?.let {
                 paint.color = it.backgroundColor
                 canvas.drawRect(runX, rowTop, runX + runWidth, rowBottom, paint)
             }
 
-            // foreground color
+            // foreground color; a later span wins (semantic colors laid over the syntax colors)
             paint.color = spans.getSpans(runStart, runEnd, ForegroundColorSpan::class.java)
-                .firstOrNull()?.foregroundColor ?: plainColor
+                .lastOrNull()?.foregroundColor ?: plainColor
 
             // bold, italic
             val style = spans.getSpans(runStart, runEnd, StyleSpan::class.java).firstOrNull()?.style
@@ -136,6 +137,12 @@ class StyledTextPainter {
             if (spans.getSpans(runStart, runEnd, UnderlineSpan::class.java).isNotEmpty()) {
                 val top = baseline + underlineOffset
                 canvas.drawRect(runX, top, runX + runWidth, top + underlineThickness, paint)
+            }
+
+            // strikethrough (deprecated symbols): a line through the middle of the text
+            if (spans.getSpans(runStart, runEnd, StrikethroughSpan::class.java).isNotEmpty()) {
+                val middle = baseline + (paint.ascent() + paint.descent()) / 2f
+                canvas.drawRect(runX, middle, runX + runWidth, middle + underlineThickness, paint)
             }
 
             // a diagnostic: a wavy line under the run, in its color

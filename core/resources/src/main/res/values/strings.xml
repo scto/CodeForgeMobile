@@ -4007,4 +4007,16 @@
     <string name="editor_ta_ai">Ask AI</string>
     <string name="editor_pin_hint">Long-press a tile to pin it to the toolbar (up to %1$d).</string>
     <string name="editor_status_more">%1$d more status entries</string>
+    <string name="lspfeat_semantic">Semantic highlighting</string>
+    <string name="lspfeat_semantic_sum">Colors types, parameters, properties and functions as the language server resolves them</string>
+    <string name="xedit_sel_copy">Copy</string>
+    <string name="xedit_sel_cut">Cut</string>
+    <string name="xedit_sel_paste">Paste</string>
+    <string name="xedit_sel_all">Select all</string>
+    <string name="lsp_call_hierarchy">Call hierarchy</string>
+    <string name="call_hierarchy_incoming">Callers</string>
+    <string name="call_hierarchy_outgoing">Callees</string>
+    <string name="call_hierarchy_none">No call hierarchy at this position</string>
+    <string name="call_hierarchy_empty">No calls found</string>
+    <string name="call_hierarchy_expand">Expand</string>
 </resources>

@@ -54,7 +54,9 @@ class LspServerSession(
     private val onDiagnostics: (sessionId: String, path: String, diagnostics: List<LspDiagnostic>) -> Unit = { _, _, _ -> },
     private val onApplyEdit: (suspend (LspWorkspaceEdit) -> Boolean)? = null,
     /** Server bittet um neue Inlay-Hints (`workspace/inlayHint/refresh`). */
-    private val onInlayHintRefresh: (() -> Unit)? = null
+    private val onInlayHintRefresh: (() -> Unit)? = null,
+    /** Server bittet um neue Semantic Tokens (`workspace/semanticTokens/refresh`). */
+    private val onSemanticTokensRefresh: (() -> Unit)? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -773,13 +775,11 @@ class LspServerSession(
             })
         }
         if (method == "workspace/workspaceFolders") return workspaceFoldersJson(workspaceRootPath, extraWorkspaceFolders)
-        if (method == "workspace/inlayHint/refresh") {
-            onInlayHintRefresh?.invoke()
-            return JsonNull
-        }
-        // Server meldet neue Diagnosen (z. B. nach der Indizierung): alle offenen Dokumente neu abfragen.
-        if (method == "workspace/diagnostic/refresh") {
-            if (pullsDiagnostics) pullDiagnostics.refresh(documentVersions.keys)
+        // Server bittet um neue Hinweise, Tokens oder Diagnosen (z. B. nach der Indizierung).
+        if (method.endsWith("/refresh")) {
+            if (method == "workspace/inlayHint/refresh") onInlayHintRefresh?.invoke()
+            if (method == "workspace/semanticTokens/refresh") onSemanticTokensRefresh?.invoke()
+            if (method == "workspace/diagnostic/refresh" && pullsDiagnostics) pullDiagnostics.refresh(documentVersions.keys)
             return JsonNull
         }
         if (method == "workspace/applyEdit" && params != null) {

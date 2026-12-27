@@ -43,3 +43,35 @@ suspend fun LspServerSession.requestCodeLenses(path: String, resolve: Boolean): 
         parseCodeLens(resolved)?.takeIf { it.title.isNotBlank() }
     }
 }
+
+/** Semantic Tokens des ganzen Dokuments (`textDocument/semanticTokens/full`), dekodiert mit der Legende des Servers. */
+suspend fun LspServerSession.requestSemanticTokens(path: String): Result<List<com.codeforge.core.domain.model.LspSemanticToken>> =
+    runCatching {
+        val caps = serverCapabilities.value ?: return@runCatching emptyList()
+        com.codeforge.core.domain.model.SemanticTokenDecoder.decode(
+            parseSemanticTokenData(documentRequest("textDocument/semanticTokens/full", path)),
+            caps.semanticTokenTypes,
+            caps.semanticTokenModifiers,
+        )
+    }
+
+/** `textDocument/prepareCallHierarchy` an [position]. */
+suspend fun LspServerSession.prepareCallHierarchy(
+    path: String,
+    position: LspPosition,
+): Result<List<com.codeforge.core.domain.model.LspCallHierarchyItem>> = runCatching {
+    (positionRequest("textDocument/prepareCallHierarchy", path, position) as? JsonArray).orEmpty()
+        .mapNotNull { parseCallHierarchyItem(it) }
+}
+
+/** `callHierarchy/incomingCalls` bzw. `outgoingCalls` für [item] ([incoming] wählt die Richtung). */
+suspend fun LspServerSession.callHierarchyCalls(
+    item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    incoming: Boolean,
+): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> = runCatching {
+    val params = kotlinx.serialization.json.buildJsonObject {
+        put("item", kotlinx.serialization.json.Json.parseToJsonElement(item.raw))
+    }
+    val method = if (incoming) "callHierarchy/incomingCalls" else "callHierarchy/outgoingCalls"
+    parseCallHierarchyCalls(rawRequest(method, params), if (incoming) "from" else "to")
+}

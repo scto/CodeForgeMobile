@@ -22,8 +22,20 @@ fun Language.innermost(): Language {
  * Äußerste Hülle jeder Editor-Sprache: entscheidet, ob die Tab-Taste ein `\t` ([hardTabs]) oder Leerzeichen in
  * Tab-Breite einfügt – auch für Sprachen ohne eigene Einstellung ([EmptyLanguage], Tree-sitter).
  */
-class TabPolicyLanguage(override val inner: Language, var hardTabs: Boolean = false) : Language by inner, LanguageWrapper {
+class TabPolicyLanguage(
+    override val inner: Language,
+    var hardTabs: Boolean = false,
+    /** Semantic Tokens des Sprachservers, die über die Färbung der Analyse gelegt werden (`null` = keine). */
+    private val semantic: com.codeforge.feature.editor.semantic.SoraSemanticTokens? = null,
+) : Language by inner, LanguageWrapper {
+    private val manager by lazy {
+        val base = inner.analyzeManager
+        semantic?.let { com.codeforge.feature.editor.semantic.SemanticAnalyzeManager(base, it) } ?: base
+    }
+
     override fun useTab(): Boolean = hardTabs
+
+    override fun getAnalyzeManager(): io.github.rosemoe.sora.lang.analysis.AnalyzeManager = manager
 }
 
 /**

@@ -22,6 +22,7 @@ import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.FORMAT
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.GO_TO_LINE
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.HOVER
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.IMPLEMENTATION
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.CALL_HIERARCHY
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.LSP_SESSIONS
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.ORGANIZE_IMPORTS_LOCAL
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.ORGANIZE_IMPORTS_SERVER
@@ -105,6 +106,7 @@ object NavigationPaletteProvider : BuiltinActionProvider(
         TYPE_DEFINITION to { has { it.typeDefinitionProvider } },
         IMPLEMENTATION to { has { it.implementationProvider } },
         REFERENCES to { has { it.referencesProvider } },
+        CALL_HIERARCHY to { has { it.callHierarchyProvider } },
         OUTLINE to { hasFile },
         GO_TO_LINE to { hasFile },
     ),
@@ -161,6 +163,7 @@ object BuiltinTitles {
         TYPE_DEFINITION -> R.string.lsp_type_definition
         IMPLEMENTATION -> R.string.lsp_implementation
         REFERENCES -> R.string.lsp_references
+        CALL_HIERARCHY -> R.string.lsp_call_hierarchy
         OUTLINE -> R.string.lsp_outline
         GO_TO_LINE -> R.string.editor_gehe_zu_zeile
         HOVER -> R.string.lsp_hover

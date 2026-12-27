@@ -40,6 +40,9 @@ interface LspClientRepository {
 
     /** Meldet `workspace/inlayHint/refresh` eines Servers: Hinweise neu anfragen. Standard: nie. */
     val inlayHintRefresh: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
+
+    /** Meldet `workspace/semanticTokens/refresh`: Tokens neu anfragen. Standard: nie. */
+    val semanticTokensRefresh: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
     /** Fähigkeiten des Servers (`null`, solange nicht bekannt). */
     val serverCapabilities: StateFlow<LspServerCapabilities?>
 
@@ -239,6 +242,26 @@ interface LspClientRepository {
 
     /** `textDocument/inlayHint` für [range] — Standard: nicht unterstützt (leere Liste). */
     suspend fun requestInlayHints(path: String, range: LspRange): Result<List<LspInlayHint>> =
+        Result.success(emptyList())
+
+    /** `textDocument/prepareCallHierarchy` — Standard: nicht unterstützt (leere Liste). */
+    suspend fun prepareCallHierarchy(
+        path: String,
+        position: LspPosition,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyItem>> = Result.success(emptyList())
+
+    /** `callHierarchy/incomingCalls` (Aufrufer von [item]) — Standard: leer. */
+    suspend fun incomingCalls(
+        item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> = Result.success(emptyList())
+
+    /** `callHierarchy/outgoingCalls` (von [item] Aufgerufene) — Standard: leer. */
+    suspend fun outgoingCalls(
+        item: com.codeforge.core.domain.model.LspCallHierarchyItem,
+    ): Result<List<com.codeforge.core.domain.model.LspCallHierarchyCall>> = Result.success(emptyList())
+
+    /** `textDocument/semanticTokens/full` — Standard: nicht unterstützt (leere Liste). */
+    suspend fun requestSemanticTokens(path: String): Result<List<com.codeforge.core.domain.model.LspSemanticToken>> =
         Result.success(emptyList())
 
     /** `inlayHint/resolve` — Standard: der Hinweis unverändert. */

@@ -3849,4 +3849,16 @@
     <string name="editor_ta_ai">询问 AI</string>
     <string name="editor_pin_hint">长按图块即可固定到工具栏（最多 %1$d 个）。</string>
     <string name="editor_status_more">另外 %1$d 个状态项</string>
+    <string name="lspfeat_semantic">语义高亮</string>
+    <string name="lspfeat_semantic_sum">按语言服务器解析结果为类型、参数、属性和函数着色</string>
+    <string name="xedit_sel_copy">复制</string>
+    <string name="xedit_sel_cut">剪切</string>
+    <string name="xedit_sel_paste">粘贴</string>
+    <string name="xedit_sel_all">全选</string>
+    <string name="lsp_call_hierarchy">调用层次结构</string>
+    <string name="call_hierarchy_incoming">调用方</string>
+    <string name="call_hierarchy_outgoing">被调用方</string>
+    <string name="call_hierarchy_none">此处没有调用层次结构</string>
+    <string name="call_hierarchy_empty">未找到调用</string>
+    <string name="call_hierarchy_expand">展开</string>
 </resources>

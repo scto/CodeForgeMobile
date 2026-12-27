@@ -98,12 +98,12 @@ LSP = [
      [("lemminx", ["xml"], ["java", "${jvmArg}", "-jar", "${deps}/lemminx/org.eclipse.lemminx-uber.jar"])],
      "Download lemminx-uber.jar 0.31.2 von eclipse.org, JDK 21"),
     # Rust-Server (tree-sitter, ohne JVM/Gradle-Import); Alternative zu Kotlin LS/JDT LS – beide schaltet man in
-    # Einstellungen → Sprachserver getrennt ab. Termux-Binary je Architektur aus dem Release termux-2 von scto/kmp-lsp.
+    # Einstellungen → Sprachserver getrennt ab. Termux-Binary je Architektur aus dem Release termux-8 von scto/kmp-lsp.
     ("kmp-lsp", "kmp-lsp (Kotlin/Java/Swift)",
      # kmp-lsp startet für Bibliotheks-Symbole `java -jar kmp-jar-indexer.jar` (ohne eigene Optionen); der
      # java-Launcher liest JDK_JAVA_OPTIONS – darüber kommen die JVM-Optionen aus den Einstellungen an.
      [("kmp-lsp", ["kotlin", "java", "swift"], ["${deps}/kmp-lsp/kmp-lsp"], {"JDK_JAVA_OPTIONS": "${jvmArgs}"})],
-     "Download kmp-lsp termux-2 von GitHub (aarch64/x86_64)"),
+     "Download kmp-lsp termux-8 von GitHub (aarch64/x86_64)"),
     # light-json-lsp (Rust, tree-sitter, MIT) aus Xed-Editor/JSON-LSP: schneller JSON/JSONC-Server mit Schemas,
     # Formatierung und Schlüssel-Sortierung – Alternative zu vscode-json-language-server ohne Node.js.
     ("light-json-lsp", "light-json-lsp (JSON)",
@@ -164,11 +164,11 @@ REQUIRES = {
         "jdtls", "https://download.eclipse.org/jdtls/milestones/1.45.0/jdt-language-server-1.45.0-202502271238.tar.gz",
         "c09e79e958beb5ce41fb3b5097aec0455298bc88a14c8e41462b57edb2812797", "tar.gz", "bin/jdtls")],
     "kmp-lsp": [
-        {**_dl("kmp-lsp", "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-aarch64.tar.gz",
-               "c1f5ad310fc90f7f7019c0f8a988b010152a22cc8e59917f2f9a0543a3a9a08a", "tar.gz", "kmp-lsp"),
+        {**_dl("kmp-lsp", "https://github.com/scto/kmp-lsp/releases/download/termux-8/kmp-lsp-termux-aarch64.tar.gz",
+               "6addee287ac55d72e90ec264fc77cec86a43d1561249223821bfaede16b09344", "tar.gz", "kmp-lsp"),
          "arch": "aarch64", "stripTopDir": True},
-        {**_dl("kmp-lsp", "https://github.com/scto/kmp-lsp/releases/download/termux-2/kmp-lsp-termux-x86_64.tar.gz",
-               "b0a554fe44dbe07e2ca9c9d4871bb9dc05a9fe0b40ab3aa07b2b1596ed765c1a", "tar.gz", "kmp-lsp"),
+        {**_dl("kmp-lsp", "https://github.com/scto/kmp-lsp/releases/download/termux-8/kmp-lsp-termux-x86_64.tar.gz",
+               "5adc17a84667bfc099e99dc53d176841280e5de00cd73f238f0b87879811e827", "tar.gz", "kmp-lsp"),
          "arch": "x86_64", "stripTopDir": True}],
     "light-json-lsp": [
         {**_dl("light-json-lsp", f"https://github.com/Xed-Editor/JSON-LSP/raw/{LIGHT_JSON_COMMIT}/bin/{abi}/light-json-lsp",
@@ -332,7 +332,7 @@ FEATURE_PLUGINS = [
 
 
 # Plugins mit geänderter Fassung (Store erkennt Updates an der Version); alle anderen 1.0.0.
-VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.3.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.0.2", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0", "com.codeforge.plugin.ktlint.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen)
+VERSIONS = {"com.codeforge.plugin.kotlin-language-server.lsp": "1.2.0", "com.codeforge.plugin.jdtls.lsp": "1.1.0", "com.codeforge.plugin.java-language-server.lsp": "1.0.1", "com.codeforge.plugin.lemminx.lsp": "1.0.1", "com.codeforge.plugin.pyright.lsp": "1.0.1", "com.codeforge.plugin.rust-analyzer.lsp": "1.0.1", "com.codeforge.plugin.rustfmt.formatter": "1.0.1", "com.codeforge.plugin.jvm-pack.bundle": "1.2.0", "com.codeforge.plugin.all-lsp-servers.bundle": "1.3.0", "com.codeforge.plugin.rust-pack.bundle": "1.1.0", "com.codeforge.plugin.all-formatters.bundle": "1.1.0", "com.codeforge.plugin.ktfmt.formatter": "1.0.2", "com.codeforge.plugin.google-java-format.formatter": "1.0.2", "com.codeforge.plugin.kmp-lsp.lsp": "1.2.0", "com.codeforge.plugin.vscode-import.tool": "1.1.0", "com.codeforge.plugin.shell-pack.bundle": "1.1.0", "com.codeforge.plugin.ktlint.tool": "1.1.0"}  # JVM-Plugins 1.1.0/1.0.1/1.0.2: JDK 21 statt 17 (JDT LS ≥ 21), Kotlin LS 1.3.13, JAVA_HOME fest; Kotlin LS 1.2.0: Build 1.3.15 (ACS); 1.0.1: JVM-Optionen für kmp-jar-indexer; 1.0.2: termux-2 (keine falschen Argument-Warnungen bei Bibliotheks-Klassen); kmp-lsp 1.1.0: termux-6 (Parameter-Hints, Call/Type Hierarchy, Code-Lens, Links, Typdefinition, Implement members); 1.2.0: termux-8 (@Suppress-Quick-Fixes, }-Einrückung)
 
 
 def manifest(pid, name, desc, contributes):

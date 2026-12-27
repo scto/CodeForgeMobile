@@ -90,6 +90,7 @@ internal data class EditorActionInputs(
     val onHover: () -> Unit,
     val onTypeDefinition: () -> Unit,
     val onImplementation: () -> Unit,
+    val onCallHierarchy: () -> Unit,
     val onSignatureHelp: () -> Unit,
     val onBreakpoints: (() -> Unit)?,
     val onOpenAiQuickActions: () -> Unit,
@@ -181,14 +182,24 @@ private fun lineActions(i: EditorActionInputs): List<EditorAction> {
 }
 
 @Composable
-private fun navigateActions(i: EditorActionInputs): List<EditorAction> = buildList {
-    if (!i.isImage) add(EditorAction("outline", stringRes(R.string.lsp_outline), Icons.Filled.AccountTree, onClick = i.onOutline))
-    if (i.lsp { it.definitionProvider }) add(EditorAction("definition", stringRes(R.string.lsp_definition), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onDefinition))
-    if (i.lsp { it.referencesProvider }) add(EditorAction("references", stringRes(R.string.lsp_references), Icons.Filled.FindInPage, onClick = i.onReferences))
-    if (i.lsp { it.typeDefinitionProvider }) add(EditorAction("type-definition", stringRes(R.string.lsp_type_definition), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onTypeDefinition))
-    if (i.lsp { it.implementationProvider }) add(EditorAction("implementation", stringRes(R.string.lsp_implementation), Icons.AutoMirrored.Filled.OpenInNew, onClick = i.onImplementation))
-    if (i.lsp { it.hoverProvider }) add(EditorAction("hover", stringRes(R.string.lsp_hover), Icons.Filled.Info, onClick = i.onHover))
-    if (i.lsp { it.signatureHelpProvider }) add(EditorAction("signature-help", stringRes(R.string.lsp_signature_help), Icons.Filled.Info, onClick = i.onSignatureHelp))
+private fun navigateActions(i: EditorActionInputs): List<EditorAction> {
+    val open = Icons.AutoMirrored.Filled.OpenInNew
+    // Reihenfolge = Anzeige; nur Einträge, deren Fähigkeit der Server meldet.
+    val candidates = listOf(
+        !i.isImage to EditorAction("outline", stringRes(R.string.lsp_outline), Icons.Filled.AccountTree, onClick = i.onOutline),
+        i.lsp { it.definitionProvider } to EditorAction("definition", stringRes(R.string.lsp_definition), open, onClick = i.onDefinition),
+        i.lsp { it.referencesProvider } to EditorAction("references", stringRes(R.string.lsp_references), Icons.Filled.FindInPage, onClick = i.onReferences),
+        i.lsp { it.typeDefinitionProvider } to
+            EditorAction("type-definition", stringRes(R.string.lsp_type_definition), open, onClick = i.onTypeDefinition),
+        i.lsp { it.implementationProvider } to
+            EditorAction("implementation", stringRes(R.string.lsp_implementation), open, onClick = i.onImplementation),
+        i.lsp { it.callHierarchyProvider } to
+            EditorAction("callHierarchy", stringRes(R.string.lsp_call_hierarchy), Icons.Filled.AccountTree, onClick = i.onCallHierarchy),
+        i.lsp { it.hoverProvider } to EditorAction("hover", stringRes(R.string.lsp_hover), Icons.Filled.Info, onClick = i.onHover),
+        i.lsp { it.signatureHelpProvider } to
+            EditorAction("signature-help", stringRes(R.string.lsp_signature_help), Icons.Filled.Info, onClick = i.onSignatureHelp),
+    )
+    return candidates.filter { it.first }.map { it.second }
 }
 
 @Composable

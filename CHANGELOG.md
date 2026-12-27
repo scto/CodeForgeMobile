@@ -11,6 +11,28 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.31] - 2026-12-27
+
+### Hinzugefügt
+- editor: Aufrufhierarchie (Call Hierarchy); kmp-lsp termux-6 in Plugin 1.1.0 und Kotlin Suite 1.6.5; Doku zu kmp-lsp
+
+## [3.15.30] - 2026-12-26
+
+### Hinzugefügt
+- suites: Kotlin Suite 1.6.4 mit kmp-lsp sources/extract-sources; ${projectRoot} in Terminal-Befehlen
+- editor: Semantic Tokens im LSP-Client, in Sora und xedit; xedit mit Tree-sitter, Vorkommen, Code-Lens, Links, Linked Editing, Zeilenhinweisen und Auswahlleiste
+
+### Geändert
+- sdk: Plugin-SDK der Code-Vorlagen aktualisiert (Semantic-Token-Modelle)
+- suites: Kotlin Suite 1.6.3 (Queries und Grammatik von kmp-lsp, codeforge-env-Pfad für kotlin-lsp)
+- update kmp-lsp-settings.json
+- create kmp-lsp-settings.json
+
+### Behoben
+- editor: Kotlin-Tree-sitter-Query lauffähig, Grammatik und Queries von kmp-lsp, lsp.json liest Zed-Format
+- editor: Hover-Karten mit Markdown, Meldungen in derselben Karte, kein Blame-Popup bei jedem Tipp
+- codeforge-env auch mit Ubuntu auf der Android-Seite, Kotlin-LSP-Start, keine falschen Plugin-Zeitlimits
+
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
@@ -81,6 +103,32 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **kmp-lsp termux-8** – Plugin „kmp-lsp“ 1.2.0 und Kotlin Suite 1.6.6: `@Suppress` für kmp-lsp-Warnungen samt
+  Quick-Fixes, `}`-Einrückung, robuste Codeblöcke im Hover. / kmp-lsp termux-8 in the plugins.
+- **Aufrufhierarchie** – Befehlspalette bzw. Editor-Menü „Aufrufhierarchie“ (wenn der Sprachserver
+  `callHierarchyProvider` meldet, z. B. kmp-lsp): Sheet mit Umschalter Aufrufer/Aufgerufene und aufklappbarem Baum
+  (Kinder werden beim Aufklappen geladen), Antippen springt zur Funktion bzw. Aufrufstelle. / Call hierarchy view.
+- **kmp-lsp termux-6** – Plugin „kmp-lsp“ 1.1.0 und Kotlin Suite 1.6.5 laden den neuen Build (Parameternamen-Hints,
+  Call/Type Hierarchy, Code-Lens „N references“, Links, Typdefinition, „Implement members“, Paketzeile beim
+  Verschieben); installierte Fassungen laden ihn wegen der neuen Prüfsumme neu. `docs/dev/konfigurationsdateien.md`
+  beschreibt die Fähigkeiten, optionale Einträge und `sourceJarPatterns`. / kmp-lsp termux-6 build in the plugins.
+- **Kotlin Suite 1.6.4: kmp-lsp-Werkzeuge in der Befehlspalette** – „Quellwurzeln prüfen“ (`kmp-lsp sources --root`
+  mit der Projektwurzel; zeigt, welche Quellordner aus `workspace.json` bzw. dem Gradle-/Maven-Layout gefunden werden)
+  sowie „Bibliotheksquellen entpacken“ und dessen Probelauf (`kmp-lsp extract-sources --gradle-home` mit dem
+  `GRADLE_USER_HOME` der App). Terminal-Befehle von Plugins kennen dafür den Platzhalter `${projectRoot}`.
+  / Kotlin Suite commands for `kmp-lsp sources` and `extract-sources`; `${projectRoot}` in terminal commands.
+- **Semantic Tokens (Färbung nach Bedeutung)** – Der LSP-Client fragt `textDocument/semanticTokens/full` ab
+  (Legende des Servers, `workspace/semanticTokens/refresh`) und legt die Farben über Tree-sitter/TextMate: Typen,
+  Parameter, Properties, Funktionen, Enum-Konstanten und Annotationen so, wie der Server sie auflöst; veraltete Symbole
+  durchgestrichen. Beim Tippen wandern die Tokens mit, bis die neue Antwort da ist. Schalter unter Sprachserver →
+  Fähigkeiten. kmp-lsp liefert sie für Kotlin, Java und Swift. / Semantic highlighting from the language server in
+  both editors.
+- **xedit nutzt alle Fähigkeiten wie Sora** – Tree-sitter-Färbung (dieselbe Analyse und Queries wie Sora), Semantic
+  Tokens, Vorkommen des Symbols, Code-Lens, Dokument-Links, verknüpftes Bearbeiten, Test-/Vorschau-/Update-Hinweise am
+  Zeilenende, Plugin-Zeilenhinweise und -Färbungen, Merge-Konflikte und eine Auswahlleiste mit Kopieren/Einfügen und den
+  IDE-Textaktionen. xedit zeichnet jetzt auch Durchstreichungen; bei überlappenden Spans gewinnt der zuletzt gesetzte.
+  / xedit now supports tree-sitter, semantic tokens, highlights, code lens, links, linked editing, line hints and a
+  selection bar.
 - **lsp.json versteht Zed-Schreibweise** – `binary: { path, arguments, env }` und `initialization_options`; eine
   ganze Zed-settings.json (z. B. die kmp-lsp-Vorlage) kann direkt als lsp.json dienen. Beispiel für kmp-lsp in
   `docs/dev/konfigurationsdateien.md`. / lsp.json reads Zed-style server entries and whole Zed settings files.

@@ -81,7 +81,10 @@ class IdeBuiltinCommands @Inject constructor(
             host.navigator.navigate(IdeNavTarget.Settings(a["page"]?.takeIf { it.isNotBlank() })); null
         }
         add("cfm.terminal.run", "Terminal: Befehl ausführen", NAV, mapOf("command" to "Shell-Befehl (leer = nur öffnen)")) { a ->
-            host.navigator.navigate(IdeNavTarget.Terminal(a["command"]?.takeIf { it.isNotBlank() })); null
+            // `${'$'}{projectRoot}` = Wurzel des geöffneten Projekts (z. B. für `kmp-lsp sources --root`).
+            val command = a["command"]?.takeIf { it.isNotBlank() }
+                ?.replace(PROJECT_ROOT, hooks.activeProjectRoot.orEmpty())
+            host.navigator.navigate(IdeNavTarget.Terminal(command)); null
         }
         add("cfm.navigate.git", "Git-Ansicht öffnen", NAV) { host.navigator.navigate(IdeNavTarget.Git(root())); null }
         add("cfm.navigate.build", "Build-Panel öffnen", NAV) { host.navigator.navigate(IdeNavTarget.BuildPanel); null }
@@ -148,6 +151,7 @@ class IdeBuiltinCommands @Inject constructor(
     }
 
     private companion object {
+        const val PROJECT_ROOT = "${'$'}{projectRoot}"
         const val CONFIG = "Konfiguration"
         const val PATH = "path"
         const val GIT = "Git"

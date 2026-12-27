@@ -124,7 +124,7 @@ internal fun parseCompletionResult(result: JsonElement?): List<LspCompletionItem
     return items.mapNotNull { item ->
         val obj = item as? JsonObject ?: return@mapNotNull null
         val label = (obj["label"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
-        val detail = (obj["detail"] as? JsonPrimitive)?.contentOrNull
+        val detail = (obj[DETAIL_KEY] as? JsonPrimitive)?.contentOrNull
         val insertText = (obj["insertText"] as? JsonPrimitive)?.contentOrNull ?: label
         LspCompletionItem(label = label, detail = detail, insertText = insertText)
     }
@@ -456,7 +456,7 @@ internal fun parseDocumentSymbols(result: JsonElement?): List<LspDocumentSymbol>
     return array.mapNotNull { item ->
         val obj = item as? JsonObject ?: return@mapNotNull null
         val name = (obj["name"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
-        val detail = (obj["detail"] as? JsonPrimitive)?.contentOrNull
+        val detail = (obj[DETAIL_KEY] as? JsonPrimitive)?.contentOrNull
             ?: (obj["containerName"] as? JsonPrimitive)?.contentOrNull
         val kindInt = (obj["kind"] as? JsonPrimitive)?.intOrNull ?: 1
         val kind = LspSymbolKind.fromValue(kindInt)
@@ -527,6 +527,8 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
     }
 
     val fileOperations = (capabilities["workspace"] as? JsonObject)?.get("fileOperations") as? JsonObject
+    val semantic = capabilities["semanticTokensProvider"] as? JsonObject
+    val legend = semantic?.get("legend") as? JsonObject
 
     return LspServerCapabilities(
         codeActionProvider = isEnabled("codeActionProvider"),
@@ -556,7 +558,17 @@ internal fun parseServerCapabilities(result: JsonElement?): LspServerCapabilitie
             ?.booleanOrNull == true,
         documentLinkProvider = capabilities["documentLinkProvider"] is JsonObject,
         linkedEditingRangeProvider = isEnabled("linkedEditingRangeProvider"),
+        callHierarchyProvider = isEnabled("callHierarchyProvider"),
+        semanticTokensProvider = semantic?.get("full")?.let { it is JsonObject || (it as? JsonPrimitive)?.booleanOrNull == true } == true,
+        semanticTokenTypes = stringList(legend?.get("tokenTypes")),
+        semanticTokenModifiers = stringList(legend?.get("tokenModifiers")),
     )
+}
+
+/** `semanticTokens/full`: `{ data: [..] }`; `null`/unbekannt = keine Tokens. */
+internal fun parseSemanticTokenData(result: JsonElement?): IntArray {
+    val data = (result as? JsonObject)?.get("data") as? JsonArray ?: return IntArray(0)
+    return IntArray(data.size) { (data[it] as? JsonPrimitive)?.intOrNull ?: 0 }
 }
 
 /**
@@ -637,3 +649,33 @@ internal fun applyTextEditsToString(original: String, edits: List<LspTextEdit>):
     }
     return text
 }
+
+/** `CallHierarchyItem` → Modell; `null` ohne Name oder Datei. */
+internal fun parseCallHierarchyItem(element: JsonElement?): com.codeforge.core.domain.model.LspCallHierarchyItem? {
+    val obj = element as? JsonObject ?: return null
+    val name = (obj["name"] as? JsonPrimitive)?.contentOrNull ?: return null
+    val uri = (obj["uri"] as? JsonPrimitive)?.contentOrNull ?: return null
+    val range = parseRange(obj["range"]) ?: return null
+    return com.codeforge.core.domain.model.LspCallHierarchyItem(
+        name = name,
+        detail = (obj[DETAIL_KEY] as? JsonPrimitive)?.contentOrNull,
+        path = java.net.URI(uri).path ?: uri.removePrefix("file://"),
+        range = range,
+        selectionRange = parseRange(obj["selectionRange"]) ?: range,
+        raw = obj.toString(),
+    )
+}
+
+/** Antwort von `incomingCalls` (Schlüssel `from`) bzw. `outgoingCalls` (Schlüssel `to`). */
+internal fun parseCallHierarchyCalls(
+    result: JsonElement?,
+    itemKey: String,
+): List<com.codeforge.core.domain.model.LspCallHierarchyCall> =
+    (result as? JsonArray).orEmpty().mapNotNull { element ->
+        val obj = element as? JsonObject ?: return@mapNotNull null
+        val item = parseCallHierarchyItem(obj[itemKey]) ?: return@mapNotNull null
+        val ranges = (obj["fromRanges"] as? JsonArray).orEmpty().mapNotNull { parseRange(it) }
+        com.codeforge.core.domain.model.LspCallHierarchyCall(item, ranges)
+    }
+
+private const val DETAIL_KEY = "detail"

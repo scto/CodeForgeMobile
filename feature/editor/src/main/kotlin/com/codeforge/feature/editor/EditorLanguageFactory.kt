@@ -65,9 +65,12 @@ object EditorLanguageFactory {
         /** Scope einer Plugin-Grammatik; hat Vorrang vor der eingebauten Grammatik. */
         extensionScope: String? = null,
         /** API 6: Tree-sitter-Grammatik eines Plugins; hat Vorrang vor dem eingebauten Parser. */
-        pluginTreeSitter: Resolved<TreeSitterGrammarContribution>? = null
+        pluginTreeSitter: Resolved<TreeSitterGrammarContribution>? = null,
+        /** Semantic Tokens des Sprachservers über der Färbung (`null` = keine). */
+        semanticTokens: com.codeforge.feature.editor.semantic.SoraSemanticTokens? = null,
     ): Language = TabPolicyLanguage(
-        createInner(context, path, languageType, useTreeSitter, completionProvider, extensionScope, pluginTreeSitter)
+        createInner(context, path, languageType, useTreeSitter, completionProvider, extensionScope, pluginTreeSitter),
+        semantic = semanticTokens,
     )
 
     private fun createInner(

@@ -5,6 +5,7 @@
 package com.codeforge.feature.editor.xedit
 
 import android.content.Context
+import com.codeforge.core.domain.extension.treeSitterGrammarForPath
 import android.graphics.Typeface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -69,6 +70,7 @@ fun XEditCodeEditor(
     pausedLine: Int? = null,
     onToggleBreakpoint: (Int) -> Unit = {},
     onEditBreakpoint: (Int) -> Unit = {},
+    extras: XEditEditorExtras = XEditEditorExtras(),
     onControllerReady: (EditorController) -> Unit = {},
 ) {
     val controller = remember(path) { EditorController() }
@@ -86,6 +88,17 @@ fun XEditCodeEditor(
     val completion = remember(path) { arrayOfNulls<XEditCompletion>(1) }
     val currentOnTap = rememberUpdatedState(onTapAt)
     val currentOnInlay = rememberUpdatedState(onInlayHintClick)
+    val currentExtras = rememberUpdatedState(extras)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val treeSitter = remember(path) { arrayOfNulls<XEditTreeSitter>(1) }
+    val linked = remember(path) { arrayOfNulls<com.codeforge.feature.editor.overlay.LinkedEditMirror>(1) }
+    val selection = remember(path) { mutableStateOf(false) }
+    val pluginTreeSitterGrammars = com.codeforge.core.designsystem.LocalActiveTreeSitterGrammars.current
+    val pluginTreeSitter = remember(path, pluginTreeSitterGrammars) {
+        pluginTreeSitterGrammars.takeIf { it.isNotEmpty() }?.let {
+            com.codeforge.core.domain.extension.ActiveContributions(treeSitterGrammars = it).treeSitterGrammarForPath(path)
+        }
+    }
     val popupColors = intArrayOf(
         CfColors.panel.toArgb(), CfColors.border.toArgb(), CfColors.text.toArgb(),
         CfColors.textSecondary.toArgb(), CfColors.brand.copy(alpha = SELECTED_ALPHA).toArgb(), CfColors.brand.toArgb(),
@@ -96,10 +109,13 @@ fun XEditCodeEditor(
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
-            createView(context, content, controller, XEditCallbacks(currentOnChange, currentOnCaret, currentOnTap, currentOnInlay)).also {
+            val callbacks = XEditCallbacks(currentOnChange, currentOnCaret, currentOnTap, currentOnInlay, currentExtras, selection)
+            createView(context, content, controller, callbacks, linked).also {
                 completion[0] = attachHelpers(it, scope, language, popupColors[POPUP_ACCENT], GutterTap(currentBreakpointsEnabled, currentToggle, currentEdit))
                 gutter[0] = it.gutterDecoration
                 styler[0] = highlighterFor(path, language)
+                treeSitter[0] = treeSitterFor(context, path, settings.useTreeSitter, pluginTreeSitter, content) { styler[0]?.onTreeSitterStyles() }
+                styler[0]?.treeSitter = treeSitter[0]
                 it.setSyntaxHighlighter(styler[0])
                 viewHolder[0] = it
                 it.post { ready.value = true }
@@ -115,6 +131,14 @@ fun XEditCodeEditor(
             if (view.getText() != content) controller.applyTextChange(content)
         },
     )
+    if (selection.value) {
+        XEditSelectionBar(
+            actions = extras.textActions,
+            controller = controller,
+            onAction = extras.onTextAction,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter),
+        )
+    }
     HoverPopupLayer(
         state = hoverPopup,
         palette = remember(settings.textmateTheme) { controller.hoverPalette() },
@@ -130,7 +154,9 @@ fun XEditCodeEditor(
     DecorationEffects(
         XEditParts(viewHolder, styler, gutter), ready.value, controller, settings,
         XEditMarks(diagnostics, inlayHints, if (breakpointsEnabled) breakpoints else emptyList(), gitChanges, pausedLine),
+        extras,
     )
+    ExtraEffects(XEditParts(viewHolder, styler, gutter), ready.value, content, extras, linked)
 
     LaunchedEffect(settings.textmateTheme, language) {
         viewHolder[0]?.let { view ->
@@ -138,6 +164,12 @@ fun XEditCodeEditor(
             view.setSyntaxHighlighter(null)
             val next = highlighterFor(path, language)
             next?.squiggles = styler[0]?.squiggles.orEmpty()
+            next?.treeSitter = treeSitter[0]
+            styler[0]?.let { old ->
+                next?.semantic = old.semantic
+                next?.backgrounds = old.backgrounds
+                next?.links = old.links
+            }
             styler[0] = next
             view.setSyntaxHighlighter(next)
             applyColors(view)
@@ -147,6 +179,8 @@ fun XEditCodeEditor(
     DisposableEffect(path) {
         onDispose {
             completion[0]?.cancel()
+            treeSitter[0]?.destroy()
+            treeSitter[0] = null
             controller.detach()
             viewHolder[0] = null
         }
@@ -177,6 +211,7 @@ private fun DecorationEffects(
     controller: EditorController,
     settings: EditorDisplaySettings,
     marks: XEditMarks,
+    extras: XEditEditorExtras,
 ) {
     val gutterColors = GutterColors(
         breakpoint = CfColors.error.toArgb(), disabled = CfColors.textSecondary.toArgb(), paused = CfColors.rating.toArgb(),
@@ -205,10 +240,15 @@ private fun DecorationEffects(
         marks.pausedLine?.takeIf { it > 0 }?.let { controller.jumpToLine(it - 1) }
     }
 
-    LaunchedEffect(marks.inlayHints, settings.inlayHints, ready) {
+    val lineEnd = XEditExtrasInput(
+        extras.lspExtras.lenses, extras.pluginTests, extras.previewTargets, extras.updateAnnotations, extras.lineAnnotations,
+    )
+    LaunchedEffect(marks.inlayHints, settings.inlayHints, lineEnd, ready) {
         val view = parts.view[0] ?: return@LaunchedEffect
         view.setInlayColors(inlayColors.first, inlayColors.second, inlayColors.third)
-        view.setInlays(if (settings.inlayHints) XEditDecorations.inlays(marks.inlayHints) else emptyMap())
+        val hints = if (settings.inlayHints) XEditDecorations.inlays(marks.inlayHints) else emptyMap()
+        val ends = XEditExtras.lineEndInlays(lineEnd) { view.getLineLength(it + 1) }
+        view.setInlays((hints.keys + ends.keys).associateWith { hints[it].orEmpty() + ends[it].orEmpty() })
     }
 }
 
@@ -268,9 +308,17 @@ private class XEditCallbacks(
     val onCaret: State<(CaretSnapshot) -> Unit>,
     val onTap: State<(Int, Int) -> Unit>,
     val onInlay: State<(LspInlayHint) -> Unit>,
+    val extras: State<XEditEditorExtras>,
+    val selection: androidx.compose.runtime.MutableState<Boolean>,
 )
 
-private fun createView(context: Context, content: String, controller: EditorController, callbacks: XEditCallbacks): CfXEditView {
+private fun createView(
+    context: Context,
+    content: String,
+    controller: EditorController,
+    callbacks: XEditCallbacks,
+    linked: Array<com.codeforge.feature.editor.overlay.LinkedEditMirror?>,
+): CfXEditView {
     TextMateAssetLoader.ensureInitialized(context)
     val view = CfXEditView(context)
     view.setText(content)
@@ -283,6 +331,7 @@ private fun createView(context: Context, content: String, controller: EditorCont
         if (caret != lastCaret) {
             lastCaret = caret
             callbacks.onCaret.value(caret)
+            callbacks.selection.value = start != end
         }
     }
     view.onTextChanged = { typed ->
@@ -294,7 +343,8 @@ private fun createView(context: Context, content: String, controller: EditorCont
     }
     view.onHistoryChanged = { controller.refreshUndoRedo() }
     view.onTapAt = { line, col -> callbacks.onTap.value(line, col) }
-    view.onInlayTapped = { tag -> (tag as? LspInlayHint)?.let { callbacks.onInlay.value(it) } }
+    view.onInlayTapped = { tag -> onInlayTag(tag, callbacks) }
+    view.onChanges = { changes -> mirrorLinkedEdits(view, surface, changes, linked) }
     view.viewTreeObserver.addOnPreDrawListener {
         reportCaret()
         true
@@ -327,14 +377,66 @@ private fun applyPopupPalette(colors: IntArray) {
     PopupPalette.accent = colors[POPUP_ACCENT]
 }
 
+// Tree-sitter-Analyse wie in Sora (Plugin-Grammatik vor eingebautem Parser); null ohne Parser oder wenn aus.
+private fun treeSitterFor(
+    context: Context,
+    path: String,
+    enabled: Boolean,
+    plugin: com.codeforge.core.domain.extension.Resolved<com.codeforge.core.domain.extension.TreeSitterGrammarContribution>?,
+    content: String,
+    onStyles: () -> Unit,
+): XEditTreeSitter? {
+    if (!enabled) return null
+    val support = com.codeforge.feature.editor.treesitter.TreeSitterLanguageSupport
+    val lang = runCatching {
+        plugin?.let { support.createPluginLanguage(it) }
+            ?: com.codeforge.feature.editor.treesitter.TreeSitterGrammar.fromPath(path)?.let { support.createLanguage(context, it) }
+    }.getOrNull() ?: return null
+    return runCatching { XEditTreeSitter(lang, content, onStyles) }.getOrNull()
+}
+
+// Tipp auf ein Inlay: Hinweis des Sprachservers oder Hinweis am Zeilenende.
+private fun onInlayTag(tag: Any?, callbacks: XEditCallbacks) {
+    val extras = callbacks.extras.value
+    when (tag) {
+        is LspInlayHint -> callbacks.onInlay.value(tag)
+        is XEditLineAction.Lens -> extras.onCodeLensClick(tag.lens)
+        is XEditLineAction.Test -> extras.onTestTargetClick(tag.target)
+        is XEditLineAction.Preview -> extras.onPreviewGutterClick(tag.functionName)
+        is XEditLineAction.Update -> extras.onUpdateChipClick(tag.annotation.update)
+        else -> Unit
+    }
+}
+
+// Tippen in einem verknüpften Bereich (Start-/End-Tag): den neuen Text in die anderen Bereiche übernehmen.
+private fun mirrorLinkedEdits(
+    view: CfXEditView,
+    surface: XEditEditorSurface,
+    changes: List<x.github.module.editor.model.EditorDocument.AppliedChange>,
+    linked: Array<com.codeforge.feature.editor.overlay.LinkedEditMirror?>,
+) {
+    val session = linked[0] ?: return
+    val text = view.getText()
+    val edits = changes.flatMap { c ->
+        session.onChange(c.rangeOffset, c.deletedTextLength, c.insertedTextLength) { a, b -> text.substring(a, b) }
+    }
+    if (!session.active) linked[0] = null
+    if (edits.isEmpty()) return
+    view.post {
+        view.programmatic { edits.sortedByDescending { it.start }.forEach { e -> surface.replace(e.start, e.end, e.text) } }
+    }
+}
+
 private fun highlighterFor(path: String, language: EditorLanguageType): TextMateLineStyler? {
     val scope = if (language.hasGrammar) language.scopeName else BundledGrammars.scopeForPath(path)
     val model = ThemeRegistry.getInstance().currentThemeModel
     val grammar = scope?.let { runCatching { GrammarRegistry.getInstance().findGrammar(it) }.getOrNull() }
     if (model != null) runCatching { GrammarRegistry.getInstance().setTheme(model) }
     val theme = model?.theme
+    // Farben der Tree-sitter-/Semantic-Gruppen aus dem aktiven Theme (wie in Sora).
+    val scheme = EditorColorScheme().also { com.codeforge.feature.editor.treesitter.TreeSitterColors.apply(it) }
     // ohne Grammatik trotzdem ein Styler, damit Diagnosen unterstrichen werden
-    return TextMateLineStyler(grammar.takeIf { theme != null }, theme)
+    return TextMateLineStyler(grammar.takeIf { theme != null }, theme) { id -> scheme.getColor(id) }
 }
 
 private fun typefaceFor(context: Context, assetPath: String): Typeface = if (assetPath.isBlank()) {
@@ -345,3 +447,49 @@ private fun typefaceFor(context: Context, assetPath: String): Typeface = if (ass
 
 @Suppress("DEPRECATION")
 private fun android.util.DisplayMetrics.scaledDensityCompat(): Float = scaledDensity
+
+// Vorkommen, Plugin-Färbungen, Konflikte, Links, Semantic Tokens und verknüpfte Bereiche in die View übernehmen.
+@Composable
+private fun ExtraEffects(
+    parts: XEditParts,
+    ready: Boolean,
+    content: String,
+    extras: XEditEditorExtras,
+    linked: Array<com.codeforge.feature.editor.overlay.LinkedEditMirror?>,
+) {
+    val colors = XEditExtraColors(
+        highlightRead = CfColors.blueprint.copy(alpha = HIGHLIGHT_ALPHA).toArgb(),
+        highlightWrite = CfColors.rating.copy(alpha = HIGHLIGHT_ALPHA).toArgb(),
+        conflictOurs = CfColors.success.copy(alpha = CONFLICT_ALPHA).toArgb(),
+        conflictTheirs = CfColors.blueprint.copy(alpha = CONFLICT_ALPHA).toArgb(),
+        conflictMarker = CfColors.textSecondary.copy(alpha = CONFLICT_ALPHA).toArgb(),
+    )
+    LaunchedEffect(extras.semanticTokens, ready) {
+        parts.styler[0]?.semantic = com.codeforge.feature.editor.semantic.SemanticTokenLines(extras.semanticTokens)
+    }
+    LaunchedEffect(extras.lspExtras.highlights, extras.textDecorations, extras.conflicts, content, ready) {
+        parts.styler[0]?.backgrounds = XEditExtras.backgrounds(
+            content, extras.lspExtras.highlights, extras.textDecorations, extras.conflicts, colors,
+        )
+    }
+    LaunchedEffect(extras.lspExtras.links, ready) {
+        parts.styler[0]?.links = XEditExtras.links(extras.lspExtras.links)
+    }
+    // Neue verknüpfte Bereiche nur übernehmen, wenn alle im aktuellen Text gleich lauten (sonst veraltet).
+    LaunchedEffect(extras.lspExtras.linked, ready) {
+        val view = parts.view[0] ?: return@LaunchedEffect
+        val text = view.getText()
+        linked[0] = extras.lspExtras.linked?.let { l ->
+            val ranges = l.ranges.map { r ->
+                val a = com.codeforge.feature.editor.overlay.LspExtrasRules.offsetOf(text, r.start)
+                val b = com.codeforge.feature.editor.overlay.LspExtrasRules.offsetOf(text, r.end)
+                a until b
+            }
+            val words = ranges.map { text.substring(it.first, (it.last + 1).coerceAtLeast(it.first)) }.distinct()
+            if (words.size == 1) com.codeforge.feature.editor.overlay.LinkedEditMirror(ranges) else null
+        }
+    }
+}
+
+private const val HIGHLIGHT_ALPHA = 0.22f
+private const val CONFLICT_ALPHA = 0.14f
