@@ -17,20 +17,21 @@ internal class PlatformRasterizer(
     private val background: IconRenderer.Background,
     private val scale: Float,
     private val zoom: Float,
+    private val offset: androidx.compose.ui.geometry.Offset = androidx.compose.ui.geometry.Offset.Zero,
 ) : IconRasterizer {
 
     override fun png(px: Int, style: IconStyle): ByteArray {
         val bitmap = when (style) {
             IconStyle.SQUARE -> {
-                IconRenderer.render(px, motif, IconShape.SQUARE, background, scale, zoom).asAndroidBitmap()
+                IconRenderer.render(px, motif, IconShape.SQUARE, background, scale, zoom, offset).asAndroidBitmap()
             }
             IconStyle.SHAPED -> {
-                IconRenderer.render(px, motif, shape, background, scale, zoom).asAndroidBitmap()
+                IconRenderer.render(px, motif, shape, background, scale, zoom, offset).asAndroidBitmap()
             }
             IconStyle.MAC -> {
                 // macOS-Raster: abgerundetes Quadrat mit 824/1024 der Kantenlänge, mittig auf transparenter Fläche.
                 val inner = (px * MAC_CONTENT).roundToInt().coerceAtLeast(1)
-                val content = IconRenderer.render(inner, motif, IconShape.ROUNDED, background, scale, zoom).asAndroidBitmap()
+                val content = IconRenderer.render(inner, motif, IconShape.ROUNDED, background, scale, zoom, offset).asAndroidBitmap()
                 Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888).also {
                     val offset = (px - inner) / 2f
                     Canvas(it).drawBitmap(content, offset, offset, null)

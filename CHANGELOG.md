@@ -134,6 +134,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Asset Studio: Masken, Ebenen bearbeiten, Export als ZIP/Ordner** – Vorschau aller Launcher-Masken (Kreis, Squircle,
+  Abgerundet, Quadrat, Tropfen, Themed, Legacy, Play Store) mit Sicherheitszone, Vordergrund verschieben (auch im
+  Adaptive-XML über Inset-Ränder), PNG als Vordergrund-Ebene, Ziel „Ins Projekt“, „Als ZIP“ oder „Als Ordner“
+  (`asset-export/`). / Asset Studio: mask previews, layer editing and ZIP/folder export.
 - **Plugin-API 11: KI der App für Plugins** – `IdeApi.ai` (`isConfigured`, `stream`, `complete`) mit der Berechtigung
   `ai` nutzt den eingestellten Anbieter samt Tageslimit; Plugins sehen keinen Schlüssel. / Plugin API 11: `ide.ai`.
 - **SVG-Studio 2.1.0: KI-Auftrag und grafischer Editor** – „SVG mit KI“ erzeugt oder ändert Grafiken (live gestreamt,

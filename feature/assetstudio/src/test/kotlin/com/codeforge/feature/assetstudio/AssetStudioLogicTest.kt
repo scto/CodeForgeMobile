@@ -9,6 +9,7 @@ import com.codeforge.feature.assetstudio.logic.AssetFilePlanner
 import com.codeforge.feature.assetstudio.logic.BackgroundSource
 import com.codeforge.feature.assetstudio.logic.ForegroundSource
 import com.codeforge.feature.assetstudio.logic.IconNames
+import com.codeforge.feature.assetstudio.logic.PlannedFile
 import com.codeforge.feature.assetstudio.logic.VectorXmlWriter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -126,5 +127,26 @@ class AssetStudioLogicTest {
         assertTrue(xml.contains("""android:pathData="M12,2L22,22H2Z""""))
         val tinted = VectorXmlWriter.toXml(v, Color(0xFFFF0000))
         assertTrue(tinted.contains("""android:fillColor="#FF0000""""))
+    }
+
+    @Test
+    fun offsetMovesInsets() {
+        val insets = AssetFilePlanner.Insets.shifted(20, 0.05f, -0.1f)
+        assertEquals(AssetFilePlanner.Insets(25, 10, 15, 30), insets)
+        val files = AssetFilePlanner.planAdaptiveIcon(
+            "ic_x", ForegroundSource.VectorXml("<vector/>"), BackgroundSource.Solid(0), 0.6f, null, offsetX = 0.05f,
+        )
+        val wrapper = String(files.first { it.relativePath == "drawable/ic_x_foreground.xml" }.bytes)
+        assertTrue(wrapper.contains("insetLeft=\"25%\"") && wrapper.contains("insetRight=\"15%\""))
+    }
+
+    @Test
+    fun exportEntriesForZip() {
+        val res = listOf(PlannedFile("mipmap-anydpi-v26/ic_x.xml", "a"), PlannedFile("../ic_x-playstore.png", byteArrayOf(1)))
+        val root = listOf(PlannedFile("web/icon-192.png", byteArrayOf(2)))
+        val names = AssetFilePlanner.exportEntries(res, root).map { it.first }
+        assertEquals(listOf("res/mipmap-anydpi-v26/ic_x.xml", "ic_x-playstore.png", "web/icon-192.png"), names)
+        val zip = java.util.zip.ZipInputStream(AssetFilePlanner.zip(res, root).inputStream())
+        assertEquals("res/mipmap-anydpi-v26/ic_x.xml", zip.nextEntry?.name)
     }
 }

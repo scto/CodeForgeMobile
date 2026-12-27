@@ -210,9 +210,11 @@ fun AssetStudioScreen(
                 ) { Text(stringRes(R.string.assetstudio_mode_drawable)) }
             }
 
-            PreviewCard(state)
+            if (isIcon) MaskPreviewCard(state, onIntent) else PreviewCard(state)
 
-            if (isIcon) LayersCard(state, onIntent, onPickLayer)
+            if (isIcon) LayersCard(state, onIntent, onPickLayer, onPickImage)
+
+            if (isIcon) LayerEditCard(state, onIntent)
 
             if (isIcon) OutputCard(state, onIntent)
 
@@ -259,26 +261,10 @@ fun AssetStudioScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (isIcon) {
-                        Text(stringRes(R.string.assetstudio_shape), style = MaterialTheme.typography.titleMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            IconShape.entries.forEach { shape ->
-                                CfChip(
-                                    label = stringRes(shapeLabel(shape)),
-                                    selected = state.shape == shape,
-                                    onClick = { onIntent(AssetStudioIntent.SetShape(shape)) },
-                                )
-                            }
-                        }
                         Text(stringRes(R.string.assetstudio_background), style = MaterialTheme.typography.titleMedium)
                         if (state.backgroundLayer == null) {
                             ColorPickRow(state.backgroundArgb, onColor = { onIntent(AssetStudioIntent.SetBackground(it)) })
                         }
-                        Text(stringRes(R.string.assetstudio_scale, (state.scale * 100).toInt()), style = MaterialTheme.typography.titleMedium)
-                        Slider(
-                            value = state.scale,
-                            onValueChange = { onIntent(AssetStudioIntent.SetScale(it)) },
-                            valueRange = 0.3f..1f,
-                        )
                     }
                     if (state.source is StudioSource.Vector) {
                         Text(stringRes(R.string.assetstudio_icon_color), style = MaterialTheme.typography.titleMedium)
@@ -308,17 +294,7 @@ private fun platformLabel(platform: IconPlatform): Int = when (platform) {
     IconPlatform.WEB -> R.string.assetstudio_platform_web
 }
 
-private fun shapeLabel(shape: IconShape): Int = when (shape) {
-    IconShape.CIRCLE -> R.string.assetstudio_shape_circle
-    IconShape.SQUARE -> R.string.assetstudio_shape_square
-    IconShape.ROUNDED -> R.string.assetstudio_shape_rounded
-}
-
-private fun IconShape.toComposeShape(): Shape = when (this) {
-    IconShape.CIRCLE -> CircleShape
-    IconShape.SQUARE -> RectangleShape
-    IconShape.ROUNDED -> RoundedCornerShape(22)
-}
+private fun IconShape.toComposeShape(): Shape = toMaskShape()
 
 @Composable
 private fun PreviewCard(state: AssetStudioUiState) {
@@ -396,6 +372,7 @@ private fun OutputCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) 
                     onClick = { onIntent(AssetStudioIntent.SetOutput(IconOutput.PNG_ONLY)) },
                 )
             }
+            ExportTargetRow(state, onIntent)
             CfSwitchRow(
                 title = stringRes(R.string.assetstudio_playstore),
                 checked = state.playStore,
@@ -421,7 +398,7 @@ private fun OutputCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) 
 enum class LayerPick { FOREGROUND_XML, BACKGROUND_IMAGE, BACKGROUND_XML, MONOCHROME_XML, ADAPTIVE_XML, SET }
 
 @Composable
-private fun LayersCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) -> Unit, onPickLayer: (LayerPick) -> Unit) {
+private fun LayersCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) -> Unit, onPickLayer: (LayerPick) -> Unit, onPickImage: () -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = CfColors.panel), border = BorderStroke(CfSize.Hairline, CfColors.border)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringRes(R.string.assetstudio_layers), style = MaterialTheme.typography.titleLarge)
@@ -431,7 +408,7 @@ private fun LayersCard(state: AssetStudioUiState, onIntent: (AssetStudioIntent) 
                 current = state.source?.takeIf { state.fullBleed }?.label
                     ?: state.source?.let { stringRes(R.string.assetstudio_layer_foreground_motif, it.label) }
                     ?: stringRes(R.string.assetstudio_layer_none),
-                onImage = null,
+                onImage = onPickImage,
                 onXml = { onPickLayer(LayerPick.FOREGROUND_XML) },
                 onClear = state.source?.let { { onIntent(AssetStudioIntent.ClearForeground) } },
             )

@@ -7,8 +7,8 @@ class PlannedFile(val relativePath: String, val bytes: ByteArray) {
     constructor(relativePath: String, text: String) : this(relativePath, text.toByteArray(Charsets.UTF_8))
 }
 
-/** Form des Symbols. */
-enum class IconShape { CIRCLE, SQUARE, ROUNDED }
+/** Form des Symbols (Launcher-Masken der Hersteller; Legacy-PNGs und Vorschau). */
+enum class IconShape { CIRCLE, SQUIRCLE, ROUNDED, SQUARE, TEARDROP }
 
 /** Quelle des Foreground-Motivs: Vektor-XML oder fertig kodiertes PNG. */
 sealed interface ForegroundSource {
@@ -32,6 +32,7 @@ sealed interface BackgroundSource {
 object AssetFilePlanner {
 
     private const val XML_HEADER = """<?xml version="1.0" encoding="utf-8"?>"""
+    private const val MAX_INSET = 60
 
     /** Einfaches Drawable: Vektor → `drawable/<name>.xml`, Bild → `drawable-nodpi/<name>.png`. */
     fun planDrawable(name: String, source: ForegroundSource): List<PlannedFile> = when (source) {
@@ -60,17 +61,20 @@ object AssetFilePlanner {
         background: BackgroundSource,
         scale: Float,
         monochromeXml: String?,
+        offsetX: Float = 0f,
+        offsetY: Float = 0f,
     ): List<PlannedFile> {
         val inset = insetPercent(scale)
+        val shift = Insets.shifted(inset, offsetX, offsetY)
         val files = ArrayList<PlannedFile>()
         // Ohne Rand (vollflächige 108-dp-Ebenen, z. B. importierte foreground.xml) direkt, sonst Motiv + Inset-Wrapper.
-        val direct = inset == 0
+        val direct = shift.isZero
         val fgName = if (direct) "${name}_foreground" else "${name}_fg"
         when (source) {
             is ForegroundSource.VectorXml -> files += PlannedFile("drawable/$fgName.xml", source.xml)
             is ForegroundSource.Png -> files += PlannedFile("drawable-nodpi/$fgName.png", source.bytes)
         }
-        if (!direct) files += PlannedFile("drawable/${name}_foreground.xml", insetXml(fgName, inset))
+        if (!direct) files += PlannedFile("drawable/${name}_foreground.xml", insetXml(fgName, shift))
         val bgRef = when (background) {
             is BackgroundSource.Solid -> {
                 files += PlannedFile(
@@ -98,7 +102,7 @@ object AssetFilePlanner {
                 files += PlannedFile("drawable/${name}_monochrome.xml", monochromeXml)
             } else {
                 files += PlannedFile("drawable/${name}_mono.xml", monochromeXml)
-                files += PlannedFile("drawable/${name}_monochrome.xml", insetXml("${name}_mono", inset))
+                files += PlannedFile("drawable/${name}_monochrome.xml", insetXml("${name}_mono", shift))
             }
             "@drawable/${name}_monochrome"
         } else {
@@ -117,14 +121,31 @@ object AssetFilePlanner {
         return files
     }
 
-    private fun insetXml(drawable: String, inset: Int) = xmlLines(
+    /** Ränder in Prozent je Seite: gleichmäßig [inset], verschoben um den Versatz (Anteil der Fläche, ±). */
+    data class Insets(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+        /** Ob kein Rand nötig ist. */
+        val isZero: Boolean get() = left == 0 && top == 0 && right == 0 && bottom == 0
+
+        companion object {
+            /** Ränder für [inset] % und den Versatz [offsetX]/[offsetY] (−0.5…0.5 der Fläche). */
+            fun shifted(inset: Int, offsetX: Float, offsetY: Float): Insets {
+                val dx = kotlin.math.round(offsetX * 100f).toInt()
+                val dy = kotlin.math.round(offsetY * 100f).toInt()
+                fun bound(v: Int) = v.coerceIn(0, MAX_INSET)
+                return Insets(bound(inset + dx), bound(inset + dy), bound(inset - dx), bound(inset - dy))
+            }
+        }
+    }
+
+
+    private fun insetXml(drawable: String, i: Insets) = xmlLines(
         XML_HEADER,
         """<inset xmlns:android="http://schemas.android.com/apk/res/android"""",
         """    android:drawable="@drawable/$drawable"""",
-        """    android:insetLeft="$inset%"""",
-        """    android:insetTop="$inset%"""",
-        """    android:insetRight="$inset%"""",
-        """    android:insetBottom="$inset%" />""",
+        """    android:insetLeft="${i.left}%"""",
+        """    android:insetTop="${i.top}%"""",
+        """    android:insetRight="${i.right}%"""",
+        """    android:insetBottom="${i.bottom}%" />""",
     )
 
     private fun xmlLines(vararg lines: String): String = lines.joinToString("\n", postfix = "\n")
@@ -147,6 +168,34 @@ object AssetFilePlanner {
             else -> null
         }
     }
+
+    /**
+     * ZIP mit `res/…` aus [resFiles] und den übrigen Dateien [rootFiles] (Pfade relativ zum Projekt, `../` am Anfang
+     * wird entfernt) – zum Weitergeben oder Kopieren in andere Projekte.
+     */
+    fun zip(resFiles: List<PlannedFile>, rootFiles: List<PlannedFile>): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zip ->
+            exportEntries(resFiles, rootFiles).forEach { (path, bytes) ->
+                zip.putNextEntry(java.util.zip.ZipEntry(path))
+                zip.write(bytes)
+                zip.closeEntry()
+            }
+        }
+        return out.toByteArray()
+    }
+
+    /** Wie [zip], aber als Ordner [dir]; gibt die Zahl der Dateien zurück. */
+    fun writeFolder(dir: File, resFiles: List<PlannedFile>, rootFiles: List<PlannedFile>): Int =
+        exportEntries(resFiles, rootFiles).onEach { (path, bytes) ->
+            File(dir, path).apply { parentFile?.mkdirs() }.writeBytes(bytes)
+        }.size
+
+    /** Einträge eines Exports: `res/<pfad>` bzw. Projektpfad ohne führendes `../`. */
+    fun exportEntries(resFiles: List<PlannedFile>, rootFiles: List<PlannedFile>): List<Pair<String, ByteArray>> =
+        resFiles.map { f ->
+            (if (f.relativePath.startsWith("../")) f.relativePath.removePrefix("../") else "res/${f.relativePath}") to f.bytes
+        } + rootFiles.map { it.relativePath.removePrefix("./") to it.bytes }
 
     /** Schreibt die geplanten Dateien nach [resDir]; gibt die relativen Pfade zurück. */
     fun write(resDir: File, files: List<PlannedFile>): List<String> = files.map { f ->

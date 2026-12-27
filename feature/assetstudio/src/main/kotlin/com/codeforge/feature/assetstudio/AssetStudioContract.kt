@@ -20,6 +20,18 @@ enum class IconOutput {
     PNG_ONLY,
 }
 
+/** Ziel des Erzeugens. */
+enum class ExportTarget {
+    /** In den `res`-Ordner des Projekts (und Plattform-Ordner). */
+    PROJECT,
+
+    /** Als ZIP nach `asset-export/<name>-icons.zip` im Projekt. */
+    ZIP,
+
+    /** Als Ordner `asset-export/<name>/` im Projekt (`res/…` + Plattformen). */
+    FOLDER,
+}
+
 /** Angebot, `android:icon`/`android:roundIcon` im Manifest zu setzen. */
 @Immutable
 data class ManifestOffer(val iconName: String, val manifestPath: String, val currentIcon: String?)
@@ -61,6 +73,13 @@ data class AssetStudioUiState(
     val playStore: Boolean = true,
     /** Zusätzlich Icons für weitere Plattformen (iOS, macOS, Windows, Web/PWA). */
     val platforms: Set<com.codeforge.feature.assetstudio.logic.IconPlatform> = emptySet(),
+    /** Versatz des Vordergrunds als Anteil der Fläche (−0.25…0.25). */
+    val offsetX: Float = 0f,
+    val offsetY: Float = 0f,
+    /** Sicherheitszone (66-dp-Kreis) in der Vorschau einblenden. */
+    val safeZone: Boolean = false,
+    /** Ziel beim Erzeugen. */
+    val exportTarget: ExportTarget = ExportTarget.PROJECT,
     /** Gesetzt nach dem Erzeugen, wenn das Manifest noch auf ein anderes Symbol zeigt. */
     val manifestOffer: ManifestOffer? = null,
 ) {
@@ -82,6 +101,12 @@ sealed interface AssetStudioIntent {
     data class SetTint(val argb: Int?) : AssetStudioIntent
     /** Skalierung setzen. */
     data class SetScale(val scale: Float) : AssetStudioIntent
+    /** Vordergrund verschieben (Anteil der Fläche). */
+    data class SetOffset(val x: Float, val y: Float) : AssetStudioIntent
+    /** Sicherheitszone ein-/ausblenden. */
+    data class SetSafeZone(val show: Boolean) : AssetStudioIntent
+    /** Ziel des Erzeugens wählen. */
+    data class SetExportTarget(val target: ExportTarget) : AssetStudioIntent
     /** Bild gewählt. */
     data class ImageChosen(val uriString: String) : AssetStudioIntent
     /** Vektor-XML gewählt. */

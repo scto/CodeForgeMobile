@@ -4019,4 +4019,21 @@
     <string name="call_hierarchy_none">An dieser Stelle gibt es keine Aufrufhierarchie</string>
     <string name="call_hierarchy_empty">Keine Aufrufe gefunden</string>
     <string name="call_hierarchy_expand">Aufklappen</string>
+    <string name="assetstudio_shape_squircle">Squircle</string>
+    <string name="assetstudio_shape_teardrop">Tropfen</string>
+    <string name="assetstudio_masks">Masken</string>
+    <string name="assetstudio_masks_hint">So zeigen Launcher das Symbol. Tippen wählt die Form für die PNGs älterer Android-Versionen.</string>
+    <string name="assetstudio_mask_themed">Themed</string>
+    <string name="assetstudio_mask_legacy">Legacy</string>
+    <string name="assetstudio_mask_playstore">Play Store</string>
+    <string name="assetstudio_safe_zone">Sicherheitszone zeigen (66 dp)</string>
+    <string name="assetstudio_edit_layers">Ebenen bearbeiten</string>
+    <string name="assetstudio_offset_x">Vordergrund waagerecht: %1$d %%</string>
+    <string name="assetstudio_offset_y">Vordergrund senkrecht: %1$d %%</string>
+    <string name="assetstudio_reset_position">Zentrieren</string>
+    <string name="assetstudio_target">Ziel</string>
+    <string name="assetstudio_target_project">Ins Projekt (res)</string>
+    <string name="assetstudio_target_zip">Als ZIP</string>
+    <string name="assetstudio_target_folder">Als Ordner</string>
+    <string name="assetstudio_target_hint">ZIP und Ordner landen in asset-export/ im Projekt (res/…, Play-Store-Symbol und Plattformen).</string>
 </resources>

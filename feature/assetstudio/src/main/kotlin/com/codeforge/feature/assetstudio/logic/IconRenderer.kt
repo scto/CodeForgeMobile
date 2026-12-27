@@ -48,6 +48,9 @@ object IconRenderer {
         class Vector(val vector: ImageVector) : Background
     }
 
+    private const val ROUNDED_RADIUS = 0.22f
+    private const val TEARDROP_CORNER = 0.1f
+
     /** Kantenlänge des Play-Store-Symbols. */
     const val PLAY_STORE_PX = 512
 
@@ -70,14 +73,16 @@ object IconRenderer {
         scale: Float,
         zoom: Float = 1f,
         playStore: Boolean = false,
+        offset: Offset = Offset.Zero,
     ): List<PlannedFile> {
         val files = LEGACY_SIZES.flatMap { (dpi, px) ->
             listOf(
-                PlannedFile("mipmap-$dpi/$name.png", renderPng(px, motif, shape, background, scale, zoom)),
-                PlannedFile("mipmap-$dpi/${name}_round.png", renderPng(px, motif, IconShape.CIRCLE, background, scale, zoom)),
+                PlannedFile("mipmap-$dpi/$name.png", renderPng(px, motif, shape, background, scale, zoom, offset)),
+                PlannedFile("mipmap-$dpi/${name}_round.png", renderPng(px, motif, IconShape.CIRCLE, background, scale, zoom, offset)),
             )
         }
-        return if (playStore) files + PlannedFile("../$name-playstore.png", renderPng(PLAY_STORE_PX, motif, IconShape.SQUARE, background, scale, zoom)) else files
+        val store = PlannedFile("../$name-playstore.png", renderPng(PLAY_STORE_PX, motif, IconShape.SQUARE, background, scale, zoom, offset))
+        return if (playStore) files + store else files
     }
 
     /** Rendert das Symbol als PNG. */
@@ -85,8 +90,8 @@ object IconRenderer {
         renderPng(px, motif, shape, Background.Solid(backgroundArgb), scale)
 
     /** Rendert das Symbol mit beliebigem Hintergrund als PNG. */
-    fun renderPng(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float, zoom: Float = 1f): ByteArray {
-        val bmp = render(px, motif, shape, background, scale, zoom).asAndroidBitmap()
+    fun renderPng(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float, zoom: Float = 1f, offset: Offset = Offset.Zero): ByteArray {
+        val bmp = render(px, motif, shape, background, scale, zoom, offset).asAndroidBitmap()
         return ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
@@ -95,7 +100,7 @@ object IconRenderer {
         render(px, motif, shape, Background.Solid(backgroundArgb), scale)
 
     /** Rendert das Symbol mit beliebigem Hintergrund als Bitmap. */
-    fun render(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float, zoom: Float = 1f): ImageBitmap {
+    fun render(px: Int, motif: Motif, shape: IconShape, background: Background, scale: Float, zoom: Float = 1f, offset: Offset = Offset.Zero): ImageBitmap {
         val target = ImageBitmap(px, px)
         val canvas = Canvas(target)
         val size = px.toFloat()
@@ -109,18 +114,20 @@ object IconRenderer {
         drawBackground(canvas, background, size)
         val inner = size * scale.coerceIn(0.1f, 1f)
         val off = (size - inner) / 2f
+        val offX = off + offset.x * size
+        val offY = off + offset.y * size
         when (motif) {
             is Motif.Raster -> canvas.drawImageRect(
                 image = motif.image,
                 srcOffset = IntOffset.Zero,
                 srcSize = IntSize(motif.image.width, motif.image.height),
-                dstOffset = IntOffset(off.toInt(), off.toInt()),
+                dstOffset = IntOffset(offX.toInt(), offY.toInt()),
                 dstSize = IntSize(inner.toInt(), inner.toInt()),
                 paint = Paint().apply { isAntiAlias = true; filterQuality = androidx.compose.ui.graphics.FilterQuality.High },
             )
             is Motif.Vector -> {
                 canvas.save()
-                canvas.translate(off, off)
+                canvas.translate(offX, offY)
                 drawVector(canvas, motif.vector, inner, motif.tint)
                 canvas.restore()
             }
@@ -144,13 +151,33 @@ object IconRenderer {
         }
     }
 
-    private fun shapePath(shape: IconShape, size: Float): Path = Path().apply {
+    /** Umriss der Maske [shape] in einem Quadrat der Kantenlänge [size] (auch für die Vorschau). */
+    fun shapePath(shape: IconShape, size: Float): Path = Path().apply {
+        val half = size / 2f
         when (shape) {
             IconShape.CIRCLE -> addOval(Rect(0f, 0f, size, size))
-            IconShape.ROUNDED -> addRoundRect(RoundRect(Rect(0f, 0f, size, size), CornerRadius(size * 0.22f)))
+            IconShape.ROUNDED -> addRoundRect(RoundRect(Rect(0f, 0f, size, size), CornerRadius(size * ROUNDED_RADIUS)))
             IconShape.SQUARE -> addRect(Rect(0f, 0f, size, size))
+            // Superellipse-Näherung: Kontrollpunkte in den Ecken.
+            IconShape.SQUIRCLE -> {
+                moveTo(0f, half)
+                cubicTo(0f, 0f, 0f, 0f, half, 0f)
+                cubicTo(size, 0f, size, 0f, size, half)
+                cubicTo(size, size, size, size, half, size)
+                cubicTo(0f, size, 0f, size, 0f, half)
+                close()
+            }
+            // Tropfen: drei runde Ecken, unten rechts spitz.
+            IconShape.TEARDROP -> addRoundRect(
+                RoundRect(
+                    Rect(0f, 0f, size, size),
+                    topLeft = CornerRadius(half), topRight = CornerRadius(half),
+                    bottomRight = CornerRadius(size * TEARDROP_CORNER), bottomLeft = CornerRadius(half),
+                ),
+            )
         }
     }
+
 
     /** Zeichnet [vector] quadratisch in [sizePx] (Viewport wird auf die Fläche skaliert). */
     fun drawVector(canvas: Canvas, vector: ImageVector, sizePx: Float, tint: Color?) {

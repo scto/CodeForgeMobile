@@ -75,6 +75,11 @@ class AssetStudioViewModel @Inject constructor(
             is AssetStudioIntent.SetTint -> _state.update { it.copy(tintArgb = intent.argb) }
             is AssetStudioIntent.SetScale -> _state.update { it.copy(scale = intent.scale.coerceIn(0.3f, 1f)) }
             is AssetStudioIntent.SetOutput -> _state.update { it.copy(output = intent.output) }
+            is AssetStudioIntent.SetOffset -> _state.update {
+                it.copy(offsetX = intent.x.coerceIn(-MAX_OFFSET, MAX_OFFSET), offsetY = intent.y.coerceIn(-MAX_OFFSET, MAX_OFFSET))
+            }
+            is AssetStudioIntent.SetSafeZone -> _state.update { it.copy(safeZone = intent.show) }
+            is AssetStudioIntent.SetExportTarget -> _state.update { it.copy(exportTarget = intent.target) }
             is AssetStudioIntent.SetPlayStore -> _state.update { it.copy(playStore = intent.enabled) }
             is AssetStudioIntent.TogglePlatform -> _state.update {
                 it.copy(platforms = if (intent.platform in it.platforms) it.platforms - intent.platform else it.platforms + intent.platform)
@@ -212,30 +217,44 @@ class AssetStudioViewModel @Inject constructor(
         source!!
         viewModelScope.launch {
             _state.update { it.copy(isWorking = true) }
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val resDir = AssetFilePlanner.findResDir(File(rootPath)) ?: error(Res.string(R.string.assetstudio_no_res))
-                    val foreground: ForegroundSource = when (source) {
-                        is StudioSource.Raster -> ForegroundSource.Png(source.png)
-                        is StudioSource.Vector -> ForegroundSource.VectorXml(
-                            if (s.tintArgb == null && source.originalXml != null) source.originalXml
-                            else VectorXmlWriter.toXml(source.vector, s.tintArgb?.let { Color(it) })
-                        )
-                    }
-                    val files: List<PlannedFile> = when (s.mode) {
-                        StudioMode.DRAWABLE -> AssetFilePlanner.planDrawable(s.name, foreground)
-                        StudioMode.ICON -> planIcon(s, source, foreground)
-                    }
-                    val written = AssetFilePlanner.write(resDir, files).size
-                    val extra = if (s.mode == StudioMode.ICON && s.platforms.isNotEmpty()) planPlatforms(s, source) else emptyList()
-                    written + AssetFilePlanner.write(File(rootPath), extra).size to resDir
-                }
-            }
+            val result = withContext(Dispatchers.IO) { runCatching { produce(s, source) } }
             _state.update { it.copy(isWorking = false) }
             result.onSuccess { (count, dir) ->
                 message(Res.string(R.string.assetstudio_done, count, dir.path))
-                if (s.mode == StudioMode.ICON) offerManifest(s.name, dir)
+                if (s.mode == StudioMode.ICON && s.exportTarget == ExportTarget.PROJECT) offerManifest(s.name, dir)
             }.onFailure { message(Res.string(R.string.assetstudio_error, it.message ?: "error")) }
+        }
+    }
+
+    // Erzeugt und schreibt die Dateien je Ziel; Ergebnis: Anzahl und Ort.
+    private fun produce(s: AssetStudioUiState, source: StudioSource): Pair<Int, File> {
+        val foreground: ForegroundSource = when (source) {
+            is StudioSource.Raster -> ForegroundSource.Png(source.png)
+            is StudioSource.Vector -> ForegroundSource.VectorXml(
+                if (s.tintArgb == null && source.originalXml != null) source.originalXml
+                else VectorXmlWriter.toXml(source.vector, s.tintArgb?.let { Color(it) })
+            )
+        }
+        val files: List<PlannedFile> = when (s.mode) {
+            StudioMode.DRAWABLE -> AssetFilePlanner.planDrawable(s.name, foreground)
+            StudioMode.ICON -> planIcon(s, source, foreground)
+        }
+        val extra = if (s.mode == StudioMode.ICON && s.platforms.isNotEmpty()) planPlatforms(s, source) else emptyList()
+        val root = File(rootPath)
+        return when (s.exportTarget) {
+            ExportTarget.PROJECT -> {
+                val resDir = AssetFilePlanner.findResDir(root) ?: error(Res.string(R.string.assetstudio_no_res))
+                AssetFilePlanner.write(resDir, files).size + AssetFilePlanner.write(root, extra).size to resDir
+            }
+            ExportTarget.ZIP -> {
+                val zip = File(root, "$EXPORT_DIR/${s.name}-icons.zip").apply { parentFile?.mkdirs() }
+                zip.writeBytes(AssetFilePlanner.zip(files, extra))
+                files.size + extra.size to zip
+            }
+            ExportTarget.FOLDER -> {
+                val dir = File(root, "$EXPORT_DIR/${s.name}")
+                AssetFilePlanner.writeFolder(dir, files, extra) to dir
+            }
         }
     }
 
@@ -247,10 +266,13 @@ class AssetStudioViewModel @Inject constructor(
         val zoom = if (s.fullBleed) IconRenderer.ADAPTIVE_ZOOM else 1f
         val pngs = IconRenderer.planLegacyPngs(
             s.name, motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale, zoom = zoom, playStore = s.playStore,
+            offset = androidx.compose.ui.geometry.Offset(s.offsetX, s.offsetY),
         )
         if (s.output == IconOutput.PNG_ONLY) return pngs
         val mono = s.monochrome?.let { it.originalXml ?: VectorXmlWriter.toXml(it.vector, null) }
-        return AssetFilePlanner.planAdaptiveIcon(s.name, foreground, StudioLayerLoader.backgroundSource(s), s.scale, mono) + pngs
+        return AssetFilePlanner.planAdaptiveIcon(
+            s.name, foreground, StudioLayerLoader.backgroundSource(s), s.scale, mono, offsetX = s.offsetX, offsetY = s.offsetY,
+        ) + pngs
     }
 
     private fun planPlatforms(s: AssetStudioUiState, source: StudioSource): List<PlannedFile> {
@@ -259,7 +281,9 @@ class AssetStudioViewModel @Inject constructor(
             is StudioSource.Vector -> IconRenderer.Motif.Vector(source.vector, s.tintArgb?.let { Color(it) })
         }
         val zoom = if (s.fullBleed) IconRenderer.ADAPTIVE_ZOOM else 1f
-        val raster = PlatformRasterizer(motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale, zoom)
+        val raster = PlatformRasterizer(
+            motif, s.shape, StudioLayerLoader.backgroundRender(s), s.scale, zoom, androidx.compose.ui.geometry.Offset(s.offsetX, s.offsetY),
+        )
         val root = File(rootPath)
         return PlatformIcons.plan(s.platforms, PlatformTargets.detect(root), raster, PlatformIcons.appName(root))
     }
@@ -292,5 +316,7 @@ class AssetStudioViewModel @Inject constructor(
 
     private companion object {
         const val DEFAULT_SCALE = 0.6f
+        const val MAX_OFFSET = 0.25f
+        const val EXPORT_DIR = "asset-export"
     }
 }
