@@ -27,7 +27,7 @@ class SvgCss(rules: List<Pair<String, Map<String, String>>>) {
     }
 
     companion object {
-        private val RULE = Regex("""([^{}]+)\{([^}]*)}""")
+        private val RULE = Regex("""([^{}]+)\{([^}]*)\}""")
         private val COMMENT = Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL)
 
         /** Liest die `<style>`-Elemente unter [root]. */
