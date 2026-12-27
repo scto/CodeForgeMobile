@@ -132,4 +132,14 @@ class SvgStudioTest {
             assertNotNull(SvgXml.parse(snippet))
         }
     }
+
+    @Test
+    fun inlinesForPreview() {
+        val inline = SvgEdits.forInline("<?xml version=\"1.0\"?>\n<!DOCTYPE svg>\n<svg width=\"10\" height=\"20\"><rect/></svg>\n")
+        assertEquals("<svg width=\"10\" height=\"20\" viewBox=\"0 0 10 20\"><rect/></svg>", inline)
+        val html = SvgRaster.previewHtml(sample, PreviewBackground.CHECKER)
+        assertTrue(html.contains("<div class=\"s\"><svg"))
+        assertFalse(html.contains("<?xml"))
+        java.io.File(System.getProperty("java.io.tmpdir"), "svg-preview-test.html").writeText(html)
+    }
 }

@@ -24,16 +24,17 @@ enum class PreviewBackground(val label: String, val css: String) {
 }
 
 object SvgRaster {
-    /** HTML der Vorschau: Grafik eingepasst und mittig auf [background]. */
-    fun previewHtml(svg: String, background: PreviewBackground): String {
-        val b64 = Base64.getEncoder().encodeToString(svg.toByteArray(Charsets.UTF_8))
-        return """
-            <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.25, maximum-scale=16">
-            <style>html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;${background.css}}
-            img{max-width:88%;max-height:88%;width:88%;height:88%;object-fit:contain}</style></head>
-            <body><img alt="" src="data:image/svg+xml;base64,$b64"></body></html>
-        """.trimIndent()
-    }
+    /**
+     * HTML der Vorschau: das SVG direkt im Dokument (kein `data:`-Bild – manche WebView-Versionen laden das bei
+     * gesperrtem Netz nicht), eingepasst und mittig auf [background]. JavaScript bleibt in der Vorschau aus.
+     */
+    fun previewHtml(svg: String, background: PreviewBackground): String = """
+        <!doctype html><html><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.25, maximum-scale=16">
+        <style>html,body{margin:0;height:100%;overflow:hidden}body{display:flex;align-items:center;justify-content:center;${background.css}}
+        .s{width:88vw;height:88vh;display:flex;align-items:center;justify-content:center}.s>svg{width:100%;height:100%;display:block}</style></head>
+        <body><div class="s">${SvgEdits.forInline(svg)}</div></body></html>
+    """.trimIndent()
 
     /** PNG-Bytes von [svg] in [width]×[height] px; wirft bei Fehlern oder nach 20 s. */
     suspend fun png(context: Context, svg: String, width: Int, height: Int): ByteArray = withContext(Dispatchers.Main) {
@@ -56,7 +57,7 @@ object SvgRaster {
             view.settings.blockNetworkLoads = true
             view.settings.allowFileAccess = false
             view.addJavascriptInterface(bridge, "cfm")
-            val b64 = Base64.getEncoder().encodeToString(svg.toByteArray(Charsets.UTF_8))
+            val literal = jsString(svg)
             val html = """
                 <!doctype html><html><body><canvas id="c" width="$width" height="$height"></canvas><script>
                 var img = new Image();
@@ -68,12 +69,25 @@ object SvgRaster {
                   } catch (e) { cfm.fail(String(e)); }
                 };
                 img.onerror = function () { cfm.fail('SVG ist nicht darstellbar'); };
-                img.src = 'data:image/svg+xml;base64,$b64';
+                img.src = URL.createObjectURL(new Blob([$literal], { type: 'image/svg+xml' }));
                 </script></body></html>
             """.trimIndent()
             view.loadDataWithBaseURL("https://svg.codeforge.local/", html, "text/html", "utf-8", null)
             cont.invokeOnCancellation { view.post { view.destroy() } }
         }.let { result -> if (result.startsWith(DATA_PREFIX)) result else error(result) }
+
+    // Text als JavaScript-Zeichenkette (sicher auch für </script> und Zeilenumbrüche).
+    private fun jsString(text: String): String = buildString {
+        append('"')
+        text.forEach { c ->
+            when {
+                c == '"' || c == '\\' -> append('\\').append(c)
+                c == '<' || c < ' ' || c == '\u2028' || c == '\u2029' -> append(String.format(java.util.Locale.ROOT, "\\u%04x", c.code))
+                else -> append(c)
+            }
+        }
+        append('"')
+    }
 
     // Rückruf aus JavaScript (läuft im WebView-Thread).
     private class Bridge(private val onResult: (String) -> Unit) {

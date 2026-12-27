@@ -208,10 +208,11 @@ private fun SvgWebView(html: String, onZoom: (Float) -> Unit, modifier: Modifier
                 settings.allowFileAccess = false
                 settings.builtInZoomControls = true
                 settings.displayZoomControls = false
-                settings.useWideViewPort = true
-                settings.loadWithOverviewMode = true
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 webViewClient = object : WebViewClient() {
+                    // Links in der Grafik öffnen nichts.
+                    override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean = true
+
                     override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
                         if (base[0] == 0f) base[0] = oldScale
                         onZoom(newScale / base[0])
@@ -222,7 +223,7 @@ private fun SvgWebView(html: String, onZoom: (Float) -> Unit, modifier: Modifier
         update = { view ->
             if (view.tag != html) {
                 view.tag = html
-                view.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                view.loadDataWithBaseURL("https://svg.codeforge.local/", html, "text/html", "utf-8", null)
             }
         },
         modifier = modifier,

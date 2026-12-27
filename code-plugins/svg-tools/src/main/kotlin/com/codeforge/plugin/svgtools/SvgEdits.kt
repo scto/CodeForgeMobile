@@ -78,6 +78,16 @@ object SvgEdits {
         return setAttributes(svg, root, values)
     }
 
+    /** SVG zum Einbetten in HTML: ohne XML-Deklaration/DOCTYPE, mit viewBox (damit es sich einpassen lässt). */
+    fun forInline(svg: String): String {
+        val root = SvgXml.parse(svg) ?: return ""
+        val body = svg.substring(root.start, root.end)
+        if (root["viewBox"] != null) return body
+        val size = size(svg) ?: return body
+        val node = SvgXml.parse(body) ?: return body
+        return setAttributes(body, node, mapOf("viewBox" to "0 0 ${fmt(size.width)} ${fmt(size.height)}"))
+    }
+
     private fun attrStart(svg: String, attr: SvgAttr): Int {
         var i = svg.lastIndexOf(attr.name, attr.valueStart)
         while (i > 0 && svg[i - 1].isWhitespace()) i--
