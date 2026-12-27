@@ -168,9 +168,12 @@ private fun StudioToolbar(state: SvgState, session: SvgSession, actions: SvgStud
 fun SvgPreviewPane(text: String, fullscreen: Boolean, modifier: Modifier = Modifier, onFullscreen: (Boolean) -> Unit = {}) {
     var background by rememberSaveable { mutableStateOf(PreviewBackground.CHECKER) }
     var zoom by remember { mutableFloatStateOf(1f) }
-    val html = remember(text, background) { SvgRaster.previewHtml(text, background) }
     val info = remember(text) { infoLine(text) }
-    Box(modifier.fillMaxSize()) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+        // Feste Größe in CSS-px (= dp): hängt nicht davon ab, welche Höhe die WebView ihrem Dokument meldet.
+        val boxW = if (constraints.hasBoundedWidth) maxWidth.value.toInt() else FALLBACK_DP
+        val boxH = if (constraints.hasBoundedHeight) maxHeight.value.toInt() else FALLBACK_DP
+        val html = remember(text, background, boxW, boxH) { SvgRaster.previewHtml(text, background, boxW, boxH) }
         SvgWebView(html, onZoom = { zoom = it }, modifier = Modifier.fillMaxSize())
         Row(Modifier.align(Alignment.TopEnd).padding(CfSpace.S), horizontalArrangement = Arrangement.spacedBy(CfSpace.Xs)) {
             Box(Modifier.background(CfColors.panel.copy(alpha = OVERLAY_ALPHA), RoundedCornerShape(8.dp))) {
@@ -301,3 +304,4 @@ private const val KB = 1024L
 private const val LIVE_DELAY_MS = 300L
 private const val SPLIT_WEIGHT = 0.6f
 private const val CODE_SP = 13
+private const val FALLBACK_DP = 320

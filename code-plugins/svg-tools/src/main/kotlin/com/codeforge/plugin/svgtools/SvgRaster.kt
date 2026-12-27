@@ -25,16 +25,26 @@ enum class PreviewBackground(val label: String, val css: String) {
 
 object SvgRaster {
     /**
-     * HTML der Vorschau: das SVG direkt im Dokument (kein `data:`-Bild – manche WebView-Versionen laden das bei
-     * gesperrtem Netz nicht), eingepasst und mittig auf [background]. JavaScript bleibt in der Vorschau aus.
+     * HTML der Vorschau für eine Fläche von [boxWidth]×[boxHeight] CSS-px (= dp): das SVG direkt im Dokument (kein
+     * `data:`-Bild), eingepasst, mittig und in fester Pixelgröße – ohne `%`/`vh`, die in manchen WebViews 0 ergeben.
+     * JavaScript bleibt in der Vorschau aus.
      */
-    fun previewHtml(svg: String, background: PreviewBackground): String = """
-        <!doctype html><html><head><meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.25, maximum-scale=16">
-        <style>html,body{margin:0;height:100%;overflow:hidden}body{display:flex;align-items:center;justify-content:center;${background.css}}
-        .s{width:88vw;height:88vh;display:flex;align-items:center;justify-content:center}.s>svg{width:100%;height:100%;display:block}</style></head>
-        <body><div class="s">${SvgEdits.forInline(svg)}</div></body></html>
-    """.trimIndent()
+    fun previewHtml(svg: String, background: PreviewBackground, boxWidth: Int, boxHeight: Int): String {
+        val size = SvgEdits.size(svg)
+        val aspect = if (size != null && size.width > 0f && size.height > 0f) size.width / size.height else 1f
+        val maxW = boxWidth * FIT
+        val maxH = boxHeight * FIT
+        val w = if (maxW / aspect <= maxH) maxW else maxH * aspect
+        val h = w / aspect
+        val left = (boxWidth - w) / 2f
+        val top = (boxHeight - h) / 2f
+        val box = "left:${SvgNumbers.fmt(left)}px;top:${SvgNumbers.fmt(top)}px;width:${SvgNumbers.fmt(w)}px;height:${SvgNumbers.fmt(h)}px"
+        return "<!doctype html><html><head><meta charset=\"utf-8\">" +
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, minimum-scale=0.25, maximum-scale=16\">" +
+            "<style>html,body{margin:0;padding:0}body{width:${boxWidth}px;height:${boxHeight}px;position:relative;${background.css}}" +
+            ".s{position:absolute;$box}.s>svg{width:100%;height:100%;display:block}</style></head>" +
+            "<body><div class=\"s\">${SvgEdits.forInline(svg)}</div></body></html>"
+    }
 
     /** PNG-Bytes von [svg] in [width]×[height] px; wirft bei Fehlern oder nach 20 s. */
     suspend fun png(context: Context, svg: String, width: Int, height: Int): ByteArray = withContext(Dispatchers.Main) {
@@ -99,5 +109,6 @@ object SvgRaster {
     }
 
     private const val TIMEOUT_MS = 20_000L
+    private const val FIT = 0.88f
     private const val DATA_PREFIX = "data:image/png"
 }

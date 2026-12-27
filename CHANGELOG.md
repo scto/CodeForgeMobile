@@ -58,7 +58,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Behoben / Fixed
 - **SVG-Studio zeigte keine Vorschau** – die WebView lud das SVG als `data:`-Bild bei gesperrtem Netz nicht; das SVG
-  steht jetzt direkt im Dokument, PNG-Export rastert über eine Blob-URL (Plugin 2.0.1). / SVG Studio preview was blank.
+  steht jetzt direkt im Dokument in fester Pixelgröße (ohne `%`/`vh`, die manche WebViews als 0 auswerten), PNG-Export
+  rastert über eine Blob-URL (Plugin 2.0.2). / SVG Studio preview was blank.
 - **xedit: Inlay-Hinweise nach Pinch-Zoom zu groß** – die Hinweise wachsen und schrumpfen jetzt mit dem Text. /
   Inlay hints now follow pinch zoom in xedit.
 - **Syntax-Farben im Editor fehlten** – seit den Semantic Tokens verwarf sora die Ergebnisse der Analyse (falscher
