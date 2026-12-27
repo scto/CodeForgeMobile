@@ -32,6 +32,7 @@ data class UpdatesSettingsState(
     val intervals: Map<UpdateTarget, CatalogInterval> = UpdateTarget.entries.associateWith { CatalogInterval.DAILY },
     val lastChecked: Map<UpdateTarget, String?> = emptyMap(),
     val skippedVersion: Int = 0,
+    val includePrereleases: Boolean = false,
     val busy: Boolean = false,
     val message: String? = null,
 )
@@ -62,6 +63,7 @@ class UpdatesSettingsViewModel @Inject constructor(
                             UpdateTarget.APP to CatalogInterval.fromCode(u.appInterval),
                         ),
                         skippedVersion = u.skippedVersionCode,
+                        includePrereleases = u.includePrereleases,
                         lastChecked = lastChecked(),
                     )
                 }
@@ -101,6 +103,14 @@ class UpdatesSettingsViewModel @Inject constructor(
                 AppUpdateCheck.SKIPPED, AppUpdateCheck.FAILED -> Res.string(R.string.updates_result_failed)
             }
             _state.update { it.copy(busy = false, message = text, lastChecked = lastChecked()) }
+        }
+    }
+
+    /** Vorabversionen (Beta) als App-Update anbieten; danach sofort neu prüfen. */
+    fun setIncludePrereleases(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.updateUpdates { it.toBuilder().setIncludePrereleases(enabled).build() }
+            checkApp()
         }
     }
 

@@ -35,6 +35,7 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsDivider
 import com.codeforge.core.ui.SettingsGroup
+import com.codeforge.core.ui.SettingsSwitchRow
 import com.codeforge.core.ui.SettingsHint
 import com.codeforge.core.ui.SettingsScaffold
 import com.codeforge.core.ui.SettingsSectionLabel
@@ -77,6 +78,14 @@ fun UpdatesSettingsRoute(
             SettingsSectionLabel(stringRes(R.string.updates_section_app))
             SettingsGroup {
                 IntervalRow(R.string.updates_app, UpdateTarget.APP, state, viewModel::setInterval)
+                SettingsDivider()
+                SettingsSwitchRow(
+                    title = stringRes(R.string.updates_prereleases),
+                    summary = stringRes(R.string.updates_prereleases_summary),
+                    checked = state.includePrereleases,
+                    onCheckedChange = viewModel::setIncludePrereleases,
+                    enabled = !state.busy,
+                )
             }
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = viewModel::checkApp, enabled = !state.busy) { Text(stringRes(R.string.updates_check_now)) }
@@ -84,7 +93,7 @@ fun UpdatesSettingsRoute(
                     TextButton(onClick = viewModel::resetSkipped) { Text(stringRes(R.string.updates_reset_skipped, state.skippedVersion)) }
                 }
             }
-            SettingsHint(stringRes(R.string.updates_hint))
+            SettingsHint(stringRes(R.string.updates_hint_v2))
         }
     }
 }

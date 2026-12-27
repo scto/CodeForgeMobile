@@ -151,6 +151,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **App-Updates: Vorabversionen (Beta)** – `update.json` hat jetzt Schema 2 mit `channels.prerelease`; der
+  Release-Workflow trägt Vorabversionen dort ein (stabile Releases weiter oben, ältere Apps lesen unverändert). Neuer
+  Schalter „Vorabversionen anbieten (Beta)“ unter Einstellungen → Updates; das Update-Fenster kennzeichnet sie.
+  / App updates: pre-release channel in update.json and a switch in the update settings.
 - **Neues Plugin „Design-Studio“ (wie Figma)** – Frames in festen Größen (Smartphone, Tablet, Desktop, Web, App-Icon,
   Social-Post, Story, A4, Präsentation oder frei) auf einer Zeichenfläche: Formen, Text, Stift, Bilder, Verläufe, Ebenen;
   Lage und Größe per Zahl; Frames anlegen, umbenennen, drehen, in der Größe ändern und löschen; Vorschau je Frame;

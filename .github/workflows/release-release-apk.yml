@@ -202,9 +202,9 @@ jobs:
             dist/SIGNER.txt
           fail_on_unmatched_files: true
 
-      - name: update.json schreiben (App-Update-Prüfung, nur stabile Releases)
-        if: steps.meta.outputs.prerelease != 'true'
+      - name: update.json schreiben (App-Update-Prüfung; Vorabversionen unter channels.prerelease)
         env:
+          PRE: ${{ steps.meta.outputs.prerelease }}
           VER: ${{ steps.meta.outputs.version }}
           CODE: ${{ steps.meta.outputs.code }}
           TAG: ${{ steps.meta.outputs.tag }}
@@ -215,10 +215,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin main
           git checkout -q -B update-json origin/main
+          channel=stable; [ "$PRE" = "true" ] && channel=prerelease
           python3 scripts/write_update_json.py --version "$VER" --code "$CODE" --tag "$TAG" --apk "$APK" \
-            --repo "${GITHUB_REPOSITORY}" --out update.json
+            --repo "${GITHUB_REPOSITORY}" --out update.json --channel "$channel"
           git add update.json
-          git diff --cached --quiet || git commit -q -m "update.json: $VER ($CODE)"
+          git diff --cached --quiet || git commit -q -m "update.json ($channel): $VER ($CODE)"
           for i in 1 2 3; do
             git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
             sleep $((i * 5))

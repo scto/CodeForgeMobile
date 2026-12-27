@@ -4039,4 +4039,8 @@
     <string name="themebuilder_neutral_variant">Neutral-Variante</string>
     <string name="themebuilder_amoled">Reines Schwarz (AMOLED)</string>
     <string name="themebuilder_amoled_hint">Dunkles Schema: Hintergrund und Flächen schwarz, Container knapp darüber – spart Strom auf OLED-Displays.</string>
+    <string name="updates_prereleases">Vorabversionen anbieten (Beta)</string>
+    <string name="updates_prereleases_summary">Auch Vorabversionen als App-Update anbieten. Sie sind neuer, aber weniger getestet.</string>
+    <string name="update_prerelease_name">%1$s (Vorabversion)</string>
+    <string name="updates_hint_v2">Die Listen erscheinen sofort aus files/catalogs und werden im gewählten Intervall im Hintergrund online abgeglichen. Als App-Update werden stabile Releases angeboten, Vorabversionen nur mit dem Schalter oben.</string>
 </resources>

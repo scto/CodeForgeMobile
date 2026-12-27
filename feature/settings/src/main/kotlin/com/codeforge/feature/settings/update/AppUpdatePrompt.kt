@@ -43,7 +43,10 @@ fun AppUpdatePrompt(modifier: Modifier = Modifier, viewModel: AppUpdateViewModel
     AlertDialog(
         modifier = modifier,
         onDismissRequest = { if (state.progress == null) viewModel.later() },
-        title = { Text(stringRes(R.string.update_titel, info.versionName)) },
+        title = {
+            val name = if (info.prerelease) stringRes(R.string.update_prerelease_name, info.versionName) else info.versionName
+            Text(stringRes(R.string.update_titel, name))
+        },
         text = {
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                 Text(stringRes(R.string.update_frage), style = MaterialTheme.typography.bodyMedium)

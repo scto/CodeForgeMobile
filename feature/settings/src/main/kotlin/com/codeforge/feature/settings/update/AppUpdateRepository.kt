@@ -32,7 +32,25 @@ data class AppUpdateInfo(
     val sha256: String,
     val size: Long,
     val changes: String,
+    val prerelease: Boolean = false,
 )
+
+/** Wahl zwischen stabiler Version und Vorabversion aus `update.json` (Schema 2: `channels.prerelease`). */
+object AppUpdateChannels {
+    /** Kanal der Vorabversionen in `update.json`. */
+    const val PRERELEASE = "prerelease"
+
+    /** Die neuere von [stable] und – nur mit [includePrereleases] – [prerelease]; `null`, wenn keine gültig ist. */
+    fun pick(stable: AppUpdateInfo?, prerelease: AppUpdateInfo?, includePrereleases: Boolean): AppUpdateInfo? {
+        val pre = prerelease?.takeIf { includePrereleases }
+        return when {
+            stable == null -> pre
+            pre == null -> stable
+            pre.versionCode > stable.versionCode -> pre
+            else -> stable
+        }
+    }
+}
 
 /** Ergebnis einer Prüfung. */
 enum class AppUpdateCheck {
@@ -53,8 +71,8 @@ enum class AppUpdateCheck {
 }
 
 /**
- * Prüft `update.json` (scto/CodeForgeMobile, schreibt der Release-Workflow bei stabilen Releases) gegen die installierte
- * Version. Gespeichert in `files/catalogs/update.json`; Intervall und übersprungene Version aus den Einstellungen.
+ * Prüft `update.json` (scto/CodeForgeMobile, schreibt der Release-Workflow; Vorabversionen unter `channels.prerelease`,
+ * nur mit Einstellung „Vorabversionen anbieten“) gegen die installierte Version. Gespeichert in `files/catalogs/update.json`; Intervall und übersprungene Version aus den Einstellungen.
  */
 @Singleton
 class AppUpdateRepository @Inject constructor(
@@ -90,9 +108,10 @@ class AppUpdateRepository @Inject constructor(
         if (isDebugBuild) return@withContext AppUpdateCheck.DEBUG_BUILD
         val updates = runCatching { settings.appSettings.first().updates }.getOrNull()
         val interval = CatalogInterval.fromCode(updates?.appInterval ?: 0)
-        val r = sync.sync(CatalogStore.APP_UPDATE, URL, interval, force, validate = { parse(it) != null })
+        val includePre = updates?.includePrereleases == true
+        val r = sync.sync(CatalogStore.APP_UPDATE, URL, interval, force, validate = { parse(it, includePrereleases = true) != null })
         if (r == CatalogSyncResult.SKIPPED) return@withContext AppUpdateCheck.SKIPPED
-        val info = runCatching { parse(catalogs.file(CatalogStore.APP_UPDATE).readText()) }.getOrNull()
+        val info = runCatching { parse(catalogs.file(CatalogStore.APP_UPDATE).readText(), includePre) }.getOrNull()
             ?: return@withContext AppUpdateCheck.FAILED.takeIf { r == CatalogSyncResult.FAILED } ?: AppUpdateCheck.UP_TO_DATE
         val skipped = updates?.skippedVersionCode?.toLong() ?: 0L
         val newer = info.versionCode > installedVersionCode && (force || info.versionCode != skipped)
@@ -111,8 +130,14 @@ class AppUpdateRepository @Inject constructor(
         dismiss()
     }
 
-    private fun parse(body: String): AppUpdateInfo? = runCatching {
+    private fun parse(body: String, includePrereleases: Boolean): AppUpdateInfo? = runCatching {
         val o = JSONObject(body)
+        val pre = o.optJSONObject("channels")?.optJSONObject(AppUpdateChannels.PRERELEASE)?.let { entry(it, prerelease = true) }
+        AppUpdateChannels.pick(entry(o, prerelease = false), pre, includePrereleases)
+    }.getOrNull()
+
+    // Ein Eintrag (stabil oben in update.json oder ein Kanal); ungültig → null.
+    private fun entry(o: JSONObject, prerelease: Boolean): AppUpdateInfo? = runCatching {
         val url = o.getString("apkUrl").takeIf { it.startsWith("https://") } ?: return null
         val sha = o.getString("sha256").lowercase(Locale.ROOT).takeIf { SHA.matches(it) } ?: return null
         val changes = o.optJSONObject("changes")
@@ -124,6 +149,7 @@ class AppUpdateRepository @Inject constructor(
             sha256 = sha,
             size = o.optLong("size"),
             changes = changes?.optString(lang)?.ifBlank { changes.optString("de") }.orEmpty(),
+            prerelease = prerelease,
         )
     }.getOrNull()
 

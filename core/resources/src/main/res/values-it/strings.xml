@@ -3873,4 +3873,8 @@
     <string name="themebuilder_neutral_variant">Neutro variante</string>
     <string name="themebuilder_amoled">Nero puro (AMOLED)</string>
     <string name="themebuilder_amoled_hint">Dark scheme: background and surfaces black, containers just above – saves power on OLED screens.</string>
+    <string name="updates_prereleases">Offer pre-releases (beta)</string>
+    <string name="updates_prereleases_summary">Also offer pre-releases as app updates. They are newer but less tested.</string>
+    <string name="update_prerelease_name">%1$s (pre-release)</string>
+    <string name="updates_hint_v2">Lists are shown immediately from files/catalogs and compared online in the background at the chosen interval. App updates offer stable releases; pre-releases only if enabled above.</string>
 </resources>

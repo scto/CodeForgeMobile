@@ -180,6 +180,7 @@ message UpdatesConfig {
   int32 packages_interval = 3;
   int32 app_interval = 4;
   int32 skipped_version_code = 5;  // „Diese Version überspringen“ (0 = keine)
+  bool include_prereleases = 6;    // auch Vorabversionen (update.json → channels.prerelease) anbieten
 }
 
 message WizardConfig {
