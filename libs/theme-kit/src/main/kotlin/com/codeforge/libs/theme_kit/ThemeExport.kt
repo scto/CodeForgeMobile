@@ -30,6 +30,9 @@ object ThemeExport {
             ViewsThemeCodegen.colorsFile(spec, isDark = true),
         ).joinToString(System.lineSeparator())
 
+    /** MaterialKolor-Code: `Theme.kt`, das das Schema zur Laufzeit aus der Grundfarbe erzeugt (siehe [MaterialKolorCodegen]). */
+    fun materialKolor(spec: ThemeSpec, packageName: String = DEFAULT_PACKAGE): String = MaterialKolorCodegen.themeFile(packageName, spec)
+
     /** Theme-Beschreibung (`.codeforge/theme.json`), lässt sich im Builder wieder öffnen. */
     fun json(spec: ThemeSpec): String = json.encodeToString(ThemeSpec.serializer(), spec) + "\n"
 

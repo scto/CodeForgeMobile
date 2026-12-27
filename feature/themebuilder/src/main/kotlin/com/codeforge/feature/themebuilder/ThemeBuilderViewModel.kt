@@ -101,6 +101,7 @@ class ThemeBuilderViewModel @Inject constructor(
             is ThemeBuilderUiEvent.PreviewModeSelected -> _uiState.update { it.copy(previewMode = event.mode) }
             is ThemeBuilderUiEvent.TabSelected -> _uiState.update { it.copy(tab = event.tab) }
             is ThemeBuilderUiEvent.SpecVersionSelected -> setSpec(_uiState.value.spec.copy(specVersion = event.version))
+            is ThemeBuilderUiEvent.AmoledToggled -> setSpec(_uiState.value.spec.copy(amoled = event.enabled))
             ThemeBuilderUiEvent.Shuffle -> shuffle()
             is ThemeBuilderUiEvent.LockToggled -> _uiState.update { s ->
                 s.copy(locks = if (event.lock in s.locks) s.locks - event.lock else s.locks + event.lock)
@@ -133,6 +134,7 @@ class ThemeBuilderViewModel @Inject constructor(
                 OverrideSlot.SECONDARY -> s.copy(secondary = value)
                 OverrideSlot.TERTIARY -> s.copy(tertiary = value)
                 OverrideSlot.NEUTRAL -> s.copy(neutral = value)
+                OverrideSlot.NEUTRAL_VARIANT -> s.copy(neutralVariant = value)
                 OverrideSlot.ERROR -> s.copy(error = value)
             },
         )

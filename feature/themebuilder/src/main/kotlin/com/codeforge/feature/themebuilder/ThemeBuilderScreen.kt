@@ -243,6 +243,7 @@ private val OverrideSlot.role: ColorRole
         OverrideSlot.SECONDARY -> ColorRole.SECONDARY
         OverrideSlot.TERTIARY -> ColorRole.TERTIARY
         OverrideSlot.NEUTRAL -> ColorRole.SURFACE_VARIANT
+        OverrideSlot.NEUTRAL_VARIANT -> ColorRole.OUTLINE
         OverrideSlot.ERROR -> ColorRole.ERROR
     }
 
@@ -250,6 +251,7 @@ private fun overrideValue(spec: ThemeSpec, slot: OverrideSlot): String? = when (
     OverrideSlot.SECONDARY -> spec.secondary
     OverrideSlot.TERTIARY -> spec.tertiary
     OverrideSlot.NEUTRAL -> spec.neutral
+    OverrideSlot.NEUTRAL_VARIANT -> spec.neutralVariant
     OverrideSlot.ERROR -> spec.error
 }
 
@@ -371,6 +373,7 @@ private fun OverrideSection(spec: ThemeSpec, shown: ColorRoles, onEvent: (ThemeB
             OverrideSlot.SECONDARY to R.string.themebuilder_sekundaer,
             OverrideSlot.TERTIARY to R.string.themebuilder_tertiaer,
             OverrideSlot.NEUTRAL to R.string.themebuilder_neutral,
+            OverrideSlot.NEUTRAL_VARIANT to R.string.themebuilder_neutral_variant,
             OverrideSlot.ERROR to R.string.themebuilder_error,
         )
         OverrideSlot.entries.forEach { slot ->

@@ -87,6 +87,7 @@ import com.codeforge.libs.theme_kit.ThemeInsights
 import com.codeforge.libs.theme_kit.ThemeSpecVersion
 import com.codeforge.libs.theme_kit.ThemeStyle
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSwitchRow
 
 private const val SPLIT_START = 0.5f
 private const val SPLIT_MIN = 0.05f
@@ -248,6 +249,12 @@ internal fun ContrastAndSpec(state: ThemeBuilderUiState, onEvent: (ThemeBuilderU
             stringRes(if (state.spec.style == ThemeStyle.CMF) R.string.themebuilder_spec_cmf else R.string.themebuilder_spec_hint),
             style = MaterialTheme.typography.bodySmall,
             color = CfColors.textSecondary,
+        )
+        CfSwitchRow(
+            title = stringRes(R.string.themebuilder_amoled),
+            subtitle = stringRes(R.string.themebuilder_amoled_hint),
+            checked = state.spec.amoled,
+            onCheckedChange = { onEvent(ThemeBuilderUiEvent.AmoledToggled(it)) },
         )
     }
 }
@@ -437,6 +444,7 @@ internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEv
     val code = remember(state.spec, format) {
         when (format) {
             ExportFormat.THEME_KT -> ThemeExport.themeKotlin(state.spec)
+            ExportFormat.MATERIAL_KOLOR -> ThemeExport.materialKolor(state.spec)
             ExportFormat.COMPOSE -> ThemeExport.compose(state.spec)
             ExportFormat.XML -> ThemeExport.xml(state.spec)
             ExportFormat.JSON -> ThemeExport.json(state.spec)
@@ -448,7 +456,7 @@ internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEv
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(ExportFormat.THEME_KT to "Theme.kt", ExportFormat.COMPOSE to "Colors.kt", ExportFormat.XML to "XML", ExportFormat.JSON to "JSON").forEach { (f, label) ->
+                    listOf(ExportFormat.THEME_KT to "Theme.kt", ExportFormat.MATERIAL_KOLOR to "MaterialKolor", ExportFormat.COMPOSE to "Colors.kt", ExportFormat.XML to "XML", ExportFormat.JSON to "JSON").forEach { (f, label) ->
                         FilterChip(selected = f == format, onClick = { onEvent(ThemeBuilderUiEvent.ShowExport(f)) }, label = { Text(label) })
                     }
                 }

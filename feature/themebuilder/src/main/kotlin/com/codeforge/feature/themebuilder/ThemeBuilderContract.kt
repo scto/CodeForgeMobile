@@ -20,10 +20,10 @@ enum class BuilderTab { APP, COMPONENTS, ROLES, PALETTES, CONTRAST, TYPOGRAPHY, 
 enum class ShuffleLock { STYLE, OVERRIDES }
 
 /** Export-Format. */
-enum class ExportFormat { THEME_KT, COMPOSE, XML, JSON }
+enum class ExportFormat { THEME_KT, MATERIAL_KOLOR, COMPOSE, XML, JSON }
 
 /** Optional überschreibbare Paletten. */
-enum class OverrideSlot { SECONDARY, TERTIARY, NEUTRAL, ERROR }
+enum class OverrideSlot { SECONDARY, TERTIARY, NEUTRAL, NEUTRAL_VARIANT, ERROR }
 
 /** Ein Ziel im Projekt, in das das Theme übernommen werden kann. */
 @Immutable
@@ -138,6 +138,9 @@ sealed interface ThemeBuilderUiEvent {
 
     /** Spezifikation gewählt. */
     data class SpecVersionSelected(val version: ThemeSpecVersion) : ThemeBuilderUiEvent
+
+    /** Reines Schwarz im dunklen Schema ein/aus. */
+    data class AmoledToggled(val enabled: Boolean) : ThemeBuilderUiEvent
 
     /** Zufällige Grundfarbe (und Stil/Kontrast, wenn nicht gesperrt). */
     data object Shuffle : ThemeBuilderUiEvent

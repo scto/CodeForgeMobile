@@ -22,6 +22,15 @@ data class ColorRoles(val isDark: Boolean, val values: Map<ColorRole, Int>) {
 /** Erzeugt Material-3-Farbschemata aus einer [ThemeSpec] mit Googles material-color-utilities. */
 object ThemeEngine {
 
+    private const val BLACK = 0xFF000000.toInt()
+    private const val ALPHA = 0xFF000000.toInt()
+    private const val CHANNEL = 0xFF
+    private const val RED = 16
+    private const val GREEN = 8
+    private const val AMOLED_LOW = 0.45f
+    private const val AMOLED_MID = 0.6f
+    private const val AMOLED_HIGH = 0.75f
+
     /** Spezifikation der Farbbibliothek für eine [ThemeSpec] (CMF verlangt 2026). */
     fun specVersionOf(spec: ThemeSpec): ColorSpec.SpecVersion = when {
         spec.style == ThemeStyle.CMF -> ColorSpec.SpecVersion.SPEC_2026
@@ -59,7 +68,7 @@ object ThemeEngine {
             neutralPalette = palette(spec.neutral) {
                 base?.neutralPalette ?: colorSpec.getNeutralPalette(variant, source, isDark, platform, level)
             },
-            neutralVariantPalette = palette(spec.neutral) {
+            neutralVariantPalette = palette(spec.neutralVariant ?: spec.neutral) {
                 base?.neutralVariantPalette ?: colorSpec.getNeutralVariantPalette(variant, source, isDark, platform, level)
             },
             errorPalette = palette(spec.error) {
@@ -71,7 +80,25 @@ object ThemeEngine {
     /** Alle 36 Rollen für hell oder dunkel. */
     fun roles(spec: ThemeSpec, isDark: Boolean): ColorRoles {
         val s = scheme(spec, isDark)
-        return ColorRoles(isDark, ColorRole.entries.associateWith { it.read(s) })
+        val values = ColorRole.entries.associateWith { it.read(s) }
+        return ColorRoles(isDark, if (isDark && spec.amoled) amoled(values) else values)
+    }
+
+    /** OLED-Schwarz: Hintergrund und tiefste Flächen schwarz, Container-Stufen dicht darüber (Farbstich bleibt). */
+    fun amoled(values: Map<ColorRole, Int>): Map<ColorRole, Int> = values + mapOf(
+        ColorRole.BACKGROUND to BLACK,
+        ColorRole.SURFACE to BLACK,
+        ColorRole.SURFACE_DIM to BLACK,
+        ColorRole.SURFACE_CONTAINER_LOWEST to BLACK,
+        ColorRole.SURFACE_CONTAINER_LOW to darken(values.getValue(ColorRole.SURFACE_CONTAINER_LOW), AMOLED_LOW),
+        ColorRole.SURFACE_CONTAINER to darken(values.getValue(ColorRole.SURFACE_CONTAINER), AMOLED_MID),
+        ColorRole.SURFACE_CONTAINER_HIGH to darken(values.getValue(ColorRole.SURFACE_CONTAINER_HIGH), AMOLED_HIGH),
+    )
+
+    // Farbe Richtung Schwarz mischen (Anteil [keep] der Farbe bleibt).
+    private fun darken(argb: Int, keep: Float): Int {
+        fun ch(shift: Int) = (((argb shr shift) and CHANNEL) * keep).toInt().coerceIn(0, CHANNEL) shl shift
+        return (argb and ALPHA) or ch(RED) or ch(GREEN) or ch(0)
     }
 
     /** Kontrastverhältnis zweier Farben (1 bis 21; 4,5 = WCAG AA für Text). */

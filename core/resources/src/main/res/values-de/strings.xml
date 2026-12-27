@@ -4036,4 +4036,7 @@
     <string name="assetstudio_target_zip">Als ZIP</string>
     <string name="assetstudio_target_folder">Als Ordner</string>
     <string name="assetstudio_target_hint">ZIP und Ordner landen in asset-export/ im Projekt (res/…, Play-Store-Symbol und Plattformen).</string>
+    <string name="themebuilder_neutral_variant">Neutral-Variante</string>
+    <string name="themebuilder_amoled">Reines Schwarz (AMOLED)</string>
+    <string name="themebuilder_amoled_hint">Dunkles Schema: Hintergrund und Flächen schwarz, Container knapp darüber – spart Strom auf OLED-Displays.</string>
 </resources>

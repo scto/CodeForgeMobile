@@ -134,6 +134,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Theme-Builder: Funktionen aus MaterialKolor** – reines Schwarz (AMOLED) für das dunkle Schema, eigene
+  Neutral-Variant-Palette und Export „MaterialKolor“ (`Theme.kt` mit `DynamicMaterialTheme`, Grundfarbe, Stil,
+  Kontrast, Spezifikation und festen Paletten); beides fließt auch in die Übernahme ins Projekt (`.codeforge/theme.json`).
+  / Theme builder: AMOLED, neutral variant and MaterialKolor export.
 - **Asset Studio: Masken, Ebenen bearbeiten, Export als ZIP/Ordner** – Vorschau aller Launcher-Masken (Kreis, Squircle,
   Abgerundet, Quadrat, Tropfen, Themed, Legacy, Play Store) mit Sicherheitszone, Vordergrund verschieben (auch im
   Adaptive-XML über Inset-Ränder), PNG als Vordergrund-Ebene, Ziel „Ins Projekt“, „Als ZIP“ oder „Als Ordner“

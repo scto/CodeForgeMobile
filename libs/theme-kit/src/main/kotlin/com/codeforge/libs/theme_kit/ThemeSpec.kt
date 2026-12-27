@@ -52,7 +52,11 @@ data class ThemeSpec(
     val secondary: String? = null,
     val tertiary: String? = null,
     val neutral: String? = null,
+    /** Eigene Grundfarbe der Neutral-Variant-Palette (Umrisse, surfaceVariant); `null` = wie [neutral] bzw. abgeleitet. */
+    val neutralVariant: String? = null,
     val error: String? = null,
+    /** Dunkles Schema mit reinem Schwarz für Hintergrund und Flächen (OLED, wie MaterialKolor `isAmoled`). */
+    val amoled: Boolean = false,
     val name: String = "",
     val specVersion: ThemeSpecVersion = ThemeSpecVersion.SPEC_2021,
     val typography: TypographySpec = TypographySpec(),

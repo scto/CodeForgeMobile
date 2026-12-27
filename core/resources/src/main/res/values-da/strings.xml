@@ -3896,4 +3896,7 @@
     <string name="assetstudio_target_zip">Som ZIP</string>
     <string name="assetstudio_target_folder">Som mappe</string>
     <string name="assetstudio_target_hint">ZIP and folder are written to asset-export/ in the project (res/…, Play Store icon and platforms).</string>
+    <string name="themebuilder_neutral_variant">Neutral variant</string>
+    <string name="themebuilder_amoled">Ren sort (AMOLED)</string>
+    <string name="themebuilder_amoled_hint">Dark scheme: background and surfaces black, containers just above – saves power on OLED screens.</string>
 </resources>
