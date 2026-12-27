@@ -36,6 +36,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **Syntax-Farben im Editor fehlten** – seit den Semantic Tokens verwarf sora die Ergebnisse der Analyse (falscher
+  Absender), dadurch fehlten Farben, Klammerpaare und Diagnosen der Analyse in Editor und Theme-Vorschau. /
+  Syntax colors were missing in the editor and theme preview.
 - **Kotlin: Tree-sitter-Hervorhebung lief nie** – die Query nutzte `(null_literal)`, das die mitgelieferte
   Grammatik (tree-sitter-kotlin 0.3.x) nicht kennt; die ganze Query wurde abgelehnt und der Editor fiel auf TextMate
   zurück. Jetzt Queries und TextMate-Grammatik vom Autor von kmp-lsp, gegen die Grammatik geprüft (Funktionsnamen auch
