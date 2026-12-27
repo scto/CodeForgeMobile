@@ -2,29 +2,19 @@
 package com.codeforge.feature.plugins
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.TopAppBarDefaults
-import com.codeforge.ui3.CfSize
-import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codeforge.core.resources.R
-import com.codeforge.core.resources.stringRes
+import com.codeforge.core.ui.SettingsTopBar
+import androidx.compose.runtime.getValue
 
 /**
  * Einstellungen eines Plugins aus `contributes.settings` als eigene Seite (Einstellungen → Plugin-Einstellungen).
@@ -45,15 +35,9 @@ fun DeclaredPluginSettingsRoute(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                expandedHeight = CfSize.Bar,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
-                title = { Text(sheet?.title ?: uiState.plugins.firstOrNull { it.id == pluginId }?.name ?: pluginId) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringRes(R.string.common_zurueck))
-                    }
-                },
+            SettingsTopBar(
+                title = sheet?.title ?: uiState.plugins.firstOrNull { it.id == pluginId }?.name ?: pluginId,
+                onBack = onBack,
             )
         },
     ) { padding ->

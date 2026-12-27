@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,11 +33,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -52,6 +49,8 @@ import com.codeforge.core.domain.ai.AiSanitizer
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Dialog für KI-Optionen im Editor. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -97,16 +96,12 @@ fun AiSettingsDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     AiProviderType.entries.forEach { provider ->
-                        FilterChip(
-                            selected = selectedProvider == provider,
-                            onClick = {
+                        CfChip(label = provider.displayName, selected = selectedProvider == provider, onClick = {
                                 selectedProvider = provider
                                 modelName = provider.defaultModel
                                 baseUrl = provider.defaultBaseUrl
                                 testResult = null
-                            },
-                            label = { Text(provider.displayName) }
-                        )
+                            })
                     }
                 }
 

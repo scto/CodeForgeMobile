@@ -7,7 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material3.Card
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.TopAppBarDefaults
 import com.codeforge.ui3.CfSize
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfDialog
@@ -28,18 +27,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -47,25 +43,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
@@ -84,6 +75,9 @@ import com.codeforge.feature.assetstudio.ManifestOffer
 import com.codeforge.feature.assetstudio.StudioSource
 import com.codeforge.feature.assetstudio.logic.IconRenderer
 import com.codeforge.feature.assetstudio.logic.IconShape
+import com.codeforge.core.ui.SettingsTopBar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Route des Asset-Studios. */
 @Composable
@@ -173,16 +167,7 @@ fun AssetStudioScreen(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                expandedHeight = CfSize.Bar,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = CfColors.panel),
-                title = { Text(stringRes(R.string.assetstudio_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringRes(R.string.common_zurueck))
-                    }
-                },
-            )
+            SettingsTopBar(title = stringRes(R.string.assetstudio_title), onBack = onBack)
         },
         bottomBar = {
             Button(

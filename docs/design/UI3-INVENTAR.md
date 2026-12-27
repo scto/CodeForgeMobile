@@ -87,3 +87,17 @@ Vorschau-Code bleiben bewusst.
 - `:feature:themebuilder`: ColorPickerDialog, ThemeBuilderRoute
 - `:feature:welcome`: WelcomeRoute
 - `:feature:x2c`: X2cDialog, X2cProgressScreen, X2cResultScreen
+
+## Nachlauf 2026-12-28
+
+Letzte Material-Bausteine ersetzt: `ListItem` → `CfListRow` (Dateibaum-Kontextmenü, Plugin-Abfragen, Test-Aktionen,
+Git-Zugänge, Über-Seite), einfache `FilterChip` → `CfChip` (KI-Einstellungen, Snippets, Layout-Designer-Flags,
+Compose-Vorschau, Theme-Builder-Export), vier Kopfzeilen → `SettingsTopBar` (Projekt importieren, Asset Studio,
+Material-Icons, Plugin-Einstellungen), fünf Dialoge mit `CfColors.panel`.
+
+Begründete Ausnahmen (bereits UI3-gestylt: 48 dp, `CfColors.panel`): `TopAppBar` mit eigenem Titel bzw. ohne Zurück
+in Arbeitsbereich (Projektname ▾), Terminal, Layout-Designer (Varianten-Menü), APK-Analyse (Untertitel),
+Compose-Vorschau, Termux-Eigenschaften (Schließen + Speichern); `FilterChip` mit Symbol oder Sperrzustand im
+Layout-Designer, in der Compose-Vorschau (★-Kandidaten) und im Theme-Builder (Schlösser); Demo-Bausteine in
+Theme-Builder-Vorschauen.
+

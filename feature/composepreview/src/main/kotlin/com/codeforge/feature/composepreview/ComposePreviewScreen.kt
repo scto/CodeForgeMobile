@@ -45,7 +45,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +56,8 @@ import com.codeforge.core.domain.model.ComposableCandidate
 import com.codeforge.core.domain.model.PreviewThemeMode
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfChip
+import androidx.compose.runtime.getValue
 
 /** Route der Compose-Vorschau. */
 @Composable
@@ -224,17 +225,7 @@ private fun ModeRow(selected: PreviewMode, onSelected: (PreviewMode) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         PreviewMode.entries.forEach { mode ->
-            FilterChip(
-                selected = mode == selected,
-                onClick = { onSelected(mode) },
-                label = {
-                    Text(
-                        stringRes(
-                            if (mode == PreviewMode.LIVE) R.string.composepreview_mode_live else R.string.composepreview_mode_gradle
-                        )
-                    )
-                }
-            )
+            CfChip(label = stringRes(if (mode == PreviewMode.LIVE) R.string.composepreview_mode_live else R.string.composepreview_mode_gradle), selected = mode == selected, onClick = { onSelected(mode) })
         }
     }
 }
@@ -250,7 +241,7 @@ private fun ThemeModeRow(selected: PreviewThemeMode, onSelected: (PreviewThemeMo
             PreviewThemeMode.LIGHT to R.string.composepreview_modus_hell,
             PreviewThemeMode.DARK to R.string.composepreview_modus_dunkel
         ).forEach { (mode, label) ->
-            FilterChip(selected = mode == selected, onClick = { onSelected(mode) }, label = { Text(stringRes(label)) })
+            CfChip(label = stringRes(label), selected = mode == selected, onClick = { onSelected(mode) })
         }
     }
 }

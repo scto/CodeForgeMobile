@@ -10,16 +10,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.codeforge.core.domain.extension.FormatterContribution
 import com.codeforge.core.domain.extension.LspServerContribution
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Zerlegt eine Eingabe an Leerzeichen/Kommas; Anführungszeichen gruppieren ("a b" bleibt ein Wort). */
 internal fun splitWords(input: String): List<String> =
@@ -38,6 +38,7 @@ fun ExternalLspDialog(onDismiss: () -> Unit, onSave: (LspServerContribution) -> 
     val cmd = splitWords(command)
     val langs = splitWords(languages)
     AlertDialog(
+        containerColor = CfColors.panel,
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = { Text(stringRes(R.string.user_lsp_title)) },
@@ -68,6 +69,7 @@ fun FormatterDialog(onDismiss: () -> Unit, onSave: (FormatterContribution) -> Un
     val exts = splitWords(extensions).map { it.removePrefix(".").lowercase() }
     val cmd = splitWords(command)
     AlertDialog(
+        containerColor = CfColors.panel,
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = { Text(stringRes(R.string.user_formatter_title)) },

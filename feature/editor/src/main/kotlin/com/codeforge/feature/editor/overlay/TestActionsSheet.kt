@@ -25,13 +25,11 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +45,8 @@ import com.codeforge.core.resources.stringRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.codeforge.ui3.CfListRow
+import androidx.compose.runtime.getValue
 
 /** Aktionsblatt: Test bzw. Screenshot-Test ausführen, Referenzbilder aktualisieren, Ergebnisse ansehen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,10 +78,10 @@ fun TestActionsSheet(
                 }
             }
             state.actions.forEach { action ->
-                ListItem(
-                    headlineContent = { Text(actionLabel(action)) },
-                    leadingContent = { Icon(actionIcon(action), contentDescription = null) },
-                    modifier = Modifier.clickable { onAction(action) }
+                CfListRow(
+                    title = actionLabel(action),
+                    leading = { Icon(actionIcon(action), contentDescription = null) },
+                    onClick = { onAction(action) },
                 )
             }
             state.images?.let { images -> ResultImages(images, onOpenImage) }

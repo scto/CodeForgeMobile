@@ -1,7 +1,6 @@
 // Modul: :app
 package com.codeforge.app
 
-import androidx.compose.foundation.clickable
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,12 +8,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,6 +19,8 @@ import com.codeforge.core.domain.extension.PluginPrompt
 import com.codeforge.core.domain.extension.PluginPromptRegistry
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import com.codeforge.ui3.CfListRow
+import androidx.compose.runtime.getValue
 
 /**
  * Zeigt die älteste offene Rückfrage eines Plugins als Dialog (Bestätigung oder Auswahl). Sitzt über allen
@@ -55,10 +54,7 @@ private fun PluginPromptDialog(prompt: PluginPrompt, onAnswer: (Int?) -> Unit, m
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                     itemsIndexed(prompt.options) { index, option ->
-                        ListItem(
-                            headlineContent = { Text(option) },
-                            modifier = Modifier.clickable { onAnswer(index) }
-                        )
+                        CfListRow(title = option, onClick = { onAnswer(index) })
                     }
                 }
             }

@@ -49,10 +49,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -78,6 +76,8 @@ import com.codeforge.ui3.CfIconButton
 import com.codeforge.ui3.CfSearchField
 import com.codeforge.ui3.CfSpace
 import com.codeforge.ui3.CfToolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 // UI3-Logcat (docs/design/screens/build-debug.md): CfToolbar, Level-Chips V D I W E, Suchfelder; Zeilen Mono 11 sp mit
 // 3-dp-Streifen in Level-Farbe links – kompakt wie in Android Studio, keine Karten je Eintrag.
@@ -317,6 +317,7 @@ private fun LogcatSourceDialog(
     onSelectSource: (LogcatSource) -> Unit
 ) {
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = onDismiss,
         title = {
             Text(

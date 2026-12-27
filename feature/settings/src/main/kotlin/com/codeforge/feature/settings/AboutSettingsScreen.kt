@@ -38,16 +38,12 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +62,9 @@ import com.codeforge.core.designsystem.R as DesignSystemR
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsScaffold
+import com.codeforge.ui3.CfListRow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Angaben zur App: Versionsname, Build-Nummer und ob es ein Debug-Build ist. */
 @Immutable
@@ -221,11 +220,11 @@ private fun AboutItem(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    ListItem(
-        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-        leadingContent = { Icon(icon, contentDescription = null) },
-        headlineContent = { Text(stringRes(title)) },
-        supportingContent = subtitle?.let { { Text(it, color = CfColors.blueprint) } },
+    CfListRow(
+        title = stringRes(title),
+        modifier = modifier,
+        subtitle = subtitle,
+        leading = { Icon(icon, contentDescription = null) },
+        onClick = onClick,
     )
 }

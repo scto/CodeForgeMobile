@@ -5,7 +5,6 @@
 package com.codeforge.feature.filetree
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +58,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
@@ -69,11 +67,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -97,6 +93,9 @@ import com.codeforge.ui3.CfPanelHeader
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.flow.collectLatest
+import com.codeforge.ui3.CfListRow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Route des Dateibaums. */
 @Composable
@@ -691,71 +690,61 @@ private fun FileTreeContextMenuDialog(
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
                 workspaceActions.forEach { (label, action) ->
-                    ListItem(
-                        headlineContent = { Text(stringRes(label)) },
-                        leadingContent = { Icon(Icons.Default.Workspaces, contentDescription = null) },
-                        modifier = Modifier.clickable(onClick = action),
+                    CfListRow(
+                        title = stringRes(label),
+                        leading = { Icon(Icons.Default.Workspaces, contentDescription = null) },
+                        onClick = action,
                     )
                 }
                 if (!target.isDirectory && target.path.endsWith(".apk", ignoreCase = true)) {
-                    ListItem(
-                        headlineContent = { Text(stringRes(R.string.apk_analyzer_kontextmenue)) },
-                        leadingContent = { Icon(Icons.Default.Analytics, contentDescription = null) },
-                        modifier = Modifier.clickable(onClick = onAnalyzeApk)
+                    CfListRow(
+                        title = stringRes(R.string.apk_analyzer_kontextmenue),
+                        leading = { Icon(Icons.Default.Analytics, contentDescription = null) },
+                        onClick = onAnalyzeApk,
                     )
                 }
                 val isLayout = !target.isDirectory && target.path.endsWith(".xml", ignoreCase = true) && target.path.contains("/res/layout")
                 if (isLayout && onConvertLayoutToCompose != null) {
-                    ListItem(
-                        headlineContent = { Text(stringRes(R.string.x2c_context_convert_layout)) },
-                        leadingContent = { Icon(Icons.Default.Transform, contentDescription = null) },
-                        modifier = Modifier.clickable(onClick = onConvertLayoutToCompose)
+                    CfListRow(
+                        title = stringRes(R.string.x2c_context_convert_layout),
+                        leading = { Icon(Icons.Default.Transform, contentDescription = null) },
+                        onClick = onConvertLayoutToCompose,
                     )
                 }
                 onOpenWith?.let { open ->
-                    ListItem(
-                        headlineContent = { Text(stringRes(R.string.filetree_open_with)) },
-                        leadingContent = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
-                        modifier = Modifier.clickable(onClick = open)
+                    CfListRow(
+                        title = stringRes(R.string.filetree_open_with),
+                        leading = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+                        onClick = open,
                     )
                 }
                 pluginEntries.forEach { entry ->
-                    ListItem(
-                        headlineContent = { Text(entry.title) },
-                        leadingContent = { Icon(Icons.Default.Extension, contentDescription = null) },
-                        modifier = Modifier.clickable { onPluginEntry(entry) }
+                    CfListRow(
+                        title = entry.title,
+                        leading = { Icon(Icons.Default.Extension, contentDescription = null) },
+                        onClick = { onPluginEntry(entry) },
                     )
                 }
-                ListItem(
-                    headlineContent = { Text(stringRes(R.string.hardcoded_strings_kontextmenue)) },
-                    leadingContent = { Icon(Icons.Default.Translate, contentDescription = null) },
-                    modifier = Modifier.clickable(onClick = onScanHardcodedStrings)
+                CfListRow(
+                    title = stringRes(R.string.hardcoded_strings_kontextmenue),
+                    leading = { Icon(Icons.Default.Translate, contentDescription = null) },
+                    onClick = onScanHardcodedStrings,
                 )
-                ListItem(
-                    headlineContent = { Text(stringRes(R.string.filetree_eigenschaften)) },
-                    leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
-                    modifier = Modifier.clickable(onClick = onProperties)
+                CfListRow(
+                    title = stringRes(R.string.filetree_eigenschaften),
+                    leading = { Icon(Icons.Default.Info, contentDescription = null) },
+                    onClick = onProperties,
                 )
-                ListItem(
-                    headlineContent = { Text(stringRes(R.string.common_umbenennen)) },
-                    leadingContent = { Icon(Icons.Default.Edit, contentDescription = null) },
-                    modifier = Modifier.clickable(onClick = onRename)
+                CfListRow(
+                    title = stringRes(R.string.common_umbenennen),
+                    leading = { Icon(Icons.Default.Edit, contentDescription = null) },
+                    onClick = onRename,
                 )
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringRes(R.string.common_loeschen),
-                            color = CfColors.error
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = null,
-                            tint = CfColors.error
-                        )
-                    },
-                    modifier = Modifier.clickable(onClick = onDelete)
+                CfListRow(
+                    title = stringRes(R.string.common_loeschen),
+                    leading = { Icon(Icons.Default.Delete, contentDescription = null, tint = CfColors.error) },
+                    problem = true,
+                    onClick = onDelete,
                 )
             }
         },

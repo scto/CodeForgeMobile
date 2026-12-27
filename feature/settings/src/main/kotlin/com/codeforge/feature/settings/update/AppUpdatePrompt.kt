@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -24,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
+import androidx.compose.runtime.getValue
 
 /**
  * Prüft beim App-Start (laut Intervall) auf eine neue Version und fragt dann: „Jetzt aktualisieren“, „Später“,
@@ -41,6 +41,7 @@ fun AppUpdatePrompt(modifier: Modifier = Modifier, viewModel: AppUpdateViewModel
     }
     val info = state.info ?: return
     AlertDialog(
+        containerColor = CfColors.panel,
         modifier = modifier,
         onDismissRequest = { if (state.progress == null) viewModel.later() },
         title = {

@@ -59,10 +59,8 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,6 +86,9 @@ import com.codeforge.libs.theme_kit.ThemeSpecVersion
 import com.codeforge.libs.theme_kit.ThemeStyle
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfSwitchRow
+import com.codeforge.ui3.CfChip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 private const val SPLIT_START = 0.5f
 private const val SPLIT_MIN = 0.05f
@@ -451,13 +452,14 @@ internal fun ExportDialog(state: ThemeBuilderUiState, format: ExportFormat, onEv
         }
     }
     AlertDialog(
+        containerColor = CfColors.panel,
         onDismissRequest = { onEvent(ThemeBuilderUiEvent.ShowExport(null)) },
         title = { Text(stringRes(R.string.themebuilder_export)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ExportFormat.THEME_KT to "Theme.kt", ExportFormat.MATERIAL_KOLOR to "MaterialKolor", ExportFormat.COMPOSE to "Colors.kt", ExportFormat.XML to "XML", ExportFormat.JSON to "JSON").forEach { (f, label) ->
-                        FilterChip(selected = f == format, onClick = { onEvent(ThemeBuilderUiEvent.ShowExport(f)) }, label = { Text(label) })
+                        CfChip(label = label, selected = f == format, onClick = { onEvent(ThemeBuilderUiEvent.ShowExport(f)) })
                     }
                 }
                 SelectionContainer {

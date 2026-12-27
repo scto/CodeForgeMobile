@@ -2,7 +2,6 @@
 package com.codeforge.feature.settings.snippets
 
 import com.codeforge.core.ui.rememberTextClipboard
-import androidx.compose.foundation.horizontalScroll
 import com.codeforge.ui3.CfChip
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
@@ -43,7 +41,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,11 +53,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +72,7 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import com.codeforge.core.resources.stringRes
 import com.codeforge.core.ui.SettingsTopBar
+import androidx.compose.runtime.getValue
 
 /** Route der Snippet-Einstellungen. */
 @Composable
@@ -177,14 +173,10 @@ fun SnippetSettingsScreen(
                     )
                 }
                 items(uiState.availableScopes) { scope ->
-                    FilterChip(
-                        selected = uiState.selectedScope.equals(scope, ignoreCase = true),
-                        onClick = {
+                    CfChip(label = scope, selected = uiState.selectedScope.equals(scope, ignoreCase = true), onClick = {
                             val newScope = if (uiState.selectedScope.equals(scope, ignoreCase = true)) null else scope
                             onEvent(SnippetSettingsUiEvent.ScopeFilterSelected(newScope))
-                        },
-                        label = { Text(scope) }
-                    )
+                        })
                 }
             }
 

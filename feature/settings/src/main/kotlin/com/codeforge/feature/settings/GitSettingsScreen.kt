@@ -26,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -38,7 +37,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,6 +52,8 @@ import com.codeforge.core.ui.SettingsGroup
 import com.codeforge.core.ui.SettingsHint
 import com.codeforge.core.ui.SettingsSectionLabel
 import com.codeforge.core.ui.SettingsSwitchRow
+import com.codeforge.ui3.CfListRow
+import androidx.compose.runtime.getValue
 
 /** Route der Git-Einstellungen. */
 @Composable
@@ -204,15 +204,14 @@ private fun CredentialsCard(state: GitSettingsUiState, onEvent: (GitSettingsUiEv
                 Text(stringRes(R.string.settings_noch_keine_zugaenge_gespeichert), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
             }
             state.credentials.forEach { c ->
-                ListItem(
-                    headlineContent = { Text(c.host) },
-                    supportingContent = { Text(stringRes(R.string.settings_token_gespeichert, c.username)) },
-                    trailingContent = {
-                        IconButton(onClick = { onEvent(GitSettingsUiEvent.DeleteCredentialRequested(c)) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = stringRes(R.string.settings_zugang_entfernen))
-                        }
-                    },
-                )
+                CfListRow(
+                    title = c.host,
+                    subtitle = stringRes(R.string.settings_token_gespeichert, c.username),
+                ) {
+                    IconButton(onClick = { onEvent(GitSettingsUiEvent.DeleteCredentialRequested(c)) }) {
+                        Icon(Icons.Filled.Delete, contentDescription = stringRes(R.string.settings_zugang_entfernen))
+                    }
+                }
             }
             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { onEvent(GitSettingsUiEvent.AddCredentialRequested()) }) {
