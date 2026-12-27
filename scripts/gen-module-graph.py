@@ -27,9 +27,9 @@ def node(m):
     return "n_" + re.sub(r"\W", "_", m[1:])
 
 
-order = ["app", "feature", "core", "libs", "examples", "templates"]
+order = ["app", "feature", "core", "libs", "plugins"]
 titles = {"app": "App", "feature": "Feature-Module", "core": "Core", "libs": "Bibliotheken (libs)",
-          "examples": "Beispiel-Plugins", "templates": "Templates"}
+          "plugins": "Plugins (Code-Plugins, Beispiele, Vorlagen)"}
 out = ["# Modulgraph", "",
        "Automatisch erzeugt mit `python3 scripts/gen-module-graph.py` — nicht von Hand ändern.", "",
        f"{len(mods)} Module, {len(edges)} direkte Projektabhängigkeiten.", "",

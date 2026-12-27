@@ -44,12 +44,12 @@ terminal-packages-codeforge/
 *.patch
 __pycache__/
 *.py[cod]
-templates/build/
-theme-plugins/build/
-textmate-plugins/build/
-tool-plugins/build/
-tool-plugins/suites/.cache/
-tool-plugins/suites/build/
+plugins/templates/build/
+plugins/themes/build/
+plugins/textmate/build/
+plugins/tools/build/
+plugins/tools/suites/.cache/
+plugins/tools/suites/build/
 
-# Gebaute Code-Plugins (./gradlew :code-plugins:packageAll)
-code-plugins/out/
+# Gebaute Code-Plugins (./gradlew :plugins:code:packageAll)
+plugins/code/out/

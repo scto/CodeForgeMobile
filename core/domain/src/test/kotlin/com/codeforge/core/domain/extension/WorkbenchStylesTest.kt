@@ -12,7 +12,7 @@ import org.junit.Test
 /** Werkbank-Stile (Phase 3b): Manifest, Auflösung, settings.json und die mitgelieferten Stil-Plugins. */
 class WorkbenchStylesTest {
     private val src: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "style-plugins/src") }
+        .map { File(it, "plugins/styles/src") }
         .first { it.isDirectory }
 
     @Test

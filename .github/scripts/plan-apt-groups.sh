@@ -4,8 +4,8 @@
 # Ausgabe: $GITHUB_OUTPUT (matrix=...), sonst stdout.
 set -euo pipefail
 err() { echo "FEHLER: $*" >&2; exit 1; }
-GROUPS_FILE="${GROUPS_FILE:-apt-groups.json}"
-STAGES_FILE="${STAGES_FILE:-apt-stages.conf}"
+GROUPS_FILE="${GROUPS_FILE:-tools/apt/apt-groups.json}"
+STAGES_FILE="${STAGES_FILE:-tools/apt/apt-stages.conf}"
 preset="${IN_PRESET:-light}"
 only="${IN_ONLY// /}"
 name_re='^[a-z0-9+._-]+(,[a-z0-9+._-]+)*$'

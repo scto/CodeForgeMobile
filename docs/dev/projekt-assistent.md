@@ -16,7 +16,7 @@ Stand: Oktober 2026. Der alte Wizard und die alte Template-Engine (Freemarker, `
 
 ### `:libs:template-engine`
 - `ProjectGenerator(assets: AssetSource).generate(request, projectDir)` – kein Android-Import, daher JVM-testbar.
-- **Quelltexte/Konfiguration** kommen aus Kotlin-String-Funktionen unter `templates/**` (je Kotlin- und Java-Variante): Gradle (settings, root, app, properties), Manifest, Proguard, `.gitignore`, Activities, Fragmente, ViewModels, Navigation-/Strings-XML, Compose-Theme.
+- **Quelltexte/Konfiguration** kommen aus Kotlin-String-Funktionen unter `plugins/templates/**` (je Kotlin- und Java-Variante): Gradle (settings, root, app, properties), Manifest, Proguard, `.gitignore`, Activities, Fragmente, ViewModels, Navigation-/Strings-XML, Compose-Theme.
 - **Binärdateien/Ressourcen** kommen aus `src/main/assets`: `gradle/` (Wrapper + IDE-Katalog), `gradlew/` (Skripte), `res/resources` (Launcher-Icons, Farben, Themes), `templates/{bottomNav,navDrawer,tabbed}/res` (Layouts).
 - `AssetSource` (`list`, `open`) mit `AndroidAssetSource` (AssetManager) und `DirectoryAssetSource` (Tests).
 - `TemplateEngineRepositoryImpl`: IO-Dispatcher, lehnt bestehendes `<Ort>/<Name>` ab, räumt bei Fehler auf; Standardort `filesDir/projects`. Hilt-Bindung in `TemplateEngineModule`.

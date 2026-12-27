@@ -13,11 +13,11 @@ gebaut werden (siehe 2.).
 
 ## 2. Einrichtung
 
-**Heute:** Plugins mit eigener Oberfläche werden im CodeForge-Repo gebaut (`code-plugins/*`) und binden die UI-API
+**Heute:** Plugins mit eigener Oberfläche werden im CodeForge-Repo gebaut (`plugins/code/*`) und binden die UI-API
 als `compileOnly`:
 
 ```kotlin
-// code-plugins/<name>/build.gradle.kts
+// plugins/code/<name>/build.gradle.kts
 dependencies {
     compileOnly(project(":libs:plugin-api"))
     compileOnly(project(":libs:plugin-ui-api"))   // bringt :libs:ui3-kit (com.codeforge.ui3) per api mit

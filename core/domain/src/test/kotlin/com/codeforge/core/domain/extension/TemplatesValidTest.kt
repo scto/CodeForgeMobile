@@ -5,10 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Stellt sicher, dass die Vorlagen unter `templates/` mit den echten Parsern gültig bleiben. */
+/** Stellt sicher, dass die Vorlagen unter `plugins/templates/` mit den echten Parsern gültig bleiben. */
 class TemplatesValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "templates") }.first { it.isDirectory }
+        .map { File(it, "plugins/templates") }.first { it.isDirectory }
 
     private fun manifest(name: String) =
         PluginManifestParser.parse(File(dir, "$name/plugin.json").readText()).getOrThrow()

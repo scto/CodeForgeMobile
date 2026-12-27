@@ -37,7 +37,7 @@ sie nicht umbenennt oder entfernt, stehen Keep-Regeln in `libs/plugin-api/consum
 `libs/plugin-ui-api/consumer-rules.pro`. Nach Änderungen an Abhängigkeiten oder R8-Regeln prüfen:
 
 ```bash
-./gradlew :app:minifyReleaseWithR8 :code-plugins:packageAll
+./gradlew :app:minifyReleaseWithR8 :plugins:code:packageAll
 python3 scripts/check_plugin_linkage.py   # meldet fehlende Klassen/Mitglieder je Plugin
 ```
 

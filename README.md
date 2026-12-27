@@ -118,11 +118,11 @@ process or, with `"sandbox": true`, in an isolated process.
 
 | Kind | In this repo | Examples |
 |---|---:|---|
-| Code plugins (`code-plugins/`) | 59 | Git Graph, GitLens, Error Lens, Todo Tree, REST client, Hex editor, Composable Map |
-| Tool, language server and formatter plugins (`tool-plugins/`) | 60 | AGP 9 migration, Kotlin/Java/Python/Rust language servers, ktlint |
-| Colour schemes (`theme-plugins/`, `textmate-plugins/`) | 31 | Dracula, Catppuccin, Ayu, One Dark |
-| Terminal colour schemes (`terminal-plugins/`) | 11 | Solarized, Gruvbox |
-| Project templates (`project-templates/`) | 39 | Compose, multi-module, Flutter, plugin templates |
+| Code plugins (`plugins/code/`) | 59 | Git Graph, GitLens, Error Lens, Todo Tree, REST client, Hex editor, Composable Map |
+| Tool, language server and formatter plugins (`plugins/tools/`) | 60 | AGP 9 migration, Kotlin/Java/Python/Rust language servers, ktlint |
+| Colour schemes (`plugins/themes/`, `plugins/textmate/`) | 31 | Dracula, Catppuccin, Ayu, One Dark |
+| Terminal colour schemes (`plugins/terminal/`) | 11 | Solarized, Gruvbox |
+| Project templates (`plugins/project-templates/`) | 39 | Compose, multi-module, Flutter, plugin templates |
 
 Every plugin has its own README with features, usage, settings, requirements and permissions – generated from its
 `plugin.json` by `python3 scripts/generate_plugin_readmes.py` and shown in the store as the long description.
@@ -130,7 +130,7 @@ Developer docs: [plugin system](docs/plugins/plugin-system.md), [developer guide
 [UI3 for plugins](docs/plugins/oberflaechen-ui3.md), [catalogue](docs/plugins/katalog.md).
 
 **New: Composable Map** – maps every `@Composable` of a project and exports the overview as SVG and PNG
-([README](code-plugins/composable-map/README.md)). Example for `feature/git` of this repository:
+([README](plugins/code/composable-map/README.md)). Example for `feature/git` of this repository:
 
 <img src="docs/screenshots/composable-map-feature-git.svg" alt="Composable Map of feature/git: columns from screens to small building blocks, one curve per call" width="100%">
 
@@ -148,9 +148,9 @@ feature/             26 features: editor, filetree, terminal, git, agent, search
                      projectwizard, settings (incl. store), plugins, themebuilder, layoutdesigner, assetstudio …
 libs/                31 engines without screens: terminal-engine, lsp-client, plugin-api/-impl/-sandbox,
                      ui3-kit, agent, gradle-tooling-bridge, code-tools, termux-* (vendored, GPLv3) …
-code-plugins/        bundled code plugins (Kotlin, Compose)
-tool-plugins/ theme-plugins/ textmate-plugins/ terminal-plugins/ project-templates/   declarative plugins
-lsp-servers/         own language servers in Rust (AIDL, .properties, logs, Smali)
+plugins/code/        bundled code plugins (Kotlin, Compose)
+plugins/tools/ plugins/themes/ plugins/textmate/ plugins/terminal/ plugins/project-templates/   declarative plugins
+plugins/lsp/         own language servers in Rust (AIDL, .properties, logs, Smali)
 store-site/          plugin store (catalogue, web store, publishing)
 ```
 
@@ -180,7 +180,7 @@ git clone https://github.com/scto/CodeForgeMobile.git
 cd CodeForgeMobile
 ./gradlew :app:assembleDebug
 ./gradlew detekt                                   # quality gate (config/detekt)
-./gradlew :code-plugins:<name>:packagePlugin       # build a code plugin → code-plugins/out/<name>/
+./gradlew :plugins:code:<name>:packagePlugin       # build a code plugin → plugins/code/out/<name>/
 ```
 
 Requirements: JDK 21, Android SDK platform 37. The Termux bootstrap for the `com.codeforge.app` prefix comes from

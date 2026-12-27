@@ -23,13 +23,13 @@ class LspServerResolverTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private val toolPlugins = File("../../tool-plugins/src")
+    private val toolPlugins = File("../../plugins/tools/src")
 
     private fun repoOf(vararg servers: Resolved<LspServerContribution>) = object : ContributionRepository {
         override val contributions = MutableStateFlow(ActiveContributions(lspServers = servers.toList()))
     }
 
-    // Contributions der echten Plugins aus tool-plugins/src.
+    // Contributions der echten Plugins aus plugins/tools/src.
     private fun toolPluginRepo(vararg names: String): ContributionRepository {
         val entries = names.map { name ->
             val dir = File(toolPlugins, "com.codeforge.plugin.$name.lsp")

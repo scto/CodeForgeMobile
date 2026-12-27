@@ -238,8 +238,8 @@ jobs:
           FAIL_ON_SKIPPED: ${{ inputs.fail_on_skipped && 'true' || 'false' }}
         run: |
           set -euo pipefail
-          chmod +x build_codeforge_repo.sh
-          ./build_codeforge_repo.sh
+          chmod +x tools/apt/build_codeforge_repo.sh
+          ./tools/apt/build_codeforge_repo.sh
 
       - name: Zusammenfassung
         if: success()
@@ -315,9 +315,9 @@ jobs:
           LARGE_PKG_THRESHOLD_MIB=30
           POOL_WARN_LIMIT_MB=800
           POOL_MAX_LIMIT_MB=950
-          if [ -f apt-limits.conf ]; then
+          if [ -f tools/apt/apt-limits.conf ]; then
             # shellcheck disable=SC1091
-            . ./apt-limits.conf
+            . ./tools/apt/apt-limits.conf
           fi
           repo_bytes=$(du -sb github_repo_ready 2>/dev/null | cut -f1 || du -sk github_repo_ready | awk '{print $1 * 1024}')
           repo_mb=$((repo_bytes / 1000000))
@@ -426,8 +426,8 @@ jobs:
           CODEFORGE_GPG_PASSPHRASE: ${{ secrets.CODEFORGE_GPG_PASSPHRASE }}
         run: |
           set -euo pipefail
-          chmod +x build_codeforge_repo.sh
-          ./build_codeforge_repo.sh
+          chmod +x tools/apt/build_codeforge_repo.sh
+          ./tools/apt/build_codeforge_repo.sh
 
       - name: Zusammenfassung
         if: always()
@@ -515,9 +515,9 @@ jobs:
         run: |
           set -euo pipefail
           LARGE_PKG_THRESHOLD_MIB=30
-          if [ -f apt-limits.conf ]; then
+          if [ -f tools/apt/apt-limits.conf ]; then
             # shellcheck disable=SC1091
-            . ./apt-limits.conf
+            . ./tools/apt/apt-limits.conf
           fi
           echo "Auslagerungsgrenze: ${LARGE_PKG_THRESHOLD_MIB} MiB"
           mkdir -p big-debs
@@ -553,8 +553,8 @@ jobs:
           set -euo pipefail
           export BASE_REPO_DIR="$PWD/base-repo" EXTRA_DEBS_DIR="$PWD/extra-debs"
           export BIG_NEW_FILE="$PWD/big-new.txt"
-          chmod +x build_codeforge_repo.sh
-          ./build_codeforge_repo.sh
+          chmod +x tools/apt/build_codeforge_repo.sh
+          ./tools/apt/build_codeforge_repo.sh
 
       - name: Manifest großer Pakete schreiben
         env:
@@ -615,9 +615,9 @@ jobs:
           LARGE_PKG_THRESHOLD_MIB=30
           POOL_WARN_LIMIT_MB=800
           POOL_MAX_LIMIT_MB=950
-          if [ -f apt-limits.conf ]; then
+          if [ -f tools/apt/apt-limits.conf ]; then
             # shellcheck disable=SC1091
-            . ./apt-limits.conf
+            . ./tools/apt/apt-limits.conf
           fi
           repo_bytes=$(du -sb github_repo_ready 2>/dev/null | cut -f1 || du -sk github_repo_ready | awk '{print $1 * 1024}')
           repo_mb=$((repo_bytes / 1000000))

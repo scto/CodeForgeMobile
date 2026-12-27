@@ -39,7 +39,7 @@ flowchart TD
 **Auf dem Telefon:** Projekt-Assistent → Vorlage „Plugin · …“. Die Vorlage enthält `plugin.json`, Beispielinhalt,
 ein Build-Skript und – bei Code-Plugins – das Plugin-SDK als `libs/codeforge-plugin-sdk.jar`.
 
-**Im Repo:** Ordner aus `templates/` kopieren (deklarativ) oder ein Modul unter `code-plugins/` nach dem Muster
+**Im Repo:** Ordner aus `plugins/templates/` kopieren (deklarativ) oder ein Modul unter `plugins/code/` nach dem Muster
 der vorhandenen anlegen (Code mit Oberfläche).
 
 Aufbau eines Archivs:
@@ -82,7 +82,7 @@ Regeln:
 ## 4. Deklarative Plugins
 
 1. Inhalt anlegen (Theme-JSON, `.tmLanguage.json`, Snippet-JSON …) – Formate siehe Manifest-Referenz.
-2. Bauen: `python3 templates/build.py <ordner>` → ZIP mit SHA-256 (auf dem Telefon: Build-Knopf der Vorlage).
+2. Bauen: `python3 plugins/templates/build.py <ordner>` → ZIP mit SHA-256 (auf dem Telefon: Build-Knopf der Vorlage).
 3. Installieren: Plugins → „+“ → ZIP wählen.
 4. Prüfen: Einstellungen → Darstellung (Farbschema), Dateibaum (Symbole), Editor (Grammatik, Snippets).
 
@@ -124,7 +124,7 @@ class HelloPlugin : CodeForgePlugin {
 | Berechtigungen | `editor`; API 5: `commands`, `events`, `ui` (Statusleiste) | alle |
 | Größe | DEX ≤ 900 KB | – |
 | Antworten | asynchron, Zeitlimit 30 s | direkt |
-| Beispiel | `code-plugins/text-tools`, `code-plugins/session-stats` | `code-plugins/ide-showcase` |
+| Beispiel | `plugins/code/text-tools`, `plugins/code/session-stats` | `plugins/code/ide-showcase` |
 
 ### 5.3 Beiträge
 
@@ -154,8 +154,8 @@ keine Arbeit in der Komposition. Details: [Plugin-Oberflächen](oberflaechen-ui3
 ### 5.5 Bauen
 
 ```bash
-./gradlew :code-plugins:<modul>:packagePlugin      # im Repo → code-plugins/out/<modul>/<id>.zip
-./gradlew :code-plugins:<modul>:testDebugUnitTest
+./gradlew :plugins:code:<modul>:packagePlugin      # im Repo → plugins/code/out/<modul>/<id>.zip
+./gradlew :plugins:code:<modul>:testDebugUnitTest
 ```
 
 Auf dem Telefon baut die Vorlage über Gradle im Terminal (`./gradlew packagePlugin`).

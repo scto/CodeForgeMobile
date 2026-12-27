@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Renovate für CodeForgeMobile: Gradle-Version-Catalog, Gradle-Wrapper, GitHub Actions und Cargo (lsp-servers). Vorlagen für Nutzerprojekte und Fremdcode bleiben unberührt.",
+  "description": "Renovate für CodeForgeMobile: Gradle-Version-Catalog, Gradle-Wrapper, GitHub Actions und Cargo (plugins/lsp). Vorlagen für Nutzerprojekte und Fremdcode bleiben unberührt.",
   "extends": [
     "config:recommended",
     ":semanticCommitTypeAll(chore)",
@@ -22,10 +22,10 @@
   "ignorePaths": [
     "**/build/**",
     "**/.gradle/**",
-    "project-templates/**",
-    "templates/**",
+    "plugins/project-templates/**",
+    "plugins/templates/**",
     "third_party/**",
-    "examples/**",
+    "plugins/examples/**",
     "store-site/**",
     "docs/**"
   ],
@@ -141,24 +141,24 @@
       "automerge": true
     },
     {
-      "description": "Rust-Sprachserver (lsp-servers/*): je Server eine PR. tower-lsp-server, logos und rowan können API-Brüche bringen.",
+      "description": "Rust-Sprachserver (plugins/lsp/*): je Server eine PR. tower-lsp-server, logos und rowan können API-Brüche bringen.",
       "matchManagers": ["cargo"],
-      "matchFileNames": ["lsp-servers/aidl-lsp/**"],
+      "matchFileNames": ["plugins/lsp/aidl-lsp/**"],
       "groupName": "aidl-lsp (Rust)"
     },
     {
       "matchManagers": ["cargo"],
-      "matchFileNames": ["lsp-servers/log-lsp/**"],
+      "matchFileNames": ["plugins/lsp/log-lsp/**"],
       "groupName": "log-lsp (Rust)"
     },
     {
       "matchManagers": ["cargo"],
-      "matchFileNames": ["lsp-servers/properties-lsp/**"],
+      "matchFileNames": ["plugins/lsp/properties-lsp/**"],
       "groupName": "properties-lsp (Rust)"
     },
     {
       "matchManagers": ["cargo"],
-      "matchFileNames": ["lsp-servers/smali-lsp/**"],
+      "matchFileNames": ["plugins/lsp/smali-lsp/**"],
       "groupName": "smali-lsp (Rust)"
     },
     {

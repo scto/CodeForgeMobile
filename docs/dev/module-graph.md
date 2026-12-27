@@ -17,8 +17,8 @@ flowchart TD
     app -->|8| core
     app -->|26| feature
     app -->|16| libs
-    code-plugins -->|6| core
-    code-plugins -->|20| libs
+    plugins/code -->|6| core
+    plugins/code -->|20| libs
     core -->|8| libs
     feature -->|153| core
     feature -->|44| libs
@@ -117,14 +117,14 @@ flowchart TD
 
 | Modul | hängt ab von |
 |---|---|
-| `:examples:guide-commit-notes` | – |
-| `:examples:guide-commit-notes` | – |
+| `:plugins:examples:guide-commit-notes` | – |
+| `:plugins:examples:guide-commit-notes` | – |
 
 ### Templates
 
 | Modul | hängt ab von |
 |---|---|
-| `:templates:code-plugin` | `:libs:plugin-api` |
+| `:plugins:templates:code-plugin` | `:libs:plugin-api` |
 
 ## Detail: `:app` und seine direkten Abhängigkeiten
 

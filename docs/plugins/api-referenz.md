@@ -221,7 +221,7 @@ context.register(PluginUiPoints.SIDEBAR, object : PluginSidebarView {
 })
 ```
 
-Beispiel: `code-plugins/string-editor`. Plugins, die das nutzen, setzen `"minHostVersion": "3.6.1"`.
+Beispiel: `plugins/code/string-editor`. Plugins, die das nutzen, setzen `"minHostVersion": "3.6.1"`.
 
 ## 5a. Zeilenhinweise (API 7)
 
@@ -242,7 +242,7 @@ context.register(
 - `kind`: `KIND_ERROR`, `KIND_WARNING`, `KIND_INFO`, `KIND_HINT`, `KIND_MUTED` (bestimmt die Farbe).
 - Je Plugin und Zeile zählt ein Hinweis; der Text wird auf die erste Zeile und 160 Zeichen gekürzt. Hinweise mehrerer
   Plugins in derselben Zeile stehen hintereinander.
-- Beispiele: `code-plugins/error-lens` (Diagnosen) und `code-plugins/git-blame` (Prozess mit `git`).
+- Beispiele: `plugins/code/error-lens` (Diagnosen) und `plugins/code/git-blame` (Prozess mit `git`).
 
 ## 5b. Textfärbungen und Projekt öffnen (API 8)
 
@@ -266,10 +266,10 @@ context.register(
   nicht.
 - Aufruf wie bei Zeilenhinweisen: nach Text- und Cursoränderungen gebündelt (300 ms), Zeitlimit 1,5 s, höchstens
   5 000 Bereiche je Plugin; ungültige Bereiche werden verworfen. Schnell halten (kein Parser je Aufruf).
-- Beispiele: `code-plugins/better-comments`, `todo-highlight`, `rainbow-brackets`, `indent-rainbow`, `blockman`.
+- Beispiele: `plugins/code/better-comments`, `todo-highlight`, `rainbow-brackets`, `indent-rainbow`, `blockman`.
 
 Projekt wechseln: `ide.navigation.navigate(IdeNavTarget.OpenProject("/pfad/zum/projekt"))` öffnet den Ordner wie aus
-der Projektliste (nicht vorhandene Ordner werden ignoriert). Beispiel: `code-plugins/project-manager`.
+der Projektliste (nicht vorhandene Ordner werden ignoriert). Beispiel: `plugins/code/project-manager`.
 
 ## 5c. Werkbank aus Beiträgen (API 9, Entwurf)
 
@@ -296,7 +296,7 @@ Freigabe von API 9 ändern. Plan:
 (`PluginUiPoints.EDITOR_VIEW`, Plugin-UI-SDK) desselben Plugins; sie bekommt einen `PluginEditorScope` mit `path` und
 der `EditorSession` aus `open`. Mit Vorrang (`priority`) ≥ 2 öffnet die App passende Dateien direkt im Plugin-Editor,
 mit 1 erscheint er unter „Öffnen mit …“ im Kontextmenü des Dateibaums (neben Sora und xedit). Beispiel: Hex-Editor
-(`code-plugins/hex-editor/…/HexEditorProvider.kt`).
+(`plugins/code/hex-editor/…/HexEditorProvider.kt`).
 
 `ThemeContribution` trägt ab API 9 neben `colors` optional `typography` (`ThemeTypography`: `fontScale`,
 `fontFamily`, `headingWeight`) und `shapes` (`ThemeShapes`: Radien in dp je Material-3-Stufe) – dieselben Regeln wie
@@ -377,9 +377,9 @@ In-Process-Plugins, Berechtigungen über die Sandbox-Liste hinaus werden ignorie
 
 ### 6.2 Beispiele
 
-- `code-plugins/session-stats` – Sandbox: Befehle, Menüs, Tastenkürzel, `when`, Ereignisse, Statusleiste,
+- `plugins/code/session-stats` – Sandbox: Befehle, Menüs, Tastenkürzel, `when`, Ereignisse, Statusleiste,
   Einstellungen, Editor-Aktion. Im Store direkt installierbar.
-- `code-plugins/ide-showcase` – App-Prozess: alle Bereiche von `context.ide()`, Werkzeugfenster (Projektbaum mit
+- `plugins/code/ide-showcase` – App-Prozess: alle Bereiche von `context.ide()`, Werkzeugfenster (Projektbaum mit
   Git-Status), Bildschirm, eigene Einstellungsseite (`settings().set`, neu in API 5). Im Store als Sideload-Download.
 - Projektvorlage „Plugin · Code (Sandbox)“ (ab Vorlagen-Version 1.2.0) mit Befehl, Menüs und Tastenkürzel.
 

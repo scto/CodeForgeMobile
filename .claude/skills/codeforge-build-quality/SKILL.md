@@ -15,7 +15,7 @@ pkill -f GradleDaemon; export ANDROID_HOME=/opt/android-sdk
 - App: `:app:compileDebugKotlin` statt `assembleDebug` (im Hintergrund mit Warteschleife).
 - Version Catalog `gradle/libs.versions.toml`, Konventions-Plugins in `build-logic/convention`.
 - Plugin-SDK-Prüfung, wenn `core:domain`, `plugin-api` oder `terminal-engine` geändert wurden:
-  `bundleLibCompileToJarRelease` der drei Module → `python3 project-templates/make_plugin_templates.py` →
+  `bundleLibCompileToJarRelease` der drei Module → `python3 plugins/project-templates/make_plugin_templates.py` →
   `python3 scripts/build_plugin_sdk.py --check`.
 - Öffentliche API des Plugin-SDK: `:libs:plugin-api:apiCheck :libs:plugin-ui-api:apiCheck` (läuft in der CI bei jedem
   Push). Beabsichtigte Änderung → `apiDump` beider Module, `.api`-Dateien committen. Entfernte Signaturen oder fehlende

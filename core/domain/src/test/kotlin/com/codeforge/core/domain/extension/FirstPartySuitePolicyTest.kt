@@ -12,7 +12,7 @@ import org.junit.Test
 class FirstPartySuitePolicyTest {
 
     private val manifests: List<PluginManifest> = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "tool-plugins/suites/manifests") }
+        .map { File(it, "plugins/tools/suites/manifests") }
         .first { it.isDirectory }
         .listFiles { f -> f.extension == "json" }
         .orEmpty()

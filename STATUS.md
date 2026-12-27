@@ -45,7 +45,7 @@ Legende: ✅ umgesetzt · 🧪 zusätzlich JVM-getestet · 🟡 teilweise · ⬜
 |---|---|---|
 | Plugin-API 6 (deklarativ, Sandbox, App-Prozess; Toolchains, Tree-sitter-Grammatiken, eingeordnete Einstellungen), Compose-Oberflächen, Signaturen | ✅ 🧪 | `docs/plugins/plugin-system.md` |
 | Store in der App (Vollansicht, Seitenleiste) und Web-Store, Einreichung per Issue-Formular | ✅ | `store-site/README.md` |
-| 11 mitgelieferte Code-Plugins, Vorlagen je Plugin-Art | ✅ | `code-plugins/README.md`, `templates/README.md` |
+| 11 mitgelieferte Code-Plugins, Vorlagen je Plugin-Art | ✅ | `plugins/code/README.md`, `plugins/templates/README.md` |
 | Konfigurationsdateien `settings.json`, `lsp.json`, `workspace.json` | ✅ | `docs/dev/konfigurationsdateien.md` |
 
 ## ⬜ Offen

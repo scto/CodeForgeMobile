@@ -6,11 +6,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Prüft `contributes.projectTemplates` und die Vorlagen-Plugins unter `project-templates/src`. */
+/** Prüft `contributes.projectTemplates` und die Vorlagen-Plugins unter `plugins/project-templates/src`. */
 class ProjectTemplatePluginsTest {
 
     private val src: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "project-templates/src") }
+        .map { File(it, "plugins/project-templates/src") }
         .first { it.isDirectory }
 
     private fun parse(templates: String) = PluginManifestParser.parse(

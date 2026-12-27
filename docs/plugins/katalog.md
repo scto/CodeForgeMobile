@@ -5,7 +5,7 @@ Deklarative Plugins gibt es im [Store](../store.md), Code-Plugins als Sideload-Z
 
 ## Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store) (8)
 
-Quelle: `code-plugins/`
+Quelle: `plugins/code/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Quelle: `code-plugins/`
 
 ## Bundles und Sprachpakete (14)
 
-Quelle: `tool-plugins/`, `content-plugins/`
+Quelle: `plugins/tools/`, `plugins/content/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Quelle: `tool-plugins/`, `content-plugins/`
 
 ## Sprachserver (16)
 
-Quelle: `tool-plugins/`
+Quelle: `plugins/tools/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Quelle: `tool-plugins/`
 
 ## Formatierer (6)
 
-Quelle: `tool-plugins/`
+Quelle: `plugins/tools/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Quelle: `tool-plugins/`
 
 ## Werkzeuge (PT-Menü) (9)
 
-Quelle: `tool-plugins/`
+Quelle: `plugins/tools/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -93,7 +93,7 @@ Quelle: `tool-plugins/`
 
 ## Projektvorlagen (6)
 
-Quelle: `project-templates/`
+Quelle: `plugins/project-templates/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ Quelle: `project-templates/`
 
 ## Grammatiken (25)
 
-Quelle: `content-plugins/`
+Quelle: `plugins/content/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ Quelle: `content-plugins/`
 
 ## Snippets (13)
 
-Quelle: `content-plugins/`
+Quelle: `plugins/content/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -158,7 +158,7 @@ Quelle: `content-plugins/`
 
 ## Sprachpakete der Oberfläche (10)
 
-Quelle: `content-plugins/`
+Quelle: `plugins/content/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -175,7 +175,7 @@ Quelle: `content-plugins/`
 
 ## Farbschemata (30)
 
-Quelle: `theme-plugins/`, `textmate-plugins/`
+Quelle: `plugins/themes/`, `plugins/textmate/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|
@@ -212,7 +212,7 @@ Quelle: `theme-plugins/`, `textmate-plugins/`
 
 ## Icon-Pakete (11)
 
-Quelle: `icon-plugins/`
+Quelle: `plugins/icons/`
 
 | Name | ID | Version | Kategorien | Beschreibung |
 |---|---|---|---|---|

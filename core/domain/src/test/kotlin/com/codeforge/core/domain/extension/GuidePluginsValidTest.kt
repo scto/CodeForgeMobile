@@ -7,10 +7,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die Beispiel-Plugins des Plugin-Leitfadens (`examples/guide/`, docs/plugins/beispiele.md) müssen mit den echten Parsern gültig bleiben. */
+/** Die Beispiel-Plugins des Plugin-Leitfadens (`plugins/examples/guide/`, docs/plugins/beispiele.md) müssen mit den echten Parsern gültig bleiben. */
 class GuidePluginsValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "examples/guide") }.first { it.isDirectory }
+        .map { File(it, "plugins/examples/guide") }.first { it.isDirectory }
 
     private fun manifest(name: String) = PluginManifestParser.parse(File(dir, "$name/plugin.json").readText()).getOrThrow()
     private fun files(name: String) = File(dir, name).walkTopDown()

@@ -45,7 +45,7 @@ Vollständiger Graph: [module-graph.md](module-graph.md) (erzeugt mit `python3 s
 | `:core:*` | `common`, `domain`, `data`, `datastore`, `designsystem`, `ui`, `resources` (alle Texte), `navigation`, `testing` |
 | `:feature:*` | je ein Bildschirm-/Funktionsbereich (editor, build, git, settings, terminal, plugins, layoutdesigner …) |
 | `:libs:*` | technische Bausteine: `lsp-client`, `terminal-engine`, `termux-*` (vendored), `plugin-api/-impl`, `ai-client`, `indexing-*`, `template-engine`, … |
-| `:examples:*` | LSP-Beispiel-Plugins (Code-Plugins, Sideload) |
+| `:plugins:examples:*` | LSP-Beispiel-Plugins (Code-Plugins, Sideload) |
 
 ## 3. Bauen und testen
 
@@ -79,7 +79,7 @@ Eigene Plugins schreiben: [Entwickler-Leitfaden](../plugins/entwickler-leitfaden
 
 - Module: `:libs:plugin-api` (öffentliche API, binär eingefroren), `:libs:plugin-impl`, `:libs:plugin-sandbox`,
   `:libs:plugin-ui-api`, `:feature:plugins`, Store in `:feature:settings/store`.
-- Mitgelieferte Code-Plugins: `code-plugins/*` (`./gradlew :code-plugins:packageAll`); Vorlagen: `templates/*`.
+- Mitgelieferte Code-Plugins: `plugins/code/*` (`./gradlew :plugins:code:packageAll`); Vorlagen: `plugins/templates/*`.
 - Sprachserver kommen deklarativ über `contributes.lspServers`; der Resolver (`LspServerResolverImpl.resolveContributed`)
   ersetzt `${home}` und `${pluginDir}`.
 

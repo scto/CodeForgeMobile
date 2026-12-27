@@ -8,13 +8,13 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Plugins mit eingebautem Programm (`tool-plugins/suites/manifests-lsp`, erzeugt von build_spell.py und
+ * Plugins mit eingebautem Programm (`plugins/tools/suites/manifests-lsp`, erzeugt von build_spell.py und
  * build_bintools.py): Manifest gültig, Start über `bin/run.sh`, Store-Installation erlaubt.
  */
 class BundledLspPluginsValidTest {
 
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "tool-plugins/suites/manifests-lsp") }
+        .map { File(it, "plugins/tools/suites/manifests-lsp") }
         .first { it.isDirectory }
 
     private val manifests = dir.listFiles { f -> f.extension == "json" }.orEmpty()

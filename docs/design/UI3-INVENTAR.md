@@ -6,13 +6,13 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | Modul | @Composable | Card | TopAppBar | ListItem | Chips | TextField | Dialog | Color-Literale | Aufwand | Stufe | Stand |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `:app` | 25 | 0 | 3 | 1 | 0 | 0 | 3 | 0 | M | 4 (Shell) | UI3 (Shell, Kopfzeile, Plugin-Fenster, Dialoge) |
-| `:code-plugins:data-viewer` | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | S | Plugins | UI3 |
-| `:code-plugins:gradle-tasks` | 1 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | UI3 |
-| `:code-plugins:ide-showcase` | 13 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | S | Plugins | UI3 |
-| `:code-plugins:markdown-preview` | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | Plugins | UI3 |
-| `:code-plugins:rest-client` | 2 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | S | Plugins | UI3 |
-| `:code-plugins:sqlite-viewer` | 2 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | UI3 |
-| `:code-plugins:string-editor` | 9 | 0 | 0 | 0 | 1 | 4 | 2 | 0 | S | Plugins | UI3 |
+| `:plugins:code:data-viewer` | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | S | Plugins | UI3 |
+| `:plugins:code:gradle-tasks` | 1 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | UI3 |
+| `:plugins:code:ide-showcase` | 13 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | S | Plugins | UI3 |
+| `:plugins:code:markdown-preview` | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | Plugins | UI3 |
+| `:plugins:code:rest-client` | 2 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | S | Plugins | UI3 |
+| `:plugins:code:sqlite-viewer` | 2 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | S | Plugins | UI3 |
+| `:plugins:code:string-editor` | 9 | 0 | 0 | 0 | 1 | 4 | 2 | 0 | S | Plugins | UI3 |
 | `:core:designsystem` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 | UI3 |
 | `:core:ui` | 45 | 0 | 4 | 0 | 1 | 0 | 1 | 3 | M | 1 | UI3 (Settings-Bausteine) |
 | `:feature:agent` | 17 | 8 | 0 | 0 | 2 | 5 | 1 | 0 | M | 2 | UI3 (Panel; Verbindungsdialog teilweise) |
@@ -46,7 +46,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:libs:plugin-ui-api` | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 (API)  | UI3 (ui3-kit per api) |
 | `:libs:theme-kit` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | – (Farben bleiben) | – (Farben bleiben) |
 | `:libs:x2c` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 3 | – (keine Oberfläche, nur Code-Generierung) |
-| `:project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | – |
+| `:plugins/project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | – |
 | `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | UI3 (Sitzungs-Tabs, Drawer, Extra-Tasten-Kacheln, Eingabefeld; Terminal-Text unverändert) |
 | `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | UI3 (CodeForge-Schema als XML-Farben, Formen 8/12/16, Termux-Attribute) |
 | `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | zurückgestellt (ohne UI, siehe Migrationsplan Stufe 5) |

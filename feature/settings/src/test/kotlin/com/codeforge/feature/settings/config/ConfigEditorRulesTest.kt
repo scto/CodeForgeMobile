@@ -24,12 +24,12 @@ class ConfigEditorRulesTest {
         val onlyModified = ConfigEditorRules.sections(defs, text, "", onlyModified = true).flatMap { it.rows }
         assertEquals(listOf("editor/tabSize"), onlyModified.map { it.def.id })
         val search = ConfigEditorRules.sections(defs, text, "wrap", onlyModified = false).flatMap { it.rows }
-        assertEquals(listOf("editor/wordWrap"), search.map { it.def.id })
+        assertEquals(listOf("editor/wordWrap", "editor/wordWrapText"), search.map { it.def.id })
     }
 
     @Test
     fun `title from path`() {
         val def = defs.first { it.id == "editor/stickyScroll" }
-        assertEquals("Sticky Scroll", ConfigEditorRules.title(def))
+        assertEquals("Mitlaufende Kopfzeilen (Klassen, Funktionen)", ConfigEditorRules.title(def))
     }
 }

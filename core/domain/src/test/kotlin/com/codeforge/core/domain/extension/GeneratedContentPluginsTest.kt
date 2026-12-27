@@ -8,7 +8,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * Prüft die von `content-plugins/generate.py` und `icon-plugins/generate.py` erzeugten Pakete mit den echten Parsern.
+ * Prüft die von `plugins/content/generate.py` und `plugins/icons/generate.py` erzeugten Pakete mit den echten Parsern.
  * Ordner per Umgebungsvariable `CF_GENERATED_DIRS` (durch `:` getrennt, jeweils mit `src/<id>/`); ohne Angabe wird übersprungen.
  */
 class GeneratedContentPluginsTest {

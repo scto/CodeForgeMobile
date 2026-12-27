@@ -62,11 +62,11 @@ Zeilen `CfListRow`, Suche `CfSearchField`.
 ## Stufe 5 – Plugins
 
 Plugin-SDK um `plugin-ui-api` + `ui3-kit` erweitern (`build_plugin_sdk.py`, API 6, `make_plugin_templates.py`);
-`templates/code-plugin` und alle `code-plugins/*` auf Kit-Bausteine (eigene Farben raus), Plugin-Fenster in der App
+`plugins/templates/code-plugin` und alle `plugins/code/*` auf Kit-Bausteine (eigene Farben raus), Plugin-Fenster in der App
 (`PluginFullScreen`, `PluginToolWindowSheet`) mit `CfPanelHeader`. Leitfaden veröffentlichen
 (`docs/plugins/oberflaechen-ui3.md` → Doku-Seite), Store-Review-Prüfliste aktivieren.
 
-Stand 2026-12: `code-plugins/*` und Plugin-Fenster sind UI3. **Zurückgestellt:** SDK-Erweiterung um
+Stand 2026-12: `plugins/code/*` und Plugin-Fenster sind UI3. **Zurückgestellt:** SDK-Erweiterung um
 `plugin-ui-api` + `ui3-kit` (API 6). Grund: Die SDK-Vorlagen sind schlanke Kotlin/JVM-Projekte; Oberflächen brauchen
 Android-Bibliothek + Compose (schwerer, langsamer Build im Terminal). Umsetzung als zusätzliche Vorlage „Plugin · Code
 mit Oberfläche“, sobald externe UI-Plugins anstehen; die bestehenden Vorlagen bleiben.

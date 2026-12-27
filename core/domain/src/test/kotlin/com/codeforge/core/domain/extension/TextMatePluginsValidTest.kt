@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Prüft `textmate-plugins/src` und die Vorlage: Manifest, App-Farben und die vom Plugin-Ordner aus aufgelöste TextMate-Datei. */
+/** Prüft `plugins/textmate/src` und die Vorlage: Manifest, App-Farben und die vom Plugin-Ordner aus aufgelöste TextMate-Datei. */
 class TextMatePluginsValidTest {
     private fun root(name: String): File = generateSequence(File("").absoluteFile) { it.parentFile }
         .map { File(it, name) }.first { it.isDirectory }
@@ -29,7 +29,7 @@ class TextMatePluginsValidTest {
 
     @Test
     fun `TextMate-Plugins sind gueltig`() {
-        val folders = root("textmate-plugins/src").listFiles { f -> f.isDirectory }.orEmpty()
+        val folders = root("plugins/textmate/src").listFiles { f -> f.isDirectory }.orEmpty()
         assertEquals(16, folders.size)
         folders.forEach { dir ->
             checkPlugin(dir)
@@ -45,6 +45,6 @@ class TextMatePluginsValidTest {
 
     @Test
     fun `Farbschema-Vorlage verweist auf ein vorhandenes TextMate-Theme`() {
-        checkPlugin(File(root("templates"), "color-theme"))
+        checkPlugin(File(root("plugins/templates"), "color-theme"))
     }
 }

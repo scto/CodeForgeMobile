@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Schreibt die Liste aller mitgelieferten Plugins nach docs/plugins/katalog.md (gleiche Quelle wie der Store).
 
-Aufruf: python3 store-site/catalog_doc.py   (vorher optional ./gradlew :code-plugins:packageAll für die Code-Plugins)
+Aufruf: python3 store-site/catalog_doc.py   (vorher optional ./gradlew :plugins:code:packageAll für die Code-Plugins)
 """
 import sys, tempfile
 from pathlib import Path
@@ -11,17 +11,17 @@ import publish  # noqa: E402
 import taxonomy  # noqa: E402
 
 GROUPS = [
-    ("plugin", "Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store)", "`code-plugins/`"),
-    ("bundle", "Bundles und Sprachpakete", "`tool-plugins/`, `content-plugins/`"),
-    ("lsp", "Sprachserver", "`tool-plugins/`"),
-    ("formatter", "Formatierer", "`tool-plugins/`"),
-    ("tool", "Werkzeuge (PT-Menü)", "`tool-plugins/`"),
-    ("template", "Projektvorlagen", "`project-templates/`"),
-    ("grammar", "Grammatiken", "`content-plugins/`"),
-    ("snippets", "Snippets", "`content-plugins/`"),
-    ("language", "Sprachpakete der Oberfläche", "`content-plugins/`"),
-    ("theme", "Farbschemata", "`theme-plugins/`, `textmate-plugins/`"),
-    ("icons", "Icon-Pakete", "`icon-plugins/`"),
+    ("plugin", "Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store)", "`plugins/code/`"),
+    ("bundle", "Bundles und Sprachpakete", "`plugins/tools/`, `plugins/content/`"),
+    ("lsp", "Sprachserver", "`plugins/tools/`"),
+    ("formatter", "Formatierer", "`plugins/tools/`"),
+    ("tool", "Werkzeuge (PT-Menü)", "`plugins/tools/`"),
+    ("template", "Projektvorlagen", "`plugins/project-templates/`"),
+    ("grammar", "Grammatiken", "`plugins/content/`"),
+    ("snippets", "Snippets", "`plugins/content/`"),
+    ("language", "Sprachpakete der Oberfläche", "`plugins/content/`"),
+    ("theme", "Farbschemata", "`plugins/themes/`, `plugins/textmate/`"),
+    ("icons", "Icon-Pakete", "`plugins/icons/`"),
 ]
 
 

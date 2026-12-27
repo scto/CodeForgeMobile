@@ -1,7 +1,7 @@
 # Language Server in CodeForge Mobile
 
 > **Stand 2026-11:** Der eingebaute Katalog (`LspExtensionCatalog`, `ExtensionsManager`) ist entfernt. Alle Server
-> kommen als Plugins aus dem Store (`tool-plugins/src/com.codeforge.plugin.<name>.lsp`, Bundle
+> kommen als Plugins aus dem Store (`plugins/tools/src/com.codeforge.plugin.<name>.lsp`, Bundle
 > `com.codeforge.plugin.all-lsp-servers.bundle`). Kotlin LS, JDT LS und LemMinX laden ihre Dateien als
 > `requires`-Download mit SHA-256 nach `$PREFIX/opt/plugin-deps/<name>`. Format: `docs/plugins/manifest-referenz.md`.
 > Die Tabelle unten beschreibt die Server; „Quelle“ ist jetzt die `requires`-Angabe des jeweiligen Plugins.

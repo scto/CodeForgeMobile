@@ -7,10 +7,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die Sprach-Suiten (`tool-plugins/suites/manifests`, erzeugt von build_suites.py) müssen mit dem Parser gültig sein. */
+/** Die Sprach-Suiten (`plugins/tools/suites/manifests`, erzeugt von build_suites.py) müssen mit dem Parser gültig sein. */
 class SuitePluginsValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "tool-plugins/suites/manifests") }
+        .map { File(it, "plugins/tools/suites/manifests") }
         .first { it.isDirectory }
 
     private val suites: List<PluginManifest> = dir.listFiles { f -> f.extension == "json" }.orEmpty().sortedBy { it.name }
@@ -57,7 +57,7 @@ class SuitePluginsValidTest {
         }
     }
 
-    // Suiten mit eigenem Sprachserver aus lsp-servers/ (im Plugin): Tree-sitter + TextMate, Formatierung über den
+    // Suiten mit eigenem Sprachserver aus plugins/lsp/ (im Plugin): Tree-sitter + TextMate, Formatierung über den
     // Sprachserver (kein eigener Formatierer), nichts nachzuladen.
     private fun ownServerSuiteComplete(m: PluginManifest) {
         val c = m.contributes

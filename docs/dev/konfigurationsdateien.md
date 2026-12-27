@@ -87,7 +87,7 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 
 ### Beispiel: kmp-lsp (Kotlin/Java/Swift)
 
-Die Zed-Vorlage des Autors (`kmp-lsp-settings.json`) entspricht in CodeForge:
+Die Zed-Vorlage des Autors (`docs/dev/kmp-lsp-zed-settings.json`) entspricht in CodeForge:
 
 ```jsonc
 // ~/.codeforge/lsp.json

@@ -6,10 +6,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die Code-Plugins unter `code-plugins/` müssen mit dem echten Parser gültig sein und API 4 bis CURRENT nutzen. */
+/** Die Code-Plugins unter `plugins/code/` müssen mit dem echten Parser gültig sein und API 4 bis CURRENT nutzen. */
 class CodePluginsValidTest {
     private val dir: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "code-plugins") }.first { it.isDirectory }
+        .map { File(it, "plugins/code") }.first { it.isDirectory }
 
     private val manifests = dir.listFiles { f -> File(f, "plugin.json").isFile }.orEmpty().sortedBy { it.name }
         .associate { it.name to PluginManifestParser.parse(File(it, "plugin.json").readText()).getOrThrow() }

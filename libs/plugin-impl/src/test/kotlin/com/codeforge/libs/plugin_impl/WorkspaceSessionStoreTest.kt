@@ -58,4 +58,15 @@ class WorkspaceSessionStoreTest {
         assertEquals(root.absolutePath, s.primary)
         assertTrue(File(s.file!!).isFile)
     }
+
+    @Test
+    fun deletedFileFallsBackToFolder() = runBlocking {
+        val a = tmp.newFolder("solo")
+        val store = WorkspaceSessionStore(tmp.newFolder("home2"))
+        val s = store.createWorkspace(File(store.defaultDirectory, "gone").path, listOf(a.path)).getOrThrow()
+        File(s.file!!).delete()
+        val after = store.sessionFor(a.path)!!
+        assertNull(after.file)
+        assertEquals(a.absolutePath, after.primary)
+    }
 }

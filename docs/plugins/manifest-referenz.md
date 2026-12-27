@@ -4,7 +4,7 @@ Ein Plugin ist ein ZIP mit `plugin.json` im Wurzelverzeichnis. Es kann **deklara
 und/oder **Code** (`entryPointClass`, `classes.dex`) enthalten. Der Store listet deklarative Plugins und
 Sandbox-Code-Plugins (`"sandbox": true`, isolierter Prozess, siehe `docs/plugins/beispiele.md` Kapitel 10a.1);
 übrige Code-Plugins gibt es nur per Sideload (Store → Installiert → „+“).
-Vorlagen: `templates/`, Anleitung zum Selbermachen: `docs/plugins/entwickler-leitfaden.md`.
+Vorlagen: `plugins/templates/`, Anleitung zum Selbermachen: `docs/plugins/entwickler-leitfaden.md`.
 
 ## Beschreibung (README im Paket)
 
@@ -146,7 +146,7 @@ Datei (`path`); alle Werte sind Bilddateien (PNG, WebP oder JPEG — **kein SVG*
   `~/.termux/colors.properties` (erste Zeile `# codeforge-terminal-theme: <id>`) und lädt das Terminal neu; eine
   eigene, von Hand geschriebene Datei wird vorher nach `~/.termux/backup/` gesichert.
 * Eingebaut sind nur „Termux-Standard“ und „CodeForge“; weitere im Store (Themes → Terminal,
-  `terminal-plugins/`), Autorenvorlage `templates/terminal-theme`.
+  `plugins/terminal/`), Autorenvorlage `plugins/templates/terminal-theme`.
 
 ## App-Funktionen freischalten (`features`)
 
@@ -157,7 +157,7 @@ Datei (`path`); alle Werte sind Bilddateien (PNG, WebP oder JPEG — **kein SVG*
 * Schaltet eingebaute Funktionen frei, deren Code in der App liegt, die aber erst mit Plugin sichtbar sind.
   Bekannt: `debugger` (Haltepunkte, Haltepunkt-Übersicht, Debug-Leiste); unbekannte Werte werden ignoriert.
 * Nur offizielle Plugins: `check_submission.py` lehnt Einreichungen mit `features` ab. Plugin:
-  `com.codeforge.plugin.debugger.feature` (`tool-plugins/generate.py`, Store-Kategorie Code-Tools → Debugger).
+  `com.codeforge.plugin.debugger.feature` (`plugins/tools/generate.py`, Store-Kategorie Code-Tools → Debugger).
 
 ## Sprachpakete (`languagePacks`)
 
@@ -402,7 +402,7 @@ allen Flächen und TextMate-Farben des Editors), Editor-Einstellungen und die Re
   Festlegung, sodass die Standardreihenfolge gilt.
 * Anwenden: Einstellungen → Erscheinungsbild → Werkbank-Stil. Der aktive Stil steht danach in
   `settings.json → workbench.style`. Rein deklarativ, keine Berechtigung nötig.
-* Beispiele: `style-plugins/` (VS Code, Android Studio).
+* Beispiele: `plugins/styles/` (VS Code, Android Studio).
 
 ## Projektvorlagen (`projectTemplates`)
 
@@ -416,7 +416,7 @@ allen Flächen und TextMate-Farben des Editors), Editor-Einstellungen und die Re
 * `path` ist ein Ordner mit Ebenen, die nacheinander kopiert werden (spätere überschreiben): `common/`, `kotlin/`|`java/`, `kts/`|`groovy/`, Kombination wie `kotlin-kts/`.
 * Platzhalter in Pfaden und Textdateien: `{{projectName}}`, `{{packageName}}`, `{{packagePath}}`, `{{packageJni}}` (Package als JNI-Symbolteil, z. B. `com_example_app`), `{{minSdk}}`; unbekannte bleiben stehen. Dreifach geklammert (`{{{packageName}}}`) bleibt der Platzhalter als `{{packageName}}` stehen (für Vorlagen, die selbst Vorlagen erzeugen). Endet ein Datei- oder Ordnername auf `.tpl`, wird die Endung entfernt (`run.sh.tpl` → `run.sh`, `libs/sdk.jar.tpl` → `libs/sdk.jar`) – so bleibt die Vorlage für die Store-Prüfung deklarativ. Binärdateien (kein gültiges UTF-8 oder mit NUL-Byte, > 1 MiB) werden unverändert kopiert. Pfade, die aus dem Projekt herausführen, brechen die Erzeugung ab.
 * Fehlen `gradlew` oder `gradle/libs.versions.toml`, kommen Wrapper bzw. Version Catalog der App dazu. Danach optional `git init` mit erstem Commit.
-* Aus der Vorlage wird nichts ausgeführt; Store-tauglich (deklarativ). Vorlage für Autoren: `templates/project-template`, Beispiele: `project-templates/src`.
+* Aus der Vorlage wird nichts ausgeführt; Store-tauglich (deklarativ). Vorlage für Autoren: `plugins/templates/project-template`, Beispiele: `plugins/project-templates/src`.
 
 ## Formatierer (`formatters`)
 
@@ -467,7 +467,7 @@ allen Flächen und TextMate-Farben des Editors), Editor-Einstellungen und die Re
 * Erscheinen im **PT**-Dropdown im Kopf des Dateibaums (links neben ⋮). Ein Tipp öffnet bei `prompt`/`confirm` einen Dialog, prüft `requires` und startet dann `command` im Projektordner; die Ausgabe erscheint live in einem Dialog. Danach wird der Dateibaum aktualisiert.
 * `command` läuft **ohne Shell** (jedes Element = ein Argument; `${input}` kann also keine Befehle einschleusen). Platzhalter: `${projectDir}`, `${pluginDir}`, `${home}`, `${input}`. `timeoutSeconds` 1..900 (Standard 120).
 * Werkzeuge führen Programme/Skripte aus: Berechtigung `shell` ist Pflicht. Installation per Sideload oder (zum Testen) über die Store-Kategorie **`tool`** („Code-Tools“): `installFromFile(declarativeOnly = true, allowTools = true)` erlaubt `tools` und Skripte wie `.py`, lehnt aber weiter `entryPointClass`, `.dex/.jar/.so/.apk/.class/.aar` und `.sh` ab. Die App zeigt vor der Installation einen Bestätigungsdialog. Eine spätere, strengere Lösung (Signatur/Review) ist offen.
-* Fertige Werkzeuge: `tool-plugins/` (VS-Code-Import, AndroidX, Version Catalog, unbenutzte Ressourcen, Formatieren, .gitignore, LICENSE, Aufräumen).
+* Fertige Werkzeuge: `plugins/tools/` (VS-Code-Import, AndroidX, Version Catalog, unbenutzte Ressourcen, Formatieren, .gitignore, LICENSE, Aufräumen).
 
 ## Code-Plugins: Befehle, Menüs, Ereignisse (API v2)
 

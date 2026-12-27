@@ -13,13 +13,13 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/** Erzeugt Projekte aus den echten Plugin-Vorlagen unter `project-templates/src`. */
+/** Erzeugt Projekte aus den echten Plugin-Vorlagen unter `plugins/project-templates/src`. */
 class PluginTemplateGeneratorTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private val repoRoot = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "project-templates").isDirectory }
+    private val repoRoot = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "plugins/project-templates").isDirectory }
     private val assets = File(repoRoot, "libs/template-engine/src/main/assets")
     private val generator = PluginTemplateGenerator(DirectoryAssetSource(assets))
 
@@ -37,7 +37,7 @@ class PluginTemplateGeneratorTest {
     )
 
     private fun generateAll(): List<File> {
-        val src = File(repoRoot, "project-templates/src")
+        val src = File(repoRoot, "plugins/project-templates/src")
         return src.listFiles().orEmpty().filter { File(it, "plugin.json").isFile }.flatMap { plugin ->
             val manifest = PluginManifestParser.parse(File(plugin, "plugin.json").readText()).getOrThrow()
             manifest.contributes.projectTemplates.filterNot { it.isFlutter }.flatMap { t ->
@@ -81,7 +81,7 @@ class PluginTemplateGeneratorTest {
 
     @Test
     fun flutterTemplatesGenerate() {
-        val src = File(repoRoot, "project-templates/src")
+        val src = File(repoRoot, "plugins/project-templates/src")
         val flutter = src.listFiles().orEmpty().filter { it.name.startsWith("com.codeforge.plugin.flutter-") }
         assertEquals(7, flutter.size)
         flutter.forEach { dir ->
@@ -137,7 +137,7 @@ class PluginTemplateGeneratorTest {
 
     @Test
     fun pluginAuthorTemplatesPack() {
-        val src = File(repoRoot, "project-templates/src")
+        val src = File(repoRoot, "plugins/project-templates/src")
         val authors = src.listFiles().orEmpty().filter { it.name.startsWith("com.codeforge.plugin.plugin-") }
         assertEquals(14, authors.size)
         authors.forEach { dir ->
@@ -170,7 +170,7 @@ class PluginTemplateGeneratorTest {
 
     @Test
     fun builtinsMatchBundledList() {
-        val src = File(repoRoot, "project-templates/src")
+        val src = File(repoRoot, "plugins/project-templates/src")
         val bundled = src.listFiles().orEmpty().map { it.name }.filter { it.startsWith("com.codeforge.plugin.android-") }.sorted()
         assertEquals(BuiltinTemplates.IDS.sorted(), bundled)
         for (id in BuiltinTemplates.IDS) {
@@ -183,7 +183,7 @@ class PluginTemplateGeneratorTest {
 
     @Test
     fun nativeTemplateUsesJniSymbol() {
-        val src = File(repoRoot, "project-templates/src/com.codeforge.plugin.android-native-cpp.template/template")
+        val src = File(repoRoot, "plugins/project-templates/src/com.codeforge.plugin.android-native-cpp.template/template")
         val out = tmp.newFolder("cpp")
         generator.generate(request(ProjectLanguage.KOTLIN, true, "X").copy(packageName = "com.my_app.demo"), src, out)
         val cpp = out.walkTopDown().first { it.extension == "cpp" }.readText()

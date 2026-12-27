@@ -23,7 +23,7 @@ description: Modulstruktur, Schichten, MVI-Muster, DI und Datenfluss von CodeFor
 :libs:*                  Engines ohne Screens: terminal-engine (codeforge-env, SDK/Pakete), lsp-client,
                          gradle-tooling-bridge (Gradle/Flutter), plugin-api/-impl/-sandbox, ai-client, theme-kit,
                          command-palette-*, indexing-*, termux-*, template-engine, …
-:code-plugins:*          mitgelieferte Code-Plugins; :templates:code-plugin Vorlage
+:plugins:code:*          mitgelieferte Code-Plugins; :plugins:templates:code-plugin Vorlage
 ```
 
 Abhängigkeiten: `feature → core:domain/ui/designsystem/resources`; `libs` kennen keine Features.

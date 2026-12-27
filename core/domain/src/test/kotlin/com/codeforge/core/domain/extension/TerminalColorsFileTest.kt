@@ -26,7 +26,7 @@ class TerminalColorsFileTest {
 
     @Test
     fun storePluginsAreValid() {
-        val root = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "terminal-plugins/src") }.first { it.isDirectory }
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "plugins/terminal/src") }.first { it.isDirectory }
         val dirs = root.listFiles().orEmpty().filter { it.name.endsWith(".terminal") }
         assertEquals(10, dirs.size)
         dirs.forEach { dir ->

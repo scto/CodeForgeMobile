@@ -33,7 +33,7 @@ def kept_prefixes():
 def main():
     kept = kept_prefixes()
     missing = {}
-    for kt in sorted((ROOT / "code-plugins").glob("*/src/main/**/*.kt")):
+    for kt in sorted((ROOT / "plugins/code").glob("*/src/main/**/*.kt")):
         for imp in IMPORT.findall(kt.read_text()):
             if imp.startswith(PLATFORM) or imp.startswith(OWN):
                 continue

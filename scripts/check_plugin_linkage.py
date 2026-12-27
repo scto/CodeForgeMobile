@@ -74,7 +74,7 @@ def has_member(model, cls: str, name: str) -> bool:
 
 def main() -> int:
     dex_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "app/build/intermediates/dex/release/minifyReleaseWithR8"
-    zips = [Path(p) for p in sys.argv[2:]] or sorted((ROOT / "code-plugins/out").glob("*/*.zip"))
+    zips = [Path(p) for p in sys.argv[2:]] or sorted((ROOT / "plugins/code/out").glob("*/*.zip"))
     if not any(dex_dir.glob("*.dex")):
         sys.exit(f"Kein App-Dex unter {dex_dir} – erst ./gradlew :app:minifyReleaseWithR8")
     model = app_model(dex_dir)

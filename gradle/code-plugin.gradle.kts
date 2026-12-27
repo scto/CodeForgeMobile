@@ -1,5 +1,5 @@
 /**
- * Gemeinsames Packen aller Code-Plugins (`code-plugins/`, Beispiele, Vorlage) per
+ * Gemeinsames Packen aller Code-Plugins (`plugins/code/`, Beispiele, Vorlage) per
  * `apply(from = rootProject.file("gradle/code-plugin.gradle.kts"))`.
  *
  * Unterstützt Android-Library-Module (Compose möglich) und reine Kotlin-Module. Gedext werden nur die eigenen Klassen:
@@ -8,7 +8,7 @@
  * EC-Schlüssel (PEM) zeigt – signature.json.
  *
  * Anpassbar über Eigenschaften, die vor dem `apply` gesetzt werden:
- * - `extra["pluginOutDir"]`: Ausgabeordner relativ zum Projekt (Standard `code-plugins/out/<modul>`).
+ * - `extra["pluginOutDir"]`: Ausgabeordner relativ zum Projekt (Standard `plugins/code/out/<modul>`).
  * - `extra["pluginArchiveName"]`: Dateiname des ZIP (Standard `<plugin-id>.zip`).
  * - `extra["pluginUnpackedCopy"] = true`: zusätzlich plugin.json und classes.dex entpackt neben das ZIP legen.
  *
@@ -31,7 +31,7 @@ val kotlinClasses = layout.buildDirectory.dir(
 val dexDir = layout.buildDirectory.dir("plugin-dex")
 val stageDir = layout.buildDirectory.dir("plugin-stage")
 val outDir = rootProject.layout.projectDirectory.dir(
-    (findProperty("pluginOutDir") as? String) ?: "code-plugins/out/${project.name}",
+    (findProperty("pluginOutDir") as? String) ?: "plugins/code/out/${project.name}",
 )
 val archiveName = (findProperty("pluginArchiveName") as? String) ?: "$pluginId.zip"
 val unpackedCopy = findProperty("pluginUnpackedCopy") == true

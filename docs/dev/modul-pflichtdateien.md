@@ -6,7 +6,7 @@ Stand: 2026-10-07. Nicht gebaut (kein Gradle/Android-SDK); XML wohlgeformt (xmll
 
 Alle 43 Module aus `settings.gradle.kts` haben jetzt `build.gradle.kts` und `.gitignore` (`/build`).
 Android-Module (App + Bibliotheken) zusätzlich `src/main/AndroidManifest.xml`, `consumer-rules.pro`, `proguard-rules.pro`.
-Reine JVM-Module (`:libs:*-api`, `:libs:code-tools`, `:examples:*`) brauchen kein Manifest und keine Proguard-Dateien.
+Reine JVM-Module (`:libs:*-api`, `:libs:code-tools`, `:plugins:examples:*`) brauchen kein Manifest und keine Proguard-Dateien.
 
 * Die Convention-Plugins verdrahten `consumer-rules.pro` immer (`consumerProguardFiles`), `proguard-rules.pro` nur, wenn die Datei existiert.
 * Neu angelegte Manifeste (leer, Namespace steht in Gradle): `:feature:dependencyupdates`, `:libs:indexing-impl`, `:libs:dependency-updater-impl`, `:libs:termux-emulator`.

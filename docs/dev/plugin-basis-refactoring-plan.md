@@ -86,7 +86,7 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
 - **3b – Werkbank-Stile als Plugins (erledigt):** `contributes.workbenchStyles` bündelt Farbschema (alle Flächen +
   TextMate-Theme), Icon-Theme, Editor-Einstellungen (Schrift, Größe, Zeilenabstand, Cursor, Zeilennummern, Minimap …)
   und Rail-Anordnung. Anwenden unter Einstellungen → Erscheinungsbild → Werkbank-Stil; der aktive Stil steht in
-  `settings.json → workbench.style`. Mitgeliefert (Store): „VS Code“ und „Android Studio“ (`style-plugins/`).
+  `settings.json → workbench.style`. Mitgeliefert (Store): „VS Code“ und „Android Studio“ (`plugins/styles/`).
 - **3c – Editor als Beitrag:** `EditorProvider` (API 9) mit Sora als Standard. Der zweite Editor aus
   `scto/xedit-app` wird zuerst fest eingebaut und umschaltbar (eigene Module, UI3-Design), mit Hover und
   Inlay-Hinweisen wie in Sora; später lässt er sich in ein Plugin verschieben. Editor-Ereignisse (Öffnen, Ändern,
@@ -116,7 +116,7 @@ kann (z. B. wie VS Code oder Android Studio), und ein Editor mit vollständigen 
 eine Datei oder ein Beitrag, der Bereiche anordnet. Das Theme-Modul bleibt die Standardimplementierung.
 
 **Phase 5: Werkbank für Community-Plugins.**
-Plugin-SDK, Vorlagen (`project-templates/`), Prüfung im Store und Leitfaden für externe Entwickler. Die Standard-Plugins
+Plugin-SDK, Vorlagen (`plugins/project-templates/`), Prüfung im Store und Leitfaden für externe Entwickler. Die Standard-Plugins
 werden über dieselben Schnittstellen gebaut wie externe Plugins.
 
 **Phase 6: Aufräumen.**
@@ -143,7 +143,7 @@ stabilisieren, Kompatibilität der API-Stufen prüfen.
 | 2 | ✅ Eingebaute Panels sind Ansichtsbeiträge des Hosts (`BuiltinWorkbenchViews`, `contentId = builtin:<id>`); die Rail entsteht aus `WorkbenchPoints.VIEW` (RAIL) plus Seitenleisten der API 5 (`WorkbenchRail`), angeordnet nach dem Layout (`workbench` in settings.json/workspace.json, Vorlagen aus `WorkbenchPoints.LAYOUT`). Plugin-Ansichten mit `BOTTOM_PANEL` werden Reiter im unteren Panel (Inhalt: Werkzeugfenster mit `contentId`). Aktionen mit `EDITOR_TOOLBAR` landen im Plugin-Menü der Editor-Leiste. Panel-Köpfe und Statusleiste bleiben vorerst ohne Beiträge. |
 | 3 | ✅ 3a Inlay/Hover, 3b Werkbank-Stile, 3c xedit eingebaut und umschaltbar, eingebaute `EditorProvider`, Plugin-Editoren mit eigener Ansicht und „Öffnen mit …“ (Hex-Editor). xedit bleibt eingebaut (Begründung oben). |
 | 4 | ✅ Farbschemata aus `WorkbenchPoints.THEME` erscheinen in der Theme-Auswahl (`WorkbenchThemes` → `ExtensionThemeRepository`); Layout-Vorlagen aus `WorkbenchPoints.LAYOUT` (Phase 2). Typografie (`fontScale`, `fontFamily`, `headingWeight`) und Formen (Radien je Stufe) kommen aus Farbschema-Dateien (`typography`, `shapes`) und `ThemeContribution` (API 9); `CodeForgeTheme` legt sie über die Vorgaben der Dichte (`withExtension`). |
-| 5 | ✅ SDK enthält die Werkbank-Typen; Beispiel `docs/plugins/beispiel-werkbank/`, Leitfaden-Abschnitt. Projektvorlage „Plugin · Werkbank (API 9)“ (`project-templates`, `code-workbench`: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, Layout, Ereignisse, getestete Logik). Store-Prüfung (`check_submission.py`): API 2–9, bekannte Berechtigungen, Hinweise zu sensiblen Berechtigungen, Werkbank-Stilen und Theme-Werten. Werkbank-Code-Plugins bleiben Sideload (Store nur Sandbox). |
+| 5 | ✅ SDK enthält die Werkbank-Typen; Beispiel `docs/plugins/beispiel-werkbank/`, Leitfaden-Abschnitt. Projektvorlage „Plugin · Werkbank (API 9)“ (`plugins/project-templates`, `code-workbench`: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, Layout, Ereignisse, getestete Logik). Store-Prüfung (`check_submission.py`): API 2–9, bekannte Berechtigungen, Hinweise zu sensiblen Berechtigungen, Werkbank-Stilen und Theme-Werten. Werkbank-Code-Plugins bleiben Sideload (Store nur Sandbox). |
 | 6 | ✅ API-Absicherung: `apiCheck`/`apiDump` für `:libs:plugin-api` und `:libs:plugin-ui-api` wieder aktiv (AGP 9 hatte die Aufgaben stillgelegt; jetzt auf dem Release-JAR registriert), `.api`-Dateien auf Stand API 9 (nur additiv, `DefaultImpls` erhalten), Prüfung bei jedem Push. API-Stufen: `PluginPermissions.SINCE_API` je Berechtigung, Parser lehnt Berechtigungen ab API 9 bei zu niedriger `apiVersion` ab (ältere Plugins unverändert), eigene Plugins streng per Test. Kern-Tests (`core:domain`, `plugin-impl`, `lsp-client`) laufen bei jedem Push. Feature→Feature: nur `settings → plugins` (Store nutzt Plugin-Bausteine, erlaubt). Editor-Auswahl über `EditorProvider` („Öffnen mit …“, Vorrang). |
 
 ## 7. Nächster Schritt (ursprünglich)

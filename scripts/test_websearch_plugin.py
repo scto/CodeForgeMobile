@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Tests für examples/web-search-plugin/websearch.py ohne Netz (Parser, Text, Adressprüfung)."""
+"""Tests für plugins/examples/web-search-plugin/websearch.py ohne Netz (Parser, Text, Adressprüfung)."""
 import importlib.util
 import pathlib
 import sys
 
 sys.dont_write_bytecode = True  # kein __pycache__ im Plugin-Ordner (würde sonst mit gepackt)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("websearch", ROOT / "examples/web-search-plugin/websearch.py")
+spec = importlib.util.spec_from_file_location("websearch", ROOT / "plugins/examples/web-search-plugin/websearch.py")
 ws = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ws)
 

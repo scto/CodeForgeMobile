@@ -6,81 +6,81 @@
 <rect x="32" y="96" width="12" height="12" rx="2" fill="#e8590c"/>
 <text x="50" y="107" font-size="12" fill="#1e1e1e">app</text>
 <rect x="89.6" y="96" width="12" height="12" rx="2" fill="#1c7ed6"/>
-<text x="107.6" y="107" font-size="12" fill="#1e1e1e">code-plugins/adb-wireless</text>
+<text x="107.6" y="107" font-size="12" fill="#1e1e1e">plugins/code/adb-wireless</text>
 <rect x="305.6" y="96" width="12" height="12" rx="2" fill="#2f9e44"/>
-<text x="323.6" y="107" font-size="12" fill="#1e1e1e">code-plugins/arb-editor</text>
+<text x="323.6" y="107" font-size="12" fill="#1e1e1e">plugins/code/arb-editor</text>
 <rect x="507.2" y="96" width="12" height="12" rx="2" fill="#ae3ec9"/>
-<text x="525.2" y="107" font-size="12" fill="#1e1e1e">code-plugins/archive-viewer</text>
+<text x="525.2" y="107" font-size="12" fill="#1e1e1e">plugins/code/archive-viewer</text>
 <rect x="737.6" y="96" width="12" height="12" rx="2" fill="#f59f00"/>
-<text x="755.6" y="107" font-size="12" fill="#1e1e1e">code-plugins/bookmarks</text>
+<text x="755.6" y="107" font-size="12" fill="#1e1e1e">plugins/code/bookmarks</text>
 <rect x="932" y="96" width="12" height="12" rx="2" fill="#0c8599"/>
-<text x="950" y="107" font-size="12" fill="#1e1e1e">code-plugins/composable-map</text>
+<text x="950" y="107" font-size="12" fill="#1e1e1e">plugins/code/composable-map</text>
 <rect x="32" y="118" width="12" height="12" rx="2" fill="#d6336c"/>
-<text x="50" y="129" font-size="12" fill="#1e1e1e">code-plugins/conventional-commits</text>
+<text x="50" y="129" font-size="12" fill="#1e1e1e">plugins/code/conventional-commits</text>
 <rect x="305.6" y="118" width="12" height="12" rx="2" fill="#5c7cfa"/>
-<text x="323.6" y="129" font-size="12" fill="#1e1e1e">code-plugins/data-viewer</text>
+<text x="323.6" y="129" font-size="12" fill="#1e1e1e">plugins/code/data-viewer</text>
 <rect x="514.4" y="118" width="12" height="12" rx="2" fill="#74b816"/>
-<text x="532.4" y="129" font-size="12" fill="#1e1e1e">code-plugins/drawio-editor</text>
+<text x="532.4" y="129" font-size="12" fill="#1e1e1e">plugins/code/drawio-editor</text>
 <rect x="737.6" y="118" width="12" height="12" rx="2" fill="#868e96"/>
-<text x="755.6" y="129" font-size="12" fill="#1e1e1e">code-plugins/flutter-generators</text>
+<text x="755.6" y="129" font-size="12" fill="#1e1e1e">plugins/code/flutter-generators</text>
 <rect x="996.8" y="118" width="12" height="12" rx="2" fill="#e8590c"/>
-<text x="1014.8" y="129" font-size="12" fill="#1e1e1e">code-plugins/git-file-history</text>
+<text x="1014.8" y="129" font-size="12" fill="#1e1e1e">plugins/code/git-file-history</text>
 <rect x="1241.6" y="118" width="12" height="12" rx="2" fill="#1c7ed6"/>
-<text x="1259.6" y="129" font-size="12" fill="#1e1e1e">code-plugins/git-graph</text>
+<text x="1259.6" y="129" font-size="12" fill="#1e1e1e">plugins/code/git-graph</text>
 <rect x="32" y="140" width="12" height="12" rx="2" fill="#2f9e44"/>
-<text x="50" y="151" font-size="12" fill="#1e1e1e">code-plugins/github-actions</text>
+<text x="50" y="151" font-size="12" fill="#1e1e1e">plugins/code/github-actions</text>
 <rect x="262.4" y="140" width="12" height="12" rx="2" fill="#ae3ec9"/>
-<text x="280.4" y="151" font-size="12" fill="#1e1e1e">code-plugins/github-prs</text>
+<text x="280.4" y="151" font-size="12" fill="#1e1e1e">plugins/code/github-prs</text>
 <rect x="464" y="140" width="12" height="12" rx="2" fill="#f59f00"/>
-<text x="482" y="151" font-size="12" fill="#1e1e1e">code-plugins/gitlens</text>
+<text x="482" y="151" font-size="12" fill="#1e1e1e">plugins/code/gitlens</text>
 <rect x="644" y="140" width="12" height="12" rx="2" fill="#0c8599"/>
-<text x="662" y="151" font-size="12" fill="#1e1e1e">code-plugins/gradle-tasks</text>
+<text x="662" y="151" font-size="12" fill="#1e1e1e">plugins/code/gradle-tasks</text>
 <rect x="860" y="140" width="12" height="12" rx="2" fill="#d6336c"/>
-<text x="878" y="151" font-size="12" fill="#1e1e1e">code-plugins/hex-editor</text>
+<text x="878" y="151" font-size="12" fill="#1e1e1e">plugins/code/hex-editor</text>
 <rect x="1061.6" y="140" width="12" height="12" rx="2" fill="#5c7cfa"/>
-<text x="1079.6" y="151" font-size="12" fill="#1e1e1e">code-plugins/ide-showcase</text>
+<text x="1079.6" y="151" font-size="12" fill="#1e1e1e">plugins/code/ide-showcase</text>
 <rect x="32" y="162" width="12" height="12" rx="2" fill="#74b816"/>
-<text x="50" y="173" font-size="12" fill="#1e1e1e">code-plugins/image-gallery</text>
+<text x="50" y="173" font-size="12" fill="#1e1e1e">plugins/code/image-gallery</text>
 <rect x="255.2" y="162" width="12" height="12" rx="2" fill="#868e96"/>
-<text x="273.2" y="173" font-size="12" fill="#1e1e1e">code-plugins/json-to-code</text>
+<text x="273.2" y="173" font-size="12" fill="#1e1e1e">plugins/code/json-to-code</text>
 <rect x="471.2" y="162" width="12" height="12" rx="2" fill="#e8590c"/>
-<text x="489.2" y="173" font-size="12" fill="#1e1e1e">code-plugins/lint-reports</text>
+<text x="489.2" y="173" font-size="12" fill="#1e1e1e">plugins/code/lint-reports</text>
 <rect x="687.2" y="162" width="12" height="12" rx="2" fill="#1c7ed6"/>
-<text x="705.2" y="173" font-size="12" fill="#1e1e1e">code-plugins/local-history</text>
+<text x="705.2" y="173" font-size="12" fill="#1e1e1e">plugins/code/local-history</text>
 <rect x="910.4" y="162" width="12" height="12" rx="2" fill="#2f9e44"/>
-<text x="928.4" y="173" font-size="12" fill="#1e1e1e">code-plugins/markdown-preview</text>
+<text x="928.4" y="173" font-size="12" fill="#1e1e1e">plugins/code/markdown-preview</text>
 <rect x="1155.2" y="162" width="12" height="12" rx="2" fill="#ae3ec9"/>
-<text x="1173.2" y="173" font-size="12" fill="#1e1e1e">code-plugins/media-viewer</text>
+<text x="1173.2" y="173" font-size="12" fill="#1e1e1e">plugins/code/media-viewer</text>
 <rect x="32" y="184" width="12" height="12" rx="2" fill="#f59f00"/>
-<text x="50" y="195" font-size="12" fill="#1e1e1e">code-plugins/mermaid-preview</text>
+<text x="50" y="195" font-size="12" fill="#1e1e1e">plugins/code/mermaid-preview</text>
 <rect x="269.6" y="184" width="12" height="12" rx="2" fill="#0c8599"/>
-<text x="287.6" y="195" font-size="12" fill="#1e1e1e">code-plugins/office-viewer</text>
+<text x="287.6" y="195" font-size="12" fill="#1e1e1e">plugins/code/office-viewer</text>
 <rect x="492.8" y="184" width="12" height="12" rx="2" fill="#d6336c"/>
-<text x="510.8" y="195" font-size="12" fill="#1e1e1e">code-plugins/partial-diff</text>
+<text x="510.8" y="195" font-size="12" fill="#1e1e1e">plugins/code/partial-diff</text>
 <rect x="708.8" y="184" width="12" height="12" rx="2" fill="#5c7cfa"/>
-<text x="726.8" y="195" font-size="12" fill="#1e1e1e">code-plugins/paste-image</text>
+<text x="726.8" y="195" font-size="12" fill="#1e1e1e">plugins/code/paste-image</text>
 <rect x="917.6" y="184" width="12" height="12" rx="2" fill="#74b816"/>
-<text x="935.6" y="195" font-size="12" fill="#1e1e1e">code-plugins/pdf-viewer</text>
+<text x="935.6" y="195" font-size="12" fill="#1e1e1e">plugins/code/pdf-viewer</text>
 <rect x="1119.2" y="184" width="12" height="12" rx="2" fill="#868e96"/>
-<text x="1137.2" y="195" font-size="12" fill="#1e1e1e">code-plugins/plantuml-preview</text>
+<text x="1137.2" y="195" font-size="12" fill="#1e1e1e">plugins/code/plantuml-preview</text>
 <rect x="32" y="206" width="12" height="12" rx="2" fill="#e8590c"/>
-<text x="50" y="217" font-size="12" fill="#1e1e1e">code-plugins/project-manager</text>
+<text x="50" y="217" font-size="12" fill="#1e1e1e">plugins/code/project-manager</text>
 <rect x="269.6" y="206" width="12" height="12" rx="2" fill="#1c7ed6"/>
-<text x="287.6" y="217" font-size="12" fill="#1e1e1e">code-plugins/pubspec-assist</text>
+<text x="287.6" y="217" font-size="12" fill="#1e1e1e">plugins/code/pubspec-assist</text>
 <rect x="500.0" y="206" width="12" height="12" rx="2" fill="#2f9e44"/>
-<text x="518" y="217" font-size="12" fill="#1e1e1e">code-plugins/regex-tester</text>
+<text x="518" y="217" font-size="12" fill="#1e1e1e">plugins/code/regex-tester</text>
 <rect x="716" y="206" width="12" height="12" rx="2" fill="#ae3ec9"/>
-<text x="734" y="217" font-size="12" fill="#1e1e1e">code-plugins/rest-client</text>
+<text x="734" y="217" font-size="12" fill="#1e1e1e">plugins/code/rest-client</text>
 <rect x="924.8" y="206" width="12" height="12" rx="2" fill="#f59f00"/>
-<text x="942.8" y="217" font-size="12" fill="#1e1e1e">code-plugins/sqlite-viewer</text>
+<text x="942.8" y="217" font-size="12" fill="#1e1e1e">plugins/code/sqlite-viewer</text>
 <rect x="1148" y="206" width="12" height="12" rx="2" fill="#0c8599"/>
-<text x="1166" y="217" font-size="12" fill="#1e1e1e">code-plugins/string-editor</text>
+<text x="1166" y="217" font-size="12" fill="#1e1e1e">plugins/code/string-editor</text>
 <rect x="32" y="228" width="12" height="12" rx="2" fill="#d6336c"/>
-<text x="50" y="239" font-size="12" fill="#1e1e1e">code-plugins/svg-tools</text>
+<text x="50" y="239" font-size="12" fill="#1e1e1e">plugins/code/svg-tools</text>
 <rect x="226.4" y="228" width="12" height="12" rx="2" fill="#5c7cfa"/>
-<text x="244.4" y="239" font-size="12" fill="#1e1e1e">code-plugins/todo-tree</text>
+<text x="244.4" y="239" font-size="12" fill="#1e1e1e">plugins/code/todo-tree</text>
 <rect x="420.8" y="228" width="12" height="12" rx="2" fill="#74b816"/>
-<text x="438.8" y="239" font-size="12" fill="#1e1e1e">code-plugins/web-preview</text>
+<text x="438.8" y="239" font-size="12" fill="#1e1e1e">plugins/code/web-preview</text>
 <rect x="629.6" y="228" width="12" height="12" rx="2" fill="#868e96"/>
 <text x="647.6" y="239" font-size="12" fill="#1e1e1e">core/designsystem</text>
 <rect x="788" y="228" width="12" height="12" rx="2" fill="#e8590c"/>
@@ -144,7 +144,7 @@
 <rect x="456.8" y="338" width="12" height="12" rx="2" fill="#868e96"/>
 <text x="474.8" y="349" font-size="12" fill="#1e1e1e">libs/ui3-kit</text>
 <rect x="579.2" y="338" width="12" height="12" rx="2" fill="#e8590c"/>
-<text x="597.2" y="349" font-size="12" fill="#1e1e1e">project-templates</text>
+<text x="597.2" y="349" font-size="12" fill="#1e1e1e">plugins/project-templates</text>
 <path d="M537.2,382 C636.2,382 636.2,438 735.2,438" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
 <path d="M537.2,382 C636.2,382 636.2,382 735.2,382" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>
 <path d="M903.2,382 C998.6,382 998.6,382 1094,382" fill="none" stroke="#9a9aa0" stroke-opacity="0.6" stroke-width="1.2"/>

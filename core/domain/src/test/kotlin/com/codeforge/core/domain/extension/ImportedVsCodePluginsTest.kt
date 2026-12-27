@@ -6,7 +6,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * Prüft Plugins, die `tool-plugins/scripts/vscode_import.py` aus echten Extensions erzeugt hat, mit den Parsern der App.
+ * Prüft Plugins, die `plugins/tools/scripts/vscode_import.py` aus echten Extensions erzeugt hat, mit den Parsern der App.
  * Nur mit `CF_IMPORTED_SAMPLE=<…/cf-plugin-out>` (sonst übersprungen).
  */
 class ImportedVsCodePluginsTest {

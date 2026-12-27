@@ -37,8 +37,8 @@ flowchart LR
 | `:core:domain` (`extension`) | Manifest-Modell, `PluginApiVersion`, `PluginPermissions`, Beitragstypen. |
 | `:feature:plugins` | Plugin-Verwaltung (Liste, Problem-Marker, Dialoge, Einstellungsseiten aus dem Manifest). |
 | `:feature:settings/store` | Store in der App (Vollansicht und Seitenleiste „Plugins“), Installer inkl. Voraussetzungen. |
-| `code-plugins/*` | Mitgelieferte Code-Plugins (IDE-Werkzeugkasten, String-Editor, REST-Client, SQLite-, Daten-Viewer, Markdown-Vorschau, Gradle-Tasks, Text-Tools …). |
-| `templates/*`, `project-templates` | Vorlagen je Plugin-Art; in der App als „Plugin · …“-Projektvorlagen. |
+| `plugins/code/*` | Mitgelieferte Code-Plugins (IDE-Werkzeugkasten, String-Editor, REST-Client, SQLite-, Daten-Viewer, Markdown-Vorschau, Gradle-Tasks, Text-Tools …). |
+| `plugins/templates/*`, `plugins/project-templates` | Vorlagen je Plugin-Art; in der App als „Plugin · …“-Projektvorlagen. |
 | `store-site/` | Web-Store und Katalog (`store.json`), Repo `scto/codeforge-store`. |
 
 ## Drei Vertrauensstufen

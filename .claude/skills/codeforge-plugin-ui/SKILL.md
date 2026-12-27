@@ -1,6 +1,6 @@
 ---
 name: codeforge-plugin-ui
-description: Oberflächen von Plugins und Werkzeugen (PluginPanel, Plugin-Fenster, deklarative Einstellungsseiten, mitgelieferte code-plugins) im UI3-Stil und der Leitfaden für externe Plugin-Entwickler. Laden bei Arbeit an libs/plugin-ui-api, code-plugins/*, templates/code-plugin, Plugin-SDK oder Plugin-Dokumentation.
+description: Oberflächen von Plugins und Werkzeugen (PluginPanel, Plugin-Fenster, deklarative Einstellungsseiten, mitgelieferte plugins/code) im UI3-Stil und der Leitfaden für externe Plugin-Entwickler. Laden bei Arbeit an libs/plugin-ui-api, plugins/code/*, plugins/templates/code-plugin, Plugin-SDK oder Plugin-Dokumentation.
 ---
 
 # Plugin-UI
@@ -12,9 +12,9 @@ description: Oberflächen von Plugins und Werkzeugen (PluginPanel, Plugin-Fenste
   Beispiel `docs/plugins/beispiel-ui3-panel/`.
 - Plugin-SDK: `scripts/build_plugin_sdk.py` packt heute nur `plugin-api` (+ erreichbare Klassen aus `core:domain`,
   `terminal-engine`). UI-Plugins entstehen im Repo (`compileOnly(project(":libs:plugin-ui-api"))`, das `ui3-kit` per
-  `api` mitbringt). Stufe 5: `plugin-ui-api` + `ui3-kit` ins SDK aufnehmen, `templates/code-plugin` mit UI3-Panel,
-  `project-templates/make_plugin_templates.py` neu laufen lassen.
-- Mitgelieferte Plugins (`code-plugins/*`): eigene `Color(0x…)`/Formen durch Kit-Bausteine ersetzen
+  `api` mitbringt). Stufe 5: `plugin-ui-api` + `ui3-kit` ins SDK aufnehmen, `plugins/templates/code-plugin` mit UI3-Panel,
+  `plugins/project-templates/make_plugin_templates.py` neu laufen lassen.
+- Mitgelieferte Plugins (`plugins/code/*`): eigene `Color(0x…)`/Formen durch Kit-Bausteine ersetzen
   (ide-showcase, string-editor, rest-client, sqlite-viewer, data-viewer, markdown-preview, gradle-tasks).
 - Deklarative Einstellungsseiten (`DeclaredPluginSettingsRoute`) nutzen `SettingsScaffold`/`SettingsGroup` aus
   `:core:ui` → werden mit Stufe 1 automatisch UI3.

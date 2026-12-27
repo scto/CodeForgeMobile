@@ -131,18 +131,20 @@ class WorkspaceSessionStore internal constructor(private val home: File) : Works
         val now = stampOf(cur)
         if (now == stamp) return cur
         stamp = now
+        // Workspace-Datei gelöscht, umbenannt oder ohne vorhandenen Ordner: als einzelner Hauptordner weiter.
         val next = cur.file?.let { load(File(it)) } ?: WorkspaceSession(null, listOf(cur.folders.first()) + extraFolders(cur.primary))
         _current.value = next
         return next
     }
 
     private fun load(file: File): WorkspaceSession? {
-        val folders = CfmWorkspaceFile.folders(file.readText(), file).filter { File(it.path).isDirectory }
+        val text = runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull() ?: return null
+        val folders = CfmWorkspaceFile.folders(text, file).filter { File(it.path).isDirectory }
         return if (folders.isEmpty()) null else WorkspaceSession(file.path, folders)
     }
 
     private fun extraFolders(root: String): List<WorkspaceFolderRef> {
-        val text = File(root, WORKSPACE_JSON).takeIf { it.isFile }?.readText() ?: return emptyList()
+        val text = runCatching { File(root, WORKSPACE_JSON).takeIf { it.isFile }?.readText() }.getOrNull() ?: return emptyList()
         val folders = IdeConfigParser.parseSettings(text, root).folders
         return WorkspaceFolders.resolve(root, folders).map { WorkspaceFolderRef(it.path) }
     }

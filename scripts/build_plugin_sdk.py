@@ -55,7 +55,7 @@ def load(jar):
         return {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
 
 
-TEMPLATE_JARS = sorted((ROOT / "project-templates/src").glob("*/template/common/libs/codeforge-plugin-sdk.jar.tpl"))
+TEMPLATE_JARS = sorted((ROOT / "plugins/project-templates/src").glob("*/template/common/libs/codeforge-plugin-sdk.jar.tpl"))
 
 
 def build_entries():
@@ -94,7 +94,7 @@ def check():
         for s in stale:
             print(f"veraltet: {s}")
         raise SystemExit("Plugin-SDK der Code-Vorlagen passt nicht zu :libs:plugin-api → "
-                         "python3 project-templates/make_plugin_templates.py ausführen und committen")
+                         "python3 plugins/project-templates/make_plugin_templates.py ausführen und committen")
     print(f"Plugin-SDK aktuell ({len(TEMPLATE_JARS)} Vorlagen, {len(expected)} Einträge)")
 
 

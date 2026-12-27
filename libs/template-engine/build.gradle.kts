@@ -12,7 +12,7 @@ android {
 }
 
 /**
- * Packt die mitgelieferten Projektvorlagen (`project-templates/src/com.codeforge.plugin.android-*.template`) als
+ * Packt die mitgelieferten Projektvorlagen (`plugins/project-templates/src/com.codeforge.plugin.android-*.template`) als
  * Plugin-ZIPs in die Assets (`builtin-templates/<id>.zip`); `BuiltinTemplateInstaller` installiert sie beim Start.
  * Einträge sortiert, feste Zeitstempel – reproduzierbar.
  */
@@ -48,7 +48,7 @@ abstract class PackBuiltinTemplates : DefaultTask() {
 
 val packBuiltinTemplates = tasks.register<PackBuiltinTemplates>("packBuiltinTemplates") {
     sources.from(
-        rootProject.file("project-templates/src").listFiles { f -> f.isDirectory && f.name.matches(Regex("com\\.codeforge\\.plugin\\.android-[a-z0-9-]+\\.template")) }
+        rootProject.file("plugins/project-templates/src").listFiles { f -> f.isDirectory && f.name.matches(Regex("com\\.codeforge\\.plugin\\.android-[a-z0-9-]+\\.template")) }
             .orEmpty().sortedBy { it.name }
     )
     outputDir.set(layout.buildDirectory.dir("generated/builtinTemplates"))

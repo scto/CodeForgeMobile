@@ -6,10 +6,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die generierten Formatierer-/LSP-Plugins unter `tool-plugins/src` müssen mit den echten Parsern gültig sein. */
+/** Die generierten Formatierer-/LSP-Plugins unter `plugins/tools/src` müssen mit den echten Parsern gültig sein. */
 class ToolPluginsValidTest {
     private val src: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "tool-plugins/src") }.first { it.isDirectory }
+        .map { File(it, "plugins/tools/src") }.first { it.isDirectory }
 
     private val manifests: Map<String, PluginManifest> = src.listFiles { f -> f.isDirectory }.orEmpty().associate { dir ->
         dir.name to PluginManifestParser.parse(File(dir, "plugin.json").readText()).getOrThrow()
@@ -132,7 +132,7 @@ class ToolPluginsValidTest {
         bundles.forEach { b ->
             assertTrue(b.contributes.extensionPack.isNotEmpty())
             b.contributes.extensionPack.forEach {
-                // Grammatiken/Snippets erzeugt content-plugins, Projektvorlagen project-templates
+                // Grammatiken/Snippets erzeugt plugins/content, Projektvorlagen plugins/project-templates
                 assertTrue(it, it in manifests || it in templates || it.endsWith(".grammar") || it.endsWith(".snippets"))
             }
             b.contributes.extensionPackChoices.flatMap { it.options }.forEach { assertTrue(it, it in manifests) }

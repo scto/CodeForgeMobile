@@ -9,9 +9,9 @@ Aufruf: python3 store-site/publish.py <pfad/zum/codeforge-store-checkout>
   `published`, `updated`, `permissions`, `apiVersion`, `mirrorUrl`, `icon`, `repository`, `website`, `license`,
   `licenseUrl`, `changelogUrl`, `builtAt`, `versions`, `readme`. Ältere App-Versionen lesen weiter `category`.
 * icons/<id>.svg (bzw. das Icon aus dem Paket) und docs/<id>/CHANGELOG.md, docs/<id>/LICENSE.txt.
-* Sprach-Suiten (tool-plugins/suites/build/zips, vorher `python3 tool-plugins/suites/build_suites.py`) stehen in der
+* Sprach-Suiten (plugins/tools/suites/build/zips, vorher `python3 plugins/tools/suites/build_suites.py`) stehen in der
   Kategorie `tool` (installierbar auch in älteren App-Versionen) unter „Werkzeuge › Sprach-Suiten“.
-* Code-Plugins (code-plugins/out, vorher `./gradlew :code-plugins:packageAll`) erscheinen in der Kategorie `plugin`
+* Code-Plugins (plugins/code/out, vorher `./gradlew :plugins:code:packageAll`) erscheinen in der Kategorie `plugin`
   (nur Sideload: Download von der Website, Installation über Einstellungen → Plugins).
 * Website, Statistik-Skript, Workflows und Bewertungsformular kommen aus store-site/site/.
 * Bewertungen und Downloads schreibt der tägliche Workflow nach stats.json (scripts/stats.py).
@@ -30,7 +30,7 @@ STORE_REPO = "scto/codeforge-store"
 BASE = "https://scto.github.io/codeforge-store"
 RELEASE = f"https://github.com/{STORE_REPO}/releases/download/packages"
 HOME = "https://github.com/scto/CodeForgeMobile"
-GENERATORS = ["theme-plugins", "style-plugins", "terminal-plugins", "textmate-plugins", "tool-plugins", "icon-plugins", "content-plugins", "project-templates"]
+GENERATORS = ["plugins/themes", "plugins/styles", "plugins/terminal", "plugins/textmate", "plugins/tools", "plugins/icons", "plugins/content", "plugins/project-templates"]
 CATEGORY_ORDER = ["theme", "icons", "language", "grammar", "snippets", "lsp", "template", "formatter", "bundle", "tool", "plugin"]
 
 
@@ -77,16 +77,16 @@ def collect(tmp):
             detail = (run.stderr or run.stdout).strip().splitlines()[-15:]
             raise SystemExit(f"{g}/generate.py fehlgeschlagen (Exit {run.returncode}):\n" + "\n".join(detail))
         found += [z for z in sorted(out.glob("*.zip")) if not z.name.startswith("codeforge-")]
-    # Sprach-Suiten: vorgebaut mit tool-plugins/suites/build_suites.py (braucht NDK, Cargo und Netz – daher nicht hier)
-    zips = REPO / "tool-plugins" / "suites" / "build" / "zips"
+    # Sprach-Suiten: vorgebaut mit plugins/tools/suites/build_suites.py (braucht NDK, Cargo und Netz – daher nicht hier)
+    zips = REPO / "plugins/tools" / "suites" / "build" / "zips"
     # Dazu Plugins mit eingebautem Programm (build_spell.py: typos, Harper; build_bintools.py: actionlint).
     suites = sorted(zips.glob("*-suite.zip")) + sorted(zips.glob("*.lsp.zip")) + sorted(zips.glob("*.tool.zip"))
     if not suites:
-        print("Hinweis: keine Sprach-Suiten gefunden (vorher python3 tool-plugins/suites/build_suites.py) – sie fehlen im Katalog.")
+        print("Hinweis: keine Sprach-Suiten gefunden (vorher python3 plugins/tools/suites/build_suites.py) – sie fehlen im Katalog.")
     found += suites
-    code = sorted((REPO / "code-plugins" / "out").glob("*/*.zip"))
+    code = sorted((REPO / "plugins/code" / "out").glob("*/*.zip"))
     if not code:
-        print("Hinweis: keine Code-Plugins gefunden (vorher ./gradlew :code-plugins:packageAll) – sie fehlen im Katalog.")
+        print("Hinweis: keine Code-Plugins gefunden (vorher ./gradlew :plugins:code:packageAll) – sie fehlen im Katalog.")
     found += code
     result = []
     for z in found:

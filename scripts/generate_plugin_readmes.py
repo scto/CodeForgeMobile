@@ -3,8 +3,8 @@
 
 Aufruf:  python3 scripts/generate_plugin_readmes.py [--check]
 
-Erfasst: code-plugins/*, tool-plugins/src/*, textmate-plugins/src/*, theme-plugins/src/*,
-terminal-plugins/src/*, style-plugins/src/*, project-templates/src/*.
+Erfasst: plugins/code/*, plugins/tools/src/*, plugins/textmate/src/*, plugins/themes/src/*,
+plugins/terminal/src/*, plugins/styles/src/*, plugins/project-templates/src/*.
 
 * Eine README ohne die Markierungszeile (unten) gilt als handgeschrieben und bleibt unverändert.
 * Eigene Abschnitte: Datei `README.extra.md` neben plugin.json – sie wird nach „Bedienung“ eingefügt.
@@ -23,13 +23,13 @@ MARKER = "<!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen 
 STORE_URL = "https://scto.github.io/codeforge-store/"
 
 FAMILIES = [
-    ("code-plugins/*/plugin.json", "code"),
-    ("tool-plugins/src/*/plugin.json", "tool"),
-    ("textmate-plugins/src/*/plugin.json", "theme"),
-    ("theme-plugins/src/*/plugin.json", "theme"),
-    ("terminal-plugins/src/*/plugin.json", "terminal"),
-    ("style-plugins/src/*/plugin.json", "style"),
-    ("project-templates/src/*/plugin.json", "template"),
+    ("plugins/code/*/plugin.json", "code"),
+    ("plugins/tools/src/*/plugin.json", "tool"),
+    ("plugins/textmate/src/*/plugin.json", "theme"),
+    ("plugins/themes/src/*/plugin.json", "theme"),
+    ("plugins/terminal/src/*/plugin.json", "terminal"),
+    ("plugins/styles/src/*/plugin.json", "style"),
+    ("plugins/project-templates/src/*/plugin.json", "template"),
 ]
 
 PERMISSIONS = {
@@ -274,7 +274,7 @@ def install_lines(manifest: dict, family: str, rel_dir: str) -> list[str]:
         else:
             out.append("* Läuft im App-Prozess: im Store als Download, danach in der Plugin-Verwaltung mit „+“ "
                        "installieren (Sideload).")
-        out.append(f"* **Selbst bauen:** `./gradlew :code-plugins:{name}:packagePlugin` → `code-plugins/out/{name}/`.")
+        out.append(f"* **Selbst bauen:** `./gradlew :plugins:code:{name}:packagePlugin` → `plugins/code/out/{name}/`.")
     else:
         out.append(f"* **Sideload:** Ordner `{rel_dir}` als ZIP packen und in der Plugin-Verwaltung mit „+“ installieren.")
     return out + [""]

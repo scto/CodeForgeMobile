@@ -24,8 +24,7 @@ on:
       - "**.md"
       - "docs/**"
       - ".agents/agy/**"
-      - "apt-*.conf"
-      - "apt-groups.json"
+      - "tools/apt/**"
       - ".github/workflows/build-bootstrap-repo.yml"
       - ".github/workflows/build-all-stages.yml"
       - ".github/workflows/rehome-large-packages.yml"
@@ -114,7 +113,7 @@ jobs:
         run: python3 scripts/check_plugin_keep_rules.py
 
       - name: Plugin-SDK der Code-Vorlagen aktuell
-        # Code-Vorlagen (project-templates/src/*code*) bringen die Plugin-API als compileOnly-JAR mit.
+        # Code-Vorlagen (plugins/project-templates/src/*code*) bringen die Plugin-API als compileOnly-JAR mit.
         run: |
           ./gradlew :libs:plugin-api:bundleLibCompileToJarRelease :core:domain:bundleLibCompileToJarRelease \
             :libs:terminal-engine:bundleLibCompileToJarRelease --stacktrace

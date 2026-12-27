@@ -40,4 +40,4 @@ Plan und Reihenfolge: `docs/design/UI3-MIGRATIONSPLAN.md`; Stand je Modul: `docs
 ## Ausnahmen
 
 Editor-Inhalt, Terminal-Inhalt, Compose-Vorschau-Inhalte, Farbwähler/Theme-Builder-Vorschauen und
-`project-templates` (Vorlagen für Nutzerprojekte) behalten ihre Farben/Gestaltung.
+`plugins/project-templates` (Vorlagen für Nutzerprojekte) behalten ihre Farben/Gestaltung.

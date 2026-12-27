@@ -1,6 +1,6 @@
 # Plugins entwickeln – von A bis Z
 
-Dieser Leitfaden führt dich durch die komplette Plugin-Entwicklung für CodeForge Mobile: von der Wahl der Plugin-Art über Manifest, Bauen und Testen bis zum Veröffentlichen. Alle Beispiele liegen als lauffähige Quellen im Repository (`examples/guide/`, `templates/`, `examples/`, `tool-plugins/`) und werden von Unit-Tests mit den echten Parsern geprüft (`GuidePluginsValidTest`, `TemplatesValidTest`, `ExamplePluginsValidTest`).
+Dieser Leitfaden führt dich durch die komplette Plugin-Entwicklung für CodeForge Mobile: von der Wahl der Plugin-Art über Manifest, Bauen und Testen bis zum Veröffentlichen. Alle Beispiele liegen als lauffähige Quellen im Repository (`plugins/examples/guide/`, `plugins/templates/`, `plugins/examples/`, `plugins/tools/`) und werden von Unit-Tests mit den echten Parsern geprüft (`GuidePluginsValidTest`, `TemplatesValidTest`, `ExamplePluginsValidTest`).
 
 !!! warning "Stand der Prüfung"
     Manifeste, Dateien und Skripte sind im Build und per Unit-Test geprüft, das Code-Plugin ist kompiliert und zu `classes.dex` gepackt. **Auf einem Gerät installiert und ausgeführt** wurde noch nichts davon (offene Punkte: `.agents/agy/61-erweiterungssystem-geraetepruefung.md`). Plane beim ersten echten Test Nacharbeit ein.
@@ -28,8 +28,8 @@ flowchart LR
 | Art | Beitrag / Mittel | Code nötig | Store | Beispiel in diesem Leitfaden |
 |---|---|---|---|---|
 | Farbschema | `colorThemes` | nein | ja (`theme`) | [Nord Night](#5-beispiel-1-farbschema-nord-night) |
-| Icon-Paket | `iconThemes` | nein | ja (`icons`) | Vorlage `templates/icon-theme` |
-| Sprachpaket | `languagePacks` | nein | ja (`language`) | Vorlage `templates/language-pack` |
+| Icon-Paket | `iconThemes` | nein | ja (`icons`) | Vorlage `plugins/templates/icon-theme` |
+| Sprachpaket | `languagePacks` | nein | ja (`language`) | Vorlage `plugins/templates/language-pack` |
 | Syntaxfarben | `grammars` | nein | ja (`grammar`) | [Zig](#6-beispiel-2-sprachunterstutzung-zig) |
 | Snippets | `snippets` | nein | ja (`snippets`) | [Zig](#6-beispiel-2-sprachunterstutzung-zig) |
 | Language Server | `lspServers` (+ `requires`) | nein | ja (`lsp`) | [Zig](#6-beispiel-2-sprachunterstutzung-zig), Pyright |
@@ -140,7 +140,7 @@ Deklariere nur, was du brauchst. Fehlt eine Berechtigung, wirft der Zugriff `Plu
 
 | Wofür | Werkzeug |
 |---|---|
-| Deklarative Plugins bauen | Python 3 (`templates/build.py`), kein SDK |
+| Deklarative Plugins bauen | Python 3 (`plugins/templates/build.py`), kein SDK |
 | Code-Plugins bauen | JDK 17 oder neuer, Android SDK mit `build-tools` (für `d8`), Gradle-Wrapper des Repos |
 | Prüfen | `./gradlew :core:domain:testDebugUnitTest` (Parser-Tests) |
 | Testen auf dem Gerät | ZIP kopieren, Sideload |
@@ -148,13 +148,13 @@ Deklariere nur, was du brauchst. Fehlt eine Berechtigung, wirft der Zugriff `Plu
 ```bash
 git clone https://github.com/scto/CodeForgeMobile && cd CodeForgeMobile
 export ANDROID_HOME=/pfad/zum/android/sdk        # nur für Code-Plugins
-python3 templates/build.py color-theme           # ZIP aus einer Vorlage → templates/build/color-theme.zip (+ SHA-256)
-python3 templates/build.py examples/guide/nord-night   # oder aus einem beliebigen Plugin-Ordner
+python3 plugins/templates/build.py color-theme           # ZIP aus einer Vorlage → templates/build/color-theme.zip (+ SHA-256)
+python3 plugins/templates/build.py plugins/examples/guide/nord-night   # oder aus einem beliebigen Plugin-Ordner
 ```
 
 `build.py` prüft vorher, dass alle JSON-Dateien gültig sind und alle in `contributes` referenzierten Dateien existieren, und gibt die SHA-256 aus (wird für den Store gebraucht). Ohne Argument baut es alle deklarativen Vorlagen.
 
-Startpunkt für ein neues Plugin: Vorlage kopieren (`cp -r templates/color-theme mein-theme`), `id`, `name`, `version` ändern. Übersicht aller Vorlagen: `templates/README.md`.
+Startpunkt für ein neues Plugin: Vorlage kopieren (`cp -r plugins/templates/color-theme mein-theme`), `id`, `name`, `version` ändern. Übersicht aller Vorlagen: `plugins/templates/README.md`.
 
 ## 4. Vorgehen in jedem Projekt
 
@@ -169,7 +169,7 @@ Startpunkt für ein neues Plugin: Vorlage kopieren (`cp -r templates/color-theme
 
 **Ziel:** Ein dunkles Farbschema für die App-Oberfläche (Material-3-Rollen) und den Editor (TextMate-Theme). Nur Dateien, kein Code.
 
-Dateien (`examples/guide/nord-night/`):
+Dateien (`plugins/examples/guide/nord-night/`):
 
 ```text
 plugin.json
@@ -244,7 +244,7 @@ Der Pfad `textmateTheme` ist **relativ zum Plugin-Verzeichnis**, nicht zur Theme
 **Bauen und installieren**
 
 ```bash
-python3 templates/build.py examples/guide/nord-night   # → templates/build/nord-night.zip
+python3 plugins/templates/build.py plugins/examples/guide/nord-night   # → templates/build/nord-night.zip
 ```
 
 ZIP aufs Gerät, Einstellungen → Store → Installiert → „+“, dann Einstellungen → Erscheinungsbild → Farbschema → *Nord Night*. Ist das Plugin später weg oder deaktiviert, fällt die App auf das Standardschema zurück; Dynamic Color hat Vorrang, wenn es aktiviert ist.
@@ -258,7 +258,7 @@ ZIP aufs Gerät, Einstellungen → Store → Installiert → „+“, dann Einst
 **Ziel:** Eine Sprache, die der Editor nicht kennt, vollständig unterstützen: Syntaxfarben, Snippets, Formatierer, Language Server. Ein Plugin kann mehrere Beitragsarten kombinieren.
 
 ```text
-examples/guide/zig-support/
+plugins/examples/guide/zig-support/
 ├── plugin.json
 ├── grammars/zig.tmLanguage.json
 └── snippets/zig.json
@@ -357,16 +357,16 @@ Was die einzelnen Beiträge tun:
 !!! note "Store-Grenze"
     `zig` und `zls` stehen **nicht** auf der Store-Freigabeliste für `requires` (siehe [Abschnitt 12](#12-verteilen-sideload-oder-store)). Dieses Plugin ist deshalb nur per Sideload installierbar; der Store lehnt es mit „Voraussetzung nicht auf der Freigabeliste“ ab (`GuidePluginsValidTest` hält das fest). Für den Store müssen die Programme auf der Liste stehen (z. B. `shfmt`, `taplo`, `pyright`) oder der Nutzer installiert sie selbst.
 
-**Teilen in mehrere Plugins:** Für den Store sind kleine Plugins mit einem Zweck üblich (`….lsp`, `….formatter`), die ein [Bundle](#8-beispiel-4-bundle) zusammenfasst. So können Nutzer nur den Formatierer installieren. Fertige Beispiele: `tool-plugins/src/com.codeforge.plugin.shfmt.formatter` und `…pyright.lsp`.
+**Teilen in mehrere Plugins:** Für den Store sind kleine Plugins mit einem Zweck üblich (`….lsp`, `….formatter`), die ein [Bundle](#8-beispiel-4-bundle) zusammenfasst. So können Nutzer nur den Formatierer installieren. Fertige Beispiele: `plugins/tools/src/com.codeforge.plugin.shfmt.formatter` und `…pyright.lsp`.
 
-**Statisch testen:** `python3 templates/build.py examples/guide/zig-support`. Auf dem Gerät eine `.zig`-Datei öffnen: Syntaxfarben erscheinen beim ersten Öffnen; lässt sich die Grammatik nicht laden, bleibt der Editor bei Klartext.
+**Statisch testen:** `python3 plugins/templates/build.py plugins/examples/guide/zig-support`. Auf dem Gerät eine `.zig`-Datei öffnen: Syntaxfarben erscheinen beim ersten Öffnen; lässt sich die Grammatik nicht laden, bleibt der Editor bei Klartext.
 
 ## 7. Beispiel 3: Werkzeug „TODO-Bericht“
 
 **Ziel:** Ein Eintrag im **PT-Menü** des Dateibaums, der ein Python-Skript im Projektordner ausführt und die Ausgabe live anzeigt. Werkzeuge sind der einfachste Weg, eigene Automatisierung hinzuzufügen, ohne Kotlin.
 
 ```text
-examples/guide/todo-report/
+plugins/examples/guide/todo-report/
 ├── plugin.json
 └── tool.py
 ```
@@ -455,13 +455,13 @@ Ablauf in der App: PT-Dropdown im Kopf des Dateibaums → „TODO-Bericht“ →
 **Das Skript lokal testen** (kein Gerät nötig):
 
 ```bash
-python3 examples/guide/todo-report/tool.py /pfad/zum/projekt fixme
+python3 plugins/examples/guide/todo-report/tool.py /pfad/zum/projekt fixme
 ```
 
 **Gute Werkzeug-Praxis**
 
-* Eine Aktion mit Änderungen (Dateien umschreiben, löschen) bekommt zuerst einen **Prüfmodus** (`check`) und erst dann `apply`; `confirm` zeigt vor dem Start einen Hinweis („Bitte vorher committen“). Vorbild: `tool-plugins/scripts/androidx_migrate.py`, `project_clean.py`.
-* Build-Ordner überspringen (`build`, `.git`, `.gradle`, `node_modules`, `.cfm` …): Die mitgelieferten Skripte teilen sich dafür `tool-plugins/scripts/common.py`.
+* Eine Aktion mit Änderungen (Dateien umschreiben, löschen) bekommt zuerst einen **Prüfmodus** (`check`) und erst dann `apply`; `confirm` zeigt vor dem Start einen Hinweis („Bitte vorher committen“). Vorbild: `plugins/tools/scripts/androidx_migrate.py`, `project_clean.py`.
+* Build-Ordner überspringen (`build`, `.git`, `.gradle`, `node_modules`, `.cfm` …): Die mitgelieferten Skripte teilen sich dafür `plugins/tools/scripts/common.py`.
 * `timeoutSeconds` realistisch setzen (1..900, Standard 120).
 * Kein Zugriff über das Projekt hinaus: Das Werkzeug läuft mit den Rechten der App, aber nur im Projektordner als Arbeitsverzeichnis.
 * Über `.sh` kann ein Plugin nicht ausgeliefert werden (der Store lehnt es ab); nimm Python.
@@ -493,14 +493,14 @@ python3 examples/guide/todo-report/tool.py /pfad/zum/projekt fixme
 * Ein Bundle hat keine eigenen Beiträge; es nennt die `id`s der Mitglieder.
 * Beim Installieren **aus dem Store** werden fehlende Mitglieder aus dem Katalog mitinstalliert (verschachtelte Bundles bis Tiefe 4, ohne Zyklen). Deshalb müssen alle Mitglieder im Katalog stehen.
 * Per Sideload installiert man die Mitglieder einzeln; `ExtensionPacks.missingMembers` zeigt, was fehlt.
-* Fertige Beispiele: `tool-plugins/src/com.codeforge.plugin.all-formatters.bundle` und `…all-lsp-servers.bundle`.
+* Fertige Beispiele: `plugins/tools/src/com.codeforge.plugin.all-formatters.bundle` und `…all-lsp-servers.bundle`.
 
 ## 9. Beispiel 5: Code-Plugin „Commit-Notizen“
 
 **Ziel:** Ein Plugin mit Verhalten: Es hört auf Git-Commits, protokolliert sie in einer Datei und zeigt die letzten Einträge über einen Befehl im Editor-Menü. Das geht nicht deklarativ.
 
 ```text
-examples/guide/commit-notes/
+plugins/examples/guide/commit-notes/
 ├── plugin.json
 ├── build.gradle.kts
 └── src/main/kotlin/com/example/codeforgeplugin/commitnotes/CommitNotesPlugin.kt
@@ -557,7 +557,7 @@ Es werden genau die benötigten Berechtigungen deklariert (`GuidePluginsValidTes
 
 ```kotlin
 /**
- * Modul: :examples:guide-commit-notes
+ * Modul: :plugins:examples:guide-commit-notes
  * @author Thomas Schmid
  *
  * Beispiel-Code-Plugin (API v4): hört auf Git-Commits, schreibt sie in `$HOME/.codeforge-commit-notes.log` und
@@ -652,8 +652,8 @@ kotlin {
 }
 
 // Gemeinsames Packen aller Code-Plugins: d8 → classes.dex, build-info.json, optional Signatur.
-// Ausgabe wie bisher nach examples/out/<modul>/<modul>.zip (Standard wäre code-plugins/out/<modul>/<id>.zip).
-extra["pluginOutDir"] = "examples/out/${project.name}"
+// Ausgabe wie bisher nach plugins/examples/out/<modul>/<modul>.zip (Standard wäre plugins/code/out/<modul>/<id>.zip).
+extra["pluginOutDir"] = "plugins/examples/out/${project.name}"
 extra["pluginArchiveName"] = "${project.name}.zip"
 extra["pluginUnpackedCopy"] = true
 apply(from = rootProject.file("gradle/code-plugin.gradle.kts"))
@@ -668,17 +668,17 @@ apply(from = rootProject.file("gradle/code-plugin.gradle.kts"))
 
 ```bash
 export ANDROID_HOME=/pfad/zum/android/sdk
-./gradlew :examples:guide-commit-notes:packagePlugin
-# → examples/out/guide-commit-notes/guide-commit-notes.zip
-./gradlew :examples:packageAll   # alle Beispiel-Plugins nach examples/out/
+./gradlew :plugins:examples:guide-commit-notes:packagePlugin
+# → plugins/examples/out/guide-commit-notes/guide-commit-notes.zip
+./gradlew :plugins:examples:packageAll   # alle Beispiel-Plugins nach plugins/examples/out/
 ```
 
 Sideload (Einstellungen → Store → Installiert → „+“, aktivieren). Dann in einem Git-Projekt committen und über die Plugin-Schaltfläche der Editor-Leiste „Letzte Commits“ wählen. Auf dem Gerät noch nicht geprüft.
 
 ### 9.6 Eigenes Code-Plugin anlegen
 
-1. `templates/code-plugin` (oder dieses Beispiel) kopieren.
-2. In `settings.gradle.kts` das Modul eintragen (bei Vorlagen: `:templates:code-plugin`, hier `:examples:guide-commit-notes` mit `projectDir`).
+1. `plugins/templates/code-plugin` (oder dieses Beispiel) kopieren.
+2. In `settings.gradle.kts` das Modul eintragen (bei Vorlagen: `:plugins:templates:code-plugin`, hier `:plugins:examples:guide-commit-notes` mit `projectDir`).
 3. `id`, `entryPointClass` und Paketnamen ändern, Berechtigungen auf das Nötige reduzieren.
 4. Bauen wie oben.
 
@@ -948,11 +948,11 @@ kommen zur Laufzeit aus der App. Vorlage und gemeinsames Packen: `gradle/code-pl
 
 **Ziel:** Ein Language Server, der nicht als Paket vorliegt, sondern heruntergeladen werden muss. Das Manifest startet den Server (deklarativ), der Code stellt nur sicher, dass er da ist.
 
-Das ist das Muster der acht LSP-Beispiele in `examples/` (Kotlin, Java, XML, C/C++, Bash, YAML, TOML, Python) und des kmp-lsp-Plugins. Die gemeinsame Basis `LspServerPlugin` (Modul `:examples:lsp-plugin-common`) erledigt Prüfen, Installieren, Meldungen und Aufräumen. Ein Plugin besteht aus einer Spezifikation:
+Das ist das Muster der acht LSP-Beispiele in `plugins/examples/` (Kotlin, Java, XML, C/C++, Bash, YAML, TOML, Python) und des kmp-lsp-Plugins. Die gemeinsame Basis `LspServerPlugin` (Modul `:plugins:examples:lsp-plugin-common`) erledigt Prüfen, Installieren, Meldungen und Aufräumen. Ein Plugin besteht aus einer Spezifikation:
 
 ```kotlin
 /**
- * Modul: :examples:xml-lsp-plugin
+ * Modul: :plugins:examples:xml-lsp-plugin
  * @author Thomas Schmid
  *
  * XML Language Server (LemMinX) — neues Plugin-Modell (apiVersion 2): Start des Servers erfolgt deklarativ über
@@ -1022,14 +1022,14 @@ Beobachte:
 * Vor dem Start prüft das Plugin mit `jdkVersions` (bevorzugte zuerst), ob eines dieser JDKs vorhanden ist; sonst meldet es, eines im SDK-Manager zu installieren. Der Startbefehl im Manifest wählt in derselben Reihenfolge (`for v in 21 17`). Das JDK wird beim Entfernen **nicht** gelöscht, es gehört dem SDK-Manager.
 * `onUninstall` löscht nur `installDir`.
 
-**Eigener Download mit Prüfsumme:** Das kmp-lsp-Plugin zeigt, wie ein `installScript` ein Binary lädt und die **SHA-256 vor dem Entpacken prüft** (bei Abweichung wird nichts installiert). Das solltest du für jeden Download übernehmen; siehe `examples/kmp-lsp-plugin/src/main/kotlin/…/KmpLspPlugin.kt`.
+**Eigener Download mit Prüfsumme:** Das kmp-lsp-Plugin zeigt, wie ein `installScript` ein Binary lädt und die **SHA-256 vor dem Entpacken prüft** (bei Abweichung wird nichts installiert). Das solltest du für jeden Download übernehmen; siehe `plugins/examples/kmp-lsp-plugin/src/main/kotlin/…/KmpLspPlugin.kt`.
 
 **Wann Hybrid, wann deklarativ?** Liegt der Server als Termux-/npm-/pip-Paket vor (clangd, Pyright, Taplo …), reicht `requires` ohne Code. Hybrid brauchst du nur für Download, Entpacken, Patchen oder Aufräumen. Mehr dazu: [Plugin-Modelle im Vergleich](plugin-system.md).
 
 ## 10a. Code-Plugins wie in VS Code
 
-`code-plugins/` enthält acht fertige Code-Plugins (API 4) als Vorlage für eigene. Bauen:
-`./gradlew :code-plugins:packageAll` → `code-plugins/out/<modul>/<id>.zip` (mit `build-info.json`; signiert, wenn
+`plugins/code/` enthält acht fertige Code-Plugins (API 4) als Vorlage für eigene. Bauen:
+`./gradlew :plugins:code:packageAll` → `plugins/code/out/<modul>/<id>.zip` (mit `build-info.json`; signiert, wenn
 `CF_PLUGIN_SIGNING_KEY` gesetzt ist, siehe [Plugin-Signaturen](signaturen.md)).
 
 | Plugin | Entspricht in VS Code | Nutzt |
@@ -1044,7 +1044,7 @@ Beobachte:
 | Textwerkzeuge | Text Power Tools, Change Case | 17 `EditorAction`s, **Sandbox** (10a.1) |
 
 Dazu acht **Sprachpakete** als Bundles (wie die „Extension Packs“ von VS Code): Python, Rust, Go, Web, C/C++, Shell,
-Konfiguration, Kotlin/Java – je Sprachserver plus Formatierer in einem Schritt (`tool-plugins/`).
+Konfiguration, Kotlin/Java – je Sprachserver plus Formatierer in einem Schritt (`plugins/tools/`).
 
 ## 10a.1 Sandbox-Plugins (Store-fähiger Code)
 
@@ -1068,7 +1068,7 @@ App-Dateien, keine Shell. Die App schickt den DEX über Messenger-IPC dorthin; d
 
 `hostServices` wirft in der Sandbox `PluginPermissionException`; Einstellungen kommen als Momentaufnahme,
 Rückmeldungen (`showMessage`, Fortschritt) sind ohne Wirkung. Antworten kommen asynchron (Zeitlimit 30 s);
-stirbt der Prozess, lädt die App alle Sandbox-Plugins neu. Vorlage: `code-plugins/text-tools`
+stirbt der Prozess, lädt die App alle Sandbox-Plugins neu. Vorlage: `plugins/code/text-tools`
 (17 Textaktionen: Groß/klein, Sortieren, Duplikate, Base64, URL, Hash, Statistik …).
 
 ## 10b. Von VS Code kommen
@@ -1091,7 +1091,7 @@ stirbt der Prozess, lädt die App alle Sandbox-Plugins neu. Vorlage: `code-plugi
 | Extension-API (`vscode.*`) in JavaScript | Kotlin-SDK | JavaScript-Extensions laufen nicht |
 
 **Konverter:** Das Werkzeug-Plugin „VS Code Import“ (PT-Menü) bzw. am Rechner
-`python3 tool-plugins/scripts/vscode_import.py <ausgabe> <eingabe>` übernimmt alle deklarativen Teile einer Extension
+`python3 plugins/tools/scripts/vscode_import.py <ausgabe> <eingabe>` übernimmt alle deklarativen Teile einer Extension
 (`.vsix`, Ordner, Theme-JSON oder direkt `openvsx:<publisher>.<name>` von Open VSX) und schreibt einen Bericht über
 alles, was nicht übertragbar ist.
 
@@ -1101,7 +1101,7 @@ alles, was nicht übertragbar ist.
 
 | Was | Wie |
 |---|---|
-| JSON gültig, referenzierte Dateien vorhanden | `python3 templates/build.py <ordner>` |
+| JSON gültig, referenzierte Dateien vorhanden | `python3 plugins/templates/build.py <ordner>` |
 | Manifest mit dem echten Parser | Unit-Test nach dem Muster von `GuidePluginsValidTest` (`PluginManifestParser.parse(...)`, `ColorThemeFileParser`, `DeclarativeOnly.violation(...)`) |
 | Skripte | direkt aufrufen (`python3 tool.py <ordner> <eingabe>`) auf einem Beispielprojekt |
 | Code kompiliert, `classes.dex` entsteht | `./gradlew :…:packagePlugin` |
@@ -1154,7 +1154,7 @@ als „Sideload“ (Download von der Website), Sandbox-Plugins sind direkt insta
 
 **Veröffentlichen in vier Schritten**
 
-1. ZIP bauen: `python3 templates/build.py <ordner>`; die ausgegebene SHA-256 notieren.
+1. ZIP bauen: `python3 plugins/templates/build.py <ordner>`; die ausgegebene SHA-256 notieren.
 2. ZIP per **HTTPS** hosten, z. B. als GitHub-Release-Asset.
 3. Eintrag in `store.json` des Katalog-Repositories (`scto/codeforge-store`, Vorlage `store-site/store.json`) ergänzen:
 
@@ -1255,14 +1255,14 @@ Suchbegriffe und Bedingungen. Ein Farbschema wie „Tokyo Night“ braucht keine
 | Feldreferenz aller Beiträge | [Erweiterungssystem](manifest-referenz.md) |
 | Kurzanleitung | [extension-authoring.md](entwickler-leitfaden.md) |
 | Modellvergleich Code ↔ Manifest | [Plugin-Modelle im Vergleich](plugin-system.md) |
-| Vorlagen | `templates/` (`templates/README.md`) |
-| Fertige Werkzeug-, Formatierer- und LSP-Plugins | `tool-plugins/` (`tool-plugins/README.md`, Generator `generate.py`) |
-| LSP-Hybrid-Beispiele | `examples/` (`examples/README.md`) |
-| Beispiele dieses Leitfadens | `examples/guide/` |
+| Vorlagen | `plugins/templates/` (`plugins/templates/README.md`) |
+| Fertige Werkzeug-, Formatierer- und LSP-Plugins | `plugins/tools/` (`plugins/tools/README.md`, Generator `generate.py`) |
+| LSP-Hybrid-Beispiele | `plugins/examples/` (`plugins/examples/README.md`) |
+| Beispiele dieses Leitfadens | `plugins/examples/guide/` |
 | Plugin-API | `libs/plugin-api/…/CodeForgePlugin.kt` ([API-Referenz](../api/index.html)) |
 | Manifest-Parser und Regeln | `core/domain/…/extension/` (`PluginManifestParser`, `DeclarativeOnly`, `Requirements`) |
 | Store | [Store](../store.md), `store-site/README.md` |
 | Liste aller Plugins | [Plugin-Liste](katalog.md) |
-| Code-Plugins à la VS Code | `code-plugins/` (`code-plugins/README.md`) |
+| Code-Plugins à la VS Code | `plugins/code/` (`plugins/code/README.md`) |
 | Signieren | [Plugin-Signaturen](signaturen.md), `scripts/plugin-sign.py` |
-| VS-Code-Konverter | `tool-plugins/scripts/vscode_import.py` |
+| VS-Code-Konverter | `plugins/tools/scripts/vscode_import.py` |

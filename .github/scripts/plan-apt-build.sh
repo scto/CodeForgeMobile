@@ -6,7 +6,7 @@
 # Testhilfe: PLAN_REPO_EXISTS=yes|no überspringt die Netzabfrage.
 set -euo pipefail
 
-STAGES_FILE="${STAGES_FILE:-apt-stages.conf}"
+STAGES_FILE="${STAGES_FILE:-tools/apt/apt-stages.conf}"
 OUT="${GITHUB_OUTPUT:-/dev/stdout}"
 err() { echo "::error::$*"; exit 1; }
 

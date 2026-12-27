@@ -6,10 +6,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die generierten Preset-Theme-Plugins unter `theme-plugins/src` müssen mit den echten Parsern gültig sein. */
+/** Die generierten Preset-Theme-Plugins unter `plugins/themes/src` müssen mit den echten Parsern gültig sein. */
 class ThemePluginsValidTest {
     private val src: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "theme-plugins/src") }.first { it.isDirectory }
+        .map { File(it, "plugins/themes/src") }.first { it.isDirectory }
 
     @Test
     fun `alle 15 Theme-Plugins sind gueltig und deklarativ`() {

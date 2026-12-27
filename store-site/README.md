@@ -7,7 +7,7 @@ Die App (Einstellungen → Store) lädt `store.json` und `stats.json` von `https
 ## Veröffentlichen
 
 ```bash
-./gradlew :code-plugins:packageAll                 # Code-Plugins (optional, erscheinen als „Sideload“)
+./gradlew :plugins:code:packageAll                 # Code-Plugins (optional, erscheinen als „Sideload“)
 python3 store-site/publish.py <checkout-von-codeforge-store>
 # danach im Store-Repo committen und pushen
 ```

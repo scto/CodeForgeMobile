@@ -2,7 +2,7 @@
 package com.codeforge.libs.template_engine
 
 /**
- * Mitgelieferte Projektvorlagen: normale Vorlagen-Plugins (Quellen unter `project-templates/src/`), die die App als
+ * Mitgelieferte Projektvorlagen: normale Vorlagen-Plugins (Quellen unter `plugins/project-templates/src/`), die die App als
  * ZIP in den Assets (`builtin-templates/<id>.zip`) mitbringt und beim Start vorinstalliert.
  */
 object BuiltinTemplates {

@@ -7,10 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Die echten Suiten (tool-plugins/suites/manifests) mit Voraussetzungen werden alle zum Nachinstallieren erkannt. */
+/** Die echten Suiten (plugins/tools/suites/manifests) mit Voraussetzungen werden alle zum Nachinstallieren erkannt. */
 class SuiteManifestsAutoInstallTest {
     private val dir = generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "tool-plugins/suites/manifests") }
+        .map { File(it, "plugins/tools/suites/manifests") }
         .first { it.isDirectory }
 
     @Test

@@ -1,6 +1,6 @@
 import re,subprocess,sys,collections
 files=subprocess.check_output("git ls-files '*.kt'",shell=True,text=True).split()
-files=[f for f in files if '/test/' not in f and '/androidTest/' not in f and not f.startswith(('examples/','build-logic/','app/src/test'))]
+files=[f for f in files if '/test/' not in f and '/androidTest/' not in f and not f.startswith(('plugins/examples/','build-logic/','app/src/test'))]
 decl=re.compile(r'^\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:(?:public|internal|protected|open|abstract|sealed|data|enum|annotation|inline|value|suspend|override|const|lateinit|operator|infix|fun interface)\s+)*(class|interface|object|fun|val|var|typealias)\s+(?:<[^>]*>\s*)?([\w.]+)')
 tot=collections.Counter(); miss=collections.Counter(); perfile={}
 for f in files:

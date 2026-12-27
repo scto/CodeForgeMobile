@@ -11,10 +11,10 @@ python3 scripts/plugin-sign.py --new-key ~/.codeforge/plugin-key.pem    # einmal
 python3 scripts/plugin-sign.py <plugin-ordner|plugin.zip> ~/.codeforge/plugin-key.pem
 ```
 
-Gradle-Code-Plugins (`code-plugins/`) signieren beim Packen, wenn die Umgebungsvariable gesetzt ist:
+Gradle-Code-Plugins (`plugins/code/`) signieren beim Packen, wenn die Umgebungsvariable gesetzt ist:
 
 ```bash
-CF_PLUGIN_SIGNING_KEY=~/.codeforge/plugin-key.pem ./gradlew :code-plugins:packageAll
+CF_PLUGIN_SIGNING_KEY=~/.codeforge/plugin-key.pem ./gradlew :plugins:code:packageAll
 ```
 
 Benötigt: `python3` und `openssl` (Termux: `pkg install python openssl-tool`).
@@ -33,7 +33,7 @@ Prüfung: `core/domain/…/extension/PluginSignatures.kt`; Gegenprobe mit dem Sk
 
 ## Herkunft (`build-info.json`)
 
-Alle Paketskripte legen `build-info.json` bei: die Generatoren und `templates/build.py` über
+Alle Paketskripte legen `build-info.json` bei: die Generatoren und `plugins/templates/build.py` über
 `scripts/pluginkit.py`, Code-Plugins über `gradle/code-plugin.gradle.kts`. Beide signieren mit gesetztem
 `CF_PLUGIN_SIGNING_KEY` und packen reproduzierbar (feste Zeitstempel, sortierte Einträge: gleiche Quelle → gleiche
 SHA-256). Inhalt von `build-info.json`: Commit, ob der Ordner geändert war (`dirty`), Datum, Werkzeug und API-Version. Der

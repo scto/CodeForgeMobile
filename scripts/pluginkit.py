@@ -1,7 +1,7 @@
 """Gemeinsames Packen deklarativer CodeForge-Plugins für alle Generatoren.
 
-Genutzt von theme-plugins/, textmate-plugins/, icon-plugins/, content-plugins/, tool-plugins/, project-templates/,
-templates/build.py und store-site/publish.py. Jedes Paket bekommt
+Genutzt von plugins/themes/, plugins/textmate/, plugins/icons/, plugins/content/, plugins/tools/, plugins/project-templates/,
+plugins/templates/build.py und store-site/publish.py. Jedes Paket bekommt
 
 * `build-info.json` (Herkunft aus dem letzten Commit des Quellordners, siehe build_info.py),
 * `signature.json`, wenn `CF_PLUGIN_SIGNING_KEY` auf einen EC-Schlüssel (PEM) zeigt (scripts/plugin-sign.py),

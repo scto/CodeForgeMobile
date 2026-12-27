@@ -11,6 +11,19 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Absturz beim Öffnen eines Projekts**, wenn die zuletzt geöffnete `.cfm-workspace`-Datei gelöscht oder
+  umbenannt wurde (`FileNotFoundException` in `WorkspaceSessionStore`): der Ordner öffnet jetzt allein.
+  / Crash when the last opened workspace file was deleted or renamed.
+
+### Geändert / Changed
+- **Ordnerstruktur aufgeräumt** – alle Plugin-Quellen liegen unter `plugins/`: `plugins/code` (Code-Plugins, Gradle
+  `:plugins:code:<name>`), `plugins/themes`, `plugins/icons`, `plugins/textmate`, `plugins/terminal`, `plugins/styles`,
+  `plugins/tools`, `plugins/content`, `plugins/lsp` (Rust-Sprachserver), `plugins/project-templates`,
+  `plugins/templates` und `plugins/examples`. Die APT-Bauskripte liegen in `tools/apt/`. Skripte, Tests, CI und Doku
+  sind angepasst; veraltete Dokumente liegen in `docs/toDelete/old`, überflüssige in `docs/unnecesary`.
+  / Repository layout cleaned up: all plugin sources under `plugins/`, APT tooling under `tools/apt/`.
+
 ## [3.15.34] - 2026-12-27
 
 ### Hinzugefügt
