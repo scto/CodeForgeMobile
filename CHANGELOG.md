@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.31] - 2026-12-27
+
+### Hinzugefügt
+- editor: Aufrufhierarchie (Call Hierarchy); kmp-lsp termux-6 in Plugin 1.1.0 und Kotlin Suite 1.6.5; Doku zu kmp-lsp
+
 ## [3.15.30] - 2026-12-26
 
 ### Hinzugefügt
