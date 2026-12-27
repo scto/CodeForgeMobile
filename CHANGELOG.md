@@ -11,6 +11,23 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.34] - 2026-12-27
+
+### Hinzugefügt
+- plugins: Design-Studio (Frames, Import, Export SVG/PDF/HTML/PNG, Quellcode, KI-Entwurf); SVG-Studio zeichnet Frames
+- themebuilder: AMOLED, Neutral-Variante und Export MaterialKolor
+- assetstudio: Masken-Vorschau, Ebenen verschieben, PNG-Vordergrund, Export als ZIP/Ordner
+- plugins: Plugin-API 11 (ide.ai) und SVG-Studio 2.1.0 mit KI-Auftrag und grafischem Editor
+
+### Geändert
+- domain: 60 Code-Plugins (Design-Studio)
+- plugin-api: API-Abbild für ide.ai (API 11) aktualisiert
+
+### Behoben
+- svg-tools: Schachbrett aus linearen Verläufen (Plugin 2.0.3)
+- svg-tools: Vorschau in fester Pixelgröße statt %/vh (Plugin 2.0.2)
+- svg-tools: Vorschau zeigt das SVG (direkt eingebettet statt data:-Bild), Plugin 2.0.1
+
 ## [3.15.33] - 2026-12-27
 
 ### Hinzugefügt
