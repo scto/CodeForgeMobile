@@ -18,7 +18,13 @@ import kotlinx.coroutines.withTimeout
 
 /** Hintergrund der Vorschau. */
 enum class PreviewBackground(val label: String, val css: String) {
-    CHECKER("Schachbrett", "background:#1c1c1c repeating-conic-gradient(#2a2a2a 0 25%,#1c1c1c 0 50%) 0 0/20px 20px"),
+    CHECKER(
+        "Schachbrett",
+        // lineare Verläufe statt conic-gradient: den kennen ältere WebViews nicht
+        "background-color:#1c1c1c;background-image:linear-gradient(45deg,#2a2a2a 25%,transparent 25%,transparent 75%,#2a2a2a 75%)," +
+            "linear-gradient(45deg,#2a2a2a 25%,transparent 25%,transparent 75%,#2a2a2a 75%);background-size:20px 20px;" +
+            "background-position:0 0,10px 10px",
+    ),
     LIGHT("Hell", "background:#ffffff"),
     DARK("Dunkel", "background:#121212"),
 }

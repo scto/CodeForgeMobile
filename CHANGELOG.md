@@ -57,6 +57,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [3.15.29] - 2026-12-26
 
 ### Behoben / Fixed
+- **SVG-Studio: Schachbrett-Hintergrund fehlte** – ältere WebViews kennen `conic-gradient` nicht; das Muster entsteht
+  jetzt aus linearen Verläufen (Plugin 2.0.3). / Checkerboard background now renders in older WebViews.
 - **SVG-Studio zeigte keine Vorschau** – die WebView lud das SVG als `data:`-Bild bei gesperrtem Netz nicht; das SVG
   steht jetzt direkt im Dokument in fester Pixelgröße (ohne `%`/`vh`, die manche WebViews als 0 auswerten), PNG-Export
   rastert über eine Blob-URL (Plugin 2.0.2). / SVG Studio preview was blank.

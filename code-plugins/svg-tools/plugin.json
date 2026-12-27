@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.svg-tools.code",
   "name": "SVG-Studio",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "apiVersion": 9,
   "publisher": "codeforge",
   "description": "SVG ansehen, bearbeiten und anlegen: Vorschau mit Zoom, Hintergrund (Schachbrett/hell/dunkel), Vollbild und Infozeile; Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen; alle Farben auflisten und überall ersetzen; Elementbaum mit Attribut-Editor; Export als Android Vector Drawable (res/drawable), Compose-ImageVector (.kt), PNG in freier Größe oder je Dichte (mdpi–xxxhdpi) und Data-URI; Verkleinern und Formatieren; neue Dateien aus Vorlagen. .svg-Dateien öffnen direkt im Studio (abschaltbar), Rückgängig/Wiederholen und Speichern inklusive.",

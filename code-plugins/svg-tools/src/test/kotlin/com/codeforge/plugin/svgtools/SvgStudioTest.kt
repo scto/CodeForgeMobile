@@ -147,6 +147,6 @@ class SvgStudioTest {
     fun userSvgPreview() {
         val f = java.io.File("/tmp/svgtest/user.svg")
         if (!f.exists()) return
-        java.io.File("/tmp/svgtest/user.html").writeText(SvgRaster.previewHtml(f.readText(), PreviewBackground.LIGHT, 400, 500))
+        java.io.File("/tmp/svgtest/user.html").writeText(SvgRaster.previewHtml(f.readText(), PreviewBackground.CHECKER, 400, 500))
     }
 }

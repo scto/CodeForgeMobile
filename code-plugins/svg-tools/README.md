@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 2.0.2 · API 9 · ab CodeForgeMobile 3.15.19
+**Code-Plugin** · Version 2.0.3 · API 9 · ab CodeForgeMobile 3.15.19
 
 `com.codeforge.plugin.svg-tools.code`
 
