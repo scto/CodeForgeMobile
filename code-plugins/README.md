@@ -38,7 +38,7 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `pdf-viewer` | `com.codeforge.plugin.pdf-viewer.code` | PDF ansehen (PdfRenderer) | `ui`, `commands`, `files.read` | Start |
 | `office-viewer` | `com.codeforge.plugin.office-viewer.code` | DOCX, XLSX, PPTX lesen | `ui`, `commands`, `files.read` | Start |
 | `media-viewer` | `com.codeforge.plugin.media-viewer.code` | Audio und Video abspielen | `ui`, `commands`, `files.read` | Start |
-| `svg-tools` | `com.codeforge.plugin.svg-tools.code` | SVG-Vorschau, Verkleinern, Formatieren | `ui`, `editor`, `commands` | Start |
+| `svg-tools` | `com.codeforge.plugin.svg-tools.code` | SVG-Studio: Vorschau, Code, Farben, Struktur, Export (Vector Drawable, ImageVector, PNG), neue Dateien | `ui`, `editor`, `commands`, `files.read`, `files.write` | Start |
 | `plantuml-preview` | `com.codeforge.plugin.plantuml-preview.code` | PlantUML-Vorschau über Server | `ui`, `network` | Start |
 | `flutter-generators` | `com.codeforge.plugin.flutter-generators.code` | Bloc, Cubit, Riverpod und Feature-Gerüst erzeugen | `ui`, `files.read`, `files.write`, `editor`, `commands` | Start |
 | `arb-editor` | `com.codeforge.plugin.arb-editor.code` | Flutter-Übersetzungen (.arb) als Tabelle | `ui`, `files.read`, `files.write`, `commands` | Start |

@@ -1,30 +1,46 @@
 {
   "id": "com.codeforge.plugin.svg-tools.code",
-  "name": "SVG-Werkzeuge",
-  "version": "1.0.0",
-  "apiVersion": 5,
+  "name": "SVG-Studio",
+  "version": "2.0.0",
+  "apiVersion": 9,
   "publisher": "codeforge",
-  "description": "Nach dem Vorbild von SVG (jock.svg): Vorschau der aktiven SVG-Datei (auch ungespeichert, mit Schachbrett und Zoom), Verkleinern (Kommentare, Metadaten, Editor-Attribute von Inkscape/Sodipodi/Illustrator entfernen, Zahlen runden, Leerraum kürzen) und Formatieren (sauber eingerückt).",
+  "description": "SVG ansehen, bearbeiten und anlegen: Vorschau mit Zoom, Hintergrund (Schachbrett/hell/dunkel), Vollbild und Infozeile; Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen; alle Farben auflisten und überall ersetzen; Elementbaum mit Attribut-Editor; Export als Android Vector Drawable (res/drawable), Compose-ImageVector (.kt), PNG in freier Größe oder je Dichte (mdpi–xxxhdpi) und Data-URI; Verkleinern und Formatieren; neue Dateien aus Vorlagen. .svg-Dateien öffnen direkt im Studio (abschaltbar), Rückgängig/Wiederholen und Speichern inklusive.",
   "entryPointClass": "com.codeforge.plugin.svgtools.SvgToolsPlugin",
   "permissions": [
     "ui",
     "editor",
-    "commands"
+    "commands",
+    "files.read",
+    "files.write"
   ],
-  "minHostVersion": "3.6.1",
+  "minHostVersion": "3.15.19",
   "categories": [
     "languages/svg",
-    "tools/assets"
+    "tools/assets",
+    "editors/visual"
   ],
   "tags": [
     "svg",
+    "vector",
+    "vector-drawable",
+    "imagevector",
+    "png",
     "minify",
-    "pretty",
     "preview",
-    "vector"
+    "editor"
   ],
   "contributes": {
     "commands": [
+      {
+        "id": "open",
+        "title": "Im SVG-Studio öffnen",
+        "category": "SVG"
+      },
+      {
+        "id": "new",
+        "title": "Neue SVG-Datei",
+        "category": "SVG"
+      },
       {
         "id": "minify",
         "title": "SVG verkleinern",
@@ -37,7 +53,20 @@
       }
     ],
     "menus": {
+      "fileTree/context": [
+        {
+          "command": "open",
+          "when": "resourceExtname == .svg"
+        },
+        {
+          "command": "new"
+        }
+      ],
       "editor/context": [
+        {
+          "command": "open",
+          "when": "resourceExtname == .svg"
+        },
         {
           "command": "minify"
         },
@@ -46,6 +75,14 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "new",
+          "when": "projectOpen"
+        },
+        {
+          "command": "open",
+          "when": "editorOpen"
+        },
         {
           "command": "minify",
           "when": "editorOpen"
@@ -57,8 +94,14 @@
       ]
     },
     "settings": {
-      "title": "SVG-Werkzeuge",
+      "title": "SVG-Studio",
       "items": [
+        {
+          "key": "openDirectly",
+          "type": "boolean",
+          "title": ".svg-Dateien direkt im SVG-Studio öffnen",
+          "default": "true"
+        },
         {
           "key": "precision",
           "type": "number",

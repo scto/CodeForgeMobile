@@ -72,16 +72,4 @@ object Svg {
     private fun line(out: StringBuilder, depth: Int, text: String) {
         out.append(INDENT.repeat(depth)).append(text).append('\n')
     }
-
-    /** HTML-Seite für die Vorschau (SVG als data:-URL auf Schachbrett). */
-    fun previewHtml(svg: String): String {
-        val b64 = java.util.Base64.getEncoder().encodeToString(svg.toByteArray(Charsets.UTF_8))
-        return """
-            <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=8">
-            <style>html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;
-            background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px}
-            img{max-width:92%;max-height:92%}</style></head>
-            <body><img src="data:image/svg+xml;base64,$b64"></body></html>
-        """.trimIndent()
-    }
 }

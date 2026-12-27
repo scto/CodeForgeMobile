@@ -106,6 +106,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **SVG-Studio (Plugin `svg-tools` 2.0.0)** – `.svg` öffnet direkt im Studio: Vorschau mit Zoom, Hintergrund und
+  Vollbild, Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen, Farben überall ersetzen, Elementbaum mit
+  Attribut-Editor, Export als Vector Drawable, Compose-ImageVector, PNG (auch je Dichte) und Data-URI, neue Dateien
+  aus Vorlagen. / SVG Studio plugin: view, edit, create and export SVG files.
 - **kmp-lsp termux-8** – Plugin „kmp-lsp“ 1.2.0 und Kotlin Suite 1.6.6: `@Suppress` für kmp-lsp-Warnungen samt
   Quick-Fixes, `}`-Einrückung, robuste Codeblöcke im Hover. / kmp-lsp termux-8 in the plugins.
 - **Aufrufhierarchie** – Befehlspalette bzw. Editor-Menü „Aufrufhierarchie“ (wenn der Sprachserver

@@ -1,30 +1,36 @@
-# SVG-Werkzeuge
+# SVG-Studio
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 2.0.0 · API 9 · ab CodeForgeMobile 3.15.19
 
 `com.codeforge.plugin.svg-tools.code`
 
-Nach dem Vorbild von SVG (jock.svg): Vorschau der aktiven SVG-Datei (auch ungespeichert, mit Schachbrett und Zoom), Verkleinern (Kommentare, Metadaten, Editor-Attribute von Inkscape/Sodipodi/Illustrator entfernen, Zahlen runden, Leerraum kürzen) und Formatieren (sauber eingerückt).
+SVG ansehen, bearbeiten und anlegen: Vorschau mit Zoom, Hintergrund (Schachbrett/hell/dunkel), Vollbild und Infozeile; Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen; alle Farben auflisten und überall ersetzen; Elementbaum mit Attribut-Editor; Export als Android Vector Drawable (res/drawable), Compose-ImageVector (.kt), PNG in freier Größe oder je Dichte (mdpi–xxxhdpi) und Data-URI; Verkleinern und Formatieren; neue Dateien aus Vorlagen. .svg-Dateien öffnen direkt im Studio (abschaltbar), Rückgängig/Wiederholen und Speichern inklusive.
 
-Kategorien: `languages/svg`, `tools/assets`  
-Schlagwörter: svg, minify, pretty, preview, vector
+Kategorien: `languages/svg`, `tools/assets`, `editors/visual`  
+Schlagwörter: svg, vector, vector-drawable, imagevector, png, minify, preview, editor
 
 ## Bedienung
 
+* **Vollbild-Ansicht „SVG-Studio“** – erscheint nach dem Aktivieren des Plugins.
+* **Vollbild-Ansicht „Neue SVG-Datei“** – erscheint nach dem Aktivieren des Plugins.
+* **Editor-Ansicht (Tab)** – erscheint nach dem Aktivieren des Plugins.
 
 | Befehl | Wo | Tastenkürzel |
 |---|---|---|
+| Im SVG-Studio öffnen | Kontextmenü im Dateibaum, Editor-Kontextmenü, Befehlspalette | – |
+| Neue SVG-Datei | Kontextmenü im Dateibaum, Befehlspalette | – |
 | SVG verkleinern | Editor-Kontextmenü, Befehlspalette | – |
 | SVG formatieren | Editor-Kontextmenü, Befehlspalette | – |
 
 ## Einstellungen
 
-Einstellbar unter **Einstellungen → Plugins → SVG-Werkzeuge**, in `~/.codeforge/settings.json` (`plugins.<id>`) oder je Projekt in `.codeforge/workspace.json`.
+Einstellbar unter **Einstellungen → Plugins → SVG-Studio**, in `~/.codeforge/settings.json` (`plugins.<id>`) oder je Projekt in `.codeforge/workspace.json`.
 
 | Schlüssel | Bedeutung | Typ | Standard |
 |---|---|---|---|
+| `openDirectly` | .svg-Dateien direkt im SVG-Studio öffnen | Ja/Nein | true |
 | `precision` | Nachkommastellen beim Verkleinern | Zahl 0–8 | 3 |
 
 ## Berechtigungen
@@ -32,9 +38,11 @@ Einstellbar unter **Einstellungen → Plugins → SVG-Werkzeuge**, in `~/.codefo
 * `ui` – eigene Oberflächen (Seitenleiste, Fenster, Bildschirme, Statusleiste)
 * `editor` – geöffnete Dateien lesen und ändern, Markierungen und Hinweise im Editor
 * `commands` – Befehle in Befehlspalette und Menüs
+* `files.read` – Dateien des Projekts lesen
+* `files.write` – Dateien des Projekts schreiben
 
 ## Installation
 
-* **Store:** in der App unter **Plugins → Store** nach „SVG-Werkzeuge“ suchen oder im [Web-Store](https://scto.github.io/codeforge-store/).
+* **Store:** in der App unter **Plugins → Store** nach „SVG-Studio“ suchen oder im [Web-Store](https://scto.github.io/codeforge-store/).
 * Läuft im App-Prozess: im Store als Download, danach in der Plugin-Verwaltung mit „+“ installieren (Sideload).
 * **Selbst bauen:** `./gradlew :code-plugins:svg-tools:packagePlugin` → `code-plugins/out/svg-tools/`.
