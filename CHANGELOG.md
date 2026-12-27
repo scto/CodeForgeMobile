@@ -134,6 +134,14 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Neues Plugin „Design-Studio“ (wie Figma)** – Frames in festen Größen (Smartphone, Tablet, Desktop, Web, App-Icon,
+  Social-Post, Story, A4, Präsentation oder frei) auf einer Zeichenfläche: Formen, Text, Stift, Bilder, Verläufe, Ebenen;
+  Lage und Größe per Zahl; Frames anlegen, umbenennen, drehen, in der Größe ändern und löschen; Vorschau je Frame;
+  Quellcode als SVG (bearbeitbar), Vector Drawable, Compose und HTML; Import von SVG (als Frame), PNG, JPG, WebP und GIF;
+  Export als SVG, PDF (eine Seite je Frame), HTML, PNG (frei und je Dichte), Vector Drawable und Compose; KI-Entwurf
+  eines Frames. Format `.cfdesign` (lesbares SVG), öffnet aus dem Dateibaum direkt im Studio. Das SVG-Studio kann dafür
+  verschachtelte Frames zeichnen (Werkzeug „Frame“, Füllung = Frame-Hintergrund, Felder X/Y/B/H).
+  / New “Design Studio” plugin (Figma-like): frames, drawing, import, preview, source code, SVG/PDF/HTML/PNG export, AI draft.
 - **Theme-Builder: Funktionen aus MaterialKolor** – reines Schwarz (AMOLED) für das dunkle Schema, eigene
   Neutral-Variant-Palette und Export „MaterialKolor“ (`Theme.kt` mit `DynamicMaterialTheme`, Grundfarbe, Stil,
   Kontrast, Spezifikation und festen Paletten); beides fließt auch in die Übernahme ins Projekt (`.codeforge/theme.json`).

@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CenterFocusStrong
@@ -51,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.codeforge.ui3.CfChip
@@ -74,6 +78,8 @@ data class DrawSelection(
     val text: String,
     val gradient: DrawGradient?,
     val canParent: Boolean,
+    val frame: String = "",
+    val box: DrawBox? = null,
 ) {
     companion object {
         /** Liest die JSON-Meldung der Zeichenfläche; leer = keine Auswahl. */
@@ -87,9 +93,36 @@ data class DrawSelection(
                     DrawGradient(g.optString("type", "linear"), g.optString("c1"), g.optString("c2"), g.optInt("angle"))
                 },
                 canParent = o.optBoolean("canParent"),
+                frame = o.optString("frame"),
+                box = o.optJSONObject("box")?.let { b ->
+                    DrawBox(b.optDouble("x").toFloat(), b.optDouble("y").toFloat(), b.optDouble("w").toFloat(), b.optDouble("h").toFloat())
+                },
             )
         }.getOrNull()
     }
+}
+
+/** Lage und Größe der Auswahl (Einheiten des SVG bzw. des Frames). */
+@Immutable
+data class DrawBox(val x: Float, val y: Float, val w: Float, val h: Float)
+
+/** Steuerung der Zeichenfläche von außen (Design-Studio: Frames, Bilder, SVG einfügen). */
+class DrawCanvas internal constructor(private val bridge: DrawBridge) {
+    /** Führt einen Befehl der Zeichenfläche aus, z. B. `cf.addFrame(…)`. */
+    fun run(js: String) = bridge.call(js)
+
+    /** Fügt ein Bild (Data-URI) in den gewählten Frame ein. */
+    fun insertImage(dataUri: String, width: Int, height: Int) = run("cf.insertImage(${SvgRaster.jsString(dataUri)},$width,$height)")
+
+    /** Fügt ein SVG als neuen Frame ein. */
+    fun insertSvg(svg: String, name: String) = run("cf.insertSvg(${SvgRaster.jsString(svg)},${SvgRaster.jsString(name)})")
+
+    /** Legt einen leeren Frame rechts neben den vorhandenen an. */
+    fun addFrame(name: String, width: Int, height: Int, fill: String = "#FFFFFF") =
+        run("cf.addFrame(${SvgRaster.jsString(name)},$width,$height,${SvgRaster.jsString(fill)})")
+
+    /** Wählt den Frame mit [index] und rückt ihn in die Mitte. */
+    fun selectFrame(index: Int) = run("cf.selectFrame($index)")
 }
 
 /** Zwei-Farben-Verlauf. */
@@ -104,13 +137,13 @@ data class DrawDefaults(val fill: String = "#4285F4", val stroke: String = "none
         .put("fontSize", fontSize.toDouble()).toString()
 }
 
-private enum class DrawTool(val id: String, val label: String) {
-    SELECT("select", "Auswahl"), RECT("rect", "Rechteck"), ELLIPSE("ellipse", "Ellipse/Kreis"), LINE("line", "Linie"),
+private enum class DrawTool(val id: String, val label: String, val design: Boolean = false) {
+    SELECT("select", "Auswahl"), FRAME("frame", "Frame", design = true), RECT("rect", "Rechteck"), ELLIPSE("ellipse", "Ellipse/Kreis"), LINE("line", "Linie"),
     PEN("pen", "Stift"), TEXT("text", "Text"),
 }
 
 // Verbindung zur WebView: Befehle nach JavaScript, Meldungen zurück (auf dem Hauptthread).
-private class DrawBridge {
+internal class DrawBridge {
     var view: WebView? = null
     var ready = false
     var lastText: String? = null
@@ -142,17 +175,28 @@ private class DrawBridge {
     }
 }
 
-/** Grafischer Editor für den Text der [session]. */
+/**
+ * Grafischer Editor für den Text der [session]. Mit [design] gibt es das Werkzeug „Frame“ und Felder für Lage und Größe;
+ * [onCanvas] erhält die Steuerung der Zeichenfläche.
+ */
 @Composable
-fun SvgDrawPane(text: String, session: SvgSession, modifier: Modifier = Modifier) {
+fun SvgDrawPane(
+    text: String,
+    session: SvgSession,
+    modifier: Modifier = Modifier,
+    design: Boolean = false,
+    onCanvas: (DrawCanvas) -> Unit = {},
+    onSelection: (DrawSelection?) -> Unit = {},
+) {
     val bridge = remember { DrawBridge() }
+    LaunchedEffect(bridge) { onCanvas(DrawCanvas(bridge)) }
     var tool by remember { mutableStateOf("select") }
     var zoom by remember { mutableStateOf("100") }
     var selection by remember { mutableStateOf<DrawSelection?>(null) }
     var defaults by remember { mutableStateOf(DrawDefaults()) }
     var background by remember { mutableStateOf(PreviewBackground.CHECKER) }
     bridge.onChanged = { session.update(it) }
-    bridge.onSelected = { selection = it }
+    bridge.onSelected = { selection = it; onSelection(it) }
     bridge.onTool = { tool = it }
     bridge.onZoom = { zoom = it }
     bridge.onError = { session.notify(it) }
@@ -164,13 +208,13 @@ fun SvgDrawPane(text: String, session: SvgSession, modifier: Modifier = Modifier
     LaunchedEffect(text) { if (bridge.ready && text != bridge.lastText) bridge.load(text) }
     LaunchedEffect(defaults) { if (bridge.ready) bridge.call("cf.defaults(${SvgRaster.jsString(defaults.json())})") }
     Column(modifier.fillMaxSize()) {
-        DrawToolbar(tool, zoom, onTool = { bridge.call("cf.tool('${it.id}')"); tool = it.id }, bridge = bridge, onBackground = {
+        DrawToolbar(tool, zoom, design, onTool = { bridge.call("cf.tool('${it.id}')"); tool = it.id }, bridge = bridge, onBackground = {
             background = PreviewBackground.entries[(background.ordinal + 1) % PreviewBackground.entries.size]
         })
         Box(Modifier.weight(1f).fillMaxWidth()) {
             DrawWebView(bridge, background, Modifier.fillMaxSize())
         }
-        DrawProperties(selection, defaults, bridge, onDefaults = { defaults = it })
+        DrawProperties(selection, defaults, bridge, design, onDefaults = { defaults = it })
     }
 }
 
@@ -206,13 +250,13 @@ private fun DrawWebView(bridge: DrawBridge, background: PreviewBackground, modif
 }
 
 @Composable
-private fun DrawToolbar(tool: String, zoom: String, onTool: (DrawTool) -> Unit, bridge: DrawBridge, onBackground: () -> Unit) {
+private fun DrawToolbar(tool: String, zoom: String, design: Boolean, onTool: (DrawTool) -> Unit, bridge: DrawBridge, onBackground: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(CfColors.panel).horizontalScroll(rememberScrollState()).padding(horizontal = CfSpace.S, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(CfSpace.ChipGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DrawTool.entries.forEach { t -> CfChip(t.label, selected = tool == t.id, onClick = { onTool(t) }) }
+        DrawTool.entries.filter { design || !it.design }.forEach { t -> CfChip(t.label, selected = tool == t.id, onClick = { onTool(t) }) }
         CfIconButton(Icons.Filled.Remove, "Verkleinern", onClick = { bridge.call("cf.zoomBy(0.8)") })
         Text("$zoom %", style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
         CfIconButton(Icons.Filled.Add, "Vergrößern", onClick = { bridge.call("cf.zoomBy(1.25)") })
@@ -222,7 +266,7 @@ private fun DrawToolbar(tool: String, zoom: String, onTool: (DrawTool) -> Unit, 
 }
 
 @Composable
-private fun DrawProperties(selection: DrawSelection?, defaults: DrawDefaults, bridge: DrawBridge, onDefaults: (DrawDefaults) -> Unit) {
+private fun DrawProperties(selection: DrawSelection?, defaults: DrawDefaults, bridge: DrawBridge, design: Boolean, onDefaults: (DrawDefaults) -> Unit) {
     var picking by remember { mutableStateOf<String?>(null) }
     var gradientOpen by remember { mutableStateOf(false) }
     val fill = selection?.fill ?: defaults.fill
@@ -230,7 +274,9 @@ private fun DrawProperties(selection: DrawSelection?, defaults: DrawDefaults, br
     val width = selection?.strokeWidth?.toFloatOrNull() ?: if (selection == null) defaults.strokeWidth else 1f
     Column(Modifier.fillMaxWidth().background(CfColors.panel).padding(horizontal = CfSpace.M, vertical = CfSpace.S)) {
         Text(
-            selection?.let { "<${it.tag}>" + if (it.id.isNotEmpty()) " #${it.id}" else "" } ?: "Vorgaben für neue Formen",
+            selection?.let { sel ->
+                if (sel.frame.isNotEmpty()) "Frame „${sel.frame}“" else "<${sel.tag}>" + if (sel.id.isNotEmpty()) " #${sel.id}" else ""
+            } ?: "Vorgaben für neue Formen",
             style = MaterialTheme.typography.labelMedium,
             color = CfColors.textSecondary,
         )
@@ -251,6 +297,7 @@ private fun DrawProperties(selection: DrawSelection?, defaults: DrawDefaults, br
                 CfIconButton(Icons.Filled.Delete, "Löschen", onClick = { bridge.call("cf.remove()") })
             }
         }
+        if (design) selection?.box?.let { GeometryRow(it, bridge) }
         LabeledSlider("Dicke", width, 0f..MAX_STROKE) { v ->
             val value = SvgNumbers.fmt(v)
             if (selection != null) bridge.call("cf.prop('stroke-width','$value')") else onDefaults(defaults.copy(strokeWidth = v))
@@ -316,6 +363,41 @@ private fun TextProps(selection: DrawSelection, bridge: DrawBridge) {
     LabeledSlider("Schriftgröße", selection.fontSize.toFloatOrNull() ?: DEFAULT_FONT, MIN_FONT..MAX_FONT) { v ->
         bridge.call("cf.prop('font-size','${SvgNumbers.fmt(v)}')")
     }
+}
+
+@Composable
+private fun GeometryRow(box: DrawBox, bridge: DrawBridge) {
+    var x by remember(box) { mutableStateOf(SvgNumbers.fmt(box.x)) }
+    var y by remember(box) { mutableStateOf(SvgNumbers.fmt(box.y)) }
+    var w by remember(box) { mutableStateOf(SvgNumbers.fmt(box.w)) }
+    var h by remember(box) { mutableStateOf(SvgNumbers.fmt(box.h)) }
+    val apply = {
+        val nx = x.toFloatOrNull() ?: box.x
+        val ny = y.toFloatOrNull() ?: box.y
+        val nw = w.toFloatOrNull() ?: box.w
+        val nh = h.toFloatOrNull() ?: box.h
+        if (DrawBox(nx, ny, nw, nh) != box) bridge.call("cf.geom($nx,$ny,$nw,$nh)")
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(CfSpace.S)) {
+        GeometryField("X", x, { x = it }, apply, Modifier.weight(1f))
+        GeometryField("Y", y, { y = it }, apply, Modifier.weight(1f))
+        GeometryField("B", w, { w = it }, apply, Modifier.weight(1f))
+        GeometryField("H", h, { h = it }, apply, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun GeometryField(label: String, value: String, onChange: (String) -> Unit, onDone: () -> Unit, modifier: Modifier) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = true,
+        shape = MaterialTheme.shapes.small,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = modifier,
+    )
 }
 
 @Composable

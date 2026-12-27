@@ -94,6 +94,7 @@ $SCRIPT
   function selectable(t) {
     if (!svg || !t || t === svg || !svg.contains(t)) return null;
     while (t.parentNode && t.parentNode !== svg && (t.nodeName === 'tspan' || t.nodeName === 'textPath')) t = t.parentNode;
+    if (t.getAttribute && t.getAttribute('data-frame-bg') !== null && t.parentNode !== svg) t = t.parentNode;
     var name = t.nodeName.toLowerCase();
     if (name === 'defs' || name === 'stop' || name === 'lineargradient' || name === 'radialgradient' || name === 'style') return null;
     return t;
@@ -126,17 +127,49 @@ $SCRIPT
     var angle = Math.round(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);
     return { type: g.nodeName.toLowerCase().indexOf('radial') >= 0 ? 'radial' : 'linear', c1: c(stops[0]), c2: c(stops[stops.length - 1]), angle: angle };
   }
+  function frameBg(el) {
+    if (!el || el.getAttribute('data-frame') === null) return null;
+    return el.querySelector(':scope > [data-frame-bg]');
+  }
   function select(el) {
     sel = el;
     drawUi();
     if (!el) { report('selected', ''); return; }
     var info = {
-      tag: el.nodeName, id: el.getAttribute('id') || '', fill: attr(el, 'fill'), stroke: attr(el, 'stroke'),
+      tag: el.nodeName, id: el.getAttribute('id') || '', fill: attr(frameBg(el) || el, 'fill'), stroke: attr(el, 'stroke'),
       strokeWidth: attr(el, 'stroke-width'), opacity: attr(el, 'opacity'), rx: el.getAttribute('rx') || '',
       fontSize: attr(el, 'font-size'), text: el.nodeName === 'text' ? el.textContent : '', gradient: gradientInfo(el),
-      canParent: !!(el.parentNode && el.parentNode !== svg)
+      canParent: !!(el.parentNode && el.parentNode !== svg),
+      frame: el.getAttribute('data-frame') || '',
+      box: bboxOf(el)
     };
     report('selected', JSON.stringify(info));
+  }
+
+  function bboxOf(el) {
+    var n = el.nodeName;
+    if (n === 'svg' || n === 'rect' || n === 'image') return { x: num(el.getAttribute('x'), 0), y: num(el.getAttribute('y'), 0), w: num(el.getAttribute('width'), 0), h: num(el.getAttribute('height'), 0) };
+    try { var b = el.getBBox(); return { x: r2(b.x), y: r2(b.y), w: r2(b.width), h: r2(b.height) }; } catch (e) { return null; }
+  }
+  function setGeom(x, y, w, h) {
+    if (!sel) return;
+    var n = sel.nodeName;
+    if (n === 'svg' || n === 'rect' || n === 'image') { sel.setAttribute('x', r2(x)); sel.setAttribute('y', r2(y)); sel.setAttribute('width', r2(Math.max(1, w))); sel.setAttribute('height', r2(Math.max(1, h))); }
+    else if (n === 'ellipse') { sel.setAttribute('cx', r2(x + w / 2)); sel.setAttribute('cy', r2(y + h / 2)); sel.setAttribute('rx', r2(Math.max(0.5, w / 2))); sel.setAttribute('ry', r2(Math.max(0.5, h / 2))); }
+    else if (n === 'circle') { var rr = Math.max(0.5, Math.min(w, h) / 2); sel.setAttribute('cx', r2(x + rr)); sel.setAttribute('cy', r2(y + rr)); sel.setAttribute('r', r2(rr)); }
+    else { var b = sel.getBBox(); moveBy(sel, snapshot(sel), x - b.x, y - b.y); }
+    if (n === 'svg') growViewBox();
+    applyZoom(); commit(); select(sel);
+  }
+  function standalone(el) {
+    var f = el.cloneNode(true);
+    f.removeAttribute('x'); f.removeAttribute('y'); f.removeAttribute('data-frame');
+    f.setAttribute('xmlns', NS);
+    var w = el.getAttribute('width'), h = el.getAttribute('height');
+    if (!f.getAttribute('viewBox')) f.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    var defs = svg.querySelector(':scope > defs');
+    if (defs) f.insertBefore(defs.cloneNode(true), f.firstChild);
+    return new XMLSerializer().serializeToString(f).replace(/ xmlns="http:\/\/www.w3.org\/1999\/xhtml"/g, '') + '\n';
   }
 
   function serialize() {
@@ -151,7 +184,7 @@ $SCRIPT
     return ctm ? pt.matrixTransform(ctm.inverse()) : pt;
   }
 
-  var MOVE_ATTRS = { rect: ['x', 'y'], image: ['x', 'y'], use: ['x', 'y'], circle: ['cx', 'cy'], ellipse: ['cx', 'cy'], line: ['x1', 'y1', 'x2', 'y2'], text: ['x', 'y'] };
+  var MOVE_ATTRS = { svg: ['x', 'y'], rect: ['x', 'y'], image: ['x', 'y'], use: ['x', 'y'], circle: ['cx', 'cy'], ellipse: ['cx', 'cy'], line: ['x1', 'y1', 'x2', 'y2'], text: ['x', 'y'] };
   function snapshot(el) {
     var s = { transform: el.getAttribute('transform') || '', attrs: {} };
     for (var i = 0; i < el.attributes.length; i++) s.attrs[el.attributes[i].name] = el.attributes[i].value;
@@ -168,7 +201,7 @@ $SCRIPT
   }
   function resize(el, snap, p, start) {
     var n = el.nodeName;
-    if ((n === 'rect' || n === 'image') && !snap.transform) {
+    if ((n === 'rect' || n === 'image' || n === 'svg') && !snap.transform) {
       el.setAttribute('width', r2(Math.max(1, p.x - num(snap.attrs.x, 0))));
       el.setAttribute('height', r2(Math.max(1, p.y - num(snap.attrs.y, 0))));
     } else if (n === 'circle' && !snap.transform) {
@@ -190,7 +223,36 @@ $SCRIPT
     if (stroke && stroke !== 'none') { el.setAttribute('stroke', stroke); el.setAttribute('stroke-width', defaults.strokeWidth); }
     if (!filled) { el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); }
   }
-  function create(name, p) {
+  function frameAt(e) {
+    var frames = svg.querySelectorAll('svg[data-frame]');
+    for (var i = frames.length - 1; i >= 0; i--) {
+      var r = frames[i].getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return frames[i];
+    }
+    return null;
+  }
+  function frameInfo() {
+    return Array.prototype.map.call(svg.querySelectorAll('svg[data-frame]'), function (f) {
+      return { name: f.getAttribute('data-frame'), x: num(f.getAttribute('x'), 0), y: num(f.getAttribute('y'), 0),
+        w: num(f.getAttribute('width'), 0), h: num(f.getAttribute('height'), 0) };
+    });
+  }
+  function newFrame(name, x, y, w, h, fill) {
+    var f = document.createElementNS(NS, 'svg');
+    f.setAttribute('data-frame', name); f.setAttribute('x', r2(x)); f.setAttribute('y', r2(y));
+    f.setAttribute('width', r2(w)); f.setAttribute('height', r2(h)); f.setAttribute('overflow', 'hidden');
+    var bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('data-frame-bg', ''); bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', fill || '#FFFFFF');
+    f.appendChild(document.createTextNode('\n    ')); f.appendChild(bg); f.appendChild(document.createTextNode('\n  '));
+    svg.appendChild(document.createTextNode('  ')); svg.appendChild(f); svg.appendChild(document.createTextNode('\n'));
+    return f;
+  }
+  function growViewBox() {
+    var v = vb(), maxX = v.x + v.width, maxY = v.y + v.height;
+    frameInfo().forEach(function (f) { maxX = Math.max(maxX, f.x + f.w + 80); maxY = Math.max(maxY, f.y + f.h + 80); });
+    if (maxX > v.x + v.width || maxY > v.y + v.height) svg.setAttribute('viewBox', v.x + ' ' + v.y + ' ' + r2(maxX - v.x) + ' ' + r2(maxY - v.y));
+  }
+  function create(name, p, parent) {
     var el = document.createElementNS(NS, name);
     if (name === 'rect') { el.setAttribute('x', r2(p.x)); el.setAttribute('y', r2(p.y)); el.setAttribute('width', 1); el.setAttribute('height', 1); styleNew(el, true); }
     if (name === 'ellipse') { el.setAttribute('cx', r2(p.x)); el.setAttribute('cy', r2(p.y)); el.setAttribute('rx', 1); el.setAttribute('ry', 1); styleNew(el, true); }
@@ -200,9 +262,10 @@ $SCRIPT
       el.setAttribute('x', r2(p.x)); el.setAttribute('y', r2(p.y)); el.setAttribute('font-family', 'sans-serif');
       el.setAttribute('font-size', defaults.fontSize); el.setAttribute('fill', defaults.fill === 'none' ? '#000000' : defaults.fill); el.textContent = 'Text';
     }
-    svg.appendChild(document.createTextNode('  '));
-    svg.appendChild(el);
-    svg.appendChild(document.createTextNode('\n'));
+    var host = parent || svg;
+    host.appendChild(document.createTextNode('  '));
+    host.appendChild(el);
+    host.appendChild(document.createTextNode('\n'));
     return el;
   }
 
@@ -235,10 +298,17 @@ $SCRIPT
       }
       return;
     }
-    var p = toLocal(e, svg);
+    if (tool === 'frame') {
+      var fp = toLocal(e, svg);
+      var fr = newFrame('Frame ' + (frameInfo().length + 1), fp.x, fp.y, 1, 1);
+      act = { kind: 'frame', el: fr, start: fp, created: true };
+      return;
+    }
+    var frame = frameAt(e);
+    var p = toLocal(e, frame || svg);
     var name = { rect: 'rect', ellipse: 'ellipse', line: 'line', pen: 'path', text: 'text' }[tool];
-    var el = create(name, p);
-    act = { kind: 'draw', el: el, start: p, created: true, points: [p] };
+    var el = create(name, p, frame);
+    act = { kind: 'draw', el: el, start: p, created: true, points: [p], space: frame || svg };
     if (tool === 'text') { act = null; select(el); commit(); setTool('select'); }
   });
 
@@ -263,8 +333,14 @@ $SCRIPT
       act.moved = true; moveBy(act.el, act.snap, dx, dy); drawUi(); return;
     }
     if (act.kind === 'resize') { resize(act.el, act.snap, toLocal(e, act.el.parentNode), act); drawUi(); return; }
+    if (act.kind === 'frame') {
+      var fq = toLocal(e, svg), fs = act.start, f = act.el;
+      f.setAttribute('x', r2(Math.min(fs.x, fq.x))); f.setAttribute('y', r2(Math.min(fs.y, fq.y)));
+      f.setAttribute('width', r2(Math.max(1, Math.abs(fq.x - fs.x)))); f.setAttribute('height', r2(Math.max(1, Math.abs(fq.y - fs.y))));
+      return;
+    }
     if (act.kind === 'draw') {
-      var q = toLocal(e, svg), s = act.start, el = act.el;
+      var q = toLocal(e, act.space), s = act.start, el = act.el;
       if (el.nodeName === 'rect') {
         el.setAttribute('x', r2(Math.min(s.x, q.x))); el.setAttribute('y', r2(Math.min(s.y, q.y)));
         el.setAttribute('width', r2(Math.max(1, Math.abs(q.x - s.x)))); el.setAttribute('height', r2(Math.max(1, Math.abs(q.y - s.y))));
@@ -290,7 +366,7 @@ $SCRIPT
     var done = act; act = null;
     if (done.kind === 'move' && done.moved) commit();
     if (done.kind === 'resize') commit();
-    if (done.kind === 'draw') { select(done.el); commit(); setTool('select'); }
+    if (done.kind === 'draw' || done.kind === 'frame') { growViewBox(); applyZoom(); select(done.el); commit(); setTool('select'); }
   }
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
@@ -333,6 +409,8 @@ $SCRIPT
     defaults: function (json) { var d = JSON.parse(json); for (var k in d) defaults[k] = d[k]; },
     prop: function (name, value) {
       if (!sel) return;
+      var bg = frameBg(sel);
+      if (bg && name === 'fill') { bg.setAttribute('fill', value === '' ? 'none' : value); commit(); select(sel); return; }
       if (name === 'text') { sel.textContent = value; }
       else {
         if (sel.style) sel.style.removeProperty(name);
@@ -365,7 +443,39 @@ $SCRIPT
     },
     zoomBy: function (f) { var r = stage.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); },
     fit: fit,
-    deselect: function () { select(null); }
+    deselect: function () { select(null); },
+    geom: setGeom,
+    frames: function () { return JSON.stringify(frameInfo()); },
+    frameSvg: function (i) { var f = svg.querySelectorAll('svg[data-frame]')[i]; return f ? standalone(f) : ''; },
+    selectFrame: function (i) { var f = svg.querySelectorAll('svg[data-frame]')[i]; if (f) { select(f); var r = f.getBoundingClientRect(), s = stage.getBoundingClientRect(); panX += s.width / 2 - (r.left - s.left + r.width / 2); panY += s.height / 2 - (r.top - s.top + r.height / 2); applyZoom(); } },
+    addFrame: function (name, w, h, fill) {
+      var right = 0; frameInfo().forEach(function (f) { right = Math.max(right, f.x + f.w + 80); });
+      var f = newFrame(name, right, 0, w, h, fill); growViewBox(); fit(); select(f); commit();
+    },
+    insertImage: function (href, w, h) {
+      var target = (sel && sel.getAttribute('data-frame') !== null) ? sel : (sel && sel.closest ? sel.closest('svg[data-frame]') : null);
+      if (!target || target === svg) target = svg.querySelector('svg[data-frame]') || svg;
+      var box = target === svg ? vb() : { width: num(target.getAttribute('width'), w), height: num(target.getAttribute('height'), h) };
+      var k = Math.min(1, box.width * 0.8 / w, box.height * 0.8 / h);
+      var img = document.createElementNS(NS, 'image');
+      img.setAttribute('href', href); img.setAttribute('width', r2(w * k)); img.setAttribute('height', r2(h * k));
+      img.setAttribute('x', r2((box.width - w * k) / 2)); img.setAttribute('y', r2((box.height - h * k) / 2));
+      img.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      target.appendChild(img); select(img); commit();
+    },
+    insertSvg: function (text, name) {
+      var doc = new DOMParser().parseFromString(text, 'image/svg+xml'), root = doc.documentElement;
+      if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) { report('error', 'SVG ist nicht lesbar'); return; }
+      strip(root);
+      var w = num(root.getAttribute('width'), 0), h = num(root.getAttribute('height'), 0);
+      var v = (root.getAttribute('viewBox') || '').split(/[ ,]+/).map(parseFloat);
+      if (!w && v.length === 4) w = v[2]; if (!h && v.length === 4) h = v[3]; w = w || 300; h = h || 300;
+      var right = 0; frameInfo().forEach(function (f) { right = Math.max(right, f.x + f.w + 80); });
+      var f = newFrame(name || 'Import', right, 0, w, h, 'none');
+      var inner = document.importNode(root, true);
+      inner.removeAttribute('x'); inner.removeAttribute('y'); inner.setAttribute('width', '100%'); inner.setAttribute('height', '100%');
+      f.appendChild(inner); growViewBox(); fit(); select(f); commit();
+    }
   };
   report('ready', '1');
 })();

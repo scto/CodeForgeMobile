@@ -70,6 +70,15 @@ class SvgSession(private val scope: CoroutineScope, private val ide: IdeApi) {
         }
     }
 
+    /** Setzt [path] mit [text] ohne Lesen (z. B. ein Frame eines Designs für den Export). */
+    fun preset(path: String, text: String) {
+        val current = _state.value
+        if (current.path == path && current.text == text) return
+        undo.clear()
+        redo.clear()
+        _state.value = SvgState(path = path, text = text, savedText = text)
+    }
+
     /** Neuer Text; Tippen innerhalb einer Sekunde bildet einen Rückgängig-Schritt. */
     fun update(text: String, coalesce: Boolean = false) {
         val current = _state.value

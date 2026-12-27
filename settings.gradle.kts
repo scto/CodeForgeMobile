@@ -143,6 +143,7 @@ include(
     ":code-plugins:office-viewer",
     ":code-plugins:media-viewer",
     ":code-plugins:svg-tools",
+    ":code-plugins:design-studio",
     ":code-plugins:plantuml-preview",
     ":code-plugins:flutter-generators",
     ":code-plugins:arb-editor",

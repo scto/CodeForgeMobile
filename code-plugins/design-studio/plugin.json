@@ -1,0 +1,69 @@
+{
+  "id": "com.codeforge.plugin.design-studio.code",
+  "name": "Design-Studio",
+  "version": "1.0.0",
+  "apiVersion": 11,
+  "publisher": "codeforge",
+  "description": "Designs wie in Figma direkt auf dem Smartphone: Frames in festen Größen (Smartphone, Tablet, Desktop, Web, App-Icon, Social-Post, Story, A4, Präsentation oder frei), Formen, Text, Stift, Bilder, Verläufe, Kontur und Deckkraft, Ebenen-Reihenfolge und Gruppen; Lage und Größe per Zahl; Frames anlegen, umbenennen, drehen, in der Größe ändern und löschen; Vorschau je Frame mit Zoom; Quellcode als SVG (bearbeitbar), Vector Drawable, Compose-ImageVector und HTML; Import von SVG (als Frame), PNG, JPG, WebP und GIF; Export als SVG, PDF (alle Frames), HTML, PNG (frei und je Dichte), Vector Drawable und Compose; KI-Entwurf eines Frames. Gespeichert wird als .cfdesign (lesbares SVG), das aus dem Dateibaum direkt im Design-Studio öffnet.",
+  "entryPointClass": "com.codeforge.plugin.designstudio.DesignStudioPlugin",
+  "permissions": [
+    "ui",
+    "editor",
+    "commands",
+    "files.read",
+    "files.write",
+    "ai"
+  ],
+  "minHostVersion": "3.15.34",
+  "categories": [
+    "editors/visual",
+    "tools/assets"
+  ],
+  "tags": [
+    "design",
+    "figma",
+    "frames",
+    "mockup",
+    "pdf",
+    "png",
+    "prototype",
+    "svg",
+    "ui",
+    "wireframe"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "new",
+        "title": "Neues Design",
+        "category": "Design"
+      },
+      {
+        "id": "open",
+        "title": "Im Design-Studio öffnen",
+        "category": "Design"
+      }
+    ],
+    "menus": {
+      "fileTree/context": [
+        {
+          "command": "open",
+          "when": "resourceExtname == .cfdesign"
+        },
+        {
+          "command": "new"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "new",
+          "when": "projectOpen"
+        },
+        {
+          "command": "open",
+          "when": "editorOpen"
+        }
+      ]
+    }
+  }
+}
