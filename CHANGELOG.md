@@ -21,7 +21,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Geändert / Changed
 - **UI3-Nachlauf** – letzte `ListItem` durch `CfListRow` ersetzt (Dateibaum-Kontextmenü, Plugin-Abfragen,
   Test-Aktionen, Git-Zugänge, Über-Seite), einfache Filter-Chips durch `CfChip`, vier Kopfzeilen durch
-  `SettingsTopBar`, fünf Dialoge im UI3-Panel; Ausnahmen im UI3-Inventar begründet.
+  `SettingsTopBar`, fünf Dialoge im UI3-Panel, „Mit Claude nutzen“ mit UI3-Abständen und -Buttons; Ausnahmen im
+  UI3-Inventar begründet.
   / UI3 follow-up: remaining list items, chips, top bars and dialogs moved to UI3 components.
 - **Dokumentation auf aktuellem Stand** – README (Deutsch und Englisch) komplett neu mit neuen Bildschirmfotos (u. a.
   Asset Studio), Website-Startseite, Entwicklerhandbuch, Build-Logic, Stand (`docs/dev/status.md`, früher

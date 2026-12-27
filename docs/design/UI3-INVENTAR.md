@@ -15,7 +15,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:plugins:code:string-editor` | 9 | 0 | 0 | 0 | 1 | 4 | 2 | 0 | S | Plugins | UI3 |
 | `:core:designsystem` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S | 1 | UI3 |
 | `:core:ui` | 45 | 0 | 4 | 0 | 1 | 0 | 1 | 3 | M | 1 | UI3 (Settings-Bausteine) |
-| `:feature:agent` | 17 | 8 | 0 | 0 | 2 | 5 | 1 | 0 | M | 2 | UI3 (Panel; Verbindungsdialog teilweise) |
+| `:feature:agent` | 17 | 8 | 0 | 0 | 2 | 5 | 1 | 0 | M | 2 | UI3 (Panel, Verbindungen, „Mit Claude nutzen“) |
 | `:feature:assetstudio` | 12 | 5 | 2 | 0 | 2 | 3 | 2 | 0 | M | 2 | UI3 (Seitenpanel und Vollbild) |
 | `:feature:build` | 66 | 20 | 1 | 0 | 26 | 7 | 3 | 44 | XL | 4 | UI3 (Panel, Tabs, Tests, APK-Analyse/-Installation; Datenfarben bleiben) |
 | `:feature:composepreview` | 37 | 0 | 1 | 0 | 3 | 0 | 0 | 2 | M | 3 (Vorschau-Inhalt ausnehmen) | UI3 (Rahmen; Vorschau-Inhalt ausgenommen) |
@@ -50,7 +50,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | UI3 (Sitzungs-Tabs, Drawer, Extra-Tasten-Kacheln, Eingabefeld; Terminal-Text unverändert) |
 | `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | UI3 (CodeForge-Schema als XML-Farben, Formen 8/12/16, Termux-Attribute) |
 | `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | zurückgestellt (ohne UI, siehe Migrationsplan Stufe 5) |
-| Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | teilweise (Store UI3; Doku-Seite folgt mit dem Doku-Neubau) |
+| Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | UI3 (Store und Doku-Seite: stylesheets/store.css, CodeForge-Farben, Haarlinien) |
 
 Hinweis: `:feature:settings` hat 180 Composables, aber fast alle Seiten laufen über `SettingsScaffold`/
 `SettingsGroup`/`SettingsLinkRow` aus `:core:ui` – diese sind im Vorschlag bereits umgestellt, damit werden

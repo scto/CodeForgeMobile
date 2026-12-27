@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.codeforge.ui3.CfSecondaryButton
+import com.codeforge.ui3.CfRadius
+import com.codeforge.ui3.CfSpace
 
 /** Zustand der Seite „Mit Claude verwenden“. */
 @Immutable
@@ -127,7 +129,7 @@ fun UseWithClaudeRoute(
     SettingsScaffold(title = stringRes(R.string.use_with_claude_title), onBack = onBack, modifier = modifier) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             SettingsHint(stringRes(R.string.use_with_claude_intro), Modifier.padding(horizontal = 4.dp))
-            SettingsGroup(Modifier.padding(top = 8.dp)) {
+            SettingsGroup(Modifier.padding(top = CfSpace.S)) {
                 SettingsSwitchRow(
                     title = stringRes(R.string.use_with_claude_enable),
                     summary = stringRes(R.string.use_with_claude_enable_desc),
@@ -139,13 +141,13 @@ fun UseWithClaudeRoute(
                     color = CfColors.error,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                    modifier = Modifier.padding(start = CfSpace.L, end = CfSpace.L, bottom = CfSpace.M)
                 )
             }
             if (state.enabled) {
                 SettingsSectionLabel(stringRes(R.string.use_with_claude_setup))
                 SettingsGroup {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(CfSpace.L), verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
                         StepTitle(stringRes(R.string.use_with_claude_step_adb))
                         CodeBlock(state.adbCommand)
                         StepTitle(stringRes(R.string.use_with_claude_step_code))
@@ -157,7 +159,7 @@ fun UseWithClaudeRoute(
                             style = MaterialTheme.typography.bodySmall,
                             color = CfColors.textSecondary
                         )
-                        OutlinedButton(onClick = viewModel::regenerateToken) { Text(stringRes(R.string.use_with_claude_new_token)) }
+                        CfSecondaryButton(stringRes(R.string.use_with_claude_new_token), onClick = viewModel::regenerateToken)
                     }
                 }
                 SettingsHint(stringRes(R.string.use_with_claude_runtime_hint), Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
@@ -175,7 +177,7 @@ private fun StepTitle(text: String) {
 private fun CodeBlock(code: String) {
     @Suppress("DEPRECATION")
     val clipboard = rememberTextClipboard()
-    Surface(shape = RoundedCornerShape(12.dp), color = CfColors.elevated) {
+    Surface(shape = RoundedCornerShape(CfRadius.Card), color = CfColors.elevated) {
         Box {
             Text(
                 code,
