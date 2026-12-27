@@ -8,11 +8,14 @@ package com.codeforge.feature.editor.semantic
 
 import com.codeforge.core.domain.model.LspSemanticToken
 import io.github.rosemoe.sora.lang.analysis.AnalyzeManager
+import io.github.rosemoe.sora.lang.brackets.BracketsProvider
+import io.github.rosemoe.sora.lang.diagnostic.DiagnosticsContainer
 import io.github.rosemoe.sora.lang.analysis.StyleReceiver
 import io.github.rosemoe.sora.lang.analysis.StyleUpdateRange
 import io.github.rosemoe.sora.lang.styling.Span
 import io.github.rosemoe.sora.lang.styling.Spans
 import io.github.rosemoe.sora.lang.styling.Styles
+import io.github.rosemoe.sora.lang.styling.inlayHint.InlayHintsContainer
 import io.github.rosemoe.sora.lang.styling.TextStyle
 import io.github.rosemoe.sora.text.CharPosition
 import io.github.rosemoe.sora.widget.CodeEditor
@@ -60,7 +63,10 @@ internal class SemanticAnalyzeManager(
     private val base: AnalyzeManager,
     private val tokens: SoraSemanticTokens,
 ) : AnalyzeManager by base {
-    override fun setReceiver(receiver: StyleReceiver?) = base.setReceiver(receiver?.let { SemanticStyleReceiver(it, tokens) })
+    // sora verwirft Ergebnisse, deren Absender nicht `language.analyzeManager` ist: der Empfänger meldet daher diese
+    // Hülle statt der inneren Analyse als Absender (sonst fehlen Farben, Diagnosen und Klammerpaare).
+    override fun setReceiver(receiver: StyleReceiver?) =
+        base.setReceiver(receiver?.let { SemanticStyleReceiver(it, tokens, this) })
 
     override fun insert(start: CharPosition, end: CharPosition, insertedContent: CharSequence) {
         tokens.lines.adjustInsert(start.line, start.column, end.line, end.column)
@@ -73,14 +79,27 @@ internal class SemanticAnalyzeManager(
     }
 }
 
-private class SemanticStyleReceiver(private val base: StyleReceiver, private val tokens: SoraSemanticTokens) : StyleReceiver by base {
-    override fun setStyles(sourceManager: AnalyzeManager, styles: Styles?) = base.setStyles(sourceManager, wrap(styles))
+private class SemanticStyleReceiver(
+    private val base: StyleReceiver,
+    private val tokens: SoraSemanticTokens,
+    private val owner: AnalyzeManager,
+) : StyleReceiver {
+    override fun setStyles(sourceManager: AnalyzeManager, styles: Styles?) = base.setStyles(owner, wrap(styles))
 
     override fun setStyles(sourceManager: AnalyzeManager, styles: Styles?, action: Runnable?) =
-        base.setStyles(sourceManager, wrap(styles), action)
+        base.setStyles(owner, wrap(styles), action)
 
     override fun updateStyles(sourceManager: AnalyzeManager, styles: Styles, range: StyleUpdateRange) =
-        base.updateStyles(sourceManager, wrap(styles)!!, range)
+        base.updateStyles(owner, wrap(styles)!!, range)
+
+    override fun setDiagnostics(sourceManager: AnalyzeManager, diagnostics: DiagnosticsContainer?) =
+        base.setDiagnostics(owner, diagnostics)
+
+    override fun setInlayHints(sourceManager: AnalyzeManager, inlayHints: InlayHintsContainer?) =
+        base.setInlayHints(owner, inlayHints)
+
+    override fun updateBracketProvider(sourceManager: AnalyzeManager, provider: BracketsProvider?) =
+        base.updateBracketProvider(owner, provider)
 
     private fun wrap(styles: Styles?): Styles? {
         val spans = styles?.spans
