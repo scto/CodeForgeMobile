@@ -124,6 +124,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **xedit: Minimap, Sticky Scroll, Regenbogen-Klammern, Zeilenabstand und Folding des Sprachservers** – rechts eine
+  Übersicht mit Syntaxfarben und sichtbarem Ausschnitt (Tippen/Ziehen scrollt), oben die Kopfzeilen der umgebenden
+  Blöcke (Tipp springt hin), Klammern je Tiefe farbig, Zeilenabstand aus den Einstellungen und Faltungsbereiche über
+  `textDocument/foldingRange` (sonst nach Einrückung). / xedit gains minimap, sticky scroll, rainbow brackets, line
+  spacing and language-server folding.
 - **xedit: Funktionen wie in Sora** – Farbvorschau (Kästchen vor Farbliteralen), Klammerpaare hervorheben,
   Einrückungslinien, Code-Folding, automatische Klammer-/Anführungszeichen-Paare, Einrückung mit Leerzeichen oder Tab,
   Zeilen-Hervorhebung, Ligaturen, Lupe, Pinch-Zoom und Tastatur-Vorschläge folgen jetzt den Editor-Einstellungen. /

@@ -43,7 +43,6 @@ import io.github.rosemoe.sora.langs.textmate.registry.GrammarRegistry
 import io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 import x.github.module.editor.input.AutoPair
-import x.github.module.editor.structure.IndentationFoldingProvider
 import x.github.module.editor.structure.IndentationGuideProvider
 import x.github.module.editor.structure.PlainBracketMatcher
 
@@ -172,7 +171,7 @@ fun XEditCodeEditor(
         XEditMarks(diagnostics, inlayHints, if (breakpointsEnabled) breakpoints else emptyList(), gitChanges, pausedLine, colorMatches),
         extras,
     )
-    ExtraEffects(XEditParts(viewHolder, styler, gutter), ready.value, content, extras, linked)
+    ExtraEffects(XEditParts(viewHolder, styler, gutter), ready.value, content, extras, linked, settings)
 
     LaunchedEffect(settings.textmateTheme, language) {
         viewHolder[0]?.let { view ->
@@ -185,6 +184,7 @@ fun XEditCodeEditor(
                 next?.semantic = old.semantic
                 next?.backgrounds = old.backgrounds
                 next?.links = old.links
+                next?.rainbow = old.rainbow
             }
             styler[0] = next
             view.setSyntaxHighlighter(next)
@@ -291,7 +291,10 @@ private fun applyStructure(view: CfXEditView, settings: EditorDisplaySettings) {
     view.setAutoPairs(if (settings.symbolPairAutocompleteEnabled) AutoPair.DEFAULTS else emptyList())
     view.setBracketMatcher(PlainBracketMatcher())
     view.setIndentGuideProvider(if (settings.indentGuides) IndentationGuideProvider(settings.tabSize.coerceAtLeast(1)) else null)
-    view.setFoldingRangeProvider(if (settings.codeFoldingEnabled) IndentationFoldingProvider(settings.tabSize.coerceAtLeast(1)) else null)
+    view.setLineSpacing(settings.lineSpacingPercent.coerceIn(LINE_SPACING_MIN, LINE_SPACING_MAX) / PERCENT)
+    view.sticky.enabled = settings.stickyScrollEnabled
+    view.sticky.maxLines = settings.stickyScrollMaxLines
+    view.minimap.enabled = settings.minimapEnabled
     view.isPinchZoomEnabled = settings.pinchToZoomEnabled
     view.isMagnifierEnabled = settings.magnifierEnabled
     val suggestions = if (settings.keyboardSuggestions) 0 else android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -308,6 +311,16 @@ private fun applyColors(view: CfXEditView, settings: EditorDisplaySettings) {
     view.setBracketMatchColor(color(EditorColorScheme.MATCHED_TEXT_BACKGROUND))
     view.setBracketUnderlineColor(color(EditorColorScheme.BLOCK_LINE_CURRENT))
     view.setFoldMarkerColor(color(EditorColorScheme.LINE_NUMBER))
+    val overlay = OverlayColors(
+        background = color(EditorColorScheme.WHOLE_BACKGROUND),
+        text = color(EditorColorScheme.TEXT_NORMAL),
+        lineNumber = color(EditorColorScheme.LINE_NUMBER),
+        divider = color(EditorColorScheme.LINE_DIVIDER),
+        viewport = color(EditorColorScheme.SELECTED_TEXT_BACKGROUND),
+    )
+    view.sticky.colors = overlay
+    view.minimap.colors = overlay
+    view.invalidate()
     view.setSelectionColor(color(EditorColorScheme.SELECTED_TEXT_BACKGROUND))
     view.setLineNumberColor(color(EditorColorScheme.LINE_NUMBER))
     view.setCurrentLineNumberColor(color(EditorColorScheme.LINE_NUMBER_CURRENT))
@@ -403,6 +416,12 @@ private class SeverityColors(val error: Int, val warning: Int, val info: Int, va
 
 private const val INLAY_ALPHA = 0.12f
 private const val COLOR_SCAN_DELAY_MS = 150L
+private const val LINE_SPACING_MIN = 80
+private const val LINE_SPACING_MAX = 200
+private const val PERCENT = 100f
+
+// Regenbogen-Klammern: Gold, Orchidee, Himmelblau wie in VS Code.
+private val RAINBOW = listOf(0xFFFFD700.toInt(), 0xFFDA70D6.toInt(), 0xFF179FFF.toInt())
 private const val SELECTED_ALPHA = 0.14f
 private const val POPUP_ACCENT = 5
 
@@ -495,6 +514,7 @@ private fun ExtraEffects(
     content: String,
     extras: XEditEditorExtras,
     linked: Array<com.codeforge.feature.editor.overlay.LinkedEditMirror?>,
+    settings: EditorDisplaySettings,
 ) {
     val colors = XEditExtraColors(
         highlightRead = CfColors.blueprint.copy(alpha = HIGHLIGHT_ALPHA).toArgb(),
@@ -510,6 +530,19 @@ private fun ExtraEffects(
         parts.styler[0]?.backgrounds = XEditExtras.backgrounds(
             content, extras.lspExtras.highlights, extras.textDecorations, extras.conflicts, colors,
         )
+    }
+    LaunchedEffect(settings.rainbowBracketsEnabled, settings.textmateTheme, ready) {
+        parts.styler[0]?.rainbow = if (settings.rainbowBracketsEnabled) RAINBOW else emptyList()
+    }
+    // Faltungsbereiche des Sprachservers (sonst nach Einrückung) für Folding und Sticky Scroll.
+    LaunchedEffect(extras.foldingRanges, settings.codeFoldingEnabled, settings.tabSize, ready) {
+        val view = parts.view[0] ?: return@LaunchedEffect
+        val ranges = extras.foldingRanges.filter { it.endLine > it.startLine }.map { (it.startLine + 1)..(it.endLine + 1) }
+        view.sticky.ranges = ranges
+        view.setFoldingRangeProvider(
+            if (settings.codeFoldingEnabled) XEditFolding.provider(ranges, settings.tabSize.coerceAtLeast(1)) else null,
+        )
+        view.invalidateStructure()
     }
     LaunchedEffect(extras.lspExtras.links, ready) {
         parts.styler[0]?.links = XEditExtras.links(extras.lspExtras.links)

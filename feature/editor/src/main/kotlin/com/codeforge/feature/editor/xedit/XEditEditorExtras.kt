@@ -24,6 +24,8 @@ import com.codeforge.libs.plugin_api.TextDecoration
 @Immutable
 data class XEditEditorExtras(
     val semanticTokens: List<LspSemanticToken> = emptyList(),
+    /** Faltungsbereiche des Sprachservers (leer = nach Einrückung). */
+    val foldingRanges: List<com.codeforge.core.domain.model.LspFoldingRange> = emptyList(),
     val lspExtras: LspExtrasState = LspExtrasState(),
     val lineAnnotations: List<LineAnnotation> = emptyList(),
     val textDecorations: List<TextDecoration> = emptyList(),

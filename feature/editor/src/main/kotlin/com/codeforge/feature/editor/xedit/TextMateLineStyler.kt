@@ -68,6 +68,15 @@ internal class TextMateLineStyler(
             field = value
             host?.invalidateStyles()
         }
+    /** Farben der Regenbogen-Klammern je Tiefe; leer = aus. Setzen färbt neu. */
+    var rainbow: List<Int> = emptyList()
+        set(value) {
+            if (value == field) return
+            field = value
+            host?.invalidateStyles()
+        }
+
+    private val bracketDepths = BracketDepthCache()
     private val states = ArrayList<IStateStack>()
     private val colors = HashMap<Int, Int>()
 
@@ -87,6 +96,7 @@ internal class TextMateLineStyler(
 
     override fun onTextReplaced(buffer: EditorBuffer) {
         states.clear()
+        bracketDepths.invalidateFrom(0)
         treeSitter?.replaceAll(buffer.getText())
         semantic = com.codeforge.feature.editor.semantic.SemanticTokenLines()
     }
@@ -94,6 +104,7 @@ internal class TextMateLineStyler(
     override fun onTextChanged(change: EditorDocument.AppliedChange) {
         val firstLine = (change.range.startLine - 1).coerceAtLeast(0)
         if (firstLine < states.size) states.subList(firstLine, states.size).clear()
+        bracketDepths.invalidateFrom(firstLine + 1)
         treeSitter?.apply(change)
         val r = change.range
         semantic.adjustDelete(r.startLine - 1, r.startColumn - 1, r.endLine - 1, r.endColumn - 1)
@@ -114,10 +125,15 @@ internal class TextMateLineStyler(
         val marks = squiggles[index].orEmpty()
         val fills = backgrounds[index].orEmpty()
         val underlined = links[index].orEmpty()
-        val nothingExtra = listOf(tokens, marks, fills, underlined).all { it.isEmpty() }
+        val brackets = bracketsOn(text, index)
+        val nothingExtra = listOf(tokens, marks, fills, underlined, brackets).all { it.isEmpty() }
         if (base == null && nothingExtra) return null
         val out = base ?: SpannableString(text)
         tokens.forEach { token -> overlayToken(out, text, token) }
+        val palette = rainbow
+        brackets.forEach { b ->
+            out.setSpan(ForegroundColorSpan(palette[b.depth % palette.size]), b.column, b.column + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         fills.forEach { f ->
             val from = f.startColumn.coerceIn(0, text.length)
             val to = f.endColumn.coerceIn(from, text.length)
@@ -134,6 +150,14 @@ internal class TextMateLineStyler(
             if (to > from) out.setSpan(SquiggleSpan(mark.color, mark.straight), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return out
+    }
+
+    // Klammern der Zeile mit ihrer Tiefe; leer ohne Regenbogen-Farben oder wenn die Tiefe zu weit entfernt ist.
+    private fun bracketsOn(text: String, index: Int): List<BracketMark> {
+        if (rainbow.isEmpty() || text.none { it in BRACKETS }) return emptyList()
+        val buffer = host?.buffer ?: return emptyList()
+        val depth = bracketDepths.depthAt(index) { buffer.getLineContent(it) } ?: return emptyList()
+        return RainbowBrackets.scan(text, depth).first
     }
 
     // Farbbereiche der Tree-sitter-Analyse (Spalte + Sora-Stil) als Spannable.
@@ -238,6 +262,7 @@ internal class TextMateLineStyler(
     private companion object {
         const val MAX_CATCH_UP = 4000
         const val NO_COLOR = 0x00FFFFFF
+        const val BRACKETS = "()[]{}"
         val TIME_LIMIT: Duration = Duration.ofMillis(50)
     }
 }

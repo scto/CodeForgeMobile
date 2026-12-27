@@ -1711,7 +1711,10 @@ class EditorViewModel @Inject constructor(
             .debounce(SEMANTIC_TOKENS_DEBOUNCE_MS)
             .collectLatest { active ->
                 val tokens = active?.let { lspClient.requestSemanticTokens(it.first).getOrNull() }.orEmpty()
-                _uiState.update { it.copy(semanticTokens = tokens, semanticTokensPath = active?.first) }
+                val folding = active?.let { lspClient.requestFoldingRanges(it.first).getOrNull() }.orEmpty()
+                _uiState.update {
+                    it.copy(semanticTokens = tokens, semanticTokensPath = active?.first, foldingRanges = folding, foldingRangesPath = active?.first)
+                }
             }
     }
 

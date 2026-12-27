@@ -42,6 +42,7 @@ class TextMetrics(private val paint: TextPaint) : TextMeasurer {
         // what the snapshot was measured for
         val textSize: Float,
         val typeface: Typeface?,
+        val spacing: Float,
         val lineHeight: Int,
         // distance from the vertical middle of a line down to its baseline
         val baselineShift: Int,
@@ -61,7 +62,8 @@ class TextMetrics(private val paint: TextPaint) : TextMeasurer {
         val typeface = paint.typeface
 
         val cached = snapshot
-        if (cached != null && cached.textSize == textSize && cached.typeface === typeface) {
+        val spacing = lineSpacing
+        if (cached != null && cached.textSize == textSize && cached.typeface === typeface && cached.spacing == spacing) {
             return cached
         }
 
@@ -69,7 +71,9 @@ class TextMetrics(private val paint: TextPaint) : TextMeasurer {
         return FontSnapshot(
             textSize = textSize,
             typeface = typeface,
-            lineHeight = fontMetrics.bottom - fontMetrics.top,
+            spacing = spacing,
+            // extra room is shared above and below the glyphs: baselineOf keeps them in the middle
+            lineHeight = Math.max(1, Math.round((fontMetrics.bottom - fontMetrics.top) * spacing)),
             baselineShift = (fontMetrics.descent - fontMetrics.ascent) / 2 - fontMetrics.descent,
             digitWidth = widestDigit(),
             // the glyph of a tab as the font has it: the margins of the line numbers
@@ -90,6 +94,10 @@ class TextMetrics(private val paint: TextPaint) : TextMeasurer {
         }
         return Math.ceil(widest.toDouble()).toInt()
     }
+
+    /** Height of a line relative to the font's (1 = as the font has it); see EditorView.setLineSpacing. */
+    @Volatile
+    var lineSpacing: Float = 1f
 
     /** Forces a re-measure, for paint changes other than text size and typeface. */
     fun invalidate() {

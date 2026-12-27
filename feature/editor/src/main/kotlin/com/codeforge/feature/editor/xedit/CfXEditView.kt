@@ -5,6 +5,8 @@
 package com.codeforge.feature.editor.xedit
 
 import android.content.Context
+import android.graphics.Canvas
+import android.view.MotionEvent
 import x.github.module.editor.layout.Inlay
 import x.github.module.editor.model.EditorDocument
 import x.github.module.editor.view.EditorView
@@ -38,8 +40,63 @@ class CfXEditView(context: Context) : EditorView(context) {
     /** Tipp auf einen Inlay-Hinweis (dessen `tag`); der Cursor bleibt stehen. */
     var onInlayTapped: ((Any?) -> Unit)? = null
 
+    /** Sticky Scroll (Kopfzeilen der Blöcke oben). */
+    internal val sticky = XEditStickyScroll(this)
+
+    /** Minimap rechts. */
+    internal val minimap = XEditMinimap(this)
+
+    private var touchTarget = TOUCH_NONE
+
     /** Cursor als 0-basierte (Zeile, Spalte). */
     val cursorPosition: Pair<Int, Int> get() = getCursorLine() - 1 to getCursorColumn() - 1
+
+    /** Breite der Randspalte in px (0 ohne Zeilennummern). */
+    internal fun gutterWidthPx(): Int = if (isGutterEnabled()) getGutterWidth() else 0
+
+    /** Linker Textbeginn in px (nach der Randspalte). */
+    internal fun textInset(): Int = textInsetLeft
+
+    /** Abstand vom Zeilenanfang zur Grundlinie. */
+    internal fun baselineOffset(): Float {
+        val fm = textPaint.fontMetrics
+        return getLineHeight() / 2f + (fm.descent - fm.ascent) / 2f - fm.descent
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (!sticky.enabled && !minimap.enabled) return
+        val styler = getSyntaxHighlighter()
+        canvas.save()
+        canvas.translate(paddingLeft.toFloat(), paddingTop.toFloat())
+        minimap.draw(canvas, styler)
+        sticky.draw(canvas, textPaint, styler)
+        canvas.restore()
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            touchTarget = when {
+                minimap.contains(e.x) -> TOUCH_MINIMAP
+                sticky.lineAt(e.y) != null -> TOUCH_STICKY
+                else -> TOUCH_NONE
+            }
+        }
+        val target = touchTarget
+        if (target == TOUCH_NONE) return super.onTouchEvent(e)
+        if (target == TOUCH_MINIMAP) scrollToLine(minimap.lineAt(e.y))
+        if (target == TOUCH_STICKY && e.actionMasked == MotionEvent.ACTION_UP) sticky.lineAt(e.y)?.let { gotoLine(it, 1, flash = true) }
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) touchTarget = TOUCH_NONE
+        return true
+    }
+
+    // [line] (1-basiert) in die Mitte des sichtbaren Bereichs scrollen, ohne den Cursor zu bewegen.
+    private fun scrollToLine(line: Int) {
+        val row = textLayout.getStartIndex(line)
+        val y = (row * getLineHeight() - viewportHeight / 2).coerceIn(0, maxScrollY)
+        scrollTo(scrollX, y)
+        invalidate()
+    }
 
     /** Ligaturen der Schrift an/aus; wirkt mit dem nächsten `setTypeface` (das neu misst). */
     fun setLigatures(enabled: Boolean) {
@@ -94,5 +151,8 @@ class CfXEditView(context: Context) : EditorView(context) {
 
     private companion object {
         const val NO_LIGATURES = "'liga' 0, 'calt' 0, 'clig' 0"
+        const val TOUCH_NONE = 0
+        const val TOUCH_MINIMAP = 1
+        const val TOUCH_STICKY = 2
     }
 }

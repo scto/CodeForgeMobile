@@ -116,6 +116,9 @@ data class EditorUiState(
     /** Semantic Tokens des Sprachservers für [semanticTokensPath]. */
     val semanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken> = emptyList(),
     val semanticTokensPath: String? = null,
+    /** Faltungsbereiche des Sprachservers für [foldingRangesPath] (xedit: Folding und Sticky Scroll). */
+    val foldingRanges: List<com.codeforge.core.domain.model.LspFoldingRange> = emptyList(),
+    val foldingRangesPath: String? = null,
     /** Zeilenhinweise aus Plugins (API 7, z. B. Error Lens, Git Blame) für [lineAnnotationsPath]. */
     val lineAnnotations: List<com.codeforge.libs.plugin_api.LineAnnotation> = emptyList(),
     val lineAnnotationsPath: String? = null,
@@ -231,6 +234,10 @@ data class EditorUiState(
     /** Semantic Tokens der aktiven Datei. */
     val activeSemanticTokens: List<com.codeforge.core.domain.model.LspSemanticToken>
         get() = if (semanticTokensPath != null && semanticTokensPath == activeFile?.path) semanticTokens else emptyList()
+
+    /** Faltungsbereiche der aktiven Datei. */
+    val activeFoldingRanges: List<com.codeforge.core.domain.model.LspFoldingRange>
+        get() = if (foldingRangesPath != null && foldingRangesPath == activeFile?.path) foldingRanges else emptyList()
 
     /** Inlay-Hints der aktiven Datei. */
     val activeInlayHints: List<com.codeforge.core.domain.model.LspInlayHint>

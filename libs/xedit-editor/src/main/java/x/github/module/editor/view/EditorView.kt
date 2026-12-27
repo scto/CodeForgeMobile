@@ -765,6 +765,9 @@ open class EditorView @JvmOverloads constructor(
      * another thread it is only good as long as nothing is edited until markSaved.
      */
     fun getTextVersion(): Long = saveTracker.takeTextVersion()
+
+    /** The version of the text right now, without noting anything (for caches that follow the text). Any thread. */
+    val currentTextVersion: Long get() = saveTracker.textVersion
     
     /**
      * The text of [version] was written to its file (see [getTextVersion]). Pass the
@@ -1067,6 +1070,24 @@ open class EditorView @JvmOverloads constructor(
     
     /** Another typeface. See above for threads. */
     @AnyThread
+    /**
+     * Line height as a multiple of the font's (1 = as the font has it, the default;
+     * 0.8 to 2). The text stays in the middle of each line. Main thread.
+     */
+    fun setLineSpacing(multiplier: Float, onDone: (() -> Unit)? = null) {
+        val value = multiplier.coerceIn(0.8f, 2f)
+        if (value == textMetrics.lineSpacing) {
+            onDone?.invoke()
+            return
+        }
+        whenDone(runLayoutWork {
+            layoutCoordinator.relayout { textMetrics.lineSpacing = value }
+            runOnMainThread { refreshTextGeometry() }
+        }, onDone)
+    }
+
+    fun getLineSpacing(): Float = textMetrics.lineSpacing
+
     fun setTypeface(typeface: Typeface, onDone: (() -> Unit)? = null) {
         val offloaded = runLayoutWork {
             layoutCoordinator.relayout {

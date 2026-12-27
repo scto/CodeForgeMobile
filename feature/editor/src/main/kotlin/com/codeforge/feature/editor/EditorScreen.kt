@@ -595,6 +595,7 @@ fun EditorRoute(
                                     onEditBreakpoint = { viewModel.onEvent(EditorUiEvent.EditBreakpoint(it)) },
                                     extras = com.codeforge.feature.editor.xedit.XEditEditorExtras(
                                         semanticTokens = uiState.activeSemanticTokens,
+                                        foldingRanges = uiState.activeFoldingRanges,
                                         lspExtras = uiState.activeLspExtras,
                                         lineAnnotations = uiState.activeLineAnnotations,
                                         textDecorations = uiState.activeTextDecorations,
