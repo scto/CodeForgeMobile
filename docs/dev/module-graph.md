@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `python3 scripts/gen-module-graph.py` — nicht von Hand ändern.
 
-79 Module, 357 direkte Projektabhängigkeiten.
+130 Module, 497 direkte Projektabhängigkeiten.
 
 ## Schichten (aggregiert)
 
@@ -11,19 +11,17 @@ flowchart TD
     app["App (1)"]
     feature["Feature-Module (26)"]
     core["Core (9)"]
-    libs["Bibliotheken (libs) (29)"]
-    examples["Beispiel-Plugins (2)"]
-    templates["Templates (1)"]
+    libs["Bibliotheken (libs) (31)"]
+    plugins["Plugins (Code-Plugins, Beispiele, Vorlagen) (63)"]
     app -->|8| core
     app -->|26| feature
     app -->|16| libs
-    plugins/code -->|6| core
-    plugins/code -->|20| libs
     core -->|8| libs
     feature -->|153| core
-    feature -->|44| libs
+    feature -->|45| libs
     libs -->|34| core
-    templates -->|1| libs
+    plugins -->|54| core
+    plugins -->|110| libs
 ```
 
 ## Abhängigkeiten je Modul
@@ -41,7 +39,7 @@ flowchart TD
 | `:feature:onboarding` | `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:ui`, `:libs:terminal-engine`, `:libs:termux-app` |
 | `:feature:welcome` | `:core:common`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:ui` |
 | `:feature:projectwizard` | `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:testing`, `:core:ui`, `:libs:template-engine` |
-| `:feature:editor` | `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:testing`, `:core:ui`, `:libs:ai-client`, `:libs:code-tools`, `:libs:command-palette-api`, `:libs:debug-client`, `:libs:dependency-updater-api`, `:libs:indexing-api`, `:libs:lsp-client`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:feature:editor` | `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:testing`, `:core:ui`, `:libs:ai-client`, `:libs:code-tools`, `:libs:command-palette-api`, `:libs:debug-client`, `:libs:dependency-updater-api`, `:libs:indexing-api`, `:libs:lsp-client`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:xedit-editor` |
 | `:feature:composepreview` | `:core:common`, `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:ui`, `:libs:terminal-engine` |
 | `:feature:filetree` | `:core:common`, `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:testing`, `:core:ui`, `:libs:indexing-api` |
 | `:feature:terminal` | `:core:datastore`, `:core:designsystem`, `:core:domain`, `:core:navigation`, `:core:resources`, `:core:ui`, `:libs:terminal-engine` |
@@ -89,7 +87,7 @@ flowchart TD
 | `:libs:debug-client` | `:core:common`, `:core:domain`, `:core:resources`, `:core:testing`, `:libs:indexing-api`, `:libs:terminal-engine` |
 | `:libs:template-engine` | `:core:domain`, `:core:resources` |
 | `:libs:plugin-api` | `:core:domain`, `:libs:terminal-engine` |
-| `:libs:plugin-ui-api` | `:core:domain`, `:libs:ui3-kit` |
+| `:libs:plugin-ui-api` | `:core:domain`, `:libs:plugin-api`, `:libs:ui3-kit` |
 | `:libs:plugin-impl` | `:core:datastore`, `:core:domain`, `:core:navigation`, `:core:resources`, `:libs:plugin-api`, `:libs:plugin-sandbox`, `:libs:terminal-engine` |
 | `:libs:plugin-sandbox` | `:core:domain`, `:libs:plugin-api` |
 | `:libs:indexing-api` | – |
@@ -107,24 +105,81 @@ flowchart TD
 | `:libs:x2c` | `:libs:indexing-api` |
 | `:libs:color-utilities` | – |
 | `:libs:theme-kit` | `:libs:color-utilities` |
+| `:libs:xedit-piecetable` | – |
+| `:libs:xedit-editor` | `:libs:xedit-piecetable` |
 | `:libs:ui3-kit` | – |
 | `:libs:termux-emulator` | – |
 | `:libs:termux-view` | `:libs:termux-emulator` |
 | `:libs:termux-shared` | `:libs:termux-view` |
 | `:libs:termux-app` | `:libs:termux-shared`, `:libs:termux-view` |
 
-### Beispiel-Plugins
-
-| Modul | hängt ab von |
-|---|---|
-| `:plugins:examples:guide-commit-notes` | – |
-| `:plugins:examples:guide-commit-notes` | – |
-
-### Templates
+### Plugins (Code-Plugins, Beispiele, Vorlagen)
 
 | Modul | hängt ab von |
 |---|---|
 | `:plugins:templates:code-plugin` | `:libs:plugin-api` |
+| `:plugins:examples:guide-commit-notes` | – |
+| `:plugins:code:markdown-preview` | `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:web-preview` | `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:data-viewer` | `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:sqlite-viewer` | `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:script-tasks` | `:core:domain`, `:libs:plugin-api`, `:libs:terminal-engine` |
+| `:plugins:code:rest-client` | `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:gradle-tasks` | `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:python-tests` | `:core:domain`, `:libs:plugin-api`, `:libs:terminal-engine` |
+| `:plugins:code:text-tools` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:session-stats` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:ide-showcase` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:string-editor` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:hex-editor` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:error-lens` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:git-blame` | `:core:domain`, `:libs:plugin-api`, `:libs:terminal-engine` |
+| `:plugins:code:gitlens` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:terminal-engine` |
+| `:plugins:code:todo-tree` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:composable-map` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:editorconfig` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:local-history` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:bookmarks` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:path-intellisense` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:auto-rename-tag` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:image-gallery` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:adb-wireless` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:terminal-engine` |
+| `:plugins:code:github-actions` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:mermaid-preview` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:git-graph` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:terminal-engine` |
+| `:plugins:code:code-runner` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:conventional-commits` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:terminal-engine` |
+| `:plugins:code:archive-viewer` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:pdf-viewer` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:office-viewer` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:media-viewer` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:svg-tools` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:design-studio` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:plantuml-preview` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:flutter-generators` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:arb-editor` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:pubspec-assist` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:better-comments` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:todo-highlight` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:rainbow-brackets` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:indent-rainbow` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:blockman` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:project-manager` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:drawio-editor` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:version-lens` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:lint-reports` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:coverage-gutters` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:json-to-code` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:git-file-history` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:terminal-engine` |
+| `:plugins:code:log-helper` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:partial-diff` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:regex-tester` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:markdown-tools` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:project-colors` | `:core:domain`, `:libs:plugin-api` |
+| `:plugins:code:paste-image` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api` |
+| `:plugins:code:sftp-sync` | `:core:domain`, `:libs:plugin-api`, `:libs:terminal-engine` |
+| `:plugins:code:github-prs` | `:core:domain`, `:libs:plugin-api`, `:libs:plugin-ui-api`, `:libs:terminal-engine` |
+| `:plugins:examples:guide-commit-notes` | – |
 
 ## Detail: `:app` und seine direkten Abhängigkeiten
 

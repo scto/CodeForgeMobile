@@ -281,7 +281,7 @@ def update_references(root: Path, old: str, new: str, code: int, dry: bool) -> l
     jobs = [
         ("README.md", rf"Version-{o}-blueviolet", f"Version-{new}-blueviolet"),
         ("README_DE.md", rf"Version-{o}-blueviolet", f"Version-{new}-blueviolet"),
-        ("STATUS.md", rf"(\*\*Version:\*\* ){o}( \(`versionCode )\d+(`\))", rf"\g<1>{new}\g<2>{code}\g<3>"),
+        ("docs/dev/status.md", rf"(\*\*Version:\*\* ){o}( \(`versionCode )\d+(`\))", rf"\g<1>{new}\g<2>{code}\g<3>"),
         ("docs/apk/APK-Dokumentation.md", rf"(\| Version \| `){o}(` \(`versionCode` )\d+", rf"\g<1>{new}\g<2>{code}"),
         ("docs/apk/APK-Dokumentation.md", rf"debug-{o}-1", f"debug-{new}-1"),
         ("docs/dev/termux-integration.md", rf"(; Version ){o}", rf"\g<1>{new}"),

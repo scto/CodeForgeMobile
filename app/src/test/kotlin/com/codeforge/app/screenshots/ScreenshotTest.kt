@@ -273,4 +273,18 @@ class ScreenshotTest {
         ),
         onEvent = {},
     )
+
+    @Test fun assetStudioLight() = shot("asset-studio", false) { AssetStudio() }
+
+    @Test fun assetStudioDark() = shot("asset-studio", true) { AssetStudio() }
+
+    @Composable
+    private fun AssetStudio() = com.codeforge.feature.assetstudio.ui.AssetStudioScreen(
+        state = com.codeforge.feature.assetstudio.AssetStudioUiState(name = "ic_launcher"),
+        snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() },
+        onIntent = {},
+        onBack = {},
+        onPickImage = {},
+        onPickXml = {},
+    )
 }

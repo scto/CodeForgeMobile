@@ -1,6 +1,6 @@
 # Modul-Pflichtdateien und `:app`-Ressourcen
 
-Stand: 2026-10-07. Nicht gebaut (kein Gradle/Android-SDK); XML wohlgeformt (xmllint), Manifest-Verweise gegen vorhandene Ressourcen geprüft.
+Stand: 2026-12-27. Das Modul ist Teil jedes CI-Builds (Debug-APK, detekt, Tests); Gerätetests stehen in der [Gerätetest-Checkliste](geraetetest-checkliste.md).
 
 ## Pflichtdateien pro Modul
 

@@ -3593,7 +3593,7 @@
     <string name="appearance_styles_hint">风格可一次设置配色、编辑器和侧边栏，例如 VS Code 或 Android Studio。可在商店获取。</string>
     <string name="appearance_style_active">已启用</string>
     <string name="settings_xedit_engine">xedit 编辑器（预览）</string>
-    <string name="settings_xedit_engine_desc">基于 xedit-app 的第二个编辑器。高亮、撤销、搜索和工具栏可用；语言功能随后提供，在此之前 Sora 仍是完整编辑器。</string>
+    <string name="settings_xedit_engine_desc">基于 xedit-app 的第二个编辑器：高亮、语言服务器功能（补全、悬停、诊断、内嵌提示、语义标记、折叠）、小地图、粘性滚动、彩虹括号和颜色样本。默认仍为 Sora。</string>
     <string name="composepreview_unresolved_summary">未找到：%1$s。这些类型来自实时预览不会编译的其他模块或生成代码（如 Protobuf、R）。请对此预览使用“精确（Gradle）”。</string>
     <string name="composepreview_runtime_title">正在为预览安装：%1$s</string>
     <string name="composepreview_runtime_jdk">OpenJDK 17</string>

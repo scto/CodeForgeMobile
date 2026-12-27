@@ -26,9 +26,9 @@ Die sieben Dateien mit eigener Anpassung:
 | Datei | Änderung | Wird im Build ohnehin selbst gesetzt? |
 |---|---|---|
 | `scripts/properties.sh` | 7 Werte: `TERMUX_APP__PACKAGE_NAME`, `TERMUX_APP__NAMESPACE`, `TERMUX_API_APP__PACKAGE_NAME`, `TERMUX_API_APP__NAMESPACE`, `TERMUX_AM_APP__NAMESPACE`, `CGCT_DEFAULT_PREFIX`, `CGCT_DIR` (der Rest sind Kommentartexte) | **nein – das ist die eigentliche Fork-Änderung** |
-| `packages/termux-keyring/build.sh` + `codeforge.gpg`, `codeforge_pub.gpg` | Schlüssel installieren | ja, Step 4 von `build_codeforge_repo.sh` |
+| `packages/termux-keyring/build.sh` + `codeforge.gpg`, `codeforge_pub.gpg` | Schlüssel installieren | ja, Step 4 von `tools/apt/build_codeforge_repo.sh` |
 | `build-package.sh` | GPG-Import | ja, Step 4 |
-| `scripts/generate-bootstraps.sh` | nachträgliches `sed com.termux -> com.codeforge.app` | wird vom aktuellen Weg nicht benutzt (in `build-bootstraps.sh` kein Aufruf gefunden); **nicht übernehmen**, siehe Hinweis in `build_codeforge_repo.sh` zu ELF-Dateien |
+| `scripts/generate-bootstraps.sh` | nachträgliches `sed com.termux -> com.codeforge.app` | wird vom aktuellen Weg nicht benutzt (in `build-bootstraps.sh` kein Aufruf gefunden); **nicht übernehmen**, siehe Hinweis in `tools/apt/build_codeforge_repo.sh` zu ELF-Dateien |
 | `scripts/build-bootstraps.sh` | nur ein Hilfetext | unwichtig |
 | `scripts/test-runner.sh` | Shebang | unwichtig für den Bootstrap-Bau (nicht geprüft) |
 | `disabled-packages/codeforge-tools/` | eigenes, deaktiviertes Paket | wird im Build nicht verwendet (die Zeilen in `generate-bootstraps.sh` sind auskommentiert) |
@@ -52,7 +52,7 @@ Zu D: `termux-packages` bekommt täglich viele Commits. Jedes Paket hat eigene A
 
 ### 3.1 Prinzip
 
-1. `build_codeforge_repo.sh` klont `termux/termux-packages` **auf einen festen Tag oder Commit** (nicht auf `master`).
+1. `tools/apt/build_codeforge_repo.sh` klont `termux/termux-packages` **auf einen festen Tag oder Commit** (nicht auf `master`).
 2. `scripts/apply-codeforge-properties.sh` setzt die sieben Werte in `scripts/properties.sh`. Das Script ist idempotent und bricht ab, wenn eine Zeile nicht genau einmal im erwarteten Zustand vorkommt.
 3. Step 4 (Keyring, apt-Quelle, `termux-tools`-Export, HTTP/1.1-Downloads) läuft unverändert weiter.
 
@@ -101,7 +101,7 @@ echo "properties.sh gepatcht für ${APP}"
 
 Der Wert für `TERMUX_REPO_APP__PACKAGE_NAME` muss `com.termux` bleiben (Repo-Beschreibung des offiziellen Termux-Repos). Das Script prüft das.
 
-### 3.4 Änderungen in `build_codeforge_repo.sh`
+### 3.4 Änderungen in `tools/apt/build_codeforge_repo.sh`
 
 **(1) Variablen** (Zeile 38) – `FORK_URL` ersetzen:
 
@@ -212,7 +212,7 @@ Hinweise:
 - Der Push überschreibt `main`. Das Repo muss dafür öffentlich bleiben, und der Token braucht Schreibrechte (siehe `CodeForge-Pipeline-Anleitung.md`).
 - Der Branch `gh-pages` (APT-Repo) bleibt unberührt.
 - Bei einem späteren Update wiederholst du die Schritte 2–4 mit dem neuen Tag. Mit `git remote set-url` und `git fetch` geht das auch im bestehenden Checkout.
-- `build_codeforge_repo.sh` bleibt bei Weg B fast gleich. Setze `CODEFORGE_FORK_URL` wie bisher und schalte nur die Reparaturfunktionen ab (Punkt 4 aus 3.4). Der Patch aus Punkt 3 schadet nicht, weil er idempotent ist.
+- `tools/apt/build_codeforge_repo.sh` bleibt bei Weg B fast gleich. Setze `CODEFORGE_FORK_URL` wie bisher und schalte nur die Reparaturfunktionen ab (Punkt 4 aus 3.4). Der Patch aus Punkt 3 schadet nicht, weil er idempotent ist.
 
 ## 5. Was bei jedem Update zu beachten ist
 

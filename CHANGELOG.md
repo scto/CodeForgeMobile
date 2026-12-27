@@ -17,6 +17,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Crash when the last opened workspace file was deleted or renamed.
 
 ### Geändert / Changed
+- **Dokumentation auf aktuellem Stand** – README (Deutsch und Englisch) komplett neu mit neuen Bildschirmfotos (u. a.
+  Asset Studio), Website-Startseite, Entwicklerhandbuch, Build-Logic, Stand (`docs/dev/status.md`, früher
+  `STATUS.md`), Anwenderhandbuch und User Guide (Editoren, Workspaces, Asset Studio, Theme-Builder, SVG-/Design-Studio,
+  Updates), Plugin-API-Versionen bis 11, Modulgraph und Plugin-Liste neu erzeugt, neue Übersichten `plugins/README.md`
+  und `tools/README.md`; veraltete Hinweise „nicht gebaut“ entfernt. Beschreibung des xedit-Editors in den
+  Einstellungen aktualisiert.
+  / Documentation brought up to date: new READMEs and screenshots, website, developer and user guides.
 - **Ordnerstruktur aufgeräumt** – alle Plugin-Quellen liegen unter `plugins/`: `plugins/code` (Code-Plugins, Gradle
   `:plugins:code:<name>`), `plugins/themes`, `plugins/icons`, `plugins/textmate`, `plugins/terminal`, `plugins/styles`,
   `plugins/tools`, `plugins/content`, `plugins/lsp` (Rust-Sprachserver), `plugins/project-templates`,

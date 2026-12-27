@@ -29,7 +29,7 @@ Wichtig:
 | Datei | Aufgabe |
 |---|---|
 | `.github/workflows/build-bootstrap-repo.yml` | Workflow (nur manuell startbar) |
-| `build_codeforge_repo.sh` | Haupt-Script (9 Schritte) |
+| `tools/apt/build_codeforge_repo.sh` | Haupt-Script (9 Schritte) |
 | `scripts/setup-gpg-secrets.sh` | erzeugt Schlüssel und setzt die Secrets |
 | `scripts/fix-fork.sh` | repariert den Fork einmalig (optional) |
 
@@ -53,7 +53,7 @@ Beim Push fragt Git nach Benutzername und Passwort. Als Passwort dient ein **Per
 
 3. Prüfen: `scripts/properties.sh` enthält `TERMUX_APP__PACKAGE_NAME="com.codeforge.app"`. Das prüft auch Step 2 des Builds.
 
-`fix-fork.sh` ist nur nötig, wenn du einen beschädigten Fork reparieren willst (kaputte URLs, verlorene Symlinks, fehlende Ausführbar-Bits). Aufruf im Fork-Root: `bash fix-fork.sh`. `build_codeforge_repo.sh` repariert dasselbe bei jedem Lauf selbst.
+`fix-fork.sh` ist nur nötig, wenn du einen beschädigten Fork reparieren willst (kaputte URLs, verlorene Symlinks, fehlende Ausführbar-Bits). Aufruf im Fork-Root: `bash fix-fork.sh`. `tools/apt/build_codeforge_repo.sh` repariert dasselbe bei jedem Lauf selbst.
 
 ## 5. Secrets (Repo `CodeForgeMobile` → Settings → Secrets and variables → Actions)
 
@@ -264,7 +264,7 @@ Unterpakete wie `protobuf` (gehört zu `libprotobuf`) und `aapt2` (gehört zu `a
 1. **Eingaben prüfen** (nur erlaubte Zeichen).
 2. **Speicherplatz freigeben**, **Abhängigkeiten installieren**.
 3. **Secrets prüfen**, privaten Schlüssel nach `.gpg/private/codeforge.gpg` schreiben.
-4. **`build_codeforge_repo.sh`** ausführen:
+4. **`tools/apt/build_codeforge_repo.sh`** ausführen:
    1. Step 1 – Voraussetzungen, Fork klonen
    2. Step 2 – Prefix prüfen (`properties.sh` muss `com.codeforge.app` enthalten)
    3. Step 3 – GPG-Schlüssel importieren, Prüfsummen
@@ -311,7 +311,7 @@ Voraussetzungen: Repo öffentlich; `PACKAGES_REPO_TOKEN` hat Schreibrechte auf `
 2. [ ] Neue Passphrase gewählt (falls die alte irgendwo offen lag)
 3. [ ] Token (PAT) erstellt: Contents = Read and write auf `terminal-packages-codeforge`
 4. [ ] `scripts/setup-gpg-secrets.sh` ausgeführt → 3 Secrets in `CodeForgeMobile` (Abschnitt 5)
-5. [ ] `build_codeforge_repo.sh` und Workflow in `CodeForgeMobile` committet und gepusht
+5. [ ] `tools/apt/build_codeforge_repo.sh` und Workflow in `CodeForgeMobile` committet und gepusht
 6. [ ] Workflow mit `publish = true` starten
 7. [ ] Pages einschalten (Abschnitt 7)
 8. [ ] `gradle.properties` mit Version und SHA-256 aktualisieren (Abschnitt 6.3)

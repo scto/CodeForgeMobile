@@ -1,4 +1,4 @@
-Act as an expert Bash developer and Termux build system engineer. Write one robust Bash script `build_codeforge_repo.sh` that builds Termux bootstrap archives and a signed APT repository for the app package `com.codeforge.app` (prefix `/data/data/com.codeforge.app/files/usr`) from source, ready for GitHub Pages and a GitHub Release.
+Act as an expert Bash developer and Termux build system engineer. Write one robust Bash script `tools/apt/build_codeforge_repo.sh` that builds Termux bootstrap archives and a signed APT repository for the app package `com.codeforge.app` (prefix `/data/data/com.codeforge.app/files/usr`) from source, ready for GitHub Pages and a GitHub Release.
 
 **Hard rules**
 - NEVER rewrite `com.termux` -> `com.codeforge.app` with `sed`/binary patching in ELF files: the strings differ in length (10 vs 16 bytes), which corrupts the ELF (section headers/offsets). Packages must be COMPILED with `TERMUX_APP__PACKAGE_NAME=com.codeforge.app`.

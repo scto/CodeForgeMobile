@@ -86,6 +86,11 @@ Feldreferenz: [Manifest-Referenz](manifest-referenz.md).
 | 4 | Projekt-/Build-Dienst, Plugin-Dienste, Vorschauen, `activationEvents`, Katalogangaben (`categories`, `tags`), Signaturen |
 | 5 | `PluginContext.ide()`: Befehle, Ereignisbus, App-Einstellungen, Editor, Dateien, Git, Navigation, Statusleiste; Compose-Oberflächen über `:libs:plugin-ui-api` |
 | 6 | `toolchains`, `treeSitterGrammars` (Berechtigung `native`); Einstellungen mit `group`/`icon`/`order`, `pattern`, `step`; Befehle mit `keywords`, `requiresActiveFile`, `requiresSelection`. Die Code-API (`:libs:plugin-api`) ist unverändert. |
+| 7 | Zeilenhinweise im Editor (App 3.14) |
+| 8 | Textfärbungen und „Projekt öffnen“ (App 3.15) |
+| 9 | Werkbank aus Beiträgen: Editor-Anbieter, Editor-Ansichten, Status-/Auswahlleiste, eigene Werkzeugleiste (Entwurf) |
+| 10 | Orte für Plugin-Ansichten in Seitenleiste und Panels |
+| 11 | KI der App für Plugins (`ide.ai`, Berechtigung `ai`; App 3.15.34) |
 
 Ein Manifest mit einer höheren `apiVersion`, als die App kennt, wird abgelehnt. Details: [API-Referenz](api-referenz.md).
 

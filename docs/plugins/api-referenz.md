@@ -1,4 +1,4 @@
-# Plugin-API 5 – CodeForge Mobile vollständig ansteuern
+# Plugin-API (aktuell API 11) – CodeForge Mobile vollständig ansteuern
 
 > API 6 ändert die Code-API nicht; sie ergänzt nur das Manifest (Toolchains, Tree-sitter-Grammatiken, Einstellungen,
 > Befehle). Siehe [Plugin-System](plugin-system.md#api-versionen) und [Manifest-Referenz](manifest-referenz.md).
@@ -6,8 +6,12 @@
 > API 7 (App 3.14) ergänzt Zeilenhinweise im Editor: [Abschnitt 5a](#5a-zeilenhinweise-api-7).
 >
 > API 8 (App 3.15) ergänzt Textfärbungen und „Projekt öffnen“: [Abschnitt 5b](#5b-textfärbungen-und-projekt-öffnen-api-8).
+>
+> API 9 ergänzt die Werkbank aus Beiträgen ([5c](#5c-werkbank-aus-beiträgen-api-9-entwurf)), API 10 Orte für
+> Seitenleisten-Ansichten ([5d](#5d-orte-für-seitenleisten-ansichten-api-10)), API 11 die KI der App
+> ([4.9](#49-ki-der-app-ideai-api-11)).
 
-Stand: 2026-11-27 · Status: Etappen 1–5 umgesetzt (siehe Abschnitt 9)
+Stand: 2026-12-27 · aktuelle Version: API 11 (App 3.15.34)
 
 API 5 erweitert die bestehende Plugin-API (1–4) um Zugriff auf die ganze IDE:
 - Befehle, Ereignisbus und App-Einstellungen

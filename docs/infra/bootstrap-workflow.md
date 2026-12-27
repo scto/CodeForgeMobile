@@ -1,7 +1,7 @@
 # GitHub-Actions-Workflow: Bootstraps & APT-Repo
 
 Datei: `.github/workflows/build-bootstrap-repo.yml`
-Ruft `build_codeforge_repo.sh` auf (Termux-Docker-Builder, Prefix `com.codeforge.app`) und baut Bootstraps sowie das signierte APT-Repository.
+Ruft `tools/apt/build_codeforge_repo.sh` auf (Termux-Docker-Builder, Prefix `com.codeforge.app`) und baut Bootstraps sowie das signierte APT-Repository.
 Der Workflow startet nur manuell (Actions → *Build Bootstraps & APT-Repo* → *Run workflow*).
 Für mehrere Etappen am Stück gibt es zusätzlich `.github/workflows/build-all-stages.yml` (Abschnitt „Gruppen und Kette“).
 
@@ -25,7 +25,7 @@ Für mehrere Etappen am Stück gibt es zusätzlich `.github/workflows/build-all-
 2. Checkout, Secrets prüfen.
 3. Speicherplatz auf dem Runner freigeben, Tools installieren.
 4. Privaten Schlüssel aus dem Secret nach `.gpg/private/codeforge.gpg` schreiben.
-5. `build_codeforge_repo.sh` ausführen (Fork reparieren und patchen, Build, strenge Verifikation der Bootstraps, APT-Repo, Signatur, Selbstprüfung). Details: `build_script_summary.md`.
+5. `tools/apt/build_codeforge_repo.sh` ausführen (Fork reparieren und patchen, Build, strenge Verifikation der Bootstraps, APT-Repo, Signatur, Selbstprüfung). Details: `build_script_summary.md`.
 6. Zusammenfassung mit fertigem `gradle.properties`-Block (Version und SHA-256 je ABI).
 7. Artefakte hochladen (Bootstraps, `github_repo_ready/`, öffentlicher Key, Doku). **Nie** der private Schlüssel.
 8. Nur bei `publish`: Release anlegen (oder bei vorhandenem Tag die Assets ersetzen), APT-Repo auf `gh-pages` pushen.
@@ -65,7 +65,7 @@ Zusätzlich im Ziel-Repo: *Settings → Pages* auf Branch `gh-pages` stellen.
 - **Laufzeit:** GitHub bricht Jobs nach 6 Stunden ab (Workflow: 350 Minuten). Ein Lauf mit vier Architekturen hat rund 3,5 Stunden gedauert. `openjdk-17` kann sehr lange dauern; ggf. nur eine Architektur pro Lauf.
 - **Repo wird ersetzt:** `publish` ersetzt den kompletten Inhalt von `gh-pages` durch das Ergebnis dieses Laufs (Pool eingeschlossen). Nicht mitgebaute Architekturen und Pakete fehlen danach. Für ein vollständiges Repo alle gewünschten Architekturen und Pakete im selben Lauf bauen.
 - **Pages:** Im Ziel-Repo muss *Settings → Pages* auf Branch `gh-pages`, Ordner `/` stehen, und das Repo muss öffentlich sein. APT-URL: `https://scto.github.io/terminal-packages-codeforge`.
-- **Dateigröße & Pool-Limit:** GitHub lehnt Einzeldateien über 100 MB ab. Pages-Seiten sind außerdem auf 1.000 MB (1 GB) begrenzt. Gemäß `apt-limits.conf` werden .deb-Dateien ab 30 MiB automatisch als Release-Assets ins Release `large-packages` ausgelagert. Der Größenwächter im Zusammenbau warnt ab 800 MB und verweigert die Veröffentlichung ab 950 MB (übersteuerbar nur per `force_publish=true`).
+- **Dateigröße & Pool-Limit:** GitHub lehnt Einzeldateien über 100 MB ab. Pages-Seiten sind außerdem auf 1.000 MB (1 GB) begrenzt. Gemäß `tools/apt/apt-limits.conf` werden .deb-Dateien ab 30 MiB automatisch als Release-Assets ins Release `large-packages` ausgelagert. Der Größenwächter im Zusammenbau warnt ab 800 MB und verweigert die Veröffentlichung ab 950 MB (übersteuerbar nur per `force_publish=true`).
 - **`extra_packages` vs. `repo_packages`:** `extra_packages` geht an `--add` des Termux-Builders und landet vermutlich im Bootstrap (Verhalten von `build-bootstraps.sh` im Fork nicht geprüft). `repo_packages` werden danach einzeln pro Architektur mit `build-package.sh -a <arch> -o output <paket>` gebaut, also auch samt Abhängigkeiten aus dem Quellcode. Jedes so gebaute Paket wird auf `com.termux` geprüft; ein Treffer bricht den Lauf ab. Unterpakete (`protobuf`, `aapt2`) werden über ihr Elternpaket gebaut. Der Build dieser Pakete ist in einem Lauf mit `repo_packages` noch nicht getestet.
 
 ## Welche Pakete?
@@ -115,7 +115,7 @@ brauchen je Architektur Stunden. Der Workflow `build-bootstrap-repo.yml` hat des
 Ablauf:
 
 1. Einmal `full` (oder `auto` bei leerem Repo) mit `publish` – erzeugt Bootstraps und das erste Repo. `repo_packages` kann dabei leer bleiben oder eine kleine Liste enthalten.
-2. Danach pro Lauf eine **Etappe** (Eingabe `stage`, Namen stehen in `apt-stages.conf`) und `publish` – jede ergänzt das Repo. Reihenfolge egal.
+2. Danach pro Lauf eine **Etappe** (Eingabe `stage`, Namen stehen in `tools/apt/apt-stages.conf`) und `publish` – jede ergänzt das Repo. Reihenfolge egal.
 3. Zusätzliche Einzelpakete über `repo_packages` (Elternpakete: `libllvm` statt `clang`, `libcurl` statt `curl`, `liblzma` statt `xz-utils`, `libprotobuf` statt `protobuf`, `aapt` statt `aapt2`/`aidl`).
 
 Wichtige Regeln:
@@ -129,14 +129,14 @@ Wichtige Regeln:
 - **Größe:** GitHub Pages ist auf etwa 1 GB je Seite begrenzt. Das Skript warnt ab 900 MB Pool. Für ein sehr großes Repo ist anderes Hosting nötig.
 - **Paketnamen:** `p7zip` gibt es im Fork nicht, nur `7zip` (stellt `p7zip` bereit). Das Skript ersetzt `p7zip` automatisch durch `7zip`.
 
-Lokal (ohne GitHub): `PHASE=build ARCHS=aarch64 REPO_PACKAGES=... ./build_codeforge_repo.sh` baut nur Pakete nach `terminal-packages-codeforge/output/`.
-`PHASE=assemble BASE_REPO_DIR=<gh-pages-Checkout> EXTRA_DEBS_DIR=<Ordner mit .deb> ./build_codeforge_repo.sh` ergänzt das Repo.
+Lokal (ohne GitHub): `PHASE=build ARCHS=aarch64 REPO_PACKAGES=... ./tools/apt/build_codeforge_repo.sh` baut nur Pakete nach `terminal-packages-codeforge/output/`.
+`PHASE=assemble BASE_REPO_DIR=<gh-pages-Checkout> EXTRA_DEBS_DIR=<Ordner mit .deb> ./tools/apt/build_codeforge_repo.sh` ergänzt das Repo.
 
 ## Gruppen und Kette (`build-all-stages.yml`)
 
 Ein Lauf von `build-bootstrap-repo.yml` baut eine Etappe. Damit nicht jede Etappe einzeln gestartet werden muss, startet
-`.github/workflows/build-all-stages.yml` mehrere **Gruppen** nacheinander. Eine Gruppe ist eine Etappe aus `apt-stages.conf` plus
-optional einzelne Zusatzpakete. Die Gruppen stehen in `apt-groups.json` (Repo-Wurzel), die Matrix baut `.github/scripts/plan-apt-groups.sh`.
+`.github/workflows/build-all-stages.yml` mehrere **Gruppen** nacheinander. Eine Gruppe ist eine Etappe aus `tools/apt/apt-stages.conf` plus
+optional einzelne Zusatzpakete. Die Gruppen stehen in `tools/apt/apt-groups.json` (Repo-Wurzel), die Matrix baut `.github/scripts/plan-apt-groups.sh`.
 
 ### Welchen Workflow wann starten?
 
@@ -149,7 +149,7 @@ optional einzelne Zusatzpakete. Die Gruppen stehen in `apt-groups.json` (Repo-Wu
 `build-all-stages.yml` ruft `build-bootstrap-repo.yml` selbst auf (`workflow_call`); beide Dateien müssen im Repo liegen. Nie beide parallel starten: Beide
 teilen sich eine Concurrency-Gruppe (ein laufender, ein wartender Lauf); ein zusätzlicher Start verdrängt den wartenden Lauf.
 
-### Gruppen (`apt-groups.json`)
+### Gruppen (`tools/apt/apt-groups.json`)
 
 Die Gruppen sind nach ihren internen Abhängigkeiten geordnet (geprüft mit `scripts/check-group-order.py`):
 1. `B-leicht-dev` liefert `m4`, `make`, `jq` und Basis-Entwicklerwerkzeuge.
@@ -176,8 +176,8 @@ Die Gruppen sind nach ihren internen Abhängigkeiten geordnet (geprüft mit `scr
 | `H5a-rust-src` | `15a-rust-src` (rust-src; Unterpaket von `rust`, gebaut wird `rust`, nur eine Architektur) – **vor** H6 | – | sehr schwer |
 | `H6-rust-analyzer` | `15-rust-analyzer` (rust-analyzer) | – | schwer |
 
-Die Etappen `00-codeforge`, `09-nodejs`, `13-pure-tools`, `14-ide-tools`, `16-native-dev` und `17-debug-misc` in `apt-stages.conf` sind **nicht** einzeln als Gruppe
-eingetragen; ihre Pakete sind in den Zusatzpaketen von A–E enthalten. Jedes Paket aus `apt-stages.conf` kommt damit in mindestens einer Gruppe vor (geprüft per Skript, 2026-10-18).
+Die Etappen `00-codeforge`, `09-nodejs`, `13-pure-tools`, `14-ide-tools`, `16-native-dev` und `17-debug-misc` in `tools/apt/apt-stages.conf` sind **nicht** einzeln als Gruppe
+eingetragen; ihre Pakete sind in den Zusatzpaketen von A–E enthalten. Jedes Paket aus `tools/apt/apt-stages.conf` kommt damit in mindestens einer Gruppe vor (geprüft per Skript, 2026-10-18).
 `python-pip` steht bewusst in `08-python` und nicht in `13-pure-tools`, siehe „Regeln beim Ändern“.
 
 ### Start
@@ -205,10 +205,10 @@ Sollte eine Gruppe fehlschlagen oder nachgeholt werden müssen (z.B. nach Fertig
 - Alternativ direkt `build-bootstrap-repo.yml` mit `stage=04-jvm-tools`, `repo_packages=codeforge-env,yarn,autoconf,automake`, `mode=add`, `publish=true`.
 - Der Modus `add` verändert die bereits vorhandenen und veröffentlichten Pakete im Pool nicht, sondern fügt nur die neu gebauten `.deb` hinzu und aktualisiert `Packages` und `Release`.
 
-### Regeln beim Ändern von `apt-groups.json`
+### Regeln beim Ändern von `tools/apt/apt-groups.json`
 
 - **Flags gelten für den ganzen Lauf.** Die Flags der Etappe (`single-arch`, `nodeps=…`) gelten für **alle** Pakete des Laufs, auch für `repo_packages`. Pakete, die ihre Abhängigkeiten im Build-Prefix brauchen, gehören in eine Gruppe ohne `nodeps=all`. Beispiel: `python-pip` scheiterte in Gruppe A mit „`python3.14` does not exist“, weil `04-jvm-tools` ohne Abhängigkeiten baut; seitdem steht es in `08-python`.
-- **Etappenname muss in `apt-stages.conf` stehen**, Paketnamen müssen `^[a-z0-9+._-]+(,[a-z0-9+._-]+)*$` entsprechen; Gruppennamen sind eindeutig. Der Planer prüft das und bricht sonst mit Meldung ab.
+- **Etappenname muss in `tools/apt/apt-stages.conf` stehen**, Paketnamen müssen `^[a-z0-9+._-]+(,[a-z0-9+._-]+)*$` entsprechen; Gruppennamen sind eindeutig. Der Planer prüft das und bricht sonst mit Meldung ab.
 - **Elternpakete verwenden** (`libllvm` statt `clang`, `libcurl` statt `curl`, `aapt` statt `aapt2`).
 - **Laufzeit im Blick behalten:** Gemessen (Logs 2026-10-17, je Architektur): A ca. 8 Min, C ca. 1 h 45, E 2 h bis 2 h 45; bei B und D brach der Lauf vorzeitig ab (siehe unten), also keine vollständigen Zeiten.
 
@@ -226,10 +226,10 @@ Die Läufe selbst sind nach den Korrekturen **nicht erneut ausgeführt** worden;
 
 ## Große Pakete (> 30 MiB / Release-Assets & Seitenlimit)
 
-GitHub lehnt beim Push auf `gh-pages` Einzeldateien über 100 MB ab (`GH001`, z. B. `gradle_9.8.0_all.deb` mit ~142 MB). Zudem ist die gesamte veröffentlichte GitHub-Pages-Seite auf 1.000 MB (1 GB) begrenzt. Um das Limit dauerhaft einzuhalten, werden Pakete ab **30 MiB** (definiert in `apt-limits.conf`) als Release-Assets ausgelagert.
+GitHub lehnt beim Push auf `gh-pages` Einzeldateien über 100 MB ab (`GH001`, z. B. `gradle_9.8.0_all.deb` mit ~142 MB). Zudem ist die gesamte veröffentlichte GitHub-Pages-Seite auf 1.000 MB (1 GB) begrenzt. Um das Limit dauerhaft einzuhalten, werden Pakete ab **30 MiB** (definiert in `tools/apt/apt-limits.conf`) als Release-Assets ausgelagert.
 
 ### Lösung im Workflow (`build-bootstrap-repo.yml`, Modus `add`)
-1. **Abtrennen ab 30 MiB:** Vor dem Zusammenbau des APT-Pools verschiebt der `assemble`-Job alle `.deb`-Dateien über `LARGE_PKG_THRESHOLD_MIB` (30 MiB aus `apt-limits.conf`) nach `big-debs/` (Doppelpunkte aus Epochen werden im Dateinamen durch `_` ersetzt).
+1. **Abtrennen ab 30 MiB:** Vor dem Zusammenbau des APT-Pools verschiebt der `assemble`-Job alle `.deb`-Dateien über `LARGE_PKG_THRESHOLD_MIB` (30 MiB aus `tools/apt/apt-limits.conf`) nach `big-debs/` (Doppelpunkte aus Epochen werden im Dateinamen durch `_` ersetzt).
 2. **Release-Asset:** Bei `publish = true` werden diese Dateien an das GitHub-Release `large-packages` des Ziel-Repos (`scto/terminal-packages-codeforge`) hochgeladen (`gh release upload large-packages big-debs/* --clobber`).
 3. **Manifest `large-packages.txt` (+ `large-packages.txt.asc`):** Im Root des APT-Repos (`<apt-url>/large-packages.txt`) wird ein Verzeichnis aller ausgelagerten Pakete gepflegt (je Paket + Architektur gewinnt der neueste Eintrag) und zusätzlich mit dem Repo-Schlüssel als detachte Signatur `large-packages.txt.asc` signiert:
    ```text

@@ -44,7 +44,7 @@ def main():
             nice = ", ".join(" › ".join(taxonomy.title("/".join(c.split("/")[:i + 1]))[0] for i in range(len(c.split("/")))) for c in cats[:3])
             out.append(f"| {m['name']} | `{m['id']}` | {m['version']} | {nice} | {desc} |")
         out.append("")
-    path = Path(__file__).resolve().parent.parent / "docs" / "dev" / "PluginCatalog.md"
+    path = Path(__file__).resolve().parent.parent / "docs" / "plugins" / "katalog.md"
     path.write_text("\n".join(out), encoding="utf-8")
     print(f"{path}: {len(entries)} Plugins")
 

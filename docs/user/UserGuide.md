@@ -2,13 +2,13 @@
 
 > Deutsche Version: [Anwenderhandbuch.md](Anwenderhandbuch.md) · Developer docs (German): [../dev/DeveloperGuide.md](../dev/DeveloperGuide.md) · APK: [../apk/APK-Dokumentation.md](../apk/APK-Dokumentation.md)
 
-CodeForge Mobile is a development environment for Android phones and tablets: code editor, terminal with Java and the Android SDK, Git, Gradle builds, language servers (LSP), Compose preview and a layout designer in one app.
+CodeForge Mobile is a development environment for Android phones and tablets: two code editors, a terminal with Java and the Android SDK (Termux or Ubuntu), Git, Gradle builds, language servers (LSP), debugger, Compose preview, layout designer, Asset Studio, theme builder, AI agent and plugins from the store in one app.
 
 ## 1. Installation and first start
 
 1. Install the APK (see the [APK documentation](../apk/APK-Dokumentation.md)); allow "install unknown apps" for the installing app.
-2. The **onboarding** guides you through: intro → permissions → terminal bootstrap → setup script in the terminal.
-3. The setup script `codeforge-env` installs a JDK (17/21), the Android SDK (`$PREFIX/opt/android-sdk`), cmdline-tools, platform-tools, CMake and the NDK. It needs an internet connection and several minutes.
+2. The **onboarding** guides you through: intro → permissions (storage, notifications) → Linux environment (Termux or Ubuntu 24.04 via PRoot) → terminal bootstrap → setup.
+3. The setup (`codeforge-env`) installs the chosen JDK (17/21/25), the Android SDK (`$PREFIX/opt/android-sdk`), build tools, platform-tools, CMake and the NDK. It needs an internet connection and several minutes. You can switch the environment later under Settings → Terminal → Linux environment.
 
 ```mermaid
 flowchart LR
@@ -21,14 +21,15 @@ flowchart LR
 
 ## 2. Projects
 
-- **New project:** two-step wizard with nine templates (Compose app, empty activity, multi-module, …); `git init` runs on creation.
+- **New project:** wizard with template groups (Compose, Views, multi-module, Kotlin/JVM, Flutter, plugin projects); more templates come as store plugins. `git init` runs on creation.
+- **Workspaces:** several folders in one `.cfm-workspace` file (start screen → New workspace / Open workspace); settings, tasks and launch configurations apply to all folders, `.codeforge/workspace.json` per folder.
 - **Import:** via the file picker (SAF); the project is copied once into a local folder.
 - **Git clone:** clone a repository by URL.
 - Default folder: `/storage/emulated/0/CodeForgeMobileProjects/`. IDE data (logs, crash reports, workspace) lives in `.cfm/` inside the project.
 
 ## 3. Editor
 
-- The Sora-based editor provides syntax highlighting, word wrap, magnifier and sticky scroll. Files open in tabs: the active tab has a ✕, unsaved files a dot before the name, long-press offers "Close / Close others / Close all". Closing with unsaved changes asks to save or discard.
+- Two editors are available (Settings → Editor): **Sora** (default: highlighting, folding, magnifier, sticky scroll) and **xedit** (preview; adds a minimap, rainbow brackets, colour swatches and adjustable line spacing). Both colour with TextMate, Tree-sitter and the language server's semantic tokens. Files open in tabs: the active tab has a ✕, unsaved files a dot before the name, long-press offers "Close / Close others / Close all". Closing with unsaved changes asks to save or discard.
 - The **symbol bar** above the keyboard shows characters and actions as tiles; configure it under Settings → Symbol bar.
 - **Find & replace** in file and project (regex, case, whole word).
 - **Format:** one command for Kotlin, Java, XML and JSON (LSP → `ktlint`/`google-java-format` → built-in formatter), optionally on save.
@@ -37,7 +38,7 @@ flowchart LR
 
 ### Language servers (LSP)
 
-Completion, hover, diagnostics, quick fixes, multi-file rename (with preview and undo), outline, definition and references come from language servers installed as **plugins** (Settings → Store → Installed). Example plugins are in `plugins/examples/out/<name>/<name>.zip` (Kotlin, Java, XML, C/C++, Bash, YAML, TOML, Python, kmp-lsp). Packages such as `clang` or `taplo` are installed by the app after confirmation. If two plugins serve the same language, the one loaded first wins.
+Completion, hover, signature help, diagnostics, quick fixes, multi-file rename (with preview and undo), outline, definition, references, call hierarchy, inlay hints and folding come from language servers installed as **plugins** from the store – easiest through a language suite (e.g. Kotlin, Java, XML, Python, Dart). The app installs the required programs (e.g. `clang`, `taplo`, npm/pip packages) itself. Which server handles which feature is set per language under Settings → Language servers; `~/.codeforge/lsp.json` and `workspace.json` override it.
 
 If a server does not run, check Logcat with the tag `CF-LSP` (start, stderr, exit code).
 
@@ -69,13 +70,16 @@ Diff, commit, push/pull, graph, stash, tags, rebase, cherry-pick, revert, reset,
 | Compose preview | Render `@Composable` functions live (compiled via `kotlinc` in the terminal) |
 | Layout designer | Edit Android layout XML visually (palette, preview, tree, properties, undo/redo) |
 | Appearance (Settings) | Light/dark/system, dynamic colour, CodeForge colour scheme, colour schemes from the store |
-| Theme builder (project sidebar → Theme) | Material 3 theme from a seed colour or image, palette style, contrast, live preview; applies to the project's `ui/theme` (Compose) and `themes.xml` (XML) with backup in `.codeforge/backup/`, or installs as app colour scheme |
+| Theme builder (project sidebar → Theme) | Material 3 theme for the open project from a seed colour or image, palette style, contrast, spec version, AMOLED (pure black), custom palettes incl. neutral variant, live preview; export as Compose, XML, JSON or MaterialKolor code and apply to `ui/theme` or `themes.xml` of the project (backup in `.codeforge/backup/`), or install as an app colour scheme |
+| Asset Studio (project sidebar) | Launcher icon from foreground, background and monochrome (vector XML, SVG or PNG; an existing adaptive XML is resolved), scale and move layers, preview all masks with safe zone, export into the project, as ZIP or folder; drawables from Material icons |
+| SVG Studio (plugin) | View SVGs, edit them graphically (shapes, text, colours, gradients), generate them with AI, export as Vector Drawable, ImageVector or PNG |
+| Design Studio (plugin) | Figma-like designs with frames, import images/SVG, preview, source view, export as SVG, PDF, HTML, PNG (`.cfdesign`) |
 | Dependency updates | Version check for the TOML catalog and `build.gradle(.kts)` |
-| Signing, SDK manager, module maker, asset studio, Java→Kotlin, debugger | see the respective drawer sections |
+| Signing, SDK manager, module maker, Java→Kotlin, debugger | see the respective drawer sections |
 
 ## 8. AI assistant
 
-Under Settings → AI you store API keys for Anthropic, OpenAI and Gemini, test the connection and load the available models. Keys are stored on the device encrypted with AES-256-GCM (key in the Android Keystore).
+Under Settings → AI you store API keys (e.g. Anthropic, OpenAI, Gemini), test the connection and load the available models. The agent reads and edits project files with your approval ([AI agent](Agent.md)); plugins such as SVG Studio use the same provider. Keys are stored on the device encrypted with AES-256-GCM (key in the Android Keystore).
 
 ## 9. Settings and About
 
@@ -84,6 +88,7 @@ Settings are grouped into sections:
 - **Appearance & Editor:** Appearance (light/dark, dynamic colour, app colour scheme), Editor (font, display, input, gestures, language servers), Color Scheme (editor theme with preview), Code Style (reformat on save per language, indentation), **Keymap** and **Symbols & Macros**, Snippets.
 - **Build & Run:** Build & Run (Gradle options, memory, caches), SDK Manager, Keystore Manager.
 - **Extensions:** Plugins (store), packages, version control, AI and **Use with Claude** (local MCP server with a token for Claude Code/Claude Desktop via `adb forward`).
+- **Updates:** intervals for store, SDK manager, packages and app; "Offer pre-releases (beta)" also offers pre-releases as app updates.
 - **System:** **Storage** (usage by category, clear caches, delete projects), **Privacy & Data** (no telemetry; crash reports, logs, system info, back up all projects as a zip), projects folder, terminal, logs.
 - **Info:** Help, About (version, build, links), Basti.
 
@@ -104,4 +109,4 @@ The app is adaptive (phone, tablet, foldable) and edge-to-edge.
 | Build fails | Open the *Problems* tab; verify JDK/SDK with `codeforge-env` |
 | Package not found | Run `pkg update`; large packages via `codeforge-env pkg <name>` |
 
-> **Note:** CodeForge Mobile is under development; the feature set matches [STATUS.md](../../STATUS.md).
+> **Note:** CodeForge Mobile is under development; the feature set matches [Stand](../dev/status.md).

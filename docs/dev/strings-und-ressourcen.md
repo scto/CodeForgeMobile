@@ -1,6 +1,6 @@
 # Zentralisierte Strings (`:core:resources`)
 
-Stand: 2026-10-14. **Vollständig zweisprachig (EN Standard / DE Übersetzung) auf Gerät/Gradle gebaut und verifiziert** (Task 18: `.agents/agy/18-translate-strings-en-de.md`).
+Stand: 2026-12-27. Texte in sechs Sprachen (Englisch Standard; Deutsch, Dänisch, Französisch, Italienisch, Chinesisch); fehlende Übersetzungen fallen auf Englisch zurück.
 
 ## Ergebnis
 

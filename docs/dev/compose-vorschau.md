@@ -1,6 +1,6 @@
 # Compose-Preview (`:feature:composepreview`)
 
-**Stand:** Repo `ae1824f` · **Verifiziert:** nichts davon wurde auf einem Gerät ausgeführt. Der Code kompiliert (Build grün), die Pipeline lief aber nie.
+**Stand:** 2026-12-27. Das Modul kompiliert in jedem CI-Build; die Vorschau-Pipeline auf dem Gerät ist noch Teil der [Gerätetests](geraetetest-checkliste.md).
 Dieses Dokument beschreibt, was das Modul tut, was ihm fehlt (vor allem die Jar-Dateien) und in welcher Reihenfolge es sich verifizieren lässt. Zugehöriger Auftrag: `.agents/agy/26-compose-preview-compiler-runtime.md`.
 
 ## 1. Ziel

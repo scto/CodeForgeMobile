@@ -48,6 +48,10 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+# Ablage für veraltete und überflüssige Dokumente – nicht Teil der Website
+exclude_docs: |
+  toDelete/
+  unnecesary/
 nav:
   - Start: index.md
   - Store: store.md
@@ -61,22 +65,22 @@ nav:
       - Plugin-System: plugins/plugin-system.md
       - Entwickler-Leitfaden: plugins/entwickler-leitfaden.md
       - Manifest-Referenz: plugins/manifest-referenz.md
-      - API-Referenz (API 5): plugins/api-referenz.md
+      - API-Referenz (API 11): plugins/api-referenz.md
       - Beispiele: plugins/beispiele.md
       - Oberflächen (UI3): plugins/oberflaechen-ui3.md
       - Signaturen: plugins/signaturen.md
       - Plugin-Liste: plugins/katalog.md
   - Entwicklung:
       - Entwicklerhandbuch: dev/DeveloperGuide.md
+      - Aktueller Stand: dev/status.md
       - Modulgraph: dev/module-graph.md
       - Architektur-Entscheidungen: dev/architektur-entscheidungen.md
       - Build-Logic: dev/build-logic.md
       - Modul-Pflichtdateien: dev/modul-pflichtdateien.md
       - Konfigurationsdateien: dev/konfigurationsdateien.md
+      - Workspace-Konzept: dev/workspace-konzept.md
       - Strings und Ressourcen: dev/strings-und-ressourcen.md
       - Adaptive Layouts: dev/adaptive-layouts.md
-      - Editor (Sora, Bonsai): dev/editor-sora-bonsai.md
-      - Editor-Werkzeuge und Git: dev/editor-werkzeuge-git.md
       - Sprachserver: dev/sprachserver.md
       - Befehlspalette: dev/CommandPalette.md
       - VFS und Projektindex: dev/vfs-und-projektindex.md
@@ -85,8 +89,8 @@ nav:
       - Compose-Vorschau: dev/compose-vorschau.md
       - Layout-Designer: dev/layout-designer.md
       - Termux-Integration: dev/termux-integration.md
+      - Ubuntu (PRoot): dev/ubuntu-proot.md
       - Termux-Portierung: sub/TERMUX-PORTING.md
-      - KDoc-Stand: dev/kdoc-status.md
       - Gerätetest-Checkliste: dev/geraetetest-checkliste.md
       - Release-Ablauf: dev/ReleaseProcess.md
       - Release-Signatur: dev/Signing.md
@@ -95,12 +99,11 @@ nav:
       - Migrationsplan: design/UI3-MIGRATIONSPLAN.md
       - Inventar: design/UI3-INVENTAR.md
       - Schritt 2 (Terminal, XML): design/UI3-SCHRITT2.md
+      - Aufgeräumte Oberfläche: design/UI-AUFRAEUMEN.md
       - Store-Design: design/Skills-Store.md
   - Infrastruktur:
-      - Bootstrap und APT erklärt: infra/bootstrap-apt-erklaerung.md
       - Pipeline-Anleitung: infra/pipeline-anleitung.md
       - Bootstrap-Workflow: infra/bootstrap-workflow.md
-      - Build-Skript: infra/build-skript.md
       - Upstream aktuell halten: infra/upstream-update.md
       - codeforge-tools: infra/codeforge-tools.md
   - Release Notes: release-notes/index.md

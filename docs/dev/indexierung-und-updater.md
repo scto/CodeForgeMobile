@@ -1,8 +1,6 @@
 # Projekt-Indexierung, Dependency-Updater & Editor-Overlays
 
-Stand: neu hinzugefügt. **Nichts davon wurde mit Gradle/Android gebaut** (kein SDK in der Entwicklungsumgebung);
-die reine JVM-Logik (Parser, Versionsvergleich, Scanner, Repository-Fluss) ist mit `kotlinc` kompiliert und
-per Unit-Tests geprüft (29 Tests Gradle-Module + 5 Farb-Scanner-Tests). Offene Verifikation: `.agents/agy/08-verify-indexing-updater-overlays.md`.
+Stand: 2026-12-27. Das Modul ist Teil jedes CI-Builds (Debug-APK, detekt, Tests); Gerätetests stehen in der [Gerätetest-Checkliste](geraetetest-checkliste.md).
 
 ## Module
 

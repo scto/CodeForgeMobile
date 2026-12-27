@@ -1,6 +1,6 @@
 # Adaptive Layouts, Edge-to-Edge, Material 3 Expressive
 
-Stand: 2026-10-07. **Nichts davon wurde mit Gradle/Android gebaut** – siehe `.agents/agy/14-verify-adaptive-expressive.md`.
+Stand: 2026-12-27. Das Modul ist Teil jedes CI-Builds (Debug-APK, detekt, Tests); Gerätetests stehen in der [Gerätetest-Checkliste](geraetetest-checkliste.md).
 
 ## Breitenklassen (`:core:ui`)
 `WindowSizeUtils.kt`: `WidthClass { Compact <600dp, Medium <840dp, Expanded }`, `rememberWidthClass()`,
