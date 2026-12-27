@@ -123,6 +123,7 @@ private fun StudioContent(parts: SvgStudioParts, scope: PluginUiScope, modifier:
                 if (path != null) parts.session.background { parts.ide.editor.open(path) }
             },
             precision = parts.precision,
+            ide = parts.ide,
         )
     }
     SvgStudio(parts.session, parts.exporter, actions, modifier)

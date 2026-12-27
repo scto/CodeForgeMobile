@@ -31,6 +31,7 @@ object IdePermissions {
     const val GIT_WRITE = PluginPermissions.GIT_WRITE
     /** API 9: Zugangs-Token der App für Git-Hosts ([IdeGitApi.accessToken]). */
     const val GIT_CREDENTIALS = PluginPermissions.GIT_CREDENTIALS
+    const val AI = PluginPermissions.AI
 }
 
 /** Einstieg in die API 5 (siehe [PluginContext.ide]). */
@@ -51,6 +52,9 @@ interface IdeApi {
     val navigation: IdeNavigationApi
     /** Statusleiste unter dem Editor (`ui`). */
     val statusBar: IdeStatusBarApi
+
+    /** Seit API 11: KI der App (Berechtigung `ai`). Ältere Hosts werfen [UnsupportedOperationException]. */
+    val ai: IdeAiApi get() = throw UnsupportedOperationException("ide.ai braucht CodeForgeMobile mit Plugin-API 11")
 }
 
 /** Befehle. IDs von CodeForge Mobile beginnen mit `cfm.`, die eines Plugins mit `<pluginId>.`. */
@@ -185,4 +189,22 @@ interface IdeStatusBarApi {
     fun set(id: String, text: String, tooltip: String? = null, commandId: String? = null, priority: Int = 0)
     /** Entfernt den Eintrag [id]. */
     fun remove(id: String)
+}
+
+/**
+ * Seit API 11: Text mit dem in der App eingestellten KI-Anbieter (Modell, Schlüssel, Tageslimit des Nutzers). Jede
+ * Anfrage zählt aufs Tageslimit; ohne eingerichteten Anbieter liefert [isConfigured] `false`.
+ */
+interface IdeAiApi {
+    /** Ob ein KI-Anbieter mit Schlüssel bzw. Basis-URL eingerichtet ist. */
+    suspend fun isConfigured(): Boolean
+
+    /**
+     * Streamt die Antwort auf [prompt] (mit optionaler Systemanweisung [system]) Stück für Stück. Der Flow endet mit
+     * der Antwort; Fehler (kein Anbieter, Tageslimit, Netz) kommen als Exception.
+     */
+    fun stream(prompt: String, system: String? = null): kotlinx.coroutines.flow.Flow<String>
+
+    /** Ganze Antwort auf [prompt] (wartet auf das Ende von [stream]). */
+    suspend fun complete(prompt: String, system: String? = null): String
 }

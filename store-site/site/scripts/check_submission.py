@@ -24,15 +24,15 @@ CODE_SUFFIXES = (".dex", ".jar", ".so", ".apk", ".class", ".aar", ".sh")
 ATTACHMENT_RE = re.compile(r"https://github\.com/(?:user-attachments/files|[^/\s]+/[^/\s]+/files)/[^\s)\"']+\.zip")
 TEXT_PATH_KINDS = ("colorThemes", "iconThemes", "terminalThemes", "languagePacks", "grammars", "snippets")
 # Muss zu PluginApiVersion.CURRENT und PluginPermissions.ALL der App passen (core/domain/.../PluginManifest.kt).
-API_VERSIONS = range(2, 10)
+API_VERSIONS = range(2, 12)
 PERMISSIONS = {
     "commands", "menus", "file-events", "git-events", "shell", "lsp", "agent", "editor", "build-events",
     "project-events", "ui", "run", "notifications", "project", "build", "network", "native", "commands.execute",
     "events", "settings.read", "settings.write", "files.read", "files.write", "git.read", "git.write",
-    "git.credentials",
+    "git.credentials", "ai",
 }
 # Bei der Durchsicht besonders prüfen.
-SENSITIVE = {"shell", "network", "native", "files.write", "settings.write", "git.write", "git.credentials"}
+SENSITIVE = {"shell", "network", "native", "files.write", "settings.write", "git.write", "git.credentials", "ai"}
 FONT_FAMILIES = {"default", "sans-serif", "serif", "monospace"}
 
 

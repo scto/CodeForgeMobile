@@ -60,7 +60,15 @@ class IdeHost @Inject constructor(
     private val git: Provider<GitRepository>,
     val fileSync: FileSyncBridge,
     private val gitSettings: Provider<GitSettingsRepository>,
+    private val ai: Provider<com.codeforge.core.domain.ai.AiProvider>,
+    private val aiSettings: Provider<com.codeforge.core.domain.repository.AiRepository>,
 ) {
+    /** KI-Anbieter der App (`null`, wenn nicht gebunden). */
+    fun aiProvider(): com.codeforge.core.domain.ai.AiProvider? = runCatching { ai.get() }.getOrNull()
+
+    /** KI-Einstellungen der App (`null`, wenn nicht gebunden). */
+    fun aiRepository(): com.codeforge.core.domain.repository.AiRepository? = runCatching { aiSettings.get() }.getOrNull()
+
     /** Token der App für [host] (`https://<host>/`), sonst `null`. */
     suspend fun accessToken(host: String): String? =
         gitSettings.get().credentialFor("https://$host/")?.token?.takeIf { it.isNotBlank() }
@@ -136,6 +144,9 @@ class HostIdeApi(
             return track(Disposable { job.cancel() })
         }
     }
+
+    override val ai: com.codeforge.libs.plugin_api.IdeAiApi =
+        HostAiApi(host::aiProvider, host::aiRepository) { require(PluginPermissions.AI) }
 
     override val editor: IdeEditorApi = object : IdeEditorApi {
         override fun snapshot(): IdeEditorSnapshot {

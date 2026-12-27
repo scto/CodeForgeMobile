@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
@@ -75,6 +76,8 @@ class SvgStudioActions(
     val openSource: () -> Unit,
     /** Nachkommastellen beim Verkleinern (Plugin-Einstellung). */
     val precision: () -> Int,
+    /** IDE-Zugriff für den KI-Auftrag (`null` = ohne KI). */
+    val ide: com.codeforge.libs.plugin_api.IdeApi? = null,
 )
 
 /** Das SVG-Studio für die Datei in [session]. */
@@ -93,7 +96,10 @@ fun SvgStudio(session: SvgSession, exporter: SvgExporter, actions: SvgStudioActi
             if (!fullscreen) {
                 StudioToolbar(state, session, actions)
                 CfTabs(
-                    tabs = listOf(CfTab("Vorschau"), CfTab("Code"), CfTab("Farben", colorCount), CfTab("Struktur", nodes.size), CfTab("Export")),
+                    tabs = listOf(
+                        CfTab("Vorschau"), CfTab("Zeichnen"), CfTab("Code"), CfTab("Farben", colorCount), CfTab("Struktur", nodes.size),
+                        CfTab("Export"),
+                    ),
                     selected = tab,
                     onSelect = { tab = it },
                 )
@@ -103,9 +109,10 @@ fun SvgStudio(session: SvgSession, exporter: SvgExporter, actions: SvgStudioActi
                     state.loading -> CfEmptyState(title = "Lade …", modifier = Modifier.align(Alignment.Center))
                     state.error != null -> CfEmptyState(title = state.error.orEmpty(), modifier = Modifier.align(Alignment.Center))
                     tab == 0 -> SvgPreviewPane(state.text, fullscreen, onFullscreen = { fullscreen = it })
-                    tab == 1 -> SvgCodePane(state.text, session, actions)
-                    tab == 2 -> SvgColorsPane(state.text, session)
-                    tab == 3 -> SvgStructurePane(state.text, nodes, session)
+                    tab == 1 -> SvgDrawPane(state.text, session)
+                    tab == 2 -> SvgCodePane(state.text, session, actions)
+                    tab == 3 -> SvgColorsPane(state.text, session)
+                    tab == 4 -> SvgStructurePane(state.text, nodes, session)
                     else -> SvgExportPane(state, session, exporter, actions)
                 }
             }
@@ -117,8 +124,16 @@ fun SvgStudio(session: SvgSession, exporter: SvgExporter, actions: SvgStudioActi
 @Composable
 private fun StudioToolbar(state: SvgState, session: SvgSession, actions: SvgStudioActions) {
     var menu by remember { mutableStateOf(false) }
+    var ai by remember { mutableStateOf(false) }
+    if (ai && actions.ide != null) {
+        SvgAiDialog(actions.ide, state.text, onDismiss = { ai = false }) { result ->
+            ai = false
+            session.transform({ _, _ -> "SVG von der KI übernommen" }) { result }
+        }
+    }
     CfToolbar(
         trailing = {
+            if (actions.ide != null) CfIconButton(Icons.Filled.AutoAwesome, "SVG mit KI", onClick = { ai = true })
             CfIconButton(Icons.AutoMirrored.Filled.Undo, "Rückgängig", onClick = session::undo, enabled = state.canUndo)
             CfIconButton(Icons.AutoMirrored.Filled.Redo, "Wiederholen", onClick = session::redo, enabled = state.canRedo)
             CfIconButton(Icons.Filled.Save, "Speichern", onClick = session::save, enabled = state.dirty)

@@ -134,6 +134,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Plugin-API 11: KI der App für Plugins** – `IdeApi.ai` (`isConfigured`, `stream`, `complete`) mit der Berechtigung
+  `ai` nutzt den eingestellten Anbieter samt Tageslimit; Plugins sehen keinen Schlüssel. / Plugin API 11: `ide.ai`.
+- **SVG-Studio 2.1.0: KI-Auftrag und grafischer Editor** – „SVG mit KI“ erzeugt oder ändert Grafiken (live gestreamt,
+  Vorschau, Übernehmen); neuer Reiter „Zeichnen“ mit Auswahl, Verschieben, Größe, Rechteck, Ellipse, Linie, Stift, Text,
+  Füllung, Kontur, Dicke, Deckkraft, Eckenradius, Verläufen, Reihenfolge, Gruppieren, Duplizieren, Löschen, Zoom und
+  Verschieben mit zwei Fingern. / SVG Studio 2.1.0 with AI prompts and a graphical editor.
 - **xedit: Minimap, Sticky Scroll, Regenbogen-Klammern, Zeilenabstand und Folding des Sprachservers** – rechts eine
   Übersicht mit Syntaxfarben und sichtbarem Ausschnitt (Tippen/Ziehen scrollt), oben die Kopfzeilen der umgebenden
   Blöcke (Tipp springt hin), Klammern je Tiefe farbig, Zeilenabstand aus den Einstellungen und Faltungsbereiche über

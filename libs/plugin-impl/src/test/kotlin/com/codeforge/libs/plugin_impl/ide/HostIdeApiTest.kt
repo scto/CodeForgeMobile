@@ -51,7 +51,8 @@ class HostIdeApiTest {
     private fun host() = IdeHost(
         IdeCommandRegistryImpl(), IdeEventBusImpl(), settings, IdeEditorBridgeImpl(), IdeNavigatorImpl(), IdeStatusBarImpl(),
         { error("Git wird hier nicht gebraucht") as GitRepository }, FileSyncBridgeImpl(),
-        { tokenSettings }
+        { tokenSettings },
+        { error("KI wird hier nicht gebraucht") }, { error("KI wird hier nicht gebraucht") },
     )
 
     private fun api(host: IdeHost, root: File?, vararg permissions: String) =

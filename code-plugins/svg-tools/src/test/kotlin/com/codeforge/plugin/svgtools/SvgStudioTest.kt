@@ -149,4 +149,18 @@ class SvgStudioTest {
         if (!f.exists()) return
         java.io.File("/tmp/svgtest/user.html").writeText(SvgRaster.previewHtml(f.readText(), PreviewBackground.CHECKER, 400, 500))
     }
+
+    @Test
+    fun editorPageForBrowser() {
+        val stub = "<script>var log=[];window.cfm={ready:function(v){log.push('ready');}," +
+            "changed:function(t){log.push('changed:'+t.length);},selected:function(j){log.push('sel:'+j);}," +
+            "tool:function(t){log.push('tool:'+t);},zoom:function(z){log.push('zoom:'+z);},error:function(e){log.push('err:'+e);}};</script>"
+        val run = "<script>cf.load(" + SvgRaster.jsString(sample) + ");" +
+            "var r=document.querySelector('#host rect');cf.tool('select');" +
+            "document.title=log.join('|')+'|hasSvg:'+!!document.querySelector('#host svg');</script>"
+        val page = SvgEditorScript.page(PreviewBackground.CHECKER.css).replace("<body>", "<body>$stub").replace("</body>", "$run</body>")
+        java.io.File(System.getProperty("java.io.tmpdir"), "svg-editor-test.html").writeText(page)
+        assertTrue(SvgAiPrompt.extract("Hier:\n```svg\n<svg xmlns=\"x\" onload=\"a()\"><script>x</script><rect/></svg>\n```") ==
+            "<svg xmlns=\"x\"><rect/></svg>\n")
+    }
 }

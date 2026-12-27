@@ -93,7 +93,7 @@ object SvgRaster {
         }.let { result -> if (result.startsWith(DATA_PREFIX)) result else error(result) }
 
     // Text als JavaScript-Zeichenkette (sicher auch für </script> und Zeilenumbrüche).
-    private fun jsString(text: String): String = buildString {
+    internal fun jsString(text: String): String = buildString {
         append('"')
         text.forEach { c ->
             when {

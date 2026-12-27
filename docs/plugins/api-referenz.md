@@ -170,6 +170,21 @@ Aufträge liefern `false`, wenn gerade kein Editor offen ist.
 `set(id, text, tooltip, commandId, priority)` und `remove(id)`. Höchstens 5 Einträge je Plugin; Tippen führt den Befehl
 aus.
 
+### 4.9 KI der App (`ide.ai`, API 11)
+
+Berechtigung `ai`. Nutzt den Anbieter, das Modell und den Schlüssel aus **Einstellungen → KI**; jede Anfrage zählt aufs
+Tageslimit des Nutzers. Plugins sehen den Schlüssel nie.
+
+```kotlin
+val ai = context.ide().ai
+if (!ai.isConfigured()) return "Bitte zuerst einen KI-Anbieter einrichten"
+ai.stream("Erzeuge ein SVG-Icon: Wolke mit Blitz", system = "Antworte nur mit SVG").collect { teil -> append(teil) }
+val ganz = ai.complete("Fasse zusammen: …")
+```
+
+Fehler (kein Anbieter, Tageslimit, Netz) kommen als Exception aus `stream`/`complete`. Auf Hosts vor API 11 wirft schon
+der Zugriff auf `ide.ai` eine `UnsupportedOperationException`.
+
 ## 5. Oberflächen (`:libs:plugin-ui-api`, Compose)
 
 Eigenes SDK-Modul, damit Plugins ohne Oberfläche kein Compose brauchen. Angemeldet wird mit

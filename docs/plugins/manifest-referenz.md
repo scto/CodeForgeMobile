@@ -86,7 +86,7 @@ dessen Lizenz (GPL-3.0).
 
 * v1-Manifeste (nur `id`, `name`, `version`, `description`, `entryPointClass`) bleiben gültig (`apiVersion` = 1).
 * `id`: `[A-Za-z0-9][A-Za-z0-9._-]*`, kein `..`. Alle `path`-Werte sind relativ zum Plugin-Verzeichnis, ohne `..` und ohne führenden `/`.
-* `permissions` (Code-Plugins und `tools`; `tools` verlangt `shell`): `commands`, `menus`, `file-events`, `git-events`, `shell`, `lsp`, `agent`, `editor`, `build-events`, `project-events`, `ui`, `run`, `notifications`, ab API 4 `project`, `build`, `network`. Unbekannte Werte lehnen die Installation ab.
+* `permissions` (Code-Plugins und `tools`; `tools` verlangt `shell`): `commands`, `menus`, `file-events`, `git-events`, `shell`, `lsp`, `agent`, `editor`, `build-events`, `project-events`, `ui`, `run`, `notifications`, ab API 4 `project`, `build`, `network`, ab API 5 die IDE-Rechte (`files.read` usw.), ab API 9 `git.credentials`, ab API 11 `ai`. Unbekannte Werte lehnen die Installation ab.
 * Ab API 4 (`apiVersion: 4`): `activationEvents` (`onStartup`, `onLanguage:<id>`, `onFileOpen:<muster>`, `onProject:<datei>`), `categories` (Store-Pfade wie `languages/jvm/kotlin`) und `tags`. Optional signiert (`signature.json`, siehe `docs/plugins/signaturen.md`) und mit Herkunft (`build-info.json`).
 * Eine neuere `apiVersion` als die App kennt wird abgelehnt.
 * Rein deklarative Plugins (ohne `entryPointClass`) laden keinen Code; ihre Beiträge werden direkt aus dem Manifest gelesen.

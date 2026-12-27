@@ -137,14 +137,21 @@ private fun Swatch(color: Color, sizeDp: Int, modifier: Modifier = Modifier) {
 /** Farbwähler: Hex-Feld, RGB-Regler und Palette. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ColorDialog(initial: Int, onDismiss: () -> Unit, onApply: (Int) -> Unit) {
+fun ColorDialog(
+    initial: Int,
+    onDismiss: () -> Unit,
+    title: String = "Farbe ersetzen",
+    confirmLabel: String = "Ersetzen",
+    onNone: (() -> Unit)? = null,
+    onApply: (Int) -> Unit,
+) {
     var argb by remember { mutableStateOf(initial) }
     var hex by remember { mutableStateOf(SvgColors.toHex(initial)) }
     fun set(value: Int) {
         argb = value
         hex = SvgColors.toHex(value)
     }
-    CfDialog(title = "Farbe ersetzen", confirmLabel = "Ersetzen", onConfirm = { onApply(argb) }, onDismiss = onDismiss, dismissLabel = "Abbrechen") {
+    CfDialog(title = title, confirmLabel = confirmLabel, onConfirm = { onApply(argb) }, onDismiss = onDismiss, dismissLabel = "Abbrechen") {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(CfSpace.S)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CfSpace.M)) {
                 Swatch(Color(initial), 40)
@@ -171,6 +178,7 @@ fun ColorDialog(initial: Int, onDismiss: () -> Unit, onApply: (Int) -> Unit) {
                     )
                 }
             }
+            onNone?.let { none -> TextButton(onClick = none) { Text("Keine (none)") } }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 PALETTE.forEach { c ->
                     val value = OPAQUE or c

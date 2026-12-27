@@ -52,6 +52,7 @@ PERMISSIONS = {
     "git.read": "Git-Repository lesen",
     "git.write": "Git-Befehle mit Änderungen ausführen",
     "git.credentials": "gespeicherte Git-Zugangsdaten verwenden",
+    "ai": "die in der App eingestellte KI nutzen (zählt aufs Tageslimit)",
     "notifications": "Benachrichtigungen anzeigen",
 }
 

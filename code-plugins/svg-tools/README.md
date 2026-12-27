@@ -2,14 +2,14 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 2.0.3 · API 9 · ab CodeForgeMobile 3.15.19
+**Code-Plugin** · Version 2.1.0 · API 11 · ab CodeForgeMobile 3.15.34
 
 `com.codeforge.plugin.svg-tools.code`
 
-SVG ansehen, bearbeiten und anlegen: Vorschau mit Zoom, Hintergrund (Schachbrett/hell/dunkel), Vollbild und Infozeile; Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen; alle Farben auflisten und überall ersetzen; Elementbaum mit Attribut-Editor; Export als Android Vector Drawable (res/drawable), Compose-ImageVector (.kt), PNG in freier Größe oder je Dichte (mdpi–xxxhdpi) und Data-URI; Verkleinern und Formatieren; neue Dateien aus Vorlagen. .svg-Dateien öffnen direkt im Studio (abschaltbar), Rückgängig/Wiederholen und Speichern inklusive.
+SVG ansehen, bearbeiten und anlegen – mit KI-Auftrag („Erzeuge ein SVG …“) und grafischem Editor (Auswahl, Verschieben, Größe, Rechteck, Ellipse, Linie, Stift, Text, Füllung, Kontur, Dicke, Deckkraft, Verläufe, Reihenfolge, Gruppen): Vorschau mit Zoom, Hintergrund (Schachbrett/hell/dunkel), Vollbild und Infozeile; Code mit XML-Farben, Live-Vorschau und Formen zum Einfügen; alle Farben auflisten und überall ersetzen; Elementbaum mit Attribut-Editor; Export als Android Vector Drawable (res/drawable), Compose-ImageVector (.kt), PNG in freier Größe oder je Dichte (mdpi–xxxhdpi) und Data-URI; Verkleinern und Formatieren; neue Dateien aus Vorlagen. .svg-Dateien öffnen direkt im Studio (abschaltbar), Rückgängig/Wiederholen und Speichern inklusive.
 
 Kategorien: `languages/svg`, `tools/assets`, `editors/visual`  
-Schlagwörter: svg, vector, vector-drawable, imagevector, png, minify, preview, editor
+Schlagwörter: ai, drawing, editor, imagevector, minify, png, preview, svg, vector, vector-drawable
 
 ## Bedienung
 
@@ -40,6 +40,7 @@ Einstellbar unter **Einstellungen → Plugins → SVG-Studio**, in `~/.codeforge
 * `commands` – Befehle in Befehlspalette und Menüs
 * `files.read` – Dateien des Projekts lesen
 * `files.write` – Dateien des Projekts schreiben
+* `ai` – die in der App eingestellte KI nutzen (zählt aufs Tageslimit)
 
 ## Installation
 

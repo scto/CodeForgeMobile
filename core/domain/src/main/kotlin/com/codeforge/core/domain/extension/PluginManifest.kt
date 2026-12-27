@@ -11,11 +11,12 @@ package com.codeforge.core.domain.extension
  * Statusleiste) und Compose-Oberflächen (`:libs:plugin-ui-api`: Werkzeugfenster, Bildschirme, Einstellungsseiten),
  * v6 = UI3-Bausteine, v7 = Zeilenhinweise, v8 = Textfärbung (TextDecorationProvider) und Projekt öffnen,
  * v9 = Git-Zugangsdaten der App (`IdeGitApi.accessToken`, Berechtigung `git.credentials`),
- * v10 = Orte und `when` für Seitenleisten-Ansichten (`contributes.views`, siehe [ViewPlacement]).
+ * v10 = Orte und `when` für Seitenleisten-Ansichten (`contributes.views`, siehe [ViewPlacement]),
+ * v11 = KI der App (`IdeApi.ai`: Text erzeugen mit dem eingestellten Anbieter, Berechtigung `ai`).
  */
 object PluginApiVersion {
     /** Aktuelle Version des Plugin-API-Vertrags. */
-    const val CURRENT: Int = 10
+    const val CURRENT: Int = 11
 
     /**
      * Kleinste API-Version für Code-Plugins. API 1 (`shell` und `lsp` ohne Berechtigung im Manifest) wurde in 3.3
@@ -89,12 +90,14 @@ object PluginPermissions {
     const val GIT_WRITE = "git.write"
     /** Seit API 9: Zugangs-Token der App für Git-Hosts (z. B. github.com) lesen – nur für Plugins, die die API des Hosts nutzen. */
     const val GIT_CREDENTIALS = "git.credentials"
+    /** Seit API 11: Text mit dem in der App eingestellten KI-Anbieter erzeugen (zählt aufs Tageslimit). */
+    const val AI = "ai"
 
     /** Menge aller bekannten Berechtigungen. */
     val ALL: Set<String> = setOf(
         COMMANDS, MENUS, FILE_EVENTS, GIT_EVENTS, SHELL, LSP, AGENT, EDITOR, BUILD_EVENTS, PROJECT_EVENTS, UI, RUN,
         NOTIFICATIONS, PROJECT, BUILD, NETWORK, COMMANDS_EXECUTE, EVENTS, SETTINGS_READ, SETTINGS_WRITE, FILES_READ,
-        FILES_WRITE, GIT_READ, GIT_WRITE, GIT_CREDENTIALS, NATIVE
+        FILES_WRITE, GIT_READ, GIT_WRITE, GIT_CREDENTIALS, NATIVE, AI
     )
 
     /** API-Stufe, ab der eine Berechtigung existiert (nicht genannte: seit API 2). */
@@ -105,6 +108,7 @@ object PluginPermissions {
         FILES_WRITE to 5, GIT_READ to 5, GIT_WRITE to 5,
         NATIVE to 6,
         GIT_CREDENTIALS to 9,
+        AI to 11,
     )
 
     /**
