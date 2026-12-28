@@ -181,6 +181,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plätzen und gruppiertem ⋮-Menü. / Proposals for a calmer workspace UI.
 
 ### Neu / Added
+- **Projektvorlage „Plugin · Code mit Oberfläche (UI3)“** – eigenständiges Plugin-Projekt (Android-Bibliothek mit
+  Compose) mit neuem UI-SDK `codeforge-plugin-ui-sdk.jar` (`:libs:plugin-ui-api` + UI3-Bausteine,
+  `build_plugin_sdk.py --ui`); Beispiel: Seitenleisten-Ansicht „TODOs“ mit Kopf, Suche, Zeilen, Badges, Leerzustand,
+  Befehl und Unit-Tests. Plugin-Vorlagen 1.6.0 (Google-Maven zuerst, ohne Plugin-Portal); CI prüft auch das UI-SDK.
+  / New project template "Plugin · Code with UI (UI3)" with a UI SDK jar.
 - **App-Updates: Vorabversionen (Beta)** – `update.json` hat jetzt Schema 2 mit `channels.prerelease`; der
   Release-Workflow trägt Vorabversionen dort ein (stabile Releases weiter oben, ältere Apps lesen unverändert). Neuer
   Schalter „Vorabversionen anbieten (Beta)“ unter Einstellungen → Updates; das Update-Fenster kennzeichnet sie.

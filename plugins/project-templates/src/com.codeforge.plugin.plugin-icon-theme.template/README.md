@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Projektvorlage** · Version 1.5.0 · API 2
+**Projektvorlage** · Version 1.6.0 · API 2
 
 `com.codeforge.plugin.plugin-icon-theme.template`
 

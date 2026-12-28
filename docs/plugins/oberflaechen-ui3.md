@@ -24,11 +24,29 @@ dependencies {
 }
 ```
 
-Das eigenständige `codeforge-plugin-sdk.jar` (Vorlage „Code-Plugin“) enthält bisher nur `plugin-api` (+ benötigte
-Klassen aus `core:domain`/`terminal-engine`), **noch keine UI-Klassen**. Die Aufnahme von `plugin-ui-api` und
-`ui3-kit` ins SDK ist zurückgestellt (Entscheidung 2026-12): Die SDK-Vorlagen sind reine Kotlin/JVM-Projekte und
-bauen im Terminal schnell; für Oberflächen bräuchten sie Android-Bibliothek + Compose. Kommt mit einer eigenen Vorlage
-„Plugin · Code mit Oberfläche“ und `"minApi": 6`, sobald externe UI-Plugins für den Store anstehen.
+**Eigenständig (ab Vorlagen 1.6.0):** Projekt-Assistent → Vorlage **„Plugin · Code mit Oberfläche (UI3)“**. Sie legt
+eine Android-Bibliothek mit Compose an und bringt zwei Compile-JARs mit:
+
+| Datei | Inhalt |
+|---|---|
+| `libs/codeforge-plugin-sdk.jar` | Plugin-API (`:libs:plugin-api` + benötigte Klassen aus `core:domain`/`terminal-engine`) |
+| `libs/codeforge-plugin-ui-sdk.jar` | Oberflächen-API (`:libs:plugin-ui-api`: Panels, Seitenleiste, Werkzeugfenster, Bildschirme) und die UI3-Bausteine (`:libs:ui3-kit`, `com.codeforge.ui3`) |
+
+```kotlin
+// build.gradle.kts der Vorlage (Auszug)
+dependencies {
+    compileOnly(files("libs/codeforge-plugin-sdk.jar"))
+    compileOnly(files("libs/codeforge-plugin-ui-sdk.jar"))
+    compileOnly(platform(libs.androidx.compose.bom))     // gleiche Compose-Version wie die App (2026.08.00)
+    compileOnly(libs.androidx.compose.material3)
+}
+```
+
+Beispiel in der Vorlage: Seitenleisten-Ansicht „TODOs“ (`PluginUiPoints.SIDEBAR`) mit `CfPanelHeader`, `CfSearchField`,
+`CfListRow`, `CfIconTile`, `CfBadge` und `CfEmptyState`; Logik in `TodoScanner` mit Unit-Tests. Bauen:
+`./gradlew packagePlugin` → `build/plugin/<id>.zip` (braucht Android-SDK-Plattform 37 und Build-Tools). Kotlin und Compose
+der Vorlage dürfen nicht neuer sein als in der App. Die JARs erneuert `make_plugin_templates.py` (CI prüft mit
+`build_plugin_sdk.py --check`).
 Zur Laufzeit liefert die App Compose und die Bausteine – **nicht** ins Plugin packen.
 
 ## 3. Aufbau eines Panels

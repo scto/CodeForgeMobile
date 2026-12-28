@@ -1,0 +1,33 @@
+{
+  "id": "com.codeforge.plugin.plugin-code-ui.template",
+  "name": "Plugin · Code mit Oberfläche (UI3) (Projektvorlage)",
+  "version": "1.6.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Compose-Oberfläche im UI3-Stil: Seitenleisten-Ansicht „TODOs“ mit Kopf, Suche, Zeilen, Badges und Leerzustand, Befehl zum Öffnen (nur Sideload). Anpassen, mit ./gradlew packagePlugin bauen, installieren und als ZIP weitergeben.",
+  "permissions": [],
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "plugin-code-ui",
+        "label": "Plugin · Code mit Oberfläche (UI3)",
+        "description": "Kotlin-Plugin mit Compose-Oberfläche im UI3-Stil: Seitenleisten-Ansicht „TODOs“ mit Kopf, Suche, Zeilen, Badges und Leerzustand, Befehl zum Öffnen (nur Sideload)",
+        "l10n": {
+          "en": {
+            "label": "Plugin · Code with UI (UI3)",
+            "description": "Kotlin plugin with a Compose UI in UI3 style: sidebar view \"TODOs\" with header, search, rows, badges and empty state, command to open it (sideload only)"
+          }
+        },
+        "path": "template",
+        "languages": [
+          "kotlin"
+        ],
+        "gradleDsl": [
+          "kts"
+        ],
+        "android": false,
+        "icon": "icon.png"
+      }
+    ]
+  }
+}

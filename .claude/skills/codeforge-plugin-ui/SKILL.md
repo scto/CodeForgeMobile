@@ -10,10 +10,11 @@ description: Oberflächen von Plugins und Werkzeugen (PluginPanel, Plugin-Fenste
   Plugins nutzen `CfPanelHeader`, `CfListRow`, `CfCard`, `CfGroup`, `CfField`, `CfTabs`, `CfEmptyState` usw.
 - Externer Leitfaden: `docs/plugins/oberflaechen-ui3.md` (Pflicht für Store-Einreichungen),
   Beispiel `docs/plugins/beispiel-ui3-panel/`.
-- Plugin-SDK: `scripts/build_plugin_sdk.py` packt heute nur `plugin-api` (+ erreichbare Klassen aus `core:domain`,
-  `terminal-engine`). UI-Plugins entstehen im Repo (`compileOnly(project(":libs:plugin-ui-api"))`, das `ui3-kit` per
-  `api` mitbringt). Stufe 5: `plugin-ui-api` + `ui3-kit` ins SDK aufnehmen, `plugins/templates/code-plugin` mit UI3-Panel,
-  `plugins/project-templates/make_plugin_templates.py` neu laufen lassen.
+- Plugin-SDK: `scripts/build_plugin_sdk.py` packt `plugin-api` (+ erreichbare Klassen aus `core:domain`,
+  `terminal-engine`), mit `--ui` das UI-SDK (`plugin-ui-api` + `ui3-kit`). Im Repo binden UI-Plugins
+  `compileOnly(project(":libs:plugin-ui-api"))`; extern die Vorlage „Plugin · Code mit Oberfläche (UI3)“
+  (`make_plugin_templates.py`, Slug `code-ui`: Android-Bibliothek + Compose, beide JARs compileOnly). Nach Änderungen an
+  `plugin-ui-api`/`ui3-kit` die Vorlagen neu erzeugen (CI: `build_plugin_sdk.py --check`).
 - Mitgelieferte Plugins (`plugins/code/*`): eigene `Color(0x…)`/Formen durch Kit-Bausteine ersetzen
   (ide-showcase, string-editor, rest-client, sqlite-viewer, data-viewer, markdown-preview, gradle-tasks).
 - Deklarative Einstellungsseiten (`DeclaredPluginSettingsRoute`) nutzen `SettingsScaffold`/`SettingsGroup` aus

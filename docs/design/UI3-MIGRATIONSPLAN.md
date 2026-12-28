@@ -66,7 +66,9 @@ Plugin-SDK um `plugin-ui-api` + `ui3-kit` erweitern (`build_plugin_sdk.py`, API 
 (`PluginFullScreen`, `PluginToolWindowSheet`) mit `CfPanelHeader`. Leitfaden veröffentlichen
 (`docs/plugins/oberflaechen-ui3.md` → Doku-Seite), Store-Review-Prüfliste aktivieren.
 
-Stand 2026-12: `plugins/code/*` und Plugin-Fenster sind UI3. **Zurückgestellt:** SDK-Erweiterung um
+Stand 2026-12-28: erledigt – `plugins/code/*` und Plugin-Fenster sind UI3; neue Vorlage „Plugin · Code mit Oberfläche
+(UI3)“ mit `codeforge-plugin-ui-sdk.jar` (`plugin-ui-api` + `ui3-kit`, `build_plugin_sdk.py --ui`). Frühere Begründung
+der Zurückstellung (bleibt für die übrigen Vorlagen gültig): SDK-Erweiterung um
 `plugin-ui-api` + `ui3-kit` (API 6). Grund: Die SDK-Vorlagen sind schlanke Kotlin/JVM-Projekte; Oberflächen brauchen
 Android-Bibliothek + Compose (schwerer, langsamer Build im Terminal). Umsetzung als zusätzliche Vorlage „Plugin · Code
 mit Oberfläche“, sobald externe UI-Plugins anstehen; die bestehenden Vorlagen bleiben.

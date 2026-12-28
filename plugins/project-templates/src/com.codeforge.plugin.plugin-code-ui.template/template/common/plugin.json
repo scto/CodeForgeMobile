@@ -1,0 +1,41 @@
+{
+  "id": "{{packageName}}",
+  "name": "{{projectName}}",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "publisher": "me",
+  "description": "Seitenleisten-Ansicht „TODOs“ im UI3-Stil (Kopf, Suche, Zeilen, Badges, Leerzustand) und Befehl „TODOs zählen“.",
+  "permissions": [
+    "ui",
+    "commands",
+    "files.read",
+    "editor"
+  ],
+  "entryPointClass": "{{packageName}}.MyPlugin",
+  "minHostVersion": "3.15.0",
+  "categories": [
+    "tools/navigation"
+  ],
+  "tags": [
+    "todo",
+    "ui3",
+    "sidebar"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "count",
+        "title": "TODOs zählen",
+        "category": "Mein Plugin"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "count",
+          "when": "projectOpen"
+        }
+      ]
+    }
+  }
+}

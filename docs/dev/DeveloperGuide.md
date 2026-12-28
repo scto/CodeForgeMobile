@@ -99,12 +99,13 @@ python3 scripts/check_plugin_keep_rules.py           # R8-Regeln decken Plugin-I
 Die CI (`.github/workflows/build-debug-apk.yml`) prüft bei jedem Push: Regex, detekt, Plugin-API, Kern-Tests
 (`:core:domain`, `:libs:plugin-impl`, `:libs:lsp-client`), Debug-APK, R8-Regeln und das Plugin-SDK der Vorlagen.
 
-Wurde `:core:domain`, `:libs:plugin-api` oder `:libs:terminal-engine` geändert, das Plugin-SDK der Vorlagen
-erneuern:
+Wurde `:core:domain`, `:libs:plugin-api`, `:libs:terminal-engine`, `:libs:plugin-ui-api` oder `:libs:ui3-kit`
+geändert, das Plugin-SDK (und UI-SDK der Vorlage „Code mit Oberfläche“) erneuern:
 
 ```bash
 ./gradlew :libs:plugin-api:bundleLibCompileToJarRelease :core:domain:bundleLibCompileToJarRelease \
-  :libs:terminal-engine:bundleLibCompileToJarRelease
+  :libs:terminal-engine:bundleLibCompileToJarRelease :libs:plugin-ui-api:bundleLibCompileToJarRelease \
+  :libs:ui3-kit:bundleLibCompileToJarRelease
 python3 plugins/project-templates/make_plugin_templates.py
 python3 scripts/build_plugin_sdk.py --check
 ```

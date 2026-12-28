@@ -29,7 +29,7 @@ SUBMIT = "https://github.com/scto/codeforge-store/issues/new?template=submit.yml
 # Dateien, die die Store-Prüfung als Code ablehnt, liegen mit `.tpl` in der Vorlage; der Assistent entfernt die Endung.
 CODE_SUFFIXES = (".dex", ".jar", ".so", ".apk", ".class", ".aar", ".sh")
 PLACEHOLDERS = ("projectName", "packageName", "packagePath", "packageJni", "minSdk")
-VERSION = "1.5.0"  # 1.5.0: Werkbank-Vorlage (API 9); 1.4.0: tasks.register statt veralteter Delegaten (Gradle 9.6); 1.3.0: AGP-9-Klassenpfad für d8; 1.2.0: Plugin-SDK API 5, Sandbox-Vorlage mit Befehl, Menüs, Tastenkürzel, Statusleiste
+VERSION = "1.6.0"  # 1.6.0: Vorlage „Code mit Oberfläche“ (UI3, UI-SDK), Google-Maven zuerst; 1.5.0: Werkbank-Vorlage (API 9); 1.4.0: tasks.register statt veralteter Delegaten (Gradle 9.6); 1.3.0: AGP-9-Klassenpfad für d8; 1.2.0: Plugin-SDK API 5, Sandbox-Vorlage mit Befehl, Menüs, Tastenkürzel, Statusleiste
 
 # slug, Quelle (templates/<ordner>), Art, Label DE/EN, Beschreibung DE/EN, Farbe, Kürzel, Store-fähig, Hinweise DE
 SPECS = [
@@ -99,6 +99,17 @@ SPECS = [
      (71, 85, 105), "K+", False,
      "Läuft im App-Prozess und darf nach Berechtigung Dateien lesen, Befehle und Menüs anlegen. Der Store nimmt nur "
      "Sandbox-Plugins an – dieses nur per Sideload."),
+    ("code-ui", None, "ui", "Plugin · Code mit Oberfläche (UI3)", "Plugin · Code with UI (UI3)",
+     "Kotlin-Plugin mit Compose-Oberfläche im UI3-Stil: Seitenleisten-Ansicht „TODOs“ mit Kopf, Suche, Zeilen, Badges und "
+     "Leerzustand, Befehl zum Öffnen (nur Sideload)",
+     "Kotlin plugin with a Compose UI in UI3 style: sidebar view \"TODOs\" with header, search, rows, badges and empty "
+     "state, command to open it (sideload only)",
+     (99, 102, 241), "UI", False,
+     "Android-Bibliothek mit Compose. `libs/codeforge-plugin-ui-sdk.jar` bringt `:libs:plugin-ui-api` und die "
+     "UI3-Bausteine (`CfPanelHeader`, `CfSearchField`, `CfListRow`, `CfBadge`, `CfEmptyState`, `CfColors`, `CfSpace` …), "
+     "Compose selbst kommt per `compileOnly` aus Google Maven – zur Laufzeit stellt die App alles bereit. Farben nur aus "
+     "`CfColors`, Abstände aus `CfSpace`, Arbeit (Dateien lesen) in `LaunchedEffect` auf `Dispatchers.IO`. Die Suche "
+     "steckt in `TodoScanner` (ohne Android testbar, siehe `src/test`). Leitfaden: docs/plugins/oberflaechen-ui3.md."),
     ("code-workbench", None, "code", "Plugin · Werkbank (API 9)", "Plugin · Workbench (API 9)",
      "Kotlin-Plugin mit Werkbank-Beiträgen: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Formen, "
      "Layout-Vorlage, Ereignisse (nur Sideload)",
@@ -163,6 +174,11 @@ def readme(spec, layout):
                    "`libs/codeforge-plugin-sdk.jar` ist die Plugin-API (nur zum Kompilieren).",
     }
     build["code"] = build["sandbox"]
+    build["ui"] = ("`src/main/kotlin/…` enthält den Code, `plugin.json` das Manifest. `./gradlew packagePlugin` kompiliert "
+                   "(Android-Bibliothek mit Compose), dext (d8) und schreibt `build/plugin/<id>.zip`. Nötig: Android-SDK-"
+                   "Plattform 37 und Build-Tools (Einrichtung bzw. SDK-Manager), beim ersten Bau Internet für Gradle-Plugins "
+                   "und Compose aus Google Maven. `libs/codeforge-plugin-sdk.jar` (Plugin-API) und "
+                   "`libs/codeforge-plugin-ui-sdk.jar` (Oberflächen-API und UI3-Bausteine) sind nur zum Kompilieren.")
     publish = (f"Veröffentlichen: Issue **„Plugin einreichen“** im Store-Repo öffnen ({SUBMIT}), ZIP anhängen, kurz "
                "beschreiben. Nach der Prüfung erscheint das Plugin im Store; Updates mit höherer `version` genauso einreichen."
                if store else
@@ -276,16 +292,15 @@ apply(from = file("gradle/code-plugin.gradle.kts"))
 
 CODE_SETTINGS = '''pluginManagement {
     repositories {
-        gradlePluginPortal()
-        mavenCentral()
         google()
+        mavenCentral()
     }
 }
 
 dependencyResolutionManagement {
     repositories {
-        mavenCentral()
         google()
+        mavenCentral()
     }
 }
 
@@ -519,12 +534,287 @@ class JsonKeysTest {
 '''
 
 
+UI_CATALOG = '''[versions]
+# Wie die App: Compose und Kotlin dürfen nicht neuer sein als in CodeForge (Laufzeit kommt aus der App).
+agp = "9.5.3"
+kotlin = "2.2.21"
+composeBom = "2026.08.00"
+composeMaterialIconsExtended = "1.7.3"
+coroutines = "1.9.0"
+junit = "4.13.2"
+
+[libraries]
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "composeMaterialIconsExtended" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+'''
+
+UI_BUILD = r'''import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "{{packageName}}"
+    compileSdk = 37
+    defaultConfig { minSdk = 26 }
+    buildFeatures { compose = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        // Nur Kotlin-APIs nutzen, die die Kotlin-Laufzeit der App kennt.
+        apiVersion.set(KotlinVersion.KOTLIN_2_1)
+        languageVersion.set(KotlinVersion.KOTLIN_2_1)
+    }
+}
+
+// Alles nur zum Kompilieren: Plugin-API, Oberflächen-API + UI3-Bausteine, Compose und Coroutines stellt die App bereit.
+dependencies {
+    compileOnly(files("libs/codeforge-plugin-sdk.jar"))
+    compileOnly(files("libs/codeforge-plugin-ui-sdk.jar"))
+    compileOnly(platform(libs.androidx.compose.bom))
+    compileOnly(libs.androidx.compose.ui)
+    compileOnly(libs.androidx.compose.foundation)
+    compileOnly(libs.androidx.compose.material3)
+    compileOnly(libs.androidx.compose.material.icons.extended)
+    compileOnly(libs.kotlinx.coroutines.core)
+    // Unit-Tests (reine Logik) sehen die Hauptklassen mit, daher dieselben Bibliotheken.
+    testImplementation(files("libs/codeforge-plugin-sdk.jar"))
+    testImplementation(files("libs/codeforge-plugin-ui-sdk.jar"))
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui)
+    testImplementation(libs.androidx.compose.foundation)
+    testImplementation(libs.androidx.compose.material3)
+    testImplementation(libs.androidx.compose.material.icons.extended)
+    testImplementation(libs.kotlinx.coroutines.core)
+    testImplementation(libs.junit)
+}
+
+// d8, build-info.json, optionale Signatur (CF_PLUGIN_SIGNING_KEY) → build/plugin/<id>.zip
+extra["pluginOutDir"] = "build/plugin"
+apply(from = file("gradle/code-plugin.gradle.kts"))
+'''
+
+UI_PLUGIN = '''package {{packageName}}
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.codeforge.core.domain.extension.ide.IdeCommandHandler
+import com.codeforge.libs.plugin_api.CodeForgePlugin
+import com.codeforge.libs.plugin_api.IdeApi
+import com.codeforge.libs.plugin_api.PluginContext
+import com.codeforge.libs.plugin_ui_api.PluginSidebarScope
+import com.codeforge.libs.plugin_ui_api.PluginSidebarView
+import com.codeforge.libs.plugin_ui_api.PluginUiPoints
+
+/**
+ * Code-Plugin mit Oberfläche (UI3). Registriert die Seitenleisten-Ansicht „TODOs“ (Symbol in der Seitenleiste des
+ * Projekts) und den Befehl „TODOs zählen“. Die Oberfläche steht in [TodoView], die Suche in [TodoScanner].
+ */
+class MyPlugin : CodeForgePlugin {
+    override fun onLoad(context: PluginContext) {
+        val ide = context.ide()
+        context.register(PluginUiPoints.SIDEBAR, TodoSidebar(ide))
+        ide.commands.register("count", "TODOs zählen", IdeCommandHandler {
+            val root = ide.files.projectRoot() ?: return@IdeCommandHandler "Kein Projekt geöffnet"
+            "${TodoScanner.scan(java.io.File(root)).size} TODO/FIXME im Projekt"
+        }, "Mein Plugin")
+    }
+
+    override fun onUnload() = Unit
+}
+
+/** Seitenleisten-Ansicht: Symbol, Titel und Inhalt. */
+private class TodoSidebar(private val ide: IdeApi) : PluginSidebarView {
+    override val id = "todos"
+    override val title = "TODOs"
+    override val icon: ImageVector = Icons.Filled.Checklist
+
+    @Composable
+    override fun Content(scope: PluginSidebarScope, modifier: Modifier) = TodoView(scope.projectRoot, ide, modifier)
+}
+'''
+
+UI_VIEW = '''package {{packageName}}
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.codeforge.libs.plugin_api.IdeApi
+import com.codeforge.ui3.CfBadge
+import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfEmptyState
+import com.codeforge.ui3.CfIconButton
+import com.codeforge.ui3.CfIconTile
+import com.codeforge.ui3.CfListRow
+import com.codeforge.ui3.CfPanelHeader
+import com.codeforge.ui3.CfSearchField
+import com.codeforge.ui3.CfSpace
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Oberfläche im UI3-Stil: Kopf mit Aktion, Suche, Zeilen mit Symbolkachel und Badge, Leerzustand.
+ * Dateien liest [TodoScanner] auf [Dispatchers.IO]; die Komposition rechnet nur Filter.
+ */
+@Composable
+fun TodoView(projectRoot: String, ide: IdeApi, modifier: Modifier = Modifier) {
+    var query by remember { mutableStateOf("") }
+    var todos by remember { mutableStateOf<List<Todo>?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(projectRoot, reload) {
+        todos = null
+        todos = withContext(Dispatchers.IO) { TodoScanner.scan(File(projectRoot)) }
+    }
+    val shown = remember(todos, query) { TodoScanner.filter(todos.orEmpty(), query) }
+    Column(modifier.fillMaxSize().background(CfColors.canvas)) {
+        CfPanelHeader("TODOs") {
+            CfIconButton(Icons.Filled.Refresh, "Neu laden", onClick = { reload++ })
+        }
+        CfSearchField(query, { query = it }, "TODOs filtern …", Icons.Filled.Search, Modifier.padding(CfSpace.M))
+        when {
+            todos == null -> LinearProgressIndicator(Modifier.padding(horizontal = CfSpace.M))
+            shown.isEmpty() -> CfEmptyState(title = "Keine TODOs", message = "Im Projekt wurde nichts gefunden.")
+            else -> LazyColumn {
+                items(shown, key = { it.path + ":" + it.line }) { todo ->
+                    CfListRow(
+                        title = todo.text,
+                        subtitle = File(todo.path).name + ":" + todo.line,
+                        leading = { CfIconTile(Icons.Filled.CheckBoxOutlineBlank) },
+                        onClick = { scope.launch { ide.editor.open(todo.path, line = todo.line - 1) } },
+                    ) {
+                        if (todo.fixme) CfBadge("FIXME", CfColors.error)
+                    }
+                }
+            }
+        }
+    }
+}
+'''
+
+UI_LOGIC = '''package {{packageName}}
+
+import java.io.File
+
+/** Ein gefundener Eintrag. */
+data class Todo(val path: String, val line: Int, val text: String) {
+    /** `FIXME` statt `TODO`. */
+    val fixme: Boolean get() = text.startsWith("FIXME")
+}
+
+/** Sucht TODO/FIXME in Quelltexten – reine Logik ohne Android (siehe src/test). */
+object TodoScanner {
+    private val SKIP = setOf("build", ".git", ".gradle", ".idea")
+    private val EXTENSIONS = setOf("kt", "kts", "java", "xml", "md")
+    private val MARK = Regex("(TODO|FIXME)\\\\b.*")
+    private const val MAX_RESULTS = 500
+
+    /** Alle Treffer unter [root] (höchstens 500). */
+    fun scan(root: File): List<Todo> = root.walkTopDown()
+        .onEnter { it.name !in SKIP }
+        .filter { it.isFile && it.extension in EXTENSIONS }
+        .flatMap { file -> find(file.path, file.readLines()).asSequence() }
+        .take(MAX_RESULTS)
+        .toList()
+
+    /** Treffer in den Zeilen [lines] einer Datei. */
+    fun find(path: String, lines: List<String>): List<Todo> = lines.mapIndexedNotNull { i, line ->
+        MARK.find(line)?.let { Todo(path, i + 1, it.value.trim()) }
+    }
+
+    /** Treffer, deren Text [query] enthält (leer = alle). */
+    fun filter(todos: List<Todo>, query: String): List<Todo> =
+        if (query.isBlank()) todos else todos.filter { it.text.contains(query.trim(), ignoreCase = true) }
+}
+'''
+
+UI_TEST = '''package {{packageName}}
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TodoScannerTest {
+    private val lines = listOf("fun a() = 1 // TODO aufräumen", "val b = 2", "// FIXME Absturz bei null")
+
+    @Test
+    fun findsTodosWithLineNumbers() {
+        val found = TodoScanner.find("A.kt", lines)
+        assertEquals(listOf(1, 3), found.map { it.line })
+        assertEquals("TODO aufräumen", found[0].text)
+        assertTrue(found[1].fixme)
+    }
+
+    @Test
+    fun filtersIgnoringCase() {
+        val found = TodoScanner.find("A.kt", lines)
+        assertEquals(1, TodoScanner.filter(found, "absturz").size)
+        assertEquals(2, TodoScanner.filter(found, " ").size)
+    }
+}
+'''
+
+UI_MANIFEST = {
+    "description": "Seitenleisten-Ansicht „TODOs“ im UI3-Stil (Kopf, Suche, Zeilen, Badges, Leerzustand) und Befehl "
+                   "„TODOs zählen“.",
+    "apiVersion": 6,
+    "minHostVersion": "3.15.0",
+    "permissions": ["ui", "commands", "files.read", "editor"],
+    "categories": ["tools/navigation"],
+    "tags": ["todo", "ui3", "sidebar"],
+    "contributes": {
+        "commands": [{"id": "count", "title": "TODOs zählen", "category": "Mein Plugin"}],
+        "menus": {"commandPalette": [{"command": "count", "when": "projectOpen"}]},
+    },
+}
+
+
 def code_files(spec, dst):
     slug = spec[0]
     common = dst / "template/common"
     write(common / "settings.gradle.kts", CODE_SETTINGS)
-    write(common / "build.gradle.kts", CODE_BUILD)
-    write(common / "gradle/libs.versions.toml", CODE_CATALOG)
+    write(common / "build.gradle.kts", UI_BUILD if slug == "code-ui" else CODE_BUILD)
+    write(common / "gradle/libs.versions.toml", UI_CATALOG if slug == "code-ui" else CODE_CATALOG)
     write(common / ".gitignore", "build/\n.gradle/\n.kotlin/\n*.iml\nlocal.properties\n")
     script = (REPO / "gradle/code-plugin.gradle.kts").read_text(encoding="utf-8")
     script = script.replace('?: "plugins/code/out/${project.name}"', '?: "build/plugin"')
@@ -534,6 +824,9 @@ def code_files(spec, dst):
     sdk = common / "libs/codeforge-plugin-sdk.jar.tpl"
     sdk.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, str(REPO / "scripts/build_plugin_sdk.py"), str(sdk)], check=True)
+    if slug == "code-ui":
+        subprocess.run([sys.executable, str(REPO / "scripts/build_plugin_sdk.py"), "--ui",
+                        str(common / "libs/codeforge-plugin-ui-sdk.jar.tpl")], check=True)
     pkg = common / "src/main/kotlin/{{packagePath}}"
     if slug == "code-sandbox":
         base = json.loads((REPO / "plugins/code/text-tools/plugin.json").read_text(encoding="utf-8"))
@@ -544,6 +837,14 @@ def code_files(spec, dst):
         write(common / "plugin.json", own_manifest(base, "{{packageName}}.MyPlugin"))
         write(pkg / "MyPlugin.kt", SANDBOX_PLUGIN)
         write(common / "src/test/kotlin/{{packagePath}}/TextTest.kt", SANDBOX_TEST)
+    elif slug == "code-ui":
+        base = json.loads((TEMPLATES / "code-plugin/plugin.json").read_text(encoding="utf-8"))
+        base.update(UI_MANIFEST)
+        write(common / "plugin.json", own_manifest(base, "{{packageName}}.MyPlugin"))
+        write(pkg / "MyPlugin.kt", UI_PLUGIN)
+        write(pkg / "TodoView.kt", UI_VIEW)
+        write(pkg / "TodoScanner.kt", UI_LOGIC)
+        write(common / "src/test/kotlin/{{packagePath}}/TodoScannerTest.kt", UI_TEST)
     elif slug == "code-workbench":
         base = json.loads((TEMPLATES / "code-plugin/plugin.json").read_text(encoding="utf-8"))
         base.update(description="Werkbank-Beiträge (API 9): Befehl nur für JSON, Editor-Kontextmenü, Farbschema mit "

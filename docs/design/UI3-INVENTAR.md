@@ -49,7 +49,7 @@ umgestellten Screen pflegen (`offen` → `teilweise` → `UI3`). Aufwand: S < 1 
 | `:plugins/project-templates` | 138 | 6 | 3 | 4 | 1 | 5 | 3 | 64 | L | – (Nutzer-Vorlagen, nicht ändern) | – |
 | `:libs:termux-app` (XML: activity_termux, extra_keys, sessions_list, text_input) | – | – | – | – | – | – | – | – | M | Schritt 2 | UI3 (Sitzungs-Tabs, Drawer, Extra-Tasten-Kacheln, Eingabefeld; Terminal-Text unverändert) |
 | `app/src/main/res/values*/themes.xml` (XML-Theme, Termux-Attribute) | – | – | – | – | – | – | – | – | S | Schritt 2 | UI3 (CodeForge-Schema als XML-Farben, Formen 8/12/16, Termux-Attribute) |
-| `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | zurückgestellt (ohne UI, siehe Migrationsplan Stufe 5) |
+| `templates:code-plugin`, Plugin-SDK (`scripts/build_plugin_sdk.py`) | – | – | – | – | – | – | – | – | S | Plugins | UI3 (Vorlage „Code mit Oberfläche“, UI-SDK `codeforge-plugin-ui-sdk.jar`) |
 | Web-Store `store-site/` + Doku-Seite (`docs-pages`) | – | – | – | – | – | – | – | – | M | Web | UI3 (Store und Doku-Seite: stylesheets/store.css, CodeForge-Farben, Haarlinien) |
 
 Hinweis: `:feature:settings` hat 180 Composables, aber fast alle Seiten laufen über `SettingsScaffold`/
