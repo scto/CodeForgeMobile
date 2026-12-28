@@ -42,6 +42,10 @@ declare -a CODEFORGE_PACKAGES__STAGE_15_rust_analyzer=("rust-analyzer")
 declare -a CODEFORGE_PACKAGES__STAGE_16_native_dev=("pkg-config" "libtool" "flex" "bison" "ccache" "patchelf" "strace")
 declare -a CODEFORGE_PACKAGES__STAGE_17_debug_misc=("gdb" "android-tools" "gh" "rsync" "xmlstarlet")
 declare -a CODEFORGE_PACKAGES__STAGE_18_plugin_deps=("shfmt" "golang" "librsvg")
+declare -a CODEFORGE_PACKAGES__STAGE_19a_go_tools=("git-sizer" "glab-cli")
+declare -a CODEFORGE_PACKAGES__STAGE_19_extras=("git-crypt" "htop" "mc" "unrar" "diffstat" "colordiff" "cpio" "apt-file")
+declare -a CODEFORGE_PACKAGES__STAGE_20_suite_deps=("marksman" "php")
+declare -a CODEFORGE_PACKAGES__STAGE_21_proot=("proot" "libtalloc" "libandroid-shmem")
 
 # Reihenfolge/Zuordnung Etappe -> Variable (Name der Etappe wie in apt-stages.conf)
 declare -a CODEFORGE_STAGE_NAMES=(
@@ -66,6 +70,10 @@ declare -a CODEFORGE_STAGE_NAMES=(
     "16-native-dev"
     "17-debug-misc"
     "18-plugin-deps"
+    "19a-go-tools"
+    "19-extras"
+    "20-suite-deps"
+    "21-proot"
 )
 declare -a CODEFORGE_STAGE_VARS=(
     "CODEFORGE_PACKAGES__STAGE_00_codeforge"
@@ -89,6 +97,10 @@ declare -a CODEFORGE_STAGE_VARS=(
     "CODEFORGE_PACKAGES__STAGE_16_native_dev"
     "CODEFORGE_PACKAGES__STAGE_17_debug_misc"
     "CODEFORGE_PACKAGES__STAGE_18_plugin_deps"
+    "CODEFORGE_PACKAGES__STAGE_19a_go_tools"
+    "CODEFORGE_PACKAGES__STAGE_19_extras"
+    "CODEFORGE_PACKAGES__STAGE_20_suite_deps"
+    "CODEFORGE_PACKAGES__STAGE_21_proot"
 )
 
 # Alle Pakete (Bootstrap + alle Etappen)
