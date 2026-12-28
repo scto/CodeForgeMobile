@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "note": "CodeForgeMobile-Werkzeugkatalog. Eingebaute Fassung; zur Laufzeit ersetzt durch die Fassung auf GitHub (main), damit neue Versionen ohne App-Update erscheinen. release.id = Installations-ID von `codeforge-env install` (bei kind=plugin die Store-ID). distros = Umgebungen, in denen die Version installierbar ist (termux, ubuntu). downloadBytes/installedBytes je Architektur (aarch64, arm). Erzeugt von scripts/update_tool_catalog.py.",
   "tools": [
     {
@@ -21,12 +21,12 @@
             "armeabi-v7a"
           ],
           "installedBytes": {
-            "arm": 116680704,
-            "aarch64": 116680704
+            "aarch64": 116680704,
+            "arm": 116680704
           },
           "downloadBytes": {
-            "arm": 58340352,
-            "aarch64": 58340352
+            "aarch64": 58340352,
+            "arm": 58340352
           },
           "notes": "Neueste LTS. Ältere Gradle-Versionen (< 9.1) starten damit nicht."
         },
@@ -44,12 +44,12 @@
             "armeabi-v7a"
           ],
           "installedBytes": {
-            "arm": 105840640,
-            "aarch64": 105840640
+            "aarch64": 105840640,
+            "arm": 105840640
           },
           "downloadBytes": {
-            "arm": 52920320,
-            "aarch64": 52920320
+            "aarch64": 52920320,
+            "arm": 52920320
           },
           "notes": "Empfohlen: AGP 8.x und 9.x, Gradle 9, Sprachserver.",
           "recommended": true
@@ -68,12 +68,12 @@
             "armeabi-v7a"
           ],
           "installedBytes": {
-            "arm": 96092160,
-            "aarch64": 96092160
+            "aarch64": 96092160,
+            "arm": 96092160
           },
           "downloadBytes": {
-            "arm": 48046080,
-            "aarch64": 48046080
+            "aarch64": 48046080,
+            "arm": 48046080
           },
           "notes": "Mindestens für Android Gradle Plugin 8.x."
         }
@@ -2910,12 +2910,12 @@
             "armeabi-v7a"
           ],
           "installedBytes": {
-            "arm": 57192448,
-            "aarch64": 57192448
+            "aarch64": 57192448,
+            "arm": 57192448
           },
           "downloadBytes": {
-            "arm": 19064149,
-            "aarch64": 19064149
+            "aarch64": 19064149,
+            "arm": 19064149
           },
           "notes": "CMake aus dem Paketmanager der Umgebung (immer aktuell); die anderen Versionen sind native ARM-Builds im SDK-Layout."
         },
@@ -3405,7 +3405,7 @@
       "releases": [
         {
           "id": "com.codeforge.plugin.kotlin-suite",
-          "version": "1.6.2",
+          "version": "1.6.6",
           "label": "Kotlin-Suite",
           "kind": "plugin",
           "channel": "stable",
@@ -3419,12 +3419,12 @@
             "armeabi-v7a"
           ],
           "downloadBytes": {
-            "aarch64": 169201099,
-            "arm": 169201099
+            "aarch64": 169201855,
+            "arm": 169201855
           },
           "installedBytes": {
-            "aarch64": 338402198,
-            "arm": 338402198
+            "aarch64": 338403710,
+            "arm": 338403710
           },
           "notes": "Kotlin LSP (JetBrains), kotlin-language-server oder kmp-lsp – Vervollständigung, Diagnosen, Navigation.",
           "requires": [
