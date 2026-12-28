@@ -21,7 +21,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Geändert / Changed
 - **APT-Repo: Etappe `21-proot`** (`proot`, `libtalloc`, `libandroid-shmem`) für Ubuntu per PRoot – bisher fiel der
   Installer dafür auf packages-cf.termux.dev zurück; `tools/apt/packages.sh` wieder deckungsgleich mit
-  `apt-stages.conf` (Etappen 19a–21). / APT repo: new stage 21-proot.
+  `apt-stages.conf` (Etappen 19a–21). `proot` steht in `prefix-exceptions.conf` (der Treffer „com.termux“ ist nur ein
+  Warntext im Binary). Das Repo führt nur aarch64 und arm. / APT repo: new stage 21-proot.
 - **UI3-Nachlauf** – letzte `ListItem` durch `CfListRow` ersetzt (Dateibaum-Kontextmenü, Plugin-Abfragen,
   Test-Aktionen, Git-Zugänge, Über-Seite), einfache Filter-Chips durch `CfChip`, vier Kopfzeilen durch
   `SettingsTopBar`, fünf Dialoge im UI3-Panel, „Mit Claude nutzen“ mit UI3-Abständen und -Buttons; Ausnahmen im
