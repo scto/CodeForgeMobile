@@ -32,6 +32,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Consistent colored output across build, logcat, tests and app messages (incl. ANSI colors).
 
 ### Behoben / Fixed
+- **Workflow „Delete old workflow runs“:** setzt jetzt `permissions: actions: write`; mit dem standardmäßig nur
+  lesenden Token scheiterte das Löschen. / Grants actions: write to the cleanup workflow.
 - **Fehlende Programme von Plugins** (z. B. markdownlint → markdownlint-cli2, yamllint, VS Code Import → librsvg):
   Die App installiert die Voraussetzungen aller aktiven Plugins jetzt automatisch nach – bisher nur bei Sprach-Suiten
   und direkt nach einer Installation, ältere Plugins blieben rot markiert. Mit Wiederholungen bei Fehlschlag, nie in

@@ -11,6 +11,11 @@ on:
         required: true
         default: 6
 
+# Läufe löschen braucht Schreibrecht auf Actions; das Standard-Token ist oft nur lesend.
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   del_runs:
     runs-on: ubuntu-latest
