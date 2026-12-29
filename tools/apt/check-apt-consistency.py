@@ -6,8 +6,8 @@
 # Reine Python-Standardbibliothek, lauffähig mit `python3 -I`, keine Netzwerkzugriffe.
 #
 # Aufruf:
-#   python3 scripts/check-apt-consistency.py bootstrap <zip-datei | verzeichnis> [--forbidden <pfad>] [--max-packages <n>]
-#   python3 scripts/check-apt-consistency.py repo <repo-verzeichnis> [--large-packages <pfad>] [--on-error fail|warn]
+#   python3 tools/apt/check-apt-consistency.py bootstrap <zip-datei | verzeichnis> [--forbidden <pfad>] [--max-packages <n>]
+#   python3 tools/apt/check-apt-consistency.py repo <repo-verzeichnis> [--large-packages <pfad>] [--on-error fail|warn]
 # =============================================================================
 
 import argparse
@@ -451,7 +451,7 @@ def main():
     # bootstrap sub-command
     p_boot = subparsers.add_parser("bootstrap", help="Prüft ein Bootstrap-Image.")
     p_boot.add_argument("target", help="Pfad zum bootstrap-<arch>.zip oder entpackten Verzeichnis.")
-    p_boot.add_argument("--forbidden", help="Pfad zu scripts/bootstrap-forbidden.txt.", default=None)
+    p_boot.add_argument("--forbidden", help="Pfad zu tools/apt/bootstrap-forbidden.txt.", default=None)
     p_boot.add_argument("--max-packages", type=int, default=80, help="Obergrenze empfohlener Pakete.")
 
     # repo sub-command

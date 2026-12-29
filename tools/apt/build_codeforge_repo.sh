@@ -1004,9 +1004,9 @@ for arch in "${ARCHS_LIST[@]}"; do
     fi
     echo "[${arch}] geprüft: $(find "${dest}" -type f | wc -l) Dateien"
 
-    if [ -f "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" ]; then
+    if [ -f "${WORKSPACE_DIR}/tools/apt/check-apt-consistency.py" ]; then
         echo "  [${arch}] Prüfe Abhängigkeits-Konsistenz (check-apt-consistency.py)..."
-        python3 -I "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" bootstrap "${CLONE_DIR}/output/bootstrap-${arch}.zip" || verify_failed=1
+        python3 -I "${WORKSPACE_DIR}/tools/apt/check-apt-consistency.py" bootstrap "${CLONE_DIR}/output/bootstrap-${arch}.zip" || verify_failed=1
     fi
 done
 rm -rf "${VERIFY_DIR}"
@@ -1155,7 +1155,7 @@ if [ -n "${big_files}" ]; then
 fi
 
 # Konsistenzprüfung des APT-Repositories
-if [ -f "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" ]; then
+if [ -f "${WORKSPACE_DIR}/tools/apt/check-apt-consistency.py" ]; then
     echo "Prüfe Abhängigkeits-Konsistenz des APT-Repositories..."
     CONSISTENCY_CHECK="${CONSISTENCY_CHECK:-fail}"
     # Große Pakete (> LARGE_PKG_THRESHOLD_MIB MiB) liegen als Release-Asset, nicht im Pool: bestehendes Manifest (gh-pages) und die
@@ -1167,15 +1167,15 @@ if [ -f "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" ]; then
     if [ -n "${BIG_NEW_FILE:-}" ] && [ -s "${BIG_NEW_FILE}" ]; then
         large_args+=(--large-packages "${BIG_NEW_FILE}")
     fi
-    python3 -I "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" repo "${REPO_DIR}" ${large_args[@]+"${large_args[@]}"} --on-error "${CONSISTENCY_CHECK}" \
+    python3 -I "${WORKSPACE_DIR}/tools/apt/check-apt-consistency.py" repo "${REPO_DIR}" ${large_args[@]+"${large_args[@]}"} --on-error "${CONSISTENCY_CHECK}" \
         || [ "${CONSISTENCY_CHECK}" = "warn" ] || die "Konsistenzprüfung des APT-Repositories fehlgeschlagen."
 fi
 
 # packages.json: Paketliste für die Sofortansicht des Paketmanagers in CodeForgeMobile (files/catalogs/packages.json)
-if [ -f "${WORKSPACE_DIR}/scripts/apt_packages_json.py" ]; then
+if [ -f "${WORKSPACE_DIR}/tools/apt/apt_packages_json.py" ]; then
     pj_large="${REPO_DIR}/large-packages.txt"
     [ -s "${pj_large}" ] || pj_large="${BASE_REPO_DIR:+${BASE_REPO_DIR}/large-packages.txt}"
-    python3 -I "${WORKSPACE_DIR}/scripts/apt_packages_json.py" "${REPO_DIR}" ${pj_large:+"${pj_large}"} \
+    python3 -I "${WORKSPACE_DIR}/tools/apt/apt_packages_json.py" "${REPO_DIR}" ${pj_large:+"${pj_large}"} \
         || echo "WARNUNG: packages.json konnte nicht erzeugt werden." >&2
 fi
 

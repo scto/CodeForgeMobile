@@ -12,7 +12,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+WORKSPACE_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 # Standardwerte & Limits einlesen
 LARGE_PKG_THRESHOLD_MIB=30
@@ -350,8 +350,8 @@ fi
 
 # SCHRITT 8: Konsistenzprüfung ausführen (Task 51)
 echo "--- Schritt 8: Konsistenzprüfung (check-apt-consistency.py) ---"
-if [ -f "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" ]; then
-    python3 -I "${WORKSPACE_DIR}/scripts/check-apt-consistency.py" repo "${REPO_DIR}" --large-packages "${manifest_file}" --on-error fail
+if [ -f "${WORKSPACE_DIR}/tools/apt/check-apt-consistency.py" ]; then
+    python3 -I "${WORKSPACE_DIR}/tools/apt/check-apt-consistency.py" repo "${REPO_DIR}" --large-packages "${manifest_file}" --on-error fail
 fi
 
 # SCHRITT 9: Neue Pool-Größe ausgeben

@@ -11,6 +11,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **Aufräumen `scripts/`:** APT-Hilfsskripte (`check-apt-consistency.py`, `bootstrap-forbidden.txt`,
+  `apt_packages_json.py`, `check-group-order.py`, `rehome-large-packages.sh`, `setup-gpg-secrets.sh`, `fix-fork.sh`,
+  `sync-codeforge-env-package.sh` und ihre Tests) liegen jetzt in `tools/apt/`; Pfade in `build_codeforge_repo.sh`,
+  Workflow `rehome-large-packages.yml` und Doku angepasst. Abgeschlossene Versuche (Compose-Vorschau, XML→Compose,
+  JDI/DAP, Init-Reihenfolge) nach `tools/spikes/`, eingecheckte `.class`-Dateien entfernt. Defekter Workflow
+  `update-readme.yml` (Skript fehlte) entfernt. / Moved APT helper scripts to tools/apt and spikes to tools/spikes,
+  removed the broken update-readme workflow.
+
 ## [3.15.35] - 2026-12-27
 
 ### Behoben / Fixed

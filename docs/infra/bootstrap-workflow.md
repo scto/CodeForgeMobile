@@ -151,7 +151,7 @@ teilen sich eine Concurrency-Gruppe (ein laufender, ein wartender Lauf); ein zus
 
 ### Gruppen (`tools/apt/apt-groups.json`)
 
-Die Gruppen sind nach ihren internen Abhängigkeiten geordnet (geprüft mit `scripts/check-group-order.py`):
+Die Gruppen sind nach ihren internen Abhängigkeiten geordnet (geprüft mit `tools/apt/check-group-order.py`):
 1. `B-leicht-dev` liefert `m4`, `make`, `jq` und Basis-Entwicklerwerkzeuge.
 2. `E-leicht-py-node` liefert `python` (für `gdb` in C) und `nodejs`/`npm` (für `yarn` in A und `pnpm` in D).
 3. `C-leicht-android` liefert Android-Tools und `gdb`.
@@ -237,7 +237,7 @@ GitHub lehnt beim Push auf `gh-pages` Einzeldateien über 100 MB ab (`GH001`, z.
    ```
 4. **Größenwächter im Zusammenbau:** Vor der Veröffentlichung misst der Assemble-Job die Größe des Repos (ohne `.git`). Erzeugt eine Warnung in `GITHUB_STEP_SUMMARY` ab 800 MB (`POOL_WARN_LIMIT_MB`) und verweigert die Veröffentlichung ab 950 MB (`POOL_MAX_LIMIT_MB`), sofern nicht `force_publish=true` übergeben wird.
 
-### Bestands-Umzug (`scripts/rehome-large-packages.sh` / Workflow `rehome-large`)
+### Bestands-Umzug (`tools/apt/rehome-large-packages.sh` / Workflow `rehome-large`)
 Für Pakete, die vor der Absenkung der Schwelle bereits im Pool gelandet sind (z. B. `openjdk-17` aarch64/arm, `openjdk-*-source`), existiert das Werkzeug `rehome-large-packages.sh`:
 - Standardmäßig sicherer Trockenlauf (`--dry-run`), berechnet Ersparnis und geplante Pool-Größe.
 - Mit `--execute` wird jedes Asset hochgeladen, vor dem Löschen auf GitHub verifiziert, aus dem Pool entfernt, `Packages`/`Release` neu generiert, signiert und konsistenzgeprüft.

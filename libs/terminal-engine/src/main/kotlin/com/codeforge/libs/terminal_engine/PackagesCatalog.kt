@@ -7,7 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * `packages.json` des APT-Repos (scto/terminal-packages-codeforge, erzeugt von `scripts/apt_packages_json.py`):
+ * `packages.json` des APT-Repos (scto/terminal-packages-codeforge, erzeugt von `tools/apt/apt_packages_json.py`):
  * `{"schema":1,"items":{"aarch64":[[name, version, größe_kib, geschützt, beschreibung], …]}}`. Dazu die letzte
  * Liste des Skripts als Zwischenspeicher (`pkg-list.cache`).
  */

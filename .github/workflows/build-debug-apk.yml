@@ -25,6 +25,7 @@ on:
       - "docs/**"
       - ".agents/agy/**"
       - "tools/apt/**"
+      - "tools/spikes/**"
       - ".github/workflows/build-bootstrap-repo.yml"
       - ".github/workflows/build-all-stages.yml"
       - ".github/workflows/rehome-large-packages.yml"

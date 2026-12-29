@@ -6,10 +6,10 @@
 # Die Passphrase kommt aus $CODEFORGE_GPG_PASSPHRASE oder der letzten Zuweisung in ~/.bashrc
 # (kein `source`; der Wert wird nie ausgegeben).
 #
-# Aufruf im Repo-Verzeichnis:   bash scripts/setup-gpg-secrets.sh [owner/repo]
+# Aufruf im Repo-Verzeichnis:   bash tools/apt/setup-gpg-secrets.sh [owner/repo]
 # Ohne Argument wird das Repo des aktuellen Verzeichnisses verwendet.
-# NO_SECRETS=1 bash scripts/setup-gpg-secrets.sh   -> nur lokal prüfen, nichts bei GitHub setzen.
-# BACKUP_DIR=~/gpg-backup bash scripts/setup-gpg-secrets.sh   -> legt zusätzlich private.asc (mit Passphrase geschützt) und public.asc dort ab.
+# NO_SECRETS=1 bash tools/apt/setup-gpg-secrets.sh   -> nur lokal prüfen, nichts bei GitHub setzen.
+# BACKUP_DIR=~/gpg-backup bash tools/apt/setup-gpg-secrets.sh   -> legt zusätzlich private.asc (mit Passphrase geschützt) und public.asc dort ab.
 set -euo pipefail
 umask 077
 

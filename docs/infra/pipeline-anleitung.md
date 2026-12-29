@@ -30,8 +30,8 @@ Wichtig:
 |---|---|
 | `.github/workflows/build-bootstrap-repo.yml` | Workflow (nur manuell startbar) |
 | `tools/apt/build_codeforge_repo.sh` | Haupt-Script (9 Schritte) |
-| `scripts/setup-gpg-secrets.sh` | erzeugt Schlüssel und setzt die Secrets |
-| `scripts/fix-fork.sh` | repariert den Fork einmalig (optional) |
+| `tools/apt/setup-gpg-secrets.sh` | erzeugt Schlüssel und setzt die Secrets |
+| `tools/apt/fix-fork.sh` | repariert den Fork einmalig (optional) |
 
 ## 4. Fork `terminal-packages-codeforge` einrichten
 
@@ -84,7 +84,7 @@ export CODEFORGE_GPG_PASSPHRASE='<neue-passphrase>'
 export GITHUB_TOKEN='<PAT mit Contents: Read and write>'   # optional, nur für publish
 
 cd CodeForgeMobile
-bash scripts/setup-gpg-secrets.sh scto/CodeForgeMobile
+bash tools/apt/setup-gpg-secrets.sh scto/CodeForgeMobile
 ```
 
 Das Script (wiederholbar, überschreibt einen vorhandenen Schlüssel **nicht**):
@@ -97,7 +97,7 @@ Umgebungsvariablen: `TARGET_REPO` (Standard `scto/terminal-packages-codeforge`),
 
 Alternativ von Hand: Secret `GPG_PRIVATE_KEY_B64` = Ausgabe von `gpg --armor --export-secret-keys <FPR> | base64 -w0`.
 
-### 5.2 Vollständiges Script `scripts/setup-gpg-secrets.sh`
+### 5.2 Vollständiges Script `tools/apt/setup-gpg-secrets.sh`
 
 ```bash
 #!/usr/bin/env bash
@@ -114,7 +114,7 @@ Alternativ von Hand: Secret `GPG_PRIVATE_KEY_B64` = Ausgabe von `gpg --armor --e
 # Hinweis: GitHub erlaubt keine Secret-Namen mit Präfix GITHUB_. Der Token wird deshalb als
 # PACKAGES_REPO_TOKEN abgelegt – so heißt er im Workflow.
 #
-# Aufruf im Projektstamm:   bash scripts/setup-gpg-secrets.sh [owner/repo]
+# Aufruf im Projektstamm:   bash tools/apt/setup-gpg-secrets.sh [owner/repo]
 #   Ohne Argument: Repo des aktuellen Verzeichnisses.
 # Umgebungsvariablen:
 #   TARGET_REPO     Repo für Release/gh-pages (Standard scto/terminal-packages-codeforge)
@@ -310,7 +310,7 @@ Voraussetzungen: Repo öffentlich; `PACKAGES_REPO_TOKEN` hat Schreibrechte auf `
 1. [ ] Repo `scto/terminal-packages-codeforge` angelegt, **öffentlich**, reparierter Stand gepusht (Abschnitt 4)
 2. [ ] Neue Passphrase gewählt (falls die alte irgendwo offen lag)
 3. [ ] Token (PAT) erstellt: Contents = Read and write auf `terminal-packages-codeforge`
-4. [ ] `scripts/setup-gpg-secrets.sh` ausgeführt → 3 Secrets in `CodeForgeMobile` (Abschnitt 5)
+4. [ ] `tools/apt/setup-gpg-secrets.sh` ausgeführt → 3 Secrets in `CodeForgeMobile` (Abschnitt 5)
 5. [ ] `tools/apt/build_codeforge_repo.sh` und Workflow in `CodeForgeMobile` committet und gepusht
 6. [ ] Workflow mit `publish = true` starten
 7. [ ] Pages einschalten (Abschnitt 7)

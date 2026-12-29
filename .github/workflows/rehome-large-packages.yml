@@ -69,7 +69,7 @@ jobs:
           CODEFORGE_GPG_PASSPHRASE: ${{ secrets.CODEFORGE_GPG_PASSPHRASE }}
         run: |
           set -euo pipefail
-          chmod +x scripts/rehome-large-packages.sh
+          chmod +x tools/apt/rehome-large-packages.sh
           
           args=(
             --repo-dir gh-pages-repo
@@ -83,7 +83,7 @@ jobs:
             args+=(--execute --publish)
           fi
           
-          ./scripts/rehome-large-packages.sh "${args[@]}" 2>&1 | tee rehome.log
+          ./tools/apt/rehome-large-packages.sh "${args[@]}" 2>&1 | tee rehome.log
 
       - name: Zusammenfassung in GITHUB_STEP_SUMMARY
         if: always()

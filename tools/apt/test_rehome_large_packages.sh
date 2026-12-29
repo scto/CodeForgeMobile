@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# test_rehome_large_packages.sh — Tests für scripts/rehome-large-packages.sh (Task 53)
+# test_rehome_large_packages.sh — Tests für tools/apt/rehome-large-packages.sh (Task 53)
 # =============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-REHOME_SCRIPT="${WORKSPACE_DIR}/scripts/rehome-large-packages.sh"
+WORKSPACE_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+REHOME_SCRIPT="${WORKSPACE_DIR}/tools/apt/rehome-large-packages.sh"
 
 TMP_TEST="$(mktemp -d)"
 trap 'rm -rf "${TMP_TEST}"' EXIT

@@ -5,7 +5,7 @@ Stellt sicher, dass keine Gruppe von Paketen abhängt, die erst in einer
 späteren Gruppe gebaut oder nie gebaut werden (außer Basis-Bootstrap).
 
 Verwendung:
-    python3 -I scripts/check-group-order.py [--packages-dir PFAD]
+    python3 -I tools/apt/check-group-order.py [--packages-dir PFAD]
 """
 
 import json
@@ -106,9 +106,9 @@ def extract_depends_from_recipe(recipe_path):
     return deps
 
 def main():
-    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    stages_path = os.path.join(repo_root, "apt-stages.conf")
-    groups_path = os.path.join(repo_root, "apt-groups.json")
+    conf_dir = os.path.abspath(os.path.dirname(__file__))
+    stages_path = os.path.join(conf_dir, "apt-stages.conf")
+    groups_path = os.path.join(conf_dir, "apt-groups.json")
 
     stages = load_stages(stages_path)
     groups = load_groups(groups_path, stages)

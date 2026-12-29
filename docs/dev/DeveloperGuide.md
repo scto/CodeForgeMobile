@@ -27,7 +27,8 @@ feature/             26 Feature-Module (je ein Bereich mit Screens und ViewModel
 libs/                31 Bibliotheken ohne Screens (Engines, Plugin-System, Editor, Termux …)
 plugins/             alle Plugin-Quellen (siehe Abschnitt 6)
 store-site/          Store-Katalog, Web-Store, publish.py, Prüfskripte für Einreichungen
-tools/apt/           Bauskripte und Konfiguration des APT-Repos (build_codeforge_repo.sh, apt-stages.conf …)
+tools/apt/           Bauskripte, Konfiguration und Prüfskripte des APT-Repos (build_codeforge_repo.sh, apt-stages.conf …)
+tools/spikes/        abgeschlossene Machbarkeitsversuche (nicht Teil des Builds)
 scripts/             Prüf- und Generatorskripte (Strings, Regex, Plugin-READMEs, Plugin-SDK, Modulgraph)
 config/detekt/       detekt-Regeln und Baselines je Modul
 docs/                Website (MkDocs) und Dokumentation; docs/toDelete/old und docs/unnecesary sind Ablage
