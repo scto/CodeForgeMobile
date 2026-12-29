@@ -138,7 +138,7 @@ shift
 [ -x "$b" ] || chmod 755 "$b"
 exec "$b" "$@"
 """
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 NATIVE, SHELL = "native", "shell"
 # Fähigkeiten je Suite (je ein Schalter in den Suite-Einstellungen). Jede Suite meldet alle Fähigkeiten: Die App schickt
 # eine Anfrage ohnehin nur, wenn der laufende Sprachserver die Fähigkeit in `initialize` meldet. So nutzt jeder Server
@@ -146,8 +146,11 @@ NATIVE, SHELL = "native", "shell"
 # Hervorhebung, verknüpftes Bearbeiten, Code-Lens und Dokument-Links gibt es ab App 3.15.12.
 HL, LINKED, LENS, LINKS = "highlights", "linkedEditing", "codeLens", "documentLinks"
 EXTRA_FEATURES_MIN_HOST = "3.15.12"
+# Semantische Tokens versteht der Manifest-Parser erst ab App 3.15.30.
+SEMANTIC = "semanticTokens"
+SEMANTIC_MIN_HOST = "3.15.30"
 ALL_FEATURES = ["completion", "diagnostics", "hover", "signatureHelp", "codeActions", "formatting", "inlayHints",
-                "navigation", "rename", HL, LINKED, LENS, LINKS]
+                "navigation", "rename", HL, LINKED, LENS, LINKS, SEMANTIC]
 FEATURES = {lang: ALL_FEATURES for lang in (
     "kotlin",
     "java",
@@ -289,7 +292,7 @@ def kotlin():
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
         # 3.15.30: `${projectRoot}` in Terminal-Befehlen (kmp-lsp sources).
-        "version": "1.6.6", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
+        "version": "1.7.6", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),
@@ -442,7 +445,7 @@ def json_suite():
         [("light-json-lsp", "light-json-lsp (klein)", light, light_req),
          ("vscode-json-language-server", "VS Code JSON Language Server", vsc, VSCODE_LS_REQ)], "light-json-lsp")
     return {
-        "lang": "json", "version": "1.6.0", "name": "JSON Suite",
+        "lang": "json", "version": "1.7.0", "name": "JSON Suite",
         "languages": [_language("json", "json", "aar", "source.json", "grammars/json.tmLanguage.json",
                                 ["json", "jsonc", "json5"])],
         "lsps": servers, "lspDefault": "light-json-lsp",
@@ -860,7 +863,7 @@ def rust():
     lsp, _ = _lsp("rust-analyzer")
     cargo = lambda cid, title, cmd, kw, file=False: _cmd(cid, title, "cfm.terminal.run", {"command": cmd}, kw, file)
     return {
-        "lang": "rust", "name": "Rust Suite", "version": "1.6.1",
+        "lang": "rust", "name": "Rust Suite", "version": "1.7.1",
         "languages": [_language("rust", "rust", "src", "source.rust", "rust/syntaxes/rust.tmLanguage.json", ["rs"],
                                 ["highlights"])],
         "lsp": lsp,
@@ -1044,7 +1047,7 @@ def groovy():
            "command": ["java", "-Xmx${setting:heapMb}m", "-jar", GROOVY_LS_JAR]}
     gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
     return {
-        "lang": "groovy", "version": "1.6.0", "name": "Groovy Suite",
+        "lang": "groovy", "version": "1.7.0", "name": "Groovy Suite",
         # .gradle gehört seit 1.5.1 zur Gradle-Suite (eigener Sprachserver für Build-Skripte).
         "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
                                 ["groovy", "gvy", "gy", "gsh", "jenkinsfile"], ["highlights", "locals"])],
@@ -1158,7 +1161,7 @@ def markdown():
         [("marksman", "marksman (empfohlen)", marksman, marksman_req),
          ("vscode-markdown-language-server", "VS Code Markdown Language Server", vsc, VSCODE_LS_REQ)], "marksman")
     return {
-        "lang": "markdown", "version": "1.6.0", "name": "Markdown Suite",
+        "lang": "markdown", "version": "1.7.0", "name": "Markdown Suite",
         "languages": [_language("markdown", "markdown", "src", "text.html.markdown", "markdown/syntaxes/markdown.tmLanguage.json",
                                 ["md", "markdown", "mdx"], ["highlights"])],
         "lsps": servers, "lspDefault": "marksman",
@@ -1801,6 +1804,8 @@ def build(spec, out):
     # Neue Fähigkeiten-Namen versteht erst App 3.15.12; ältere Apps lehnten das Manifest sonst ab.
     if any(f in FEATURES[lang] for f in (HL, LINKED, LENS, LINKS)):
         min_host = max([min_host, EXTRA_FEATURES_MIN_HOST], key=lambda v: tuple(int(x) for x in (v or "0").split(".")))
+    if SEMANTIC in FEATURES[lang]:
+        min_host = max([min_host, SEMANTIC_MIN_HOST], key=lambda v: tuple(int(x) for x in (v or "0").split(".")))
     if min_host:
         m["minHostVersion"] = min_host
     # Aufbau des Einstellungsbildschirms, den die App aus Compose-Bausteinen baut (Plugin-API 6).

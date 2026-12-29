@@ -13,3 +13,4 @@ Website (`exclude_docs` in `mkdocs.yml`) und können nach Durchsicht gelöscht w
 | `old/infra/bootstrap-apt-erklaerung.md` | Geschichte des ersten, verworfenen APT-Ansatzes | [pipeline-anleitung.md](../infra/pipeline-anleitung.md) |
 | `old/infra/build-skript.md` | Überblick über das Bauskript, Stand 2026-10-11 | [pipeline-anleitung.md](../infra/pipeline-anleitung.md), `tools/apt/build_codeforge_repo.md` |
 | `old/scaffold-README.md` (früher `docs/sub/README.md`) | README aus der Scaffold-Phase (25 Module) | [README](../../README.md) |
+| `old/agents-agy/*` (früher `.agents/agy/`) | Aufgabenbeschreibungen 01–61 für Agenten aus der Aufbauphase, abgearbeitet; Stand in `TASKS-STATUS.md` | [status.md](../dev/status.md), CHANGELOG |

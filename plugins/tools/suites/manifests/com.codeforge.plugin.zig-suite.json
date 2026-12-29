@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.zig-suite",
   "name": "Zig Suite",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Zig komplett: ZLS 0.17.0 und Zig 0.17.1 (werden geladen), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, zig fmt als Formatierer, Befehle für build, run, test und init sowie Einstellungen unter „Sprachen“.",
@@ -292,7 +292,7 @@
     "zig fmt",
     "tree-sitter"
   ],
-  "minHostVersion": "3.15.12",
+  "minHostVersion": "3.15.30",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -310,7 +310,8 @@
         "highlights",
         "linkedEditing",
         "codeLens",
-        "documentLinks"
+        "documentLinks",
+        "semanticTokens"
       ],
       "settings": []
     },

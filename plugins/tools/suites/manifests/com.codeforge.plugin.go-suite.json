@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.go-suite",
   "name": "Go Suite",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Go komplett: gopls (wie in VS Code), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, gofmt als Formatierer, Befehle für go run/build/test/vet/mod sowie Einstellungen unter „Sprachen“.",
@@ -250,7 +250,7 @@
     "lsp",
     "tree-sitter"
   ],
-  "minHostVersion": "3.15.12",
+  "minHostVersion": "3.15.30",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -268,7 +268,8 @@
         "highlights",
         "linkedEditing",
         "codeLens",
-        "documentLinks"
+        "documentLinks",
+        "semanticTokens"
       ],
       "settings": []
     },

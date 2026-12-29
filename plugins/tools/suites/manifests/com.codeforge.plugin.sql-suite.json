@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.sql-suite",
   "name": "SQL Suite",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "SQL komplett: sql-language-server (Vervollständigung, SQLite/MySQL/PostgreSQL über .sqllsrc.json), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, sql-formatter mit Dialekt-Wahl sowie Befehle für SQLite.",
@@ -216,7 +216,7 @@
     "lsp",
     "tree-sitter"
   ],
-  "minHostVersion": "3.15.12",
+  "minHostVersion": "3.15.30",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -234,7 +234,8 @@
         "highlights",
         "linkedEditing",
         "codeLens",
-        "documentLinks"
+        "documentLinks",
+        "semanticTokens"
       ],
       "settings": []
     },

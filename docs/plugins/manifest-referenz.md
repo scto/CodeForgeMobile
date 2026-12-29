@@ -593,4 +593,4 @@ Die öffentliche Binär-API des SDK ist in `libs/plugin-api/api/plugin-api.api` 
 | `toolchains` | umgesetzt (API 6): Sprachserver, Werkzeuge, Formatierer; nicht auf Gerät getestet |
 | `treeSitterGrammars` | umgesetzt (API 6, Berechtigung `native`, nur Sideload); nicht auf Gerät getestet |
 | `workbenchStyles` | umgesetzt (API 9, Entwurf): Erscheinungsbild → Werkbank-Stil; nicht auf Gerät getestet |
-| Geräteprüfung | alles bisher nur per Unit-Test/Kompilierung geprüft, siehe `.agents/agy/61-erweiterungssystem-geraetepruefung.md` |
+| Geräteprüfung | alles bisher nur per Unit-Test/Kompilierung geprüft, siehe `docs/toDelete/old/agents-agy/61-erweiterungssystem-geraetepruefung.md` |

@@ -22,6 +22,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **`scripts/check_string_locales.py`** vergleicht nur noch Format-Platzhalter, `\n` und `\@` zwischen en/de;
   `\'`/`\"` hängen von der Sprache ab und galten fälschlich als Fehler (8 Fehlmeldungen weg). / String check no
   longer flags language-dependent quote escapes.
+- **Sprach-Suiten 1.7:** alle 32 Suiten melden jetzt auch semantische Tokens (`semanticTokens`) als Fähigkeit, damit
+  sie in den Suite-Einstellungen ein- und ausschaltbar sind; Mindest-App 3.15.30 (erst ab dort kennt der
+  Manifest-Parser den Namen). / Language suites 1.7 declare semantic tokens (min. app 3.15.30).
+- **Alte Agenten-Aufträge** (`.agents/agy/`, 01–61) nach `docs/toDelete/old/agents-agy/` verschoben. / Archived old
+  agent task files.
 
 ## [3.15.35] - 2026-12-27
 

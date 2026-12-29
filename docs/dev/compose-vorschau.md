@@ -1,7 +1,7 @@
 # Compose-Preview (`:feature:composepreview`)
 
 **Stand:** 2026-12-27. Das Modul kompiliert in jedem CI-Build; die Vorschau-Pipeline auf dem Gerät ist noch Teil der [Gerätetests](geraetetest-checkliste.md).
-Dieses Dokument beschreibt, was das Modul tut, was ihm fehlt (vor allem die Jar-Dateien) und in welcher Reihenfolge es sich verifizieren lässt. Zugehöriger Auftrag: `.agents/agy/26-compose-preview-compiler-runtime.md`.
+Dieses Dokument beschreibt, was das Modul tut, was ihm fehlt (vor allem die Jar-Dateien) und in welcher Reihenfolge es sich verifizieren lässt. Zugehöriger Auftrag: `docs/toDelete/old/agents-agy/26-compose-preview-compiler-runtime.md`.
 
 ## 1. Ziel
 Im Editor öffnet der Nutzer eine Kotlin-Datei mit `@Composable`-Funktionen. Das Preview-Panel kompiliert die Datei **auf dem Gerät**, lädt das Ergebnis und zeigt die gewählte Funktion als Bild. Kein Gradle-Build nötig.

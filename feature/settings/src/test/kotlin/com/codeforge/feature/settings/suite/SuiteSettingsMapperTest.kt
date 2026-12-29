@@ -27,7 +27,6 @@ class SuiteSettingsMapperTest {
         assertEquals(emptyList<String>(), parts.general.map { it.key })
         assertEquals(m.contributes.commands.size, parts.commands.size)
         // Jede Suite meldet alle Fähigkeiten; was der Server kann, entscheidet er in `initialize`.
-        // Semantische Tokens tragen die Suite-Manifeste noch nicht ein (kommt mit dem nächsten Suite-Neubau).
-        assertEquals(LspFeature.entries.toSet() - LspFeature.SEMANTIC_TOKENS, parts.lsp?.features.orEmpty().toSet())
+        assertEquals(LspFeature.entries.toSet(), parts.lsp?.features.orEmpty().toSet())
     }
 }

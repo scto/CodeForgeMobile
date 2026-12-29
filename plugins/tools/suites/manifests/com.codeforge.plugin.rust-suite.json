@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.rust-suite",
   "name": "Rust Suite",
-  "version": "1.6.1",
+  "version": "1.7.1",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Rust komplett: Rust-Toolchain 1.99.1 (rustc, cargo, rustfmt, rust-analyzer, clang als Linker), rust-analyzer, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, rustfmt sowie Befehle für cargo und Einstellungen unter „Sprachen“.",
@@ -317,7 +317,7 @@
     "lsp",
     "tree-sitter"
   ],
-  "minHostVersion": "3.15.12",
+  "minHostVersion": "3.15.30",
   "hasSettings": {
     "type": "languageSuite",
     "lsp": {
@@ -335,7 +335,8 @@
         "highlights",
         "linkedEditing",
         "codeLens",
-        "documentLinks"
+        "documentLinks",
+        "semanticTokens"
       ],
       "settings": []
     },
