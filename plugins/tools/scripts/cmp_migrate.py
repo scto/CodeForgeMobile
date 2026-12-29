@@ -358,6 +358,9 @@ class Migration:
         if kotlin and vtuple(kotlin) < MIN_KOTLIN:
             self.notes.append(f"Kotlin {kotlin}: Compose Multiplatform {CMP_VERSION} braucht ein aktuelles Kotlin "
                               f"(mindestens 2.2.20, für iOS/Web 2.3.10) – Version im Catalog anheben.")
+        if "ios" in self.targets:
+            self.notes.append("iOS-Ziele: Kotlin/Native läuft nicht auf linux-aarch64 (Telefon) – dort nur Warnung, gebaut wird "
+                              "iOS auf macOS bzw. in der CI.")
         if os.path.isdir(self.shared_dir) and self.build_file(self.shared_dir):
             self.notes.append(f"Modul `{self.shared}` existiert schon – Build-Datei bleibt unverändert, nur Quellen werden ergänzt.")
         portable = [k for k in self.files if k.portable]
