@@ -12,6 +12,7 @@ local.properties
 *.aab
 *.ap_
 *.dex
+!core/domain/src/test/resources/security/*.dex
 captures/
 .externalNativeBuild/
 .cxx/
