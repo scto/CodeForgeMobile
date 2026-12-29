@@ -11,6 +11,21 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **PT-Werkzeug „Compose-Multiplatform-Migration“** (`com.codeforge.plugin.cmp-migrate.tool`): prüft ein
+  Jetpack-Compose-Projekt und stellt es auf Compose Multiplatform um – neues KMP-Modul mit
+  `com.android.kotlin.multiplatform.library` und Compose Multiplatform 1.13 (Ziele android, jvm, ios, wasm), portable
+  Dateien nach `commonMain`, `R.*` → Compose-Ressourcen (`Res.*`, Strings und Drawables nach `composeResources`),
+  Version Catalog, Wurzel-Plugins, settings und App-Abhängigkeit; Bericht mit allem, was in der App bleibt (und warum).
+  / New PT tool that migrates Jetpack Compose projects to Compose Multiplatform.
+
+### Behoben / Fixed
+- **Projektvorlagen mit Hilt** (Compose Clean, Bottom-Nav, Drawer, Notizen, Podcast): nach einem Update auf Kotlin 2.5.0
+  brach der Build mit „Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0“ ab
+  (google/dagger#5415, ausgelöst in Hilts Aggregations-Task). Das Convention-Plugin hebt `kotlin-metadata-jvm` jetzt in
+  allen Konfigurationen auf die Kotlin-Version des Catalogs; mit Kotlin 2.5.0 gebaut und geprüft. Vorlagen 1.2.1/1.1.1.
+  / Hilt templates build with Kotlin 2.5.0 (kotlin-metadata-jvm aligned to the Kotlin version).
+
 ### Geändert / Changed
 - **Aufräumen `scripts/`:** APT-Hilfsskripte (`check-apt-consistency.py`, `bootstrap-forbidden.txt`,
   `apt_packages_json.py`, `check-group-order.py`, `rehome-large-packages.sh`, `setup-gpg-secrets.sh`, `fix-fork.sh`,

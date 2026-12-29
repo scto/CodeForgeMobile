@@ -1,0 +1,51 @@
+{
+  "id": "com.codeforge.plugin.cmp-migrate.tool",
+  "name": "Compose-Multiplatform-Migration (Tool)",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "codeforge",
+  "description": "Migriert ein Jetpack-Compose-Projekt nach Compose Multiplatform: ordnet die Kotlin-Dateien eines Android-Moduls ein (portabel oder Android-gebunden, mit Grund und Ersatz-Hinweis wie Hilt -> Koin, Retrofit -> Ktor, java.time -> kotlinx-datetime), legt ein KMP-Modul mit com.android.kotlin.multiplatform.library und Compose Multiplatform an (Ziele android, jvm, ios, wasm), verschiebt die portablen Dateien nach commonMain, stellt R.string/R.drawable auf Compose-Ressourcen (Res.*) um und kopiert strings.xml und Drawables nach composeResources; Version Catalog, Wurzel-Plugins, settings und die App-Abhängigkeit werden ergänzt. Bericht in cmp-migration-report.md. Erscheint im PT-Menü des Dateibaums. Führt Skripte aus (Berechtigung shell).",
+  "permissions": [
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "migrate",
+        "label": "Nach Compose Multiplatform migrieren",
+        "description": "Prüfen (Bericht) oder Anwenden; optional Modul, Name des neuen Moduls und Ziele",
+        "command": [
+          "python3",
+          "${pluginDir}/tool.py",
+          "${projectDir}",
+          "${input}"
+        ],
+        "timeoutSeconds": 180,
+        "prompt": {
+          "label": "Modus",
+          "default": "check",
+          "options": [
+            {
+              "value": "check",
+              "label": "Prüfen – nur Bericht, nichts ändern"
+            },
+            {
+              "value": "apply",
+              "label": "Anwenden – Änderungen durchführen"
+            }
+          ],
+          "textLabel": "Modul, neues Modul, Ziele (leer = App-Modul, shared, android,jvm)",
+          "textHint": "app shared android,jvm,ios"
+        },
+        "confirm": "Vor dem Umstellen (apply) bitte committen. Mit check gibt es nur einen Bericht. AGP ab 8.12 nötig (empfohlen: zuerst AGP-9-Migration)."
+      }
+    ],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "python",
+        "check": "python3"
+      }
+    ]
+  }
+}

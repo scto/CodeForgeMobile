@@ -17,7 +17,7 @@ class ToolPluginsValidTest {
 
     @Test
     fun `alle Tool-Plugins sind gueltig, deklarativ und haben Publisher codeforge`() {
-        assertEquals(60, manifests.size) // 43 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server, light-json-lsp, zls, Tailwind, Angular, marksman, graphql-lsp
+        assertEquals(61, manifests.size) // 44 + 8 Sprachpakete + Flutter SDK, Rust-Toolchain, Flutter Full, java-language-server, light-json-lsp, zls, Tailwind, Angular, marksman, graphql-lsp
         manifests.forEach { (dirName, m) ->
             assertEquals(dirName, m.id)
             assertEquals("codeforge", m.publisher)
@@ -53,7 +53,7 @@ class ToolPluginsValidTest {
         val toolchains = setOf("flutter-sdk", "rust-toolchain", "shellcheck", "markdownlint", "yamllint", "ktlint", "cspell-de")
             .mapTo(HashSet()) { "com.codeforge.plugin.$it.tool" }
         val tools = manifests.values.filter { it.id.endsWith(".tool") && it.id !in toolchains }
-        assertEquals(10, tools.size)
+        assertEquals(11, tools.size)
         tools.forEach { m ->
             assertTrue(m.id, PluginPermissions.SHELL in m.permissions)
             val dir = File(src, m.id)

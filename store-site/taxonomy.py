@@ -194,7 +194,7 @@ def derive(manifest, category):
             cats.append("tools/debug"); tags += ["debugger", "breakpoints", "jvm", "android"]
         elif name in ("vscode-import",):
             cats.append("tools/import"); tags += ["vscode", "import"]
-        elif name in ("androidx-migrate", "catalog-migrate", "agp9-migrate", "unused-resources", "format-all"):
+        elif name in ("androidx-migrate", "catalog-migrate", "agp9-migrate", "cmp-migrate", "unused-resources", "format-all"):
             cats.append("tools/refactoring"); tags += ["android", "gradle"] if name != "format-all" else ["format"]
         elif name in ("flutter-sdk", "rust-toolchain"):
             cats.append("tools/toolchains"); tags += ["toolchain", name.split("-")[0]]

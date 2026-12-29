@@ -1,6 +1,6 @@
 # Plugin-Liste
 
-Alle 331 Plugins, die das Repository baut (erzeugt von `store-site/catalog_doc.py`; nicht von Hand ändern).
+Alle 333 Plugins, die das Repository baut (erzeugt von `store-site/catalog_doc.py`; nicht von Hand ändern).
 Deklarative Plugins gibt es im [Store](../store.md), Code-Plugins als Sideload-ZIP. Kategorien und Tags wie im Store.
 
 ## Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store) (60)
@@ -139,7 +139,7 @@ Quelle: `plugins/tools/`
 | shfmt (Formatierer) | `com.codeforge.plugin.shfmt.formatter` | 1.0.0 | Formatierer | Formatiert sh, bash, zsh mit shfmt. Fehlende Programme installiert die App nach Bestätigung (sonst: pkg install shfmt). |
 | Taplo Format (Formatierer) | `com.codeforge.plugin.taplo-format.formatter` | 1.0.0 | Formatierer | Formatiert toml mit Taplo Format. Fehlende Programme installiert die App nach Bestätigung (sonst: pkg install taplo). |
 
-## Werkzeuge (PT-Menü) (51)
+## Werkzeuge (PT-Menü) (52)
 
 Quelle: `plugins/tools/`
 
@@ -154,6 +154,7 @@ Quelle: `plugins/tools/`
 | Astro Suite | `com.codeforge.plugin.astro-suite` | 1.6.0 | Werkzeuge, Werkzeuge › Sprach-Suiten | Astro komplett: der Astro Language Server aus den Astro Language Tools (Frontmatter, Komponenten, TypeScript inklusive), Tree-sitter-Pars … |
 | Bash Suite | `com.codeforge.plugin.bash-suite` | 1.6.0 | Werkzeuge, Werkzeuge › Sprach-Suiten | Bash komplett: bash-language-server mit ShellCheck, Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets (Skriptkopf, Schleifen, … |
 | C/C++ Suite | `com.codeforge.plugin.cpp-suite` | 1.6.0 | Werkzeuge, Werkzeuge › Sprach-Suiten | C und C++ komplett: clangd (Sprachserver), Tree-sitter-Parser und Queries für beide Sprachen, TextMate-Grammatiken, Snippets, clang-forma … |
+| Compose-Multiplatform-Migration (Tool) | `com.codeforge.plugin.cmp-migrate.tool` | 1.0.0 | Werkzeuge, Werkzeuge › Umbau | Migriert ein Jetpack-Compose-Projekt nach Compose Multiplatform: ordnet die Kotlin-Dateien eines Android-Moduls ein (portabel oder Androi … |
 | CSS Suite | `com.codeforge.plugin.css-suite` | 1.6.0 | Werkzeuge, Werkzeuge › Sprach-Suiten | CSS, SCSS und Less komplett: der CSS-Sprachserver aus VS Code (vscode-langservers-extracted), Tree-sitter-Parser für CSS und SCSS, TextMa … |
 | Dart Suite | `com.codeforge.plugin.dart-suite` | 1.6.0 | Werkzeuge, Werkzeuge › Sprach-Suiten | Dart und Flutter komplett: Dart Analysis Server, Tree-sitter-Parser und Queries, TextMate-Grammatik, Flutter-Snippets, dart format, Befeh … |
 | Debugger | `com.codeforge.plugin.debugger.feature` | 1.0.0 | Werkzeuge, Werkzeuge › Debugger | Schaltet den eingebauten Debugger frei: Haltepunkte in der Randspalte (mit Bedingung und Log-Meldung), Haltepunkt-Übersicht, Debug-Leiste … |
@@ -197,7 +198,7 @@ Quelle: `plugins/tools/`
 | yamllint | `com.codeforge.plugin.yamllint.tool` | 1.0.0 | Werkzeuge, Werkzeuge › Projekt | Prüft alle YAML-Dateien des Projekts (*.yml, *.yaml – Workflows, docker-compose, Konfigurationen) mit yamllint: Syntax, doppelte Schlüsse … |
 | Zig Suite | `com.codeforge.plugin.zig-suite` | 1.6.0 | Werkzeuge, Werkzeuge › Sprach-Suiten | Zig komplett: ZLS 0.17.0 und Zig 0.17.1 (werden geladen), Tree-sitter-Parser und Queries, TextMate-Grammatik, Snippets, zig fmt als Forma … |
 
-## Projektvorlagen (39)
+## Projektvorlagen (40)
 
 Quelle: `plugins/project-templates/`
 
@@ -205,12 +206,12 @@ Quelle: `plugins/project-templates/`
 |---|---|---|---|---|
 | Basic Activity (Projektvorlage) | `com.codeforge.plugin.android-basic-activity.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Toolbar, FAB und Inhaltsbereich. |
 | Bottom Navigation (Projektvorlage) | `com.codeforge.plugin.android-bottom-navigation.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Untere Navigationsleiste mit drei Zielen. |
-| Compose Clean Architecture (Projektvorlage) | `com.codeforge.plugin.compose-clean.template` | 1.2.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose, MVI mit StateFlow, Hilt und Clean Architecture in mehreren Modulen (:app, :core:domain, :core:data, :fea … |
+| Compose Clean Architecture (Projektvorlage) | `com.codeforge.plugin.compose-clean.template` | 1.2.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose, MVI mit StateFlow, Hilt und Clean Architecture in mehreren Modulen (:app, :core:domain, :core:data, :fea … |
 | Compose · Leere Activity (Projektvorlage) | `com.codeforge.plugin.compose-empty.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage wie „Empty Activity“ in Android Studio: ein Modul :app mit Jetpack Compose (BOM 2026.09, Compose 1.12), Material 3, Edge-t … |
-| Compose · Navigationsmenü (Drawer) (Projektvorlage) | `com.codeforge.plugin.compose-drawer.template` | 1.2.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose mit ModalNavigationDrawer und drei Bildschirmen (Start, Notizen, Einstellungen); MVI mit StateFlow, Hilt, … |
-| Compose · Notizen-App (Projektvorlage) | `com.codeforge.plugin.compose-notes.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Notizen-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten … |
-| Compose · Podcast-App (Projektvorlage) | `com.codeforge.plugin.compose-podcast.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Podcast-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten … |
-| Compose · Untere Navigationsleiste (Projektvorlage) | `com.codeforge.plugin.compose-bottomnav.template` | 1.2.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose mit NavigationBar und drei Bildschirmen (Heute, Aufgaben, Profil); MVI mit StateFlow, Hilt, typsichere Na … |
+| Compose · Navigationsmenü (Drawer) (Projektvorlage) | `com.codeforge.plugin.compose-drawer.template` | 1.2.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose mit ModalNavigationDrawer und drei Bildschirmen (Start, Notizen, Einstellungen); MVI mit StateFlow, Hilt, … |
+| Compose · Notizen-App (Projektvorlage) | `com.codeforge.plugin.compose-notes.template` | 1.1.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Notizen-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten … |
+| Compose · Podcast-App (Projektvorlage) | `com.codeforge.plugin.compose-podcast.template` | 1.1.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Podcast-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten … |
+| Compose · Untere Navigationsleiste (Projektvorlage) | `com.codeforge.plugin.compose-bottomnav.template` | 1.2.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose mit NavigationBar und drei Bildschirmen (Heute, Aufgaben, Profil); MVI mit StateFlow, Hilt, typsichere Na … |
 | Flutter · Banking-Wallet (Projektvorlage) | `com.codeforge.plugin.flutter-banking-wallet.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Flutter | Flutter-Projektvorlage: Konten, Karten, Überweisungen, Verlauf. |
 | Flutter · Essenslieferung (Projektvorlage) | `com.codeforge.plugin.flutter-food-delivery.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Flutter | Flutter-Projektvorlage: Restaurants, Menü, Warenkorb, Bestellung verfolgen. |
 | Flutter · Kassensystem (Projektvorlage) | `com.codeforge.plugin.flutter-retail-pos.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Flutter | Flutter-Projektvorlage: Produkte, Warenkorb, Kasse, Belege. |
@@ -226,21 +227,22 @@ Quelle: `plugins/project-templates/`
 | Native C++ (Projektvorlage) | `com.codeforge.plugin.android-native-cpp.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Activity mit JNI-Anbindung an C++. |
 | Navigation Drawer (Projektvorlage) | `com.codeforge.plugin.android-navigation-drawer.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Seitenmenü mit Fragmenten und Navigation. |
 | Ohne AndroidX (Projektvorlage) | `com.codeforge.plugin.android-no-androidx.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Klassische Activity ohne AndroidX. |
-| Plugin · Agent-Werkzeug (Projektvorlage) | `com.codeforge.plugin.plugin-agent-tool.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Werkzeuge für den KI-Agenten (nur Sideload). Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
-| Plugin · Bundle (Projektvorlage) | `com.codeforge.plugin.plugin-extension-pack.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Paket, das mehrere Plugins gemeinsam installiert. Anpassen, mit ./gradlew packagePlugin bauen, install … |
-| Plugin · Code (Sandbox) (Projektvorlage) | `com.codeforge.plugin.plugin-code-sandbox.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin (API 5) mit Editor-Aktion, Befehl, Menüs, Tastenkürzel und Statusleiste, läuft isoliert … |
-| Plugin · Code (voll) (Projektvorlage) | `com.codeforge.plugin.plugin-code-plugin.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Befehl, Menü und Ereignissen (nur Sideload). Anpassen, mit ./gradlew packagePlugin b … |
-| Plugin · Farbschema (Projektvorlage) | `com.codeforge.plugin.plugin-color-theme.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: App-Farbschema (Material-3-Rollen) mit TextMate-Editor-Theme. Anpassen, mit ./gradlew packagePlugin ba … |
-| Plugin · Formatierer (Projektvorlage) | `com.codeforge.plugin.plugin-formatter.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Externer Code-Formatierer (stdin → stdout). Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
-| Plugin · Grammatik (Projektvorlage) | `com.codeforge.plugin.plugin-grammar.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: TextMate-Grammatik: Syntaxfarben für einen eigenen Dateityp. Anpassen, mit ./gradlew packagePlugin bau … |
-| Plugin · Icon-Theme (Projektvorlage) | `com.codeforge.plugin.plugin-icon-theme.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Datei- und Ordner-Icons nach Endung, Name und Ordner. Anpassen, mit ./gradlew packagePlugin bauen, ins … |
-| Plugin · Projektvorlage (Projektvorlage) | `com.codeforge.plugin.plugin-project-template.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Eigene Vorlage für den Projekt-Assistenten. Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
-| Plugin · Snippets (Projektvorlage) | `com.codeforge.plugin.plugin-snippets.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Code-Bausteine mit Kürzel und Platzhaltern. Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
-| Plugin · Sprachpaket (Projektvorlage) | `com.codeforge.plugin.plugin-language-pack.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Übersetzung der App-Oberfläche. Anpassen, mit ./gradlew packagePlugin bauen, installieren und im Store … |
-| Plugin · Sprachserver (Projektvorlage) | `com.codeforge.plugin.plugin-lsp-server.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Anbindung eines Language Servers (LSP) inklusive Installation. Anpassen, mit ./gradlew packagePlugin b … |
-| Plugin · Terminal-Farbschema (Projektvorlage) | `com.codeforge.plugin.plugin-terminal-theme.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Farben des Terminals (Termux colors.properties). Anpassen, mit ./gradlew packagePlugin bauen, installi … |
-| Plugin · Werkbank (API 9) (Projektvorlage) | `com.codeforge.plugin.plugin-code-workbench.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Werkbank-Beiträgen: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Fo … |
-| Plugin · Werkzeug (Projektvorlage) | `com.codeforge.plugin.plugin-tool.template` | 1.5.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Befehl im PT-Menü des Dateibaums (Skript, Eingabe, Zeitlimit). Anpassen, mit ./gradlew packagePlugin b … |
+| Plugin · Agent-Werkzeug (Projektvorlage) | `com.codeforge.plugin.plugin-agent-tool.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Werkzeuge für den KI-Agenten (nur Sideload). Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
+| Plugin · Bundle (Projektvorlage) | `com.codeforge.plugin.plugin-extension-pack.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Paket, das mehrere Plugins gemeinsam installiert. Anpassen, mit ./gradlew packagePlugin bauen, install … |
+| Plugin · Code (Sandbox) (Projektvorlage) | `com.codeforge.plugin.plugin-code-sandbox.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin (API 5) mit Editor-Aktion, Befehl, Menüs, Tastenkürzel und Statusleiste, läuft isoliert … |
+| Plugin · Code (voll) (Projektvorlage) | `com.codeforge.plugin.plugin-code-plugin.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Befehl, Menü und Ereignissen (nur Sideload). Anpassen, mit ./gradlew packagePlugin b … |
+| Plugin · Code mit Oberfläche (UI3) (Projektvorlage) | `com.codeforge.plugin.plugin-code-ui.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Compose-Oberfläche im UI3-Stil: Seitenleisten-Ansicht „TODOs“ mit Kopf, Suche, Zeile … |
+| Plugin · Farbschema (Projektvorlage) | `com.codeforge.plugin.plugin-color-theme.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: App-Farbschema (Material-3-Rollen) mit TextMate-Editor-Theme. Anpassen, mit ./gradlew packagePlugin ba … |
+| Plugin · Formatierer (Projektvorlage) | `com.codeforge.plugin.plugin-formatter.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Externer Code-Formatierer (stdin → stdout). Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
+| Plugin · Grammatik (Projektvorlage) | `com.codeforge.plugin.plugin-grammar.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: TextMate-Grammatik: Syntaxfarben für einen eigenen Dateityp. Anpassen, mit ./gradlew packagePlugin bau … |
+| Plugin · Icon-Theme (Projektvorlage) | `com.codeforge.plugin.plugin-icon-theme.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Datei- und Ordner-Icons nach Endung, Name und Ordner. Anpassen, mit ./gradlew packagePlugin bauen, ins … |
+| Plugin · Projektvorlage (Projektvorlage) | `com.codeforge.plugin.plugin-project-template.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Eigene Vorlage für den Projekt-Assistenten. Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
+| Plugin · Snippets (Projektvorlage) | `com.codeforge.plugin.plugin-snippets.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Code-Bausteine mit Kürzel und Platzhaltern. Anpassen, mit ./gradlew packagePlugin bauen, installieren … |
+| Plugin · Sprachpaket (Projektvorlage) | `com.codeforge.plugin.plugin-language-pack.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Übersetzung der App-Oberfläche. Anpassen, mit ./gradlew packagePlugin bauen, installieren und im Store … |
+| Plugin · Sprachserver (Projektvorlage) | `com.codeforge.plugin.plugin-lsp-server.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Anbindung eines Language Servers (LSP) inklusive Installation. Anpassen, mit ./gradlew packagePlugin b … |
+| Plugin · Terminal-Farbschema (Projektvorlage) | `com.codeforge.plugin.plugin-terminal-theme.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Farben des Terminals (Termux colors.properties). Anpassen, mit ./gradlew packagePlugin bauen, installi … |
+| Plugin · Werkbank (API 9) (Projektvorlage) | `com.codeforge.plugin.plugin-code-workbench.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Kotlin-Plugin mit Werkbank-Beiträgen: Befehl mit Bedingung, Kontextmenü, Farbschema mit Schrift und Fo … |
+| Plugin · Werkzeug (Projektvorlage) | `com.codeforge.plugin.plugin-tool.template` | 1.6.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage für Plugin-Autoren: Befehl im PT-Menü des Dateibaums (Skript, Eingabe, Zeitlimit). Anpassen, mit ./gradlew packagePlugin b … |
 | Tabs (Projektvorlage) | `com.codeforge.plugin.android-tabs.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Tabs mit ViewPager und Fragmenten. |
 
 ## Grammatiken (37)

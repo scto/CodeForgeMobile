@@ -20,7 +20,7 @@ Plugins (`com.codeforge.plugin.<name>.formatter|lsp|tool`, Publisher `codeforge`
   erzeugt und mit dem NDK gebaut (`build_treesitter.sh <sprache> <git-url> <commit> <ausgabe>`). Wegen der
   `.so`-Dateien nur per Sideload (Berechtigung `native`). Manifeste ohne Binärdateien in `suites/manifests/` (geprüft
   von `SuitePluginsValidTest`); bauen: `python3 plugins/tools/suites/build_suites.py [ausgabeordner]`.
-* **Werkzeuge** (10, erscheinen im **PT**-Menü des Dateibaums, Store-Kategorie „Code-Tools“ oder Sideload, Berechtigung `shell`, Skripte in Python):
+* **Werkzeuge** (11, erscheinen im **PT**-Menü des Dateibaums, Store-Kategorie „Code-Tools“ oder Sideload, Berechtigung `shell`, Skripte in Python):
   * `vscode-import` – VS-Code-Extensions (.vsix / Ordner / Theme-JSON / `openvsx:<publisher>.<name>`) → CodeForge-Plugin-ZIP
     (`cf-plugin-out/`) mit Farbschemata, Icon-Themes, Grammatiken (+ Dateiendungen aus `languages`), Snippets (JSONC → JSON)
     und Extension-Packs (bekannte Extensions → CodeForge-Plugins, z. B. `redhat.vscode-yaml` → YAML-Server). Dazu ein
@@ -38,6 +38,15 @@ Plugins (`com.codeforge.plugin.<name>.formatter|lsp|tool`, Publisher `codeforge`
     entfernte `gradle.properties`-Schalter, `resvalues=true` wenn `resValue()` genutzt wird. Meldet alte Variant-API,
     `BaseExtension`, `kotlin.sourceSets`, KMP + Android im selben Modul, `addCustomBuildConfigFields`, Paparazzi < 2.0.0-alpha05 und Opt-outs (Abgleich mit Googles Skill `agp-9-upgrade`, github.com/android/skills). Eingabe
     `check|apply [version]` (Standard 9.0.1); Tests: `python3 -m unittest plugins/tools/scripts/test_agp9_migrate.py`.
+  * `cmp-migrate` – Jetpack Compose → Compose Multiplatform: ordnet die Kotlin-Dateien eines Android-Moduls ein
+    (portabel, sonst mit Grund und Ersatz-Hinweis: Hilt → Koin, Retrofit → Ktor, Gson → kotlinx.serialization,
+    java.time → kotlinx-datetime …; Fixpunkt über Projekt-Symbole), legt ein KMP-Modul an
+    (`com.android.kotlin.multiplatform.library` mit `kotlin { android { } }`, Compose Multiplatform 1.13, Ziele
+    android/jvm/ios/wasm), verschiebt die portablen Dateien nach `commonMain`, stellt `R.string`/`R.drawable`/`R.plurals`/
+    `R.array` auf `Res.*` um (`org.jetbrains.compose.resources`), kopiert benutzte Strings und Drawables nach
+    `composeResources`, entfernt `internal`, wo die App weiter zugreift, und ergänzt Catalog, Wurzel-Plugins, settings und
+    App-Abhängigkeit. Eingabe `check|apply [modul] [neues-modul] [ziele]`, Bericht `cmp-migration-report.md`;
+    Tests: `python3 -m unittest plugins/tools/scripts/test_cmp_migrate.py`.
   * `catalog-migrate` – hartcodierte Abhängigkeiten → `gradle/libs.versions.toml`; Modus `check`/`apply`.
   * `unused-resources` – unbenutzte Ressourcen finden, Dateien auf Wunsch löschen.
   * `format-all` – Projekt mit ktlint, shfmt, ruff, gofmt, rustfmt, taplo, prettier prüfen/formatieren.
