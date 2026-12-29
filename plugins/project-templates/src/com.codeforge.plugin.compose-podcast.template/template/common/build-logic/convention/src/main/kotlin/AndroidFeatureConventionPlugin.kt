@@ -21,7 +21,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 add("implementation", library("androidx-lifecycle-runtime-compose"))
                 add("implementation", library("androidx-lifecycle-viewmodel-compose"))
                 add("implementation", library("androidx-navigation-compose"))
-                add("implementation", library("hilt-navigation-compose"))
+                add("implementation", library("hilt-lifecycle-viewmodel-compose"))
                 add("implementation", library("kotlinx-serialization-json"))
                 add("testImplementation", library("junit"))
                 add("testImplementation", library("kotlinx-coroutines-test"))

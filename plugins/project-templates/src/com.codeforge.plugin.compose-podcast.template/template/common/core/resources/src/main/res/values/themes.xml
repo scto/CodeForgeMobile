@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Fenster-Theme vor dem ersten Compose-Frame; das eigentliche Design kommt aus :core:designsystem. -->
     <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Hell/Dunkel steuert Compose selbst; ohne diese Zeile färbt Androids „Erzwungenes Dunkel“ die helle App um. -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

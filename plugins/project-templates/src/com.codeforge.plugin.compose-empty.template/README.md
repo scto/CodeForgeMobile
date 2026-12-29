@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Projektvorlage** · Version 1.0.0 · API 2
+**Projektvorlage** · Version 1.0.1 · API 2
 
 `com.codeforge.plugin.compose-empty.template`
 

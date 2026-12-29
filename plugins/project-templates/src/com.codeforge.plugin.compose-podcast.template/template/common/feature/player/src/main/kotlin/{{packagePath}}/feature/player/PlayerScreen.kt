@@ -26,8 +26,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,7 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import {{packageName}}.core.designsystem.component.GradientCover
 import {{packageName}}.core.designsystem.component.GradientIconButton
@@ -144,15 +147,17 @@ private fun BreathingCover(item: EpisodeItem, isPlaying: Boolean) {
 private fun PositionSlider(state: PlaybackState, onSeek: (Int) -> Unit) {
     val duration = state.item?.episode?.durationSec ?: 0
     var dragging by remember { mutableStateOf<Float?>(null) }
+    // Neue Slider-API (Material3 1.5): Zustand im SliderState; beim Ziehen der Drag-Wert, sonst die Position.
+    val sliderState = key(duration) { rememberSliderState(trackRange = 0f..duration.coerceAtLeast(1).toFloat()) }
+    SideEffect { sliderState.value = dragging ?: state.positionSec.toFloat() }
     Column {
         Slider(
-            value = dragging ?: state.positionSec.toFloat(),
+            state = sliderState,
             onValueChange = { dragging = it },
             onValueChangeFinished = {
                 dragging?.let { onSeek(it.roundToInt()) }
                 dragging = null
             },
-            valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
             colors = SliderDefaults.colors(thumbColor = AppTheme.colors.gradientEnd, activeTrackColor = AppTheme.colors.gradientStart)
         )
         Row(Modifier.fillMaxWidth()) {

@@ -25,6 +25,15 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   (google/dagger#5415, ausgelöst in Hilts Aggregations-Task). Das Convention-Plugin hebt `kotlin-metadata-jvm` jetzt in
   allen Konfigurationen auf die Kotlin-Version des Catalogs; mit Kotlin 2.5.0 gebaut und geprüft. Vorlagen 1.2.1/1.1.1.
   / Hilt templates build with Kotlin 2.5.0 (kotlin-metadata-jvm aligned to the Kotlin version).
+- **Vorlage „Compose Podcast“** auf den Stand eines echten Projekts gebracht: Kotlin 2.5.0, Hilt 2.61, Compose 1.12.1
+  (1.13 verlangt compileSdk 37.1), Material3 1.5.0, Lifecycle 2.11.1, Activity 1.13.1, Navigation 2.10.2, Core 1.20.0;
+  `hiltViewModel` aus `androidx.hilt:hilt-lifecycle-viewmodel-compose` 1.4.0 (alter Import deprecated), Positions-Slider
+  im Player mit der neuen `SliderState`-API. Mit `assembleDebug` und allen Unit-Tests ohne Warnung gebaut.
+  / Compose Podcast template updated (Kotlin 2.5.0, current AndroidX, no deprecations).
+- **Hell-Modus in Compose-Vorlagen** (Podcast, Clean, Bottom-Nav, Drawer, Notizen, Compose leer): Mit Androids
+  „Erzwungenem Dunkel“ färbte das System die helle App dunkel um, die Vorschau-Kacheln in den Einstellungen wirkten
+  vertauscht. Fenster-Theme setzt `android:forceDarkAllowed=false`; Hell/Dunkel steuert Compose.
+  / Compose templates opt out of force dark so the light theme stays light.
 
 ### Geändert / Changed
 - **Aufräumen `scripts/`:** APT-Hilfsskripte (`check-apt-consistency.py`, `bootstrap-forbidden.txt`,
