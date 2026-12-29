@@ -15,7 +15,9 @@ from pathlib import Path
 
 RES = Path("core/resources/src/main/res")
 EN, DE = RES / "values/strings.xml", RES / "values-de/strings.xml"
-PH = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\\n|\\'|\\\"|\\@")
+# Format-Platzhalter, Zeilenumbruch und \@ müssen in allen Sprachen gleich sein; \' und \" nicht – Apostrophe und
+# Anführungszeichen hängen von der Sprache ab (engl. "don\'t" hat im Deutschen keine Entsprechung).
+PH = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\\n|\\@")
 GERMAN_HINT = re.compile(r"[äöüÄÖÜß]|\b(und|oder|nicht|der|die|das|ein|eine|wird|werden|fehlgeschlagen|"
                          r"Datei|Ordner|Einstellungen|Abbrechen|Speichern|Löschen|Fehler|Neu|Zurück)\b")
 

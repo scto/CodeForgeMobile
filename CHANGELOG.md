@@ -19,6 +19,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   JDI/DAP, Init-Reihenfolge) nach `tools/spikes/`, eingecheckte `.class`-Dateien entfernt. Defekter Workflow
   `update-readme.yml` (Skript fehlte) entfernt. / Moved APT helper scripts to tools/apt and spikes to tools/spikes,
   removed the broken update-readme workflow.
+- **`scripts/check_string_locales.py`** vergleicht nur noch Format-Platzhalter, `\\n` und `\\@` zwischen en/de;
+  `\\'`/`\\"` hängen von der Sprache ab und galten fälschlich als Fehler (8 Fehlmeldungen weg). / String check no
+  longer flags language-dependent quote escapes.
 
 ## [3.15.35] - 2026-12-27
 
