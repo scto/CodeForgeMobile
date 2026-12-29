@@ -71,6 +71,8 @@ import com.codeforge.core.resources.R
 import com.codeforge.core.resources.stringRes
 import com.codeforge.ui3.CfCard
 import com.codeforge.ui3.CfChip
+import com.codeforge.core.domain.runtime.OutputLevel
+import com.codeforge.core.ui.highlightedOutput
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfIconButton
 import com.codeforge.ui3.CfSearchField
@@ -265,7 +267,13 @@ private fun levelColor(level: LogLevel): Color = when (level) {
 @Composable
 private fun LogcatLine(entry: LogEntry, onCopy: () -> Unit, onStackFrameClick: (StackFrame) -> Unit) {
     val color = levelColor(entry.level)
-    val textColor = if (entry.level.priority >= LogLevel.WARN.priority) color else CfColors.text
+    // Nachricht: ab Warnung in Level-Farbe, sonst einheitlich hervorgehoben (Ausnahmen, Stack-Frames, URLs, Prozent).
+    val messageLevel = when {
+        entry.level.priority >= LogLevel.ERROR.priority -> OutputLevel.ERROR
+        entry.level.priority >= LogLevel.WARN.priority -> OutputLevel.WARNING
+        else -> OutputLevel.INFO
+    }
+    val message = highlightedOutput(entry.message, messageLevel)
     val secondary = CfColors.textSecondary
     Row(
         modifier = Modifier
@@ -288,7 +296,7 @@ private fun LogcatLine(entry: LogEntry, onCopy: () -> Unit, onStackFrameClick: (
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(text = entry.message, style = LOG_TEXT, color = textColor)
+            Text(text = message, style = LOG_TEXT)
             entry.stackFrames.forEach { frame -> StackFrameRow(frame) { onStackFrameClick(frame) } }
         }
         if (entry.isCrash) {

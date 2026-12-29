@@ -4043,4 +4043,10 @@
     <string name="updates_prereleases_summary">Auch Vorabversionen als App-Update anbieten. Sie sind neuer, aber weniger getestet.</string>
     <string name="update_prerelease_name">%1$s (Vorabversion)</string>
     <string name="updates_hint_v2">Die Listen erscheinen sofort aus files/catalogs und werden im gewählten Intervall im Hintergrund online abgeglichen. Als App-Update werden stabile Releases angeboten, Vorabversionen nur mit dem Schalter oben.</string>
+    <string name="plugin_scan_title">Sicherheits-Scan</string>
+    <string name="plugin_scan_intro">%1$s wurde vor der Installation gescannt (Code und Skripte, nichts wurde ausgeführt). Prüfe die Funde.</string>
+    <string name="plugin_scan_library_hits">%1$d weitere in mitgelieferten Bibliotheken (Kotlin, AndroidX, R8) – meist unbedenklich.</string>
+    <string name="plugin_scan_install">Installieren</string>
+    <string name="plugin_scan_cancel">Abbrechen</string>
+    <string name="plugin_scan_danger">Enthält Funktionen, die seriöse Plugins selten brauchen. Nur installieren, wenn du dem Autor vertraust.</string>
 </resources>

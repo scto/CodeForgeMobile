@@ -13,14 +13,14 @@ class SuiteRequirementAutoInstallerTest {
             """"contributes":{"requires":[{"manager":"pkg","name":"jq"}]}}"""
 
     @Test
-    fun picksSuitesOnly() {
+    fun picksPluginsWithRequires() {
         val active = ActiveContributions.of(
             listOf(
                 PluginManifestParser.parse(manifest("suite", true)).getOrThrow() to "/p/suite",
                 PluginManifestParser.parse(manifest("plain", false)).getOrThrow() to "/p/plain"
             )
         )
-        assertEquals(listOf("suite"), SuiteRequirementAutoInstaller.suitePluginIds(active))
+        assertEquals(listOf("suite", "plain"), SuiteRequirementAutoInstaller.autoInstallPluginIds(active))
     }
 
     @Test

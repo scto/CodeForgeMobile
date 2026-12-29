@@ -4,6 +4,10 @@
  */
 package com.codeforge.feature.build
 
+import androidx.compose.ui.text.buildAnnotatedString
+import com.codeforge.core.domain.runtime.OutputHighlighter
+import com.codeforge.core.ui.appendHighlighted
+import com.codeforge.core.ui.outputToneColors
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -168,15 +172,11 @@ private fun OutputLineItem(
 ) {
     // Zeilen mit Datei/Zeile (Compiler-Fehler, Stacktrace) sind unterstrichen; Tipp springt in den Editor.
     val hasLink = remember(line) { OutputLinks.parse(line) != null }
-    val textColor = when {
-        line.startsWith("> Task") -> CfColors.brand
-        line.contains("error:", ignoreCase = true) || line.startsWith("e:") || line.startsWith("ERROR:") || line.contains("BUILD FAILED") -> CfColors.error
-        line.contains("warning:", ignoreCase = true) || line.startsWith("w:") -> CfColors.rating // Orange/Warning
-        line.contains("BUILD SUCCESSFUL") -> CfColors.success // Grün
-        else -> CfColors.text
+    // Einheitliche Färbung aller Ausgabe-Reiter (Grundfarbe, Task-Pfad/-Ergebnis, Prozent, Dauer, URL, ANSI).
+    val colors = outputToneColors()
+    val text = remember(line, colors, hasLink) {
+        buildAnnotatedString { appendHighlighted(OutputHighlighter.highlight(line), colors, underline = hasLink) }
     }
-
-    val isBold = line.startsWith("> Task") || line.contains("BUILD ")
 
     Row(
         modifier = modifier
@@ -185,13 +185,10 @@ private fun OutputLineItem(
             .padding(vertical = 1.dp)
     ) {
         Text(
-            text = line,
+            text = text,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             lineHeight = 15.sp,
-            fontWeight = if (isBold) FontWeight.SemiBold else FontWeight.Normal,
-            textDecoration = if (hasLink) TextDecoration.Underline else null,
-            color = textColor
         )
     }
 }

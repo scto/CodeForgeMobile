@@ -18,8 +18,25 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Dateien nach `commonMain`, `R.*` → Compose-Ressourcen (`Res.*`, Strings und Drawables nach `composeResources`),
   Version Catalog, Wurzel-Plugins, settings und App-Abhängigkeit; Bericht mit allem, was in der App bleibt (und warum).
   / New PT tool that migrates Jetpack Compose projects to Compose Multiplatform.
+- **Sicherheits-Scan vor der Installation aus dem Speicher** (Plugins-Bildschirm und Store-Seitenleiste „+“): Die App
+  liest das Archiv statisch – DEX-Code mit eigenem Parser (welche Methode des Plugins ruft Netzwerk, Prozesse,
+  nachgeladenen Code, native Bibliotheken, Reflection, Zwischenablage, Standort/Konten, App-Installation auf) und
+  Skripte (Prozesse, Netzwerk, `curl … | sh`, rekursives Löschen außerhalb des Projekts, eval, Zugriff auf fremde
+  App-Daten/Schlüssel). Funde erscheinen mit Gewicht (Hinweis, Warnung, Gefahr) und Fundstelle in einem Dialog; erst
+  „Installieren“ installiert. Funde in mitgelieferten Bibliotheken (Kotlin, AndroidX, R8) werden nur gezählt.
+  / Static security scan (DEX calls and scripts) before sideloading a plugin.
+- **Einheitlich gefärbte Ausgaben** (Build-Ausgabe, Logcat-Nachrichten, Test-Stacktraces und stdout/stderr,
+  App-Meldungen): Grundfarbe nach Zeileninhalt (Fehler, Warnung, Erfolg, Kopf, Befehl, Schritt, gedämpft), Gradle-Task-
+  Pfad fett mit gedämpftem bzw. rotem Ergebnis (UP-TO-DATE, FROM-CACHE, FAILED), Prozent, Dauer und URLs
+  hervorgehoben, ANSI-Farben von npm/cargo/pytest übernommen statt als Steuerzeichen angezeigt.
+  / Consistent colored output across build, logcat, tests and app messages (incl. ANSI colors).
 
 ### Behoben / Fixed
+- **Fehlende Programme von Plugins** (z. B. markdownlint → markdownlint-cli2, yamllint, VS Code Import → librsvg):
+  Die App installiert die Voraussetzungen aller aktiven Plugins jetzt automatisch nach – bisher nur bei Sprach-Suiten
+  und direkt nach einer Installation, ältere Plugins blieben rot markiert. Mit Wiederholungen bei Fehlschlag, nie in
+  einer Schleife. Titel in der Meldungsleiste ohne doppeltes „Installiere Install …“.
+  / Missing plugin programs are installed automatically for all active plugins.
 - **Projektvorlagen mit Hilt** (Compose Clean, Bottom-Nav, Drawer, Notizen, Podcast): nach einem Update auf Kotlin 2.5.0
   brach der Build mit „Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0“ ab
   (google/dagger#5415, ausgelöst in Hilts Aggregations-Task). Das Convention-Plugin hebt `kotlin-metadata-jvm` jetzt in

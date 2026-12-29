@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(project(":core:resources"))
+    implementation(project(":core:domain"))
     api(project(":libs:ui3-kit"))
     implementation(libs.kotlinx.coroutines.core)
 

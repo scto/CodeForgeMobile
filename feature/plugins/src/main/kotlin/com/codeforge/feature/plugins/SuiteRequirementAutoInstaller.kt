@@ -4,7 +4,6 @@ package com.codeforge.feature.plugins
 import com.codeforge.core.domain.extension.ActiveContributions
 import com.codeforge.core.domain.extension.ContributionRepository
 import com.codeforge.core.domain.extension.PluginSettingsRepository
-import com.codeforge.core.domain.extension.SettingsLayoutType
 import com.codeforge.core.domain.extension.pendingInstallChoices
 import com.codeforge.core.domain.repository.PluginRepository
 import kotlinx.coroutines.CoroutineScope
@@ -21,8 +20,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Sprach-Suiten (`hasSettings.type = languageSuite`) bringen ihren Sprachserver und Formatierer als Voraussetzungen mit.
- * Fehlen sie, installiert die App sie ohne Nachfrage nach – einmal je Plugin und Satz von Voraussetzungen. Schlägt die
+ * Aktive Plugins mit Voraussetzungen (`contributes.requires`: Sprach-Suiten, Sprachserver, Formatierer, Werkzeuge wie
+ * markdownlint, yamllint oder VS Code Import) bekommen fehlende Programme ohne Nachfrage nachinstalliert – auch Plugins,
+ * die vor dieser Automatik installiert wurden. Einmal je Plugin und Satz von Voraussetzungen. Schlägt die
  * Installation fehl (Netz, Paketverwaltung beim Start noch nicht bereit), folgen bis zu [AUTO_RETRY_DELAYS] weitere
  * Versuche im Hintergrund; danach versucht [retryFailed] es frühestens nach [RETRY_AFTER_MILLIS] erneut, wenn die App
  * wieder in den Vordergrund kommt – nie in einer Schleife.
@@ -85,24 +85,23 @@ class SuiteRequirementAutoInstaller @Inject constructor(
     // Je Plugin und Satz aktiver Voraussetzungen einmal: Wechselt der Nutzer den Sprachserver (whenSetting), kommt
     // ein neuer Satz und damit eine neue Installation. Offene Auswahlen (askOnInstall) beantwortet zuerst der Dialog.
     private suspend fun autoInstall(active: ActiveContributions) {
-        val suites = suitePluginIds(active)
+        val plugins = autoInstallPluginIds(active)
             .filter { id -> pendingInstallChoices(settingItems(active, id), pluginSettings.observe(id).value).isEmpty() }
             .filter { id -> attempted.add(id + "|" + active.requires.filter { it.pluginId == id }.joinToString { it.item.name }) }
-        if (suites.isEmpty()) return
+        if (plugins.isEmpty()) return
         val names = pluginRepository.installedPlugins.first().associate { it.id to it.name }
-        installer.installAll(suites.map { it to (names[it] ?: it) })
+        installer.installAll(plugins.map { it to (names[it] ?: it) })
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun triggers(): Flow<ActiveContributions> = contributions.contributions.flatMapLatest { active ->
-        val ids = suitePluginIds(active)
+        val ids = autoInstallPluginIds(active)
         if (ids.isEmpty()) flowOf(active) else combine(ids.map { pluginSettings.observe(it) }) { active }
     }
 
     private fun settingItems(active: ActiveContributions, pluginId: String) =
         active.settings.firstOrNull { it.pluginId == pluginId }?.item?.items.orEmpty()
 
-    /** IDs der aktiven Sprach-Suiten mit Voraussetzungen. */
     internal companion object {
         /** Frühester neuer Versuch nach einem Fehlschlag. */
         const val RETRY_AFTER_MILLIS = 2 * 60 * 1000L
@@ -116,12 +115,8 @@ class SuiteRequirementAutoInstaller @Inject constructor(
         fun retryDue(failedAt: Map<String, Long>, nowMillis: Long): List<String> =
             failedAt.filterValues { nowMillis - it >= RETRY_AFTER_MILLIS }.keys.toList()
 
-        fun suitePluginIds(active: ActiveContributions): List<String> {
-            val withRequires = active.requires.map { it.pluginId }.toSet()
-            return active.settingsLayouts
-                .filter { it.item.type == SettingsLayoutType.LANGUAGE_SUITE && it.pluginId in withRequires }
-                .map { it.pluginId }
-                .distinct()
-        }
+        /** IDs der aktiven Plugins mit Voraussetzungen (Reihenfolge der Beiträge, ohne Doppelte). */
+        fun autoInstallPluginIds(active: ActiveContributions): List<String> =
+            active.requires.map { it.pluginId }.distinct()
     }
 }

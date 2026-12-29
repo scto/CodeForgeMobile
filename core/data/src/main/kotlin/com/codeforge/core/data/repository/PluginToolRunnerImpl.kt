@@ -131,7 +131,7 @@ class PluginToolRunnerImpl internal constructor(
         }
         if (failed.isNotEmpty()) send(ToolRunEvent.Line("Nicht installiert: ${failed.joinToString()}"))
         send(ToolRunEvent.Finished(firstFailure?.exitCode ?: 0, firstFailure?.timedOut ?: false))
-    }.reportedAs(IdeProgressKind.INSTALL, "Install ${requirements.joinToString { it.name }}").flowOn(ioDispatcher)
+    }.reportedAs(IdeProgressKind.INSTALL, requirements.joinToString { it.name }).flowOn(ioDispatcher)
 
     override fun releaseRequirements(pluginId: String): Flow<ToolRunEvent> = channelFlow {
         val active = contributionRepository.contributions.value.requires
@@ -149,7 +149,7 @@ class PluginToolRunnerImpl internal constructor(
         // Ältere Installationen ohne Vermerk: ungenutzte Downloads wie bisher löschen.
         releaseDownloadsNow(pluginId)
         send(ToolRunEvent.Finished(0))
-    }.reportedAs(IdeProgressKind.INSTALL, "Uninstall $pluginId").flowOn(ioDispatcher)
+    }.reportedAs(IdeProgressKind.PLUGIN, "Entferne Voraussetzungen von $pluginId").flowOn(ioDispatcher)
 
     private suspend fun kotlinx.coroutines.channels.ProducerScope<ToolRunEvent>.installOne(r: RequirementContribution): StreamResult {
         if (r.manager == RequirementManager.DOWNLOAD) return StreamResult(downloadAndExtract(r))

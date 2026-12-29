@@ -5,6 +5,11 @@
 package com.codeforge.feature.plugins
 
 import java.io.File
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
+import com.codeforge.core.domain.extension.security.PluginSecurityScanner
+import com.codeforge.core.common.dispatchers.IoDispatcher
 import com.codeforge.core.domain.security.VirusTotalDecision
 import com.codeforge.core.domain.security.VirusTotalRepository
 import com.codeforge.core.domain.security.VirusTotalResult
@@ -58,6 +63,7 @@ class PluginsViewModel @Inject constructor(
     private val requirementInstaller: RequirementInstallCoordinator? = null,
     private val virusTotal: VirusTotalRepository? = null,
     private val workspaceExtensions: WorkspaceExtensionsRepository? = null,
+    @IoDispatcher private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private var settingsJob: Job? = null
@@ -109,6 +115,8 @@ class PluginsViewModel @Inject constructor(
             is PluginsUiEvent.ToggleEnabled -> toggle(event)
             is PluginsUiEvent.Uninstall -> uninstall(event)
             is PluginsUiEvent.InstallFromFile -> install(event)
+            PluginsUiEvent.SecurityScanConfirmed -> confirmScan()
+            PluginsUiEvent.SecurityScanDismissed -> _uiState.update { it.copy(securityScan = null) }
             is PluginsUiEvent.RequirementsClicked -> {
                 val missing = _uiState.value.missingRequirements[event.pluginId].orEmpty()
                 if (missing.isNotEmpty()) _uiState.update { it.copy(requirementDialog = RequirementDialog.Confirm(event.pluginId, missing)) }
@@ -222,7 +230,25 @@ class PluginsViewModel @Inject constructor(
             is VirusTotalDecision.Warn -> _effect.emit(PluginsUiEffect.ShowSnackbar(virusTotalText(decision.result, blocked = false)))
             is VirusTotalDecision.Allow -> Unit
         }
-        pluginRepository.installFromFile(event.archivePath).collect { installEvent ->
+        // Statischer Sicherheits-Scan (DEX-Code und Skripte): Funde zeigt ein Dialog, installiert wird erst nach Bestätigung.
+        val archive = File(event.archivePath)
+        val report = withContext(io) { PluginSecurityScanner.scan(archive) }
+        if (report.findings.isNotEmpty()) {
+            val name = withContext(io) { archiveName(archive) }
+            _uiState.update { it.copy(securityScan = SecurityScanDialog(event.archivePath, name, report)) }
+            return@launch
+        }
+        installArchive(event.archivePath)
+    }
+
+    private fun confirmScan() {
+        val dialog = _uiState.value.securityScan ?: return
+        _uiState.update { it.copy(securityScan = null) }
+        viewModelScope.launch { installArchive(dialog.archivePath) }
+    }
+
+    private suspend fun installArchive(archivePath: String) {
+        pluginRepository.installFromFile(archivePath).collect { installEvent ->
             when (installEvent) {
                 is PluginInstallEvent.Progress ->
                     _uiState.update { it.copy(installProgressPercent = installEvent.percent) }
@@ -355,3 +381,12 @@ internal fun virusTotalText(result: VirusTotalResult, blocked: Boolean): String 
     result is VirusTotalResult.Found -> Res.string(R.string.virustotal_warning, result.stats.detections, result.stats.engines)
     else -> Res.string(R.string.virustotal_blocked_unknown)
 }
+
+// Plugin-Name aus plugin.json im Archiv (für den Scan-Dialog); sonst der Dateiname.
+internal fun archiveName(archive: File): String = runCatching {
+    java.util.zip.ZipFile(archive).use { zip ->
+        val entry = zip.getEntry("plugin.json") ?: return@use null
+        val json = zip.getInputStream(entry).use { it.readBytes().toString(Charsets.UTF_8) }
+        Regex(""""name"\s*:\s*"([^"]+)"""").find(json)?.groupValues?.get(1)
+    }
+}.getOrNull() ?: archive.nameWithoutExtension

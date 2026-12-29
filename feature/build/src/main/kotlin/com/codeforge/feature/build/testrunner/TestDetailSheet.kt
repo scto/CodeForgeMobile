@@ -3,6 +3,8 @@ package com.codeforge.feature.build.testrunner
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
+import com.codeforge.core.domain.runtime.OutputLevel
+import com.codeforge.core.ui.highlightedOutputBlock
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -285,7 +287,7 @@ fun TestDetailSheet(
                             }
                         } else {
                             Text(
-                                text = failure.stackTrace,
+                                text = highlightedOutputBlock(failure.stackTrace),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 fontFamily = FontFamily.Monospace,
                                 modifier = Modifier.padding(4.dp)
@@ -327,7 +329,7 @@ fun TestDetailSheet(
                         if (isStdoutExpanded) {
                             HorizontalDivider()
                             Text(
-                                text = stdoutContent,
+                                text = highlightedOutputBlock(stdoutContent),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 fontFamily = FontFamily.Monospace,
                                 modifier = Modifier.padding(12.dp)
@@ -369,7 +371,7 @@ fun TestDetailSheet(
                         if (isStderrExpanded) {
                             HorizontalDivider()
                             Text(
-                                text = stderrContent,
+                                text = highlightedOutputBlock(stderrContent, OutputLevel.ERROR),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 fontFamily = FontFamily.Monospace,
                                 color = CfColors.error,

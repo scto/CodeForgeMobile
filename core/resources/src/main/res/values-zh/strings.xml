@@ -3885,4 +3885,10 @@
     <string name="updates_prereleases_summary">Also offer pre-releases as app updates. They are newer but less tested.</string>
     <string name="update_prerelease_name">%1$s (pre-release)</string>
     <string name="updates_hint_v2">Lists are shown immediately from files/catalogs and compared online in the background at the chosen interval. App updates offer stable releases; pre-releases only if enabled above.</string>
+    <string name="plugin_scan_title">安全扫描</string>
+    <string name="plugin_scan_intro">%1$s 已在安装前扫描（代码和脚本，未执行任何内容）。请检查结果。</string>
+    <string name="plugin_scan_library_hits">另有 %1$d 处位于内置库（Kotlin、AndroidX、R8）中，通常无害。</string>
+    <string name="plugin_scan_install">安装</string>
+    <string name="plugin_scan_cancel">取消</string>
+    <string name="plugin_scan_danger">包含正规插件很少需要的功能。仅在信任作者时安装。</string>
 </resources>

@@ -3903,4 +3903,10 @@
     <string name="updates_prereleases_summary">Also offer pre-releases as app updates. They are newer but less tested.</string>
     <string name="update_prerelease_name">%1$s (pre-release)</string>
     <string name="updates_hint_v2">Lists are shown immediately from files/catalogs and compared online in the background at the chosen interval. App updates offer stable releases; pre-releases only if enabled above.</string>
+    <string name="plugin_scan_title">Sikkerhedsscanning</string>
+    <string name="plugin_scan_intro">%1$s blev scannet før installationen (kode og scripts, intet blev kørt). Tjek fundene.</string>
+    <string name="plugin_scan_library_hits">%1$d mere i medfølgende biblioteker (Kotlin, AndroidX, R8) – normalt harmløse.</string>
+    <string name="plugin_scan_install">Installer</string>
+    <string name="plugin_scan_cancel">Annuller</string>
+    <string name="plugin_scan_danger">Indeholder funktioner, som seriøse plugins sjældent har brug for. Installer kun, hvis du stoler på udvikleren.</string>
 </resources>

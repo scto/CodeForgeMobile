@@ -18,7 +18,7 @@ class SuiteManifestsAutoInstallTest {
         val files = dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedBy { it.name }
         val parsed = files.map { PluginManifestParser.parse(it.readText()).getOrThrow() to it.parent }
         val active = ActiveContributions.of(parsed)
-        val ids = SuiteRequirementAutoInstaller.suitePluginIds(active).toSet()
+        val ids = SuiteRequirementAutoInstaller.autoInstallPluginIds(active).toSet()
         // Suiten mit eigenem, mitgeliefertem Sprachserver haben nichts nachzuinstallieren.
         val withRequires = parsed.map { it.first }.filter { it.contributes.requires.isNotEmpty() }.map { it.id }.toSet()
         assertEquals(withRequires, ids)

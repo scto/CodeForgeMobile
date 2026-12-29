@@ -89,6 +89,7 @@ fun PluginTypeBadge(type: PluginType, modifier: Modifier = Modifier) {
 @Composable
 fun PluginDialogs(uiState: PluginsUiState, onEvent: (PluginsUiEvent) -> Unit) {
     uiState.requirementDialog?.let { RequirementDialogView(it, onEvent) }
+    uiState.securityScan?.let { SecurityScanDialogView(it, onEvent) }
     uiState.logDialog?.let { PluginLogDialogView(it, onEvent) }
     uiState.settingsSheet?.let { PluginSettingsSheetView(it, onEvent) }
     uiState.detailsSheet?.let { PluginDetailsSheetView(it, onEvent) }

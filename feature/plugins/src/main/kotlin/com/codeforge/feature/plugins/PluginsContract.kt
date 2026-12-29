@@ -42,6 +42,8 @@ data class PluginsUiState(
     val detailsSheet: PluginDetailsSheet? = null,
     /** Für das offene Projekt empfohlene Plugin-IDs; `null` = kein Projekt offen. */
     val projectRecommended: Set<String>? = null,
+    /** Ergebnis des Sicherheits-Scans vor einer Installation aus dem Speicher; `null` = kein offener Dialog. */
+    val securityScan: SecurityScanDialog? = null,
 ) {
     /**
      * Plugins, die nicht in Ordnung sind (roter Marker): fehlende Programme, Inkompatibilität, fehlende Pflicht-
@@ -118,6 +120,12 @@ sealed interface PluginsUiEvent {
     data class Uninstall(val pluginId: String) : PluginsUiEvent
     /** Plugin aus Archiv installieren. */
     data class InstallFromFile(val archivePath: String) : PluginsUiEvent
+
+    /** Sicherheits-Scan gesehen: trotzdem installieren. */
+    data object SecurityScanConfirmed : PluginsUiEvent
+
+    /** Sicherheits-Scan gesehen: nicht installieren. */
+    data object SecurityScanDismissed : PluginsUiEvent
     /** Voraussetzungen anzeigen. */
     data class RequirementsClicked(val pluginId: String) : PluginsUiEvent
     /** Voraussetzungen bestätigt. */
@@ -159,3 +167,7 @@ sealed interface PluginsUiEffect {
     /** Meldung anzeigen. */
     data class ShowSnackbar(val message: String) : PluginsUiEffect
 }
+
+/** Sicherheits-Scan eines Archivs ([archivePath]) vor der Installation mit seinen Funden ([report]). */
+@androidx.compose.runtime.Immutable
+data class SecurityScanDialog(val archivePath: String, val name: String, val report: com.codeforge.core.domain.extension.security.ScanReport)

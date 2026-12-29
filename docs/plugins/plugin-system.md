@@ -51,6 +51,22 @@ flowchart LR
 
 Die Plugin-Ansicht zeigt bei Code-Plugins Signatur (`signer`), Herkunft (`build-info.json`) und alle Berechtigungen.
 
+### Sicherheits-Scan beim Sideload
+
+Vor jeder Installation aus dem Speicher liest die App das Archiv statisch (`PluginSecurityScanner`, `:core:domain`) –
+ohne etwas auszuführen:
+
+| Quelle | Geprüft | Beispiele |
+|---|---|---|
+| DEX-Code (`*.dex`) | aufgerufene APIs je Methode des Plugins | Netzwerk (OkHttp, Ktor, HttpURLConnection, Sockets), Prozesse (`Runtime.exec`, `ProcessBuilder`), nachgeladener Code (`DexClassLoader`), native Bibliotheken, Reflection, `sun.misc.Unsafe`, App-Installation/Geräteverwaltung, Zwischenablage, Standort/Telefon/Konten, Content-Provider, Löschen von Dateien |
+| Skripte (`.py`, `.sh`, `.js` …) | Zeilen | Prozesse, Netzwerk, `curl … \| sh`, `rm -rf` außerhalb des Projekts, `eval`/`exec`, Zugriff auf `/data/data`, `.ssh`, Schlüssel |
+
+Gewichte: **Hinweis** (üblich, z. B. ein Sprachserver lädt Updates), **Warnung** (genauer ansehen: Prozesse, Reflection,
+native Bibliotheken), **Gefahr** (selten legitim: nachgeladener Code, `curl | sh`, App-Installation). Gibt es Funde,
+zeigt ein Dialog sie mit Fundstelle (`Klasse#Methode` bzw. `datei:zeile`); installiert wird erst nach „Installieren“.
+Aufrufe aus mitgelieferten Bibliotheken (Kotlin, kotlinx, AndroidX, R8-Desugaring, OkHttp …) werden nur gezählt – sie
+sagen nichts über das Plugin selbst. Der Scan ergänzt VirusTotal (falls eingeschaltet) und ersetzt keine Code-Prüfung.
+
 ## Beitragsarten (`contributes`)
 
 | Schlüssel | Wirkung | Store-Kategorie |
