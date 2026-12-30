@@ -14,6 +14,8 @@ import com.codeforge.libs.actions.execution.ActionParameters
 import com.codeforge.libs.actions.execution.ActionSource
 import com.codeforge.libs.actions.model.ActionContextId
 import com.codeforge.libs.actions.model.ActionId
+import com.codeforge.libs.actions.model.ActionParameterSchema
+import com.codeforge.libs.actions.model.ActionParameterType
 import com.codeforge.libs.actions.model.ActionRevision
 import com.codeforge.libs.actions.model.ActionTaskId
 import com.codeforge.libs.actions.registry.RegistrySnapshot
@@ -60,17 +62,18 @@ class ActionCommandBridge(
         (registered.keys - wanted.keys).forEach { registered.remove(it)?.dispose() }
         wanted.forEach { (id, def) ->
             registered.remove(id)?.dispose()
-            val info = IdeCommandInfo(id = commandId(id), title = def.title, category = CATEGORY)
-            registered[id] = commands.register(info, IdeCommandHandler { args -> run(id, args) })
+            val argDocs = def.parameterSchema?.fields.orEmpty().associate { it.key to it.type.name.lowercase() }
+            val info = IdeCommandInfo(id = commandId(id), title = def.title, category = CATEGORY, args = argDocs)
+            registered[id] = commands.register(info, IdeCommandHandler { args -> run(id, parameters(def.parameterSchema, args)) })
         }
     }
 
-    private suspend fun run(id: ActionId, args: Map<String, String>): String? {
+    private suspend fun run(id: ActionId, parameters: ActionParameters): String? {
         val request = ActionExecutionRequest(
             actionId = id,
             taskId = ActionTaskId(UUID.randomUUID().toString()),
             context = context(editor()),
-            parameters = ActionParameters(args.mapValues { ActionValue.Text(it.value) }),
+            parameters = parameters,
             source = ActionSource.COMMAND_PALETTE,
         )
         val task = when (val r = runtime.dispatcher.dispatch(request, owner)) {
@@ -107,6 +110,32 @@ class ActionCommandBridge(
 
         /** Befehls-ID einer Aktion. */
         fun commandId(id: ActionId): String = PREFIX + id.value
+
+        /**
+         * Wandelt Befehls-Argumente (Text) in typisierte Parameter nach [schema]; ohne Schema keine Parameter.
+         * Unbekannte Schlüssel entfallen, außer das Schema erlaubt sie (dann als Text).
+         */
+        fun parameters(schema: ActionParameterSchema?, args: Map<String, String>): ActionParameters {
+            if (schema == null) return ActionParameters.Empty
+            val fields = schema.fields.associateBy { it.key }
+            val values = args.mapNotNull { (key, raw) ->
+                val field = fields[key]
+                when {
+                    field != null -> typed(field.type, raw)?.let { key to it }
+                    schema.allowUnknownParameters -> key to ActionValue.Text(raw)
+                    else -> null
+                }
+            }.toMap()
+            return ActionParameters(values, schema.id, schema.version)
+        }
+
+        private fun typed(type: ActionParameterType, raw: String): ActionValue? = when (type) {
+            ActionParameterType.TEXT -> ActionValue.Text(raw)
+            ActionParameterType.BOOLEAN -> raw.toBooleanStrictOrNull()?.let(ActionValue::Flag)
+            ActionParameterType.INTEGER -> raw.trim().toLongOrNull()?.let(ActionValue::Integer)
+            ActionParameterType.DECIMAL -> raw.trim().toDoubleOrNull()?.takeIf { it.isFinite() }?.let(ActionValue::Decimal)
+            ActionParameterType.TEXT_LIST -> ActionValue.Text(raw)
+        }
 
         /** Ergebnis als Text für den Aufrufer (Palette zeigt es als Meldung); Fehler werfen. */
         fun describe(result: ActionResult): String? = when (result) {
