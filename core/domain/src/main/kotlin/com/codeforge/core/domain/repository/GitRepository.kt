@@ -173,6 +173,12 @@ interface GitRepository {
      */
     suspend fun push(repoPath: String): Result<Unit>
 
+    /** Push mit [options] (Remote wählen, force-with-lease, Tags, Upstream setzen). */
+    suspend fun push(repoPath: String, options: com.codeforge.core.domain.model.GitPushOptions): Result<Unit> = push(repoPath)
+
+    /** Holt alle Remotes (`git fetch --all --prune`). */
+    suspend fun fetchAll(repoPath: String): Result<Unit> = fetch(repoPath)
+
     /**
      * Listet die konfigurierten Remotes.
      * @param repoPath Wurzelverzeichnis des Git-Repositories.

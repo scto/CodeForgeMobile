@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Git über SSH** – Remotes wie `git@github.com:…` oder `ssh://…` funktionieren jetzt (JGit mit Apache MINA sshd):
+  Schlüssel und `known_hosts` liegen in `~/.ssh` der App-Umgebung (dieselben wie für `git`/`ssh` im Terminal), neue
+  Hosts werden beim ersten Kontakt übernommen, geänderte Hostschlüssel abgelehnt. Git-Menü → „SSH-Schlüssel“ zeigt
+  den öffentlichen Schlüssel zum Kopieren oder erzeugt ein Ed25519-Paar. Dazu „Push mit Optionen“ (Remote wählen,
+  force-with-lease, Tags, Upstream setzen) und „Alle Remotes holen“.
+  / Git over SSH with key management, push options (force-with-lease, remote, tags, upstream) and fetch all.
 - **Git: Dateien im Index verwalten** – „Nicht mehr verfolgen“ (`git rm --cached`) und „Aus dem Repository löschen“
   (`git rm`) je Datei, „Unversionierte Dateien aufräumen“ (`git clean`) mit Vorschau, Auswahl, Ordnern und optional
   ignorierten Dateien. Umbenennen im Dateibaum zieht versionierte Dateien im Index nach (`git mv`, Modus bleibt);

@@ -132,3 +132,15 @@ data class GitCredentialInfo(val host: String, val username: String)
 
 /** Zugangsdaten für einen HTTPS-Host: Nutzername und Token (Geheimnis). */
 data class GitCredential(val host: String, val username: String, val token: String)
+
+/**
+ * Optionen für Push: Ziel-[remote] (`null` = Upstream bzw. `origin`), [forceWithLease] (überschreibt den Remote-Branch
+ * nur, wenn er noch auf dem zuletzt geholten Stand steht), [includeTags] (alle Tags mitsenden) und [setUpstream]
+ * (Upstream auf den gewählten Remote setzen).
+ */
+data class GitPushOptions(
+    val remote: String? = null,
+    val forceWithLease: Boolean = false,
+    val includeTags: Boolean = false,
+    val setUpstream: Boolean = false,
+)

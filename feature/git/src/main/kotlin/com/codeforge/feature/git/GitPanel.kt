@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -219,6 +220,23 @@ private fun GitTopBar(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSe
                     text = { Text(stringRes(R.string.common_aktualisieren)) },
                     leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                     onClick = { menu = false; onEvent(GitUiEvent.Refresh) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_push_optionen)) },
+                    leadingIcon = { Icon(Icons.Filled.CloudUpload, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.PushOptionsRequested) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_alle_remotes_holen)) },
+                    leadingIcon = { Icon(Icons.Filled.Sync, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.FetchAllClicked) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_ssh_schluessel)) },
+                    leadingIcon = { Icon(Icons.Filled.Key, null) },
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenSshKey)) },
                 )
                 DropdownMenuItem(
                     text = { Text(stringRes(R.string.git_aufraeumen)) },

@@ -4085,4 +4085,26 @@
     <string name="filetree_git_ignorieren">Git: Zu .gitignore hinzufügen</string>
     <string name="filetree_git_erledigt">Git: erledigt</string>
     <string name="filetree_git_mv_vermerkt">Umbenennung in Git vorgemerkt (git mv)</string>
+    <string name="data_ssh_schluessel_existiert">Ein SSH-Schlüssel id_ed25519 existiert bereits.</string>
+    <string name="git_url_https_oder_ssh">URL (HTTPS oder SSH)</string>
+    <string name="git_https_oder_ssh_hinweis">HTTPS nutzt das Token aus den Git-Einstellungen; SSH (git@host:pfad) den Schlüssel in ~/.ssh (Git-Menü → SSH-Schlüssel).</string>
+    <string name="git_push_optionen">Push mit Optionen …</string>
+    <string name="git_push_ziel_remote">Remote</string>
+    <string name="git_force_with_lease">Force with lease</string>
+    <string name="git_force_with_lease_hinweis">Überschreibt den Remote-Branch nur, wenn er noch auf dem zuletzt geholten Stand ist (sicher nach Rebase/Amend).</string>
+    <string name="git_tags_mitsenden">Alle Tags mitsenden</string>
+    <string name="git_upstream_setzen">Als Upstream setzen</string>
+    <string name="git_alle_remotes_holen">Alle Remotes holen</string>
+    <string name="git_ssh_schluessel">SSH-Schlüssel</string>
+    <string name="git_ssh_kein_schluessel">Noch kein SSH-Schlüssel</string>
+    <string name="git_ssh_kein_schluessel_text">Einen Ed25519-Schlüssel erzeugen und den öffentlichen Schlüssel bei GitHub/GitLab eintragen (Settings → SSH keys). git und ssh im Terminal nutzen denselben Schlüssel.</string>
+    <string name="git_ssh_kommentar">Kommentar (meist die E-Mail)</string>
+    <string name="git_ssh_erzeugen">Schlüssel erzeugen</string>
+    <string name="git_ssh_neu_erzeugen">Schlüssel ersetzen</string>
+    <string name="git_ssh_neu_erzeugen_hinweis">Ersetzen sperrt alle Dienste aus, die nur den alten Schlüssel kennen.</string>
+    <string name="git_ssh_oeffentlich">Öffentlicher Schlüssel</string>
+    <string name="git_ssh_kopiert">Öffentlicher Schlüssel kopiert</string>
+    <string name="git_ssh_erzeugt">SSH-Schlüssel erzeugt</string>
+    <string name="git_ssh_ordner">Ordner: %1$s</string>
+    <string name="git_kopieren">Kopieren</string>
 </resources>

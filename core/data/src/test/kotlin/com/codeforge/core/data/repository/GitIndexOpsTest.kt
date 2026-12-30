@@ -62,7 +62,7 @@ class GitIndexOpsTest {
     }
 
     @Test
-    fun moveAfterExternalRenameOnlyUpdatesIndex() {
+    fun moveAfterRenameUpdatesIndex() {
         File(dir, "keep.txt").renameTo(File(dir, "kept.txt"))
         assertEquals(1, GitIndexOps.move(git, "keep.txt", "kept.txt"))
         val status = git.status().call()
@@ -84,7 +84,7 @@ class GitIndexOpsTest {
     }
 
     @Test
-    fun cleanOnlyDeletesChosenPreviewEntries() {
+    fun cleanDeletesChosenEntries() {
         File(dir, "junk.tmp").writeText("x")
         File(dir, "out/gen.txt").apply { parentFile.mkdirs(); writeText("g") }
         val preview = GitIndexOps.cleanPreview(git, directories = true, ignored = false)

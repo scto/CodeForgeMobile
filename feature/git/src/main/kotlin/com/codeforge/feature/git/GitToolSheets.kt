@@ -21,6 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -62,12 +64,14 @@ internal fun GitToolSheet(tool: GitToolState, busy: Boolean, onAction: (GitToolA
 @Composable
 private fun toolTitle(tool: GitToolState): String = when (tool) {
     is GitToolState.Clean -> stringRes(R.string.git_aufraeumen_titel)
+    is GitToolState.SshKey -> stringRes(R.string.git_ssh_schluessel)
 }
 
 @Composable
 private fun ColumnScope.ToolBody(tool: GitToolState, busy: Boolean, onAction: (GitToolAction) -> Unit) {
     when (tool) {
         is GitToolState.Clean -> CleanBody(tool, busy, onAction)
+        is GitToolState.SshKey -> SshKeyBody(tool, busy, onAction)
     }
 }
 
@@ -121,5 +125,49 @@ internal fun CheckRow(path: String, checked: Boolean, onToggle: () -> Unit) {
     ) {
         Checkbox(checked, onCheckedChange = null, modifier = Modifier.padding(horizontal = CfSpace.M))
         Text(path, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun SshKeyBody(tool: GitToolState.SshKey, busy: Boolean, onAction: (GitToolAction) -> Unit) {
+    val clipboard = com.codeforge.core.ui.rememberTextClipboard()
+    var comment by androidx.compose.runtime.saveable.rememberSaveable(tool.defaultComment) { androidx.compose.runtime.mutableStateOf(tool.defaultComment) }
+    var confirmReplace by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(CfSpace.L), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(CfSpace.M)) {
+        Text(stringRes(R.string.git_ssh_ordner, tool.directory), style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary)
+        val key = tool.publicKey
+        if (key == null) {
+            Text(stringRes(R.string.git_ssh_kein_schluessel), style = MaterialTheme.typography.titleSmall)
+            Text(stringRes(R.string.git_ssh_kein_schluessel_text), style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+        } else {
+            Text(stringRes(R.string.git_ssh_oeffentlich), style = MaterialTheme.typography.titleSmall)
+            Surface(color = CfColors.canvas, shape = MaterialTheme.shapes.small) {
+                Text(key, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(CfSpace.M))
+            }
+            CfPrimaryButton(stringRes(R.string.git_kopieren), { clipboard.copy(key) })
+        }
+        androidx.compose.material3.OutlinedTextField(
+            value = comment,
+            onValueChange = { comment = it },
+            label = { Text(stringRes(R.string.git_ssh_kommentar)) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (key == null) {
+            CfPrimaryButton(stringRes(R.string.git_ssh_erzeugen), { onAction(GitToolAction.SshGenerate(comment, overwrite = false)) }, enabled = !busy)
+        } else {
+            CfSecondaryButton(stringRes(R.string.git_ssh_neu_erzeugen), { confirmReplace = true }, enabled = !busy)
+        }
+    }
+    if (confirmReplace) {
+        com.codeforge.ui3.CfDialog(
+            title = stringRes(R.string.git_ssh_neu_erzeugen),
+            confirmLabel = stringRes(R.string.git_ssh_neu_erzeugen),
+            onConfirm = { confirmReplace = false; onAction(GitToolAction.SshGenerate(comment, overwrite = true)) },
+            onDismiss = { confirmReplace = false },
+            dismissLabel = stringRes(R.string.common_abbrechen),
+            destructive = true,
+        ) { Text(stringRes(R.string.git_ssh_neu_erzeugen_hinweis), color = CfColors.textSecondary) }
     }
 }

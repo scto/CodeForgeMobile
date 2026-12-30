@@ -24,6 +24,15 @@ sealed interface GitToolState {
         override val isLoading: Boolean = true,
         override val error: String? = null,
     ) : GitToolState
+
+    /** SSH-Schlüssel anzeigen bzw. erzeugen. */
+    data class SshKey(
+        val directory: String = "",
+        val publicKey: String? = null,
+        val defaultComment: String = "",
+        override val isLoading: Boolean = true,
+        override val error: String? = null,
+    ) : GitToolState
 }
 
 /** Aktionen innerhalb der Werkzeug-Ansichten. */
@@ -45,4 +54,10 @@ sealed interface GitToolAction {
 
     /** Aufräumen: gewählte Einträge löschen. */
     data object CleanConfirm : GitToolAction
+
+    /** SSH-Schlüssel öffnen. */
+    data object OpenSshKey : GitToolAction
+
+    /** SSH-Schlüssel erzeugen ([overwrite] ersetzt einen vorhandenen). */
+    data class SshGenerate(val comment: String, val overwrite: Boolean) : GitToolAction
 }

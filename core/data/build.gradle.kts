@@ -25,6 +25,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     implementation(libs.jgit)
+    implementation(libs.jgit.ssh.apache)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.core.ktx)
 

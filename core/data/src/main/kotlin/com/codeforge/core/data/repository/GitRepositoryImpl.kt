@@ -72,6 +72,7 @@ import org.eclipse.jgit.transport.RefSpec
 import org.eclipse.jgit.transport.RemoteRefUpdate
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
 import org.eclipse.jgit.treewalk.filter.PathFilter
+import com.codeforge.core.data.repository.GitSsh.configure
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
@@ -82,6 +83,7 @@ import javax.inject.Singleton
 class GitRepositoryImpl @Inject constructor(
     private val settings: GitSettingsRepository,
     private val safeDirectory: GitSafeDirectoryRepository,
+    private val sshKeys: com.codeforge.core.domain.repository.GitSshKeyRepository? = null,
 ) : GitRepository {
 
     // ---------------------------------------------------------------- Infrastruktur
@@ -134,6 +136,10 @@ class GitRepositoryImpl @Inject constructor(
         return UsernamePasswordCredentialsProvider(cred.username, cred.token)
     }
 
+    // `~/.ssh` für SSH-Remotes, sonst `null` (HTTPS braucht keine Sitzungsfabrik).
+    private fun sshDirFor(url: String?): File? =
+        if (GitSsh.isSshUrl(url)) sshKeys?.sshDirectory()?.let(::File) else null
+
     private fun remoteName(repo: Repository, branch: String?): String =
         (branch?.let { repo.config.getString("branch", it, "remote") } ?: "origin").ifBlank { "origin" }
 
@@ -173,7 +179,7 @@ class GitRepositoryImpl @Inject constructor(
                     .setProgressMonitor(monitor)
                     .setCloneSubmodules(options.submodules)
                     .apply { options.branch?.trim()?.takeIf { it.isNotEmpty() }?.let { setBranch("refs/heads/$it") } }
-                    .apply { if (creds != null) setCredentialsProvider(creds) }
+                    .configure(creds, sshDirFor(url))
                     .call()
                     .close()
             }.onSuccess {
@@ -196,7 +202,7 @@ class GitRepositoryImpl @Inject constructor(
         try {
             val creds = provider(url)
             val refs = Git.lsRemoteRepository().setRemote(url)
-                .apply { if (creds != null) setCredentialsProvider(creds) }
+                .configure(creds, sshDirFor(url))
                 .callAsMap()
             Result.success(remoteBranchesOf(refs))
         } catch (t: Throwable) {
@@ -534,7 +540,7 @@ class GitRepositoryImpl @Inject constructor(
         val remote = remoteName(repo, repo.branch)
         val url = remoteUrl(repo, remote) ?: error(Res.string(R.string.data_kein_remote_konfiguriert, remote))
         val creds = provider(url)
-        git.fetch().setRemote(remote).setRemoveDeletedRefs(true).apply { if (creds != null) setCredentialsProvider(creds) }.call()
+        git.fetch().setRemote(remote).setRemoveDeletedRefs(true).configure(creds, sshDirFor(url)).call()
         return remote
     }
 
@@ -560,23 +566,41 @@ class GitRepositoryImpl @Inject constructor(
         else mergeRef(git, tracking, "Merge branch '${mergeRef}' of ${remote}")
     }
 
-    override suspend fun push(repoPath: String): Result<Unit> = git(repoPath) { git ->
+    override suspend fun push(repoPath: String): Result<Unit> = push(repoPath, com.codeforge.core.domain.model.GitPushOptions())
+
+    override suspend fun push(repoPath: String, options: com.codeforge.core.domain.model.GitPushOptions): Result<Unit> = git(repoPath) { git ->
         val repo = git.repository
         check(repo.fullBranch?.startsWith(Constants.R_HEADS) == true) { "Kein Branch ausgecheckt (loser HEAD)." }
         val branch = repo.branch
-        val remote = remoteName(repo, branch)
+        val remote = options.remote?.takeIf { it.isNotBlank() } ?: remoteName(repo, branch)
         val url = remoteUrl(repo, remote) ?: error(Res.string(R.string.data_kein_remote_konfiguriert_git_panel, remote))
         val creds = provider(url)
-        val results = git.push().setRemote(remote)
-            .setRefSpecs(RefSpec("${Constants.R_HEADS}$branch:${Constants.R_HEADS}$branch"))
-            .apply { if (creds != null) setCredentialsProvider(creds) }
-            .call()
-        checkPushResults(results)
+        val ref = "${Constants.R_HEADS}$branch"
+        val cmd = git.push().setRemote(remote)
+            .setRefSpecs(RefSpec((if (options.forceWithLease) "+" else "") + "$ref:$ref"))
+            .configure(creds, sshDirFor(url))
+        if (options.forceWithLease) {
+            // Erwarteter Remote-Stand = zuletzt geholter Tracking-Branch; fehlt er, darf der Branch dort nicht existieren.
+            val expected = repo.findRef("${Constants.R_REMOTES}$remote/$branch")?.objectId ?: ObjectId.zeroId()
+            cmd.setRefLeaseSpecs(org.eclipse.jgit.transport.RefLeaseSpec(ref, expected.name))
+        }
+        if (options.includeTags) cmd.setPushTags()
+        checkPushResults(cmd.call())
         val cfg = repo.config
-        if (cfg.getString("branch", branch, "remote") == null) {
+        if (options.setUpstream || cfg.getString("branch", branch, "remote") == null) {
             cfg.setString("branch", branch, "remote", remote)
-            cfg.setString("branch", branch, "merge", "${Constants.R_HEADS}$branch")
+            cfg.setString("branch", branch, "merge", ref)
             cfg.save()
+        }
+        Unit
+    }
+
+    override suspend fun fetchAll(repoPath: String): Result<Unit> = git(repoPath) { git ->
+        val repo = git.repository
+        check(repo.remoteNames.isNotEmpty()) { Res.string(R.string.data_kein_remote_konfiguriert, Constants.DEFAULT_REMOTE_NAME) }
+        for (remote in repo.remoteNames.sorted()) {
+            val url = remoteUrl(repo, remote)
+            git.fetch().setRemote(remote).setRemoveDeletedRefs(true).configure(provider(url), sshDirFor(url)).call()
         }
         Unit
     }
@@ -678,10 +702,11 @@ class GitRepositoryImpl @Inject constructor(
             ?: error(Res.string(R.string.data_unbekannter_remote_in, remoteBranch))
         val branch = remoteBranch.removePrefix("$remote/")
         require(branch.isNotBlank() && branch != "HEAD") { Res.string(R.string.data_ungueltiger_branch) }
-        val creds = provider(remoteUrl(repo, remote))
+        val url = remoteUrl(repo, remote)
+        val creds = provider(url)
         val results = git.push().setRemote(remote)
             .setRefSpecs(RefSpec(":${Constants.R_HEADS}$branch"))
-            .apply { if (creds != null) setCredentialsProvider(creds) }
+            .configure(creds, sshDirFor(url))
             .call()
         checkPushResults(results)
         Unit
@@ -834,7 +859,7 @@ class GitRepositoryImpl @Inject constructor(
         val creds = provider(url)
         val results = git.push().setRemote(remote)
             .setRefSpecs(RefSpec("${Constants.R_TAGS}$name:${Constants.R_TAGS}$name"))
-            .apply { if (creds != null) setCredentialsProvider(creds) }
+            .configure(creds, sshDirFor(url))
             .call()
         checkPushResults(results)
         Unit

@@ -2,6 +2,7 @@
 package com.codeforge.feature.git
 
 import com.codeforge.core.domain.repository.GitRepository
+import com.codeforge.core.domain.repository.GitSshKeyRepository
 import com.codeforge.core.resources.R
 import com.codeforge.core.resources.Res
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,12 @@ internal interface GitToolsHost {
 }
 
 /** Logik der Git-Werkzeuge; hält das [GitViewModel] schlank. */
-internal class GitToolsController(private val git: GitRepository, private val host: GitToolsHost) {
+internal class GitToolsController(
+    private val git: GitRepository,
+    private val host: GitToolsHost,
+    private val sshKeys: GitSshKeyRepository? = null,
+    private val identityEmail: suspend () -> String = { "" },
+) {
 
     /** Verarbeitet eine Werkzeug-Aktion. */
     fun handle(action: GitToolAction) {
@@ -44,6 +50,35 @@ internal class GitToolsController(private val git: GitRepository, private val ho
             }
             is GitToolAction.CleanSelectAll -> updateClean { c -> c.copy(selected = if (action.all) c.entries.toSet() else emptySet()) }
             GitToolAction.CleanConfirm -> confirmClean()
+            GitToolAction.OpenSshKey -> loadSshKey()
+            is GitToolAction.SshGenerate -> generateSshKey(action.comment, action.overwrite)
+        }
+    }
+
+    private fun loadSshKey() {
+        val keys = sshKeys ?: return
+        host.updateTool { GitToolState.SshKey() }
+        host.scope.launch {
+            val key = keys.publicKey()
+            val comment = identityEmail()
+            host.updateTool { t ->
+                (t as? GitToolState.SshKey)?.copy(
+                    directory = keys.sshDirectory(),
+                    publicKey = key.getOrNull()?.text,
+                    defaultComment = comment,
+                    isLoading = false,
+                    error = key.exceptionOrNull()?.message,
+                ) ?: t
+            }
+        }
+    }
+
+    private fun generateSshKey(comment: String, overwrite: Boolean) {
+        val keys = sshKeys ?: return
+        host.runOp(Res.string(R.string.git_ssh_erzeugen), success = Res.string(R.string.git_ssh_erzeugt)) {
+            keys.generateKey(comment, overwrite).onSuccess { key ->
+                host.updateTool { t -> (t as? GitToolState.SshKey)?.copy(publicKey = key.text) ?: t }
+            }
         }
     }
 

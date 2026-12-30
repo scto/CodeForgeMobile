@@ -42,6 +42,7 @@ class GitViewModel @Inject constructor(
     private val pluginEvents: com.codeforge.core.domain.extension.PluginEventSink = com.codeforge.core.domain.extension.NoOpPluginEventSink,
     // Workspace mit mehreren Ordnern: jedes Git-Repository darin ist auswählbar (wie die Quellcodeverwaltung in VS Code).
     private val sessions: com.codeforge.core.domain.workspace.WorkspaceSessionRepository? = null,
+    private val sshKeys: com.codeforge.core.domain.repository.GitSshKeyRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GitUiState())
@@ -63,6 +64,8 @@ class GitViewModel @Inject constructor(
                 this@GitViewModel.op(label, success, touchesFiles, block)
             override suspend fun snack(message: String) = this@GitViewModel.snack(message)
         },
+        sshKeys = sshKeys,
+        identityEmail = { gitSettings.currentIdentity().email },
     )
 
     private var initializedFor: String? = null
@@ -148,6 +151,12 @@ class GitViewModel @Inject constructor(
                 ) { git.remove(repoPath(), event.paths, event.cached) }
             }
             is GitUiEvent.Tool -> tools.handle(event.action)
+            GitUiEvent.PushOptionsRequested -> _uiState.update { it.copy(dialog = GitDialog.PushOptions) }
+            is GitUiEvent.PushWithOptions -> {
+                dismiss()
+                op(Res.string(R.string.git_op_push), success = Res.string(R.string.git_push_erfolgreich)) { git.push(repoPath(), event.options) }
+            }
+            GitUiEvent.FetchAllClicked -> op(Res.string(R.string.git_op_fetch), success = Res.string(R.string.git_fetch_erfolgreich)) { git.fetchAll(repoPath()) }
 
             is GitUiEvent.OpenConflict -> openConflict(event.path)
             GitUiEvent.CloseConflict -> _uiState.update { it.copy(conflict = null) }

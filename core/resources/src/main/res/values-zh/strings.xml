@@ -3927,4 +3927,26 @@
     <string name="filetree_git_ignorieren">Git: Add to .gitignore</string>
     <string name="filetree_git_erledigt">Git: done</string>
     <string name="filetree_git_mv_vermerkt">Rename staged in Git (git mv)</string>
+    <string name="data_ssh_schluessel_existiert">An SSH key id_ed25519 already exists.</string>
+    <string name="git_url_https_oder_ssh">URL (HTTPS or SSH)</string>
+    <string name="git_https_oder_ssh_hinweis">HTTPS uses the token from the Git settings; SSH (git@host:path) uses the key in ~/.ssh (Git menu → SSH key).</string>
+    <string name="git_push_optionen">Push with options…</string>
+    <string name="git_push_ziel_remote">Remote</string>
+    <string name="git_force_with_lease">Force with lease</string>
+    <string name="git_force_with_lease_hinweis">Overwrites the remote branch only if it is still at the last fetched state (safe after rebase/amend).</string>
+    <string name="git_tags_mitsenden">Push all tags</string>
+    <string name="git_upstream_setzen">Set as upstream</string>
+    <string name="git_alle_remotes_holen">Fetch all remotes</string>
+    <string name="git_ssh_schluessel">SSH key</string>
+    <string name="git_ssh_kein_schluessel">No SSH key yet</string>
+    <string name="git_ssh_kein_schluessel_text">Create an Ed25519 key and add the public key to GitHub/GitLab (Settings → SSH keys). Terminal git and ssh use the same key.</string>
+    <string name="git_ssh_kommentar">Comment (usually your e-mail)</string>
+    <string name="git_ssh_erzeugen">Create key</string>
+    <string name="git_ssh_neu_erzeugen">Replace key</string>
+    <string name="git_ssh_neu_erzeugen_hinweis">Replacing the key locks out every service that only knows the old one.</string>
+    <string name="git_ssh_oeffentlich">Public key</string>
+    <string name="git_ssh_kopiert">Public key copied</string>
+    <string name="git_ssh_erzeugt">SSH key created</string>
+    <string name="git_ssh_ordner">Folder: %1$s</string>
+    <string name="git_kopieren">Copy</string>
 </resources>

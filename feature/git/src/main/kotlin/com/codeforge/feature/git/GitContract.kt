@@ -125,6 +125,8 @@ sealed interface GitDialog {
     data class RemoveRemote(val name: String) : GitDialog
     /** Verwerfen bestätigen. */
     data class Discard(val paths: List<String>) : GitDialog
+    /** Push mit Optionen (Remote, force-with-lease, Tags, Upstream). */
+    data object PushOptions : GitDialog
     /** `git rm` bzw. `git rm --cached` ([cached]) bestätigen. */
     data class Remove(val paths: List<String>, val cached: Boolean) : GitDialog
     /** Remote-URL setzen. */
@@ -264,6 +266,13 @@ sealed interface GitUiEvent {
     data class RemoveRequested(val paths: List<String>, val cached: Boolean) : GitUiEvent
     /** `git rm` ausführen. */
     data class RemoveConfirmed(val paths: List<String>, val cached: Boolean) : GitUiEvent
+
+    /** Push-Optionen anzeigen. */
+    data object PushOptionsRequested : GitUiEvent
+    /** Push mit den gewählten Optionen. */
+    data class PushWithOptions(val options: com.codeforge.core.domain.model.GitPushOptions) : GitUiEvent
+    /** Alle Remotes holen. */
+    data object FetchAllClicked : GitUiEvent
 
     /** Aktion eines Git-Werkzeugs (siehe [GitToolAction]). */
     data class Tool(val action: GitToolAction) : GitUiEvent

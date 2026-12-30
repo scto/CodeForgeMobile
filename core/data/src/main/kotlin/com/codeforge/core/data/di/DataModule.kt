@@ -99,6 +99,13 @@ abstract class DataModule {
         impl: GitRepositoryImpl
     ): GitRepository
 
+    /** Bindet: SSH-Schlüssel für Git. */
+    @Binds
+    @Singleton
+    abstract fun bindGitSshKeyRepository(
+        impl: com.codeforge.core.data.repository.GitSshKeyRepositoryImpl
+    ): com.codeforge.core.domain.repository.GitSshKeyRepository
+
     /** Bindet: Git-Einstellungen. */
     @Binds
     @Singleton

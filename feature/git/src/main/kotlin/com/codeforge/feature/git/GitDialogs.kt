@@ -99,6 +99,7 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
         }
 
         is GitDialog.Remove -> RemoveDialog(dialog, onEvent, dismiss)
+        GitDialog.PushOptions -> PushOptionsDialog(state, onEvent, dismiss)
 
         GitDialog.ConfirmAbortMerge -> CfDialog(
             title = stringRes(R.string.git_vorgang_abbrechen),
@@ -279,8 +280,8 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(name, { name = it }, label = { Text(stringRes(R.string.common_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(url, { url = it }, label = { Text(stringRes(R.string.git_url_https)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        Text(stringRes(R.string.git_nur_https_mit_token_wird), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                        OutlinedTextField(url, { url = it }, label = { Text(stringRes(R.string.git_url_https_oder_ssh)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        Text(stringRes(R.string.git_https_oder_ssh_hinweis), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
                     }
                 },
                 confirmButton = { TextButton(onClick = { onEvent(GitUiEvent.SetRemoteConfirmed(name, url)) }, enabled = name.isNotBlank() && url.isNotBlank()) { Text(stringRes(R.string.common_speichern)) } },
@@ -316,5 +317,34 @@ private fun RemoveDialog(dialog: GitDialog.Remove, onEvent: (GitUiEvent) -> Unit
             stringRes(if (dialog.cached) R.string.git_untrack_frage else R.string.git_rm_frage, name),
             color = CfColors.textSecondary,
         )
+    }
+}
+
+@Composable
+private fun PushOptionsDialog(state: GitUiState, onEvent: (GitUiEvent) -> Unit, dismiss: () -> Unit) {
+    val upstreamRemote = state.status?.upstream?.substringBefore('/')
+    var remote by remember { mutableStateOf(upstreamRemote ?: state.remotes.firstOrNull()?.name ?: "origin") }
+    var lease by remember { mutableStateOf(false) }
+    var tags by remember { mutableStateOf(false) }
+    var upstream by remember { mutableStateOf(upstreamRemote == null) }
+    CfDialog(
+        title = stringRes(R.string.git_push_optionen),
+        confirmLabel = stringRes(R.string.git_push),
+        onConfirm = {
+            onEvent(GitUiEvent.PushWithOptions(com.codeforge.core.domain.model.GitPushOptions(remote, lease, tags, upstream)))
+        },
+        onDismiss = dismiss,
+        dismissLabel = stringRes(R.string.common_abbrechen),
+        destructive = lease,
+    ) {
+        Column {
+            Text(stringRes(R.string.git_push_ziel_remote), style = MaterialTheme.typography.labelMedium, color = CfColors.textSecondary)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.remotes.forEach { r -> com.codeforge.ui3.CfChip(r.name, selected = r.name == remote, onClick = { remote = r.name }) }
+            }
+            com.codeforge.ui3.CfSwitchRow(stringRes(R.string.git_force_with_lease), lease, { lease = it }, subtitle = stringRes(R.string.git_force_with_lease_hinweis))
+            com.codeforge.ui3.CfSwitchRow(stringRes(R.string.git_tags_mitsenden), tags, { tags = it })
+            com.codeforge.ui3.CfSwitchRow(stringRes(R.string.git_upstream_setzen), upstream, { upstream = it })
+        }
     }
 }
