@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.projectsettings.projectinfo
 
+import com.codeforge.core.common.text.ByteSizes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -339,9 +340,4 @@ internal fun compact(value: Long, locale: Locale = Locale.getDefault()): String 
     else -> String.format(locale, "%.1fM", value / 1_000_000.0)
 }
 
-internal fun formatBytes(bytes: Long, locale: Locale = Locale.getDefault()): String = when {
-    bytes < 1024 -> "$bytes B"
-    bytes < 1024L * 1024 -> String.format(locale, "%.1f KiB", bytes / 1024.0)
-    bytes < 1024L * 1024 * 1024 -> String.format(locale, "%.1f MiB", bytes / (1024.0 * 1024))
-    else -> String.format(locale, "%.2f GiB", bytes / (1024.0 * 1024 * 1024))
-}
+internal fun formatBytes(bytes: Long, locale: Locale = Locale.getDefault()): String = ByteSizes.format(bytes, locale)

@@ -4,6 +4,7 @@
  */
 package com.codeforge.libs.gradle_tooling_bridge
 
+import com.codeforge.core.common.text.Shell
 import java.io.File
 
 /**
@@ -15,7 +16,6 @@ object FlutterCommand {
     private const val CREATE_ARGS = ".codeforge/flutter-create"
     private val ASSEMBLE = Regex("""^(?::app)?:?assemble([A-Z]\w*)$""")
     private val BUILD_TYPES = listOf("Debug", "Release", "Profile")
-    private val SAFE_ARG = Regex("""[A-Za-z0-9._=:/@+-]+""")
     private val ORG = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*""")
     private val DART_NAME = Regex("""[a-z][a-z0-9_]*""")
 
@@ -148,5 +148,5 @@ object FlutterCommand {
         }.joinToString(" ") { (key, value) -> "$key $value" }
     }
 
-    private fun quote(s: String): String = if (SAFE_ARG.matches(s)) s else "'" + s.replace("'", "'\\''") + "'"
+    private fun quote(s: String): String = Shell.quoteIfNeeded(s)
 }

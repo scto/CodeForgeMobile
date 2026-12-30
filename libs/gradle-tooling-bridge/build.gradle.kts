@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":core:resources"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(project(":core:domain"))
+    implementation(project(":core:common"))
 
     implementation(project(":libs:terminal-engine"))
     implementation(libs.hilt.android)

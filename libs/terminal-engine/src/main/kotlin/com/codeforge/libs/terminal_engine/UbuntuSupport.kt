@@ -4,6 +4,7 @@
  */
 package com.codeforge.libs.terminal_engine
 
+import com.codeforge.core.common.io.Sha256Utils
 import android.os.Build
 import android.system.Os
 import java.io.File
@@ -13,7 +14,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
 import org.apache.commons.compress.archivers.ar.ArArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
@@ -88,18 +88,7 @@ internal fun pickUbuntuBase(sums: String, ubuntuArch: String): Pair<String, Stri
 }
 
 /** SHA-256 einer Datei (hex, klein). */
-internal fun sha256(file: File): String {
-    val md = MessageDigest.getInstance("SHA-256")
-    file.inputStream().use { input ->
-        val buf = ByteArray(1 shl 16)
-        while (true) {
-            val n = input.read(buf)
-            if (n < 0) break
-            md.update(buf, 0, n)
-        }
-    }
-    return md.digest().joinToString("") { "%02x".format(it) }
-}
+internal fun sha256(file: File): String = Sha256Utils.calculateSha256(file)
 
 /** Zählt gelesene Bytes (Fortschritt beim Entpacken). */
 internal class CountingStream(input: InputStream) : FilterInputStream(input) {

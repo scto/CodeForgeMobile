@@ -12,9 +12,9 @@
  */
 package com.codeforge.core.domain.extension
 
+import com.codeforge.core.common.io.Sha256Utils
 import java.io.File
 import java.security.KeyFactory
-import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
@@ -90,6 +90,5 @@ object PluginSignatures {
     private fun decode(b64: String): ByteArray = runCatching { Base64.getDecoder().decode(b64.trim()) }.getOrNull()
         ?: throw SecurityException("signature.json: ungültiges Base64")
 
-    private fun sha256Hex(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    private fun sha256Hex(bytes: ByteArray): String = Sha256Utils.calculateSha256(bytes)
 }

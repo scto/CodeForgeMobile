@@ -1,6 +1,7 @@
 // Modul: :libs:plugin-impl
 package com.codeforge.libs.plugin_impl.ide
 
+import com.codeforge.core.common.text.Shell
 import com.codeforge.core.domain.config.IdeConfigRepository
 import com.codeforge.core.domain.config.JsoncEdit
 import com.codeforge.core.domain.config.VsCodeWorkspace
@@ -61,7 +62,7 @@ internal class WorkspaceCommands(
         }
         add(info("cfm.workspace.terminal", "Workspace: Terminal in Ordner öffnen", mapOf(PATH to "Ordner (leer = Hauptordner)"))) { a ->
             val dir = a[PATH]?.trim()?.takeIf { it.isNotEmpty() }?.let(::resolvePath) ?: root()
-            host.navigator.navigate(IdeNavTarget.Terminal("cd '" + dir.replace("'", "'\\''") + "'"))
+            host.navigator.navigate(IdeNavTarget.Terminal("cd " + Shell.quote(dir)))
             null
         }
         add(info("cfm.workspace.saveAs", "Workspace: speichern unter … (Workspace-Datei)", mapOf(NAME to "Name oder Pfad (.cfm-workspace)"))) { a ->

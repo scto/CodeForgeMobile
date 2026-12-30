@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.settings.packages
 
+import com.codeforge.core.common.text.ByteSizes
 import com.codeforge.core.domain.repository.LinuxDistro
 import androidx.compose.runtime.Immutable
 import com.codeforge.core.domain.model.AptPackage
@@ -101,9 +102,4 @@ fun filterPackages(packages: List<AptPackage>, query: String, filter: PackageFil
 }
 
 /** Größe in KiB als lesbarer Text (`812 KiB`, `12,4 MiB`, `1,2 GiB`); 0 = unbekannt → leer. */
-fun formatSizeKib(kib: Long, locale: Locale = Locale.getDefault()): String = when {
-    kib <= 0L -> ""
-    kib < 1024L -> "$kib KiB"
-    kib < 1024L * 1024L -> String.format(locale, "%.1f MiB", kib / 1024.0)
-    else -> String.format(locale, "%.1f GiB", kib / (1024.0 * 1024.0))
-}
+fun formatSizeKib(kib: Long, locale: Locale = Locale.getDefault()): String = ByteSizes.formatKib(kib, locale)

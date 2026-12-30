@@ -37,6 +37,7 @@ class IdeBuiltinCommands @Inject constructor(
     private val workbench: WorkbenchBridge,
     private val sessions: com.codeforge.core.domain.workspace.WorkspaceSessionRepository,
     private val trust: com.codeforge.core.domain.workspace.WorkspaceTrustRepository,
+    private val actionBridge: ActionCommandBridge,
 ) {
     private val installed = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -44,6 +45,7 @@ class IdeBuiltinCommands @Inject constructor(
     /** Meldet die Befehle einmalig an. */
     fun install() {
         if (!installed.compareAndSet(false, true)) return
+        actionBridge.start()
         registerGit()
         registerNavigation()
         registerOther()

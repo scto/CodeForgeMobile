@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.agent
 
+import com.codeforge.core.common.text.Shell
 import com.codeforge.core.domain.runtime.LinuxProcess
 import com.codeforge.libs.mcp.McpProcessLauncher
 import com.codeforge.libs.terminal_engine.TermuxEnvironment
@@ -23,5 +24,5 @@ object TermuxMcpLauncher : McpProcessLauncher {
     }
 
     /** Einfache Anführungszeichen-Quotierung für die Shell. */
-    internal fun shellQuote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
+    internal fun shellQuote(s: String): String = Shell.quote(s)
 }

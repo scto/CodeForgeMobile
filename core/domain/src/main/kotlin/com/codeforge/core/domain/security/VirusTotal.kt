@@ -1,8 +1,8 @@
 // Modul: :core:domain
 package com.codeforge.core.domain.security
 
+import com.codeforge.core.common.io.Sha256Utils
 import java.io.File
-import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
@@ -164,18 +164,7 @@ interface VirusTotalRepository {
 }
 
 /** SHA-256 einer Datei als Hex (klein). */
-fun File.sha256Hex(): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    inputStream().use { input ->
-        val buffer = ByteArray(BUFFER)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            digest.update(buffer, 0, read)
-        }
-    }
-    return digest.digest().joinToString("") { "%02x".format(it) }
-}
+fun File.sha256Hex(): String = Sha256Utils.calculateSha256(this)
 
 /** Prüft [file] vor der Installation; ohne aktive Prüfung wird die Datei nicht gelesen. */
 suspend fun VirusTotalRepository.checkDownload(file: File): VirusTotalDecision {
@@ -185,4 +174,3 @@ suspend fun VirusTotalRepository.checkDownload(file: File): VirusTotalDecision {
     return VirusTotalPolicy.decide(current, lookup(sha))
 }
 
-private const val BUFFER = 64 * 1024

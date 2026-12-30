@@ -54,3 +54,4 @@ plugins/tools/suites/build/
 
 # Gebaute Code-Plugins (./gradlew :plugins:code:packageAll)
 plugins/code/out/
+plugins/examples/out/

@@ -82,6 +82,7 @@ include(
     ":libs:dependency-updater-api",
     ":libs:dependency-updater-impl",
     ":libs:code-tools",
+    ":libs:actions-core",
     ":libs:hardcoded-strings",
     ":libs:agent",
     ":libs:mcp",

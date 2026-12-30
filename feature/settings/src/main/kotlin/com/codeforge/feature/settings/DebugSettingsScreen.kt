@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.settings
 
+import com.codeforge.core.common.text.ByteSizes
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.CardDefaults
@@ -292,11 +293,7 @@ private fun StoreCodePluginsCard(enabled: Boolean, onChange: (Boolean) -> Unit, 
 }
 
 /** Formatiert eine Größe in Bytes lesbar. */
-internal fun formatSize(bytes: Long): String = when {
-    bytes < 1024 -> "$bytes B"
-    bytes < 1024 * 1024 -> "%.1f KiB".format(bytes / 1024.0)
-    else -> "%.1f MiB".format(bytes / (1024.0 * 1024.0))
-}
+internal fun formatSize(bytes: Long): String = ByteSizes.format(bytes)
 
 // Startet die App neu (Launcher-Activity als neue Aufgabe), damit der Start das Onboarding-Flag frisch liest.
 private fun Context.restartApp() {

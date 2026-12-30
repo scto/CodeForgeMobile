@@ -16,6 +16,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(project(":core:domain"))
+    implementation(project(":core:common"))
+    api(project(":libs:actions-core"))
     // API 5: freigegebene App-Einstellungen (IdeSettingsAccessImpl)
     implementation(project(":core:datastore"))
     // API 5: Dateibaum/Editor über Dateiänderungen informieren

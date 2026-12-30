@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.settings.storage
 
+import com.codeforge.core.common.text.ByteSizes
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -161,16 +162,5 @@ class StorageViewModel @Inject constructor(
     }
 }
 
-/** Lesbare Größe (B, KB, MB, GB). */
-fun formatBytes(bytes: Long): String {
-    val units = listOf("B", "KB", "MB", "GB", "TB")
-    var value = bytes.toDouble()
-    var unit = 0
-    while (value >= KILO && unit < units.lastIndex) {
-        value /= KILO
-        unit++
-    }
-    return if (unit == 0) "$bytes B" else String.format(java.util.Locale.getDefault(), "%.1f %s", value, units[unit])
-}
-
-private const val KILO = 1024.0
+/** Lesbare Größe (B, KiB, MiB, GiB). */
+fun formatBytes(bytes: Long): String = ByteSizes.format(bytes)

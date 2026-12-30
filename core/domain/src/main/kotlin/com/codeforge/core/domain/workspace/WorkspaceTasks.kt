@@ -4,6 +4,7 @@
  */
 package com.codeforge.core.domain.workspace
 
+import com.codeforge.core.common.text.Shell
 import com.codeforge.core.domain.config.IdeConfigParser
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -127,11 +128,10 @@ object WorkspaceTasks {
 
     /** Shell-Zeile für das Terminal: in den Arbeitsordner wechseln, Umgebung setzen, Befehl ausführen. */
     fun shellLine(cwd: String, env: Map<String, String>, command: String): String {
-        val exports = env.entries.joinToString("") { (k, v) -> "export $k=${quote(v)}; " }
-        return "cd ${quote(cwd)} && $exports$command"
+        val exports = env.entries.joinToString("") { (k, v) -> "export $k=${Shell.quote(v)}; " }
+        return "cd ${Shell.quote(cwd)} && $exports$command"
     }
 
-    private fun quote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
     private fun task(e: JsonElement, folder: String, primary: String, source: String): WorkspaceTask? {
         val o = e as? JsonObject ?: return null

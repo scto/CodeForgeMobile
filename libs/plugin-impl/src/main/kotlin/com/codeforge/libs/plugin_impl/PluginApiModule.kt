@@ -89,6 +89,24 @@ abstract class PluginApiModule {
         fun provideIdeCommands(): com.codeforge.core.domain.extension.ide.IdeCommandRegistry =
             com.codeforge.core.domain.extension.ide.IdeCommandRegistryImpl()
 
+        /** Aktions-System (`:libs:actions-core`): Registry, Dispatcher, Tasks, Aktionsbäume, Tastenkürzel. */
+        @dagger.Provides
+        @Singleton
+        fun provideActionRuntime(): com.codeforge.libs.actions.runtime.ActionRuntime =
+            com.codeforge.libs.actions.runtime.ActionRuntime(
+                com.codeforge.libs.actions.execution.ActionExecutionDispatchers(main = kotlinx.coroutines.Dispatchers.Main),
+            )
+
+        /** Spiegelt die Aktionen des Runtime als Befehle `action.<id>` ins Befehlsverzeichnis. */
+        @dagger.Provides
+        @Singleton
+        fun provideActionCommandBridge(
+            runtime: com.codeforge.libs.actions.runtime.ActionRuntime,
+            commands: com.codeforge.core.domain.extension.ide.IdeCommandRegistry,
+            editor: com.codeforge.core.domain.extension.ide.IdeEditorBridge,
+        ): com.codeforge.libs.plugin_impl.ide.ActionCommandBridge =
+            com.codeforge.libs.plugin_impl.ide.ActionCommandBridge(runtime, commands) { editor.snapshot.value }
+
         /** API 5: Ereignisbus. */
         @dagger.Provides
         @Singleton

@@ -4,6 +4,7 @@
  */
 package com.codeforge.feature.composepreview
 
+import com.codeforge.core.common.io.Sha256Utils
 import android.content.Context
 import com.codeforge.core.domain.repository.CompilerRuntimeProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -11,7 +12,6 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
-import java.security.MessageDigest
 import java.util.zip.ZipFile
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -399,16 +399,6 @@ class CompilerRuntimeProviderImpl internal constructor(
             return token.lowercase()
         }
 
-        internal fun sha256Hex(file: File): String {
-            val digest = MessageDigest.getInstance("SHA-256")
-            file.inputStream().buffered().use { input ->
-                val buf = ByteArray(8192)
-                var n: Int
-                while (input.read(buf).also { n = it } != -1) {
-                    digest.update(buf, 0, n)
-                }
-            }
-            return digest.digest().joinToString("") { "%02x".format(it) }
-        }
+        internal fun sha256Hex(file: File): String = Sha256Utils.calculateSha256(file)
     }
 }

@@ -1,0 +1,572 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>AlsoCouldBeApply:ActionDispatcherTest.kt:ActionDispatcherTest$also</ID>
+    <ID>AlsoCouldBeApply:ScreenNavigatorTest.kt:ScreenNavigatorTest$also</ID>
+    <ID>BracesOnIfStatements:ActionDispatcher.kt:ActionDispatcher$if</ID>
+    <ID>BracesOnIfStatements:ActionRuntime.kt:ActionRuntime$if</ID>
+    <ID>BracesOnIfStatements:ActionTreeResolver.kt:ActionTreeResolver$else</ID>
+    <ID>BracesOnIfStatements:ActionTreeResolver.kt:ActionTreeResolver$if</ID>
+    <ID>BracesOnIfStatements:ScreenNavigator.kt:ScreenNavigator$else</ID>
+    <ID>BracesOnIfStatements:ShortcutRegistry.kt:ShortcutRegistry$else</ID>
+    <ID>BracesOnIfStatements:ShortcutRegistry.kt:ShortcutRegistry$if</ID>
+    <ID>BracesOnWhenStatements:ActionDispatcher.kt:ActionDispatcher$when</ID>
+    <ID>BracesOnWhenStatements:ActionDispatcherTest.kt:ActionDispatcherTest$when</ID>
+    <ID>BracesOnWhenStatements:ActionTaskAggregate.kt:ActionTaskAggregate.Companion$when</ID>
+    <ID>BracesOnWhenStatements:ActionTreeResolver.kt:ActionTreeResolver$when</ID>
+    <ID>BracesOnWhenStatements:ScreenNavigator.kt:ScreenNavigator$when</ID>
+    <ID>CascadingCallWrapping:ActionRecommender.kt:ActionRecommendationResolver$explanation</ID>
+    <ID>CascadingCallWrapping:ShortcutRegistry.kt:ShortcutRegistrySnapshot$thenBy { it.commandId.value }</ID>
+    <ID>ClassOrdering:DestinationDefinition.kt:DestinationId$override fun toString: String</ID>
+    <ID>ClassOrdering:NavigationHost.kt:NavigationHostId$override fun toString: String</ID>
+    <ID>ClassOrdering:NavigationHost.kt:ScreenEntryId$override fun toString: String</ID>
+    <ID>CognitiveComplexMethod:ActionDispatcher.kt:ActionDispatcher$private fun startTask</ID>
+    <ID>CognitiveComplexMethod:ActionRecommender.kt:SemanticActionRecommender$override suspend fun recommend: List&lt;ActionRecommendation></ID>
+    <ID>CognitiveComplexMethod:ActionSearchEngine.kt:ActionSearchEngine$private fun fuzzyMatch: FuzzyMatch?</ID>
+    <ID>CognitiveComplexMethod:ActionTaskRegistry.kt:ActionTaskRegistry$internal fun admit: ActionTaskAdmission</ID>
+    <ID>CognitiveComplexMethod:ActionTreeResolver.kt:ActionTreeResolver$private fun collectDiagnostics: List&lt;ActionTreeNodeDiagnostic></ID>
+    <ID>CognitiveComplexMethod:ActionTreeResolver.kt:ActionTreeResolver$private fun resolveNodes: List&lt;ResolvedActionTreeNode></ID>
+    <ID>CognitiveComplexMethod:ActionTreeResolver.kt:ActionTreeResolver$private suspend fun resolveDynamicGroups: DynamicResolution</ID>
+    <ID>CognitiveComplexMethod:ScreenNavigator.kt:ScreenNavigator$suspend fun navigate: NavigationResult</ID>
+    <ID>CognitiveComplexMethod:ScreenNavigator.kt:ScreenNavigator$suspend fun restore: NavigationResult</ID>
+    <ID>CollapsibleIfStatements:ActionSearchEngine.kt:ActionSearchEngine$if (separator || camelBoundary || acronymBoundary) { if (start >= 0) { words += value.substring(start, index) to start start = -1 } }</ID>
+    <ID>ComplexCondition:ActionTreeResolver.kt:ActionTreeResolver$canCache &amp;&amp; !captureDiagnostics &amp;&amp; snapshot.failures.isEmpty() &amp;&amp; snapshot.dynamicFailures.isEmpty()</ID>
+    <ID>CyclomaticComplexMethod:ActionDispatcher.kt:ActionDispatcher$private fun startTask</ID>
+    <ID>CyclomaticComplexMethod:ActionRecommender.kt:SemanticActionRecommender$override suspend fun recommend: List&lt;ActionRecommendation></ID>
+    <ID>CyclomaticComplexMethod:ActionSearchEngine.kt:ActionSearchEngine$private fun fuzzyMatch: FuzzyMatch?</ID>
+    <ID>CyclomaticComplexMethod:ActionTreeResolver.kt:ActionTreeResolver$private fun resolveNodes: List&lt;ResolvedActionTreeNode></ID>
+    <ID>CyclomaticComplexMethod:ActionTreeResolver.kt:ActionTreeResolver$private suspend fun resolveDynamicGroups: DynamicResolution</ID>
+    <ID>CyclomaticComplexMethod:ActionTreeResolver.kt:ActionTreeResolver$suspend fun resolveNextPage: ActionDynamicGroupPageSnapshot</ID>
+    <ID>CyclomaticComplexMethod:ScreenNavigator.kt:ScreenNavigator$suspend fun navigate: NavigationResult</ID>
+    <ID>CyclomaticComplexMethod:ScreenNavigator.kt:ScreenNavigator$suspend fun restore: NavigationResult</ID>
+    <ID>DataClassContainsFunctions:ActionExecutionPolicy.kt:ActionExecutionDispatchers$internal fun resolve: CoroutineDispatcher</ID>
+    <ID>DataClassContainsFunctions:ActionPresentationTokens.kt:ActionMotionTokens$fun reducedMotion: ActionMotionTokens</ID>
+    <ID>DataClassContainsFunctions:ActionPresentationTokens.kt:ActionPresentationOverride$fun applyTo: ActionStyleTokens</ID>
+    <ID>DocumentationOverPrivateFunction:ScreenNavigator.kt:ScreenNavigator$private suspend fun closeRange: CloseRangeResult</ID>
+    <ID>ExpressionBodySyntax:ActionSearchEngine.kt:ActionSearchEngine$return ActionSearchIndex(documents.map { document -> IndexedActionSearchDocument(document, fieldsFor(document)) })</ID>
+    <ID>FunctionNameMaxLength:ActionCommandPaletteShortcutTest.kt:ActionCommandPaletteShortcutTest$@Test fun defaultBindingNeverOverwritesAnExistingShortcut</ID>
+    <ID>FunctionNameMaxLength:ActionCommandPaletteShortcutTest.kt:ActionCommandPaletteShortcutTest$@Test fun defaultBindingRegistersCtrlShiftPAtGlobalScope</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test fun collapsedSelectionIsRepresentedWithoutSelectedTextPayload</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test fun contextDefensivelyCopiesAttributesAndTextLists</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test fun selectionRetainsCanonicalLongByteOffsetsAndDirection</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test fun semanticSlotsAreTypedImmutableAndBoundToTheDocument</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun documentSnapshotRejectsZeroLogicalLines</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun selectionMustMatchDocumentIdentity</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun selectionMustMatchDocumentVersion</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun selectionMustNotExceedDocumentByteLength</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun selectionRequiresDocumentSnapshot</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun semanticDiagnosticRangeMustFitDocument</ID>
+    <ID>FunctionNameMaxLength:ActionContextTest.kt:ActionContextTest$@Test(expected = IllegalArgumentException::class) fun semanticSelectionRangeMustMatchDocumentVersion</ID>
+    <ID>FunctionNameMaxLength:ActionDefinitionShortcutMetadataTest.kt:ActionDefinitionShortcutMetadataTest$@Test fun actionDefinitionOrdersShortcutAlternativesAndEnforcesCapability</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun activeTaskCapacityRejectsOverflowAndReleasesSlotsOnCompletion</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun disabledActionIsRejectedBeforeExecute</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun dispatchAppliesSchemaDefaultsBeforeHandlerExecution</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun dropRejectsAnInvocationWhileOneIsActive</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun explicitCancellationRetainsItsDomainReason</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun handlerExceptionBecomesTypedFailure</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun hiddenActionIsRejectedBeforeExecute</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun invalidParametersAreRejectedBeforeTaskAdmission</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun joinReturnsTheExistingInvocation</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun limitedParallelismNeverExceedsConfiguredConcurrentExecutionCount</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun ownerCloseCancelsRunningTaskWithOwnerReason</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun parentJobCancellationIsReportedAsOwnerClosure</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun progressAwareHandlerUpdatesTaskState</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun queueKeepsWaitingTasksQueuedAndExecutesInOrder</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun rejectsParametersWhenActionHasNoDeclaredSchema</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun rejectsSchemaTaggedParametersWhenActionHasNoSchema</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun replaceCancelsPreviousInvocationBeforeStartingNewOne</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun serialAndQueuePoliciesRemainIndependentAcrossContexts</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun successfulExecutionPublishesTerminalState</ID>
+    <ID>FunctionNameMaxLength:ActionDispatcherTest.kt:ActionDispatcherTest$@Test fun timeoutProducesTimeoutCancellationResult</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupRegistryTest.kt:ActionDynamicGroupRegistryTest$@Test fun duplicateRegistrationAndWritesAfterCloseAreRejected</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupRegistryTest.kt:ActionDynamicGroupRegistryTest$@Test fun registrationPublishesImmutableVersionedSnapshots</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupRegistryTest.kt:ActionDynamicGroupRegistryTest$@Test fun staleRegistrationCannotRemoveNewProviderGeneration</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun cachesProviderPagesAndResolvedTreeOnlyWhenEveryDependencyOptsIn</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun emptyFirstPageRemainsVisibleWhenItHasAContinuation</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun isolatesDynamicProviderFailureFromStaticActions</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun rejectsContinuationAfterContextRevisionChanges</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun rejectsOversizedAndDuplicateProviderPagesWithoutCorruptingOtherGroups</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun resolvesFirstPageAndLoadsNextPageAgainstSameSnapshots</ID>
+    <ID>FunctionNameMaxLength:ActionDynamicGroupResolverTest.kt:ActionDynamicGroupResolverTest$@Test fun revisionSafeContinuationPageCacheDoesNotCacheDynamicHandlers</ID>
+    <ID>FunctionNameMaxLength:ActionParameterSchemaTest.kt:ActionParameterSchemaTest$@Test fun appliesDefaultsAndValidatesRequiredTypedValues</ID>
+    <ID>FunctionNameMaxLength:ActionParameterSchemaTest.kt:ActionParameterSchemaTest$@Test fun rejectsDuplicateFieldsAndInvalidDefaultTypes</ID>
+    <ID>FunctionNameMaxLength:ActionParameterSchemaTest.kt:ActionParameterSchemaTest$@Test fun rejectsMissingRequiredUnknownAndWronglyTypedParameters</ID>
+    <ID>FunctionNameMaxLength:ActionParameterSchemaTest.kt:ActionParameterSchemaTest$@Test fun rejectsPayloadsCreatedForStaleSchemaVersions</ID>
+    <ID>FunctionNameMaxLength:ActionParameterSchemaTest.kt:ActionParameterSchemaTest$@Test fun supportsExplicitExtensionParametersOnlyWhenDeclared</ID>
+    <ID>FunctionNameMaxLength:ActionPresentationTokensTest.kt:ActionPresentationTokensTest$@Test fun invalidTouchTargetAndTypographyValuesAreRejected</ID>
+    <ID>FunctionNameMaxLength:ActionPresentationTokensTest.kt:ActionPresentationTokensTest$@Test fun reducedMotionRemovesAllTimeBasedTransitions</ID>
+    <ID>FunctionNameMaxLength:ActionPresentationTokensTest.kt:ActionPresentationTokensTest$@Test fun resolvesDefaultSurfaceThenComponentThenActionOverride</ID>
+    <ID>FunctionNameMaxLength:ActionPresentationTokensTest.kt:ActionPresentationTokensTest$@Test fun tokenMapsAreDefensivelyCopiedAndImmutable</ID>
+    <ID>FunctionNameMaxLength:ActionProviderRegistryTest.kt:ActionProviderRegistryTest$@Test fun duplicateProviderRegistrationDoesNotChangeActionRegistry</ID>
+    <ID>FunctionNameMaxLength:ActionProviderRegistryTest.kt:ActionProviderRegistryTest$@Test fun providerCannotRegisterActionsOwnedByAnotherProvider</ID>
+    <ID>FunctionNameMaxLength:ActionProviderRegistryTest.kt:ActionProviderRegistryTest$@Test fun providerRegistrationInstallsAllActionsAndCloseRemovesOnlyItsActions</ID>
+    <ID>FunctionNameMaxLength:ActionProviderRegistryTest.kt:ActionProviderRegistryTest$@Test fun unloadingProviderCancelsItsActiveTasks</ID>
+    <ID>FunctionNameMaxLength:ActionRecommendationResolverTest.kt:ActionRecommendationResolverTest$@Test fun duplicateRecommenderIdsAreRejected</ID>
+    <ID>FunctionNameMaxLength:ActionRecommendationResolverTest.kt:ActionRecommendationResolverTest$@Test fun mergesRecommendationsByBestScoreAndDropsUnknownActionIds</ID>
+    <ID>FunctionNameMaxLength:ActionRecommendationResolverTest.kt:ActionRecommendationResolverTest$@Test fun semanticBaselinePromotesQuickFixWhenDiagnosticSlotIsPresent</ID>
+    <ID>FunctionNameMaxLength:ActionRecommendationResolverTest.kt:ActionRecommendationResolverTest$@Test fun timedOutRecommenderIsReportedWithoutFailingOtherRecommendations</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun actionStateCannotBePublishedForAnUnregisteredAction</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun closeIsIdempotentAndRejectsNewRegistrations</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun explicitProviderRemovalClearsProviderActionState</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun providerRegistrationAndRemovalAreOwnedByRuntime</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun resolvesAgainstThePublishedActionRegistrySnapshot</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun resolvesDynamicGroupContinuationThroughRuntimeOwnedProviderSnapshot</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun shortcutRegistrationIsBoundToRegisteredActionsAndRuntimeLifetime</ID>
+    <ID>FunctionNameMaxLength:ActionRuntimeTest.kt:ActionRuntimeTest$@Test fun staleProviderLeaseCannotClearStateOwnedByANewerRegistration</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun aliasesTagsAndCategoryPathAreSearchable</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun camelCaseAndPartialTermsUseFuzzyMatching</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun disabledCommandMetadataDoesNotChangeSearchIndexing</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun explicitPinyinInitialsAreSearchableWithoutProvider</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun filtersCanMatchScopeAndCategoryTogether</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun historyFrequencyAndRecencyInfluenceRanking</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun historyStoreIsBoundedAndRecordsFrequency</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun injectedPinyinInitialsAreSearchable</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun preparedIndexReusesPinyinConversionAcrossKeystrokes</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun repeatedActionIdsCanBeIndexedAtDifferentTreePlacements</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun scopeFilterHonorsShortcutScopeAncestry</ID>
+    <ID>FunctionNameMaxLength:ActionSearchEngineTest.kt:ActionSearchEngineTest$@Test fun subtitleDescriptionAndStableActionIdAreSearchable</ID>
+    <ID>FunctionNameMaxLength:ActionTaskAggregateTest.kt:ActionTaskAggregateTest$@Test fun activeTaskWithoutProgressMakesAggregateIndeterminate</ID>
+    <ID>FunctionNameMaxLength:ActionTaskAggregateTest.kt:ActionTaskAggregateTest$@Test fun allTerminalTasksProduceCompleteWorkProgressWithoutHidingFailures</ID>
+    <ID>FunctionNameMaxLength:ActionTaskAggregateTest.kt:ActionTaskAggregateTest$@Test fun computesWeightedProgressAcrossQueuedRunningAndTerminalTasks</ID>
+    <ID>FunctionNameMaxLength:ActionTaskAggregateTest.kt:ActionTaskAggregateTest$@Test fun duplicateTaskIdsAreRejectedRatherThanDoubleCounted</ID>
+    <ID>FunctionNameMaxLength:ActionTaskAggregateTest.kt:ActionTaskAggregateTest$@Test fun emptyAggregateIsExplicitAndDoesNotPretendToHaveProgress</ID>
+    <ID>FunctionNameMaxLength:ActionTaskRegistryTest.kt:ActionTaskRegistryTest$@Test fun capacityRejectionDoesNotRetainTaskOrConsumeItsIdentity</ID>
+    <ID>FunctionNameMaxLength:ActionTaskRegistryTest.kt:ActionTaskRegistryTest$@Test fun replacementKeepsActiveCountConsistentWhenSupersededTasksFinishLater</ID>
+    <ID>FunctionNameMaxLength:ActionTaskRegistryTest.kt:ActionTaskRegistryTest$@Test fun terminalHistoryIsBoundedWithoutEvictingActiveTasks</ID>
+    <ID>FunctionNameMaxLength:ActionTaskTest.kt:ActionTaskTest$@Test fun awaitResumesOnlyAfterTerminalStateHasBeenPublished</ID>
+    <ID>FunctionNameMaxLength:ActionTaskTest.kt:ActionTaskTest$@Test fun cancellationAfterCompletionReturnsFalse</ID>
+    <ID>FunctionNameMaxLength:ActionTaskTest.kt:ActionTaskTest$@Test fun cancellationRequestedBeforeJobAttachmentIsRetainedAndApplied</ID>
+    <ID>FunctionNameMaxLength:ActionTaskTest.kt:ActionTaskTest$@Test fun progressUpdatesAfterCompletionAreIgnored</ID>
+    <ID>FunctionNameMaxLength:ActionTaskTest.kt:ActionTaskTest$@Test fun taskRecordsQueueStartAndCompletionBoundaries</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun cacheRequiresExplicitContextRevisionPolicyAndUsesAllRevisionDimensions</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun diagnosticCaptureBypassesNormalTreeCache</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun diagnosticCaptureRetainsHiddenDisabledAndParentSuppressedNodes</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun dynamicProviderCachePolicyParticipatesInCacheSafety</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun failedEvaluationHidesOnlyTheFailedActionAndReportsDiagnostic</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun handlersWithoutExplicitCachePolicyAreAlwaysEvaluated</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun hiddenActionsAreRemovedAndEmptyGroupsFollowVisibilityPolicy</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun missingDynamicProviderIsIsolatedAndReported</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun neverVisibleGroupsDoNotEvaluateTheirActions</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun recursiveDynamicGroupsAreRejectedWithoutUnboundedExpansion</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun rejectsTreesBeyondTheSupportedNestingDepth</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun resolvesActionsInStableOrderAndEvaluatesDuplicateActionIdsOnce</ID>
+    <ID>FunctionNameMaxLength:ActionTreeResolverTest.kt:ActionTreeResolverTest$@Test fun resolvesDynamicGroupPageAndPublishesContinuation</ID>
+    <ID>FunctionNameMaxLength:DefaultActionRegistryTest.kt:DefaultActionRegistryTest$@Test fun batchRegistrationPublishesOneSnapshotAndRejectsPartialDuplicateBatch</ID>
+    <ID>FunctionNameMaxLength:DefaultActionRegistryTest.kt:DefaultActionRegistryTest$@Test fun closeIsIdempotentAndRejectsWrites</ID>
+    <ID>FunctionNameMaxLength:DefaultActionRegistryTest.kt:DefaultActionRegistryTest$@Test fun concurrentRegistrationsPublishCompleteSnapshots</ID>
+    <ID>FunctionNameMaxLength:DefaultActionRegistryTest.kt:DefaultActionRegistryTest$@Test fun queryUsesMetadataAndStableOrdering</ID>
+    <ID>FunctionNameMaxLength:DefaultActionRegistryTest.kt:DefaultActionRegistryTest$@Test fun rejectsDuplicateIdsUnlessReplacementIsExplicit</ID>
+    <ID>FunctionNameMaxLength:DefaultActionRegistryTest.kt:DefaultActionRegistryTest$@Test fun staleRegistrationCannotRemoveReplacement</ID>
+    <ID>FunctionNameMaxLength:DefaultActionStateStoreTest.kt:DefaultActionStateStoreTest$@Test fun contextRemovalDoesNotAffectOtherSessions</ID>
+    <ID>FunctionNameMaxLength:DefaultActionStateStoreTest.kt:DefaultActionStateStoreTest$@Test fun identicalWritesDoNotAdvanceSnapshotVersion</ID>
+    <ID>FunctionNameMaxLength:DefaultActionStateStoreTest.kt:DefaultActionStateStoreTest$@Test fun isolatesSameActionAcrossIndependentContexts</ID>
+    <ID>FunctionNameMaxLength:DefaultActionStateStoreTest.kt:DefaultActionStateStoreTest$@Test fun olderContextRevisionCannotOverwriteNewerEvaluation</ID>
+    <ID>FunctionNameMaxLength:DefaultActionStateStoreTest.kt:DefaultActionStateStoreTest$@Test fun removalIsIdempotentAndActionRemovalIsGlobalAcrossContexts</ID>
+    <ID>FunctionNameMaxLength:DestinationRegistryTest.kt:DestinationRegistryTest$@Test fun destinationArgumentsValidateRequiredTypesAndDefaults</ID>
+    <ID>FunctionNameMaxLength:DestinationRegistryTest.kt:DestinationRegistryTest$@Test fun duplicateInBatchDoesNotPartiallyMutateRegistry</ID>
+    <ID>FunctionNameMaxLength:DestinationRegistryTest.kt:DestinationRegistryTest$@Test fun registrationIsAtomicAndPublishesOneVersion</ID>
+    <ID>FunctionNameMaxLength:DestinationRegistryTest.kt:DestinationRegistryTest$@Test fun registryCloseRejectsFurtherMutation</ID>
+    <ID>FunctionNameMaxLength:DestinationRegistryTest.kt:DestinationRegistryTest$@Test fun staleRegistrationCannotRemoveReplacement</ID>
+    <ID>FunctionNameMaxLength:EditorActionTreesTest.kt:EditorActionTreesTest$@Test fun commandPaletteContainsAllBuiltInEditorActions</ID>
+    <ID>FunctionNameMaxLength:EditorActionTreesTest.kt:EditorActionTreesTest$@Test fun contextMenuContainsSelectionAndClipboardActionsInStableGroups</ID>
+    <ID>FunctionNameMaxLength:EditorActionTreesTest.kt:EditorActionTreesTest$@Test fun eachTreeHasStableIdentityAndGloballyUniqueNodeIds</ID>
+    <ID>FunctionNameMaxLength:EditorActionTreesTest.kt:EditorActionTreesTest$@Test fun selectionToolbarContainsOnlyClipboardActionsInDisplayOrder</ID>
+    <ID>FunctionNameMaxLength:EditorHistoryActionProviderTest.kt:EditorHistoryActionProviderTest$@Test fun actionMismatchIsRejectedBeforeGatewayExecution</ID>
+    <ID>FunctionNameMaxLength:EditorHistoryActionProviderTest.kt:EditorHistoryActionProviderTest$@Test fun availabilityReflectsAuthoritativeHistorySnapshot</ID>
+    <ID>FunctionNameMaxLength:EditorHistoryActionProviderTest.kt:EditorHistoryActionProviderTest$@Test fun executionDelegatesExactHistoryOperationAndContext</ID>
+    <ID>FunctionNameMaxLength:EditorHistoryActionProviderTest.kt:EditorHistoryActionProviderTest$@Test fun providerPublishesStableUndoRedoDefinitions</ID>
+    <ID>FunctionNameMaxLength:EditorHistoryActionProviderTest.kt:EditorHistoryActionProviderTest$@Test fun unavailableEditorHidesHistoryActionsAndDoesNotPermitExecution</ID>
+    <ID>FunctionNameMaxLength:EditorHistoryActionProviderTest.kt:EditorHistoryActionProviderTest$@Test(expected = CancellationException::class) fun cancellationPropagatesUnchanged: Unit</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun clearSelectionIsVisibleOnlyWhenSelectionExists</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun clearSelectionRemainsAvailableWhenHostAllowsSelectionChanges</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun emptyDocumentDisablesSelectAllWithReason</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun executeDelegatesOperationAndPreservesHostResult</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun mismatchedActionIdIsRejectedBeforeHostInvocation</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun missingEditorSessionNeverCallsGateway</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun providerPublishesStableDefinitionsInDeterministicOrder</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun selectAllIsEnabledOnlyForNonEmptyPartiallySelectedEditableSelectionSurface</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun selectAllReportsCheckedAndDisabledWhenWholeDocumentIsAlreadySelected</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test fun selectionCannotBeChangedWhenHostDisallowsIt</ID>
+    <ID>FunctionNameMaxLength:EditorSelectionActionProviderTest.kt:EditorSelectionActionProviderTest$@Test(expected = CancellationException::class) fun cancellationPropagatesUnchanged: Unit</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test fun copyAvailabilityTracksHostSnapshotAndContextRevision</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test fun editableActionsRemainVisibleButDisabledWhenPreconditionsFail</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test fun executionDelegatesTypedOperationAndPreservesTypedResult</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test fun executionRejectsActionIdMismatchBeforeCallingGateway</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test fun missingEditorSessionDoesNotReachHostGateway</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test fun providerPublishesStableDefinitionsInDeterministicOrder</ID>
+    <ID>FunctionNameMaxLength:EditorTextClipboardActionProviderTest.kt:EditorTextClipboardActionProviderTest$@Test(expected = CancellationException::class) fun executionPropagatesCancellationWithoutConvertingItToFailure: Unit</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun backStackCapacityRejectsAdditionalEntriesAndOversizedRestore</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun concurrentNavigationRequestsAreSerialized</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun navigateAppliesDefaultsAndPopUpdatesTheBackStack</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun popToRollsBackClosedEntriesWhenAHostRejectsOneClose</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun replaceTopRollsBackWhenNewHostOpenIsRejected</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun restoreRebuildsHostStateAndKeepsEntryIdsUnique</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun restoreRejectsDestinationsThatForbidRestoration</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun restoreRejectsDuplicateEntryIdsWithoutChangingHostState</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun restoringAnEmptySnapshotClearsTheExistingHostStack</ID>
+    <ID>FunctionNameMaxLength:ScreenNavigatorTest.kt:ScreenNavigatorTest$@Test fun singleInstanceReusesExistingEntryAndPopsEntriesAboveIt</ID>
+    <ID>FunctionNameMinLength:ActionIdentity.kt:ActionRevision.Companion$fun of: ActionRevision</ID>
+    <ID>FunctionNameMinLength:ActionSemanticContext.kt:ActionSemanticContext.Companion$fun of: ActionSemanticContext</ID>
+    <ID>LargeClass:ActionTreeResolver.kt:ActionTreeResolver</ID>
+    <ID>LongMethod:ActionDispatcher.kt:ActionDispatcher$fun dispatch: ActionDispatchResult</ID>
+    <ID>LongMethod:ActionDispatcher.kt:ActionDispatcher$private fun startTask</ID>
+    <ID>LongMethod:ActionPresentationTokens.kt:ActionPresentationTokens.Companion$fun material3Defaults: ActionPresentationTokens</ID>
+    <ID>LongMethod:ActionRecommender.kt:SemanticActionRecommender$override suspend fun recommend: List&lt;ActionRecommendation></ID>
+    <ID>LongMethod:ActionTreeResolver.kt:ActionTreeResolver$fun visit</ID>
+    <ID>LongMethod:ActionTreeResolver.kt:ActionTreeResolver$private fun resolveNodes: List&lt;ResolvedActionTreeNode></ID>
+    <ID>LongMethod:ActionTreeResolver.kt:ActionTreeResolver$private suspend fun resolveDynamicGroups: DynamicResolution</ID>
+    <ID>LongMethod:ActionTreeResolver.kt:ActionTreeResolver$suspend fun resolveNextPage: ActionDynamicGroupPageSnapshot</ID>
+    <ID>LongMethod:ScreenNavigator.kt:ScreenNavigator$suspend fun navigate: NavigationResult</ID>
+    <ID>LongMethod:ScreenNavigator.kt:ScreenNavigator$suspend fun restore: NavigationResult</ID>
+    <ID>LoopWithTooManyJumpStatements:ActionSearchEngine.kt:ActionSearchEngine$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ActionTreeResolver.kt:ActionTreeResolver$while</ID>
+    <ID>ReturnCount:ActionDispatcher.kt:ActionDispatcher$fun dispatch: ActionDispatchResult</ID>
+    <ID>ReturnCount:ActionSearchEngine.kt:ActionSearchEngine$private fun fuzzyMatch: FuzzyMatch?</ID>
+    <ID>ReturnCount:ActionTreeResolver.kt:ActionTreeResolver$private fun findDynamicNode: DynamicGroupNode?</ID>
+    <ID>ReturnCount:ActionTreeResolver.kt:ActionTreeResolver$suspend fun resolveNextPage: ActionDynamicGroupPageSnapshot</ID>
+    <ID>ReturnCount:DestinationDefinition.kt:DestinationDefinition$fun validateArguments: String?</ID>
+    <ID>ReturnCount:ScreenNavigator.kt:ScreenNavigator$private suspend fun closeRange: CloseRangeResult</ID>
+    <ID>StringLiteralDuplication:ActionIdentity.kt:ActionId.Companion$"[a-z][a-z0-9]*(?:[._-][A-Za-z0-9]+)+"</ID>
+    <ID>StringLiteralDuplication:ActionTreeResolver.kt:ActionTreeResolver$"Action is not registered"</ID>
+    <ID>StringLiteralDuplication:ActionTreeResolver.kt:ActionTreeResolver$"An ancestor group is disabled"</ID>
+    <ID>StringLiteralDuplication:ActionTreeResolver.kt:ActionTreeResolver$"An ancestor group is hidden"</ID>
+    <ID>StringLiteralDuplication:DefaultActionRegistry.kt:DefaultActionRegistry$"ActionRegistry is closed"</ID>
+    <ID>StringLiteralDuplication:DefaultActionStateStore.kt:DefaultActionStateStore$"ActionStateStore is closed"</ID>
+    <ID>StringLiteralDuplication:DestinationRegistry.kt:DestinationRegistry$"DestinationRegistry is closed"</ID>
+    <ID>StringLiteralDuplication:EditorTextClipboardActionProvider.kt:EditorTextClipboardActionProvider$"clipboard"</ID>
+    <ID>ThrowsCount:ActionDispatcher.kt:ActionDispatcher$fun dispatch: ActionDispatchResult</ID>
+    <ID>TooGenericExceptionCaught:ActionDispatcher.kt:ActionDispatcher$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:ActionRecommender.kt:ActionRecommendationResolver$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:ActionRuntime.kt:ActionRuntime$closeFailure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ActionTreeResolver.kt:ActionTreeResolver$failure: Exception</ID>
+    <ID>UndocumentedPublicClass:ActionContext.kt:ActionContext</ID>
+    <ID>UndocumentedPublicClass:ActionContext.kt:ActionValue$Decimal : ActionValue</ID>
+    <ID>UndocumentedPublicClass:ActionContext.kt:ActionValue$Flag : ActionValue</ID>
+    <ID>UndocumentedPublicClass:ActionContext.kt:ActionValue$Integer : ActionValue</ID>
+    <ID>UndocumentedPublicClass:ActionContext.kt:ActionValue$Text : ActionValue</ID>
+    <ID>UndocumentedPublicClass:ActionContext.kt:ActionValue$TextList : ActionValue</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionIcon</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionIcon$IconFont : ActionIcon</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionIcon$Provider : ActionIcon</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionIcon$Resource : ActionIcon</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionIcon$Vector : ActionIcon</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionPresentationKind</ID>
+    <ID>UndocumentedPublicClass:ActionDefinition.kt:ActionSurface</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionDispatchResult</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionDispatchResult$Dropped : ActionDispatchResult</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionDispatchResult$Joined : ActionDispatchResult</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionDispatchResult$Rejected : ActionDispatchResult</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionDispatchResult$Replaced : ActionDispatchResult</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionDispatchResult$Started : ActionDispatchResult</ID>
+    <ID>UndocumentedPublicClass:ActionDispatcher.kt:ActionNotRegisteredException : NoSuchElementException</ID>
+    <ID>UndocumentedPublicClass:ActionDynamicGroupProvider.kt:ActionDynamicGroupFailure</ID>
+    <ID>UndocumentedPublicClass:ActionDynamicGroupProvider.kt:ActionDynamicGroupPageSnapshot</ID>
+    <ID>UndocumentedPublicClass:ActionDynamicGroupProvider.kt:ActionDynamicGroupRequest</ID>
+    <ID>UndocumentedPublicClass:ActionDynamicGroupProvider.kt:ActionDynamicGroupResult</ID>
+    <ID>UndocumentedPublicClass:ActionDynamicGroupProvider.kt:DynamicGroupCachePolicy</ID>
+    <ID>UndocumentedPublicClass:ActionDynamicGroupRegistry.kt:ActionDynamicGroupRegistrySnapshot</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Completed : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Dropped : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Joined : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Progress : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Queued : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Rejected : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Replaced : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionEvent.kt:ActionExecutionEvent$Started : ActionExecutionEvent</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy$Cpu : ActionExecutionPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy$Inherit : ActionExecutionPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy$Io : ActionExecutionPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy$Main : ActionExecutionPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy$Serial : ActionExecutionPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy.LimitedParallelism$Lane</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionPolicy.kt:ActionExecutionPolicy.Serial$Lane</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionRequest.kt:ActionExecutionRequest</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionRequest.kt:ActionParameterSchemaMismatchException : IllegalArgumentException</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionRequest.kt:ActionParameterValidationException : IllegalArgumentException</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionRequest.kt:ActionParameters</ID>
+    <ID>UndocumentedPublicClass:ActionExecutionRequest.kt:ActionSource</ID>
+    <ID>UndocumentedPublicClass:ActionHandler.kt:ActionHandler</ID>
+    <ID>UndocumentedPublicClass:ActionIdentity.kt:ActionContextId</ID>
+    <ID>UndocumentedPublicClass:ActionIdentity.kt:ActionGroupId</ID>
+    <ID>UndocumentedPublicClass:ActionIdentity.kt:ActionProviderId</ID>
+    <ID>UndocumentedPublicClass:ActionIdentity.kt:ActionTaskId</ID>
+    <ID>UndocumentedPublicClass:ActionParameterSchema.kt:ActionParameterSchema</ID>
+    <ID>UndocumentedPublicClass:ActionParameterSchema.kt:ActionParameterType</ID>
+    <ID>UndocumentedPublicClass:ActionParameterSchema.kt:ActionParameterViolation</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionColorRole</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionColorToken</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionColorToken$Argb : ActionColorToken</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionColorToken$Semantic : ActionColorToken</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionColorTokens</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionLayoutTokens</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionMotionEasing</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionMotionTokens</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionPresentationOverride</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionShapeKind</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionShapeTokens</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionStyleTokens</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionTextOverflow</ID>
+    <ID>UndocumentedPublicClass:ActionPresentationTokens.kt:ActionTypographyTokens</ID>
+    <ID>UndocumentedPublicClass:ActionProviderRegistry.kt:ActionProviderRegistration : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:ActionQuery.kt:ActionQuery</ID>
+    <ID>UndocumentedPublicClass:ActionRecommender.kt:ActionRecommendationFailure</ID>
+    <ID>UndocumentedPublicClass:ActionRecommender.kt:ActionRecommendationSnapshot</ID>
+    <ID>UndocumentedPublicClass:ActionRegistry.kt:ActionRegistration : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:ActionRegistry.kt:ActionRegistry : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:ActionRegistry.kt:RegistrationMode</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionCancellation</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionFailure</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionMessage</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionMessage$Severity</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$Cancelled : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$ConfirmationRequired : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$Deferred : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$Failure : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$InputRequired : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$Message : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$Navigate : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$PartialSuccess : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ActionResult$Success : ActionResult</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:ConfirmationRequest</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:InputField</ID>
+    <ID>UndocumentedPublicClass:ActionResult.kt:InputRequest</ID>
+    <ID>UndocumentedPublicClass:ActionSearchEngine.kt:ActionSearchFilters</ID>
+    <ID>UndocumentedPublicClass:ActionSearchEngine.kt:ActionSearchMatch</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot$AstNodeType : ActionSemanticSlot</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot$DiagnosticError : ActionSemanticSlot</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot$GitDiffHunk : ActionSemanticSlot</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot$SelectionRange : ActionSemanticSlot</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot.DiagnosticError$Severity</ID>
+    <ID>UndocumentedPublicClass:ActionSemanticContext.kt:ActionSemanticSlot.GitDiffHunk$ChangeType</ID>
+    <ID>UndocumentedPublicClass:ActionState.kt:ActionState</ID>
+    <ID>UndocumentedPublicClass:ActionState.kt:ActionStateKey</ID>
+    <ID>UndocumentedPublicClass:ActionStateSnapshot.kt:ActionStateSnapshot</ID>
+    <ID>UndocumentedPublicClass:ActionStateStore.kt:ActionStateStore : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:ActionTask.kt:ActionTaskStatus</ID>
+    <ID>UndocumentedPublicClass:ActionTreeDiagnostics.kt:ActionTreeDiagnosticCode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeDiagnostics.kt:ActionTreeDiagnosticNodeType</ID>
+    <ID>UndocumentedPublicClass:ActionTreeIdentity.kt:ActionNodeId</ID>
+    <ID>UndocumentedPublicClass:ActionTreeIdentity.kt:ActionTreeId</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:ActionNode : ActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:ActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:GroupEnabledPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:GroupNode : ActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:GroupVisibilityPolicy</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:HeaderNode : ActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:SeparatorNode : ActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeNode.kt:SubmenuNode : ActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ActionEvaluationFailure</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ActionTreeSnapshot</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ResolvedActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ResolvedActionTreeNode$Action : ResolvedActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ResolvedActionTreeNode$Group : ResolvedActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ResolvedActionTreeNode$Header : ResolvedActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ResolvedActionTreeNode$Separator : ResolvedActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:ActionTreeSnapshot.kt:ResolvedActionTreeNode$Submenu : ResolvedActionTreeNode</ID>
+    <ID>UndocumentedPublicClass:DestinationDefinition.kt:DestinationArgumentSpec</ID>
+    <ID>UndocumentedPublicClass:DestinationDefinition.kt:DestinationArgumentType</ID>
+    <ID>UndocumentedPublicClass:DestinationDefinition.kt:DestinationId</ID>
+    <ID>UndocumentedPublicClass:DestinationDefinition.kt:DestinationInstancePolicy</ID>
+    <ID>UndocumentedPublicClass:DestinationDefinition.kt:DestinationKind</ID>
+    <ID>UndocumentedPublicClass:DestinationDefinition.kt:DestinationRestorePolicy</ID>
+    <ID>UndocumentedPublicClass:DestinationRegistry.kt:DestinationRegistration : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:DestinationRegistry.kt:DestinationRegistrationMode</ID>
+    <ID>UndocumentedPublicClass:DestinationRegistry.kt:DestinationRegistrySnapshot</ID>
+    <ID>UndocumentedPublicClass:EditorHistoryActionProvider.kt:EditorHistoryOperation</ID>
+    <ID>UndocumentedPublicClass:EditorSelectionActionProvider.kt:EditorSelectionOperation</ID>
+    <ID>UndocumentedPublicClass:EditorTextClipboardActionProvider.kt:EditorTextClipboardOperation</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:NavigationHostId</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:NavigationHostRegistration : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:NavigationHostResult</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:NavigationHostResult$Accepted : NavigationHostResult</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:NavigationHostResult$Rejected : NavigationHostResult</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:NavigationSnapshot</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:ScreenEntry</ID>
+    <ID>UndocumentedPublicClass:NavigationHost.kt:ScreenEntryId</ID>
+    <ID>UndocumentedPublicClass:NavigationRequest.kt:DestinationArguments</ID>
+    <ID>UndocumentedPublicClass:NavigationRequest.kt:NavigationLaunchMode</ID>
+    <ID>UndocumentedPublicClass:RegistrySnapshot.kt:RegisteredAction</ID>
+    <ID>UndocumentedPublicClass:RegistrySnapshot.kt:RegistrySnapshot</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$BackStackLimitReached : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$Cleared : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$DestinationMissing : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$EmptyBackStack : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$HostRejected : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$HostUnavailable : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$InvalidArguments : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$Navigated : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$Popped : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$PoppedTo : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$RestoreRejected : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$Restored : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ScreenNavigator.kt:NavigationResult$RollbackFailed : NavigationResult</ID>
+    <ID>UndocumentedPublicClass:ShortcutConflictDetector.kt:ShortcutConflictDetector</ID>
+    <ID>UndocumentedPublicClass:ShortcutConflictDetector.kt:ShortcutConflictKind</ID>
+    <ID>UndocumentedPublicClass:ShortcutConflictDetector.kt:ShortcutConflictReport</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:PhysicalKeyCode</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:PhysicalKeyboardLayout</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:Shortcut</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutCommandId</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutConflict</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutInputEvent</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutInputSource</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutKey</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutKeyLocation</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutModifier</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutScope</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutScope$Level</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:ShortcutStroke</ID>
+    <ID>UndocumentedPublicClass:ShortcutModels.kt:VirtualKeyboardMapper</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutBinding</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistrationHandle : AutoCloseable</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistrationResult$Conflicted : ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistrationResult$Duplicate : ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistrationResult$Registered : ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistry</ID>
+    <ID>UndocumentedPublicClass:ShortcutRegistry.kt:ShortcutRegistrySnapshot</ID>
+    <ID>UndocumentedPublicFunction:ActionCommandPaletteShortcut.kt:ActionCommandPaletteShortcut$fun register: ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicFunction:ActionContext.kt:ActionContext$fun attribute: ActionValue?</ID>
+    <ID>UndocumentedPublicFunction:ActionContext.kt:ActionValue.TextList.Companion$fun copyOf: TextList</ID>
+    <ID>UndocumentedPublicFunction:ActionDispatcher.kt:ActionDispatcher$fun dispatch: ActionDispatchResult</ID>
+    <ID>UndocumentedPublicFunction:ActionDynamicGroupProvider.kt:ActionDynamicGroupProvider$suspend fun resolve: ActionDynamicGroupResult</ID>
+    <ID>UndocumentedPublicFunction:ActionDynamicGroupRegistry.kt:ActionDynamicGroupRegistry$fun register: AutoCloseable</ID>
+    <ID>UndocumentedPublicFunction:ActionDynamicGroupRegistry.kt:ActionDynamicGroupRegistry$fun snapshot: ActionDynamicGroupRegistrySnapshot</ID>
+    <ID>UndocumentedPublicFunction:ActionDynamicGroupRegistry.kt:ActionDynamicGroupRegistry$fun unregister: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionDynamicGroupRegistry.kt:ActionDynamicGroupRegistrySnapshot$operator fun get: ActionDynamicGroupProvider?</ID>
+    <ID>UndocumentedPublicFunction:ActionExecutionContext.kt:ActionExecutionContext$fun reportProgress</ID>
+    <ID>UndocumentedPublicFunction:ActionExecutionContext.kt:ActionExecutionContext$suspend fun ensureActive</ID>
+    <ID>UndocumentedPublicFunction:ActionExecutionRequest.kt:ActionParameters$fun validate: List&lt;com.codeforge.libs.actions.model.ActionParameterViolation></ID>
+    <ID>UndocumentedPublicFunction:ActionExecutionRequest.kt:ActionParameters$fun withDefaults: ActionParameters</ID>
+    <ID>UndocumentedPublicFunction:ActionExecutionRequest.kt:ActionParameters$operator fun get: ActionValue?</ID>
+    <ID>UndocumentedPublicFunction:ActionExecutionRequest.kt:ActionParameters.Companion$fun from: ActionParameters</ID>
+    <ID>UndocumentedPublicFunction:ActionHandler.kt:ActionHandler$suspend fun evaluate: ActionState</ID>
+    <ID>UndocumentedPublicFunction:ActionHandler.kt:ActionHandler$suspend fun execute: ActionResult</ID>
+    <ID>UndocumentedPublicFunction:ActionHistory.kt:ActionHistory$fun clear</ID>
+    <ID>UndocumentedPublicFunction:ActionHistory.kt:ActionHistory$fun record</ID>
+    <ID>UndocumentedPublicFunction:ActionHistory.kt:ActionHistory$fun remove: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionHistory.kt:ActionHistory$fun snapshot: ActionHistorySnapshot</ID>
+    <ID>UndocumentedPublicFunction:ActionHistory.kt:ActionHistorySnapshot$operator fun get: ActionHistoryEntry?</ID>
+    <ID>UndocumentedPublicFunction:ActionIdentity.kt:ActionRevision$fun isNewerThan: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionIdentity.kt:ActionRevision$fun isOlderThan: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionIdentity.kt:ActionRevision$fun next: ActionRevision</ID>
+    <ID>UndocumentedPublicFunction:ActionIdentity.kt:ActionRevision.Companion$fun of: ActionRevision</ID>
+    <ID>UndocumentedPublicFunction:ActionParameterSchema.kt:ActionParameterSchema$fun applyDefaults: Map&lt;String, ActionValue></ID>
+    <ID>UndocumentedPublicFunction:ActionParameterSchema.kt:ActionParameterSchema$fun validate: List&lt;ActionParameterViolation></ID>
+    <ID>UndocumentedPublicFunction:ActionParameterSchema.kt:ActionParameterSchema$operator fun get: ActionParameterField?</ID>
+    <ID>UndocumentedPublicFunction:ActionPresentationResolver.kt:ActionPresentationResolver$fun resolve: ActionStyleTokens</ID>
+    <ID>UndocumentedPublicFunction:ActionPresentationTokens.kt:ActionMotionTokens$fun reducedMotion: ActionMotionTokens</ID>
+    <ID>UndocumentedPublicFunction:ActionPresentationTokens.kt:ActionPresentationOverride$fun applyTo: ActionStyleTokens</ID>
+    <ID>UndocumentedPublicFunction:ActionPresentationTokens.kt:ActionPresentationTokens$fun resolve: ActionStyleTokens</ID>
+    <ID>UndocumentedPublicFunction:ActionProvider.kt:ActionProvider$fun actions: Collection&lt;ActionHandler></ID>
+    <ID>UndocumentedPublicFunction:ActionProviderRegistry.kt:ActionProviderRegistry$fun contains: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionProviderRegistry.kt:ActionProviderRegistry$fun register: ActionProviderRegistration</ID>
+    <ID>UndocumentedPublicFunction:ActionProviderRegistry.kt:ActionProviderRegistry$fun snapshot: Set&lt;ActionProviderId></ID>
+    <ID>UndocumentedPublicFunction:ActionProviderRegistry.kt:ActionProviderRegistry$fun unregister: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionRecommender.kt:ActionRecommendationContext.Companion$fun from</ID>
+    <ID>UndocumentedPublicFunction:ActionRecommender.kt:ActionRecommendationResolver$suspend fun resolve: ActionRecommendationSnapshot</ID>
+    <ID>UndocumentedPublicFunction:ActionRecommender.kt:ActionRecommendationSnapshot$fun rankOf: Int?</ID>
+    <ID>UndocumentedPublicFunction:ActionRecommender.kt:ActionRecommender$suspend fun recommend: List&lt;ActionRecommendation></ID>
+    <ID>UndocumentedPublicFunction:ActionRegistry.kt:ActionRegistry$fun find: ActionHandler?</ID>
+    <ID>UndocumentedPublicFunction:ActionRegistry.kt:ActionRegistry$fun query: List&lt;ActionHandler></ID>
+    <ID>UndocumentedPublicFunction:ActionRegistry.kt:ActionRegistry$fun register: ActionRegistration</ID>
+    <ID>UndocumentedPublicFunction:ActionRegistry.kt:ActionRegistry$fun unregister: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionRegistry.kt:ActionRegistry$fun unregisterProvider: Int</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun actionState: ActionState?</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun invalidateContext</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun publishActionState: ActionState?</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun registerDynamicGroupProvider: AutoCloseable</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun registerProvider: ActionProviderRegistration</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun registerShortcut: ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$fun unregisterProvider: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$suspend fun resolveNextPage: ActionDynamicGroupPageSnapshot</ID>
+    <ID>UndocumentedPublicFunction:ActionRuntime.kt:ActionRuntime$suspend fun resolveTree: ActionTreeSnapshot</ID>
+    <ID>UndocumentedPublicFunction:ActionSearchEngine.kt:ActionPinyinInitialsProvider$fun initials: Collection&lt;String></ID>
+    <ID>UndocumentedPublicFunction:ActionSearchEngine.kt:ActionSearchEngine$fun index: ActionSearchIndex</ID>
+    <ID>UndocumentedPublicFunction:ActionSearchEngine.kt:ActionSearchEngine$fun search: List&lt;ActionSearchMatch></ID>
+    <ID>UndocumentedPublicFunction:ActionSemanticContext.kt:ActionSemanticContext$inline fun &lt;reified T : ActionSemanticSlot> slot: T?</ID>
+    <ID>UndocumentedPublicFunction:ActionSemanticContext.kt:ActionSemanticContext$operator fun get: ActionSemanticSlot?</ID>
+    <ID>UndocumentedPublicFunction:ActionSemanticContext.kt:ActionSemanticContext.Companion$fun of: ActionSemanticContext</ID>
+    <ID>UndocumentedPublicFunction:ActionStateSnapshot.kt:ActionStateSnapshot$fun forContext: Map&lt;ActionId, ActionState></ID>
+    <ID>UndocumentedPublicFunction:ActionStateSnapshot.kt:ActionStateSnapshot$operator fun get: ActionState?</ID>
+    <ID>UndocumentedPublicFunction:ActionStateSnapshot.kt:ActionStateSnapshot.Companion$fun empty</ID>
+    <ID>UndocumentedPublicFunction:ActionStateStore.kt:ActionStateStore$fun clear</ID>
+    <ID>UndocumentedPublicFunction:ActionStateStore.kt:ActionStateStore$fun get: ActionState?</ID>
+    <ID>UndocumentedPublicFunction:ActionStateStore.kt:ActionStateStore$fun put: ActionState?</ID>
+    <ID>UndocumentedPublicFunction:ActionStateStore.kt:ActionStateStore$fun remove: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ActionStateStore.kt:ActionStateStore$fun removeAction: Int</ID>
+    <ID>UndocumentedPublicFunction:ActionStateStore.kt:ActionStateStore$fun removeContext: Int</ID>
+    <ID>UndocumentedPublicFunction:ActionTask.kt:ActionTask$suspend fun await: ActionResult</ID>
+    <ID>UndocumentedPublicFunction:ActionTaskOwner.kt:ActionTaskOwner$fun close</ID>
+    <ID>UndocumentedPublicFunction:ActionTaskRegistry.kt:ActionTaskRegistry$fun active: List&lt;ActionTask></ID>
+    <ID>UndocumentedPublicFunction:ActionTaskRegistry.kt:ActionTaskRegistry$fun find: ActionTask?</ID>
+    <ID>UndocumentedPublicFunction:ActionTreeResolver.kt:ActionTreeResolver$fun clearCache</ID>
+    <ID>UndocumentedPublicFunction:ActionTreeResolver.kt:ActionTreeResolver$fun invalidateContext</ID>
+    <ID>UndocumentedPublicFunction:ActionTreeResolver.kt:ActionTreeResolver$fun invalidateTree</ID>
+    <ID>UndocumentedPublicFunction:ActionTreeResolver.kt:ActionTreeResolver$suspend fun resolve: ActionTreeSnapshot</ID>
+    <ID>UndocumentedPublicFunction:DestinationDefinition.kt:DestinationDefinition$fun validateArguments: String?</ID>
+    <ID>UndocumentedPublicFunction:DestinationDefinition.kt:DestinationDefinition$fun withDefaults: DestinationArguments</ID>
+    <ID>UndocumentedPublicFunction:DestinationDefinition.kt:DestinationId.Companion$operator fun invoke: DestinationId</ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistry$fun find: DestinationDefinition?</ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistry$fun register: DestinationRegistration</ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistry$fun registerAll: List&lt;DestinationRegistration></ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistry$fun snapshot: DestinationRegistrySnapshot</ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistry$fun unregister: Boolean</ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistry$fun unregisterProvider: Int</ID>
+    <ID>UndocumentedPublicFunction:DestinationRegistry.kt:DestinationRegistrySnapshot$operator fun get: DestinationDefinition?</ID>
+    <ID>UndocumentedPublicFunction:EditorHistoryActionProvider.kt:EditorHistoryGateway$suspend fun execute: ActionResult</ID>
+    <ID>UndocumentedPublicFunction:EditorHistoryActionProvider.kt:EditorHistoryGateway$suspend fun inspect: EditorHistorySnapshot</ID>
+    <ID>UndocumentedPublicFunction:EditorSelectionActionProvider.kt:EditorSelectionGateway$suspend fun execute: ActionResult</ID>
+    <ID>UndocumentedPublicFunction:EditorSelectionActionProvider.kt:EditorSelectionGateway$suspend fun inspect: EditorSelectionSnapshot</ID>
+    <ID>UndocumentedPublicFunction:EditorTextClipboardActionProvider.kt:EditorTextClipboardGateway$suspend fun execute: ActionResult</ID>
+    <ID>UndocumentedPublicFunction:EditorTextClipboardActionProvider.kt:EditorTextClipboardGateway$suspend fun inspect: EditorTextClipboardSnapshot</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHost$suspend fun close: NavigationHostResult</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHost$suspend fun open: NavigationHostResult</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHost$suspend fun restore: NavigationHostResult</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHostId.Companion$operator fun invoke: NavigationHostId</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHostRegistry$fun find: NavigationHost?</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHostRegistry$fun register: NavigationHostRegistration</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:NavigationHostRegistry$fun unregister: Boolean</ID>
+    <ID>UndocumentedPublicFunction:NavigationHost.kt:ScreenEntryId.Companion$operator fun invoke: ScreenEntryId</ID>
+    <ID>UndocumentedPublicFunction:NavigationRequest.kt:DestinationArguments$operator fun get: ActionValue?</ID>
+    <ID>UndocumentedPublicFunction:RegistrySnapshot.kt:RegistrySnapshot$fun byProvider: List&lt;RegisteredAction></ID>
+    <ID>UndocumentedPublicFunction:RegistrySnapshot.kt:RegistrySnapshot$fun query: List&lt;RegisteredAction></ID>
+    <ID>UndocumentedPublicFunction:RegistrySnapshot.kt:RegistrySnapshot$operator fun get: RegisteredAction?</ID>
+    <ID>UndocumentedPublicFunction:RegistrySnapshot.kt:RegistrySnapshot.Companion$fun empty</ID>
+    <ID>UndocumentedPublicFunction:ScreenNavigator.kt:ScreenNavigator$suspend fun clearBackStack: NavigationResult</ID>
+    <ID>UndocumentedPublicFunction:ScreenNavigator.kt:ScreenNavigator$suspend fun navigate: NavigationResult</ID>
+    <ID>UndocumentedPublicFunction:ScreenNavigator.kt:ScreenNavigator$suspend fun pop: NavigationResult</ID>
+    <ID>UndocumentedPublicFunction:ScreenNavigator.kt:ScreenNavigator$suspend fun popTo: NavigationResult</ID>
+    <ID>UndocumentedPublicFunction:ScreenNavigator.kt:ScreenNavigator$suspend fun restore: NavigationResult</ID>
+    <ID>UndocumentedPublicFunction:ShortcutConflictDetector.kt:ShortcutConflictDetector$fun detect: List&lt;ShortcutConflictReport></ID>
+    <ID>UndocumentedPublicFunction:ShortcutConflictDetector.kt:ShortcutConflictDetector$fun detectAgainst: List&lt;ShortcutConflictReport></ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:PhysicalKeyboardLayout$fun resolve: ShortcutKey?</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:PhysicalKeyboardLayout$fun resolveModifier: ShortcutModifier?</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:Shortcut$fun conflictsWith: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:Shortcut$fun isPrefixOf: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope$fun contains: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope$fun overlaps: Boolean</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope.Companion$fun application</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope.Companion$fun component: ShortcutScope</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope.Companion$fun dialog: ShortcutScope</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope.Companion$fun editor: ShortcutScope</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:ShortcutScope.Companion$fun project: ShortcutScope</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:VirtualKeyboardMapper$fun mapKey: ShortcutStroke</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:VirtualKeyboardMapper$fun mapTextInput: ShortcutInputEvent?</ID>
+    <ID>UndocumentedPublicFunction:ShortcutModels.kt:VirtualKeyboardMapper$fun mapTextShortcut: ShortcutStroke?</ID>
+    <ID>UndocumentedPublicFunction:ShortcutRegistry.kt:ShortcutRegistry$fun auditConflicts: List&lt;ShortcutConflictReport></ID>
+    <ID>UndocumentedPublicFunction:ShortcutRegistry.kt:ShortcutRegistry$fun close</ID>
+    <ID>UndocumentedPublicFunction:ShortcutRegistry.kt:ShortcutRegistry$fun register: ShortcutRegistrationResult</ID>
+    <ID>UndocumentedPublicFunction:ShortcutRegistry.kt:ShortcutRegistry$fun resolve</ID>
+    <ID>UndocumentedPublicFunction:ShortcutRegistry.kt:ShortcutRegistry$fun snapshot: ShortcutRegistrySnapshot</ID>
+    <ID>UndocumentedPublicFunction:ShortcutRegistry.kt:ShortcutRegistrySnapshot$fun resolve: ShortcutBinding?</ID>
+    <ID>UnnecessaryParentheses:ActionExecutionRequest.kt:ActionParameters$(schemaId == null)</ID>
+    <ID>UnnecessaryParentheses:ActionResult.kt:ActionResult.PartialSuccess$(failed > 0)</ID>
+    <ID>UnnecessaryParentheses:ActionTreeDefinition.kt:ActionTreeDefinition$(depth + 1)</ID>
+    <ID>UnnecessaryParentheses:ActionTreeResolver.kt:ActionTreeResolver$(depth + 1)</ID>
+  </CurrentIssues>
+</SmellBaseline>

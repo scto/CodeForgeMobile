@@ -1,6 +1,7 @@
 // Modul: :feature:settings
 package com.codeforge.feature.settings.store
 
+import com.codeforge.core.common.text.ByteSizes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -693,11 +694,7 @@ internal fun StoreDetailSheet(
     }
 }
 
-private fun formatSize(bytes: Long): String = when {
-    bytes < 1024 -> "$bytes B"
-    bytes < 1024 * 1024 -> String.format(Locale.ROOT, "%.1f KB", bytes / 1024.0)
-    else -> String.format(Locale.ROOT, "%.1f MB", bytes / 1024.0 / 1024.0)
-}
+private fun formatSize(bytes: Long): String = ByteSizes.format(bytes)
 
 @Composable
 internal fun StoreToolConfirmDialog(tool: StoreItem, onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {

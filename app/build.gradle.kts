@@ -55,6 +55,11 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // JGit/sshd-Jars (OSGi-Metadaten, Lizenztexte) kollidieren beim Zusammenführen
+            excludes += "/OSGI-INF/**"
+            excludes += "/about.html"
+            excludes += "/plugin.properties"
+            excludes += "/META-INF/DEPENDENCIES"
             pickFirsts += "kotlin/concurrent/atomics/atomics.kotlin_builtins"
             pickFirsts += "**/*.kotlin_builtins"
         }

@@ -12,6 +12,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Aktions-System aus ZeroStudio** – neues Modul `:libs:actions-core` (portiert aus ZeroStudio `core/actions/core`
+  und `core/shortcuts/core`, AGPL-3.0): typisierte Aktionen mit Provider-Besitz, versionierte Registry,
+  kontextbezogener Zustand, Aktionsbäume für Menüs/Leisten, Dispatcher mit Ausführungsrichtlinien
+  (Drop/Join/Replace/Queue/Parallel, Timeout), Tasks mit Fortschritt, Suche/Verlauf/Empfehlungen und
+  Tastenkürzel-Registry. Die App hält ein `ActionRuntime` (Hilt) und spiegelt jede Aktion als Befehl `action.<id>`
+  ins Befehlsverzeichnis – damit in Befehlspalette, Menüs, Plugins und Agent nutzbar. Zwei fehlerhafte
+  Upstream-Tests korrigiert. / Unified action system ported from ZeroStudio, bridged into the IDE command registry.
 - **Git: Submodule, Fehlersuche, LFS, flacher Klon** – Git-Menü → „Submodule“ zeigt jeden Eintrag mit Zustand
   (aktuell, anderer Commit, nicht initialisiert) und bietet „Initialisieren & aktualisieren“ (alle oder einzeln) sowie
   „URLs synchronisieren“. „Fehler eingrenzen (bisect)“: guten Commit wählen, die App checkt Prüf-Commits aus, bis der
@@ -60,6 +67,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Consistent colored output across build, logcat, tests and app messages (incl. ANSI colors).
 
 ### Behoben / Fixed
+- **Debug-APK ließ sich nicht packen** – JGit/sshd-Bibliotheken bringen gleichnamige OSGi-Metadaten mit
+  (`OSGI-INF/l10n/plugin.properties`); diese werden beim Packen jetzt ausgeschlossen. / Exclude duplicate OSGi
+  metadata from JGit/sshd jars.
 - Git-Unit-Tests von `:core:data` laufen mit eigenem, leerem Home-Verzeichnis und hängen nicht mehr von der globalen
   Git-Konfiguration ab (`gpg.format=ssh` ließ sie scheitern). / Git unit tests isolated from the global git config.
 - **Workflow „Delete old workflow runs“:** setzt jetzt `permissions: actions: write`; mit dem standardmäßig nur
@@ -85,6 +95,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Compose templates opt out of force dark so the light theme stays light.
 
 ### Geändert / Changed
+- **Aufgeräumt** – gemeinsame Helfer in `:core:common` (`Shell.quote`/`quoteIfNeeded`, `ByteSizes.format`,
+  SHA-256 über `Sha256Utils`) statt mehrfacher Kopien in Workspace-Aufgaben, Flutter-Befehlen, MCP-Start,
+  Speicher-/Debug-/Store-/Projektinfo-Anzeige, Ubuntu-Installer, Compose-Vorschau und Plugin-Signaturen. Größen
+  erscheinen überall einheitlich in KiB/MiB/GiB. Gebaute Beispiel-Plugins (`plugins/examples/out/`) sind nicht
+  mehr versioniert. / Shared helpers in core:common, consistent size units, build outputs untracked.
 - **Aufräumen `scripts/`:** APT-Hilfsskripte (`check-apt-consistency.py`, `bootstrap-forbidden.txt`,
   `apt_packages_json.py`, `check-group-order.py`, `rehome-large-packages.sh`, `setup-gpg-secrets.sh`, `fix-fork.sh`,
   `sync-codeforge-env-package.sh` und ihre Tests) liegen jetzt in `tools/apt/`; Pfade in `build_codeforge_repo.sh`,
