@@ -3897,4 +3897,15 @@
     <string name="plugin_scan_install">Installer</string>
     <string name="plugin_scan_cancel">Annuler</string>
     <string name="plugin_scan_danger">Contient des fonctions rarement nécessaires à un plugin légitime. N\'installe que si tu fais confiance à l\'auteur.</string>
+    <string name="git_als_ausfuehrbar_markieren">Mark as executable (+x)</string>
+    <string name="git_ausfuehrbarkeit_entfernen">Remove executable flag (−x)</string>
+    <string name="git_ausfuehrbar_markiert">%1$d file(s) marked as executable</string>
+    <string name="git_ausfuehrbarkeit_entfernt">Executable flag removed from %1$d file(s)</string>
+    <string name="git_nichts_geaendert_modus">Mode unchanged (file not in the index or already set)</string>
+    <string name="git_ausfuehrrechte_wiederherstellen">Restore executable permissions</string>
+    <string name="git_ausfuehrrechte_wiederhergestellt">%1$d file(s) made executable again</string>
+    <string name="git_ausfuehrrechte_ok">All executable permissions are already correct</string>
+    <string name="git_ausfuehrrechte_shared_storage">Shared storage has no executable permissions. Git keeps the mode in the index (core.filemode = false); move the project to app storage to run scripts directly.</string>
+    <string name="git_modus_wechsel">Mode %1$s → %2$s</string>
+    <string name="git_modus_ausfuehrbar_cd">Executable</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
@@ -216,6 +217,12 @@ private fun GitTopBar(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSe
                     text = { Text(stringRes(R.string.common_aktualisieren)) },
                     leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                     onClick = { menu = false; onEvent(GitUiEvent.Refresh) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_ausfuehrrechte_wiederherstellen)) },
+                    leadingIcon = { Icon(Icons.Filled.Terminal, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.RestoreExecutableBits) },
                 )
                 DropdownMenuItem(
                     text = { Text(stringRes(R.string.git_einstellungen)) },

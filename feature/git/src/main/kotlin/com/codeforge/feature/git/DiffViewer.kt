@@ -134,6 +134,16 @@ private fun DiffBody(
                     }
                 }
             }
+            if (file.modeChanged) {
+                item(key = "m-$fileIndex-${file.displayPath}") {
+                    Text(
+                        stringRes(R.string.git_modus_wechsel, file.oldMode.orEmpty(), file.newMode.orEmpty()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (file.becomesExecutable) CfColors.success else CfColors.rating,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+            }
             file.hunks.forEachIndexed { hunkIndex, hunk ->
                 item(key = "h-$fileIndex-${file.displayPath}-$hunkIndex") {
                     Row(Modifier.fillMaxWidth().background(HUNK_BG).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {

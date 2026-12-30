@@ -123,6 +123,8 @@ class GitViewModel @Inject constructor(
             is GitUiEvent.AddToGitignore -> op(Res.string(R.string.git_op_ignore), success = Res.string(R.string.git_in_gitignore_eingetragen)) {
                 git.addToGitignore(repoPath(), "/" + event.path.trimStart('/'))
             }
+            is GitUiEvent.SetExecutable -> setExecutable(event.paths, event.executable)
+            GitUiEvent.RestoreExecutableBits -> restoreExecutableBits()
 
             is GitUiEvent.OpenConflict -> openConflict(event.path)
             GitUiEvent.CloseConflict -> _uiState.update { it.copy(conflict = null) }
@@ -342,6 +344,34 @@ class GitViewModel @Inject constructor(
             if (touchesFiles) fileSync.notifyDirectoryChange(repoPath())
             _uiState.update { it.copy(busy = null) }
             refresh()
+        }
+    }
+
+    // ---------------------------------------------------------------- Ausführungsrechte
+
+    private fun setExecutable(paths: List<String>, executable: Boolean) {
+        op(if (executable) Res.string(R.string.git_als_ausfuehrbar_markieren) else Res.string(R.string.git_ausfuehrbarkeit_entfernen)) {
+            git.setExecutable(repoPath(), paths, executable).onSuccess { changed ->
+                snack(
+                    when {
+                        changed.isEmpty() -> Res.string(R.string.git_nichts_geaendert_modus)
+                        executable -> Res.string(R.string.git_ausfuehrbar_markiert, changed.size)
+                        else -> Res.string(R.string.git_ausfuehrbarkeit_entfernt, changed.size)
+                    }
+                )
+            }
+        }
+    }
+
+    private fun restoreExecutableBits() {
+        if (_uiState.value.status?.fileModeSupported == false) {
+            viewModelScope.launch { snack(Res.string(R.string.git_ausfuehrrechte_shared_storage)) }
+            return
+        }
+        op(Res.string(R.string.git_ausfuehrrechte_wiederherstellen), touchesFiles = true) {
+            git.restoreExecutableBits(repoPath()).onSuccess { n ->
+                snack(if (n == 0) Res.string(R.string.git_ausfuehrrechte_ok) else Res.string(R.string.git_ausfuehrrechte_wiederhergestellt, n))
+            }
         }
     }
 

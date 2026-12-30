@@ -90,7 +90,11 @@ class GitRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             try {
                 val dir = File(repoPath)
-                Result.success(Git.open(dir, GitFileSystems.forDirectory(dir)).use { block(it) })
+                val fs = GitFileSystems.forDirectory(dir)
+                Result.success(Git.open(dir, fs).use { git ->
+                    GitFileModes.ensureConfig(git.repository, fs)
+                    block(git)
+                })
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
                 Result.failure(friendly(t))
@@ -147,6 +151,8 @@ class GitRepositoryImpl @Inject constructor(
     }
 
     private fun hasCommits(repo: Repository): Boolean = repo.resolve(Constants.HEAD) != null
+
+    private fun fsOf(repo: Repository) = GitFileSystems.forDirectory(repo.workTree)
 
     private fun File.relative(repo: Repository): String = relativeTo(repo.workTree).path.replace(File.separatorChar, '/')
 
@@ -212,7 +218,9 @@ class GitRepositoryImpl @Inject constructor(
                         ?: return@use Result.success(
                             GitInitResult(false, Res.string(R.string.data_initial_commit_uebersprungen_name_und))
                         )
+                    val newPaths = git.status().call().untracked.toList()
                     git.add().addFilepattern(".").call()
+                    GitFileModes.markNewScripts(git.repository, GitFileSystems.forDirectory(dir), newPaths)
                     git.commit().setMessage(initialCommitMessage).setAuthor(ident).setCommitter(ident).setSign(false).setAllowEmpty(true).call()
                     Result.success(GitInitResult(true))
                 }
@@ -263,6 +271,8 @@ class GitRepositoryImpl @Inject constructor(
             pendingMessage = if (repo.repositoryState == RepositoryState.SAFE) null else repo.readMergeCommitMsg()?.trim()?.ifEmpty { null },
             rebaseCurrentStep = rebaseStep?.first,
             rebaseTotalSteps = rebaseStep?.second,
+            executablePaths = GitFileModes.executablePaths(repo),
+            fileModeSupported = fsOf(repo).supportsExecute(),
         )
     }
 
@@ -283,18 +293,31 @@ class GitRepositoryImpl @Inject constructor(
     }
 
     override suspend fun stage(repoPath: String, paths: List<String>): Result<Unit> = git(repoPath) { git ->
-        val workTree = git.repository.workTree
+        val repo = git.repository
+        val workTree = repo.workTree
+        val newPaths = GitFileModes.notInIndex(repo, paths)
         for (p in paths) {
             if (File(workTree, p).exists()) git.add().addFilepattern(p).call()
             else git.rm().addFilepattern(p).call() // gelöschte Datei: Löschung vormerken
         }
+        GitFileModes.markNewScripts(repo, fsOf(repo), newPaths)
+        Unit
     }
 
     override suspend fun stageAll(repoPath: String): Result<Unit> = git(repoPath) { git ->
+        val repo = git.repository
+        val newPaths = git.status().call().untracked.toList()
         git.add().addFilepattern(".").call()
         git.add().setUpdate(true).addFilepattern(".").call() // Löschungen
+        GitFileModes.markNewScripts(repo, fsOf(repo), newPaths)
         Unit
     }
+
+    override suspend fun setExecutable(repoPath: String, paths: List<String>, executable: Boolean): Result<List<String>> =
+        git(repoPath) { git -> GitFileModes.setExecutable(git.repository, fsOf(git.repository), paths, executable) }
+
+    override suspend fun restoreExecutableBits(repoPath: String): Result<Int> =
+        git(repoPath) { git -> GitFileModes.restore(git.repository, fsOf(git.repository)) }
 
     override suspend fun unstage(repoPath: String, paths: List<String>): Result<Unit> = git(repoPath) { git ->
         if (hasCommits(git.repository)) {

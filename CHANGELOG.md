@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Git: Ausführungsrechte bleiben erhalten** – im gemeinsamen Speicher setzt die App `core.filemode = false` (auch
+  für bestehende Repos), damit `git add` den Modus 100755 aus dem Index übernimmt statt ihn auf 100644 zu setzen. Neu:
+  „Als ausführbar markieren (+x)“ / „Ausführbarkeit entfernen“ je Datei (wie `git update-index --chmod`), „+x“-Kennzeichen
+  in der Änderungsliste, Moduswechsel im Diff, „Ausführungsrechte wiederherstellen“ im Git-Menü (App-Speicher) und
+  automatische Markierung neuer Skripte (`gradlew`, `*.sh`, Shebang) beim Vormerken.
+  / Git keeps executable bits on shared storage; toggle, show and restore the executable flag.
 - **PT-Werkzeug „Compose-Multiplatform-Migration“** (`com.codeforge.plugin.cmp-migrate.tool`): prüft ein
   Jetpack-Compose-Projekt und stellt es auf Compose Multiplatform um – neues KMP-Modul mit
   `com.android.kotlin.multiplatform.library` und Compose Multiplatform 1.13 (Ziele android, jvm, ios, wasm), portable
@@ -32,6 +38,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   / Consistent colored output across build, logcat, tests and app messages (incl. ANSI colors).
 
 ### Behoben / Fixed
+- Git-Unit-Tests von `:core:data` laufen mit eigenem, leerem Home-Verzeichnis und hängen nicht mehr von der globalen
+  Git-Konfiguration ab (`gpg.format=ssh` ließ sie scheitern). / Git unit tests isolated from the global git config.
 - **Workflow „Delete old workflow runs“:** setzt jetzt `permissions: actions: write`; mit dem standardmäßig nur
   lesenden Token scheiterte das Löschen. / Grants actions: write to the cleanup workflow.
 - **Fehlende Programme von Plugins** (z. B. markdownlint → markdownlint-cli2, yamllint, VS Code Import → librsvg):

@@ -71,7 +71,7 @@ internal fun ChangesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifi
             if (conflicts.isNotEmpty()) {
                 item(key = "h-conflicts") { GitSectionHeader(Res.string(R.string.git_konflikte), conflicts.size, color = CfColors.error) }
                 items(conflicts, key = { "c-" + it.path }) { entry ->
-                    ChangeRow(entry, onEvent, actions = {
+                    ChangeRow(entry, state, onEvent, actions = {
                         RowAction(Icons.Filled.Add, Res.string(R.string.git_als_geloest_vormerken)) { onEvent(GitUiEvent.Stage(listOf(entry.path))) }
                         FileMenu(entry, state, onEvent)
                     })
@@ -85,7 +85,7 @@ internal fun ChangesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifi
             }
             if (staged.isEmpty()) item(key = "e-staged") { GitEmptyHint(Res.string(R.string.git_nichts_vorgemerkt)) }
             items(staged, key = { "s-" + it.path }) { entry ->
-                ChangeRow(entry, onEvent, actions = {
+                ChangeRow(entry, state, onEvent, actions = {
                     RowAction(Icons.Filled.Remove, Res.string(R.string.git_zuruecknehmen)) { onEvent(GitUiEvent.Unstage(listOf(entry.path))) }
                     FileMenu(entry, state, onEvent)
                 })
@@ -98,7 +98,7 @@ internal fun ChangesTab(state: GitUiState, onEvent: (GitUiEvent) -> Unit, modifi
             }
             if (unstaged.isEmpty()) item(key = "e-unstaged") { GitEmptyHint(if (staged.isEmpty() && conflicts.isEmpty()) Res.string(R.string.git_arbeitsverzeichnis_sauber) else Res.string(R.string.git_keine_weiteren_aenderungen)) }
             items(unstaged, key = { "u-" + it.path }) { entry ->
-                ChangeRow(entry, onEvent, actions = {
+                ChangeRow(entry, state, onEvent, actions = {
                     RowAction(Icons.AutoMirrored.Filled.Undo, Res.string(R.string.git_aenderungen_verwerfen)) { onEvent(GitUiEvent.DiscardRequested(listOf(entry.path))) }
                     RowAction(Icons.Filled.Add, Res.string(R.string.git_vormerken)) { onEvent(GitUiEvent.Stage(listOf(entry.path))) }
                     FileMenu(entry, state, onEvent)
@@ -170,7 +170,7 @@ private fun CommitBox(state: GitUiState, stagedCount: Int, onEvent: (GitUiEvent)
 }
 
 @Composable
-private fun ChangeRow(entry: GitStatusEntry, onEvent: (GitUiEvent) -> Unit, actions: @Composable () -> Unit) {
+private fun ChangeRow(entry: GitStatusEntry, state: GitUiState, onEvent: (GitUiEvent) -> Unit, actions: @Composable () -> Unit) {
     val name = entry.path.substringAfterLast('/')
     val dir = entry.path.substringBeforeLast('/', "")
     Row(
@@ -188,7 +188,10 @@ private fun ChangeRow(entry: GitStatusEntry, onEvent: (GitUiEvent) -> Unit, acti
         StatusBadge(entry.status)
         OptionalThemedFileIcon(name, Modifier.padding(start = 8.dp).size(18.dp))
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (state.status?.executablePaths?.contains(entry.path) == true) ExecutableBadge()
+            }
             if (dir.isNotEmpty()) Text(dir, style = MaterialTheme.typography.labelSmall, color = CfColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         actions()
@@ -229,7 +232,26 @@ private fun FileMenu(entry: GitStatusEntry, state: GitUiState, onEvent: (GitUiEv
                 item(Res.string(R.string.git_blame), enabled = !deleted && entry.status != GitFileStatus.ADDED, event = GitUiEvent.OpenBlame(entry.path))
             }
             if (untracked) item(Res.string(R.string.git_zu_gitignore_hinzufuegen), event = GitUiEvent.AddToGitignore(entry.path, untracked = true))
+            if (!untracked && !deleted && !conflict) {
+                val executable = state.status?.executablePaths?.contains(entry.path) == true
+                if (executable) item(Res.string(R.string.git_ausfuehrbarkeit_entfernen), event = GitUiEvent.SetExecutable(listOf(entry.path), false))
+                else item(Res.string(R.string.git_als_ausfuehrbar_markieren), event = GitUiEvent.SetExecutable(listOf(entry.path), true))
+            }
         }
+    }
+}
+
+/** Kennzeichen „+x“ für Dateien, die im Index als ausführbar stehen. */
+@Composable
+internal fun ExecutableBadge(modifier: Modifier = Modifier) {
+    Surface(shape = RoundedCornerShape(CfRadius.Chip), color = CfColors.success.copy(alpha = 0.14f), modifier = modifier.padding(start = 6.dp)) {
+        Text(
+            "+x",
+            color = CfColors.success,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 

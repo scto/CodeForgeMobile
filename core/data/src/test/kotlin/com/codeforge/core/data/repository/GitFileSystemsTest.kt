@@ -13,6 +13,8 @@ class GitFileSystemsTest {
         val fs = GitFileSystems.forDirectory(File("/storage/emulated/0/app"))
         assertFalse(fs.supportsSymlinks())
         assertFalse(fs.newInstance().supportsSymlinks())
+        assertFalse(fs.supportsExecute())
+        assertFalse(fs.newInstance().supportsExecute())
     }
 
     @Test

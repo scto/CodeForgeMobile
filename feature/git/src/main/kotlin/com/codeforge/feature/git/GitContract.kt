@@ -249,6 +249,12 @@ sealed interface GitUiEvent {
     /** Datei in `.gitignore` eintragen. */
     data class AddToGitignore(val path: String, val untracked: Boolean) : GitUiEvent
 
+    // Ausführungsrechte
+    /** Setzt oder entfernt das Ausführrecht (Index-Modus 100755) der [paths]. */
+    data class SetExecutable(val paths: List<String>, val executable: Boolean) : GitUiEvent
+    /** Stellt die Ausführungsrechte im Arbeitsverzeichnis nach dem Index wieder her. */
+    data object RestoreExecutableBits : GitUiEvent
+
     // Konflikte
     /** Konflikt-Editor für eine Datei öffnen. */
     data class OpenConflict(val path: String) : GitUiEvent

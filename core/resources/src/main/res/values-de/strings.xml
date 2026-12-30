@@ -4049,4 +4049,15 @@
     <string name="plugin_scan_install">Installieren</string>
     <string name="plugin_scan_cancel">Abbrechen</string>
     <string name="plugin_scan_danger">Enthält Funktionen, die seriöse Plugins selten brauchen. Nur installieren, wenn du dem Autor vertraust.</string>
+    <string name="git_als_ausfuehrbar_markieren">Als ausführbar markieren (+x)</string>
+    <string name="git_ausfuehrbarkeit_entfernen">Ausführbarkeit entfernen (−x)</string>
+    <string name="git_ausfuehrbar_markiert">%1$d Datei(en) als ausführbar markiert</string>
+    <string name="git_ausfuehrbarkeit_entfernt">Ausführbarkeit bei %1$d Datei(en) entfernt</string>
+    <string name="git_nichts_geaendert_modus">Modus unverändert (Datei nicht im Index oder schon gesetzt)</string>
+    <string name="git_ausfuehrrechte_wiederherstellen">Ausführungsrechte wiederherstellen</string>
+    <string name="git_ausfuehrrechte_wiederhergestellt">%1$d Datei(en) wieder ausführbar</string>
+    <string name="git_ausfuehrrechte_ok">Alle Ausführungsrechte stimmen bereits</string>
+    <string name="git_ausfuehrrechte_shared_storage">Der gemeinsame Speicher kennt keine Ausführungsrechte. Git behält den Modus im Index (core.filemode = false); für direkt ausführbare Skripte das Projekt in den App-Speicher verschieben.</string>
+    <string name="git_modus_wechsel">Modus %1$s → %2$s</string>
+    <string name="git_modus_ausfuehrbar_cd">Ausführbar</string>
 </resources>

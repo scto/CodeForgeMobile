@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Git-Operationen via JGit (reine Java-Implementierung, läuft direkt im App-Prozess).
  * Implementiert in :core:data. Commit-Identität und HTTPS-Zugangsdaten kommen aus [GitSettingsRepository].
- * Nur HTTP(S)-Remotes mit Token werden unterstützt (kein SSH).
+ * HTTP(S)-Remotes nutzen Token aus den Einstellungen.
  */
 interface GitRepository {
     /** Klont [url] nach [targetDir] (Branch und Submodule laut [options]) und meldet den Fortschritt. */
@@ -62,6 +62,21 @@ interface GitRepository {
      * @param paths relative Pfade.
      */
     suspend fun unstage(repoPath: String, paths: List<String>): Result<Unit>
+
+    /**
+     * Setzt oder entfernt das Ausführrecht (Modus 100755) im Index, wie `git update-index --chmod=±x`, und – wo das
+     * Dateisystem es kann – an den Dateien. Nur Dateien, die im Index stehen.
+     * @return die tatsächlich geänderten Pfade.
+     */
+    suspend fun setExecutable(repoPath: String, paths: List<String>, executable: Boolean): Result<List<String>> =
+        Result.success(emptyList())
+
+    /**
+     * Macht alle Dateien ausführbar, die im Index als ausführbar stehen (z. B. nach dem Kopieren eines Projekts).
+     * Im gemeinsamen Speicher nicht möglich (Ergebnis 0).
+     * @return Zahl der geänderten Dateien.
+     */
+    suspend fun restoreExecutableBits(repoPath: String): Result<Int> = Result.success(0)
 
     /** Verwirft Änderungen im Arbeitsverzeichnis (untracked Dateien werden gelöscht). */
     suspend fun discard(repoPath: String, paths: List<String>): Result<Unit>

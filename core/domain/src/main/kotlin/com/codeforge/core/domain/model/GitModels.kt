@@ -59,6 +59,13 @@ data class GitRepoStatus(
     val rebaseCurrentStep: Int? = null,
     /** Gesamtanzahl der Schritte bei einem Rebase, z. B. 7 bei „Rebase 3/7“. */
     val rebaseTotalSteps: Int? = null,
+    /** Pfade, die im Index als ausführbar (Modus 100755) stehen. */
+    val executablePaths: Set<String> = emptySet(),
+    /**
+     * Ob das Dateisystem Ausführrechte kennt. `false` im gemeinsamen Speicher: Rechte gelten dann nur im Index
+     * (`core.filemode = false`) und lassen sich nicht an den Dateien wiederherstellen.
+     */
+    val fileModeSupported: Boolean = true,
 ) {
     /** Änderungen im Index (zum Commit vorgemerkt). */
     val staged: List<GitStatusEntry> get() = entries.filter { it.staged }

@@ -32,3 +32,13 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// Git-Tests unabhängig von der globalen Git-Konfiguration des Rechners (z. B. `gpg.format=ssh`, das JGit 6 ablehnt):
+// eigenes, leeres Home-Verzeichnis für die Test-JVM.
+tasks.withType<Test>().configureEach {
+    val home = layout.buildDirectory.dir("test-home").get().asFile
+    doFirst { home.mkdirs() }
+    systemProperty("user.home", home.absolutePath)
+    environment("XDG_CONFIG_HOME", home.absolutePath)
+    environment("GIT_CONFIG_NOSYSTEM", "1")
+}
