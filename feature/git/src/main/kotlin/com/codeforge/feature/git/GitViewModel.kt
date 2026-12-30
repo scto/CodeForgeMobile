@@ -52,6 +52,19 @@ class GitViewModel @Inject constructor(
     /** Einmalige Effekte (z. B. Meldungen). */
     val effects: Flow<GitUiEffect> = _effects.receiveAsFlow()
 
+    private val tools = GitToolsController(
+        git,
+        object : GitToolsHost {
+            override val scope get() = viewModelScope
+            override fun repoPath() = this@GitViewModel.repoPath()
+            override fun tool() = _uiState.value.tool
+            override fun updateTool(transform: (GitToolState?) -> GitToolState?) = _uiState.update { it.copy(tool = transform(it.tool)) }
+            override fun runOp(label: String, success: String?, touchesFiles: Boolean, block: suspend () -> Result<*>) =
+                this@GitViewModel.op(label, success, touchesFiles, block)
+            override suspend fun snack(message: String) = this@GitViewModel.snack(message)
+        },
+    )
+
     private var initializedFor: String? = null
     private var identityJob: Job? = null
     private var amendPrefill: String? = null
@@ -125,6 +138,16 @@ class GitViewModel @Inject constructor(
             }
             is GitUiEvent.SetExecutable -> setExecutable(event.paths, event.executable)
             GitUiEvent.RestoreExecutableBits -> restoreExecutableBits()
+            is GitUiEvent.RemoveRequested -> _uiState.update { it.copy(dialog = GitDialog.Remove(event.paths, event.cached)) }
+            is GitUiEvent.RemoveConfirmed -> {
+                dismiss()
+                op(
+                    Res.string(if (event.cached) R.string.git_nicht_mehr_verfolgen else R.string.git_aus_repo_loeschen),
+                    success = Res.string(if (event.cached) R.string.git_nicht_mehr_verfolgt else R.string.git_geloescht_vorgemerkt),
+                    touchesFiles = !event.cached,
+                ) { git.remove(repoPath(), event.paths, event.cached) }
+            }
+            is GitUiEvent.Tool -> tools.handle(event.action)
 
             is GitUiEvent.OpenConflict -> openConflict(event.path)
             GitUiEvent.CloseConflict -> _uiState.update { it.copy(conflict = null) }

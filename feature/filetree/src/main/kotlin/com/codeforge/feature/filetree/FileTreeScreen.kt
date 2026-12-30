@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.NoteAdd
@@ -209,6 +210,8 @@ private fun FileTreeScreen(
             pluginEntries = uiState.pluginMenuEntries,
             onPluginEntry = { onEvent(FileTreeUiEvent.RunPluginEntry(it.pluginId, it.commandId)) },
             workspaceActions = workspaceActionsFor(target, uiState).map { (label, id) -> label to { onEvent(FileTreeUiEvent.WorkspaceAction(id)) } },
+            gitContext = uiState.contextGit,
+            onGitAction = { onEvent(FileTreeUiEvent.GitAction(it)) },
             onDismiss = { onEvent(FileTreeUiEvent.DismissContextMenu) }
         )
     }
@@ -662,6 +665,23 @@ private fun getFileIconTint(fileName: String, defaultColor: Color): Color {
     }
 }
 
+// Git-Einträge des Kontextmenüs (nur in Repositories).
+@Composable
+private fun GitContextRows(git: FileTreeGitContext, onGitAction: (FileTreeGitAction) -> Unit) {
+    val gitIcon: @Composable () -> Unit = { Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null) }
+    if (git.changed) CfListRow(stringRes(R.string.filetree_git_vormerken), leading = gitIcon, onClick = { onGitAction(FileTreeGitAction.STAGE) })
+    if (git.tracked) CfListRow(stringRes(R.string.filetree_git_nicht_verfolgen), leading = gitIcon, onClick = { onGitAction(FileTreeGitAction.UNTRACK) })
+    if (git.tracked && !git.isDirectory) {
+        CfListRow(
+            stringRes(R.string.filetree_git_ausfuehrbar),
+            subtitle = if (git.executable) "+x" else null,
+            leading = gitIcon,
+            onClick = { onGitAction(FileTreeGitAction.TOGGLE_EXECUTABLE) },
+        )
+    }
+    if (!git.tracked) CfListRow(stringRes(R.string.filetree_git_ignorieren), leading = gitIcon, onClick = { onGitAction(FileTreeGitAction.IGNORE) })
+}
+
 @Composable
 private fun FileTreeContextMenuDialog(
     target: FileTreeContextTarget,
@@ -675,6 +695,8 @@ private fun FileTreeContextMenuDialog(
     pluginEntries: List<com.codeforge.core.domain.extension.PluginMenuEntry> = emptyList(),
     onPluginEntry: (com.codeforge.core.domain.extension.PluginMenuEntry) -> Unit = {},
     workspaceActions: List<Pair<Int, () -> Unit>> = emptyList(),
+    gitContext: FileTreeGitContext? = null,
+    onGitAction: (FileTreeGitAction) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -725,6 +747,7 @@ private fun FileTreeContextMenuDialog(
                         onClick = { onPluginEntry(entry) },
                     )
                 }
+                gitContext?.let { git -> GitContextRows(git, onGitAction) }
                 CfListRow(
                     title = stringRes(R.string.hardcoded_strings_kontextmenue),
                     leading = { Icon(Icons.Default.Translate, contentDescription = null) },

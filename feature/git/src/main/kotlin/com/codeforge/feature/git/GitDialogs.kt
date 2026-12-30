@@ -98,6 +98,8 @@ internal fun GitDialogs(state: GitUiState, onEvent: (GitUiEvent) -> Unit) {
             Text(stringRes(R.string.git_aenderungen_an_datei_en_gehen, dialog.paths.size), color = CfColors.textSecondary)
         }
 
+        is GitDialog.Remove -> RemoveDialog(dialog, onEvent, dismiss)
+
         GitDialog.ConfirmAbortMerge -> CfDialog(
             title = stringRes(R.string.git_vorgang_abbrechen),
             confirmLabel = stringRes(R.string.git_abbrechen_zuruecksetzen),
@@ -296,5 +298,23 @@ private fun ResetOption(selected: Boolean, onSelect: () -> Unit, title: String, 
             Text(title, style = MaterialTheme.typography.bodyMedium)
             Text(description, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
         }
+    }
+}
+
+@Composable
+private fun RemoveDialog(dialog: GitDialog.Remove, onEvent: (GitUiEvent) -> Unit, dismiss: () -> Unit) {
+    CfDialog(
+        title = stringRes(if (dialog.cached) R.string.git_nicht_mehr_verfolgen else R.string.git_aus_repo_loeschen),
+        confirmLabel = stringRes(if (dialog.cached) R.string.git_nicht_mehr_verfolgen else R.string.common_loeschen),
+        onConfirm = { onEvent(GitUiEvent.RemoveConfirmed(dialog.paths, dialog.cached)) },
+        onDismiss = dismiss,
+        dismissLabel = stringRes(R.string.common_abbrechen),
+        destructive = !dialog.cached,
+    ) {
+        val name = dialog.paths.singleOrNull() ?: dialog.paths.size.toString()
+        Text(
+            stringRes(if (dialog.cached) R.string.git_untrack_frage else R.string.git_rm_frage, name),
+            color = CfColors.textSecondary,
+        )
     }
 }

@@ -56,6 +56,8 @@ data class FileTreeUiState(
     val workspaceRoots: Set<String> = emptySet(),
     val pendingAction: FileTreeAction? = null,
     val contextTarget: FileTreeContextTarget? = null,
+    /** Git-Aktionen für [contextTarget]; `null` außerhalb eines Repositories. */
+    val contextGit: FileTreeGitContext? = null,
     val deleteConfirmTarget: FileTreeContextTarget? = null,
     val propertiesTarget: FilePropertiesData? = null,
     /** Wird bei jeder Dateisystem-Mutation erhöht und löst einen Neuaufbau der Zeilenliste aus. */
@@ -151,6 +153,9 @@ sealed interface FileTreeUiEvent {
     data object CancelRenamePlan : FileTreeUiEvent
     /** Neu einlesen. */
     data object Refresh : FileTreeUiEvent
+
+    /** Git-Aktion für das Ziel des Kontextmenüs. */
+    data class GitAction(val action: FileTreeGitAction) : FileTreeUiEvent
 }
 
 /** Einmalige Effekte. */
@@ -167,4 +172,19 @@ sealed interface FileTreeUiEffect {
     data class ConvertLayoutToCompose(val path: String) : FileTreeUiEffect
     /** Meldung anzeigen. */
     data class ShowSnackbar(val message: String) : FileTreeUiEffect
+}
+
+/** Git-Aktionen im Kontextmenü des Dateibaums. */
+enum class FileTreeGitAction {
+    /** Änderungen vormerken (`git add`). */
+    STAGE,
+
+    /** Nicht mehr verfolgen (`git rm --cached`). */
+    UNTRACK,
+
+    /** Ausführrecht umschalten (`git update-index --chmod`). */
+    TOGGLE_EXECUTABLE,
+
+    /** In `.gitignore` eintragen. */
+    IGNORE,
 }

@@ -125,6 +125,8 @@ sealed interface GitDialog {
     data class RemoveRemote(val name: String) : GitDialog
     /** Verwerfen bestätigen. */
     data class Discard(val paths: List<String>) : GitDialog
+    /** `git rm` bzw. `git rm --cached` ([cached]) bestätigen. */
+    data class Remove(val paths: List<String>, val cached: Boolean) : GitDialog
     /** Remote-URL setzen. */
     data object SetRemote : GitDialog
     /** Abbruch des Merges bestätigen. */
@@ -169,6 +171,8 @@ data class GitUiState(
     val blame: BlameState? = null,
     val conflict: ConflictEditorState? = null,
     val dialog: GitDialog? = null,
+    /** Geöffnetes Git-Werkzeug (Aufräumen, Reflog, …), sonst `null`. */
+    val tool: GitToolState? = null,
     val identityMissing: Boolean = false,
     /** Beschriftung der laufenden Operation („Push…“), `null` = idle. */
     val busy: String? = null,
@@ -254,6 +258,15 @@ sealed interface GitUiEvent {
     data class SetExecutable(val paths: List<String>, val executable: Boolean) : GitUiEvent
     /** Stellt die Ausführungsrechte im Arbeitsverzeichnis nach dem Index wieder her. */
     data object RestoreExecutableBits : GitUiEvent
+
+    // Dateien im Index
+    /** `git rm` ([cached] = `--cached`) anfragen (Bestätigungsdialog). */
+    data class RemoveRequested(val paths: List<String>, val cached: Boolean) : GitUiEvent
+    /** `git rm` ausführen. */
+    data class RemoveConfirmed(val paths: List<String>, val cached: Boolean) : GitUiEvent
+
+    /** Aktion eines Git-Werkzeugs (siehe [GitToolAction]). */
+    data class Tool(val action: GitToolAction) : GitUiEvent
 
     // Konflikte
     /** Konflikt-Editor für eine Datei öffnen. */

@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Git: Dateien im Index verwalten** – „Nicht mehr verfolgen“ (`git rm --cached`) und „Aus dem Repository löschen“
+  (`git rm`) je Datei, „Unversionierte Dateien aufräumen“ (`git clean`) mit Vorschau, Auswahl, Ordnern und optional
+  ignorierten Dateien. Umbenennen im Dateibaum zieht versionierte Dateien im Index nach (`git mv`, Modus bleibt);
+  das Kontextmenü des Dateibaums bietet Vormerken, Nicht mehr verfolgen, Ausführbar umschalten und .gitignore.
+  / Git rm, rm --cached, mv and clean with preview; Git actions in the file tree.
 - **Git: Ausführungsrechte bleiben erhalten** – im gemeinsamen Speicher setzt die App `core.filemode = false` (auch
   für bestehende Repos), damit `git add` den Modus 100755 aus dem Index übernimmt statt ihn auf 100644 zu setzen. Neu:
   „Als ausführbar markieren (+x)“ / „Ausführbarkeit entfernen“ je Datei (wie `git update-index --chmod`), „+x“-Kennzeichen

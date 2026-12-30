@@ -13,7 +13,11 @@ import java.io.File
 @Immutable
 data class FileTreeGitStatus(
     val files: Map<String, GitFileStatus> = emptyMap(),
-    val dirsWithChanges: Set<String> = emptySet()
+    val dirsWithChanges: Set<String> = emptySet(),
+    /** Wurzel des Repositories (leer ohne Repository). */
+    val repoRoot: String = "",
+    /** Absolute Pfade der Dateien, die im Index als ausführbar stehen. */
+    val executable: Set<String> = emptySet(),
 ) {
     companion object {
         val EMPTY = FileTreeGitStatus()
@@ -27,7 +31,7 @@ data class FileTreeGitStatus(
         }
 
         /** Übersetzt die Statuseinträge (relativ zum Repo) in absolute Pfade; bei Mehrfacheinträgen gewinnt der wichtigste. */
-        fun from(repoRoot: String, entries: List<GitStatusEntry>): FileTreeGitStatus {
+        fun from(repoRoot: String, entries: List<GitStatusEntry>, executablePaths: Set<String> = emptySet()): FileTreeGitStatus {
             val files = LinkedHashMap<String, GitFileStatus>()
             val dirs = LinkedHashSet<String>()
             val root = File(repoRoot).path
@@ -42,7 +46,38 @@ data class FileTreeGitStatus(
                     parent = parent.parentFile
                 }
             }
-            return FileTreeGitStatus(files, dirs)
+            val executable = executablePaths.mapTo(HashSet()) { File(root, it).path }
+            return FileTreeGitStatus(files, dirs, root, executable)
         }
     }
+}
+
+/** Git-Aktionen im Kontextmenü des Dateibaums für eine Datei bzw. einen Ordner. */
+@Immutable
+data class FileTreeGitContext(
+    /** Pfad relativ zum Repository. */
+    val relativePath: String,
+    /** Datei ist (vermutlich) versioniert, also nicht „untracked“. */
+    val tracked: Boolean,
+    /** Datei hat Änderungen, die sich vormerken lassen. */
+    val changed: Boolean,
+    /** Steht im Index als ausführbar. */
+    val executable: Boolean,
+    val isDirectory: Boolean,
+)
+
+/** Git-Kontext für [path] oder `null`, wenn der Pfad nicht in einem Repository liegt. */
+fun FileTreeGitStatus.contextFor(path: String, isDirectory: Boolean): FileTreeGitContext? {
+    val file = File(path).path
+    val rel = file.removePrefix(repoRoot + File.separator).replace(File.separatorChar, '/')
+    val inRepo = repoRoot.isNotEmpty() && file.startsWith(repoRoot + File.separator)
+    if (!inRepo || rel == ".git" || rel.startsWith(".git/")) return null
+    val status = files[file]
+    return FileTreeGitContext(
+        relativePath = rel,
+        tracked = status != GitFileStatus.UNTRACKED,
+        changed = status != null || (isDirectory && file in dirsWithChanges),
+        executable = file in executable,
+        isDirectory = isDirectory,
+    )
 }

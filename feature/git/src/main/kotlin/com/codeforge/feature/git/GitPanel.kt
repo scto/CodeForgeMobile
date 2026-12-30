@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
@@ -132,6 +133,7 @@ fun GitPanel(
     state.blame?.let { BlameDialog(it, onEvent = viewModel::onEvent) }
     state.commitDetail?.let { CommitDetailDialog(it, busy = state.busy != null, onEvent = viewModel::onEvent) }
     GitDialogs(state = state, onEvent = viewModel::onEvent)
+    state.tool?.let { tool -> GitToolSheet(tool, state.busy != null) { viewModel.onEvent(GitUiEvent.Tool(it)) } }
 }
 
 @Composable
@@ -217,6 +219,12 @@ private fun GitTopBar(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSe
                     text = { Text(stringRes(R.string.common_aktualisieren)) },
                     leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                     onClick = { menu = false; onEvent(GitUiEvent.Refresh) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_aufraeumen)) },
+                    leadingIcon = { Icon(Icons.Filled.CleaningServices, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenClean)) },
                 )
                 DropdownMenuItem(
                     text = { Text(stringRes(R.string.git_ausfuehrrechte_wiederherstellen)) },

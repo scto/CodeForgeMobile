@@ -177,7 +177,7 @@ class FileTreeViewModel @Inject constructor(
                 return@launch
             }
             repo.status(root).onSuccess { status ->
-                _uiState.update { it.copy(gitStatus = FileTreeGitStatus.from(root, status.entries)) }
+                _uiState.update { it.copy(gitStatus = FileTreeGitStatus.from(root, status.entries, status.executablePaths)) }
             }
         }
     }
@@ -233,6 +233,7 @@ class FileTreeViewModel @Inject constructor(
             is FileTreeUiEvent.ContextMenuRequested -> _uiState.update {
                 it.copy(
                     contextTarget = FileTreeContextTarget(event.path, event.isDirectory),
+                    contextGit = gitRepository?.let { _ -> it.gitStatus.contextFor(event.path, event.isDirectory) },
                     pluginMenuEntries = contributedEntries(event.path) + legacyMenuEntries
                 )
             }
@@ -257,6 +258,7 @@ class FileTreeViewModel @Inject constructor(
             is FileTreeUiEvent.ConfirmRenamePlan -> confirmRenamePlan(event.adjustReferences)
             FileTreeUiEvent.CancelRenamePlan -> _uiState.update { it.copy(renamePlan = null) }
             FileTreeUiEvent.Refresh -> bumpRefreshToken()
+            is FileTreeUiEvent.GitAction -> runGitAction(event.action)
         }
     }
 
@@ -449,6 +451,42 @@ class FileTreeViewModel @Inject constructor(
     }
 
     // Folgeänderungen schreiben (vor dem Umbenennen, wie bei `willRenameFiles` vorgesehen), dann umbenennen.
+    private fun runGitAction(action: FileTreeGitAction) {
+        val repo = gitRepository ?: return
+        val ctx = _uiState.value.contextGit ?: return
+        val root = _uiState.value.gitStatus.repoRoot
+        _uiState.update { it.copy(contextTarget = null, contextGit = null) }
+        viewModelScope.launch {
+            val path = listOf(ctx.relativePath)
+            val result = when (action) {
+                FileTreeGitAction.STAGE -> repo.stage(root, path)
+                FileTreeGitAction.UNTRACK -> repo.remove(root, path, cached = true)
+                FileTreeGitAction.TOGGLE_EXECUTABLE -> repo.setExecutable(root, path, !ctx.executable)
+                FileTreeGitAction.IGNORE -> repo.addToGitignore(root, "/" + ctx.relativePath + if (ctx.isDirectory) "/" else "")
+            }
+            _effect.emit(
+                FileTreeUiEffect.ShowSnackbar(
+                    result.exceptionOrNull()?.message ?: Res.string(R.string.filetree_git_erledigt)
+                )
+            )
+            refreshGitStatus()
+        }
+    }
+
+    // Zieht eine Umbenennung versionierter Dateien im Git-Index nach (wie `git mv`).
+    private suspend fun recordGitMove(oldPath: String, newPath: String) {
+        val status = _uiState.value.gitStatus
+        val isDir = File(newPath).isDirectory
+        val from = status.contextFor(oldPath, isDir)?.takeIf { it.tracked }
+        val to = status.contextFor(newPath, isDir)
+        val repo = gitRepository
+        if (repo == null || from == null || to == null) return
+        repo.move(status.repoRoot, from.relativePath, to.relativePath).onSuccess { moved ->
+            if (moved > 0) _effect.emit(FileTreeUiEffect.ShowSnackbar(Res.string(R.string.filetree_git_mv_vermerkt)))
+        }
+        refreshGitStatus()
+    }
+
     private suspend fun performRename(oldPath: String, newName: String, plan: RenameRefactorPlan?) {
         if (plan != null) {
             val failed = plan.changes.firstNotNullOfOrNull { change ->
@@ -462,6 +500,7 @@ class FileTreeViewModel @Inject constructor(
         fileSystemRepository.rename(oldPath, newName)
             .onSuccess {
                 bumpRefreshToken()
+                File(oldPath).parentFile?.let { recordGitMove(oldPath, File(it, newName).path) }
                 if (plan == null) return@onSuccess
                 val oldPrefix = oldPath.trimEnd('/') + "/"
                 val newBase = plan.rename.newPath.trimEnd('/') + "/"

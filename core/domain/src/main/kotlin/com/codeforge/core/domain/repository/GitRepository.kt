@@ -78,6 +78,27 @@ interface GitRepository {
      */
     suspend fun restoreExecutableBits(repoPath: String): Result<Int> = Result.success(0)
 
+    /**
+     * Entfernt Dateien aus dem Index: [cached] `true` = `git rm --cached` (Datei bleibt, wird unversioniert),
+     * sonst `git rm` (Datei wird gelöscht, Löschung vorgemerkt).
+     */
+    suspend fun remove(repoPath: String, paths: List<String>, cached: Boolean): Result<Unit> =
+        Result.failure(UnsupportedOperationException())
+
+    /**
+     * `git mv`: verschiebt [from] nach [to] (relativ; auch Ordner). Ist die Datei schon verschoben (z. B. im
+     * Dateibaum umbenannt), wird nur der Index nachgezogen. @return Zahl der verschobenen Index-Einträge.
+     */
+    suspend fun move(repoPath: String, from: String, to: String): Result<Int> = Result.success(0)
+
+    /** Vorschau von `git clean`: was gelöscht würde (Ordner enden auf `/`). */
+    suspend fun cleanPreview(repoPath: String, directories: Boolean, ignored: Boolean): Result<List<String>> =
+        Result.success(emptyList())
+
+    /** `git clean` für die gewählten [paths] (nur Einträge aus der Vorschau). @return gelöschte Pfade. */
+    suspend fun clean(repoPath: String, paths: List<String>, directories: Boolean, ignored: Boolean): Result<List<String>> =
+        Result.success(emptyList())
+
     /** Verwirft Änderungen im Arbeitsverzeichnis (untracked Dateien werden gelöscht). */
     suspend fun discard(repoPath: String, paths: List<String>): Result<Unit>
 

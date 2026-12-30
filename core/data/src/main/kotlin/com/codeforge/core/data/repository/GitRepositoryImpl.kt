@@ -332,6 +332,18 @@ class GitRepositoryImpl @Inject constructor(
         Unit
     }
 
+    override suspend fun remove(repoPath: String, paths: List<String>, cached: Boolean): Result<Unit> =
+        git(repoPath) { git -> GitIndexOps.remove(git, paths, cached) }
+
+    override suspend fun move(repoPath: String, from: String, to: String): Result<Int> =
+        git(repoPath) { git -> GitIndexOps.move(git, from, to) }
+
+    override suspend fun cleanPreview(repoPath: String, directories: Boolean, ignored: Boolean): Result<List<String>> =
+        git(repoPath) { git -> GitIndexOps.cleanPreview(git, directories, ignored) }
+
+    override suspend fun clean(repoPath: String, paths: List<String>, directories: Boolean, ignored: Boolean): Result<List<String>> =
+        git(repoPath) { git -> GitIndexOps.clean(git, paths, directories, ignored) }
+
     override suspend fun discard(repoPath: String, paths: List<String>): Result<Unit> = git(repoPath) { git ->
         val untracked = git.status().call().untracked
         val checkout = git.checkout()

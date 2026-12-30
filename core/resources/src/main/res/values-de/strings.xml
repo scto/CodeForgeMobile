@@ -4060,4 +4060,29 @@
     <string name="git_ausfuehrrechte_shared_storage">Der gemeinsame Speicher kennt keine Ausführungsrechte. Git behält den Modus im Index (core.filemode = false); für direkt ausführbare Skripte das Projekt in den App-Speicher verschieben.</string>
     <string name="git_modus_wechsel">Modus %1$s → %2$s</string>
     <string name="git_modus_ausfuehrbar_cd">Ausführbar</string>
+    <string name="data_git_mv_ziel_im_quellordner">Das Ziel liegt im Quellordner: %1$s</string>
+    <string name="data_git_mv_ziel_existiert">Das Ziel existiert bereits: %1$s</string>
+    <string name="data_git_mv_fehlgeschlagen">Verschieben fehlgeschlagen: %1$s → %2$s</string>
+    <string name="git_nicht_mehr_verfolgen">Nicht mehr verfolgen (Datei behalten)</string>
+    <string name="git_aus_repo_loeschen">Aus dem Repository löschen (git rm)</string>
+    <string name="git_rm_frage">%1$s löschen und die Löschung vormerken?</string>
+    <string name="git_untrack_frage">%1$s nicht mehr verfolgen? Die Datei bleibt erhalten und wird unversioniert; mit .gitignore lässt Git sie künftig in Ruhe.</string>
+    <string name="git_nicht_mehr_verfolgt">Wird nicht mehr verfolgt</string>
+    <string name="git_geloescht_vorgemerkt">Gelöscht und vorgemerkt</string>
+    <string name="git_aufraeumen">Unversionierte Dateien aufräumen …</string>
+    <string name="git_aufraeumen_titel">Aufräumen (git clean)</string>
+    <string name="git_aufraeumen_ordner">Ordner einbeziehen</string>
+    <string name="git_aufraeumen_ignorierte">Ignorierte Dateien einbeziehen (Build-Ausgaben!)</string>
+    <string name="git_aufraeumen_leer">Nichts aufzuräumen.</string>
+    <string name="git_aufraeumen_loeschen">%1$d löschen</string>
+    <string name="git_aufraeumen_fertig">%1$d Einträge gelöscht</string>
+    <string name="git_aufraeumen_hinweis">Die gewählten Einträge werden endgültig gelöscht. Sie sind nicht in Git und lassen sich nicht wiederherstellen.</string>
+    <string name="git_alle_waehlen">Alle wählen</string>
+    <string name="filetree_git_bereich">Git</string>
+    <string name="filetree_git_vormerken">Git: Vormerken</string>
+    <string name="filetree_git_nicht_verfolgen">Git: Nicht mehr verfolgen</string>
+    <string name="filetree_git_ausfuehrbar">Git: Ausführbar umschalten (+x)</string>
+    <string name="filetree_git_ignorieren">Git: Zu .gitignore hinzufügen</string>
+    <string name="filetree_git_erledigt">Git: erledigt</string>
+    <string name="filetree_git_mv_vermerkt">Umbenennung in Git vorgemerkt (git mv)</string>
 </resources>

@@ -232,13 +232,25 @@ private fun FileMenu(entry: GitStatusEntry, state: GitUiState, onEvent: (GitUiEv
                 item(Res.string(R.string.git_blame), enabled = !deleted && entry.status != GitFileStatus.ADDED, event = GitUiEvent.OpenBlame(entry.path))
             }
             if (untracked) item(Res.string(R.string.git_zu_gitignore_hinzufuegen), event = GitUiEvent.AddToGitignore(entry.path, untracked = true))
-            if (!untracked && !deleted && !conflict) {
-                val executable = state.status?.executablePaths?.contains(entry.path) == true
-                if (executable) item(Res.string(R.string.git_ausfuehrbarkeit_entfernen), event = GitUiEvent.SetExecutable(listOf(entry.path), false))
-                else item(Res.string(R.string.git_als_ausfuehrbar_markieren), event = GitUiEvent.SetExecutable(listOf(entry.path), true))
+            if (!untracked && !conflict) {
+                IndexMenuItems(entry, state.status?.executablePaths?.contains(entry.path) == true) { open = false; onEvent(it) }
             }
         }
     }
+}
+
+// Index-Aktionen einer versionierten Datei: nicht mehr verfolgen, `git rm`, Ausführrecht.
+@Composable
+private fun IndexMenuItems(entry: GitStatusEntry, executable: Boolean, onEvent: (GitUiEvent) -> Unit) {
+    val deleted = entry.status == GitFileStatus.DELETED
+    val paths = listOf(entry.path)
+    DropdownMenuItem(text = { Text(Res.string(R.string.git_nicht_mehr_verfolgen)) }, onClick = { onEvent(GitUiEvent.RemoveRequested(paths, cached = true)) })
+    if (deleted) return
+    DropdownMenuItem(text = { Text(Res.string(R.string.git_aus_repo_loeschen)) }, onClick = { onEvent(GitUiEvent.RemoveRequested(paths, cached = false)) })
+    DropdownMenuItem(
+        text = { Text(Res.string(if (executable) R.string.git_ausfuehrbarkeit_entfernen else R.string.git_als_ausfuehrbar_markieren)) },
+        onClick = { onEvent(GitUiEvent.SetExecutable(paths, !executable)) },
+    )
 }
 
 /** Kennzeichen „+x“ für Dateien, die im Index als ausführbar stehen. */

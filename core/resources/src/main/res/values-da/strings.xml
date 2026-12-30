@@ -3920,4 +3920,29 @@
     <string name="git_ausfuehrrechte_shared_storage">Shared storage has no executable permissions. Git keeps the mode in the index (core.filemode = false); move the project to app storage to run scripts directly.</string>
     <string name="git_modus_wechsel">Mode %1$s → %2$s</string>
     <string name="git_modus_ausfuehrbar_cd">Executable</string>
+    <string name="data_git_mv_ziel_im_quellordner">The target lies inside the source folder: %1$s</string>
+    <string name="data_git_mv_ziel_existiert">The target already exists: %1$s</string>
+    <string name="data_git_mv_fehlgeschlagen">Moving failed: %1$s → %2$s</string>
+    <string name="git_nicht_mehr_verfolgen">Stop tracking (keep file)</string>
+    <string name="git_aus_repo_loeschen">Delete from repository (git rm)</string>
+    <string name="git_rm_frage">Delete %1$s and stage the deletion?</string>
+    <string name="git_untrack_frage">Stop tracking %1$s? The file stays on disk and becomes untracked; add it to .gitignore if Git should ignore it.</string>
+    <string name="git_nicht_mehr_verfolgt">No longer tracked</string>
+    <string name="git_geloescht_vorgemerkt">Deleted and staged</string>
+    <string name="git_aufraeumen">Clean up untracked files…</string>
+    <string name="git_aufraeumen_titel">Clean up (git clean)</string>
+    <string name="git_aufraeumen_ordner">Include folders</string>
+    <string name="git_aufraeumen_ignorierte">Include ignored files (build output!)</string>
+    <string name="git_aufraeumen_leer">Nothing to clean up.</string>
+    <string name="git_aufraeumen_loeschen">Delete %1$d</string>
+    <string name="git_aufraeumen_fertig">%1$d entries deleted</string>
+    <string name="git_aufraeumen_hinweis">Selected entries are deleted permanently. They are not in Git and cannot be restored.</string>
+    <string name="git_alle_waehlen">Select all</string>
+    <string name="filetree_git_bereich">Git</string>
+    <string name="filetree_git_vormerken">Git: Stage</string>
+    <string name="filetree_git_nicht_verfolgen">Git: Stop tracking</string>
+    <string name="filetree_git_ausfuehrbar">Git: Toggle executable (+x)</string>
+    <string name="filetree_git_ignorieren">Git: Add to .gitignore</string>
+    <string name="filetree_git_erledigt">Git: done</string>
+    <string name="filetree_git_mv_vermerkt">Rename staged in Git (git mv)</string>
 </resources>
