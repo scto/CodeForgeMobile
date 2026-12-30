@@ -28,6 +28,8 @@ data class GitCloneUiState(
     val branchesError: String? = null,
     /** Submodule rekursiv mitklonen. */
     val submodules: Boolean = false,
+    /** Flach klonen (nur der neueste Commit). */
+    val shallow: Boolean = false,
 )
 
 /** Aktionen im Klon-Bildschirm. */
@@ -42,6 +44,9 @@ sealed interface GitCloneUiEvent {
     data object LoadBranches : GitCloneUiEvent
     /** Submodule mitklonen an/aus. */
     data class SubmodulesChanged(val enabled: Boolean) : GitCloneUiEvent
+
+    /** Flacher Klon (`--depth 1`) an/aus. */
+    data class ShallowChanged(val enabled: Boolean) : GitCloneUiEvent
     /** Bildschirm wurde (wieder) sichtbar, z. B. nach Erteilen der Speicherberechtigung. */
     data object ScreenResumed : GitCloneUiEvent
     /** Klonen starten. */

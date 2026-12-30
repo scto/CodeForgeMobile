@@ -97,8 +97,13 @@ data class GitMergeResult(val status: GitMergeStatus, val conflicts: List<String
  *
  * @property branch Branch, der ausgecheckt wird; `null` oder leer = Standard-Branch des Remotes
  * @property submodules Submodule rekursiv mitklonen (`--recurse-submodules`)
+ * @property depth flacher Klon: nur die letzten n Commits (`--depth`); `null` = vollständig
  */
-data class GitCloneOptions(val branch: String? = null, val submodules: Boolean = false)
+data class GitCloneOptions(
+    val branch: String? = null,
+    val submodules: Boolean = false,
+    val depth: Int? = null,
+)
 
 /**
  * Branches eines entfernten Repositories.

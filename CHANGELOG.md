@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Git: Submodule, Fehlersuche, LFS, flacher Klon** – Git-Menü → „Submodule“ zeigt jeden Eintrag mit Zustand
+  (aktuell, anderer Commit, nicht initialisiert) und bietet „Initialisieren & aktualisieren“ (alle oder einzeln) sowie
+  „URLs synchronisieren“. „Fehler eingrenzen (bisect)“: guten Commit wählen, die App checkt Prüf-Commits aus, bis der
+  erste fehlerhafte feststeht (Gut/Schlecht/Überspringen, danach zurück zum Branch). Git LFS über den eingebauten
+  JGit-Filter: neue Dateien werden als Zeiger committet, „LFS-Dateien laden“ und Klonen holen echte Inhalte. Beim
+  Klonen optional „Flach klonen“ (`--depth 1`). / Submodule status/update/sync, bisect, built-in Git LFS, shallow clone.
 - **Git-Verlauf bearbeiten und durchsuchen** – Interaktiver Rebase ab einem Commit (Reihenfolge ändern, pick,
   reword, edit, squash, fixup, drop), Reflog mit „Branch hier“, „Reset hierhin“ und „Auschecken“ zum Wiederherstellen
   verlorener Commits, Commit-Suche nach Text, Autor und Pfad, Branch-Vergleich wie in einem Pull Request (voraus,

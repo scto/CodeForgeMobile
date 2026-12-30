@@ -95,6 +95,7 @@ class GitRepositoryImpl @Inject constructor(
                 val fs = GitFileSystems.forDirectory(dir)
                 Result.success(Git.open(dir, fs).use { git ->
                     GitFileModes.ensureConfig(git.repository, fs)
+                    GitLfs.ensureConfig(git.repository)
                     block(git)
                 })
             } catch (t: Throwable) {
@@ -178,10 +179,11 @@ class GitRepositoryImpl @Inject constructor(
                     .setFs(GitFileSystems.forDirectory(File(targetDir)))
                     .setProgressMonitor(monitor)
                     .setCloneSubmodules(options.submodules)
+                    .apply { options.depth?.takeIf { it > 0 }?.let { setDepth(it) } }
                     .apply { options.branch?.trim()?.takeIf { it.isNotEmpty() }?.let { setBranch("refs/heads/$it") } }
                     .configure(creds, sshDirFor(url))
                     .call()
-                    .close()
+                    .use { git -> runCatching { GitLfs.fetchPointers(git) } }
             }.onSuccess {
                 safeDirectory.ensure(targetDir)
                 trySend(GitCloneProgress.Completed)
@@ -1095,6 +1097,44 @@ class GitRepositoryImpl @Inject constructor(
         f.appendText("$prefix$p\n")
         Unit
     }
+
+    // ---------------------------------------------------------------- Submodule, Bisect, LFS
+
+    override suspend fun submodules(repoPath: String): Result<List<com.codeforge.core.domain.model.GitSubmodule>> =
+        git(repoPath) { git -> GitSubmoduleOps.list(git) }
+
+    override suspend fun updateSubmodules(repoPath: String, paths: List<String>): Result<List<String>> = git(repoPath) { git ->
+        val init = git.submoduleInit()
+        paths.forEach(init::addPath)
+        init.call()
+        val url = git.repository.config.getString("remote", Constants.DEFAULT_REMOTE_NAME, "url")
+        git.submoduleUpdate()
+            .apply { paths.forEach(::addPath) }
+            .configure(provider(url), sshDirFor(url))
+            .call()
+            .toList()
+    }
+
+    override suspend fun syncSubmodules(repoPath: String): Result<Unit> = git(repoPath) { git ->
+        git.submoduleSync().call()
+        Unit
+    }
+
+    override suspend fun bisectState(repoPath: String): Result<com.codeforge.core.domain.model.GitBisectState> =
+        git(repoPath) { git -> GitBisect.state(git, infoFn(git.repository)) }
+
+    override suspend fun bisectStart(repoPath: String, bad: String, good: String): Result<com.codeforge.core.domain.model.GitBisectState> =
+        git(repoPath) { git -> GitBisect.start(git, bad, good, infoFn(git.repository)) }
+
+    override suspend fun bisectMark(
+        repoPath: String,
+        mark: com.codeforge.core.domain.model.GitBisectMark,
+    ): Result<com.codeforge.core.domain.model.GitBisectState> =
+        git(repoPath) { git -> GitBisect.mark(git, mark, infoFn(git.repository)) }
+
+    override suspend fun bisectReset(repoPath: String): Result<Unit> = git(repoPath) { git -> GitBisect.reset(git) }
+
+    override suspend fun fetchLfs(repoPath: String): Result<List<String>> = git(repoPath) { git -> GitLfs.fetchPointers(git) }
 
     private companion object {
         const val MAX_SYNTHETIC_LINES = 5_000

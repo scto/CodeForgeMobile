@@ -51,6 +51,7 @@ class GitCloneViewModel @Inject constructor(
             is GitCloneUiEvent.BranchChanged -> _uiState.update { it.copy(branch = event.branch.trim()) }
             GitCloneUiEvent.LoadBranches -> loadBranches()
             is GitCloneUiEvent.SubmodulesChanged -> _uiState.update { it.copy(submodules = event.enabled) }
+            is GitCloneUiEvent.ShallowChanged -> _uiState.update { it.copy(shallow = event.enabled) }
 
             is GitCloneUiEvent.TargetDirChanged ->
                 _uiState.update { it.copy(targetDirectory = event.path, targetEdited = true) }
@@ -105,7 +106,11 @@ class GitCloneViewModel @Inject constructor(
         _uiState.update { it.copy(phase = GitClonePhase.CLONING, progressPercent = 0, errorMessage = null) }
 
         viewModelScope.launch {
-            val options = GitCloneOptions(branch = state.branch.ifBlank { null }, submodules = state.submodules)
+            val options = GitCloneOptions(
+                branch = state.branch.ifBlank { null },
+                submodules = state.submodules,
+                depth = if (state.shallow) 1 else null,
+            )
             gitRepository.clone(state.repositoryUrl, fullTargetPath, options).collect { progress ->
                 when (progress) {
                     is GitCloneProgress.InProgress ->

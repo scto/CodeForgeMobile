@@ -38,10 +38,11 @@ internal class GitToolsController(
 ) {
 
     private val history = GitHistoryTools(git, host)
+    private val repoTools = GitRepoToolsController(git, host)
 
     /** Verarbeitet eine Werkzeug-Aktion. */
     fun handle(action: GitToolAction) {
-        if (history.handleBrowse(action) || history.handleRewrite(action)) return
+        if (history.handleBrowse(action) || history.handleRewrite(action) || repoTools.handle(action)) return
         when (action) {
             GitToolAction.Close -> host.updateTool { null }
             GitToolAction.OpenClean -> loadClean(GitToolState.Clean())

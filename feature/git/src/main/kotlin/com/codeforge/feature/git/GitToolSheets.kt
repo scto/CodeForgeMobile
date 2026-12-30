@@ -100,6 +100,8 @@ private fun toolTitle(tool: GitToolState): String = when (tool) {
     is GitToolState.InteractiveRebase -> stringRes(R.string.git_rebase_interaktiv_titel, tool.baseLabel)
     is GitToolState.PatchView -> stringRes(R.string.git_patch)
     is GitToolState.ApplyPatch -> stringRes(R.string.git_patch_anwenden)
+    is GitSubmodulesTool -> stringRes(R.string.git_submodule)
+    is GitBisectTool -> stringRes(R.string.git_bisect)
 }
 
 @Composable
@@ -114,6 +116,8 @@ private fun ColumnScope.ToolBody(tool: GitToolState, busy: Boolean, onEvent: (Gi
         is GitToolState.InteractiveRebase -> RebaseBody(tool, busy, onAction)
         is GitToolState.PatchView -> PatchBody(tool, busy, onAction)
         is GitToolState.ApplyPatch -> ApplyPatchBody(tool, busy, onAction)
+        is GitSubmodulesTool -> SubmodulesBody(tool, busy, onAction)
+        is GitBisectTool -> BisectBody(tool, busy, onEvent)
     }
 }
 

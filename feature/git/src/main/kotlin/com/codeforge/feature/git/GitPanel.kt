@@ -26,6 +26,8 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Refresh
@@ -260,6 +262,24 @@ private fun GitTopBar(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSe
                     leadingIcon = { Icon(Icons.Filled.History, null) },
                     enabled = enabled,
                     onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenReflog)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_bisect)) },
+                    leadingIcon = { Icon(Icons.Filled.BugReport, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenBisect)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_submodule)) },
+                    leadingIcon = { Icon(Icons.Filled.AccountTree, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenSubmodules)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_lfs_laden)) },
+                    leadingIcon = { Icon(Icons.Filled.CloudDownload, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.FetchLfs)) },
                 )
                 DropdownMenuItem(
                     text = { Text(stringRes(R.string.git_patch_anwenden)) },

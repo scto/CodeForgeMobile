@@ -113,28 +113,20 @@ private fun GitCloneScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = uiState.submodules,
-                        enabled = fieldsEnabled,
-                        role = Role.Switch,
-                        onValueChange = { onEvent(GitCloneUiEvent.SubmodulesChanged(it)) },
-                    )
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringRes(R.string.git_clone_submodules), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringRes(R.string.git_clone_submodules_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = CfColors.textSecondary,
-                    )
-                }
-                Switch(checked = uiState.submodules, onCheckedChange = null, enabled = fieldsEnabled)
-            }
+            CloneSwitchRow(
+                title = stringRes(R.string.git_clone_submodules),
+                hint = stringRes(R.string.git_clone_submodules_hint),
+                checked = uiState.submodules,
+                enabled = fieldsEnabled,
+                onChange = { onEvent(GitCloneUiEvent.SubmodulesChanged(it)) },
+            )
+            CloneSwitchRow(
+                title = stringRes(R.string.git_clone_flach),
+                hint = stringRes(R.string.git_clone_flach_hinweis),
+                checked = uiState.shallow,
+                enabled = fieldsEnabled,
+                onChange = { onEvent(GitCloneUiEvent.ShallowChanged(it)) },
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -245,5 +237,22 @@ private fun BranchInfo(uiState: GitCloneUiState) {
             color = if (error != null) CfColors.error else CfColors.textSecondary,
             modifier = Modifier.padding(start = 16.dp, top = 4.dp),
         )
+    }
+}
+
+@Composable
+private fun CloneSwitchRow(title: String, hint: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = CfColors.textSecondary)
+        }
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }

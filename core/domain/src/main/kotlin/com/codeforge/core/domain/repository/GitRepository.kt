@@ -346,4 +346,35 @@ interface GitRepository {
     /** Wendet einen Patch (unified/git-Diff, auch aus `format-patch`) auf das Arbeitsverzeichnis an. */
     suspend fun applyPatch(repoPath: String, patch: String): Result<com.codeforge.core.domain.model.GitApplyResult> =
         Result.failure(UnsupportedOperationException())
+
+    // ---------------------------------------------------------------- Submodule, Bisect, LFS
+
+    /** Submodule mit Zustand (`git submodule status`). */
+    suspend fun submodules(repoPath: String): Result<List<com.codeforge.core.domain.model.GitSubmodule>> =
+        Result.success(emptyList())
+
+    /** `git submodule update --init` (optional nur [paths]); liefert die aktualisierten Pfade. */
+    suspend fun updateSubmodules(repoPath: String, paths: List<String> = emptyList()): Result<List<String>> =
+        Result.success(emptyList())
+
+    /** `git submodule sync`: URLs aus `.gitmodules` in die Konfiguration übernehmen. */
+    suspend fun syncSubmodules(repoPath: String): Result<Unit> = Result.success(Unit)
+
+    /** Aktueller Stand von `bisect` (läuft nicht = leerer Zustand). */
+    suspend fun bisectState(repoPath: String): Result<com.codeforge.core.domain.model.GitBisectState> =
+        Result.success(com.codeforge.core.domain.model.GitBisectState())
+
+    /** Startet `bisect` zwischen [bad] (fehlerhaft) und [good] (in Ordnung) und checkt den ersten Prüf-Commit aus. */
+    suspend fun bisectStart(repoPath: String, bad: String, good: String): Result<com.codeforge.core.domain.model.GitBisectState> =
+        Result.failure(UnsupportedOperationException())
+
+    /** Markiert den aktuellen Prüf-Commit und checkt den nächsten aus. */
+    suspend fun bisectMark(repoPath: String, mark: com.codeforge.core.domain.model.GitBisectMark): Result<com.codeforge.core.domain.model.GitBisectState> =
+        Result.failure(UnsupportedOperationException())
+
+    /** Beendet `bisect` und kehrt zum ursprünglichen Branch/Commit zurück. */
+    suspend fun bisectReset(repoPath: String): Result<Unit> = Result.success(Unit)
+
+    /** Lädt Git-LFS-Dateien, die im Arbeitsbaum noch als Zeiger liegen; liefert die geladenen Pfade. */
+    suspend fun fetchLfs(repoPath: String): Result<List<String>> = Result.success(emptyList())
 }

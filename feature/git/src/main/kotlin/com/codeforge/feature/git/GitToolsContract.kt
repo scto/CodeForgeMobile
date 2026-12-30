@@ -2,11 +2,14 @@
 package com.codeforge.feature.git
 
 import androidx.compose.runtime.Immutable
+import com.codeforge.core.domain.model.GitBisectMark
+import com.codeforge.core.domain.model.GitBisectState
 import com.codeforge.core.domain.model.GitCommitInfo
 import com.codeforge.core.domain.model.GitCompareResult
 import com.codeforge.core.domain.model.GitLogQuery
 import com.codeforge.core.domain.model.GitRebaseAction
 import com.codeforge.core.domain.model.GitReflogEntry
+import com.codeforge.core.domain.model.GitSubmodule
 
 /**
  * Werkzeug-Ansichten der Git-Seitenleiste, die über die Grundfunktionen hinausgehen (Aufräumen, Reflog,
@@ -90,6 +93,24 @@ sealed interface GitToolState {
     ) : GitToolState
 }
 
+/** Submodule mit Zustand. */
+@Immutable
+data class GitSubmodulesTool(
+    val items: List<GitSubmodule> = emptyList(),
+    override val isLoading: Boolean = true,
+    override val error: String? = null,
+) : GitToolState
+
+/** Fehlersuche per Halbierung; [recent] dient zur Wahl des guten Commits vor dem Start. */
+@Immutable
+data class GitBisectTool(
+    val state: GitBisectState = GitBisectState(),
+    val recent: List<GitCommitInfo> = emptyList(),
+    val good: String? = null,
+    override val isLoading: Boolean = true,
+    override val error: String? = null,
+) : GitToolState
+
 /** Zeile im interaktiven Rebase: Commit, gewählte Aktion, ggf. neue Nachricht. */
 @Immutable
 data class RebaseRow(val commit: GitCommitInfo, val action: GitRebaseAction = GitRebaseAction.PICK, val message: String? = null)
@@ -167,4 +188,31 @@ sealed interface GitToolAction {
 
     /** Patch anwenden. */
     data object ApplyPatchConfirm : GitToolAction
+
+    /** Submodule öffnen. */
+    data object OpenSubmodules : GitToolAction
+
+    /** `submodule update --init` ([paths] leer = alle). */
+    data class SubmodulesUpdate(val paths: List<String> = emptyList()) : GitToolAction
+
+    /** `submodule sync`. */
+    data object SubmodulesSync : GitToolAction
+
+    /** Fehlersuche öffnen. */
+    data object OpenBisect : GitToolAction
+
+    /** Guten Ausgangs-Commit wählen. */
+    data class BisectPickGood(val hash: String) : GitToolAction
+
+    /** Fehlersuche starten (HEAD = fehlerhaft). */
+    data object BisectStart : GitToolAction
+
+    /** Aktuellen Prüf-Commit markieren. */
+    data class BisectMarkAs(val mark: GitBisectMark) : GitToolAction
+
+    /** Fehlersuche beenden. */
+    data object BisectReset : GitToolAction
+
+    /** LFS-Dateien laden. */
+    data object FetchLfs : GitToolAction
 }
