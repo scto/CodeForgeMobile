@@ -23,6 +23,10 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -130,11 +134,12 @@ fun GitPanel(
         )
     }
     state.conflict?.let { ConflictEditorDialog(it, busy = state.busy != null, onEvent = viewModel::onEvent) }
+    // Werkzeuge unter Commit-Details und Bestätigungen: Suchtreffer öffnen Commits, das Reflog fragt vor Reset nach.
+    state.tool?.let { tool -> GitToolSheet(tool, state.busy != null, viewModel::onEvent) }
     state.history?.let { FileHistoryDialog(it, onEvent = viewModel::onEvent) }
     state.blame?.let { BlameDialog(it, onEvent = viewModel::onEvent) }
     state.commitDetail?.let { CommitDetailDialog(it, busy = state.busy != null, onEvent = viewModel::onEvent) }
     GitDialogs(state = state, onEvent = viewModel::onEvent)
-    state.tool?.let { tool -> GitToolSheet(tool, state.busy != null) { viewModel.onEvent(GitUiEvent.Tool(it)) } }
 }
 
 @Composable
@@ -237,6 +242,30 @@ private fun GitTopBar(state: GitUiState, onEvent: (GitUiEvent) -> Unit, onOpenSe
                     text = { Text(stringRes(R.string.git_ssh_schluessel)) },
                     leadingIcon = { Icon(Icons.Filled.Key, null) },
                     onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenSshKey)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_commits_suchen)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenSearch)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_vergleichen)) },
+                    leadingIcon = { Icon(Icons.Filled.CompareArrows, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenCompare)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_reflog)) },
+                    leadingIcon = { Icon(Icons.Filled.History, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenReflog)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringRes(R.string.git_patch_anwenden)) },
+                    leadingIcon = { Icon(Icons.Filled.Description, null) },
+                    enabled = enabled,
+                    onClick = { menu = false; onEvent(GitUiEvent.Tool(GitToolAction.OpenApplyPatch)) },
                 )
                 DropdownMenuItem(
                     text = { Text(stringRes(R.string.git_aufraeumen)) },

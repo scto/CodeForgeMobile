@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AssistChip
@@ -127,6 +129,14 @@ internal fun CommitDetailDialog(
                                 ActionChip(Res.string(R.string.git_branch_hier), Icons.AutoMirrored.Filled.CallSplit, !busy) { onEvent(GitUiEvent.NewBranchRequested(state.hash)) }
                                 ActionChip(Res.string(R.string.git_tag_hier), Icons.Filled.Sell, !busy) { onEvent(GitUiEvent.NewTagRequested(state.hash)) }
                                 ActionChip(Res.string(R.string.git_auschecken), Icons.Filled.CheckCircle, !busy) { onEvent(GitUiEvent.CheckoutCommit(state.hash)) }
+                                ActionChip(Res.string(R.string.git_rebase_interaktiv), Icons.Filled.Reorder, !busy) {
+                                    onEvent(GitUiEvent.CloseCommit)
+                                    onEvent(GitUiEvent.Tool(GitToolAction.OpenInteractiveRebase(state.hash, label)))
+                                }
+                                ActionChip(Res.string(R.string.git_patch_erzeugen), Icons.Filled.Description, !busy && !detail.isMerge) {
+                                    onEvent(GitUiEvent.CloseCommit)
+                                    onEvent(GitUiEvent.Tool(GitToolAction.OpenPatch(state.hash)))
+                                }
                             }
                         }
                         HorizontalDivider(Modifier.padding(top = 8.dp))

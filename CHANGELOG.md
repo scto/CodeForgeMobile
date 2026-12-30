@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Git-Verlauf bearbeiten und durchsuchen** – Interaktiver Rebase ab einem Commit (Reihenfolge ändern, pick,
+  reword, edit, squash, fixup, drop), Reflog mit „Branch hier“, „Reset hierhin“ und „Auschecken“ zum Wiederherstellen
+  verlorener Commits, Commit-Suche nach Text, Autor und Pfad, Branch-Vergleich wie in einem Pull Request (voraus,
+  zurück, geänderte Dateien mit Diff), Commit als Patch anzeigen/kopieren/speichern (`patches/`) und Patches
+  anwenden. / Interactive rebase, reflog restore, commit search, branch compare, patch export and apply.
 - **Git über SSH** – Remotes wie `git@github.com:…` oder `ssh://…` funktionieren jetzt (JGit mit Apache MINA sshd):
   Schlüssel und `known_hosts` liegen in `~/.ssh` der App-Umgebung (dieselben wie für `git`/`ssh` im Terminal), neue
   Hosts werden beim ersten Kontakt übernommen, geänderte Hostschlüssel abgelehnt. Git-Menü → „SSH-Schlüssel“ zeigt

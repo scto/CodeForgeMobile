@@ -311,4 +311,39 @@ interface GitRepository {
 
     /** Commits aller Branches, neueste zuerst (topologisch), inkl. Eltern und Ref-Namen. */
     suspend fun log(repoPath: String, limit: Int = 100): Result<List<GitCommitInfo>>
+
+    // ---- Verlauf: Reflog, Suche, Vergleich, interaktiver Rebase, Patches
+
+    /** Reflog von HEAD, neueste zuerst. */
+    suspend fun reflog(repoPath: String, limit: Int = 200): Result<List<com.codeforge.core.domain.model.GitReflogEntry>> =
+        Result.success(emptyList())
+
+    /** Commits, die [query] erfüllen (neueste zuerst). */
+    suspend fun searchLog(repoPath: String, query: com.codeforge.core.domain.model.GitLogQuery, limit: Int = 200): Result<List<GitCommitInfo>> =
+        Result.success(emptyList())
+
+    /** Vergleicht [base] und [target] (Branch, Tag oder Hash), siehe [com.codeforge.core.domain.model.GitCompareResult]. */
+    suspend fun compare(repoPath: String, base: String, target: String): Result<com.codeforge.core.domain.model.GitCompareResult> =
+        Result.failure(UnsupportedOperationException())
+
+    /** Unified Diff von der gemeinsamen Basis von [base] und [target] bis [target], optional nur [path]. */
+    suspend fun compareDiff(repoPath: String, base: String, target: String, path: String? = null): Result<String> =
+        Result.success("")
+
+    /** Commits nach [base] bis HEAD in Rebase-Reihenfolge (älteste zuerst) – Vorlage für den interaktiven Rebase. */
+    suspend fun rebasePlan(repoPath: String, base: String): Result<List<GitCommitInfo>> = Result.success(emptyList())
+
+    /**
+     * Interaktiver Rebase auf [base] mit den [steps] in der gewünschten Reihenfolge (fehlende Commits = DROP).
+     * Bei Konflikten oder EDIT hält er an; fortgesetzt wird mit [rebaseControl].
+     */
+    suspend fun interactiveRebase(repoPath: String, base: String, steps: List<com.codeforge.core.domain.model.GitRebaseStep>): Result<GitMergeResult> =
+        Result.failure(UnsupportedOperationException())
+
+    /** Commits als Patches im Format von `git format-patch` (mbox), in der angegebenen Reihenfolge. */
+    suspend fun formatPatch(repoPath: String, hashes: List<String>): Result<String> = Result.success("")
+
+    /** Wendet einen Patch (unified/git-Diff, auch aus `format-patch`) auf das Arbeitsverzeichnis an. */
+    suspend fun applyPatch(repoPath: String, patch: String): Result<com.codeforge.core.domain.model.GitApplyResult> =
+        Result.failure(UnsupportedOperationException())
 }

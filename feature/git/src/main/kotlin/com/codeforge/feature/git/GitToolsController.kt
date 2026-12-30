@@ -37,8 +37,11 @@ internal class GitToolsController(
     private val identityEmail: suspend () -> String = { "" },
 ) {
 
+    private val history = GitHistoryTools(git, host)
+
     /** Verarbeitet eine Werkzeug-Aktion. */
     fun handle(action: GitToolAction) {
+        if (history.handleBrowse(action) || history.handleRewrite(action)) return
         when (action) {
             GitToolAction.Close -> host.updateTool { null }
             GitToolAction.OpenClean -> loadClean(GitToolState.Clean())
@@ -52,6 +55,7 @@ internal class GitToolsController(
             GitToolAction.CleanConfirm -> confirmClean()
             GitToolAction.OpenSshKey -> loadSshKey()
             is GitToolAction.SshGenerate -> generateSshKey(action.comment, action.overwrite)
+            else -> Unit
         }
     }
 

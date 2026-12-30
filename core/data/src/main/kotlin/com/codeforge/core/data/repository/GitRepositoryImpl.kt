@@ -689,6 +689,43 @@ class GitRepositoryImpl @Inject constructor(
         }
     }
 
+    // ---------------------------------------------------------------- Verlauf: Reflog, Suche, Vergleich, Rebase -i, Patches
+
+    private fun infoFn(repo: Repository): (RevCommit) -> GitCommitInfo {
+        val (refs, _) = collectRefs(repo)
+        return { c -> toInfo(c, refs[c.id].orEmpty()) }
+    }
+
+    override suspend fun reflog(repoPath: String, limit: Int): Result<List<com.codeforge.core.domain.model.GitReflogEntry>> =
+        git(repoPath) { git -> GitHistoryOps.reflog(git, limit) }
+
+    override suspend fun searchLog(repoPath: String, query: com.codeforge.core.domain.model.GitLogQuery, limit: Int): Result<List<GitCommitInfo>> =
+        git(repoPath) { git -> GitHistoryOps.searchLog(git, query, limit, infoFn(git.repository)) }
+
+    override suspend fun compare(repoPath: String, base: String, target: String): Result<com.codeforge.core.domain.model.GitCompareResult> =
+        git(repoPath) { git -> GitHistoryOps.compare(git, base, target, infoFn(git.repository)) }
+
+    override suspend fun compareDiff(repoPath: String, base: String, target: String, path: String?): Result<String> =
+        git(repoPath) { git -> GitHistoryOps.compareDiff(git, base, target, path) }
+
+    override suspend fun rebasePlan(repoPath: String, base: String): Result<List<GitCommitInfo>> =
+        git(repoPath) { git -> GitHistoryOps.rebasePlan(git, base, infoFn(git.repository)) }
+
+    override suspend fun interactiveRebase(
+        repoPath: String,
+        base: String,
+        steps: List<com.codeforge.core.domain.model.GitRebaseStep>,
+    ): Result<GitMergeResult> = git(repoPath) { git ->
+        applyIdentity(git)
+        mapRebase(GitHistoryOps.interactiveRebase(git, base, steps))
+    }
+
+    override suspend fun formatPatch(repoPath: String, hashes: List<String>): Result<String> =
+        git(repoPath) { git -> GitHistoryOps.formatPatch(git, hashes) }
+
+    override suspend fun applyPatch(repoPath: String, patch: String): Result<com.codeforge.core.domain.model.GitApplyResult> =
+        git(repoPath) { git -> GitHistoryOps.applyPatch(git, patch) }
+
     // ---------------------------------------------------------------- Remote-Verwaltung
 
     override suspend fun removeRemote(repoPath: String, name: String): Result<Unit> = git(repoPath) { git ->
