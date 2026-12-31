@@ -19,6 +19,7 @@
     <ID>BracesOnIfStatements:SoraCodeEditor.kt:else</ID>
     <ID>BracesOnIfStatements:SoraCodeEditor.kt:if</ID>
     <ID>BracesOnWhenStatements:ColorLiteralScanner.kt:ColorLiteralScanner$when</ID>
+    <ID>BracesOnWhenStatements:EditorAiController.kt:EditorAiController$when</ID>
     <ID>BracesOnWhenStatements:EditorScreen.kt:when</ID>
     <ID>BracesOnWhenStatements:EditorSearchBar.kt:when</ID>
     <ID>BracesOnWhenStatements:EditorViewModel.kt:EditorViewModel$when</ID>
@@ -43,14 +44,13 @@
     <ID>CognitiveComplexMethod:AiSettingsDialog.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun AiSettingsDialog</ID>
     <ID>CognitiveComplexMethod:BreakpointDialogs.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun BreakpointsOverviewSheet</ID>
     <ID>CognitiveComplexMethod:BreakpointOverlay.kt:@Composable fun BreakpointOverlayLayer</ID>
+    <ID>CognitiveComplexMethod:EditorAiController.kt:EditorAiController$fun acceptAiProposedChange</ID>
+    <ID>CognitiveComplexMethod:EditorAiController.kt:EditorAiController$fun assembleContext: com.codeforge.core.domain.ai.AiPreparedContext</ID>
     <ID>CognitiveComplexMethod:EditorOverlay.kt:@Composable internal fun EditorOverlayLayer</ID>
-    <ID>CognitiveComplexMethod:EditorScreen.kt:@Composable private fun EditorToolbar</ID>
     <ID>CognitiveComplexMethod:EditorScreen.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable fun EditorRoute</ID>
     <ID>CognitiveComplexMethod:EditorSearchBar.kt:@Composable fun EditorSearchBar</ID>
     <ID>CognitiveComplexMethod:EditorSymbolBar.kt:@Composable private fun SymbolKey</ID>
     <ID>CognitiveComplexMethod:EditorViewModel.kt:EditorViewModel$fun onEvent</ID>
-    <ID>CognitiveComplexMethod:EditorViewModel.kt:EditorViewModel$private fun acceptAiProposedChange</ID>
-    <ID>CognitiveComplexMethod:EditorViewModel.kt:EditorViewModel$private fun assembleContext: com.codeforge.core.domain.ai.AiPreparedContext</ID>
     <ID>CognitiveComplexMethod:GitGutterOverlay.kt:@Composable fun GitGutterOverlayLayer</ID>
     <ID>CognitiveComplexMethod:ImageFilePreview.kt:@Composable fun ImageFilePreview</ID>
     <ID>CognitiveComplexMethod:ImageFilePreview.kt:private fun loadXmlDrawable: Drawable?</ID>
@@ -62,13 +62,12 @@
     <ID>CognitiveComplexMethod:TestTargetScanner.kt:TestTargetScanner$fun scan: List&lt;TestTarget></ID>
     <ID>CognitiveComplexMethod:TestTargetScanner.kt:TestTargetScanner$internal fun sanitizeCode: List&lt;String></ID>
     <ID>CognitiveComplexMethod:TreeSitterGrammarTest.kt:TreeSitterGrammarTest$@Test fun kotlinLocalsQueryExistsAndValidStructure</ID>
+    <ID>ComplexCondition:EditorAiController.kt:EditorAiController$!forceOverwrite &amp;&amp; currentContent != null &amp;&amp; change.originalContent.isNotBlank() &amp;&amp; currentContent != change.originalContent</ID>
     <ID>ComplexCondition:EditorScreen.kt:isShift &amp;&amp; uiState.doubleShiftPalette &amp;&amp; event.nativeKeyEvent.repeatCount == 0 &amp;&amp; !event.isCtrlPressed &amp;&amp; !event.isAltPressed &amp;&amp; !event.isMetaPressed</ID>
-    <ID>ComplexCondition:EditorViewModel.kt:EditorViewModel$!forceOverwrite &amp;&amp; currentContent != null &amp;&amp; change.originalContent.isNotBlank() &amp;&amp; currentContent != change.originalContent</ID>
     <ID>ComplexCondition:LspAwareLanguage.kt:start > 0 &amp;&amp; (line[start - 1].isLetterOrDigit() || line[start - 1] == '_' || line[start - 1] == '$')</ID>
     <ID>ComplexCondition:TestTargetScanner.kt:TestTargetScanner$i &lt; line.length &amp;&amp; (line[i].isLetterOrDigit() || line[i] == '_' || line[i] == '.')</ID>
     <ID>ComplexCondition:TestTargetScanner.kt:TestTargetScanner$line.contains('(') &amp;&amp; !line.startsWith("if") &amp;&amp; !line.startsWith("while") &amp;&amp; !line.startsWith("for")</ID>
     <ID>CyclomaticComplexMethod:BreakpointOverlay.kt:@Composable fun BreakpointOverlayLayer</ID>
-    <ID>CyclomaticComplexMethod:EditorScreen.kt:@Composable private fun EditorToolbar</ID>
     <ID>CyclomaticComplexMethod:EditorScreen.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable fun EditorRoute</ID>
     <ID>CyclomaticComplexMethod:EditorSearchBar.kt:@Composable fun EditorSearchBar</ID>
     <ID>CyclomaticComplexMethod:GitGutterOverlay.kt:@Composable fun GitGutterOverlayLayer</ID>
@@ -99,7 +98,6 @@
     <ID>DocumentationOverPrivateProperty:WordCatalog.kt:WordCatalog$/** Scopes, für die das Wörterbuch (Fließtext) statt Schlüsselwörtern verwendet wird. */ private val proseScopes = setOf("text.plain", "text.html.markdown", "text.tex.latex")</ID>
     <ID>ExpressionBodySyntax:EditorViewModel.kt:EditorViewModel$return LspWorkspaceEditApplier( getOpenFileContent = { path -> val norm = normalize(path) _uiState.value.openFiles.firstOrNull { normalize(it.path) == norm }?.content }, updateOpenFileContent = { path, newContent -> updateBufferForPath(path, newContent) } )</ID>
     <ID>ExpressionBodySyntax:EditorViewModel.kt:EditorViewModel$return aiProvider?.testConnection(options) ?: Result.failure(IllegalStateException("No AI provider"))</ID>
-    <ID>ExpressionBodySyntax:EditorViewModel.kt:EditorViewModel$return try { val rootCanonical = File(projectRootPath).canonicalPath val fileCanonical = File(absolutePath).canonicalPath fileCanonical.removePrefix(rootCanonical) .trimStart(File.separatorChar) .replace(File.separatorChar, '/') } catch (_: Exception) { absolutePath.substringAfterLast('/') }</ID>
     <ID>ExpressionBodySyntax:EditorViewModel.kt:EditorViewModel.&lt;no name provided>$return _uiState.value.openFiles.map { file -> com.codeforge.core.domain.repository.OpenDocumentInfo( path = file.path, languageId = languageIdFor(file.path), content = file.content ) }</ID>
     <ID>ExpressionBodySyntax:SymbolOutlineExtractor.kt:SymbolOutlineExtractor$return extractKotlin(content)</ID>
     <ID>FunctionNameMaxLength:AiDiffApplicationTest.kt:AiDiffApplicationTest$@Test fun testConflictDetectionOnModifiedFile</ID>
@@ -171,9 +169,9 @@
     <ID>FunctionNameMaxLength:TreeSitterGrammarTest.kt:TreeSitterGrammarTest$@Test fun nativeLibsExistForManuallyBuiltGrammars</ID>
     <ID>FunctionNameMaxLength:TreeSitterGrammarTest.kt:TreeSitterGrammarTest$@Test fun queryAssetsExistForEveryGrammar</ID>
     <ID>LargeClass:EditorViewModel.kt:EditorViewModel : ViewModel</ID>
+    <ID>LongMethod:EditorAiController.kt:EditorAiController$fun assembleContext: com.codeforge.core.domain.ai.AiPreparedContext</ID>
+    <ID>LongMethod:EditorAiController.kt:EditorAiController$fun executeAiPrompt</ID>
     <ID>LongMethod:EditorViewModel.kt:EditorViewModel$fun onEvent</ID>
-    <ID>LongMethod:EditorViewModel.kt:EditorViewModel$private fun assembleContext: com.codeforge.core.domain.ai.AiPreparedContext</ID>
-    <ID>LongMethod:EditorViewModel.kt:EditorViewModel$private fun executeAiPrompt</ID>
     <ID>LongMethod:EditorViewModel.kt:EditorViewModel$private fun observeSettings</ID>
     <ID>LongMethod:LspAwareLanguage.kt:LspAwareLanguage$override fun requireAutoComplete</ID>
     <ID>LongMethod:SoraCodeEditor.kt:fun applyDisplaySettings</ID>
@@ -196,13 +194,13 @@
     <ID>StringLiteralDuplication:LspSessionController.kt:LspSessionController$"typescript"</ID>
     <ID>StringLiteralDuplication:MergeConflicts.kt:MergeConflicts$"&lt;&lt;&lt;&lt;&lt;&lt;&lt;"</ID>
     <ID>StringLiteralDuplication:TextMateAssetLoader.kt:TextMateAssetLoader$"TextMateAssetLoader"</ID>
+    <ID>StringShouldBeRawString:EditorAiController.kt:EditorAiController$"Erkläre den folgenden Code-Abschnitt in $fileName verständlich und präzise:\n```\n$selectedText\n```"</ID>
+    <ID>StringShouldBeRawString:EditorAiController.kt:EditorAiController$"Erstelle vollständige KDoc-/JavaDoc-Kommentare für alle Funktionen und Klassen in:\n```\n$targetCode\n```"</ID>
+    <ID>StringShouldBeRawString:EditorAiController.kt:EditorAiController$"Schreibe aussagekräftige Unit-Tests (JUnit 4/Kotlin) für folgenden Code in $fileName:\n```\n$targetCode\n```"</ID>
+    <ID>StringShouldBeRawString:EditorAiController.kt:EditorAiController$"Überarbeite und verbessere folgenden Code in $fileName (Lesbarkeit, Idiomatik, Performance):\n```\n$targetCode\n```"</ID>
     <ID>StringShouldBeRawString:EditorAiViewModelTest.kt:EditorAiViewModelTest$"die Lösung:\n```kotlin\n// file: /project/src/Main.kt\nfun main() = println(\"fixed\")\n```"</ID>
     <ID>StringShouldBeRawString:EditorAiViewModelTest.kt:EditorAiViewModelTest$fakeFileSystemRepo.files["/project/src/Main.kt"] = "fun main() {\n println(\"hello\")\n}"</ID>
     <ID>StringShouldBeRawString:EditorLanguageTypeTest.kt:EditorLanguageTypeTest$"\"scopeName\": \"${type.scopeName}\""</ID>
-    <ID>StringShouldBeRawString:EditorViewModel.kt:EditorViewModel$"Erkläre den folgenden Code-Abschnitt in $fileName verständlich und präzise:\n```\n$selectedText\n```"</ID>
-    <ID>StringShouldBeRawString:EditorViewModel.kt:EditorViewModel$"Erstelle vollständige KDoc-/JavaDoc-Kommentare für alle Funktionen und Klassen in:\n```\n$targetCode\n```"</ID>
-    <ID>StringShouldBeRawString:EditorViewModel.kt:EditorViewModel$"Schreibe aussagekräftige Unit-Tests (JUnit 4/Kotlin) für folgenden Code in $fileName:\n```\n$targetCode\n```"</ID>
-    <ID>StringShouldBeRawString:EditorViewModel.kt:EditorViewModel$"Überarbeite und verbessere folgenden Code in $fileName (Lesbarkeit, Idiomatik, Performance):\n```\n$targetCode\n```"</ID>
     <ID>StringShouldBeRawString:EditorViewModelFormatTest.kt:EditorViewModelFormatTest$"class Main {\n fun foo() = 1\n}\n"</ID>
     <ID>StringShouldBeRawString:EditorViewModelFormatTest.kt:EditorViewModelFormatTest$"class Main {\n fun foo() = 42\n}\n"</ID>
     <ID>StringShouldBeRawString:EditorViewModelFormatTest.kt:EditorViewModelFormatTest$"class Main {\n fun foo() = 99\n}\n"</ID>
@@ -220,14 +218,15 @@
     <ID>StringShouldBeRawString:TextMateManifestTest.kt:TextMateManifestTest$"\"scopeName\"\\s*:\\s*\"([^\"]+)\""</ID>
     <ID>StringShouldBeRawString:TextMateThemeDefaultsTest.kt:TextMateThemeDefaultsTest$"\"tokenColors\"\\s*:\\s*\\[\\s*\\{\\s*\"settings\"\\s*:\\s*\\{[^}]*#D4D4D4"</ID>
     <ID>StringShouldBeRawString:TextMateThemeDefaultsTest.kt:TextMateThemeDefaultsTest$"\"tokenColors\"\\s*:\\s*\\[\\s*\\{\\s*\"settings\"\\s*:\\s*\\{[^}]*#FFFFFF"</ID>
-    <ID>SwallowedException:EditorViewModel.kt:EditorViewModel$e: kotlinx.coroutines.CancellationException</ID>
-    <ID>TooGenericExceptionCaught:EditorViewModel.kt:EditorViewModel$e: Exception</ID>
+    <ID>SwallowedException:EditorAiController.kt:EditorAiController$e: kotlinx.coroutines.CancellationException</ID>
+    <ID>TooGenericExceptionCaught:EditorAiController.kt:EditorAiController$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LspSessionController.kt:LspSessionController$e: Exception</ID>
     <ID>TooGenericExceptionThrown:LspSessionControllerTest.kt:LspSessionControllerTest.FakeLspServerResolver$throw RuntimeException("Resolver error")</ID>
     <ID>TooManyFunctions:EditorController.kt:EditorController</ID>
     <ID>UndocumentedPublicClass:EditorOverlay.kt:OverlayItem$Swatch : OverlayItem</ID>
     <ID>UndocumentedPublicClass:EditorOverlay.kt:OverlayItem$UpdateChip : OverlayItem</ID>
     <ID>UndocumentedPublicFunction:EditorLanguageFactory.kt:EditorLanguageType.Companion$fun fromPath: EditorLanguageType</ID>
+    <ID>UndocumentedPublicFunction:EditorViewModel.kt:EditorViewModel$suspend fun testAiConnection: Result&lt;String></ID>
     <ID>UndocumentedPublicFunction:EditorViewModel.kt:EditorViewModel.Companion$fun languageIdFor: String</ID>
     <ID>UndocumentedPublicFunction:TreeSitterLanguageSupport.kt:TreeSitterGrammar.Companion$fun fromPath: TreeSitterGrammar?</ID>
     <ID>UnnecessaryParentheses:AiAssistantSheet.kt:(history.size)</ID>
@@ -241,7 +240,7 @@
     <ID>UnnecessaryParentheses:LspSessionController.kt:LspSessionController$(doc.languageId.lowercase() in setOf("c", "cpp"))</ID>
     <ID>UnnecessaryParentheses:SoraCodeEditor.kt:(if (settings.keyboardSuggestions) 0 else android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)</ID>
     <ID>UnnecessaryParentheses:WordCatalog.kt:WordCatalog$(lo + hi)</ID>
-    <ID>UnusedParameter:EditorViewModel.kt:EditorViewModel$cursorLine: Int?</ID>
+    <ID>UnusedParameter:EditorAiController.kt:EditorAiController$cursorLine: Int?</ID>
     <ID>UnusedParameter:LspSessionController.kt:LspSessionController$sessionId: String</ID>
     <ID>UnusedParameter:TestTargetScanner.kt:TestTargetScanner$ext: String</ID>
     <ID>UseIfInsteadOfWhen:EditorViewModel.kt:EditorViewModel$when (sessionState) { is com.codeforge.core.domain.model.DebugSessionState.Paused -> { val topFrame = sessionState.frames.firstOrNull() _uiState.update { it.copy( pausedLine = topFrame?.line, pausedPath = topFrame?.path ) } } else -> { _uiState.update { it.copy( pausedLine = null, pausedPath = null ) } } }</ID>
