@@ -234,9 +234,9 @@
     <ID>UnnecessaryParentheses:ColorLiteralScanner.kt:ColorLiteralScanner$(lo + hi + 1)</ID>
     <ID>UnnecessaryParentheses:EditorController.kt:(newLen - suffix)</ID>
     <ID>UnnecessaryParentheses:EditorOverlay.kt:EditorOverlayGeometry$(bottom - editor.rowHeight)</ID>
-    <ID>UnnecessaryParentheses:EditorScreen.kt:(controller?.canRedoState ?: false)</ID>
-    <ID>UnnecessaryParentheses:EditorScreen.kt:(controller?.canUndoState ?: false)</ID>
-    <ID>UnnecessaryParentheses:EditorScreen.kt:(it.pluginId to it.commandId)</ID>
+    <ID>UnnecessaryParentheses:EditorScreenParts.kt:(controller?.canRedoState ?: false)</ID>
+    <ID>UnnecessaryParentheses:EditorScreenParts.kt:(controller?.canUndoState ?: false)</ID>
+    <ID>UnnecessaryParentheses:EditorScreenParts.kt:(it.pluginId to it.commandId)</ID>
     <ID>UnnecessaryParentheses:LspSessionController.kt:LspSessionController$(doc.languageId.lowercase() in setOf("c", "cpp"))</ID>
     <ID>UnnecessaryParentheses:SoraCodeEditor.kt:(if (settings.keyboardSuggestions) 0 else android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)</ID>
     <ID>UnnecessaryParentheses:WordCatalog.kt:WordCatalog$(lo + hi)</ID>
