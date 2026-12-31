@@ -148,20 +148,21 @@ internal class PluginRuntime(
             return@runCatching
         }
 
-        val dexSource = File(pluginDir, "classes.dex").takeIf { it.isFile }
-            ?: pluginDir.listFiles { file -> file.extension == "jar" || file.extension == "dex" }?.firstOrNull()
-            ?: error(Res.string(R.string.plugin_kein_classes_dex_oder_jar))
+        val dexSources = PluginDexPath.sources(pluginDir)
+            .ifEmpty { error(Res.string(R.string.plugin_kein_classes_dex_oder_jar)) }
 
         // Android 14+: dynamisch geladener Code muss schreibgeschützt sein, sonst wirft der
-        // DexClassLoader eine SecurityException. Wir härten die Datei unmittelbar vor dem Laden.
-        if (dexSource.canWrite() && !dexSource.setReadOnly()) {
-            error("Plugin-Code konnte nicht schreibgeschützt werden: ${dexSource.name}")
+        // DexClassLoader eine SecurityException. Wir härten die Dateien unmittelbar vor dem Laden.
+        dexSources.forEach { dexSource ->
+            if (dexSource.canWrite() && !dexSource.setReadOnly()) {
+                error("Plugin-Code konnte nicht schreibgeschützt werden: ${dexSource.name}")
+            }
         }
 
         val optimizedDir = File(hostContext.codeCacheDir, "plugin_dex_${plugin.id}").apply { mkdirs() }
 
         val classLoader = DexClassLoader(
-            dexSource.absolutePath,
+            PluginDexPath.join(dexSources),
             optimizedDir.absolutePath,
             null,
             hostContext.classLoader

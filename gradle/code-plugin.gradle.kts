@@ -12,6 +12,10 @@
  * - `extra["pluginArchiveName"]`: Dateiname des ZIP (Standard `<plugin-id>.zip`).
  * - `extra["pluginUnpackedCopy"] = true`: zusätzlich plugin.json und classes.dex entpackt neben das ZIP legen.
  *
+ * Mitgelieferte Bibliotheken: Abhängigkeiten in der Konfiguration `pluginLib` (z. B. `pluginLib(libs.cfr)`) werden
+ * gedext und mit ihren Ressourcen (`META-INF/services`, Datendateien) als `libs/runtime.jar` ins ZIP gelegt; die App
+ * lädt sie ab 3.15.36 hinter `classes.dex` (`PluginDexPath`). Bibliotheken der App selbst gehören nicht hinein.
+ *
  * Benötigt ANDROID_HOME (build-tools mit d8, eine Plattform) und für die Signatur `python3` + `openssl`.
  */
 import org.gradle.api.attributes.Attribute
@@ -35,6 +39,54 @@ val outDir = rootProject.layout.projectDirectory.dir(
 )
 val archiveName = (findProperty("pluginArchiveName") as? String) ?: "$pluginId.zip"
 val unpackedCopy = findProperty("pluginUnpackedCopy") == true
+
+val pluginLib = configurations.maybeCreate("pluginLib").apply {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = true
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class.java, Usage.JAVA_RUNTIME)) }
+}
+// Bibliotheken sollen kompilierbar sein, ohne dass das Plugin sie doppelt deklarieren muss.
+configurations.matching { it.name == "compileOnly" }.configureEach { extendsFrom(pluginLib) }
+val libDexDir = layout.buildDirectory.dir("plugin-lib-dex")
+val libJarDir = layout.buildDirectory.dir("plugin-lib")
+
+val dexPluginLibs = tasks.register<Exec>("dexPluginLibs") {
+    group = "codeforge plugin"
+    description = "Dext die mitgelieferten Bibliotheken (Konfiguration pluginLib)."
+    val jars = pluginLib.incoming.artifacts.artifactFiles
+    inputs.files(jars)
+    outputs.dir(libDexDir)
+    onlyIf { !jars.isEmpty }
+    val androidHome = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+    doFirst {
+        requireNotNull(androidHome) { "ANDROID_HOME oder ANDROID_SDK_ROOT muss gesetzt sein." }
+        val out = libDexDir.get().asFile.apply { deleteRecursively(); mkdirs() }
+        val buildTools = file("$androidHome/build-tools").listFiles()?.filter { File(it, "d8").isFile }?.maxByOrNull { it.name }
+            ?: error("Keine Build-Tools mit d8 unter $androidHome/build-tools")
+        val platformJar = file("$androidHome/platforms").listFiles()?.sortedBy { it.name }?.lastOrNull()?.let { File(it, "android.jar") }
+        val args = mutableListOf(File(buildTools, "d8").absolutePath, "--release", "--min-api", "26", "--output", out.absolutePath)
+        platformJar?.takeIf { it.isFile }?.let { args += listOf("--lib", it.absolutePath) }
+        args += jars.files.map { it.absolutePath }
+        commandLine(args)
+    }
+}
+
+val packPluginLibs = tasks.register<Zip>("packPluginLibs") {
+    dependsOn(dexPluginLibs)
+    val jars = pluginLib.incoming.artifacts.artifactFiles
+    onlyIf { !jars.isEmpty }
+    from(libDexDir) { include("classes*.dex") }
+    from(jars.elements.map { files -> files.map { zipTree(it.asFile) } }) {
+        exclude("**/*.class", "module-info.class", "META-INF/versions/**", "META-INF/MANIFEST.MF")
+        exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "META-INF/*.EC")
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    archiveFileName.set("runtime.jar")
+    destinationDirectory.set(libJarDir)
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
 
 val dexPluginClasses = tasks.register<Exec>("dexPluginClasses") {
     group = "codeforge plugin"
@@ -70,9 +122,13 @@ val dexPluginClasses = tasks.register<Exec>("dexPluginClasses") {
 }
 
 val stagePlugin = tasks.register<Sync>("stagePlugin") {
-    dependsOn(dexPluginClasses)
+    dependsOn(dexPluginClasses, packPluginLibs)
     from(projectDir) { include("plugin.json", "README.md") }
     from(dexDir) { include("classes.dex") }
+    from(libJarDir) {
+        include("runtime.jar")
+        into("libs")
+    }
     into(stageDir)
     doLast {
         val stage = stageDir.get().asFile

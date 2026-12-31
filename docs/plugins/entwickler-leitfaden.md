@@ -160,6 +160,23 @@ keine Arbeit in der Komposition. Details: [Plugin-Oberflächen](oberflaechen-ui3
 
 Auf dem Telefon baut die Vorlage über Gradle im Terminal (`./gradlew packagePlugin`).
 
+**Eigene Bibliotheken mitliefern (ab App 3.15.36):** Was die App nicht selbst enthält, kommt in die Konfiguration
+`pluginLib`. Das Skript dext die Jars (inkl. transitiver Abhängigkeiten) und legt sie samt Ressourcen als
+`libs/runtime.jar` ins ZIP; die App lädt sie hinter `classes.dex`. `apply(from = …code-plugin.gradle.kts)` muss dann
+**vor** `dependencies` stehen, und `minHostVersion` mindestens `3.15.36` sein. Beispiel: `plugins/code/decompiler`.
+
+```kotlin
+apply(from = rootProject.file("gradle/code-plugin.gradle.kts"))
+
+dependencies {
+    compileOnly(project(":libs:plugin-api"))
+    "pluginLib"("org.benf:cfr:0.152")
+}
+```
+
+Gleichnamige `META-INF/services`-Dateien mehrerer Bibliotheken werden nicht zusammengeführt (die erste gewinnt) –
+Dienste dann im Code fest anmelden. Bibliotheken, die auch die App enthält, lädt der Classloader aus der App.
+
 ### 5.x Werkbank-Beiträge (API 9, Entwurf)
 
 Befehle mit eigener Verfügbarkeit, Menüeinträge, Farbschemata, Layout-Vorlagen und Werkbank-Ereignisse meldet ein

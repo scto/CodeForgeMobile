@@ -1,9 +1,9 @@
 # Plugin-Liste
 
-Alle 333 Plugins, die das Repository baut (erzeugt von `store-site/catalog_doc.py`; nicht von Hand ändern).
+Alle 334 Plugins, die das Repository baut (erzeugt von `store-site/catalog_doc.py`; nicht von Hand ändern).
 Deklarative Plugins gibt es im [Store](../store.md), Code-Plugins als Sideload-ZIP. Kategorien und Tags wie im Store.
 
-## Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store) (60)
+## Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store) (61)
 
 Quelle: `plugins/code/`
 
@@ -23,6 +23,7 @@ Quelle: `plugins/code/`
 | Coverage Gutters | `com.codeforge.plugin.coverage-gutters.code` | 1.0.0 | Werkzeuge, Werkzeuge › Tests | Nach dem Vorbild von Coverage Gutters (ryanluker.vscode-coverage-gutters): färbt nach einem Testlauf jede Zeile nach ihrer Testabdeckung … |
 | Dateiverlauf | `com.codeforge.plugin.git-file-history.code` | 1.0.1 | Git, Git › History | Nach dem Vorbild von Git History und dem Dateiverlauf von GitLens: Seitenleiste mit allen Commits der aktiven Datei – auch über Umbenennu … |
 | Daten-Betrachter (CSV, TSV, JSON) | `com.codeforge.plugin.data-viewer.code` | 1.0.0 | Werkzeuge, Werkzeuge › Vorschauen › Daten | Zeigt CSV/TSV als sortierbare Tabelle und JSON als aufklappbaren Baum – direkt aus dem Editor-Inhalt. |
+| Decompiler | `com.codeforge.plugin.decompiler.code` | 1.0.0 | Werkzeuge, Werkzeuge › Android-Ressourcen | Java-Bytecode und Android-DEX zurück in Quelltext: .class, .jar (CFR), .dex, .apk, .aar, .aab (JADX). Läuft vollständig auf dem Gerät, Er … |
 | Design-Studio | `com.codeforge.plugin.design-studio.code` | 1.0.0 | Editors, Editors › Visual | Designs wie in Figma direkt auf dem Smartphone: Frames in festen Größen (Smartphone, Tablet, Desktop, Web, App-Icon, Social-Post, Story, … |
 | draw.io-Editor | `com.codeforge.plugin.drawio-editor.code` | 1.0.0 | Werkzeuge, Werkzeuge › Diagrams | Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio- und .dio-Dateien im eingebetteten draw.io-Editor (embed.diagram … |
 | EditorConfig | `com.codeforge.plugin.editorconfig.code` | 1.0.0 | Editors, Editors › Formatting | Nach dem Vorbild von EditorConfig for VS Code (EditorConfig.EditorConfig, MIT): liest die .editorconfig-Dateien des Projekts (Glob-Muster … |
@@ -207,7 +208,7 @@ Quelle: `plugins/project-templates/`
 | Basic Activity (Projektvorlage) | `com.codeforge.plugin.android-basic-activity.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Toolbar, FAB und Inhaltsbereich. |
 | Bottom Navigation (Projektvorlage) | `com.codeforge.plugin.android-bottom-navigation.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Untere Navigationsleiste mit drei Zielen. |
 | Compose Clean Architecture (Projektvorlage) | `com.codeforge.plugin.compose-clean.template` | 1.2.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose, MVI mit StateFlow, Hilt und Clean Architecture in mehreren Modulen (:app, :core:domain, :core:data, :fea … |
-| Compose · Leere Activity (Projektvorlage) | `com.codeforge.plugin.compose-empty.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage wie „Empty Activity“ in Android Studio: ein Modul :app mit Jetpack Compose (BOM 2026.09, Compose 1.12), Material 3, Edge-t … |
+| Compose · Leere Activity (Projektvorlage) | `com.codeforge.plugin.compose-empty.template` | 1.0.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage wie „Empty Activity“ in Android Studio: ein Modul :app mit Jetpack Compose (BOM 2026.09, Compose 1.12), Material 3, Edge-t … |
 | Compose · Navigationsmenü (Drawer) (Projektvorlage) | `com.codeforge.plugin.compose-drawer.template` | 1.2.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Jetpack Compose mit ModalNavigationDrawer und drei Bildschirmen (Start, Notizen, Einstellungen); MVI mit StateFlow, Hilt, … |
 | Compose · Notizen-App (Projektvorlage) | `com.codeforge.plugin.compose-notes.template` | 1.1.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Notizen-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten … |
 | Compose · Podcast-App (Projektvorlage) | `com.codeforge.plugin.compose-podcast.template` | 1.1.1 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage: Podcast-App mit eigenem Designsystem (:core:designsystem – Theme hell/dunkel, Akzentfarben, Formen, Verläufe, Komponenten … |
@@ -219,7 +220,7 @@ Quelle: `plugins/project-templates/`
 | Flutter · Team-Chat (Projektvorlage) | `com.codeforge.plugin.flutter-team-chat.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Flutter | Flutter-Projektvorlage: Kanäle, Direktnachrichten, Threads. |
 | Flutter · Widget-Katalog (Projektvorlage) | `com.codeforge.plugin.flutter-widget-catalog.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Flutter | Flutter-Projektvorlage: Rund 250 Screens und Widgets in 38 Kategorien zum Ausprobieren und Übernehmen. |
 | Flutter · Zähler-App (Projektvorlage) | `com.codeforge.plugin.flutter-counter.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Flutter | Flutter-Projektvorlage: Einfache Flutter-App (Material 3) mit Widget-Test. |
-| Jetpack Compose (Projektvorlage) | `com.codeforge.plugin.android-compose-empty.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Leere Compose-Activity mit Material 3. |
+| Jetpack Compose (Projektvorlage) | `com.codeforge.plugin.android-compose-empty.template` | 1.1.1 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Leere Compose-Activity mit Material 3. |
 | Keine Activity (Projektvorlage) | `com.codeforge.plugin.android-no-activity.template` | 1.1.0 | Projektvorlagen, Projektvorlagen › Android | Eingebaute Projektvorlage: Nur Gradle-Grundgerüst ohne Quellcode. |
 | Konsolenprogramm JVM (Projektvorlage) | `com.codeforge.plugin.jvm-cli.template` | 1.2.0 | Projektvorlagen, Projektvorlagen › JVM | Projektvorlage: Konsolenprogramm für die JVM in Kotlin oder Java, Gradle mit Kotlin- oder Groovy-DSL, application-Plugin und JUnit-Test; … |
 | Kotlin Multiplatform · Compose (Projektvorlage) | `com.codeforge.plugin.kmp-compose-app.template` | 1.0.0 | Projektvorlagen, Projektvorlagen › Android | Projektvorlage nach dem KMP-Assistenten von Android Studio (AGP 9): :shared mit gemeinsamer Compose-Multiplatform-Oberfläche und ViewMode … |

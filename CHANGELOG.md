@@ -12,6 +12,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Decompiler-Plugin** (`plugins/code/decompiler`, Engines nach dem Decompile-Modul von ZeroStudio) – Dateibaum/Editor
+  → „Dekompilieren“: `.class`/`.jar` mit CFR, `.dex`/`.apk`/`.aar`/`.aab` mit JADX (wahlweise JADX auch für Jars),
+  komplett auf dem Gerät. Ergebnis im Ordner `<name>-quellen` neben der Datei, durchsuchbare Liste, Antippen öffnet die
+  Klasse im Editor. Erkennt die Art am Inhalt und gibt DEX nie an CFR. / Decompiler plugin (CFR, JADX).
+- **Code-Plugins mit eigenen Bibliotheken** – Abhängigkeiten in der Gradle-Konfiguration `pluginLib` werden gedext und
+  mit ihren Ressourcen als `libs/runtime.jar` ins Plugin-ZIP gelegt; die App lädt sie hinter `classes.dex`
+  (`PluginDexPath`). Anleitung im Entwickler-Leitfaden. / Code plugins can bundle libraries (`pluginLib`).
 - **Aktions-System aus ZeroStudio** – neues Modul `:libs:actions-core` (portiert aus ZeroStudio `core/actions/core`
   und `core/shortcuts/core`, AGPL-3.0): typisierte Aktionen mit Provider-Besitz, versionierte Registry,
   kontextbezogener Zustand, Aktionsbäume für Menüs/Leisten, Dispatcher mit Ausführungsrichtlinien

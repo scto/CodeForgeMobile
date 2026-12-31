@@ -1,4 +1,6 @@
 [versions]
+cfr = "0.152"
+jadx = "1.5.3"
 agp = "9.5.3"
 kotlin = "2.2.21"
 # Kotlin der Compose-Vorschau-Laufzeit auf dem Gerät (Release compiler-runtime-<bom>-k<version> in codeforge-tools);
@@ -64,6 +66,10 @@ roborazzi = "1.81.0"
 robolectric = "4.17"
 
 [libraries]
+cfr = { group = "org.benf", name = "cfr", version.ref = "cfr" }
+jadx-core = { group = "io.github.skylot", name = "jadx-core", version.ref = "jadx" }
+jadx-dex-input = { group = "io.github.skylot", name = "jadx-dex-input", version.ref = "jadx" }
+jadx-java-input = { group = "io.github.skylot", name = "jadx-java-input", version.ref = "jadx" }
 dokka-mermaid-plugin = { group = "com.glureau", name = "html-mermaid-dokka-plugin", version.ref = "dokkaMermaid" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }

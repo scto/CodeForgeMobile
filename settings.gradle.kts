@@ -140,6 +140,7 @@ include(
     ":plugins:code:code-runner",
     ":plugins:code:conventional-commits",
     ":plugins:code:archive-viewer",
+    ":plugins:code:decompiler",
     ":plugins:code:pdf-viewer",
     ":plugins:code:office-viewer",
     ":plugins:code:media-viewer",
