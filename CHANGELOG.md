@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.15.36] - 2026-12-31
+
 ### Neu / Added
 - **Empfehlungen-Plugin** (`plugins/code/recommendations`) – wie „Empfohlene Erweiterungen“ in VS Code: Seitenleiste
   „Empfohlen“ mit Plugins für den geöffneten Workspace aus `.codeforge/extensions.json`, aus `.vscode/extensions.json`
