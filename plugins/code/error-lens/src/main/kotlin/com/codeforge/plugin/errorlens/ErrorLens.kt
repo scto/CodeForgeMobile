@@ -14,6 +14,13 @@ import com.codeforge.libs.plugin_api.TextDecoration
  * @property excludeMessages Muster (regulärer Ausdruck, Groß-/Kleinschreibung egal) für auszublendende Meldungen
  * @property excludeSources Quellen, deren Meldungen ausgeblendet werden (z. B. `typos`)
  * @property background `none`, `line` (ganze Zeile hinterlegen) oder `range` (nur den betroffenen Bereich)
+ * @property enabled Hauptschalter (Befehl „Error Lens umschalten“)
+ * @property disabledLevels per Befehl ausgeschaltete Schweregrade (zusätzlich zu [minSeverity])
+ * @property followCursorMore bei `nearbyLines`: so viele Zeilen über und unter dem Cursor
+ * @property messageEnabled Meldungstext am Zeilenende (aus = nur Hinterlegung)
+ * @property replaceLinebreaks mehrzeilige Meldungen in eine Zeile fassen (` ⏎ `) statt nur die erste Zeile
+ * @property statusBar `off`, `counts`, `closestProblem` oder `activeLine` (Statusleiste)
+ * @property excludeFiles Glob-Muster für Dateien ohne Error Lens (z. B. `*.min.js`, Ordnermuster mit doppeltem Stern)
  */
 data class ErrorLensSettings(
     val minSeverity: Int = WARNING,
@@ -25,6 +32,13 @@ data class ErrorLensSettings(
     val excludeMessages: List<Regex> = emptyList(),
     val excludeSources: Set<String> = emptySet(),
     val background: String = BACKGROUND_LINE,
+    val enabled: Boolean = true,
+    val disabledLevels: Set<Int> = emptySet(),
+    val followCursorMore: Int = 0,
+    val messageEnabled: Boolean = true,
+    val replaceLinebreaks: Boolean = false,
+    val excludeFiles: List<Regex> = emptyList(),
+    val statusBar: String = "closestProblem",
 ) {
     companion object {
         const val ERROR = 1
@@ -35,6 +49,8 @@ data class ErrorLensSettings(
         const val FOLLOW_ALL = "all"
         const val FOLLOW_ACTIVE_LINE = "activeLine"
         const val FOLLOW_CLOSEST = "closestProblem"
+        const val FOLLOW_EXCEPT_ACTIVE = "allLinesExceptActive"
+        const val FOLLOW_NEARBY = "nearbyLines"
         const val BACKGROUND_NONE = "none"
         const val BACKGROUND_LINE = "line"
         const val BACKGROUND_RANGE = "range"
@@ -50,6 +66,42 @@ data class ErrorLensSettings(
         /** Durch Zeilenumbruch oder `;` getrennte Muster; ungültige werden übergangen. */
         fun patternsOf(value: String): List<Regex> = value.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() }
             .mapNotNull { runCatching { Regex(it, RegexOption.IGNORE_CASE) }.getOrNull() }
+
+        /** Komma-Liste `error,warning,info,hint` → Schweregrade. */
+        fun levelsOf(value: String): Set<Int> = value.split(',').mapNotNull { name ->
+            when (name.trim()) {
+                "error" -> ERROR
+                "warning" -> WARNING
+                "info" -> INFO
+                "hint" -> HINT
+                else -> null
+            }
+        }.toSet()
+
+        /** Name eines Schweregrads für [levelsOf]. */
+        fun levelName(severity: Int): String = when (severity) {
+            ERROR -> "error"
+            INFO -> "info"
+            HINT -> "hint"
+            else -> "warning"
+        }
+
+        /** Glob (`*`, `**`, `?`) → regulärer Ausdruck über den ganzen Pfad (mit `/`). */
+        fun globsOf(value: String): List<Regex> = value.split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() }.map { glob ->
+            val sb = StringBuilder()
+            var i = 0
+            while (i < glob.length) {
+                val c = glob[i]
+                when {
+                    c == '*' && glob.getOrNull(i + 1) == '*' -> { sb.append(".*"); i++ }
+                    c == '*' -> sb.append("[^/]*")
+                    c == '?' -> sb.append("[^/]")
+                    else -> sb.append(Regex.escape(c.toString()))
+                }
+                i++
+            }
+            Regex("(^|.*/)" + sb + "$")
+        }
 
         /** Durch Komma getrennte Quellen, klein geschrieben. */
         fun sourcesOf(value: String): Set<String> =
@@ -71,6 +123,7 @@ object ErrorLens {
         settings: ErrorLensSettings,
         cursor: Int = 0,
     ): List<LineAnnotation> {
+        if (!settings.messageEnabled) return emptyList()
         val starts = lineStarts(text)
         return visible(text, diagnostics, settings, cursor)
             .groupBy { lineOf(starts, it.startOffset) }
@@ -105,21 +158,31 @@ object ErrorLens {
     }
 
     // Gefilterte Meldungen; bei followCursor nur die der Cursorzeile bzw. die nächste.
-    private fun visible(text: String, diagnostics: List<PluginDiagnostic>, s: ErrorLensSettings, cursor: Int): List<PluginDiagnostic> {
-        val shown = diagnostics.filter { d ->
-            d.severity in 1..s.minSeverity && d.message.isNotBlank() &&
-                d.source?.lowercase() !in s.excludeSources &&
-                s.excludeMessages.none { it.containsMatchIn(d.message) }
+    internal fun visible(text: String, diagnostics: List<PluginDiagnostic>, s: ErrorLensSettings, cursor: Int): List<PluginDiagnostic> {
+        if (!s.enabled) return emptyList()
+        val shown = filtered(diagnostics, s)
+        if (s.followCursor == ErrorLensSettings.FOLLOW_CLOSEST) return listOfNotNull(shown.minByOrNull { distance(it, cursor) })
+        if (s.followCursor == ErrorLensSettings.FOLLOW_ALL) return shown
+        val starts = lineStarts(text)
+        val line = lineOf(starts, cursor)
+        val near = if (s.followCursor == ErrorLensSettings.FOLLOW_NEARBY) s.followCursorMore.coerceAtLeast(0) else 0
+        return shown.filter { d ->
+            val l = lineOf(starts, d.startOffset)
+            if (s.followCursor == ErrorLensSettings.FOLLOW_EXCEPT_ACTIVE) l != line else kotlin.math.abs(l - line) <= near
         }
-        return when (s.followCursor) {
-            ErrorLensSettings.FOLLOW_ACTIVE_LINE -> {
-                val starts = lineStarts(text)
-                val line = lineOf(starts, cursor)
-                shown.filter { lineOf(starts, it.startOffset) == line }
-            }
-            ErrorLensSettings.FOLLOW_CLOSEST -> listOfNotNull(shown.minByOrNull { distance(it, cursor) })
-            else -> shown
-        }
+    }
+
+    /** Diagnosen nach Schweregrad, Quellen- und Meldungsfilter (ohne Cursor-Regeln). */
+    internal fun filtered(diagnostics: List<PluginDiagnostic>, s: ErrorLensSettings): List<PluginDiagnostic> = diagnostics.filter { d ->
+        d.severity in 1..s.minSeverity && d.severity !in s.disabledLevels && d.message.isNotBlank() &&
+            d.source?.lowercase() !in s.excludeSources &&
+            s.excludeMessages.none { it.containsMatchIn(d.message) }
+    }
+
+    /** Ob [path] durch `excludeFiles` ausgenommen ist. */
+    fun excluded(path: String, s: ErrorLensSettings): Boolean {
+        val normalized = path.replace('\\', '/')
+        return s.excludeFiles.any { it.matches(normalized) }
     }
 
     private fun distance(d: PluginDiagnostic, cursor: Int): Int = when {
@@ -129,7 +192,11 @@ object ErrorLens {
     }
 
     private fun label(d: PluginDiagnostic, more: Int, settings: ErrorLensSettings): String {
-        val message = d.message.lineSequence().first().trim()
+        val message = if (settings.replaceLinebreaks) {
+            d.message.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ⏎ ")
+        } else {
+            d.message.lineSequence().first().trim()
+        }
         val body = if (message.length > settings.maxLength) message.take(settings.maxLength - 1) + "…" else message
         if (settings.messageTemplate.isNotBlank()) return template(settings.messageTemplate, d, body, more)
         val source = d.source?.takeIf { settings.showSource && it.isNotBlank() }?.let { "$it: " }.orEmpty()
@@ -145,7 +212,7 @@ object ErrorLens {
         .replace("\$count", if (more > 0) "+$more" else "")
         .trim()
 
-    private fun severityName(severity: Int): String = when (severity) {
+    internal fun severityName(severity: Int): String = when (severity) {
         ErrorLensSettings.ERROR -> "Fehler"
         ErrorLensSettings.WARNING -> "Warnung"
         ErrorLensSettings.INFO -> "Info"

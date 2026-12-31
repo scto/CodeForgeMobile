@@ -12,6 +12,7 @@ dependencies {
     compileOnly(project(":core:domain"))
     compileOnly(libs.kotlinx.coroutines.core)
     testImplementation(project(":libs:plugin-api"))
+    testImplementation(project(":core:domain"))
     testImplementation(libs.junit)
 }
 

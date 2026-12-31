@@ -1,13 +1,15 @@
 {
   "id": "com.codeforge.plugin.error-lens.code",
   "name": "Error Lens",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 8,
   "publisher": "codeforge",
-  "description": "Nach dem Vorbild von Error Lens (usernamehw.errorlens, MIT): zeigt Fehler, Warnungen und Hinweise der Sprachserver direkt am Ende der betroffenen Zeile und hinterlegt die Zeile (oder nur den Bereich) in der Farbe des Schweregrads. Wahlweise alle Zeilen, nur die Cursorzeile oder nur das nächste Problem; eigene Vorlage ($message, $source, $code, $severity, $count) und Ausschlussfilter für Meldungen und Quellen.",
+  "description": "Nach dem Vorbild von Error Lens (usernamehw.errorlens, MIT): zeigt Fehler, Warnungen und Hinweise der Sprachserver direkt am Ende der betroffenen Zeile und hinterlegt die Zeile (oder nur den Bereich) in der Farbe des Schweregrads. Statusleiste mit Zählern und der Meldung am Cursor (Tippen springt zum nächsten Problem); Befehle zum Umschalten (gesamt und je Schweregrad), nächstes/vorheriges Problem, Meldung anzeigen und Problem per Kommentar ignorieren (ESLint, Ruff/Flake8, Pylint, mypy, ShellCheck, TypeScript, Dart, Clippy, ktlint, Detekt/Kotlin, Stylelint, markdownlint). Anzeige für alle Zeilen, alle außer der Cursorzeile, die Cursorzeile, Zeilen um den Cursor oder nur das nächste Problem; eigene Vorlage, mehrzeilige Meldungen, Ausschlussfilter für Meldungen, Quellen und Dateien.",
   "entryPointClass": "com.codeforge.plugin.errorlens.ErrorLensPlugin",
   "permissions": [
-    "editor"
+    "editor",
+    "commands",
+    "ui"
   ],
   "minHostVersion": "3.15.0",
   "categories": [
@@ -16,16 +18,25 @@
   ],
   "tags": [
     "diagnostics",
+    "error lens",
     "errors",
-    "warnings",
+    "ignore",
     "inline",
     "lint",
-    "error lens"
+    "problems",
+    "statusbar",
+    "warnings"
   ],
   "contributes": {
     "settings": {
       "title": "Error Lens",
       "items": [
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "title": "Error Lens aktiv",
+          "default": "true"
+        },
         {
           "key": "minSeverity",
           "type": "choice",
@@ -81,12 +92,20 @@
               "label": "Alle Zeilen"
             },
             {
+              "value": "allLinesExceptActive",
+              "label": "Alle außer der Cursorzeile"
+            },
+            {
               "value": "activeLine",
               "label": "Nur die Cursorzeile"
             },
             {
+              "value": "nearbyLines",
+              "label": "Zeilen um den Cursor"
+            },
+            {
               "value": "closestProblem",
-              "label": "Nur das Problem am Cursor"
+              "label": "Nur das nächste Problem"
             }
           ]
         },
@@ -128,8 +147,167 @@
           "type": "text",
           "title": "Quellen ausblenden (mit Komma getrennt, z. B. typos, cspell)",
           "default": ""
+        },
+        {
+          "key": "followCursorMore",
+          "type": "number",
+          "title": "Zeilen um den Cursor (bei „Zeilen um den Cursor“)",
+          "default": "2",
+          "min": 0,
+          "max": 50
+        },
+        {
+          "key": "messageEnabled",
+          "type": "boolean",
+          "title": "Meldung am Zeilenende",
+          "default": "true",
+          "description": "Aus = nur Hinterlegung"
+        },
+        {
+          "key": "replaceLinebreaks",
+          "type": "boolean",
+          "title": "Mehrzeilige Meldungen in einer Zeile",
+          "default": "false",
+          "description": "Sonst nur die erste Zeile"
+        },
+        {
+          "key": "statusBar",
+          "type": "choice",
+          "title": "Statusleiste",
+          "default": "closestProblem",
+          "options": [
+            {
+              "value": "off",
+              "label": "Aus"
+            },
+            {
+              "value": "counts",
+              "label": "Nur Zähler"
+            },
+            {
+              "value": "closestProblem",
+              "label": "Zähler und nächstes Problem"
+            },
+            {
+              "value": "activeLine",
+              "label": "Zähler und Problem der Cursorzeile"
+            }
+          ]
+        },
+        {
+          "key": "disabledLevels",
+          "type": "text",
+          "title": "Ausgeblendete Schweregrade",
+          "default": "",
+          "description": "error, warning, info, hint – per Befehl umschaltbar"
+        },
+        {
+          "key": "excludeFiles",
+          "type": "text",
+          "title": "Dateien ausnehmen (Glob)",
+          "default": "",
+          "description": "z. B. *.min.js, **/build/** – durch Komma getrennt"
         }
       ]
-    }
+    },
+    "commands": [
+      {
+        "id": "toggle",
+        "title": "Error Lens ein/aus",
+        "category": "Error Lens"
+      },
+      {
+        "id": "toggleError",
+        "title": "Error Lens: Fehler ein/aus",
+        "category": "Error Lens"
+      },
+      {
+        "id": "toggleWarning",
+        "title": "Error Lens: Warnungen ein/aus",
+        "category": "Error Lens"
+      },
+      {
+        "id": "toggleInfo",
+        "title": "Error Lens: Informationen ein/aus",
+        "category": "Error Lens"
+      },
+      {
+        "id": "toggleHint",
+        "title": "Error Lens: Hinweise ein/aus",
+        "category": "Error Lens"
+      },
+      {
+        "id": "nextProblem",
+        "title": "Error Lens: nächstes Problem",
+        "category": "Error Lens"
+      },
+      {
+        "id": "previousProblem",
+        "title": "Error Lens: vorheriges Problem",
+        "category": "Error Lens"
+      },
+      {
+        "id": "showProblem",
+        "title": "Error Lens: Meldung anzeigen",
+        "category": "Error Lens"
+      },
+      {
+        "id": "disableLine",
+        "title": "Error Lens: Problem in dieser Zeile ignorieren",
+        "category": "Error Lens"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "showProblem"
+        },
+        {
+          "command": "disableLine"
+        },
+        {
+          "command": "nextProblem"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "toggle"
+        },
+        {
+          "command": "toggleError"
+        },
+        {
+          "command": "toggleWarning"
+        },
+        {
+          "command": "toggleInfo"
+        },
+        {
+          "command": "toggleHint"
+        },
+        {
+          "command": "nextProblem"
+        },
+        {
+          "command": "previousProblem"
+        },
+        {
+          "command": "showProblem"
+        },
+        {
+          "command": "disableLine"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "nextProblem",
+        "key": "f8"
+      },
+      {
+        "command": "previousProblem",
+        "key": "shift+f8"
+      }
+    ]
   }
 }

@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Error Lens 1.2** – Statusleiste mit Zählern und Meldung am Cursor (Tippen springt zum nächsten Problem), Befehle
+  „Error Lens ein/aus“ und je Schweregrad, nächstes/vorheriges Problem (F8 / Umschalt+F8), Meldung anzeigen, Problem per
+  Kommentar ignorieren (ESLint, Ruff/Flake8, Pylint, mypy, ShellCheck, TypeScript, Dart, Clippy, ktlint, Detekt/Kotlin,
+  Stylelint, markdownlint), neue Anzeige-Modi „alle außer Cursorzeile“ und „Zeilen um den Cursor“, mehrzeilige Meldungen,
+  nur Hinterlegung, Dateien per Glob ausnehmen. / Error Lens: status bar, toggles, navigation, ignore comments.
 - **draw.io-Editor 1.1** – bearbeitbare Bilder `.drawio.svg` und `.drawio.png` (Diagramm eingebettet, wie in Draw.io
   Integration für VS Code), Export als SVG/PNG oder bearbeitbares Bild neben die Datei, neue Diagramme in allen drei
   Formaten, Einstellungen für Thema (Kennedy, Minimal, Atlas, Dunkel, Einfach, Skizze), Skizzen-Stil, Raster,
