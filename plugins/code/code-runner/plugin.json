@@ -1,15 +1,12 @@
 {
   "id": "com.codeforge.plugin.code-runner.code",
   "name": "Code Runner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von Code Runner (formulahendry.code-runner): führt die aktive Datei mit einem Tipp im Terminal aus – Python, JavaScript, TypeScript, Kotlin-Skript, Kotlin, Java, C, C++, Go, Rust, Dart, Bash, Lua, PHP, Ruby, Perl, R, Swift und mehr. Vorher wird gespeichert; Befehle je Endung lassen sich in den Einstellungen überschreiben (Platzhalter $file, $dir, $name, $nameNoExt).",
   "entryPointClass": "com.codeforge.plugin.coderunner.CodeRunnerPlugin",
-  "permissions": [
-    "editor",
-    "commands"
-  ],
+  "permissions": ["editor", "commands", "ui"],
   "minHostVersion": "3.6.1",
   "categories": [
     "tools/run"

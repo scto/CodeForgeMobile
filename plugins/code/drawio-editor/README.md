@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.1.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.1.1 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.drawio-editor.code`
 
@@ -60,6 +60,7 @@ Einstellbar unter **Einstellungen → Plugins → draw.io**, in `~/.codeforge/se
 * `files.read` – Dateien des Projekts lesen
 * `files.write` – Dateien des Projekts schreiben
 * `commands` – Befehle in Befehlspalette und Menüs
+* `editor` – geöffnete Dateien lesen und ändern, Markierungen und Hinweise im Editor
 
 ## Installation
 

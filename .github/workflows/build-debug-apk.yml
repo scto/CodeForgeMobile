@@ -111,6 +111,10 @@ jobs:
         # Code-Plugins linken zur Laufzeit gegen App-Klassen; fehlt eine Keep-Regel, laden sie nur im Release nicht.
         run: python3 scripts/check_plugin_keep_rules.py
 
+      - name: Code-Plugins deklarieren ihre Berechtigungen
+        # HostIdeApi prüft erst zur Laufzeit; eine fehlende Angabe in plugin.json fällt sonst erst beim Nutzer auf.
+        run: python3 scripts/check_plugin_permissions.py
+
       - name: Plugin-SDK der Code-Vorlagen aktuell
         # Code-Vorlagen (plugins/project-templates/src/*code*) bringen die Plugin-API als compileOnly-JAR mit.
         run: |

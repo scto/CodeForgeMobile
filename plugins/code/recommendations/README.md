@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.15.36
+**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.15.36
 
 `com.codeforge.plugin.recommendations.code`
 
@@ -50,6 +50,7 @@ Einstellbar unter **Einstellungen → Plugins → Empfehlungen**, in `~/.codefor
 * `files.read` – Dateien des Projekts lesen
 * `files.write` – Dateien des Projekts schreiben
 * `project-events` – auf Öffnen und Schließen von Projekten reagieren
+* `commands.execute` – Befehle der App und anderer Plugins ausführen
 
 ## Installation
 

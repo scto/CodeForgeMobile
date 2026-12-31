@@ -1,18 +1,12 @@
 {
   "id": "com.codeforge.plugin.drawio-editor.code",
   "name": "draw.io-Editor",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio/.dio sowie bearbeitbare Bilder .drawio.svg und .drawio.png im eingebetteten draw.io-Editor (embed.diagrams.net) bearbeiten – Formen, Bibliotheken (General, UML, Flowchart, Entity Relation …), Seiten, Ebenen. Speichern schreibt XML bzw. das Bild mit eingebettetem Diagramm zurück, auf Wunsch automatisch. Themen (Kennedy, Minimal, Atlas, Dunkel, Einfach, Skizze), Skizzen-Stil, Raster, LaTeX-Formeln und eigene Bibliotheken (URLs) einstellbar; Export als SVG, PNG oder bearbeitbares Bild neben die Datei; neue Diagramme in allen drei Formaten. Braucht eine Internetverbindung; die Ansicht lässt nur diagrams.net zu, Diagramme verlassen das Gerät nicht.",
   "entryPointClass": "com.codeforge.plugin.drawioeditor.DrawioEditorPlugin",
-  "permissions": [
-    "ui",
-    "network",
-    "files.read",
-    "files.write",
-    "commands"
-  ],
+  "permissions": ["ui", "network", "files.read", "files.write", "commands", "editor"],
   "minHostVersion": "3.6.1",
   "categories": [
     "tools/diagrams",

@@ -11,6 +11,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Code-Plugins mit fehlenden Berechtigungen** – Empfehlungen 1.0.1 und Hex-Editor 1.1.1 (`commands.execute`:
+  „Holen“ meldete „Store nicht erreichbar“, Öffnen im Hex-Editor tat nichts), draw.io-Editor 1.1.1, Medien-, Office-
+  und PDF-Betrachter 1.0.1 (`editor`) sowie Code Runner 1.0.1 (`ui`). Neue Prüfung
+  `scripts/check_plugin_permissions.py` (auch in der CI) vergleicht die IDE-API-Aufrufe jedes Code-Plugins mit seiner
+  plugin.json. / Code plugins declared missing permissions; new CI check for plugin permissions.
+
 ### Geändert / Changed
 - **Smali Suite 1.8.0 mit dem offiziellen smali-lsp** – statt des eigenen Rust-Servers lädt die Suite
   [surendrajat/smali-lsp](https://github.com/surendrajat/smali-lsp) 2.2.0 (Release-JAR, GPL-3.0, prüfsummengesichert)

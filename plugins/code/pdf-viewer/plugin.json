@@ -1,16 +1,12 @@
 {
   "id": "com.codeforge.plugin.pdf-viewer.code",
   "name": "PDF-Viewer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Nach dem Vorbild von vscode-pdf (tomoki1207.pdf): zeigt PDF-Dateien mit dem eingebauten PDF-Renderer von Android – Seiten untereinander, Zoom, Sprung zu Seite, Seitenzahl. Ohne Netz, ohne zusätzliche Bibliothek.",
   "entryPointClass": "com.codeforge.plugin.pdfviewer.PdfViewerPlugin",
-  "permissions": [
-    "ui",
-    "commands",
-    "files.read"
-  ],
+  "permissions": ["ui", "commands", "files.read", "editor"],
   "minHostVersion": "3.6.1",
   "categories": [
     "viewers/documents"

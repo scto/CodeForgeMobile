@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.1.0 · API 9 · ab CodeForgeMobile 3.15.19
+**Code-Plugin** · Version 1.1.1 · API 9 · ab CodeForgeMobile 3.15.19
 
 `com.codeforge.plugin.hex-editor.code`
 
@@ -39,6 +39,7 @@ Einstellbar unter **Einstellungen → Plugins → Hex-Editor**, in `~/.codeforge
 * `editor` – geöffnete Dateien lesen und ändern, Markierungen und Hinweise im Editor
 * `files.read` – Dateien des Projekts lesen
 * `files.write` – Dateien des Projekts schreiben
+* `commands.execute` – Befehle der App und anderer Plugins ausführen
 
 ## Installation
 

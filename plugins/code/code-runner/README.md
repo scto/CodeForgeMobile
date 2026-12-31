@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.code-runner.code`
 
@@ -31,6 +31,7 @@ Einstellbar unter **Einstellungen → Plugins → Code Runner**, in `~/.codeforg
 
 * `editor` – geöffnete Dateien lesen und ändern, Markierungen und Hinweise im Editor
 * `commands` – Befehle in Befehlspalette und Menüs
+* `ui` – eigene Oberflächen (Seitenleiste, Fenster, Bildschirme, Statusleiste)
 
 ## Installation
 
