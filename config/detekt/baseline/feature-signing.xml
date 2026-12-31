@@ -5,18 +5,17 @@
     <ID>BracesOnIfStatements:SigningViewModel.kt:SigningViewModel$else</ID>
     <ID>BracesOnWhenStatements:SigningViewModel.kt:SigningViewModel$when</ID>
     <ID>ClassOrdering:SigningProcessSecurityTest.kt:SigningProcessSecurityTest.FakeGradleBuildRepository$var extraEnv = mapOf&lt;String, String>()</ID>
-    <ID>ClassOrdering:SigningRepositoryImpl.kt:SigningRepositoryImpl$/** Startet Prozesse (in Tests ersetzbar). */ internal var processLauncher: (command: List&lt;String>, env: Map&lt;String, String>, workingDir: File) -> Process = { cmd, env, dir -> ProcessBuilder(cmd).apply { directory(dir) environment().clear() environment().putAll(env) redirectErrorStream(true) }.start() }</ID>
     <ID>ClassOrdering:SigningRepositoryImpl.kt:SigningRepositoryImpl$constructor</ID>
     <ID>ClassOrdering:SigningRepositoryImplTest.kt:SigningRepositoryImplTest.FakeGradleBuildRepository$var extraEnv = mapOf&lt;String, String>()</ID>
     <ID>ClassOrdering:SigningViewModel.kt:SigningViewModel$constructor</ID>
+    <ID>CognitiveComplexMethod:SigningDialogs.kt:@Composable internal fun ImportKeystoreDialog</ID>
+    <ID>CognitiveComplexMethod:SigningDialogs.kt:@Composable internal fun KeystoreDetailsDialog</ID>
+    <ID>CognitiveComplexMethod:SigningDialogs.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CreateKeystoreDialog</ID>
     <ID>CognitiveComplexMethod:SigningRepositoryImpl.kt:SigningRepositoryImpl$override suspend fun createKeystore: Result&lt;KeystoreInfo></ID>
     <ID>CognitiveComplexMethod:SigningRepositoryImpl.kt:SigningRepositoryImpl$override suspend fun resolveBuildSigning: Result&lt;Map&lt;String, String>></ID>
-    <ID>CognitiveComplexMethod:SigningScreen.kt:@Composable private fun ImportKeystoreDialog</ID>
-    <ID>CognitiveComplexMethod:SigningScreen.kt:@Composable private fun KeystoreCard</ID>
-    <ID>CognitiveComplexMethod:SigningScreen.kt:@Composable private fun KeystoreDetailsDialog</ID>
-    <ID>CognitiveComplexMethod:SigningScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun CreateKeystoreDialog</ID>
     <ID>CognitiveComplexMethod:SigningScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SigningScreen</ID>
-    <ID>CognitiveComplexMethod:SigningScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun SignApkTabContent</ID>
+    <ID>CognitiveComplexMethod:SigningTabs.kt:@Composable internal fun KeystoreCard</ID>
+    <ID>CognitiveComplexMethod:SigningTabs.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SignApkTabContent</ID>
     <ID>CyclomaticComplexMethod:SigningScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SigningScreen</ID>
     <ID>ExpressionBodySyntax:SigningRepositoryImpl.kt:SigningRepositoryImpl$return try { File(path).canonicalPath.trimEnd('/') } catch (_: Exception) { File(path).absolutePath.trimEnd('/') }</ID>
     <ID>ExpressionBodySyntax:SigningRepositoryImpl.kt:SigningRepositoryImpl$return try { if (assignmentsFile.exists() &amp;&amp; assignmentsFile.isFile) { ProjectSigningAssignmentJson.fromJson(assignmentsFile.readText(Charsets.UTF_8)) } else { emptyList() } } catch (_: Exception) { emptyList() }</ID>
@@ -46,7 +45,7 @@
     <ID>StringShouldBeRawString:SigningProcessSecurityTest.kt:SigningProcessSecurityTest$"Generating key pair...\nKeystore type: PKCS12\nAlias name: my_release\n"</ID>
     <ID>TooGenericExceptionCaught:SigningRepositoryImpl.kt:SigningRepositoryImpl$e: Exception</ID>
     <ID>UnderscoresInNumericLiterals:SigningViewModelTest.kt:SigningViewModelTest.FakeSigningRepository$10240</ID>
-    <ID>UnusedParameter:SigningScreen.kt:keystore: KeystoreInfo</ID>
-    <ID>UnusedParameter:SigningScreen.kt:onIntent: (SigningUiIntent) -> Unit</ID>
+    <ID>UnusedParameter:SigningDialogs.kt:keystore: KeystoreInfo</ID>
+    <ID>UnusedParameter:SigningTabs.kt:onIntent: (SigningUiIntent) -> Unit</ID>
   </CurrentIssues>
 </SmellBaseline>
