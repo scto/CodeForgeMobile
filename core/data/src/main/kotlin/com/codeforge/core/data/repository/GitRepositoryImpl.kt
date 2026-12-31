@@ -383,61 +383,10 @@ class GitRepositoryImpl @Inject constructor(
     }
 
     override suspend fun diff(repoPath: String, path: String?, staged: Boolean): Result<String> =
-        git(repoPath) { git -> computeDiff(git, path, staged) }
+        git(repoPath) { git -> GitWorkingTreeOps.computeDiff(git, path, staged) }
 
     override suspend fun lineChanges(repoPath: String, filePath: String): Result<List<com.codeforge.core.domain.model.GitLineChange>> =
-        git(repoPath) { git ->
-            val repo = git.repository
-            val file = File(filePath)
-            if (!file.isFile) return@git emptyList()
-            val rel = file.relative(repo)
-            val head = runCatching {
-                val commitId = repo.resolve(Constants.HEAD) ?: return@runCatching null
-                RevWalk(repo).use { walk ->
-                    val tree = walk.parseCommit(commitId).tree
-                    org.eclipse.jgit.treewalk.TreeWalk.forPath(repo, rel, tree)?.let { tw ->
-                        repo.open(tw.getObjectId(0)).bytes
-                    }
-                }
-            }.getOrNull()
-            com.codeforge.core.data.git.GitLineDiff.compute(head, file.readBytes())
-        }
-
-    private fun computeDiff(git: Git, path: String?, staged: Boolean): String {
-        val repo = git.repository
-        val out = StringBuilder()
-        val tracked = hasCommits(repo) || !staged
-        if (tracked) {
-            val bytes = ByteArrayOutputStream()
-            val cmd = git.diff().setOutputStream(bytes).setCached(staged).setContextLines(3)
-            if (path != null) cmd.setPathFilter(PathFilter.create(path))
-            cmd.call()
-            out.append(bytes.toByteArray().toString(Charsets.UTF_8))
-        }
-        // Neue Dateien ohne HEAD-Vergleich: untracked (Arbeitsverzeichnis) bzw. alles Staged ohne ersten Commit
-        val status = git.status().call()
-        val newFiles = when {
-            staged && !hasCommits(repo) -> (status.added + status.changed).toList()
-            !staged -> status.untracked.toList()
-            else -> emptyList()
-        }.filter { path == null || it == path }
-        for (p in newFiles) out.append(syntheticNewFileDiff(p, File(repo.workTree, p)))
-        return out.toString()
-    }
-
-    private fun syntheticNewFileDiff(path: String, file: File): String {
-        if (!file.isFile) return ""
-        val bytes = runCatching { file.readBytes() }.getOrNull() ?: return ""
-        val head = "diff --git a/${path} b/${path}\nnew file mode 100644\n"
-        if (bytes.take(8000).any { it == 0.toByte() }) return head + "Binary files /dev/null and b/${path} differ\n"
-        val lines = String(bytes, Charsets.UTF_8).split('\n').let { if (it.lastOrNull() == "") it.dropLast(1) else it }
-        val capped = lines.take(MAX_SYNTHETIC_LINES)
-        val sb = StringBuilder(head)
-        sb.append("--- /dev/null\n+++ b/$path\n@@ -0,0 +1,${capped.size} @@\n")
-        capped.forEach { sb.append('+').append(it.removeSuffix("\r")).append('\n') }
-        if (lines.size > capped.size) sb.append("+… (${lines.size - capped.size} weitere Zeilen)\n")
-        return sb.toString()
-    }
+        git(repoPath) { git -> GitWorkingTreeOps.lineChanges(git, File(filePath)) }
 
     // ---------------------------------------------------------------- Branches / Merge
 
@@ -989,103 +938,11 @@ class GitRepositoryImpl @Inject constructor(
 
     // ---------------------------------------------------------------- Hunks, Konflikte, Ignore
 
-    private fun readBlob(repo: Repository, id: ObjectId): ByteArray = repo.open(id).bytes
+    override suspend fun applyHunks(repoPath: String, path: String, hunkIndices: List<Int>, action: GitHunkAction): Result<Unit> =
+        git(repoPath) { git -> GitWorkingTreeOps.applyHunks(git, path, hunkIndices, action) }
 
-    private fun decodeUtf8(bytes: ByteArray, path: String): String {
-        val text = String(bytes, Charsets.UTF_8)
-        check(text.toByteArray(Charsets.UTF_8).contentEquals(bytes)) { Res.string(R.string.data_ist_nicht_utf_8_kodiert, path) }
-        return text
-    }
-
-    /** Schreibt [bytes] als Blob in den Index; `null` entfernt den Eintrag. Dateimodus bleibt erhalten. */
-    private fun writeIndex(repo: Repository, path: String, bytes: ByteArray?) {
-        val blob = bytes?.let { b -> repo.newObjectInserter().use { ins -> ins.insert(Constants.OBJ_BLOB, b).also { ins.flush() } } }
-        val dc = repo.lockDirCache()
-        try {
-            val editor = dc.editor()
-            val mode = dc.getEntry(path)?.fileMode ?: FileMode.REGULAR_FILE
-            if (blob == null) {
-                editor.add(DirCacheEditor.DeletePath(path))
-            } else {
-                val size = bytes.size
-                editor.add(object : DirCacheEditor.PathEdit(path) {
-                    override fun apply(ent: DirCacheEntry) {
-                        ent.fileMode = mode
-                        ent.setObjectId(blob)
-                        ent.length = size
-                    }
-                })
-            }
-            editor.commit()
-        } finally {
-            dc.unlock()
-        }
-    }
-
-    override suspend fun applyHunks(repoPath: String, path: String, hunkIndices: List<Int>, action: GitHunkAction): Result<Unit> = git(repoPath) { git ->
-        require(hunkIndices.isNotEmpty()) { Res.string(R.string.data_kein_hunk_gewaehlt) }
-        val repo = git.repository
-        val file = File(repo.workTree, path)
-        val status = git.status().call()
-
-        // Ganze Datei, wenn es keine Index-/HEAD-Basis gibt
-        if (action != GitHunkAction.UNSTAGE && path in status.untracked) {
-            if (action == GitHunkAction.STAGE) git.add().addFilepattern(path).call() else file.delete()
-            return@git Unit
-        }
-        if (action == GitHunkAction.UNSTAGE && !hasCommits(repo)) {
-            git.rm().setCached(true).addFilepattern(path).call()
-            return@git Unit
-        }
-
-        val diffText = computeDiff(git, path, staged = action == GitHunkAction.UNSTAGE)
-        val diffFile = UnifiedDiffParser.parse(diffText).firstOrNull() ?: error(Res.string(R.string.data_keine_aenderungen_in, path))
-        check(!diffFile.isBinary) { Res.string(R.string.data_binaerdateien_lassen_sich_nicht_hunk) }
-        val hunks = diffFile.hunks
-
-        val indexId = repo.readDirCache().getEntry(path)?.objectId
-        val indexText = indexId?.let { decodeUtf8(readBlob(repo, it), path) } ?: ""
-
-        when (action) {
-            GitHunkAction.STAGE -> {
-                val result = HunkPatcher.apply(indexText, hunks, hunkIndices, HunkPatcher.Direction.FORWARD)
-                val gone = result.isEmpty() && !file.exists()
-                writeIndex(repo, path, if (gone) null else result.toByteArray(Charsets.UTF_8))
-            }
-            GitHunkAction.UNSTAGE -> {
-                val result = HunkPatcher.apply(indexText, hunks, hunkIndices, HunkPatcher.Direction.REVERSE)
-                val inHead = repo.resolve("${Constants.HEAD}:$path") != null
-                writeIndex(repo, path, if (result.isEmpty() && !inHead) null else result.toByteArray(Charsets.UTF_8))
-            }
-            GitHunkAction.DISCARD -> {
-                val current = if (file.exists()) decodeUtf8(file.readBytes(), path) else ""
-                val result = HunkPatcher.apply(current, hunks, hunkIndices, HunkPatcher.Direction.REVERSE)
-                if (result.isEmpty() && indexId == null) file.delete()
-                else { file.parentFile?.mkdirs(); file.writeBytes(result.toByteArray(Charsets.UTF_8)) }
-            }
-        }
-        Unit
-    }
-
-    override suspend fun resolveConflict(repoPath: String, path: String, side: GitConflictSide): Result<Unit> = git(repoPath) { git ->
-        val repo = git.repository
-        val wantedStage = if (side == GitConflictSide.OURS) DirCacheEntry.STAGE_2 else DirCacheEntry.STAGE_3
-        val entries = ArrayList<DirCacheEntry>()
-        repo.readDirCache().let { dc ->
-            var i = dc.findEntry(path)
-            while (i >= 0 && i < dc.entryCount && dc.getEntry(i).pathString == path) entries += dc.getEntry(i++)
-        }
-        check(entries.any { it.stage != DirCacheEntry.STAGE_0 }) { Res.string(R.string.data_ist_nicht_im_konflikt, path) }
-        if (entries.none { it.stage == wantedStage }) {
-            // Diese Seite hat die Datei gelöscht → Löschung übernehmen
-            git.rm().addFilepattern(path).call()
-        } else {
-            git.checkout().setStage(if (side == GitConflictSide.OURS) CheckoutCommand.Stage.OURS else CheckoutCommand.Stage.THEIRS)
-                .addPath(path).call()
-            git.add().addFilepattern(path).call()
-        }
-        Unit
-    }
+    override suspend fun resolveConflict(repoPath: String, path: String, side: GitConflictSide): Result<Unit> =
+        git(repoPath) { git -> GitWorkingTreeOps.resolveConflict(git, path, side) }
 
     override suspend fun addToGitignore(repoPath: String, pattern: String): Result<Unit> = git(repoPath) { git ->
         val p = pattern.trim()
@@ -1135,10 +992,6 @@ class GitRepositoryImpl @Inject constructor(
     override suspend fun bisectReset(repoPath: String): Result<Unit> = git(repoPath) { git -> GitBisect.reset(git) }
 
     override suspend fun fetchLfs(repoPath: String): Result<List<String>> = git(repoPath) { git -> GitLfs.fetchPointers(git) }
-
-    private companion object {
-        const val MAX_SYNTHETIC_LINES = 5_000
-    }
 }
 
 // HEAD zeigt symbolisch auf den Standard-Branch; ohne Symref-Angabe des Servers über die gleiche Commit-ID.
