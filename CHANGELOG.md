@@ -12,6 +12,10 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **draw.io-Editor 1.1** – bearbeitbare Bilder `.drawio.svg` und `.drawio.png` (Diagramm eingebettet, wie in Draw.io
+  Integration für VS Code), Export als SVG/PNG oder bearbeitbares Bild neben die Datei, neue Diagramme in allen drei
+  Formaten, Einstellungen für Thema (Kennedy, Minimal, Atlas, Dunkel, Einfach, Skizze), Skizzen-Stil, Raster,
+  LaTeX-Formeln und eigene Bibliotheken. / draw.io editor: editable SVG/PNG, export, themes, libraries.
 - **Decompiler-Plugin** (`plugins/code/decompiler`, Engines nach dem Decompile-Modul von ZeroStudio) – Dateibaum/Editor
   → „Dekompilieren“: `.class`/`.jar` mit CFR, `.dex`/`.apk`/`.aar`/`.aab` mit JADX (wahlweise JADX auch für Jars),
   komplett auf dem Gerät. Ergebnis im Ordner `<name>-quellen` neben der Datei, durchsuchbare Liste, Antippen öffnet die

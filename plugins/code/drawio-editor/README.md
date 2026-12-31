@@ -2,14 +2,14 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.1.0 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.drawio-editor.code`
 
-Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio- und .dio-Dateien im eingebetteten draw.io-Editor (embed.diagrams.net) bearbeiten – Formen, Bibliotheken, Seiten, Ebenen und Export wie in draw.io. Speichern schreibt das Diagramm-XML zurück in die Datei, auf Wunsch automatisch. Neue Diagramme per Befehl, Öffnen aus dem Dateibaum. Braucht eine Internetverbindung; die Ansicht lässt nur diagrams.net zu, Diagramme verlassen das Gerät nicht.
+Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio/.dio sowie bearbeitbare Bilder .drawio.svg und .drawio.png im eingebetteten draw.io-Editor (embed.diagrams.net) bearbeiten – Formen, Bibliotheken (General, UML, Flowchart, Entity Relation …), Seiten, Ebenen. Speichern schreibt XML bzw. das Bild mit eingebettetem Diagramm zurück, auf Wunsch automatisch. Themen (Kennedy, Minimal, Atlas, Dunkel, Einfach, Skizze), Skizzen-Stil, Raster, LaTeX-Formeln und eigene Bibliotheken (URLs) einstellbar; Export als SVG, PNG oder bearbeitbares Bild neben die Datei; neue Diagramme in allen drei Formaten. Braucht eine Internetverbindung; die Ansicht lässt nur diagrams.net zu, Diagramme verlassen das Gerät nicht.
 
 Kategorien: `tools/diagrams`, `editors/visual`  
-Schlagwörter: drawio, diagrams.net, diagram, flowchart, uml, architecture
+Schlagwörter: architecture, bpmn, diagram, diagrams.net, drawio, erd, flowchart, png, svg, uml
 
 ## Bedienung
 
@@ -19,6 +19,26 @@ Schlagwörter: drawio, diagrams.net, diagram, flowchart, uml, architecture
 |---|---|---|
 | Im draw.io-Editor öffnen | Kontextmenü im Dateibaum, Editor-Kontextmenü, Befehlspalette | – |
 | Neues draw.io-Diagramm | Kontextmenü im Dateibaum, Befehlspalette | – |
+| Neues draw.io-Diagramm als bearbeitbares SVG | Kontextmenü im Dateibaum, Befehlspalette | – |
+| Neues draw.io-Diagramm als bearbeitbares PNG | Kontextmenü im Dateibaum, Befehlspalette | – |
+
+## Formate
+
+| Datei | Inhalt | Speichern |
+|---|---|---|
+| `.drawio`, `.dio` | Diagramm-XML | XML direkt |
+| `.drawio.svg` | SVG mit Diagramm im `content`-Attribut – überall als Bild sichtbar (GitHub, Markdown) | draw.io erzeugt das SVG neu |
+| `.drawio.png` | PNG mit Diagramm im Textblock `mxfile` | draw.io erzeugt das PNG neu |
+
+Export (Symbol oben rechts): SVG, PNG, bearbeitbares SVG oder PNG – als neue Datei neben dem Diagramm.
+
+## Einstellungen
+
+Thema (folgt sonst hell/dunkel der App), Skizzen-Stil, Raster, LaTeX-Formeln und eigene Bibliotheken
+(HTTPS-URLs, erscheinen in draw.io unter „Bibliotheken“). Änderungen gelten beim nächsten Öffnen.
+
+Nicht enthalten (gegenüber der VS-Code-Erweiterung): Offline-Modus mit gebündeltem draw.io, Live Share und
+Code-Links (`#Symbol` im Label).
 
 ## Einstellungen
 
@@ -27,6 +47,11 @@ Einstellbar unter **Einstellungen → Plugins → draw.io**, in `~/.codeforge/se
 | Schlüssel | Bedeutung | Typ | Standard |
 |---|---|---|---|
 | `autosave` | Automatisch speichern | Ja/Nein | false |
+| `theme` | Thema | Auswahl: `auto` (Automatisch (App)), `kennedy` (Kennedy), `min` (Minimal), `atlas` (Atlas), `dark` (Dunkel), `simple` (Einfach), `sketch` (Skizze) | auto |
+| `sketch` | Skizzen-Stil (handgezeichnet) | Ja/Nein | false |
+| `grid` | Raster anzeigen | Ja/Nein | true |
+| `math` | LaTeX-Formeln | Ja/Nein | false |
+| `libraries` | Eigene Bibliotheken | Text | – |
 
 ## Berechtigungen
 

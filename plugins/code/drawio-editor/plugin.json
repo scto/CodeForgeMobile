@@ -1,32 +1,170 @@
 {
   "id": "com.codeforge.plugin.drawio-editor.code",
   "name": "draw.io-Editor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 5,
   "publisher": "codeforge",
-  "description": "Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio- und .dio-Dateien im eingebetteten draw.io-Editor (embed.diagrams.net) bearbeiten – Formen, Bibliotheken, Seiten, Ebenen und Export wie in draw.io. Speichern schreibt das Diagramm-XML zurück in die Datei, auf Wunsch automatisch. Neue Diagramme per Befehl, Öffnen aus dem Dateibaum. Braucht eine Internetverbindung; die Ansicht lässt nur diagrams.net zu, Diagramme verlassen das Gerät nicht.",
+  "description": "Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio/.dio sowie bearbeitbare Bilder .drawio.svg und .drawio.png im eingebetteten draw.io-Editor (embed.diagrams.net) bearbeiten – Formen, Bibliotheken (General, UML, Flowchart, Entity Relation …), Seiten, Ebenen. Speichern schreibt XML bzw. das Bild mit eingebettetem Diagramm zurück, auf Wunsch automatisch. Themen (Kennedy, Minimal, Atlas, Dunkel, Einfach, Skizze), Skizzen-Stil, Raster, LaTeX-Formeln und eigene Bibliotheken (URLs) einstellbar; Export als SVG, PNG oder bearbeitbares Bild neben die Datei; neue Diagramme in allen drei Formaten. Braucht eine Internetverbindung; die Ansicht lässt nur diagrams.net zu, Diagramme verlassen das Gerät nicht.",
   "entryPointClass": "com.codeforge.plugin.drawioeditor.DrawioEditorPlugin",
-  "permissions": ["ui", "network", "files.read", "files.write", "commands"],
+  "permissions": [
+    "ui",
+    "network",
+    "files.read",
+    "files.write",
+    "commands"
+  ],
   "minHostVersion": "3.6.1",
-  "categories": ["tools/diagrams", "editors/visual"],
-  "tags": ["drawio", "diagrams.net", "diagram", "flowchart", "uml", "architecture"],
+  "categories": [
+    "tools/diagrams",
+    "editors/visual"
+  ],
+  "tags": [
+    "architecture",
+    "bpmn",
+    "diagram",
+    "diagrams.net",
+    "drawio",
+    "erd",
+    "flowchart",
+    "png",
+    "svg",
+    "uml"
+  ],
   "contributes": {
     "commands": [
-      { "id": "open", "title": "Im draw.io-Editor öffnen", "category": "draw.io" },
-      { "id": "new", "title": "Neues draw.io-Diagramm", "category": "draw.io" }
+      {
+        "id": "open",
+        "title": "Im draw.io-Editor öffnen",
+        "category": "draw.io"
+      },
+      {
+        "id": "new",
+        "title": "Neues draw.io-Diagramm",
+        "category": "draw.io"
+      },
+      {
+        "id": "newSvg",
+        "title": "Neues draw.io-Diagramm als bearbeitbares SVG",
+        "category": "draw.io"
+      },
+      {
+        "id": "newPng",
+        "title": "Neues draw.io-Diagramm als bearbeitbares PNG",
+        "category": "draw.io"
+      }
     ],
     "menus": {
       "fileTree/context": [
-        { "command": "open", "when": "resourceExtname == .drawio || resourceExtname == .dio" },
-        { "command": "new" }
+        {
+          "command": "open",
+          "when": "resourceExtname == .drawio || resourceExtname == .dio || resourceFilename =~ '\\.(drawio|dio)\\.(svg|png)$'"
+        },
+        {
+          "command": "new"
+        },
+        {
+          "command": "newSvg"
+        },
+        {
+          "command": "newPng"
+        }
       ],
-      "editor/context": [{ "command": "open", "when": "resourceExtname == .drawio || resourceExtname == .dio" }],
-      "commandPalette": [{ "command": "new", "when": "projectOpen" }, { "command": "open", "when": "editorOpen" }]
+      "editor/context": [
+        {
+          "command": "open",
+          "when": "resourceExtname == .drawio || resourceExtname == .dio || resourceFilename =~ '\\.(drawio|dio)\\.(svg|png)$'"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "new",
+          "when": "projectOpen"
+        },
+        {
+          "command": "newSvg",
+          "when": "projectOpen"
+        },
+        {
+          "command": "newPng",
+          "when": "projectOpen"
+        },
+        {
+          "command": "open",
+          "when": "editorOpen"
+        }
+      ]
     },
     "settings": {
       "title": "draw.io",
       "items": [
-        { "key": "autosave", "type": "boolean", "title": "Automatisch speichern", "default": "false" }
+        {
+          "key": "autosave",
+          "type": "boolean",
+          "title": "Automatisch speichern",
+          "default": "false"
+        },
+        {
+          "key": "theme",
+          "type": "choice",
+          "title": "Thema",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatisch (App)"
+            },
+            {
+              "value": "kennedy",
+              "label": "Kennedy"
+            },
+            {
+              "value": "min",
+              "label": "Minimal"
+            },
+            {
+              "value": "atlas",
+              "label": "Atlas"
+            },
+            {
+              "value": "dark",
+              "label": "Dunkel"
+            },
+            {
+              "value": "simple",
+              "label": "Einfach"
+            },
+            {
+              "value": "sketch",
+              "label": "Skizze"
+            }
+          ],
+          "description": "auto folgt hell/dunkel der App"
+        },
+        {
+          "key": "sketch",
+          "type": "boolean",
+          "title": "Skizzen-Stil (handgezeichnet)",
+          "default": "false"
+        },
+        {
+          "key": "grid",
+          "type": "boolean",
+          "title": "Raster anzeigen",
+          "default": "true"
+        },
+        {
+          "key": "math",
+          "type": "boolean",
+          "title": "LaTeX-Formeln",
+          "default": "false"
+        },
+        {
+          "key": "libraries",
+          "type": "text",
+          "title": "Eigene Bibliotheken",
+          "default": "",
+          "description": "HTTPS-URLs von draw.io-Bibliotheken (.xml), durch Komma oder Zeilenumbruch getrennt"
+        }
       ]
     }
   }
