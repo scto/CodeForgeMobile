@@ -13,6 +13,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [3.15.36] - 2026-12-31
 
+### Behoben / Fixed
+- **Release-Build brach ab** – R8 fand Verweise der SSH-Bibliothek (Apache MINA sshd) auf Klassen, die es auf
+  Android nicht gibt (java.rmi, JMX, JAAS, optionale BouncyCastle-Teile); Regeln ergänzt, sshd bleibt erhalten.
+  / Release build: R8 rules for Apache MINA sshd.
+
 ### Neu / Added
 - **Empfehlungen-Plugin** (`plugins/code/recommendations`) – wie „Empfohlene Erweiterungen“ in VS Code: Seitenleiste
   „Empfohlen“ mit Plugins für den geöffneten Workspace aus `.codeforge/extensions.json`, aus `.vscode/extensions.json`
