@@ -186,8 +186,8 @@ FEATURES = {lang: ALL_FEATURES for lang in (
     "protobuf",
 )}
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"groovy": ["heapMb"], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
-                "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["logLevel"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
+LSP_SETTINGS = {"groovy": [], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
+                "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["heapMb"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
                 "kotlin": ["lspServer"], "java": ["lspServer"], "vue": [], "svelte": ["heapMb"], "astro": ["heapMb"], "gradle": ["heapMb"], "protobuf": []}
 
 
@@ -996,26 +996,41 @@ def log():
     }
 
 
+# smali-lsp (surendrajat/smali-lsp, GPL-3.0): offizieller Smali-Sprachserver (Kotlin/JVM, lsp4j, Java 17+), Release-JAR.
+SMALI_LSP_VERSION = "2.2.0"
+SMALI_LSP_JAR = "${deps}/smali-lsp/smali-lsp.jar"
+SMALI_LSP_REQ = [gen.JDK, gen._dl(
+    "smali-lsp", f"https://github.com/surendrajat/smali-lsp/releases/download/v{SMALI_LSP_VERSION}/smali-lsp-{SMALI_LSP_VERSION}.jar",
+    "1a99e66016fe0213f6546fb6d1b5dca3682c9c5c129e5fe520844a9173de5ba2", "file", "smali-lsp.jar")]
+
+
 def smali():
+    # TieredStopAtLevel=1: schneller Start, wie im README von smali-lsp empfohlen.
+    lsp = {"id": "smali-lsp", "label": f"smali-lsp {SMALI_LSP_VERSION} (Smali)", "languages": ["smali"],
+           "command": ["java", "-XX:TieredStopAtLevel=1", "-Xmx${setting:heapMb}m", "-jar", SMALI_LSP_JAR, "lsp"],
+           "rootMarkers": ["apktool.yml", "AndroidManifest.xml", ".git"]}
     return {
-        "lang": "smali", "name": "Smali Suite",
+        "lang": "smali", "version": "1.8.0", "name": "Smali Suite",
         "languages": [_language("smali", "smali", "src", "source.smali", "smali/syntaxes/smali.tmLanguage.json",
                                 ["smali"])],
-        "lsp": _own_lsp("smali", "smali-lsp (Smali)", ["smali"]),
-        "settings": OWN_LSP_SETTINGS, "requires": [], "permissions": [NATIVE, SHELL], "provides": [], "bundle": "rust-lsp",
+        "lsp": lsp,
+        "settings": [_num("heapMb", "Sprachserver-Heap (MB)", "Obergrenze für den Speicher von smali-lsp (-Xmx). Große "
+                          "APKs (viele tausend Klassen) brauchen mehr.", 768, 256, 4096, 128)],
+        "requires": SMALI_LSP_REQ, "permissions": [NATIVE, SHELL], "provides": [],
         "commands": [
             _cmd("smali.suite.methods", "Smali: Methoden auflisten", "cfm.terminal.run",
                  {"command": "grep -n '^\\.method' \"${file}\""}, ["methoden", "liste", "method"], file=True),
             _cmd("smali.suite.calls", "Smali: Aufrufe zählen", "cfm.terminal.run",
                  {"command": "grep -o -E 'invoke-[a-z/-]+' \"${file}\" | sort | uniq -c | sort -rn"},
                  ["invoke", "aufrufe", "statistik"], file=True),
-            _own_lsp_cmd("smali", "Smali"),
+            _cmd("smali.suite.lsp", "Smali: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
+                 keywords=["smali-lsp", "lsp", "sprachserver"]),
         ],
-        "description": "Smali komplett: eigener Sprachserver smali-lsp (Rust, im Plugin enthalten) mit statischer "
-                       "Prüfung des Dalvik-Registermodells (.registers/.locals, Parameterregister, Wide-Paare), Labels "
-                       "und Formatgrenzen, Hover, Sprung zu Klassen und Membern über Dateien und Umbenennen von Labels; "
-                       "TextMate-Grammatik, Snippets und Befehle.",
-        "tags": ["smali", "dalvik", "baksmali", "reverse-engineering", "lsp"],
+        "description": f"Smali komplett: der offizielle Sprachserver smali-lsp {SMALI_LSP_VERSION} (surendrajat/smali-lsp, "
+                       "Java) mit Diagnosen und Quick-Fixes, Hover, Sprung zu Definition und Verwendungen, Aufruf- und "
+                       "Typhierarchie, Code Lens, Inlay-Hinweisen, Semantic Tokens, Vervollständigung, Umbenennen, "
+                       "Symbolen und Formatieren; TextMate-Grammatik, Snippets und Befehle.",
+        "tags": ["smali", "dalvik", "baksmali", "apktool", "reverse-engineering", "lsp"],
         "categories": ["languages/android/smali", "bundles"],
     }
 
@@ -1043,19 +1058,21 @@ def _term(cid, title, command, keywords, file=False):
 
 
 def groovy():
-    lsp = {"id": "groovy-language-server", "label": "Groovy Language Server", "languages": ["groovy"],
-           "command": ["java", "-Xmx${setting:heapMb}m", "-jar", GROOVY_LS_JAR]}
+    # Sprachserver: Rust-Port Nexus-SvK/groovy-language-server (im Plugin, bin/<abi>); liest die JDK-Klassen über
+    # JAVA_HOME bzw. `java` im PATH. Das Groovy-JAR bleibt für Skripte (run/check/console).
+    lsp = {"id": "groovy-language-server", "label": "Groovy Language Server (Rust)", "languages": ["groovy"],
+           "command": ["/system/bin/sh", "${pluginDir}/bin/run.sh", "groovy-language-server"],
+           "rootMarkers": ["build.gradle", "build.gradle.kts", "settings.gradle", "pom.xml", ".git"]}
     gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
     return {
-        "lang": "groovy", "version": "1.7.0", "name": "Groovy Suite",
+        "lang": "groovy", "version": "1.8.0", "name": "Groovy Suite",
         # .gradle gehört seit 1.5.1 zur Gradle-Suite (eigener Sprachserver für Build-Skripte).
         "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
                                 ["groovy", "gvy", "gy", "gsh", "jenkinsfile"], ["highlights", "locals"])],
         "lsp": lsp,
-        "settings": [_num("heapMb", "Sprachserver-Heap (MB)", "Obergrenze für den Speicher des Groovy Language Servers (-Xmx).",
-                          384, 128, 2048, 64)],
+        "settings": [],
         "requires": GROOVY_LS_REQ, "permissions": [NATIVE, SHELL],
-        "provides": _store("groovy.grammar"),
+        "provides": _store("groovy.grammar"), "bundle": "crate:groovy-language-server",
         "commands": [
             _term("groovy.suite.run", "Groovy: Skript ausführen", f'java -cp "{GROOVY_LS_JAR}" groovy.ui.GroovyMain "${{file}}"',
                   ["run", "ausführen", "skript", "script"], file=True),
@@ -1070,7 +1087,9 @@ def groovy():
             _cmd("groovy.suite.lsp", "Groovy: Sprachserver konfigurieren (lsp.json)", "cfm.config.openLsp",
                  keywords=["groovy-language-server", "lsp", "sprachserver"]),
         ],
-        "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), "
+        "description": "Groovy komplett: Groovy Language Server als schneller Rust-Port (Nexus-SvK, im Plugin enthalten, "
+                       "ohne JVM-Start: Diagnosen, Hover, Vervollständigung, Definition, Verwendungen, Umbenennen, "
+                       "Symbole, Signaturhilfe), Groovy 4 für Skripte, "
                        "Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy und Jenkinsfile (.gradle: "
                        "Gradle-Suite), "
                        "Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
@@ -1465,7 +1484,13 @@ def gradle_suite():
 # Sprachserver von crates.io, für Android gebaut mit build_rust_crate.sh: Name → (Crate, Version, Programm, Herkunft).
 CRATES = {
     "protols": ("protols", "0.14.1", "protols", "https://github.com/coder3101/protols – MIT-Lizenz"),
+    "groovy-language-server": ("groovy-language-server", "0.1.0-58a84d4", "groovy-language-server",
+                               "https://github.com/Nexus-SvK/groovy-language-server (Rust-Port, Commit 58a84d4) – "
+                               "Apache-2.0-Lizenz"),
 }
+# Crates, die aus einem Git-Repo statt von crates.io gebaut werden: "<url>#<commit>".
+CRATE_GIT = {"groovy-language-server":
+             "https://github.com/Nexus-SvK/groovy-language-server#58a84d43a1c604f287d4a6977c778f2944d77004"}
 # Angepasste Abhängigkeiten je Crate (patches/<ordner>, siehe PATCH.md dort).
 CRATE_PATCHES = {"protols": "waitpid-any=patches/waitpid-any-0.3.0"}
 
@@ -1514,20 +1539,25 @@ def _bundle_crate(name, folder):
     built = CACHE / f"crate-{crate}-{version}"
     if not all((built / abi / exe).is_file() for abi in BUNDLED_ABIS):
         env = dict(os.environ, CRATE_PATCHES=" ".join(
-            f"{p.split('=')[0]}={HERE / p.split('=', 1)[1]}" for p in CRATE_PATCHES.get(name, "").split() if p))
+            f"{p.split('=')[0]}={HERE / p.split('=', 1)[1]}" for p in CRATE_PATCHES.get(name, "").split() if p),
+            CRATE_GIT=CRATE_GIT.get(name, ""))
         subprocess.run(["bash", str(HERE / "build_rust_crate.sh"), crate, version, exe, str(built)], check=True, env=env)
     bin_dir = folder / "bin"
     for abi in BUNDLED_ABIS:
         (bin_dir / abi).mkdir(parents=True, exist_ok=True)
         shutil.copy2(built / abi / exe, bin_dir / abi / exe)
     (bin_dir / "run.sh").write_text(RUN_SH, encoding="utf-8")
-    for src in sorted((Path.home() / ".cargo" / "registry" / "src").glob(f"*/{crate}-{version}")):
+    cargo = Path.home() / ".cargo"
+    sources = (sorted((cargo / "git" / "checkouts").glob(f"*/{CRATE_GIT[name].rsplit('#', 1)[1][:7]}"))
+               if name in CRATE_GIT else sorted((cargo / "registry" / "src").glob(f"*/{crate}-{version}")))
+    for src in sources:
         lic = next((src / n for n in ("LICENSE", "LICENSE-MIT", "LICENSE.md") if (src / n).is_file()), None)
         if lic:
             shutil.copy2(lic, folder / "licenses" / f"{crate}.txt")
             break
     return (f"* {exe} {version}: {origin}; für Android (API 24, arm64-v8a, armeabi-v7a, x86_64) gebaut mit "
-            "plugins/tools/suites/build_rust_crate.sh (cargo install --locked)."
+            "plugins/tools/suites/build_rust_crate.sh (cargo install --locked"
+            + (", aus Git" if name in CRATE_GIT else "") + ")."
             + ("".join(f"\n  Angepasste Abhängigkeit {p.split('=')[0]} (MIT OR Apache-2.0): plugins/tools/suites/"
                        f"{p.split('=', 1)[1]}, siehe PATCH.md." for p in CRATE_PATCHES.get(name, "").split())))
 
@@ -1790,9 +1820,8 @@ def build(spec, out):
         "snippets": snippets,
         "formatters": [spec["formatter"]] if spec.get("formatter") else [],
         "commands": spec["commands"],
-        "settings": {"title": spec["name"].replace(" Suite", ""), "group": "languages", "icon": "code",
-                     "order": ORDER[lang],
-                     "items": spec["settings"]},
+        **({"settings": {"title": spec["name"].replace(" Suite", ""), "group": "languages", "icon": "code",
+                         "order": ORDER[lang], "items": spec["settings"]}} if spec["settings"] else {}),
         "requires": _dedupe(spec["requires"]),
         "provides": sorted(set(spec.get("provides", []))),
     }

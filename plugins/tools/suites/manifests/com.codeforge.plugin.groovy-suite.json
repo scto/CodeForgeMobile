@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.groovy-suite",
   "name": "Groovy Suite",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Groovy komplett: Groovy Language Server (wie in VS Code, mit Groovy 4 – führt auch Skripte aus), Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy und Jenkinsfile (.gradle: Gradle-Suite), Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
+  "description": "Groovy komplett: Groovy Language Server als schneller Rust-Port (Nexus-SvK, im Plugin enthalten, ohne JVM-Start: Diagnosen, Hover, Vervollständigung, Definition, Verwendungen, Umbenennen, Symbole, Signaturhilfe), Groovy 4 für Skripte, Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy und Jenkinsfile (.gradle: Gradle-Suite), Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",
   "permissions": [
     "native",
     "shell"
@@ -13,15 +13,21 @@
     "lspServers": [
       {
         "id": "groovy-language-server",
-        "label": "Groovy Language Server",
+        "label": "Groovy Language Server (Rust)",
         "languages": [
           "groovy"
         ],
         "command": [
-          "java",
-          "-Xmx${setting:heapMb}m",
-          "-jar",
-          "${deps}/groovy-language-server/groovy-language-server.jar"
+          "/system/bin/sh",
+          "${pluginDir}/bin/run.sh",
+          "groovy-language-server"
+        ],
+        "rootMarkers": [
+          "build.gradle",
+          "build.gradle.kts",
+          "settings.gradle",
+          "pom.xml",
+          ".git"
         ]
       }
     ],
@@ -195,24 +201,6 @@
         }
       }
     ],
-    "settings": {
-      "title": "Groovy",
-      "group": "languages",
-      "icon": "code",
-      "order": 25,
-      "items": [
-        {
-          "key": "heapMb",
-          "type": "number",
-          "title": "Sprachserver-Heap (MB)",
-          "description": "Obergrenze für den Speicher des Groovy Language Servers (-Xmx).",
-          "default": "384",
-          "min": 128,
-          "max": 2048,
-          "step": 64
-        }
-      ]
-    },
     "requires": [
       {
         "manager": "pkg",
@@ -265,9 +253,7 @@
         "documentLinks",
         "semanticTokens"
       ],
-      "settings": [
-        "heapMb"
-      ]
+      "settings": []
     },
     "languageFiles": true,
     "commands": true

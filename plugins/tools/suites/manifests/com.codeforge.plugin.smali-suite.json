@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.smali-suite",
   "name": "Smali Suite",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "apiVersion": 6,
   "publisher": "codeforge",
-  "description": "Smali komplett: eigener Sprachserver smali-lsp (Rust, im Plugin enthalten) mit statischer Prüfung des Dalvik-Registermodells (.registers/.locals, Parameterregister, Wide-Paare), Labels und Formatgrenzen, Hover, Sprung zu Klassen und Membern über Dateien und Umbenennen von Labels; TextMate-Grammatik, Snippets und Befehle.",
+  "description": "Smali komplett: der offizielle Sprachserver smali-lsp 2.2.0 (surendrajat/smali-lsp, Java) mit Diagnosen und Quick-Fixes, Hover, Sprung zu Definition und Verwendungen, Aufruf- und Typhierarchie, Code Lens, Inlay-Hinweisen, Semantic Tokens, Vervollständigung, Umbenennen, Symbolen und Formatieren; TextMate-Grammatik, Snippets und Befehle.",
   "permissions": [
     "native",
     "shell"
@@ -13,16 +13,22 @@
     "lspServers": [
       {
         "id": "smali-lsp",
-        "label": "smali-lsp (Smali)",
+        "label": "smali-lsp 2.2.0 (Smali)",
         "languages": [
           "smali"
         ],
         "command": [
-          "/system/bin/env",
-          "RUST_LOG=${setting:logLevel}",
-          "/system/bin/sh",
-          "${pluginDir}/bin/run.sh",
-          "smali-lsp"
+          "java",
+          "-XX:TieredStopAtLevel=1",
+          "-Xmx${setting:heapMb}m",
+          "-jar",
+          "${deps}/smali-lsp/smali-lsp.jar",
+          "lsp"
+        ],
+        "rootMarkers": [
+          "apktool.yml",
+          "AndroidManifest.xml",
+          ".git"
         ]
       }
     ],
@@ -116,33 +122,32 @@
       "order": 112,
       "items": [
         {
-          "key": "logLevel",
-          "type": "choice",
-          "title": "Protokoll des Sprachservers",
-          "description": "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).",
-          "default": "warn",
-          "options": [
-            {
-              "value": "error",
-              "label": "Nur Fehler"
-            },
-            {
-              "value": "warn",
-              "label": "Warnungen"
-            },
-            {
-              "value": "info",
-              "label": "Info"
-            },
-            {
-              "value": "debug",
-              "label": "Debug"
-            }
-          ]
+          "key": "heapMb",
+          "type": "number",
+          "title": "Sprachserver-Heap (MB)",
+          "description": "Obergrenze für den Speicher von smali-lsp (-Xmx). Große APKs (viele tausend Klassen) brauchen mehr.",
+          "default": "768",
+          "min": 256,
+          "max": 4096,
+          "step": 128
         }
       ]
     },
-    "requires": [],
+    "requires": [
+      {
+        "manager": "pkg",
+        "name": "openjdk-21",
+        "check": "java"
+      },
+      {
+        "manager": "download",
+        "name": "smali-lsp",
+        "url": "https://github.com/surendrajat/smali-lsp/releases/download/v2.2.0/smali-lsp-2.2.0.jar",
+        "sha256": "1a99e66016fe0213f6546fb6d1b5dca3682c9c5c129e5fe520844a9173de5ba2",
+        "archive": "file",
+        "check": "smali-lsp.jar"
+      }
+    ],
     "provides": []
   },
   "categories": [
@@ -153,6 +158,7 @@
     "smali",
     "dalvik",
     "baksmali",
+    "apktool",
     "reverse-engineering",
     "lsp"
   ],
@@ -178,7 +184,7 @@
         "semanticTokens"
       ],
       "settings": [
-        "logLevel"
+        "heapMb"
       ]
     },
     "languageFiles": true,

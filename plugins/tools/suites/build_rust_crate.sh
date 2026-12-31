@@ -7,6 +7,7 @@
 #   Ergebnis: <ausgabe>/<abi>/<binary>
 # Optional: CRATE_PATCHES="name=ordner …" ersetzt Abhängigkeiten von crates.io durch angepasste Kopien
 #   (cargo --config patch.crates-io.<name>.path), z. B. waitpid-any für protols (patches/waitpid-any-0.3.0).
+# Optional: CRATE_GIT="<url>#<commit>" baut aus einem Git-Repo statt von crates.io (<version> dient dann nur dem Cache).
 # Braucht: Rust (rustup) und ein Android-NDK.
 set -euo pipefail
 
@@ -44,7 +45,12 @@ for abi in $ABIS; do
   for p in ${CRATE_PATCHES:-}; do
     patch_args+=(--config "patch.crates-io.${p%%=*}.path=\"$(realpath "${p#*=}")\"")
   done
-  cargo install --locked --quiet "${patch_args[@]}" --version "$VERSION" --target "$target" --root "$root" --bin "$BIN" "$CRATE"
+  if [ -n "${CRATE_GIT:-}" ]; then
+    src_args=(--git "${CRATE_GIT%%#*}" --rev "${CRATE_GIT#*#}")
+  else
+    src_args=(--version "$VERSION")
+  fi
+  cargo install --locked --quiet "${patch_args[@]}" "${src_args[@]}" --target "$target" --root "$root" --bin "$BIN" "$CRATE"
   mkdir -p "$OUT/$abi"
   cp "$root/bin/$BIN" "$OUT/$abi/"
 done

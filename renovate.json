@@ -157,11 +157,6 @@
       "groupName": "properties-lsp (Rust)"
     },
     {
-      "matchManagers": ["cargo"],
-      "matchFileNames": ["plugins/lsp/smali-lsp/**"],
-      "groupName": "smali-lsp (Rust)"
-    },
-    {
       "description": "Verbotene oder ersetzte Crates nie wieder einführen (siehe Skills rust-*-lsp).",
       "matchManagers": ["cargo"],
       "matchPackageNames": ["tower-lsp", "lalrpop", "aidl-parser", "async-trait"],

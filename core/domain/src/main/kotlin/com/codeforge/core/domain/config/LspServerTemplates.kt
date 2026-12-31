@@ -199,17 +199,22 @@ object LspServerTemplates {
             """.trimIndent(),
         ),
         "groovy-language-server" to LspServerTemplate(
-            "Groovy Language Server",
+            "Groovy Language Server (Rust)",
             """
                 {
-                  "settings": { "groovy": { "classpath": [] } }   // zusätzliche JARs/Ordner
+                  "settings": {
+                    "groovy": {
+                      "classpath": [],          // zusätzliche JARs/Ordner
+                      "java": { "home": null }  // JDK für die JDK-Klassen, null = JAVA_HOME bzw. java im PATH
+                    }
+                  }
                 }
             """.trimIndent(),
         ),
         "properties-lsp" to LspServerTemplate("properties-lsp (CodeForge, Rust)", RUST_LOG),
         "aidl-lsp" to LspServerTemplate("aidl-lsp (CodeForge, Rust)", RUST_LOG),
         "log-lsp" to LspServerTemplate("log-lsp (CodeForge, Rust)", RUST_LOG),
-        "smali-lsp" to LspServerTemplate("smali-lsp (CodeForge, Rust)", RUST_LOG),
+        "smali-lsp" to LspServerTemplate("smali-lsp (surendrajat, Java)", EMPTY),
         "light-json-lsp" to LspServerTemplate("light-json-lsp (JSON, schnell)", EMPTY),
         "vscode-json-language-server" to LspServerTemplate(
             "VS Code JSON Language Server",

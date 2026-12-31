@@ -7,7 +7,7 @@
 # Braucht: Rust (rustup) und ein Android-NDK.
 set -euo pipefail
 
-NAME=${1:?Name fehlt (aidl, properties, log, smali)}
+NAME=${1:?Name fehlt (aidl, properties, log)}
 OUT=$(realpath -m "${2:?Ausgabeordner fehlt}")
 API=24
 SRC=$(cd "$(dirname "$0")/../../lsp/$NAME-lsp" && pwd)

@@ -11,6 +11,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert / Changed
+- **Smali Suite 1.8.0 mit dem offiziellen smali-lsp** – statt des eigenen Rust-Servers lädt die Suite
+  [surendrajat/smali-lsp](https://github.com/surendrajat/smali-lsp) 2.2.0 (Release-JAR, GPL-3.0, prüfsummengesichert)
+  und startet ihn mit Java (`java -XX:TieredStopAtLevel=1 -Xmx… -jar smali-lsp.jar lsp`): Diagnosen mit Quick-Fixes,
+  Definition/Verwendungen, Aufruf- und Typhierarchie, Code Lens, Inlay-Hinweise, Semantic Tokens, Vervollständigung,
+  Umbenennen, Formatieren. Einstellung „Sprachserver-Heap“ statt Protokollstufe. Der eigene `plugins/lsp/smali-lsp`
+  und der Skill `rust-smali-lsp` sind entfernt. / Smali Suite 1.8.0 uses the official smali-lsp 2.2.0 (JVM) instead of
+  the own Rust server, which was removed.
+- **Groovy Suite 1.8.0 mit Rust-Sprachserver** – der Groovy Language Server läuft jetzt als Rust-Port
+  [Nexus-SvK/groovy-language-server](https://github.com/Nexus-SvK/groovy-language-server) (Commit 58a84d4,
+  Apache-2.0), für arm64-v8a, armeabi-v7a und x86_64 im Plugin enthalten (`bin/<abi>`, 16-KB-Seiten) – ohne JVM-Start
+  und ohne Heap-Einstellung; JDK-Klassen über `JAVA_HOME` bzw. `java` im PATH (`groovy.java.home` in lsp.json). Das
+  Groovy-4-JAR bleibt für „Skript ausführen“, „Syntax prüfen“ und die Konsole. `build_rust_crate.sh` baut dafür auch
+  aus Git (`CRATE_GIT`). / Groovy Suite 1.8.0 bundles the Rust port of groovy-language-server; the Groovy jar stays for
+  running scripts.
+
 ## [3.15.36] - 2026-12-31
 
 ### Behoben / Fixed
