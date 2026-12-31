@@ -43,4 +43,13 @@ class WorkspaceExtensionsTest {
         assertEquals(listOf("y.lsp"), WorkspaceExtensions.parse(removed).recommended)
         assertTrue(removed.contains("// bleibt"))
     }
+
+    @Test
+    fun hidesSuggestions() {
+        val text = WorkspaceExtensions.withUnwanted("""{ "recommendations": ["a"] }""", "b", unwanted = true)
+        val r = WorkspaceExtensions.parse(text)
+        assertEquals(listOf("a"), r.recommended)
+        assertEquals(listOf("b"), r.unwanted)
+        assertEquals(emptyList<String>(), WorkspaceExtensions.parse(WorkspaceExtensions.withUnwanted(text, "b", unwanted = false)).unwanted)
+    }
 }

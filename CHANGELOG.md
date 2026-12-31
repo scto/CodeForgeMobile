@@ -12,6 +12,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Empfehlungen-Plugin** (`plugins/code/recommendations`) – wie „Empfohlene Erweiterungen“ in VS Code: Seitenleiste
+  „Empfohlen“ mit Plugins für den geöffneten Workspace aus `.codeforge/extensions.json`, aus `.vscode/extensions.json`
+  (über 50 VS-Code-Erweiterungen zugeordnet) und aus erkannten Projektdateien, jeweils mit Grund; „Holen“ öffnet den
+  Store, „Für Workspace empfehlen“/„Ausblenden“ pflegen die extensions.json, Zähler 💡 in der Statusleiste.
+  Neue App-Befehle `cfm.plugins.installed` und `cfm.store.open` (Store mit Suche). / Recommendations plugin.
 - **Error Lens 1.2** – Statusleiste mit Zählern und Meldung am Cursor (Tippen springt zum nächsten Problem), Befehle
   „Error Lens ein/aus“ und je Schweregrad, nächstes/vorheriges Problem (F8 / Umschalt+F8), Meldung anzeigen, Problem per
   Kommentar ignorieren (ESLint, Ruff/Flake8, Pylint, mypy, ShellCheck, TypeScript, Dart, Clippy, ktlint, Detekt/Kotlin,

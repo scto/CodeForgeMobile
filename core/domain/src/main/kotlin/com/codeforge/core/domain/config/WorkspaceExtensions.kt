@@ -47,4 +47,13 @@ object WorkspaceExtensions {
         val base = text?.takeIf { IdeConfigParser.parseObject(it) != null } ?: "{}"
         return JsoncEdit.set(base, listOf(RECOMMENDATIONS), value) ?: """{ "$RECOMMENDATIONS": $value }"""
     }
+
+    /** Wie [withRecommendation], aber für `unwantedRecommendations` (Vorschlag ausblenden bzw. wieder zulassen). */
+    fun withUnwanted(text: String?, pluginId: String, unwanted: Boolean): String {
+        val current = parse(text)
+        val ids = if (unwanted) (current.unwanted + pluginId).distinct() else current.unwanted - pluginId
+        val value = JsonArray(ids.map(::JsonPrimitive))
+        val base = text?.takeIf { IdeConfigParser.parseObject(it) != null } ?: "{}"
+        return JsoncEdit.set(base, listOf(UNWANTED), value) ?: """{ "$UNWANTED": $value }"""
+    }
 }

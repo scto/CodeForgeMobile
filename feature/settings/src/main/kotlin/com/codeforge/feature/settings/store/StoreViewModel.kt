@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -54,6 +55,12 @@ class StoreViewModel @Inject constructor(
             StoreSort.entries.firstOrNull { it.name == saved }?.let { s -> _uiState.update { it.copy(sort = s) } }
         }
         load()
+        // Suche von außen (Befehl cfm.store.open, z. B. Empfehlungen) übernehmen.
+        viewModelScope.launch {
+            com.codeforge.core.domain.extension.StoreRequests.pendingQuery.filterNotNull().collect {
+                com.codeforge.core.domain.extension.StoreRequests.consume()?.let { q -> onEvent(StoreUiEvent.Search(q)) }
+            }
+        }
         viewModelScope.launch {
             settings.appSettings.map { !it.debug.sideloadCodePluginsOnly }.distinctUntilChanged().collect { allow ->
                 codeFromStore = allow

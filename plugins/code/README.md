@@ -1,6 +1,6 @@
 # Code-Plugins (API 4 und 5)
 
-Einundsechzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
+Zweiundsechzig Code-Plugins nach dem Vorbild beliebter VS-Code-Extensions – zugleich Vorlagen für eigene. Acht laufen im
 App-Prozess (nur Sideload, im Store als Download); `text-tools` und `session-stats` laufen in der Prozess-Sandbox und
 sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind die Beispiele für API 5
 (`docs/plugins/api-referenz.md`).
@@ -34,6 +34,7 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `git-graph` | `com.codeforge.plugin.git-graph.code` | Commit-Graph mit Spuren, Details und Aktionen | `ui`, `shell`, `files.read`, `commands`, `project-events` | Start |
 | `code-runner` | `com.codeforge.plugin.code-runner.code` | Aktive Datei im Terminal ausführen | `editor`, `commands` | Start |
 | `conventional-commits` | `com.codeforge.plugin.conventional-commits.code` | Commit-Nachricht per Formular | `ui`, `shell`, `commands`, `files.read` | Start |
+| `recommendations` | `com.codeforge.plugin.recommendations.code` | Empfohlene Plugins für den Workspace (extensions.json, .vscode/extensions.json, erkannte Projektdateien), Seitenleiste „Empfohlen“, Store-Sprung, Statusleisten-Zähler | `ui`, `commands`, `files.read`, `files.write`, `project-events` | Start |
 | `decompiler` | `com.codeforge.plugin.decompiler.code` | `.class`/`.jar` (CFR), `.dex`/`.apk`/`.aar`/`.aab` (JADX) dekompilieren, Ergebnis neben der Datei, Klassen im Editor öffnen; bringt CFR und JADX als `libs/runtime.jar` mit (Engines nach ZeroStudio) | `ui`, `commands`, `files.read`, `files.write`, `editor` | Start (Dateibaum-/Editor-Menü, Palette) |
 | `archive-viewer` | `com.codeforge.plugin.archive-viewer.code` | ZIP/TAR durchsuchen und entpacken | `ui`, `commands`, `files.read`, `files.write`, `editor` | Start |
 | `pdf-viewer` | `com.codeforge.plugin.pdf-viewer.code` | PDF ansehen (PdfRenderer) | `ui`, `commands`, `files.read` | Start |

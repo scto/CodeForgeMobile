@@ -1,9 +1,9 @@
 # Plugin-Liste
 
-Alle 334 Plugins, die das Repository baut (erzeugt von `store-site/catalog_doc.py`; nicht von Hand ändern).
+Alle 335 Plugins, die das Repository baut (erzeugt von `store-site/catalog_doc.py`; nicht von Hand ändern).
 Deklarative Plugins gibt es im [Store](../store.md), Code-Plugins als Sideload-ZIP. Kategorien und Tags wie im Store.
 
-## Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store) (61)
+## Code-Plugins (API 4; Sideload, Sandbox-Plugins auch im Store) (62)
 
 Quelle: `plugins/code/`
 
@@ -27,6 +27,7 @@ Quelle: `plugins/code/`
 | Design-Studio | `com.codeforge.plugin.design-studio.code` | 1.0.0 | Editors, Editors › Visual | Designs wie in Figma direkt auf dem Smartphone: Frames in festen Größen (Smartphone, Tablet, Desktop, Web, App-Icon, Social-Post, Story, … |
 | draw.io-Editor | `com.codeforge.plugin.drawio-editor.code` | 1.1.0 | Werkzeuge, Werkzeuge › Diagrams | Nach dem Vorbild von Draw.io Integration (hediet.vscode-drawio): .drawio/.dio sowie bearbeitbare Bilder .drawio.svg und .drawio.png im ei … |
 | EditorConfig | `com.codeforge.plugin.editorconfig.code` | 1.0.0 | Editors, Editors › Formatting | Nach dem Vorbild von EditorConfig for VS Code (EditorConfig.EditorConfig, MIT): liest die .editorconfig-Dateien des Projekts (Glob-Muster … |
+| Empfehlungen | `com.codeforge.plugin.recommendations.code` | 1.0.0 | Werkzeuge, Werkzeuge › Projekt | Wie „Empfohlene Erweiterungen“ in VS Code: schlägt für den geöffneten Workspace passende Plugins vor – aus .codeforge/extensions.json, au … |
 | Error Lens | `com.codeforge.plugin.error-lens.code` | 1.2.0 | Editors, Editors › Diagnostics | Nach dem Vorbild von Error Lens (usernamehw.errorlens, MIT): zeigt Fehler, Warnungen und Hinweise der Sprachserver direkt am Ende der bet … |
 | Flutter-Generatoren (Bloc, Cubit, Riverpod) | `com.codeforge.plugin.flutter-generators.code` | 1.0.0 | Werkzeuge, Werkzeuge › Generators | Nach dem Vorbild von bloc (FelixAngelov.bloc) und Flutter Riverpod Snippets: erzeugt Dateien für Bloc (bloc/event/state, wahlweise mit Eq … |
 | Git Blame | `com.codeforge.plugin.git-blame.code` | 1.0.0 | Git, Git › History | Nach dem Vorbild von Git Blame (waderyan.gitblame, MIT) und der Blame-Zeile von GitLens: zeigt am Ende der Cursorzeile, wer sie zuletzt g … |

@@ -2,6 +2,7 @@
 package com.codeforge.libs.plugin_impl.ide
 
 import com.codeforge.core.domain.config.IdeConfigRepository
+import com.codeforge.core.domain.extension.StoreRequests
 import com.codeforge.core.domain.extension.ide.IdeCommandHandler
 import com.codeforge.core.domain.extension.ide.IdeCommandInfo
 import com.codeforge.core.domain.extension.ide.IdeEditorRequest
@@ -13,6 +14,7 @@ import com.codeforge.libs.plugin_impl.PluginHooks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -38,6 +40,8 @@ class IdeBuiltinCommands @Inject constructor(
     private val sessions: com.codeforge.core.domain.workspace.WorkspaceSessionRepository,
     private val trust: com.codeforge.core.domain.workspace.WorkspaceTrustRepository,
     private val actionBridge: ActionCommandBridge,
+    // Provider: PluginRepositoryImpl hängt selbst von diesen Befehlen ab (Kreis vermeiden).
+    private val plugins: javax.inject.Provider<com.codeforge.core.domain.repository.PluginRepository>,
 ) {
     private val installed = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -110,6 +114,17 @@ class IdeBuiltinCommands @Inject constructor(
             host.editor.request(IdeEditorRequest.Open(file.path))
             file.path
         }
+        add("cfm.plugins.installed", "Installierte Plugins auflisten", PLUGINS) {
+            // Eine Zeile je Plugin: id, Version, an/aus; in Suiten enthaltene IDs als „id\t-\tprovided“.
+            val list = plugins.get().installedPlugins.first()
+            val own = list.map { "${it.id}\t${it.version}\t${if (it.isEnabled) "enabled" else "disabled"}" }
+            val provided = list.flatMap { p -> p.provides }.filter { id -> list.none { it.id == id } }.map { "$it\t-\tprovided" }
+            (own + provided).joinToString("\n")
+        }
+        add("cfm.store.open", "Plugin-Store öffnen", PLUGINS, mapOf("query" to "Suche oder Plugin-ID (leer = Übersicht)")) { a ->
+            a["query"]?.let(StoreRequests::search)
+            host.navigator.navigate(IdeNavTarget.Settings("store")); null
+        }
         add("cfm.commands.list", "Alle Befehle auflisten", FILES) {
             host.commands.commands.value.joinToString("\n") { "${it.id} – ${it.title}" }
         }
@@ -160,6 +175,7 @@ class IdeBuiltinCommands @Inject constructor(
         const val NAV = "Navigation"
         const val BUILD = "Build"
         const val FILES = "Projekt"
+        const val PLUGINS = "Plugins"
         const val MESSAGE = "message"
     }
 }

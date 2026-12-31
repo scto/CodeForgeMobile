@@ -55,7 +55,7 @@ Legende: ✅ umgesetzt · 🧪 zusätzlich mit Tests abgedeckt · 🟡 teilweise
 |---|---|---|
 | Plugin-API 11 (deklarativ, Sandbox, App-Prozess; Werkbank-Beiträge, Plugin-Ansichten, `ide.ai`) | ✅ 🧪 | [Plugin-System](../plugins/plugin-system.md), [API-Referenz](../plugins/api-referenz.md) |
 | Store in der App (Vollansicht, Seitenleiste) und Web-Store, Einreichung per Issue-Formular | ✅ | [Store](../store.md) |
-| 61 Code-Plugins (u. a. Decompiler, SVG-Studio, Design-Studio, Composable Map, Git Graph, GitLens) | ✅ | `plugins/code/README.md` |
+| 62 Code-Plugins (u. a. Empfehlungen, Decompiler, SVG-Studio, Design-Studio, Composable Map, Git Graph, GitLens) | ✅ | `plugins/code/README.md` |
 | Sprach-Suiten und Sprachserver-Plugins, eigene Rust-Server (AIDL, `.properties`, Logs, Smali) | ✅ 🧪 | `plugins/tools/README.md`, `plugins/lsp/README.md` |
 | Vorlagen je Plugin-Art, Beispiele aus dem Leitfaden | ✅ | `plugins/templates/README.md`, `plugins/examples/README.md` |
 

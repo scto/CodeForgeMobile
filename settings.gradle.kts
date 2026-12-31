@@ -141,6 +141,7 @@ include(
     ":plugins:code:conventional-commits",
     ":plugins:code:archive-viewer",
     ":plugins:code:decompiler",
+    ":plugins:code:recommendations",
     ":plugins:code:pdf-viewer",
     ":plugins:code:office-viewer",
     ":plugins:code:media-viewer",
