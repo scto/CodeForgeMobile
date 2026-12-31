@@ -14,6 +14,29 @@ RULES = [ROOT / "libs/plugin-api/consumer-rules.pro", ROOT / "libs/plugin-ui-api
 PLATFORM = ("android.", "java.", "javax.", "org.json.", "org.w3c.", "org.xml.", "dalvik.")
 OWN = "com.codeforge.plugin."
 IMPORT = re.compile(r"^import\s+([\w.]+)", re.M)
+# Bibliotheken, die ein Plugin selbst mitbringt (Gradle-Konfiguration pluginLib → libs/runtime.jar), lädt der
+# Plugin-Classloader – dafür braucht die App keine Regel. Paketpräfixe je Maven-Gruppe:
+BUNDLED_PACKAGES = {
+    "org.benf": ("org.benf.cfr.",),
+    "io.github.skylot": ("jadx.",),
+}
+PLUGIN_LIB = re.compile(r'"pluginLib"\(\s*libs\.([\w.]+)\s*\)|"pluginLib"\(\s*"([^":]+):')
+
+
+def bundled_prefixes(plugin_dir):
+    """Paketpräfixe der pluginLib-Abhängigkeiten eines Plugins (über die Maven-Gruppe)."""
+    build = plugin_dir / "build.gradle.kts"
+    if not build.is_file():
+        return ()
+    catalog = (ROOT / "gradle/libs.versions.toml").read_text()
+    out = []
+    for alias, group in PLUGIN_LIB.findall(build.read_text()):
+        if alias:
+            key = alias.replace(".", "-")
+            m = re.search(r"^" + re.escape(key) + r'\s*=\s*\{[^}]*group\s*=\s*"([^"]+)"', catalog, re.M)
+            group = m.group(1) if m else ""
+        out.extend(BUNDLED_PACKAGES.get(group, ()))
+    return tuple(out)
 
 
 def kept_prefixes():
@@ -34,8 +57,10 @@ def main():
     kept = kept_prefixes()
     missing = {}
     for kt in sorted((ROOT / "plugins/code").glob("*/src/main/**/*.kt")):
+        plugin_dir = kt.relative_to(ROOT / "plugins/code").parts[0]
+        bundled = bundled_prefixes(ROOT / "plugins/code" / plugin_dir)
         for imp in IMPORT.findall(kt.read_text()):
-            if imp.startswith(PLATFORM) or imp.startswith(OWN):
+            if imp.startswith(PLATFORM) or imp.startswith(OWN) or (bundled and imp.startswith(bundled)):
                 continue
             if not any(imp.startswith(k) for k in kept):
                 missing.setdefault(imp, kt.relative_to(ROOT))
