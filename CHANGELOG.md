@@ -24,6 +24,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   entfällt die Variable wieder. / Terminal starts in the open project (`CODEFORGE_PROJECT`).
 
 ### Geändert / Changed
+- **Groovy Suite 1.8.1** – Einstellungsseite mit der Protokollstufe des Rust-Sprachservers (`RUST_LOG`). / Groovy Suite 1.8.1 with a log-level setting.
 - **kmp-lsp-Konfiguration** – Kotlin Suite 1.7.7 setzt `KMP_LSP_KTFMT_JAR` (Formatieren über kmp-lsp mit dem ktfmt der
   Suite); lsp.json-Vorlage und Doku nennen alle Variablen (`KMP_LSP_WORKSPACE_ROOT`, `KMP_LSP_MAX_FILES`,
   `KMP_LSP_PARSE_WORKERS`, `KMP_LSP_LOG_FILE`, `KMP_LSP_KTFMT_JAR`) und die Projektdatei `workspace.json`

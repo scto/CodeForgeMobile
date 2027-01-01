@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.groovy-suite",
   "name": "Groovy Suite",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "apiVersion": 6,
   "publisher": "codeforge",
   "description": "Groovy komplett: Groovy Language Server als schneller Rust-Port (Nexus-SvK, im Plugin enthalten, ohne JVM-Start: Diagnosen, Hover, Vervollständigung, Definition, Verwendungen, Umbenennen, Symbole, Signaturhilfe), Groovy 4 für Skripte, Tree-sitter-Parser und Queries, TextMate-Grammatik für .groovy und Jenkinsfile (.gradle: Gradle-Suite), Snippets, Befehle für Skripte und Gradle sowie Einstellungen unter „Sprachen“.",

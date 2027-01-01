@@ -1068,7 +1068,7 @@ def groovy():
            "rootMarkers": ["build.gradle", "build.gradle.kts", "settings.gradle", "pom.xml", ".git"]}
     gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
     return {
-        "lang": "groovy", "version": "1.8.0", "name": "Groovy Suite",
+        "lang": "groovy", "version": "1.8.1", "name": "Groovy Suite",
         # .gradle gehört seit 1.5.1 zur Gradle-Suite (eigener Sprachserver für Build-Skripte).
         "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
                                 ["groovy", "gvy", "gy", "gsh", "jenkinsfile"], ["highlights", "locals"])],
