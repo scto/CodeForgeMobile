@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.16.2] - 2027-01-01
+
 ### Neu / Added
 - **Release-Signatur in den Compose-Projektvorlagen** – Clean 1.3.0, Navigationsmenü 1.3.0, Untere Navigation 1.3.0,
   Notizen 1.2.0 und Podcast 1.2.0 bringen das Convention-Plugin `app.android.signing` (nach dem Vorbild von
