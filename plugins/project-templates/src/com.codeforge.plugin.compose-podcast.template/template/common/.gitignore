@@ -7,3 +7,8 @@ build/
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Release-Signatur (nie einchecken)
+keystore.properties
+*.jks
+*.keystore

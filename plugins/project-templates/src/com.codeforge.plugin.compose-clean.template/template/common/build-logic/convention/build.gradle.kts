@@ -31,6 +31,10 @@ gradlePlugin {
             id = "app.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
+        register("androidSigning") {
+            id = "app.android.signing"
+            implementationClass = "AndroidSigningConventionPlugin"
+        }
         register("androidLibrary") {
             id = "app.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"

@@ -1,10 +1,10 @@
 {
   "id": "com.codeforge.plugin.compose-clean.template",
   "name": "Compose Clean Architecture (Projektvorlage)",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "apiVersion": 2,
   "publisher": "codeforge",
-  "description": "Projektvorlage: Jetpack Compose, MVI mit StateFlow, Hilt und Clean Architecture in mehreren Modulen (:app, :core:domain, :core:data, :feature:home), Version Catalog; build-logic mit Convention-Plugins, zentrales :core:resources (Texte Englisch/Deutsch), Hilt mit KSP, detekt und ktlint, compileSdk 37.",
+  "description": "Projektvorlage: Jetpack Compose, MVI mit StateFlow, Hilt und Clean Architecture in mehreren Modulen (:app, :core:domain, :core:data, :feature:home), Version Catalog; build-logic mit Convention-Plugins (inkl. Release-Signatur app.android.signing), zentrales :core:resources (Texte Englisch/Deutsch), Hilt mit KSP, detekt und ktlint, compileSdk 37.",
   "permissions": [],
   "contributes": {
     "projectTemplates": [

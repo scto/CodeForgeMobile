@@ -12,6 +12,13 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu / Added
+- **Release-Signatur in den Compose-Projektvorlagen** – Clean 1.3.0, Navigationsmenü 1.3.0, Untere Navigation 1.3.0,
+  Notizen 1.2.0 und Podcast 1.2.0 bringen das Convention-Plugin `app.android.signing` (nach dem Vorbild von
+  CodeForgeMobile) mit und wenden es im `:app`-Modul an: `keystore.properties` oder `SIGNING_*`-Variablen, sonst
+  Debug-Schlüssel mit Warnung; `CI=true`/`-Psigning.required=true` lässt Release-Builds ohne Schlüssel scheitern.
+  Dazu `keystore.properties.example` und `.gitignore`-Einträge. In einem erzeugten Projekt geprüft (Warnung, Abbruch,
+  unvollständiger Satz, `signingReport` mit eigenem Keystore). / Compose project templates ship a release signing
+  convention plugin.
 - **Terminal startet im geöffneten Projekt** – neue Shells bekommen `CODEFORGE_PROJECT` (Ordner des im Editor
   geöffneten Projekts); die erste Terminal-Sitzung und das kompakte Terminal starten dort. Beim Schließen des Projekts
   entfällt die Variable wieder. / Terminal starts in the open project (`CODEFORGE_PROJECT`).

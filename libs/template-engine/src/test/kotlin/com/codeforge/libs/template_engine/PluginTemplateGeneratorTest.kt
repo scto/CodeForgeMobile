@@ -58,8 +58,8 @@ class PluginTemplateGeneratorTest {
     fun everyCombinationIsComplete() {
         val projects = generateAll()
         // 6 Compose-Vorlagen + KMP (je Kotlin, KTS) + jvm-cli (2 × 2) + mitgeliefert: 8 × (2 Sprachen × 2 DSL) + Compose (Kotlin × 2 DSL)
-        // + 14 Plugin-Autoren-Vorlagen (je Kotlin, KTS)
-        assertEquals(11 + 34 + 14, projects.size)
+        // + 16 Plugin-Autoren-Vorlagen (je Kotlin, KTS)
+        assertEquals(11 + 34 + 16, projects.size)
         projects.forEach { p ->
             assertTrue(p.name, File(p, "gradlew").canExecute())
             assertTrue(p.name, File(p, "gradle/wrapper/gradle-wrapper.properties").isFile)
@@ -139,7 +139,7 @@ class PluginTemplateGeneratorTest {
     fun pluginAuthorTemplatesPack() {
         val src = File(repoRoot, "plugins/project-templates/src")
         val authors = src.listFiles().orEmpty().filter { it.name.startsWith("com.codeforge.plugin.plugin-") }
-        assertEquals(14, authors.size)
+        assertEquals(16, authors.size)
         authors.forEach { dir ->
             val out = tmp.newFolder(dir.name)
             generator.generate(request(ProjectLanguage.KOTLIN, true, "MyPlugin").copy(packageName = "com.example.myplugin"), File(dir, "template"), out)

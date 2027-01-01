@@ -24,6 +24,13 @@
 * Versionen (AGP, Kotlin, KSP, Hilt) stehen im `gradle/libs.versions.toml` der jeweiligen Vorlage; bei Updates dort anpassen
   und eine erzeugte Fassung bauen. Kein `jvmToolchain`: JDK 17 oder 21 auf dem Gerät reicht.
 
-Alle Compose-Vorlagen enthalten `build-logic` mit Convention-Plugins (`app.android.application`, `app.android.library`,
+Alle Compose-Vorlagen mit `build-logic` enthalten Convention-Plugins (`app.android.application`, `app.android.signing`, `app.android.library`,
 `app.android.library.compose`, `app.android.feature`, `app.android.hilt`, `app.jvm.library`, `app.quality`), Hilt über
 KSP, detekt und ktlint (`./gradlew detekt ktlintCheck`), zentrale Ressourcen in `:core:resources` und `compileSdk` 37.
+
+**Release-Signatur (`app.android.signing`, im `:app`-Modul angewendet):** Zugangsdaten aus `keystore.properties` im
+Projektstamm (Vorlage `keystore.properties.example`, in `.gitignore`) oder den Umgebungsvariablen `SIGNING_STORE_FILE`,
+`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. Ohne Angaben signiert `release` mit dem
+Debug-Schlüssel und warnt; mit `CI=true` oder `-Psigning.required=true` bricht ein Release-Build ab; ein unvollständiger
+Satz oder ein fehlender Keystore bricht immer ab. Vorbild: `build-logic/convention/…/AndroidSigningConventionPlugin.kt`
+von CodeForgeMobile.

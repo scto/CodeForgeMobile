@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.app.android.application)
+    alias(libs.plugins.app.android.signing)
 }
 
 android {
