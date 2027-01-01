@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.16.1] - 2027-01-01
+
 ### Behoben / Fixed
 - **Android-Plattform doppelt installiert (`android-37.0-2`)** – gespiegelte Plattformen aus codeforge-tools hatten nur
   `source.properties`; sdkmanager/AGP erkennen Plattformen mit Nebenversion aber nur über `package.xml`, hielten
