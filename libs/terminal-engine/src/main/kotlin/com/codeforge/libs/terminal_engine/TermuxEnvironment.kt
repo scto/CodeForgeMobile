@@ -114,6 +114,12 @@ object TermuxEnvironment {
             .firstOrNull { it.isFile }
             ?.absolutePath
 
+    /**
+     * Im Editor geöffnetes Projekt (`null` beim Schließen): neue Shells starten dort und bekommen
+     * `CODEFORGE_PROJECT` (Terminal, kompaktes Terminal, Skripte über [environment]).
+     */
+    fun setActiveProject(root: String?) = TermuxDevEnvironment.setActiveProject(root)
+
     /** `bash -lc "<script>"` — Login-Shell, damit `profile.d/codeforge-android.sh` (JAVA_HOME …) gilt. */
     fun launchSpec(
         command: List<String>,

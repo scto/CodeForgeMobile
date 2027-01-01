@@ -223,6 +223,7 @@ object TreeSitterLanguageSupport {
 
     private fun readQuery(dir: File, rel: String?): String =
         rel?.let { File(dir, it) }?.takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }.orEmpty()
+            .let(TreeSitterQueryText::asciiComments)
 
     // Lädt `tree_sitter_<name>` aus [lib] und verwirft Grammatiken mit unpassender ABI-Version.
     private fun loadCheckedPluginLanguage(lib: File, name: String): TSLanguage? {
@@ -244,12 +245,13 @@ object TreeSitterLanguageSupport {
         if (!isAvailable(grammar)) return null
         return runCatching {
             val highlightScm = context.assets.open("${grammar.queryAssetDir}/highlights.scm")
-                .bufferedReader().use { it.readText() }
+                .bufferedReader()
+                .use { TreeSitterQueryText.asciiComments(it.readText()) }
             val blocksScm = runCatching {
-                context.assets.open("${grammar.queryAssetDir}/blocks.scm").bufferedReader().use { it.readText() }
+                context.assets.open("${grammar.queryAssetDir}/blocks.scm").bufferedReader().use { TreeSitterQueryText.asciiComments(it.readText()) }
             }.getOrDefault("")
             val localsScm = runCatching {
-                context.assets.open("${grammar.queryAssetDir}/locals.scm").bufferedReader().use { it.readText() }
+                context.assets.open("${grammar.queryAssetDir}/locals.scm").bufferedReader().use { TreeSitterQueryText.asciiComments(it.readText()) }
             }.getOrDefault("")
             val tsLang = loadTsLanguage(context, grammar)
             val spec = TsLanguageSpec(

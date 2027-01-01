@@ -272,6 +272,8 @@ KMP_LSP = '"${PREFIX:-/data/data/com.codeforge.app/files/usr}/opt/plugin-deps/bi
 def kotlin():
     kmp, kmp_req = _lsp("kmp-lsp", ["kotlin"])
     kmp["label"] = "kmp-lsp (Kotlin)"
+    # kmp-lsp formatiert über ktfmt (KMP_LSP_KTFMT_JAR oder `ktfmt` im PATH); die Suite lädt ktfmt ohnehin.
+    kmp["env"] = {**kmp.get("env", {}), "KMP_LSP_KTFMT_JAR": "${deps}/ktfmt/ktfmt.jar"}
     kls, kls_req = _lsp("kotlin-language-server")
     servers, server_req, choice = _lsp_choice(
         "lspServer", "Kotlin-Sprachserver",
@@ -292,7 +294,7 @@ def kotlin():
         "settings": [choice] + settings, "requires": server_req + fmt_req, "permissions": [NATIVE, SHELL],
         "provides": _store("kmp-lsp.lsp", "kotlin-language-server.lsp", "ktfmt.formatter", "kotlin.snippets", "kotlin.grammar"),
         # 3.15.30: `${projectRoot}` in Terminal-Befehlen (kmp-lsp sources).
-        "version": "1.7.6", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
+        "version": "1.7.7", "minHost": "3.15.30", "files": {kotlin_lsp.SCRIPT: kotlin_lsp.build_launcher()},
         "commands": [
             _cmd("kotlin.suite.format", "Kotlin: Datei formatieren (ktfmt)", "cfm.editor.format",
                  keywords=["ktfmt", "format", "formatieren"], file=True),

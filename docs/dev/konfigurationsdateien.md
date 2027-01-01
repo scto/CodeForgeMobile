@@ -151,7 +151,7 @@ Optionale Einstellungen:
       "indexingOptions": {
         "ignorePatterns": ["build/**"],   // gitignore-Globs
         "jarPaths": [],                   // JARs/AARs ohne Gradle-Cache, z. B. "<WORKSPACE>/build/libs"
-        "sourcePaths": []                 // eigene Quellen/Stubs; [] schaltet Bibliotheksquellen ab
+        "sourcePaths": []                 // eigene Quellen/Stubs (leer = ignoriert; abschalten nur über <projekt>/workspace.json)
       }
     }
   }
@@ -169,6 +169,25 @@ Schlüssel liest kmp-lsp nur aus **`workspace.json` im Projektordner selbst** (n
 Prüfen, was gefunden wird: Befehlspalette → „Kotlin: Quellwurzeln prüfen (kmp-lsp sources)“ (`kmp-lsp sources --root
 <Projekt>`); entpacken für offline: „Kotlin: Bibliotheksquellen entpacken“ (`kmp-lsp extract-sources --gradle-home
 "$GRADLE_USER_HOME"`, mit Probelauf). Terminal-Befehle von Plugins kennen dafür `${projectRoot}`.
+
+**Umgebungsvariablen von kmp-lsp** (in `lsp.json`/`workspace.json` → `lsp["kmp-lsp"].env`; ANDROID_HOME,
+ANDROID_SDK_ROOT, JAVA_HOME, GRADLE_USER_HOME und HOME setzt die App selbst):
+
+| Variable | Wirkung |
+|---|---|
+| `KMP_LSP_WORKSPACE_ROOT` | fester Projektordner statt `rootUri` |
+| `KMP_LSP_MAX_FILES` | Obergrenze eager indexierter Dateien (Standard: alle) |
+| `KMP_LSP_PARSE_WORKERS` | parallele Parser (Standard: halbe Kernzahl) – kleiner spart RAM |
+| `KMP_LSP_LOG_FILE` | DEBUG-Protokoll in eine Datei |
+| `KMP_LSP_KTFMT_JAR` | ktfmt für „Formatieren“ über kmp-lsp – die Kotlin Suite (ab 1.7.7) setzt ihn auf ihr ktfmt |
+| `JDK_JAVA_OPTIONS` | JVM-Optionen des Bibliotheks-Indexers (kmp-jar-indexer) |
+
+## Umgebung von Terminal und Skripten
+
+Neben `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `JAVA_HOME`, `SYSROOT` und
+`PROJECTS` setzt die App **`CODEFORGE_PROJECT`** auf den Ordner des im Editor geöffneten Projekts (fehlt ohne Projekt).
+Die erste Terminal-Sitzung und das kompakte Terminal starten dort; beim Schließen des Projekts entfällt die Variable
+für neue Shells wieder.
 
 ## Workspace-Datei (`*.cfm-workspace`)
 

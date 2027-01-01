@@ -1,8 +1,8 @@
-;; Hervorhebung für Kotlin (Tree-sitter), übernommen vom Autor von kmp-lsp (Hessesian/kmp-lsp, Zed-Erweiterung).
-;; Anpassung für CodeForge: `null` statt (null_literal), passend zu tree-sitter-kotlin 0.3.x der App.
-;; Capture-Namen im Helix/Zed-Stil (@keyword.control.return, @variable.other.member …); die Zuordnung zu Farben
+;; Hervorhebung fuer Kotlin (Tree-sitter), uebernommen vom Autor von kmp-lsp (Hessesian/kmp-lsp, Zed-Erweiterung).
+;; Anpassung fuer CodeForge: `null` statt (null_literal), passend zu tree-sitter-kotlin 0.3.x der App.
+;; Capture-Namen im Helix/Zed-Stil (@keyword.control.return, @variable.other.member ...); die Zuordnung zu Farben
 ;; steht in feature/editor/.../treesitter/TreeSitterColors.kt (TsCaptureMapping).
-;; Spätere Muster überschreiben frühere.
+;; Spaetere Muster ueberschreiben fruehere.
 
 ;;; Identifiers
 (simple_identifier) @variable
@@ -161,7 +161,7 @@
 (character_literal) @constant.character
 
 ; tree-sitter-kotlin 0.3.x (Grammatik der App) kennt `null_literal` noch nicht: `null` ist dort ein Token.
-; Mit (null_literal) lehnt die Laufzeit die ganze Query ab und der Editor fällt auf TextMate zurück.
+; Mit (null_literal) lehnt die Laufzeit die ganze Query ab und der Editor faellt auf TextMate zurueck.
 [
 	"null" ; should be highlighted the same as booleans
 	(boolean_literal)

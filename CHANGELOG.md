@@ -11,6 +11,24 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Terminal startet im geöffneten Projekt** – neue Shells bekommen `CODEFORGE_PROJECT` (Ordner des im Editor
+  geöffneten Projekts); die erste Terminal-Sitzung und das kompakte Terminal starten dort. Beim Schließen des Projekts
+  entfällt die Variable wieder. / Terminal starts in the open project (`CODEFORGE_PROJECT`).
+
+### Geändert / Changed
+- **kmp-lsp-Konfiguration** – Kotlin Suite 1.7.7 setzt `KMP_LSP_KTFMT_JAR` (Formatieren über kmp-lsp mit dem ktfmt der
+  Suite); lsp.json-Vorlage und Doku nennen alle Variablen (`KMP_LSP_WORKSPACE_ROOT`, `KMP_LSP_MAX_FILES`,
+  `KMP_LSP_PARSE_WORKERS`, `KMP_LSP_LOG_FILE`, `KMP_LSP_KTFMT_JAR`) und die Projektdatei `workspace.json`
+  (`sourcePaths`, `jarPaths`, `sourceJarPatterns`); korrigiert: leeres `sourcePaths` in lsp.json schaltet nichts ab.
+  / kmp-lsp configuration documented; ktfmt wired for kmp-lsp formatting.
+
+### Behoben / Fixed
+- **Tree-sitter für Kotlin fiel auf TextMate zurück** – sora-editor lehnt Queries mit Nicht-ASCII-Zeichen ab („use
+  non-ASCII characters in scm source is unexpected“), die Kotlin-Queries hatten Umlaute in Kommentaren. Queries werden
+  beim Laden bereinigt (Kommentare auf ASCII, auch für Plugin-Grammatiken), die Kotlin-Queries sind ASCII. / Kotlin
+  Tree-sitter queries no longer fail on non-ASCII comments.
+
 ## [3.16.1] - 2027-01-01
 
 ### Behoben / Fixed

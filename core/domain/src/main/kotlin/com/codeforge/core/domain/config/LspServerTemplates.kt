@@ -70,14 +70,23 @@ object LspServerTemplates {
             """
                 {
                   // "args": ["--stdio"],   // wie in der Zed-Vorlage des Autors; stdio ist ohnehin Standard
-                  "env": { "JDK_JAVA_OPTIONS": "-Xmx768m" },   // optional "KMP_LSP_WORKSPACE_ROOT": "/pfad" (sonst Projektordner)
+                  "env": {
+                    "JDK_JAVA_OPTIONS": "-Xmx768m"   // JVM des Bibliotheks-Indexers (kmp-jar-indexer)
+                    // "KMP_LSP_WORKSPACE_ROOT": "/pfad",    // fester Projektordner (sonst rootUri des Editors)
+                    // "KMP_LSP_MAX_FILES": "20000",         // Obergrenze eager indexierter Dateien (Standard: alle)
+                    // "KMP_LSP_PARSE_WORKERS": "2",         // parallele Parser (Standard: halbe Kernzahl) – weniger = weniger RAM
+                    // "KMP_LSP_LOG_FILE": "/data/data/com.codeforge.app/files/home/kmp-lsp.log",   // DEBUG-Protokoll in Datei
+                    // "KMP_LSP_KTFMT_JAR": "/pfad/ktfmt.jar"   // Formatierer (die Kotlin Suite setzt ihn auf ihr ktfmt)
+                  },
                   "initializationOptions": {
                     "indexingOptions": {
                       "ignorePatterns": [],   // gitignore-Globs, z. B. "bazel-*", "build/**", "third-party/**"
                       "jarPaths": []          // JARs/AARs oder Ordner ohne Gradle-Cache, z. B. "<WORKSPACE>/build/libs" (zusätzlich zum Cache)
-                      // "sourcePaths": ["buildSrc/src"]   // eigene Quellen/Stubs; Achtung: [] schaltet die Bibliotheksquellen ab
+                      // "sourcePaths": ["buildSrc/src"]   // eigene Quellen/Stubs (Hover, Vervollständigung; nicht Umbenennen)
                     }
                   }
+                  // Projektbezogen liest kmp-lsp außerdem <projekt>/workspace.json (JetBrains-Format, nicht .codeforge/):
+                  // "sourcePaths", "jarPaths", "sourceJarPatterns" – dort schaltet "sourcePaths": [] die Bibliotheksquellen ab.
                 }
             """.trimIndent(),
         ),

@@ -12,6 +12,7 @@
  */
 package com.codeforge.libs.terminal_engine
 
+import com.codeforge.shared.termux.shell.command.environment.TermuxDevEnvironment
 import com.codeforge.core.domain.runtime.IdeActivityRegistry
 import android.content.Context
 import com.codeforge.core.domain.model.TerminalSessionState
@@ -72,8 +73,10 @@ class TerminalSessionRepositoryImpl @Inject constructor(
                 )
             }
 
-            val ubuntu = UbuntuShellProvider.loginShell(TermuxEnvironment.home)
-            val homeDir = File(ubuntu?.workingDirectory ?: TermuxEnvironment.home).apply { mkdirs() }
+            // Im geöffneten Projekt starten (CODEFORGE_PROJECT), sonst im Home.
+            val startDir = TermuxDevEnvironment.getActiveProject() ?: TermuxEnvironment.home
+            val ubuntu = UbuntuShellProvider.loginShell(startDir)
+            val homeDir = File(ubuntu?.workingDirectory ?: startDir).apply { mkdirs() }
             val shellPath = ubuntu?.executable ?: TermuxEnvironment.bashPath
             // Login-Shell (lädt profile.d/codeforge-android.sh); in Ubuntu über proot.
             val argv = ubuntu?.let { arrayOf(it.executable, *it.arguments) } ?: arrayOf(shellPath, "-l")

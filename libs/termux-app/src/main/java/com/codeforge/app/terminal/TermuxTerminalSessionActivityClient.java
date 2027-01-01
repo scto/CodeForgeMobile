@@ -1,5 +1,7 @@
 package com.codeforge.app.terminal;
 
+import com.codeforge.shared.termux.shell.command.environment.TermuxDevEnvironment;
+
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -374,7 +376,11 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
             TerminalSession currentSession = mActivity.getCurrentSession();
 
             if (workingDirectory == null) {
-                if (currentSession == null) {
+                // Erste Sitzung: im geöffneten Projekt starten (CODEFORGE_PROJECT), sonst default-working-directory.
+                String project = TermuxDevEnvironment.getActiveProject();
+                if (currentSession == null && project != null) {
+                    workingDirectory = project;
+                } else if (currentSession == null) {
                     workingDirectory = mActivity.getProperties().getDefaultWorkingDirectory();
                 } else {
                     workingDirectory = currentSession.getCwd();

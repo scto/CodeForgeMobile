@@ -170,6 +170,10 @@ class PluginHooks @Inject constructor(
             is HostEvent.ProjectClosed -> if (activeProjectRoot == event.rootPath) activeProjectRoot = null
             else -> Unit
         }
+        // Neue Shells (Terminal, Skripte) starten im Projekt und kennen es als CODEFORGE_PROJECT.
+        if (event is HostEvent.ProjectOpened || event is HostEvent.ProjectClosed) {
+            com.codeforge.libs.terminal_engine.TermuxEnvironment.setActiveProject(activeProjectRoot)
+        }
         beforePublish?.let { hook -> runCatching { hook(event) } }
         bus?.publish(event.toIdeEvent())
         val targets = registry.contributions(LISTENER_POINT)

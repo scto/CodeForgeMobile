@@ -205,6 +205,24 @@ public final class TermuxDevEnvironment {
         return entries;
     }
 
+    /** Ordner des gerade im Editor geöffneten Projekts oder {@code null} (siehe {@link #setActiveProject}). */
+    private static volatile String sActiveProject;
+
+    /**
+     * Merkt sich das im Editor geöffnete Projekt ({@code null} beim Schließen). Neue Shells bekommen es als
+     * {@code CODEFORGE_PROJECT} und starten in diesem Ordner (Terminal, kompaktes Terminal).
+     */
+    public static void setActiveProject(@Nullable String projectRoot) {
+        sActiveProject = (projectRoot == null || projectRoot.isEmpty()) ? null : projectRoot;
+    }
+
+    /** Geöffnetes Projekt, wenn der Ordner existiert, sonst {@code null}. */
+    @Nullable
+    public static String getActiveProject() {
+        String root = sActiveProject;
+        return (root != null && new File(root).isDirectory()) ? root : null;
+    }
+
     /**
      * Entspricht {@code Environment.putEnvironment(env, forFailsafe)} aus AndroidIDE.
      *
@@ -218,6 +236,9 @@ public final class TermuxDevEnvironment {
         env.put("GRADLE_USER_HOME", getGradleUserHome());
         env.put("SYSROOT", CfLinuxEnvironment.prefix());
         env.put("PROJECTS", getProjectsDir());
+        String project = getActiveProject();
+        if (project != null) env.put("CODEFORGE_PROJECT", project);
+        else env.remove("CODEFORGE_PROJECT");
 
         String javaHome = findJavaHome();
         if (javaHome != null) env.put("JAVA_HOME", javaHome);
