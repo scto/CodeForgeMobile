@@ -56,6 +56,7 @@ internal fun settingsRouteFor(page: String?): String = when (page) {
     "pluginSecurity", "virustotal" -> Routes.SETTINGS_PLUGIN_SECURITY
     "store", "plugins" -> Routes.SETTINGS_STORE
     "packages" -> Routes.SETTINGS_PACKAGES
+    "packageSources" -> Routes.SETTINGS_PACKAGE_SOURCES
     "build" -> Routes.SETTINGS_BUILD_RUN
     "keymap" -> Routes.SETTINGS_KEYMAP
     "symbols" -> Routes.SETTINGS_SYMBOLS

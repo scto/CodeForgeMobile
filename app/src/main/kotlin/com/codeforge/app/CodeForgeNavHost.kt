@@ -78,6 +78,7 @@ internal object Routes {
     const val SETTINGS_HELP = "settings_help"
     const val SETTINGS_STORE = "settings_store"
     const val SETTINGS_PACKAGES = "settings_packages"
+    const val SETTINGS_PACKAGE_SOURCES = "settings_package_sources"
     const val SETTINGS_PROJECTS_ROOT = "settings_projects_root"
     const val SETTINGS_BUILD_RUN = "settings_build_run"
     const val SETTINGS_ABOUT = "settings_about"
@@ -360,7 +361,13 @@ fun CodeForgeNavHost(
             com.codeforge.feature.settings.projectsroot.ProjectsRootRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_PACKAGES) {
-            com.codeforge.feature.settings.packages.PackageManagerRoute(onBack = { navigateBackOrStart() })
+            com.codeforge.feature.settings.packages.PackageManagerRoute(
+                onBack = { navigateBackOrStart() },
+                onOpenSources = { navController.navigate(Routes.SETTINGS_PACKAGE_SOURCES) },
+            )
+        }
+        composable(Routes.SETTINGS_PACKAGE_SOURCES) {
+            com.codeforge.feature.settings.packages.AptSourcesRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_HELP) {
             HelpRoute(onBack = { navigateBackOrStart() })

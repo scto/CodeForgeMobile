@@ -9,6 +9,12 @@ name: Build Bootstraps & APT-Repo
 #         mit eigenen 6 Stunden) und anschließend dem bestehenden Repo auf gh-pages ERGÄNZT (Pakete anderer Etappen bleiben).
 #   auto  (Standard) = add, wenn auf gh-pages des Ziel-Repos schon ein Repo liegt, sonst full.
 #
+# Mehrere APT-Repos (Eingabe "apt_repo" oder Flag repo=<name> der Etappe):
+#   main             gh-pages des Ziel-Repos (dists/stable/main) – das Haupt-Repo mit Bootstrap.
+#   extras, extras2… flaches, signiertes Repo als Assets am Release "apt-<name>" (kein 1-GB-Limit von GitHub Pages),
+#                    gebaut von tools/apt/assemble_flat_repo.sh. Pakete, die es in main schon gibt, fallen weg.
+#                    Quelle auf dem Gerät: deb https://github.com/<ziel-repo>/releases/download/apt-<name> ./
+#
 # Große Paketlisten in Etappen bauen: Eingabe "stage" (Namen in apt-stages.conf) und/oder "repo_packages".
 # Jede Etappe ergänzt das Repo; Reihenfolge egal. Ablauf: erst einmal "full" (z. B. mit repo_packages=jq), danach Etappe für Etappe "add".
 #
@@ -31,6 +37,11 @@ on:
         options: [auto, add, full]
       stage:
         description: "Etappe aus apt-stages.conf, z. B. 02-jdk21 (leer = nur repo_packages)"
+        required: false
+        default: ""
+        type: string
+      apt_repo:
+        description: "APT-Repo: leer = aus der Etappe (Flag repo=…, sonst main) · main = gh-pages · extras, extras2 … = flaches Repo am Release apt-<name>"
         required: false
         default: ""
         type: string
@@ -102,6 +113,11 @@ on:
         required: false
         default: ""
         type: string
+      apt_repo:
+        description: "APT-Repo: leer = aus der Etappe (Flag repo=…, sonst main) · main = gh-pages · extras, extras2 … = flaches Repo am Release apt-<name>"
+        required: false
+        default: ""
+        type: string
       repo_packages:
         description: "Zusätzliche Pakete NUR im APT-Repo, durch Komma getrennt (Elternpakete, z. B. libllvm statt clang)"
         required: false
@@ -167,7 +183,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-bootstrap-repo
+  # je APT-Repo ein eigener Ablauf: extras und extras2 dürfen parallel zu main laufen, nie zwei Läufe ins selbe Repo
+  group: build-bootstrap-repo-${{ inputs.apt_repo || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -182,6 +199,7 @@ jobs:
       skip_deps: ${{ steps.plan.outputs.skip_deps }}
       extra: ${{ steps.plan.outputs.extra }}
       tag: ${{ steps.plan.outputs.tag }}
+      apt_repo: ${{ steps.plan.outputs.apt_repo }}
       label: ${{ steps.label.outputs.label }}
     steps:
       - uses: actions/checkout@v7
@@ -196,6 +214,7 @@ jobs:
           IN_TAG: ${{ inputs.release_tag }}
           IN_TARGET: ${{ inputs.target_repo }}
           IN_APT_URL: ${{ inputs.apt_url }}
+          IN_APT_REPO: ${{ inputs.apt_repo }}
         run: bash .github/scripts/plan-apt-build.sh
 
       - name: Artefakt-Namen festlegen
@@ -480,7 +499,7 @@ jobs:
   # ---------------------------------------------------------------------------
   assemble:
     needs: [plan, build_add]
-    if: needs.plan.outputs.mode == 'add'
+    if: needs.plan.outputs.mode == 'add' && needs.plan.outputs.apt_repo == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -686,3 +705,121 @@ jobs:
       - name: Aufräumen
         if: always()
         run: rm -rf .gpg/private tmp base-repo extra-debs
+
+  # ---------------------------------------------------------------------------
+  # Modus add für ein flaches Repo (extras, extras2 …): Release apt-<name> ergänzen, signieren, hochladen
+  # ---------------------------------------------------------------------------
+  assemble_flat:
+    needs: [plan, build_add]
+    if: always() && needs.plan.outputs.mode == 'add' && needs.plan.outputs.apt_repo != 'main' && needs.build_add.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APT_REPO: ${{ needs.plan.outputs.apt_repo }}
+      TARGET_REPO: ${{ inputs.target_repo }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare-runner
+        with:
+          gpg_private_key_b64: ${{ secrets.GPG_PRIVATE_KEY_B64 }}
+          gpg_passphrase: ${{ secrets.CODEFORGE_GPG_PASSPHRASE }}
+          free_disk: "false"
+
+      - name: Neue .deb laden
+        uses: actions/download-artifact@v8
+        with:
+          pattern: debs-${{ needs.plan.outputs.label }}-*
+          path: extra-debs
+
+      - name: .deb entpacken
+        run: |
+          set -euo pipefail
+          find extra-debs -name 'debs-*.tar' -print -exec tar -xf {} -C extra-debs \; -delete
+          n="$(find extra-debs -name '*.deb' | wc -l)"
+          echo "Entpackte .deb: $n"
+          [ "$n" -gt 0 ] || { echo "::error::Keine gebauten Pakete – alle Architektur-Jobs fehlgeschlagen?"; exit 1; }
+
+      - name: Bestehendes Repo laden (Release apt-${{ needs.plan.outputs.apt_repo }}) und Haupt-Index
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_REPO_TOKEN || github.token }}
+          APT_URL_IN: ${{ inputs.apt_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p base-assets main-index
+          if gh release view "apt-$APT_REPO" --repo "$TARGET_REPO" >/dev/null 2>&1; then
+            gh release download "apt-$APT_REPO" --repo "$TARGET_REPO" --pattern '*.deb' --dir base-assets
+          fi
+          echo "Bisherige Pakete: $(find base-assets -name '*.deb' | wc -l)"
+          main="${APT_URL_IN:-https://${TARGET_REPO%%/*}.github.io/${TARGET_REPO##*/}}"
+          for a in aarch64 arm i686 x86_64; do
+            curl -fsSL --retry 3 "$main/dists/stable/main/binary-$a/Packages" -o "main-index/Packages-$a" || rm -f "main-index/Packages-$a"
+          done
+          ls main-index
+
+      - name: Flaches Repo bauen und signieren
+        env:
+          CODEFORGE_GPG_PASSPHRASE: ${{ secrets.CODEFORGE_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -q apt-utils >/dev/null
+          export MAIN_PACKAGES="$(ls main-index/Packages-* 2>/dev/null | tr '\n' ' ')"
+          bash tools/apt/assemble_flat_repo.sh "$APT_REPO" extra-debs base-assets "flat-$APT_REPO"
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            echo "## APT-Repo $APT_REPO ergänzt"
+            echo "Pakete dieses Laufs: \`${{ needs.plan.outputs.repo_packages }}\` · Architekturen: \`${{ needs.plan.outputs.archs }}\`"
+            if [ -f "flat-$APT_REPO/Packages" ]; then
+              echo "Pakete im Repo: $(grep -c '^Package:' "flat-$APT_REPO/Packages") · Größe: $(du -sh "flat-$APT_REPO" | cut -f1)"
+              echo
+              echo "Quelle auf dem Gerät:"
+              echo '```'
+              echo "deb https://github.com/$TARGET_REPO/releases/download/apt-$APT_REPO ./"
+              echo '```'
+            fi
+            fails="$(cat extra-debs/*/failed-packages*.txt extra-debs/failed-packages*.txt 2>/dev/null | sort -u || true)"
+            if [ -n "$fails" ]; then
+              echo
+              echo "**Nicht gebaut / verworfen (Log der Architektur-Jobs ansehen):**"
+              printf '%s\n' "$fails" | sed 's/^/- /'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Repo als Artefakt ablegen
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeforge-apt-${{ needs.plan.outputs.apt_repo }}-${{ needs.plan.outputs.label }}
+          path: |
+            flat-${{ needs.plan.outputs.apt_repo }}/Packages
+            flat-${{ needs.plan.outputs.apt_repo }}/Release
+            flat-${{ needs.plan.outputs.apt_repo }}/InRelease
+            flat-${{ needs.plan.outputs.apt_repo }}/packages.json
+          retention-days: 14
+
+      - name: Veröffentlichen (Release apt-${{ needs.plan.outputs.apt_repo }})
+        if: success() && inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$GH_TOKEN" ] || { echo "::error::Secret PACKAGES_REPO_TOKEN fehlt"; exit 1; }
+          out="flat-$APT_REPO"
+          gh release view "apt-$APT_REPO" --repo "$TARGET_REPO" >/dev/null 2>&1 \
+            || gh release create "apt-$APT_REPO" --repo "$TARGET_REPO" --title "APT-Repo $APT_REPO" --latest=false \
+                 --notes "Signiertes APT-Repo '$APT_REPO' von CodeForge Mobile. Quelle: deb https://github.com/$TARGET_REPO/releases/download/apt-$APT_REPO ./"
+          # erst die Pakete, zuletzt die Indizes: ein Gerät sieht nie einen Index mit fehlenden Dateien
+          find "$out" -maxdepth 1 -name '*.deb' -print0 | xargs -0 -r -n 50 gh release upload "apt-$APT_REPO" --repo "$TARGET_REPO" --clobber
+          gh release upload "apt-$APT_REPO" --repo "$TARGET_REPO" --clobber \
+            "$out/Packages" "$out/Packages.gz" "$out/Release" "$out/Release.gpg" "$out/InRelease" "$out/packages.json"
+          while read -r f; do
+            [ -n "$f" ] || continue
+            gh release delete-asset "apt-$APT_REPO" "$f" --repo "$TARGET_REPO" --yes || true
+          done < "$out/obsolete.txt"
+
+      - name: Aufräumen
+        if: always()
+        run: rm -rf .gpg/private tmp base-assets extra-debs

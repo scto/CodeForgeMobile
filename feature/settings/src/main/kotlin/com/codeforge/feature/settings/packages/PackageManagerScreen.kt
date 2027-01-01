@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AssistChip
@@ -64,6 +65,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun PackageManagerRoute(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    onOpenSources: () -> Unit = {},
     viewModel: PackageManagerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -73,7 +75,10 @@ fun PackageManagerRoute(
             if (effect is PackageManagerEffect.ShowSnackbar) snackbar.showSnackbar(effect.message)
         }
     }
-    PackageManagerScreen(modifier = modifier, state = state, snackbarHostState = snackbar, onBack = onBack, onEvent = viewModel::onEvent)
+    PackageManagerScreen(
+        modifier = modifier, state = state, snackbarHostState = snackbar, onBack = onBack, onEvent = viewModel::onEvent,
+        onOpenSources = onOpenSources,
+    )
 }
 
 /** Zustandslose Oberfläche des Paketmanagers. */
@@ -84,6 +89,7 @@ fun PackageManagerScreen(
     onBack: () -> Unit,
     onEvent: (PackageManagerEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSources: () -> Unit = {},
 ) {
     val visible = remember(state.packages, state.query, state.filter) { filterPackages(state.packages, state.query, state.filter) }
     val busy = state.running.isNotEmpty()
@@ -106,6 +112,11 @@ fun PackageManagerScreen(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         actions = {
+            if (state.distro == LinuxDistro.TERMUX) {
+                IconButton(onClick = onOpenSources) {
+                    Icon(Icons.Filled.Dns, contentDescription = stringRes(R.string.aptsrc_open))
+                }
+            }
             IconButton(enabled = !busy, onClick = { onEvent(PackageManagerEvent.UpgradeAll) }) {
                 Icon(Icons.Filled.SystemUpdate, contentDescription = stringRes(R.string.pkgmgr_update_all))
             }

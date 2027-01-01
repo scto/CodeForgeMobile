@@ -11,6 +11,22 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Mehrere APT-Repos: Main, Extras, Extras2** – neben dem Haupt-Repo (gh-pages, fast am 1-GB-Limit) gibt es
+  flache, signierte Repos als Assets am Release `apt-<name>` (`deb https://github.com/scto/terminal-packages-codeforge/releases/download/apt-extras ./`).
+  Build-Workflow: Eingabe `apt_repo` bzw. Etappen-Flag `repo=<name>`, neuer Job `assemble_flat` mit
+  `tools/apt/assemble_flat_repo.sh` (neueste Version je Paket/Architektur, Pakete aus main fallen weg, veraltete Assets
+  werden gelöscht) samt Test mit echtem `apt-get`; `apt_packages_json.py` liest flache Repos. Etappen `extras-1`
+  (lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship, just, hyperfine, tokei, dust, duf, sd, jless, yq,
+  glow, micro, direnv, ncdu, tree, fastfetch, ugrep) und `extras2-1` (Ruby, Lua 5.4, LuaJIT, lua-language-server,
+  Erlang, Elixir, Zig, zls, texlab, Scala, Groovy). / Multiple APT repositories: flat, signed release-asset repos
+  extras and extras2 next to main.
+- **Paketquellen in der App** – Einstellungen → Paketmanager → „Paketquellen“: Repos hinzufügen (Vorlagen Extras/
+  Extras2 oder eigene, flach oder Suite + Komponenten, Optionen wie `signed-by=`/`trusted=yes`), bearbeiten,
+  ein-/ausschalten, löschen; Hinweis und Knopf „Paketlisten aktualisieren“ nach Änderungen. Schreibt
+  `$PREFIX/etc/apt/sources.list` bzw. `sources.list.d/<id>.list` (atomar). / Package sources screen: add, edit,
+  enable/disable and delete APT repositories.
+
 ### Behoben / Fixed
 - **Code-Plugins mit fehlenden Berechtigungen** – Empfehlungen 1.0.1 und Hex-Editor 1.1.1 (`commands.execute`:
   „Holen“ meldete „Store nicht erreichbar“, Öffnen im Hex-Editor tat nichts), draw.io-Editor 1.1.1, Medien-, Office-

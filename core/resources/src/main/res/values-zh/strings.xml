@@ -4018,4 +4018,46 @@
     <string name="git_lfs_geladen">%1$d LFS file(s) downloaded</string>
     <string name="git_clone_flach">Shallow clone</string>
     <string name="git_clone_flach_hinweis">Only the latest commit (--depth 1) – much faster for large repositories.</string>
+    <string name="aptsrc_title">软件源</string>
+    <string name="aptsrc_open">软件源（仓库）</string>
+    <string name="aptsrc_add">添加软件源</string>
+    <string name="aptsrc_add_short">添加</string>
+    <string name="aptsrc_edit">编辑软件源</string>
+    <string name="aptsrc_delete">删除</string>
+    <string name="aptsrc_delete_title">删除软件源？</string>
+    <string name="aptsrc_delete_confirm">将从软件源中移除 %1$s。已安装的软件包会保留，但不再从该源获得更新。</string>
+    <string name="aptsrc_added">已添加 %1$s</string>
+    <string name="aptsrc_deleted">已删除 %1$s</string>
+    <string name="aptsrc_save_failed">无法更改软件源：%1$s</string>
+    <string name="aptsrc_load_failed">无法读取软件源</string>
+    <string name="aptsrc_refresh_failed">刷新软件包列表失败</string>
+    <string name="aptsrc_dirty">软件源已更改。请刷新软件包列表，以便在软件包管理器中看到新源的软件包。</string>
+    <string name="aptsrc_section_sources">软件源</string>
+    <string name="aptsrc_section_presets">CodeForge 仓库</string>
+    <string name="aptsrc_preset_extras">Terminal and Git tools: lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship …</string>
+    <string name="aptsrc_preset_extras2">More languages and language servers: Ruby, Lua, Zig, Erlang/Elixir, Scala, Groovy, texlab …</string>
+    <string name="aptsrc_main_badge">主源</string>
+    <string name="aptsrc_hint">Sources are stored in $PREFIX/etc/apt/sources.list and sources.list.d. CodeForge repositories are signed with the same key as Main; other repositories need their key (options: signed-by=…) or trusted=yes.</string>
+    <string name="aptsrc_termux_only_title">仅限 Termux 环境</string>
+    <string name="aptsrc_termux_only">Package sources can be edited when Termux is installed and selected as Linux environment. In Ubuntu, the sources of the Ubuntu archive apply.</string>
+    <string name="aptsrc_name">名称</string>
+    <string name="aptsrc_url">网址</string>
+    <string name="aptsrc_url_hint">例如 https://example.org/apt</string>
+    <string name="aptsrc_kind">仓库类型</string>
+    <string name="aptsrc_kind_flat">扁平 (./)</string>
+    <string name="aptsrc_kind_classic">发行版 + 组件</string>
+    <string name="aptsrc_suite">发行版</string>
+    <string name="aptsrc_components">组件</string>
+    <string name="aptsrc_components_hint">以空格分隔，例如 main extras</string>
+    <string name="aptsrc_options">选项</string>
+    <string name="aptsrc_options_hint">Without brackets, e.g. signed-by=/path/key.gpg or trusted=yes</string>
+    <string name="aptsrc_options_show">选项 …</string>
+    <string name="aptsrc_enabled">已启用</string>
+    <string name="aptsrc_err_name">请输入名称。</string>
+    <string name="aptsrc_err_url">The URL must start with https://, http:// or file:// and contain no spaces.</string>
+    <string name="aptsrc_err_suite">Enter a suite without spaces (e.g. stable).</string>
+    <string name="aptsrc_err_components">Enter at least one component (e.g. main).</string>
+    <string name="aptsrc_err_options">Options may only contain letters, digits and = , : / . - +</string>
+    <string name="aptsrc_err_taken">A source with this name already exists.</string>
+    <string name="aptsrc_more">更多操作</string>
 </resources>

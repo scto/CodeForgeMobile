@@ -46,6 +46,8 @@ Läuft ein Server nicht, hilft das Logcat mit dem Tag `CF-LSP` (Start, stderr, E
 
 Ein echtes Termux-Terminal: `pkg install …`, `git`, `gradle`, `codeforge-env`. `codeforge-env pkg <name>` installiert große Pakete (z. B. `clang`) samt Abhängigkeiten.
 
+**Paketquellen:** Neben dem Haupt-Repo (Main) gibt es die CodeForge-Repos **Extras** (Terminal- und Git-Werkzeuge wie lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship) und **Extras2** (Ruby, Lua, Zig, Erlang/Elixir, Scala, Groovy, texlab). Einstellungen → Paketmanager → Symbol „Paketquellen“: Vorlage hinzufügen, danach „Paketlisten aktualisieren“. Eigene Repos lassen sich dort anlegen, bearbeiten, ein- und ausschalten und löschen ([APT-Repo](../apt.md)).
+
 - **Sitzungen:** Die Leiste oben zeigt jede Sitzung als Tab. Tippen wechselt, langes Drücken benennt um, ✕ am aktiven Tab beendet die Sitzung, „+“ öffnet eine neue. Die Liste im seitlichen Menü bleibt für viele Sitzungen.
 - **Extra-Tasten:** ESC, TAB, CTRL, ALT, Pfeile usw. als Kacheln über der Tastatur; nach oben wischen zeigt die Zweitbelegung. Aktives CTRL/ALT erscheint in der Akzentfarbe.
 - Das Terminal übernimmt das Farbschema der App (auch eigene Themes); die Farben des Terminal-Textes stellst du unter Einstellungen → Terminal ein.

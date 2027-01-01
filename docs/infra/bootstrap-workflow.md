@@ -224,6 +224,28 @@ Sollte eine Gruppe fehlschlagen oder nachgeholt werden müssen (z.B. nach Fertig
 
 Die Läufe selbst sind nach den Korrekturen **nicht erneut ausgeführt** worden; der Stand „behoben“ bezieht sich auf die Änderungen im Repo, nicht auf einen erfolgreichen neuen Lauf.
 
+## Weitere APT-Repos (extras, extras2 …)
+
+Das Haupt-Repo (main, gh-pages) ist durch das 1-GB-Limit von GitHub Pages begrenzt (Stand 2027-01: 764 MB). Weitere
+Repos liegen deshalb als **flache APT-Repos** an einem Release `apt-<name>` des Ziel-Repos:
+
+```
+deb https://github.com/scto/terminal-packages-codeforge/releases/download/apt-<name> ./
+```
+
+- Auswahl: Eingabe `apt_repo` oder Flag `repo=<name>` einer Etappe in `tools/apt/apt-stages.conf`
+  (`extras-1` → extras, `extras2-1` → extras2). Ohne beides: main.
+- Ablauf: `plan` → `build_add` (pro Architektur, wie gewohnt) → `assemble_flat`: lädt die bisherigen `.deb` des
+  Releases, fügt die neuen hinzu (`tools/apt/assemble_flat_repo.sh`: je Paket und Architektur nur die neueste Version,
+  Pakete aus main fallen weg, Dateinamen asset-tauglich), erzeugt `Packages(.gz)`, `Release`, `InRelease`,
+  `Release.gpg` (gleicher Schlüssel wie main) und `packages.json`, lädt erst die Pakete, dann die Indizes hoch und
+  löscht veraltete Assets (`obsolete.txt`). Den Release legt der Lauf beim ersten Mal selbst an.
+- Modus `full` gibt es nur für main; flache Repos sind immer `add`.
+- `concurrency` je APT-Repo (Eingabe `apt_repo`): extras und extras2 laufen parallel zu main, zwei Läufe ins
+  selbe Repo nacheinander. Für parallele Etappen desselben Repos `apt_repo` beim Start setzen.
+- Test: `bash tools/apt/test_assemble_flat_repo.sh` (baut Mini-Pakete, signiert, prüft mit echtem `apt-get`).
+- Auf dem Gerät: App → Paketmanager → Paketquellen (Vorlagen Extras/Extras2) oder `sources.list.d/*.list` von Hand.
+
 ## Große Pakete (> 30 MiB / Release-Assets & Seitenlimit)
 
 GitHub lehnt beim Push auf `gh-pages` Einzeldateien über 100 MB ab (`GH001`, z. B. `gradle_9.8.0_all.deb` mit ~142 MB). Zudem ist die gesamte veröffentlichte GitHub-Pages-Seite auf 1.000 MB (1 GB) begrenzt. Um das Limit dauerhaft einzuhalten, werden Pakete ab **30 MiB** (definiert in `tools/apt/apt-limits.conf`) als Release-Assets ausgelagert.

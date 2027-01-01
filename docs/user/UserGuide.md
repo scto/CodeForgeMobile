@@ -50,6 +50,8 @@ A real Termux terminal: `pkg install …`, `git`, `gradle`, `codeforge-env`. `co
 - **Extra keys:** ESC, TAB, CTRL, ALT, arrows etc. as tiles above the keyboard; swipe up for the secondary key. Active CTRL/ALT is shown in the accent colour.
 - The terminal follows the app's colour scheme (including custom themes); terminal text colours are set under Settings → Terminal.
 
+**Package sources:** Besides the main repository there are the CodeForge repositories **Extras** (terminal and Git tools such as lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship) and **Extras2** (Ruby, Lua, Zig, Erlang/Elixir, Scala, Groovy, texlab). Settings → Package manager → "Package sources" icon: add a preset, then "Refresh package lists". Own repositories can be added, edited, enabled/disabled and deleted there ([APT repo](../apt.md)).
+
 ## 5. Build, problems and Logcat
 
 - The **build icon (wrench)** opens the bottom panel with the tabs *Output*, *Problems*, *Logcat* and *Tests*; tabs show counters (problems, crashes, failed tests). Collapsed, a handle with status and error/warning counts remains.

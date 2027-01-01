@@ -4176,4 +4176,46 @@
     <string name="git_lfs_geladen">%1$d LFS-Datei(en) geladen</string>
     <string name="git_clone_flach">Flach klonen</string>
     <string name="git_clone_flach_hinweis">Nur der neueste Commit (--depth 1) – bei großen Repositories viel schneller.</string>
+    <string name="aptsrc_title">Paketquellen</string>
+    <string name="aptsrc_open">Paketquellen (Repos)</string>
+    <string name="aptsrc_add">Quelle hinzufügen</string>
+    <string name="aptsrc_add_short">Hinzufügen</string>
+    <string name="aptsrc_edit">Quelle bearbeiten</string>
+    <string name="aptsrc_delete">Löschen</string>
+    <string name="aptsrc_delete_title">Quelle löschen?</string>
+    <string name="aptsrc_delete_confirm">%1$s wird aus den Paketquellen entfernt. Installierte Pakete bleiben, bekommen von dort aber keine Updates mehr.</string>
+    <string name="aptsrc_added">%1$s hinzugefügt</string>
+    <string name="aptsrc_deleted">%1$s gelöscht</string>
+    <string name="aptsrc_save_failed">Paketquellen konnten nicht geändert werden: %1$s</string>
+    <string name="aptsrc_load_failed">Paketquellen konnten nicht gelesen werden</string>
+    <string name="aptsrc_refresh_failed">Paketlisten konnten nicht neu geladen werden</string>
+    <string name="aptsrc_dirty">Paketquellen geändert. Lade die Paketlisten neu, damit die Pakete der neuen Quellen im Paketmanager erscheinen.</string>
+    <string name="aptsrc_section_sources">Quellen</string>
+    <string name="aptsrc_section_presets">CodeForge-Repos</string>
+    <string name="aptsrc_preset_extras">Terminal- und Git-Werkzeuge: lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship …</string>
+    <string name="aptsrc_preset_extras2">Weitere Sprachen und Sprachserver: Ruby, Lua, Zig, Erlang/Elixir, Scala, Groovy, texlab …</string>
+    <string name="aptsrc_main_badge">Main</string>
+    <string name="aptsrc_hint">Die Quellen liegen in $PREFIX/etc/apt/sources.list und sources.list.d. CodeForge-Repos sind mit demselben Schlüssel wie Main signiert; fremde Repos brauchen ihren Schlüssel (Optionen: signed-by=…) oder trusted=yes.</string>
+    <string name="aptsrc_termux_only_title">Nur in der Termux-Umgebung</string>
+    <string name="aptsrc_termux_only">Paketquellen lassen sich bearbeiten, wenn Termux installiert und als Linux-Umgebung gewählt ist. In Ubuntu gelten die Quellen des Ubuntu-Archivs.</string>
+    <string name="aptsrc_name">Name</string>
+    <string name="aptsrc_url">URL</string>
+    <string name="aptsrc_url_hint">z. B. https://example.org/apt</string>
+    <string name="aptsrc_kind">Art des Repos</string>
+    <string name="aptsrc_kind_flat">Flach (./)</string>
+    <string name="aptsrc_kind_classic">Suite + Komponenten</string>
+    <string name="aptsrc_suite">Suite</string>
+    <string name="aptsrc_components">Komponenten</string>
+    <string name="aptsrc_components_hint">Durch Leerzeichen getrennt, z. B. main extras</string>
+    <string name="aptsrc_options">Optionen</string>
+    <string name="aptsrc_options_hint">Ohne Klammern, z. B. signed-by=/pfad/key.gpg oder trusted=yes</string>
+    <string name="aptsrc_options_show">Optionen …</string>
+    <string name="aptsrc_enabled">Eingeschaltet</string>
+    <string name="aptsrc_err_name">Bitte einen Namen eingeben.</string>
+    <string name="aptsrc_err_url">Die URL muss mit https://, http:// oder file:// beginnen und darf keine Leerzeichen enthalten.</string>
+    <string name="aptsrc_err_suite">Bitte eine Suite ohne Leerzeichen eingeben (z. B. stable).</string>
+    <string name="aptsrc_err_components">Bitte mindestens eine Komponente eingeben (z. B. main).</string>
+    <string name="aptsrc_err_options">Optionen dürfen nur Buchstaben, Ziffern und = , : / . - + enthalten.</string>
+    <string name="aptsrc_err_taken">Eine Quelle mit diesem Namen gibt es schon.</string>
+    <string name="aptsrc_more">Weitere Aktionen</string>
 </resources>

@@ -2,7 +2,10 @@
 # Prüft die Workflow-Eingaben, löst die Etappe (apt-stages.conf) auf und legt fest, ob das Repo neu gebaut (full)
 # oder ergänzt (add) wird. Schreibt die Ergebnisse nach $GITHUB_OUTPUT.
 #
-# Eingaben (Umgebung): IN_ARCHS IN_EXTRA IN_REPO_PKGS IN_STAGE IN_MODE IN_TAG IN_TARGET IN_APT_URL
+# Eingaben (Umgebung): IN_ARCHS IN_EXTRA IN_REPO_PKGS IN_STAGE IN_MODE IN_TAG IN_TARGET IN_APT_URL IN_APT_REPO
+# APT-Repo: "main" = gh-pages (dists/stable/main); jeder andere Name (extras, extras2 …) = eigenes, flaches Repo als
+# Assets am Release "apt-<name>" des Ziel-Repos (tools/apt/assemble_flat_repo.sh). Quelle: Eingabe apt_repo oder Flag
+# repo=<name> der Etappe.
 # Testhilfe: PLAN_REPO_EXISTS=yes|no überspringt die Netzabfrage.
 set -euo pipefail
 
@@ -53,12 +56,13 @@ for p in "${pl[@]}"; do
 done
 
 # ---- Flags der Etappe ----
-single_arch=0; skip_deps=""
+single_arch=0; skip_deps=""; stage_repo=""
 for f in $stage_flags; do
   case "$f" in
     single-arch) single_arch=1 ;;
     nodeps=all)  skip_deps="$all_pkgs" ;;
     nodeps=*)    skip_deps="${f#nodeps=}" ;;
+    repo=*)      stage_repo="${f#repo=}" ;;
     *) err "Etappe '$stage': unbekanntes Flag '$f'" ;;
   esac
 done
@@ -67,6 +71,15 @@ if [ "$single_arch" = 1 ]; then
   case " $archs " in *" aarch64 "*) first=aarch64 ;; esac
   archs="$first"
 fi
+
+# ---- APT-Repo ----
+apt_repo="${IN_APT_REPO:-}"
+apt_repo="${apt_repo// /}"
+if [ -n "$stage_repo" ] && [ -n "$apt_repo" ] && [ "$stage_repo" != "$apt_repo" ]; then
+  err "Etappe '$stage' gehört ins APT-Repo '$stage_repo', Eingabe apt_repo ist '$apt_repo'"
+fi
+apt_repo="${apt_repo:-${stage_repo:-main}}"
+[[ "$apt_repo" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || err "apt_repo: nur Kleinbuchstaben, Ziffern und '-' (ist: '$apt_repo')"
 
 # ---- Release-Tag / Ziel / URL ----
 tag="${IN_TAG:-bootstrap-$(date -u +%Y.%m.%d)}"
@@ -77,7 +90,12 @@ if [ -n "${IN_APT_URL:-}" ] && ! [[ "$IN_APT_URL" =~ ^https://[A-Za-z0-9._~/:%@+
 fi
 
 # ---- Existiert das Repo schon? (gh-pages des Ziel-Repos) ----
+# Flache Repos (apt_repo != main) haben keinen Bootstrap: immer "add"; den Release legt assemble_flat bei Bedarf an.
 exists="${PLAN_REPO_EXISTS:-}"
+if [ "$apt_repo" != main ]; then
+  exists=yes
+  [ "${IN_MODE:-auto}" != full ] || err "Modus full gibt es nur für das APT-Repo main (Bootstrap + gh-pages)."
+fi
 if [ -z "$exists" ]; then
   code="$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors \
           "https://raw.githubusercontent.com/${IN_TARGET}/gh-pages/dists/stable/Release" || true)"
@@ -112,7 +130,8 @@ archs_json="$(printf '%s\n' $archs | jq -R . | jq -sc .)"
   echo "extra=$extra"
   echo "tag=$tag"
   echo "repo_exists=$exists"
+  echo "apt_repo=$apt_repo"
 } >> "$OUT"
 
-echo "Modus: $mode (Repo vorhanden: $exists) | Architekturen: $archs | Etappe: ${stage:-keine} | Pakete: ${all_pkgs:-keine} | ohne Abhängigkeiten: ${skip_deps:-keine} | Tag: $tag"
+echo "APT-Repo: $apt_repo | Modus: $mode (Repo vorhanden: $exists) | Architekturen: $archs | Etappe: ${stage:-keine} | Pakete: ${all_pkgs:-keine} | ohne Abhängigkeiten: ${skip_deps:-keine} | Tag: $tag"
 [ "$mode" != full ] || [ "$exists" != yes ] || echo "::warning::Modus full: Bootstraps UND das gesamte Repo auf gh-pages werden neu erzeugt und ersetzen den bestehenden Stand."

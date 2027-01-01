@@ -4176,4 +4176,46 @@
     <string name="git_lfs_geladen">%1$d LFS file(s) downloaded</string>
     <string name="git_clone_flach">Shallow clone</string>
     <string name="git_clone_flach_hinweis">Only the latest commit (--depth 1) – much faster for large repositories.</string>
+    <string name="aptsrc_title">Package sources</string>
+    <string name="aptsrc_open">Package sources (repositories)</string>
+    <string name="aptsrc_add">Add source</string>
+    <string name="aptsrc_add_short">Add</string>
+    <string name="aptsrc_edit">Edit source</string>
+    <string name="aptsrc_delete">Delete</string>
+    <string name="aptsrc_delete_title">Delete source?</string>
+    <string name="aptsrc_delete_confirm">%1$s is removed from the package sources. Installed packages stay installed but get no updates from it.</string>
+    <string name="aptsrc_added">%1$s added</string>
+    <string name="aptsrc_deleted">%1$s deleted</string>
+    <string name="aptsrc_save_failed">Could not change the package sources: %1$s</string>
+    <string name="aptsrc_load_failed">Could not read the package sources</string>
+    <string name="aptsrc_refresh_failed">Refreshing the package lists failed</string>
+    <string name="aptsrc_dirty">Package sources changed. Refresh the package lists so the packages of the new sources appear in the package manager.</string>
+    <string name="aptsrc_section_sources">Sources</string>
+    <string name="aptsrc_section_presets">CodeForge repositories</string>
+    <string name="aptsrc_preset_extras">Terminal and Git tools: lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship …</string>
+    <string name="aptsrc_preset_extras2">More languages and language servers: Ruby, Lua, Zig, Erlang/Elixir, Scala, Groovy, texlab …</string>
+    <string name="aptsrc_main_badge">Main</string>
+    <string name="aptsrc_hint">Sources are stored in $PREFIX/etc/apt/sources.list and sources.list.d. CodeForge repositories are signed with the same key as Main; other repositories need their key (options: signed-by=…) or trusted=yes.</string>
+    <string name="aptsrc_termux_only_title">Only in the Termux environment</string>
+    <string name="aptsrc_termux_only">Package sources can be edited when Termux is installed and selected as Linux environment. In Ubuntu, the sources of the Ubuntu archive apply.</string>
+    <string name="aptsrc_name">Name</string>
+    <string name="aptsrc_url">URL</string>
+    <string name="aptsrc_url_hint">e.g. https://example.org/apt</string>
+    <string name="aptsrc_kind">Repository type</string>
+    <string name="aptsrc_kind_flat">Flat (./)</string>
+    <string name="aptsrc_kind_classic">Suite + components</string>
+    <string name="aptsrc_suite">Suite</string>
+    <string name="aptsrc_components">Components</string>
+    <string name="aptsrc_components_hint">Separated by spaces, e.g. main extras</string>
+    <string name="aptsrc_options">Options</string>
+    <string name="aptsrc_options_hint">Without brackets, e.g. signed-by=/path/key.gpg or trusted=yes</string>
+    <string name="aptsrc_options_show">Options …</string>
+    <string name="aptsrc_enabled">Enabled</string>
+    <string name="aptsrc_err_name">Enter a name.</string>
+    <string name="aptsrc_err_url">The URL must start with https://, http:// or file:// and contain no spaces.</string>
+    <string name="aptsrc_err_suite">Enter a suite without spaces (e.g. stable).</string>
+    <string name="aptsrc_err_components">Enter at least one component (e.g. main).</string>
+    <string name="aptsrc_err_options">Options may only contain letters, digits and = , : / . - +</string>
+    <string name="aptsrc_err_taken">A source with this name already exists.</string>
+    <string name="aptsrc_more">More actions</string>
 </resources>
