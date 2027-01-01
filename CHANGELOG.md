@@ -11,6 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- **Meldung bei fehlgeschlagenem `apt update`** – nennt jetzt die betroffenen Quellen (aus den `Err:`-Zeilen von apt,
+  z. B. ein noch nicht veröffentlichtes Extras-Repo) statt pauschal die URL des Haupt-Repos. / apt update failures
+  name the failing sources.
+
 ## [3.16.0] - 2027-01-01
 
 ### Neu / Added

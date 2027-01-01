@@ -1958,7 +1958,22 @@ case "$cmd" in
 esac
 # Paket-Befehle (ersetzen pkg update / upgrade / search / uninstall): immer mit dem apt-Repo der App
 apt_run() { DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" "$@"; }
-do_update() { apt_run update || die "Paketlisten-Update fehlgeschlagen (URL: $(apt_repo_url))"; ok "Paketlisten aktualisiert"; }
+# Nennt bei Fehlern die betroffenen Quellen (aus den Err:-Zeilen von apt), nicht pauschal das Haupt-Repo.
+do_update() {
+  local out="$TMP/.cfsdk-update.out" rc=0 failed
+  apt_run update 2>&1 | tee "$out" || rc=1
+  [ "${PIPESTATUS[0]}" = 0 ] || rc=1
+  if [ "$rc" != 0 ] || grep -q '^E: ' "$out" 2>/dev/null; then
+    failed=$(sed -n 's/^Err:[0-9]* \([^ ]*\) \([^ ]*\).*/\1 \2/p' "$out" 2>/dev/null | sort -u | tr '\n' ';' | sed 's/;$//; s/;/, /g')
+    rm -f "$out"
+    if [ -n "$failed" ]; then
+      die "Paketlisten-Update fehlgeschlagen für: $failed (Quelle in den Paketquellen prüfen oder ausschalten)"
+    fi
+    die "Paketlisten-Update fehlgeschlagen (URL: $(apt_repo_url))"
+  fi
+  rm -f "$out"
+  ok "Paketlisten aktualisiert"
+}
 do_upgrade() { do_update; apt_run upgrade -y || die "Upgrade fehlgeschlagen (Log: $LOG_FILE)"; ok "Pakete aktualisiert"; }
 do_search() { [ $# -ge 1 ] || die "search braucht einen Suchbegriff"; apt-cache search "$@"; }
 do_remove() { [ $# -ge 1 ] || die "remove braucht mindestens einen Paketnamen"; apt_run remove -y "$@" || die "Entfernen fehlgeschlagen: $*"; ok "entfernt: $*"; }
