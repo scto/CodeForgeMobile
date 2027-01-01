@@ -167,6 +167,8 @@ fun SoraCodeEditor(
     updateAnnotations: List<FileUpdateAnnotation> = emptyList(),
     breakpointsEnabled: Boolean = false,
     breakpoints: List<Breakpoint> = emptyList(),
+    bookmarks: List<Int> = emptyList(),
+    onBookmarksChanged: (List<Int>) -> Unit = {},
     gitChanges: List<com.codeforge.core.domain.model.GitLineChange> = emptyList(),
     conflicts: List<com.codeforge.feature.editor.overlay.ConflictBlock> = emptyList(),
     pausedLine: Int? = null,
@@ -248,8 +250,12 @@ fun SoraCodeEditor(
     val controller = remember(path) { EditorController() }
     val currentTextActions by androidx.compose.runtime.rememberUpdatedState(textActions)
     val currentOnTextAction by androidx.compose.runtime.rememberUpdatedState(onTextAction)
+    val currentOnBookmarksChanged by androidx.compose.runtime.rememberUpdatedState(onBookmarksChanged)
     val diagnosticsContainer = remember(path) { DiagnosticsContainer() }
     // Zuletzt übernommene Diagnosen (Identität), damit nicht bei jeder Neuzusammensetzung neu gezeichnet wird.
+    // Zuletzt übernommene Lesezeichen: nur echte Änderungen von außen setzen (sonst überschreibt ein
+    // verspäteter Stand die Zeilen, die der Editor beim Tippen gerade verschoben hat).
+    val appliedBookmarks = remember { java.util.concurrent.atomic.AtomicReference(bookmarks) }
     val appliedDiagnostics = remember(path) { java.util.concurrent.atomic.AtomicReference<List<LspDiagnostic>?>(null) }
 
     // Overlay (Farbkästchen + Update-Chips + Test-Starter): Editor-Referenz und „Tick“ für Scroll/Text-Änderungen
@@ -448,6 +454,11 @@ fun SoraCodeEditor(
                 symbolHighlightSource.attach(this)
                 gutterIcons.attach(this)
                 setFormatterProvider(PasteReindentFormatter.provider { currentTabSize })
+                // Lesezeichen: gespeicherte setzen, Änderungen (auch durch Bearbeiten verschobene) melden.
+                syncBookmarks(this, bookmarks)
+                subscribeEvent<io.github.rosemoe.sora.event.BookmarkChangeEvent> { event, _ ->
+                    currentOnBookmarksChanged(event.lines)
+                }
                 subscribeEvent<io.github.rosemoe.sora.event.CreateContextMenuEvent> { event, _ ->
                     addIdeContextMenu(event.menu, currentTextActions, currentOnTextAction)
                 }
@@ -460,6 +471,7 @@ fun SoraCodeEditor(
                 editor.setText(content)
             }
             applyDisplaySettings(editor, themedSettings)
+            if (appliedBookmarks.getAndSet(bookmarks) != bookmarks) syncBookmarks(editor, bookmarks)
             if (appliedDiagnostics.get() !== diagnostics) {
                 LspDiagnosticsBridge.apply(diagnosticsContainer, editor.text, diagnostics)
                 editor.invalidateDiagnostics()
@@ -861,5 +873,12 @@ private fun mirrorLinkedEdit(
         } finally {
             applying[0] = false
         }
+    }
+}
+
+// Gespeicherte Lesezeichen übernehmen, wenn sie vom Stand im Editor abweichen (kein Echo bei Gleichstand).
+private fun syncBookmarks(editor: CodeEditor, lines: List<Int>) {
+    if (editor.bookmarks.lines != lines) {
+        editor.bookmarks.setAll(lines.map { io.github.rosemoe.sora.lang.bookmark.Bookmark(it) })
     }
 }

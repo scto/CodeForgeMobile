@@ -71,6 +71,13 @@ abstract class DataModule {
         impl: com.codeforge.core.data.repository.BuildSettingsRepositoryImpl
     ): com.codeforge.core.domain.repository.BuildSettingsRepository
 
+    /** Bindet: Lesezeichen im Editor (`.codeforge/bookmarks.json`). */
+    @Binds
+    @Singleton
+    abstract fun bindBookmarkRepository(
+        impl: com.codeforge.core.data.repository.BookmarkRepositoryImpl
+    ): com.codeforge.core.domain.repository.BookmarkRepository
+
     /** Bindet: Einstellungen der Language-Server. */
     @Binds
     @Singleton

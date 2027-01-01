@@ -6,16 +6,19 @@ Gutter-Faltmarken, Faltellipse). Der Fork ist nicht auf Maven Central; die gebau
 `maven/` und werden über ein lokales Maven-Repository eingebunden (`settings.gradle.kts`, nur Gruppe
 `io.github.rosemoe`). Version: `0.24.7-cfm.1`.
 
-`cfm.patch` passt den Fork an die App an:
+`cfm.patch` passt den Fork beim Bauen an die App an:
 
 | Änderung | Grund |
 |---|---|
-| Kotlin-Sprach-/API-Version 2.1 statt 2.4 | Die App kompiliert mit Kotlin 2.1.21 und kann Metadaten von 2.4 nicht lesen |
-| `kotlin-stdlib` 2.1.21, `kotlin.stdlib.default.dependency=false` | gleiche Kotlin-Laufzeit wie die App |
-| `androidx.annotation` 1.9.1, `androidx.collection` 1.5.0 | die Versionen, die die App ohnehin auflöst |
-| `?android:attr/colorControlNormal` in zwei Icons | `?attr/…` gibt es ohne AppCompat nicht (Ressourcenfehler) |
-| Signieren nur mit `CFM_SIGN=true`, feste Version `0.24.7-cfm.1` | lokales Bauen ohne Schlüssel und CI-SNAPSHOT |
-| compileSdk/targetSdk 36, Build-Tools 36 | die App kompiliert gegen SDK 36 (AGP 8.13); sonst verlangt das AAR compileSdk 37 |
+| Kotlin-Sprach-/API-Version 2.2 statt 2.4 | Die App kompiliert mit Kotlin 2.2.21 und kann Metadaten von 2.4 nicht lesen |
+| `kotlin-stdlib` 2.2.21, `kotlin.stdlib.default.dependency=false` | gleiche Kotlin-Laufzeit wie die App |
+| Signieren nur mit `CFM_SIGN=true`, feste Version `0.24.7-cfm.2` | lokales Bauen ohne Schlüssel und CI-SNAPSHOT |
+
+compileSdk 37 und Build-Tools 37 übernimmt der Fork unverändert (die App kompiliert ebenfalls gegen 37).
+
+Neu gegenüber `cfm.1` (Fork-Commit in `FORK_COMMIT`): Lesezeichen im Rand (`BookmarkContainer`), Syntax-Cache passend zum
+sichtbaren Bereich (`ViewportAwareSpans`), Erweiterungs-API und Gruppen im Textaktionsfenster, Schutz vor veralteten
+Tree-sitter-Bereichen, sicheres Schließen der Tree-sitter-Sprache, begrenzter Umgebungstext für die Tastatur.
 
 Neu bauen (z. B. nach Änderungen am Fork):
 

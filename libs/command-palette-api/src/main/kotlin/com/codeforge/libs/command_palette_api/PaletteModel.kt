@@ -31,6 +31,7 @@ enum class BuiltinPaletteAction {
     HOVER, SIGNATURE_HELP, FORMAT,
     SEARCH, SAVE, LSP_SESSIONS, AI_ASSISTANT,
     FOLD_TOGGLE, FOLD_ALL, UNFOLD_ALL,
+    BOOKMARK_TOGGLE, BOOKMARK_NEXT, BOOKMARK_PREVIOUS, BOOKMARK_CLEAR,
     /** Datei schnell öffnen (unscharfe Suche über den Projektindex). */
     QUICK_OPEN
 }

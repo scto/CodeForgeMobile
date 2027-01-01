@@ -55,7 +55,7 @@ androidxWindow = "1.3.0"
 # Tree-sitter (AndroidIDEOfficial/android-tree-sitter)
 treesitter = "4.3.2"
 # sora-editor-Fork mit Code-Folding (third_party/sora-editor)
-sora = "0.24.7-cfm.1"
+sora = "0.24.7-cfm.2"
 
 # Dokumentation (./gradlew dokkaGenerate): Dokka + Mermaid-Diagramme in KDoc (```mermaid-Blöcke)
 dokka = "2.3.1"

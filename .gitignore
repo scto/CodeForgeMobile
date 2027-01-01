@@ -43,6 +43,7 @@ terminal-packages-codeforge/
 
 # Patches und temporäre Diffs
 *.patch
+!third_party/sora-editor/cfm.patch
 __pycache__/
 *.py[cod]
 plugins/templates/build/

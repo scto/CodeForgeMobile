@@ -220,6 +220,18 @@ class EditorController {
     /** Alle Faltbereiche ausklappen. */
     fun unfoldAll() = withEditor { it.unfoldAll() }
 
+    /** Lesezeichen an der Cursorzeile umschalten. */
+    fun toggleBookmarkAtCursor() = withEditor { it.toggleBookmarkAtCursor() }
+
+    /** Zum nächsten Lesezeichen springen. */
+    fun nextBookmark() = withEditor { it.nextBookmark() }
+
+    /** Zum vorherigen Lesezeichen springen. */
+    fun previousBookmark() = withEditor { it.previousBookmark() }
+
+    /** Alle Lesezeichen der Datei entfernen. */
+    fun clearBookmarks() = withEditor { it.clearBookmarks() }
+
     /** Textgröße in sp — Persistenz erfolgt separat über EditorConfig (:feature:settings). */
     fun setTextSizeSp(sizeSp: Float) = withEditor { it.setTextSizeSp(sizeSp.coerceIn(6f, 48f)) }
 

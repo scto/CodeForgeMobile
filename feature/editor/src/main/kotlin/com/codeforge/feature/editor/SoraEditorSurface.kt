@@ -7,6 +7,9 @@ package com.codeforge.feature.editor
 import androidx.compose.ui.graphics.Color
 import com.codeforge.feature.editor.ui.HoverPalette
 import io.github.rosemoe.sora.widget.CodeEditor
+import io.github.rosemoe.sora.widget.action.ActionContext
+import io.github.rosemoe.sora.widget.action.ActionTrigger
+import io.github.rosemoe.sora.widget.action.EditorActionManager
 import io.github.rosemoe.sora.widget.EditorSearcher
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 
@@ -84,6 +87,20 @@ internal class SoraEditorSurface(private val editor: CodeEditor) : EditorSurface
     override fun foldAll() = editor.foldingManager.foldAll()
 
     override fun unfoldAll() = editor.foldingManager.expandAll()
+
+    override fun toggleBookmarkAtCursor() = performAction(EditorActionManager.ACTION_BOOKMARK_TOGGLE)
+
+    override fun nextBookmark() = performAction(EditorActionManager.ACTION_BOOKMARK_NEXT)
+
+    override fun previousBookmark() = performAction(EditorActionManager.ACTION_BOOKMARK_PREVIOUS)
+
+    override fun clearBookmarks() = performAction(EditorActionManager.ACTION_BOOKMARK_CLEAR_ALL)
+
+    // Eingebaute Aktion des Forks an der Cursorposition ausführen.
+    private fun performAction(id: String) {
+        val position = editor.cursor.left()
+        editor.actionManager.perform(id, ActionContext(editor, position, ActionTrigger.API))
+    }
 
     override fun highlightMatches(query: String, caseSensitive: Boolean, regex: Boolean, wholeWord: Boolean) {
         val searcher = editor.searcher

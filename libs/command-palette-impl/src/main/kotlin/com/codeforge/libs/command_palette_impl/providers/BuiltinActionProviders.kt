@@ -16,6 +16,10 @@ import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.AI_ASSISTANT
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.DEFINITION
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.EXTRACT_STRING
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.FIX_ALL
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.BOOKMARK_CLEAR
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.BOOKMARK_NEXT
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.BOOKMARK_PREVIOUS
+import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.BOOKMARK_TOGGLE
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.FOLD_ALL
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.FOLD_TOGGLE
 import com.codeforge.libs.command_palette_api.BuiltinPaletteAction.FORMAT
@@ -136,6 +140,10 @@ object EditorPaletteProvider : BuiltinActionProvider(
         FOLD_TOGGLE to { hasFile },
         FOLD_ALL to { hasFile },
         UNFOLD_ALL to { hasFile },
+        BOOKMARK_TOGGLE to { hasFile },
+        BOOKMARK_NEXT to { hasFile },
+        BOOKMARK_PREVIOUS to { hasFile },
+        BOOKMARK_CLEAR to { hasFile },
     ),
     order = 40,
 )
@@ -176,6 +184,10 @@ object BuiltinTitles {
         FOLD_TOGGLE -> R.string.editor_fold_toggle
         FOLD_ALL -> R.string.editor_fold_all
         UNFOLD_ALL -> R.string.editor_unfold_all
+        BOOKMARK_TOGGLE -> R.string.editor_bookmark_toggle
+        BOOKMARK_NEXT -> R.string.editor_bookmark_next
+        BOOKMARK_PREVIOUS -> R.string.editor_bookmark_previous
+        BOOKMARK_CLEAR -> R.string.editor_bookmark_clear
         QUICK_OPEN -> R.string.quick_open_title
     }
 
@@ -184,6 +196,7 @@ object BuiltinTitles {
         QUICK_FIX -> "Alt+Enter"
         REFACTOR -> "Strg+Umschalt+R"
         RENAME -> "Umschalt+F6"
+        BOOKMARK_TOGGLE -> "F11"
         else -> null
     }
 }

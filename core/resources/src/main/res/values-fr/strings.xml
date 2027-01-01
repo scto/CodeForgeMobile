@@ -4066,4 +4066,9 @@
     <string name="aptsrc_err_options">Options may only contain letters, digits and = , : / . - +</string>
     <string name="aptsrc_err_taken">A source with this name already exists.</string>
     <string name="aptsrc_more">Autres actions</string>
+    <string name="editor_bookmark_toggle">Basculer le signet</string>
+    <string name="editor_bookmark_next">Signet suivant</string>
+    <string name="editor_bookmark_previous">Signet précédent</string>
+    <string name="editor_bookmark_clear">Supprimer tous les signets du fichier</string>
+    <string name="editor_ta_group_code">Code</string>
 </resources>

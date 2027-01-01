@@ -3,7 +3,7 @@
   "component": {
     "group": "io.github.rosemoe",
     "module": "editor",
-    "version": "0.24.7-cfm.1",
+    "version": "0.24.7-cfm.2",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -27,19 +27,19 @@
           "group": "androidx.annotation",
           "module": "annotation",
           "version": {
-            "requires": "1.9.1"
+            "requires": "1.11.0"
           }
         }
       ],
       "files": [
         {
-          "name": "editor-0.24.7-cfm.1.aar",
-          "url": "editor-0.24.7-cfm.1.aar",
-          "size": 864193,
-          "sha512": "a1a133b44b2e67225e752a20a9c6b16709bd05a5b6ad244d2d0406af51383ef5745a768509a18f87fc1f758c34fc2cc85aba2d58bb2c87388b2cc0661eea558d",
-          "sha256": "be878ce5e04a97f0e5dea4ffe6a0869fd42ab8e683b3dd59757ceb7caba08326",
-          "sha1": "b12e06205db06adab34ede08c28c0bca173fa810",
-          "md5": "0c7eeecef01ab3b9a278cee04149a42a"
+          "name": "editor-0.24.7-cfm.2.aar",
+          "url": "editor-0.24.7-cfm.2.aar",
+          "size": 880599,
+          "sha512": "ada7be33f19cdebd8e4acc3c70a25f79f7c757818257edfcf175a361402183c51e93c5e69d90ab8d7ae081e455d29e0b0769fe758451847131db562865c0978e",
+          "sha256": "2592094ff10878f4ee1fc2acc370e3535344e25cb38250a7ca235eb02e9715f7",
+          "sha1": "3baa7fe04283d62180ef136b8067725d3620f7ae",
+          "md5": "69fc42f92a32c6ebdf00340d23986004"
         }
       ]
     },
@@ -56,33 +56,33 @@
           "group": "androidx.collection",
           "module": "collection",
           "version": {
-            "requires": "1.5.0"
+            "requires": "1.7.0"
           }
         },
         {
           "group": "org.jetbrains.kotlin",
           "module": "kotlin-stdlib",
           "version": {
-            "requires": "2.1.21"
+            "requires": "2.2.21"
           }
         },
         {
           "group": "androidx.annotation",
           "module": "annotation",
           "version": {
-            "requires": "1.9.1"
+            "requires": "1.11.0"
           }
         }
       ],
       "files": [
         {
-          "name": "editor-0.24.7-cfm.1.aar",
-          "url": "editor-0.24.7-cfm.1.aar",
-          "size": 864193,
-          "sha512": "a1a133b44b2e67225e752a20a9c6b16709bd05a5b6ad244d2d0406af51383ef5745a768509a18f87fc1f758c34fc2cc85aba2d58bb2c87388b2cc0661eea558d",
-          "sha256": "be878ce5e04a97f0e5dea4ffe6a0869fd42ab8e683b3dd59757ceb7caba08326",
-          "sha1": "b12e06205db06adab34ede08c28c0bca173fa810",
-          "md5": "0c7eeecef01ab3b9a278cee04149a42a"
+          "name": "editor-0.24.7-cfm.2.aar",
+          "url": "editor-0.24.7-cfm.2.aar",
+          "size": 880599,
+          "sha512": "ada7be33f19cdebd8e4acc3c70a25f79f7c757818257edfcf175a361402183c51e93c5e69d90ab8d7ae081e455d29e0b0769fe758451847131db562865c0978e",
+          "sha256": "2592094ff10878f4ee1fc2acc370e3535344e25cb38250a7ca235eb02e9715f7",
+          "sha1": "3baa7fe04283d62180ef136b8067725d3620f7ae",
+          "md5": "69fc42f92a32c6ebdf00340d23986004"
         }
       ]
     },
@@ -96,13 +96,13 @@
       },
       "files": [
         {
-          "name": "editor-0.24.7-cfm.1-sources.jar",
-          "url": "editor-0.24.7-cfm.1-sources.jar",
-          "size": 602267,
-          "sha512": "7b20719ce8045af3f49611be30d265757f6d694f05cb44fbab4c34c7092b5f64609c5648818318319c1ee0ecd38b3ea770cd219a4bacfc386967373d6afe9ab3",
-          "sha256": "e53877037cb8d5cbe502ff228b8495f03490f1607ef15297b4f43709ed694198",
-          "sha1": "eff86aabc4f510504565ebcedc0e96f9ebf40dd1",
-          "md5": "1f348ec81b0507de4e62c9fa452601d7"
+          "name": "editor-0.24.7-cfm.2-sources.jar",
+          "url": "editor-0.24.7-cfm.2-sources.jar",
+          "size": 612252,
+          "sha512": "6f4d0681f1e379822d9808e528b205866453d8cd36c7589a6156593dd064a1e5c59a88a490d296b362329abdb4366f2a76ed2e202458b241cfa21be3ec09b1c7",
+          "sha256": "93487d271227b678136cc2bd1e44fdb6550fa5872945819ca571298ed6759c6b",
+          "sha1": "ed172fa9236ef8544ebd307498de9765064bf8a3",
+          "md5": "7edcfb9180147109a3a3802749ed8d2a"
         }
       ]
     }

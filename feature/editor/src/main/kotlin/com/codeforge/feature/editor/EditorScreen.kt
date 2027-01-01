@@ -224,6 +224,10 @@ fun EditorRoute(
             BuiltinPaletteAction.FOLD_TOGGLE -> controller?.toggleFoldAtCursor()
             BuiltinPaletteAction.FOLD_ALL -> controller?.foldAll()
             BuiltinPaletteAction.UNFOLD_ALL -> controller?.unfoldAll()
+            BuiltinPaletteAction.BOOKMARK_TOGGLE -> controller?.toggleBookmarkAtCursor()
+            BuiltinPaletteAction.BOOKMARK_NEXT -> controller?.nextBookmark()
+            BuiltinPaletteAction.BOOKMARK_PREVIOUS -> controller?.previousBookmark()
+            BuiltinPaletteAction.BOOKMARK_CLEAR -> controller?.clearBookmarks()
             BuiltinPaletteAction.QUICK_OPEN -> viewModel.onEvent(EditorUiEvent.OpenQuickOpen)
         }
     }
@@ -303,6 +307,9 @@ fun EditorRoute(
             KeymapAction.FOLD_TOGGLE -> controller?.toggleFoldAtCursor()
             KeymapAction.FOLD_ALL -> controller?.foldAll()
             KeymapAction.UNFOLD_ALL -> controller?.unfoldAll()
+            KeymapAction.BOOKMARK_TOGGLE -> controller?.toggleBookmarkAtCursor()
+            KeymapAction.BOOKMARK_NEXT -> controller?.nextBookmark()
+            KeymapAction.BOOKMARK_PREVIOUS -> controller?.previousBookmark()
             else -> return false
         }
         return true
@@ -536,6 +543,7 @@ fun EditorRoute(
                                     TEXT_ACTION_RENAME -> triggerRename()
                                     TEXT_ACTION_DEFINITION -> triggerDefinition()
                                     TEXT_ACTION_AI -> viewModel.onEvent(EditorUiEvent.ToggleAiAssistant(true))
+                                    TEXT_ACTION_BOOKMARK -> controller?.toggleBookmarkAtCursor()
                                     // „Mehr“ öffnet dasselbe gruppierte Blatt wie ⋮ der Werkzeugleiste.
                                     TEXT_ACTION_MORE -> actionsOpen = true
                                 }
@@ -596,6 +604,8 @@ fun EditorRoute(
                                 updateAnnotations = uiState.activeUpdateAnnotations,
                                 breakpointsEnabled = debuggerEnabled,
                                 breakpoints = if (debuggerEnabled) uiState.activeBreakpoints else emptyList(),
+                                bookmarks = uiState.activeBookmarks,
+                                onBookmarksChanged = { lines -> viewModel.onEvent(EditorUiEvent.BookmarksChanged(active.path, lines)) },
                                 gitChanges = uiState.activeGitChanges,
                                 conflicts = conflicts,
                                 pausedLine = uiState.activePausedLine,

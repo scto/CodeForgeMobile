@@ -78,6 +78,18 @@ interface EditorSurface {
     /** Alles ausklappen. */
     fun unfoldAll() = Unit
 
+    /** Lesezeichen an der Cursorzeile setzen oder entfernen. */
+    fun toggleBookmarkAtCursor() = Unit
+
+    /** Zum nächsten Lesezeichen springen (nach dem letzten wieder zum ersten). */
+    fun nextBookmark() = Unit
+
+    /** Zum vorherigen Lesezeichen springen (vor dem ersten wieder zum letzten). */
+    fun previousBookmark() = Unit
+
+    /** Alle Lesezeichen der Datei entfernen. */
+    fun clearBookmarks() = Unit
+
     /** Suchtreffer hervorheben; leere Suche entfernt sie. */
     fun highlightMatches(query: String, caseSensitive: Boolean, regex: Boolean, wholeWord: Boolean) = Unit
 

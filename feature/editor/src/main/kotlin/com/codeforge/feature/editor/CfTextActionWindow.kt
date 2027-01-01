@@ -1,24 +1,22 @@
 // Modul: :feature:editor
 package com.codeforge.feature.editor
 
-import android.content.res.ColorStateList
-import android.view.ViewGroup
-import android.widget.HorizontalScrollView
-import android.widget.ImageButton
-import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.component.EditorTextActionWindow
+import io.github.rosemoe.sora.widget.component.TextActionMenuGroup
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 
 /**
  * Zusätzliche Schaltfläche im Kontextmenü des Editors (Long-Click / Auswahl), hinter Kopieren/Einfügen/Ausschneiden.
  *
  * @param id Kennung, die an den Aufrufer zurückgegeben wird.
- * @param label Beschriftung (Tooltip, Bedienungshilfe).
+ * @param label Beschriftung (Tooltip, Bedienungshilfe, Menüeintrag in einer Gruppe).
  * @param icon Vektorgrafik (20 dp, wird in der Textfarbe des Editor-Themes eingefärbt).
  * @param needsEditable nur bei bearbeitbarem Text zeigen (z. B. Formatieren, Umbenennen).
+ * @param group Beschriftung einer Gruppe: solche Aktionen stehen gesammelt in einem Menü hinter einer
+ *   Gruppen-Schaltfläche, damit die Leiste auf dem Telefon schmal bleibt; `null` = eigene Schaltfläche.
  */
 @Immutable
 data class EditorTextAction(
@@ -26,11 +24,12 @@ data class EditorTextAction(
     val label: String,
     @DrawableRes val icon: Int,
     val needsEditable: Boolean = false,
+    val group: String? = null,
 )
 
 /**
- * Sora-Textaktionsfenster mit eigenen Schaltflächen. Die eingebauten (Alles auswählen, Kopieren, Einfügen,
- * Ausschneiden) bleiben; die Leiste scrollt horizontal, wenn sie breiter als das Fenster wird.
+ * Sora-Textaktionsfenster mit eigenen Schaltflächen und Gruppen (Erweiterungs-API des Forks). Die eingebauten
+ * (Alles auswählen, Kopieren, Einfügen, Ausschneiden) bleiben; die Leiste scrollt, wenn sie breiter als das Fenster wird.
  *
  * @param codeEditor Editor, zu dem das Fenster gehört.
  * @param actions aktuelle Aktionen (bei jedem Anzeigen neu gelesen).
@@ -42,9 +41,11 @@ internal class CfTextActionWindow(
     private val onAction: (String) -> Unit,
 ) : EditorTextActionWindow(codeEditor) {
 
-    private val row: LinearLayout? = (view.getChildAt(0) as? HorizontalScrollView)?.getChildAt(0) as? LinearLayout
-    private val builtinCount = row?.childCount ?: 0
-    private var shownIds: List<String> = emptyList()
+    private var shown: List<EditorTextAction> = emptyList()
+
+    init {
+        maxWidthDp = MAX_WIDTH_DP
+    }
 
     // UI3: Radius 8 dp und Haarlinie statt Radius 5 ohne Rahmen.
     // Wird schon im Konstruktor der Basisklasse aufgerufen (eigene Felder noch nicht gesetzt, Inhalt noch leer).
@@ -66,46 +67,58 @@ internal class CfTextActionWindow(
 
     override fun displayWindow() {
         styleBackground()
-        syncButtons()
+        syncActions()
         super.displayWindow()
     }
 
-    // Eigene Schaltflächen passend zu den aktuellen Aktionen und zur Bearbeitbarkeit neu aufbauen.
-    private fun syncButtons() {
-        val target = row ?: return
-        val wanted = actions().filter { !it.needsEditable || codeEditor.isEditable }
-        val tint = ColorStateList.valueOf(codeEditor.colorScheme.getColor(EditorColorScheme.TEXT_NORMAL))
-        if (wanted.map { it.id } == shownIds) {
-            // Nur die Farbe dem aktuellen Editor-Theme anpassen.
-            for (i in builtinCount until target.childCount) (target.getChildAt(i) as? ImageButton)?.imageTintList = tint
-            return
+    // Schaltflächen und Gruppen nur neu anlegen, wenn sich die Aktionen geändert haben; die Sichtbarkeit
+    // (z. B. „nur bearbeitbar“) prüft der Fork bei jedem Anzeigen selbst.
+    private fun syncActions() {
+        val wanted = actions()
+        if (wanted == shown) return
+        clearExtraButtonProviders()
+        clearMenuGroups()
+        wanted.filter { it.group == null }.forEach { action -> addExtraButtonProvider(ActionButton(action)) }
+        wanted.filter { it.group != null }.groupBy { it.group.orEmpty() }.entries.forEachIndexed { index, (label, items) ->
+            addMenuGroup(ActionGroup(label, items, index))
         }
-        while (target.childCount > builtinCount) target.removeViewAt(target.childCount - 1)
-        val size = (BUTTON_DP * codeEditor.dpUnit).toInt()
-        wanted.forEach { action ->
-            target.addView(
-                ImageButton(codeEditor.context).apply {
-                    setImageResource(action.icon)
-                    imageTintList = tint
-                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    contentDescription = action.label
-                    tooltipText = action.label
-                    setOnClickListener {
-                        dismiss()
-                        onAction(action.id)
-                    }
-                },
-                ViewGroup.LayoutParams(size, size),
+        shown = wanted
+    }
+
+    private inner class ActionButton(private val action: EditorTextAction) : ExtraButtonProvider {
+        override fun getIconResource(): Int = action.icon
+
+        override fun getContentDescription(): CharSequence = action.label
+
+        override fun shouldShowButton(editor: CodeEditor): Boolean = !action.needsEditable || editor.isEditable
+
+        override fun onButtonClick(editor: CodeEditor) = onAction(action.id)
+    }
+
+    private inner class ActionGroup(
+        private val label: String,
+        private val items: List<EditorTextAction>,
+        private val order: Int,
+    ) : TextActionMenuGroup {
+        override fun getGroupLabel(): String = label
+
+        override fun getPriority(): Int = order
+
+        override fun getMenuItems(editor: CodeEditor): List<TextActionMenuGroup.MenuItem> = items.map { action ->
+            TextActionMenuGroup.MenuItem(
+                action.label,
+                { onAction(action.id) },
+                null,
+                { ed -> !action.needsEditable || ed.isEditable },
             )
         }
-        shownIds = wanted.map { it.id }
     }
 
     private companion object {
-        /** Wie die eingebauten Schaltflächen (45 dp). */
-        const val BUTTON_DP = 45f
-
         /** UI3-Radius der Leiste. */
         const val RADIUS_DP = 8f
+
+        /** Breiter als die 230 dp des Forks: mehr Schaltflächen ohne Scrollen auf dem Telefon. */
+        const val MAX_WIDTH_DP = 320f
     }
 }

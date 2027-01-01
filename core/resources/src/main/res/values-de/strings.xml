@@ -4218,4 +4218,9 @@
     <string name="aptsrc_err_options">Optionen dürfen nur Buchstaben, Ziffern und = , : / . - + enthalten.</string>
     <string name="aptsrc_err_taken">Eine Quelle mit diesem Namen gibt es schon.</string>
     <string name="aptsrc_more">Weitere Aktionen</string>
+    <string name="editor_bookmark_toggle">Lesezeichen setzen/entfernen</string>
+    <string name="editor_bookmark_next">Nächstes Lesezeichen</string>
+    <string name="editor_bookmark_previous">Vorheriges Lesezeichen</string>
+    <string name="editor_bookmark_clear">Alle Lesezeichen der Datei entfernen</string>
+    <string name="editor_ta_group_code">Code</string>
 </resources>

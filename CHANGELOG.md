@@ -11,6 +11,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Editor: Lesezeichen** – Zeilen lassen sich markieren (Textaktions-Menü → Code → „Lesezeichen setzen/entfernen“, Befehlspalette, F11). Ein blaues Band im Rand zeigt sie; „Nächstes/Vorheriges Lesezeichen“ (Alt+F11 / Alt+Umschalt+F11) springt dorthin, nach dem letzten wieder zum ersten. Lesezeichen wandern beim Bearbeiten mit und bleiben in `.codeforge/bookmarks.json` des Projekts gespeichert. / Editor: bookmarks – mark lines (text action menu → Code → “Toggle bookmark”, command palette, F11). A blue ribbon in the gutter shows them; “Next/Previous bookmark” (Alt+F11 / Alt+Shift+F11) jumps there and wraps around. Bookmarks move with edits and are stored in the project’s `.codeforge/bookmarks.json`.
+
+### Geändert / Changed
+- **Editor: Textaktions-Menü mit Gruppe „Code“** – Formatieren, Umbenennen und Lesezeichen stehen gesammelt in einem Menü hinter „Code ▾“; die Leiste ist bis 320 dp breit. Damit passen die häufigen Aktionen auf dem Telefon ohne Scrollen. / Editor: text action menu with a “Code” group – Format, Rename and Bookmark are collected in a menu behind “Code ▾”; the bar is up to 320 dp wide, so the common actions fit on a phone without scrolling.
+- **Editor: schnelleres Scrollen mit Tree-sitter** – Der Zeilen-Cache der Syntaxhervorhebung richtet sich nach dem sichtbaren Bereich (drei Bildschirme, 60–600 Zeilen) statt fest 60 Zeilen. Bei kleiner Schrift oder im Querformat wird nicht mehr jedes Bild neu berechnet. / Editor: faster scrolling with tree-sitter – the highlighting line cache follows the visible area (three screens, 60–600 lines) instead of a fixed 60, so small fonts and landscape no longer recompute every frame.
+- **sora-editor-Fork 0.24.7-cfm.2** (Ideen aus wuxianggujun/tina-sora-editor, LGPL 2.1). / sora-editor fork 0.24.7-cfm.2 (ideas from wuxianggujun/tina-sora-editor, LGPL 2.1).
+
+### Behoben / Fixed
+- **Editor: Abstürze mit Tree-sitter** – Veraltete Knotenbereiche während einer Änderung (z. B. Einfügen über eine Auswahl) führen nicht mehr zu Ausnahmen, und die Sprache wird erst freigegeben, wenn die Analyse beendet ist. / Editor: tree-sitter crashes – stale node ranges during an edit (e.g. pasting over a selection) no longer throw, and the language is released only after the analysis stopped.
+- **Editor: Tastatur bei großen Dateien** – Fordert eine Tastatur sehr viel Umgebungstext an, gibt der Editor höchstens 32 KB zurück statt der ganzen Datei (vorher `TransactionTooLargeException`). / Editor: keyboard with large files – when a keyboard asks for a lot of surrounding text, the editor returns at most 32 KB instead of the whole file (previously `TransactionTooLargeException`).
+
 ## [3.16.2] - 2027-01-01
 
 ### Neu / Added

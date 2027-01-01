@@ -139,6 +139,8 @@ class EditorViewModel @Inject constructor(
     // Fehlende Programme der Plugins: deren Befehle bleiben aus der Palette.
     private val pluginToolRunner: com.codeforge.core.domain.extension.PluginToolRunner? = null,
     private val ideConfig: com.codeforge.core.domain.config.IdeConfigRepository? = null,
+    // Lesezeichen im Editor (`.codeforge/bookmarks.json`).
+    private val bookmarkRepository: com.codeforge.core.domain.repository.BookmarkRepository? = null,
 ) : ViewModel() {
 
     // Plugins, deren Programme (`requires`) fehlen; neu berechnet bei geänderten Beiträgen und beim Öffnen der Palette.
@@ -370,6 +372,7 @@ class EditorViewModel @Inject constructor(
         observeServerCapabilities()
         setupApplyEditHandler()
         observeBreakpoints()
+        observeBookmarks()
         observeDebugState()
         ai.observeAiSettings()
     }
@@ -605,6 +608,13 @@ class EditorViewModel @Inject constructor(
 
     private fun observeOpenFileRequests() = viewModelScope.launch {
         openFileRequestBridge.openRequests.collect { path -> openFile(path) }
+    }
+
+    private fun observeBookmarks() = viewModelScope.launch {
+        val repository = bookmarkRepository ?: return@launch
+        projectRoot.flatMapLatest { root ->
+            if (root == null) kotlinx.coroutines.flow.flowOf(emptyMap()) else repository.bookmarks(root)
+        }.collect { map -> _uiState.update { it.copy(bookmarksByPath = map) } }
     }
 
     private fun observeBreakpoints() = viewModelScope.launch {
@@ -1053,6 +1063,10 @@ class EditorViewModel @Inject constructor(
                 }
             }
 
+            is EditorUiEvent.BookmarksChanged -> {
+                val root = projectRoot.value ?: File(event.path).parentFile?.absolutePath ?: return
+                viewModelScope.launch { bookmarkRepository?.setBookmarks(root, event.path, event.lines) }
+            }
             // Task 37b Breakpoints
             is EditorUiEvent.ToggleBreakpoint -> {
                 val active = _uiState.value.activeFile ?: return

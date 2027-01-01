@@ -139,7 +139,11 @@ enum class KeymapAction(val id: String, val category: KeymapCategory, val defaul
 
     FOLD_TOGGLE("fold_toggle", KeymapCategory.FOLDING, KeyChord("PERIOD", ctrl = true)),
     FOLD_ALL("fold_all", KeymapCategory.FOLDING, KeyChord("MINUS", ctrl = true, shift = true)),
-    UNFOLD_ALL("unfold_all", KeymapCategory.FOLDING, KeyChord("EQUALS", ctrl = true, shift = true));
+    UNFOLD_ALL("unfold_all", KeymapCategory.FOLDING, KeyChord("EQUALS", ctrl = true, shift = true)),
+
+    BOOKMARK_TOGGLE("bookmark_toggle", KeymapCategory.NAVIGATION, KeyChord("F11")),
+    BOOKMARK_NEXT("bookmark_next", KeymapCategory.NAVIGATION, KeyChord("F11", alt = true)),
+    BOOKMARK_PREVIOUS("bookmark_previous", KeymapCategory.NAVIGATION, KeyChord("F11", alt = true, shift = true));
 
     /** Tab-Index (0-basiert) für die „Gehe zu Tab N“-Aktionen, sonst `null`. */
     val tabIndex: Int?

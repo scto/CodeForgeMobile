@@ -184,7 +184,7 @@ docs/           website and documentation (MkDocs)
 | Build | Gradle / AGP / KSP | 9.9.4 / 9.5.3 / 2.3.15 |
 | UI | Jetpack Compose, Material 3, `:libs:ui3-kit` | BOM 2026.08.00 |
 | DI | Hilt | 2.59.2 |
-| Editors | Sora fork `codeforgemobile-sora-editor`, xedit | 0.24.7-cfm.1 |
+| Editors | Sora fork `codeforgemobile-sora-editor`, xedit | 0.24.7-cfm.2 |
 | Git | Eclipse JGit | 6.10.0 |
 | SDK | minSdk / targetSdk / compileSdk | 26 / 28 (Termux exec) / 37 |
 | Quality | detekt, binary-compatibility validator, Roborazzi | – |

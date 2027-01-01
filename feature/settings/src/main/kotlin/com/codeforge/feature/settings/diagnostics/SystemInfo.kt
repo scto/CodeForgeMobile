@@ -22,7 +22,7 @@ enum class InfoSectionKind { DEVICE, DISPLAY, RUNTIME, STORAGE, APP }
 /** Versionen der eingebundenen Bibliotheken (geprüft von `LibraryVersionsTest` gegen Version Catalog und Build-Dateien). */
 object LibraryVersions {
     /** sora-editor-Fork mit Code-Folding (Version Catalog `sora`). */
-    const val SORA_EDITOR = "0.24.7-cfm.1"
+    const val SORA_EDITOR = "0.24.7-cfm.2"
     /** android-tree-sitter (Version Catalog `treesitter`). */
     const val TREE_SITTER = "4.3.2"
     /** Compose BOM (Version Catalog `composeBom`). */

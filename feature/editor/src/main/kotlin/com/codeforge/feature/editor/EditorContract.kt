@@ -173,6 +173,8 @@ data class EditorUiState(
 
     // Task 37b Breakpoints
     val breakpointsByPath: Map<String, List<com.codeforge.core.domain.model.Breakpoint>> = emptyMap(),
+    /** Lesezeichen je Datei (absoluter Pfad → Zeilen, 0-basiert). */
+    val bookmarksByPath: Map<String, List<Int>> = emptyMap(),
     val pausedLine: Int? = null,
     val pausedPath: String? = null,
     val editingBreakpoint: com.codeforge.core.domain.model.Breakpoint? = null,
@@ -257,6 +259,9 @@ data class EditorUiState(
     /** Git-Zeilenänderungen der aktiven Datei. */
     val activeGitChanges: List<com.codeforge.core.domain.model.GitLineChange>
         get() = if (gitGutterEnabled) activeFile?.let { gitChangesByPath[it.path] }.orEmpty() else emptyList()
+    /** Lesezeichen der aktiven Datei (Zeilen, 0-basiert). */
+    val activeBookmarks: List<Int>
+        get() = activeFile?.let { bookmarksByPath[it.path] } ?: emptyList()
     /** Haltepunkte der aktiven Datei. */
     val activeBreakpoints: List<com.codeforge.core.domain.model.Breakpoint>
         get() = activeFile?.let { breakpointsByPath[it.path] } ?: emptyList()
@@ -455,6 +460,9 @@ sealed interface EditorUiEvent {
     data class RestartLspSession(val sessionId: String) : EditorUiEvent
     /** LSP-Sitzung beenden. */
     data class StopLspSession(val sessionId: String) : EditorUiEvent
+
+    /** Lesezeichen der Datei [path] haben sich im Editor geändert (Zeilen 0-basiert). */
+    data class BookmarksChanged(val path: String, val lines: List<Int>) : EditorUiEvent
 
     // Task 37b Breakpoints
     /** Haltepunkt setzen/entfernen. */

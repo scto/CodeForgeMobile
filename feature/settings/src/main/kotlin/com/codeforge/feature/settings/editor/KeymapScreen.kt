@@ -368,6 +368,9 @@ internal fun keymapActionLabel(action: KeymapAction): String {
             KeymapAction.FOLD_TOGGLE -> R.string.keymap_action_fold_toggle
             KeymapAction.FOLD_ALL -> R.string.keymap_action_fold_all
             KeymapAction.UNFOLD_ALL -> R.string.keymap_action_unfold_all
+            KeymapAction.BOOKMARK_TOGGLE -> R.string.editor_bookmark_toggle
+            KeymapAction.BOOKMARK_NEXT -> R.string.editor_bookmark_next
+            KeymapAction.BOOKMARK_PREVIOUS -> R.string.editor_bookmark_previous
             else -> R.string.keymap_action_go_to_tab_generic
         }
     )

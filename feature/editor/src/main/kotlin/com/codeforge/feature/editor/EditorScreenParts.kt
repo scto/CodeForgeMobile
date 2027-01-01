@@ -182,8 +182,10 @@ internal const val TEXT_ACTION_RENAME = "rename"
 internal const val TEXT_ACTION_DEFINITION = "definition"
 internal const val TEXT_ACTION_MORE = "more"
 internal const val TEXT_ACTION_AI = "ai"
+internal const val TEXT_ACTION_BOOKMARK = "bookmark"
 
-// Zusätzliche Schaltflächen im Kontextmenü des Editors (Long-Click/Auswahl).
+// Zusätzliche Schaltflächen im Kontextmenü des Editors (Long-Click/Auswahl). Häufige Aktionen als eigene
+// Schaltfläche, seltenere gesammelt in der Gruppe „Code“ (Menü), damit die Leiste auf dem Telefon schmal bleibt.
 @Composable
 internal fun editorTextActions(hasComment: Boolean): List<EditorTextAction> {
     val comment = stringRes(R.string.editor_kommentar_umschalten)
@@ -193,16 +195,19 @@ internal fun editorTextActions(hasComment: Boolean): List<EditorTextAction> {
     val definition = stringRes(R.string.lsp_definition)
     val more = stringRes(R.string.editor_ta_more)
     val ai = stringRes(R.string.editor_ta_ai)
-    return remember(hasComment, comment, quickFix, format, rename, definition, more, ai) {
+    val bookmark = stringRes(R.string.editor_bookmark_toggle)
+    val code = stringRes(R.string.editor_ta_group_code)
+    return remember(hasComment, comment, quickFix, format, rename, definition, more, ai, bookmark, code) {
         listOfNotNull(
             EditorTextAction(TEXT_ACTION_COMMENT, comment, com.codeforge.feature.editor.R.drawable.cf_ta_comment, needsEditable = true)
                 .takeIf { hasComment },
             EditorTextAction(TEXT_ACTION_QUICK_FIX, quickFix, com.codeforge.feature.editor.R.drawable.cf_ta_quick_fix, needsEditable = true),
-            EditorTextAction(TEXT_ACTION_FORMAT, format, com.codeforge.feature.editor.R.drawable.cf_ta_format, needsEditable = true),
-            EditorTextAction(TEXT_ACTION_RENAME, rename, com.codeforge.feature.editor.R.drawable.cf_ta_rename, needsEditable = true),
             EditorTextAction(TEXT_ACTION_DEFINITION, definition, com.codeforge.feature.editor.R.drawable.cf_ta_definition),
             EditorTextAction(TEXT_ACTION_AI, ai, com.codeforge.feature.editor.R.drawable.cf_ta_ai),
             EditorTextAction(TEXT_ACTION_MORE, more, com.codeforge.feature.editor.R.drawable.cf_ta_more),
+            EditorTextAction(TEXT_ACTION_FORMAT, format, com.codeforge.feature.editor.R.drawable.cf_ta_format, needsEditable = true, group = code),
+            EditorTextAction(TEXT_ACTION_RENAME, rename, com.codeforge.feature.editor.R.drawable.cf_ta_rename, needsEditable = true, group = code),
+            EditorTextAction(TEXT_ACTION_BOOKMARK, bookmark, com.codeforge.feature.editor.R.drawable.cf_ta_bookmark, group = code),
         )
     }
 }

@@ -4052,4 +4052,9 @@
     <string name="aptsrc_err_options">Options may only contain letters, digits and = , : / . - +</string>
     <string name="aptsrc_err_taken">A source with this name already exists.</string>
     <string name="aptsrc_more">Altre azioni</string>
+    <string name="editor_bookmark_toggle">Attiva/disattiva segnalibro</string>
+    <string name="editor_bookmark_next">Segnalibro successivo</string>
+    <string name="editor_bookmark_previous">Segnalibro precedente</string>
+    <string name="editor_bookmark_clear">Rimuovi tutti i segnalibri del file</string>
+    <string name="editor_ta_group_code">Codice</string>
 </resources>

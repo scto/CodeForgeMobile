@@ -3,7 +3,7 @@
   "component": {
     "group": "io.github.rosemoe",
     "module": "language-textmate",
-    "version": "0.24.7-cfm.1",
+    "version": "0.24.7-cfm.2",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -24,13 +24,13 @@
       },
       "files": [
         {
-          "name": "language-textmate-0.24.7-cfm.1.aar",
-          "url": "language-textmate-0.24.7-cfm.1.aar",
-          "size": 269058,
-          "sha512": "2dcc5fbcfb1064165482b9e4d1b7ab3ff3bb3ad0b42a06b4c5f856d5907c76356471077bbd1ad947651cefbba056c3de477b097bf488233053ea9cedf867cb9f",
-          "sha256": "4a12ea6e157d3ed9f68f6d49c907533bb596613d319496b0bd72d780ba21521c",
-          "sha1": "5702e1279ebea9d95301e76e31b5f4c5635e20ef",
-          "md5": "ee38846dafd25c2412474c3bd2924785"
+          "name": "language-textmate-0.24.7-cfm.2.aar",
+          "url": "language-textmate-0.24.7-cfm.2.aar",
+          "size": 269067,
+          "sha512": "ed3ccec254516fa50e09a337b08a40886dd7a66e05844486a64bd2e72b27c4bafb105310756b75fdd4aba171564eff45054772950e3bc0be615bc96821b67416",
+          "sha256": "9ecb9ded3fc4c074d5577d04a53ea8ab4d6fa5e63360d6090ec66cb0715a0649",
+          "sha1": "fbca439f7f0cd8d24a57e08c372a086e9ad9f425",
+          "md5": "446743b65c9a6729479d6cdc4f474e52"
         }
       ]
     },
@@ -43,13 +43,6 @@
         "org.gradle.usage": "java-runtime"
       },
       "dependencies": [
-        {
-          "group": "org.jetbrains.kotlin",
-          "module": "kotlin-stdlib",
-          "version": {
-            "requires": "2.1.21"
-          }
-        },
         {
           "group": "com.google.code.gson",
           "module": "gson",
@@ -88,13 +81,13 @@
       ],
       "files": [
         {
-          "name": "language-textmate-0.24.7-cfm.1.aar",
-          "url": "language-textmate-0.24.7-cfm.1.aar",
-          "size": 269058,
-          "sha512": "2dcc5fbcfb1064165482b9e4d1b7ab3ff3bb3ad0b42a06b4c5f856d5907c76356471077bbd1ad947651cefbba056c3de477b097bf488233053ea9cedf867cb9f",
-          "sha256": "4a12ea6e157d3ed9f68f6d49c907533bb596613d319496b0bd72d780ba21521c",
-          "sha1": "5702e1279ebea9d95301e76e31b5f4c5635e20ef",
-          "md5": "ee38846dafd25c2412474c3bd2924785"
+          "name": "language-textmate-0.24.7-cfm.2.aar",
+          "url": "language-textmate-0.24.7-cfm.2.aar",
+          "size": 269067,
+          "sha512": "ed3ccec254516fa50e09a337b08a40886dd7a66e05844486a64bd2e72b27c4bafb105310756b75fdd4aba171564eff45054772950e3bc0be615bc96821b67416",
+          "sha256": "9ecb9ded3fc4c074d5577d04a53ea8ab4d6fa5e63360d6090ec66cb0715a0649",
+          "sha1": "fbca439f7f0cd8d24a57e08c372a086e9ad9f425",
+          "md5": "446743b65c9a6729479d6cdc4f474e52"
         }
       ]
     },
@@ -108,8 +101,8 @@
       },
       "files": [
         {
-          "name": "language-textmate-0.24.7-cfm.1-sources.jar",
-          "url": "language-textmate-0.24.7-cfm.1-sources.jar",
+          "name": "language-textmate-0.24.7-cfm.2-sources.jar",
+          "url": "language-textmate-0.24.7-cfm.2-sources.jar",
           "size": 203780,
           "sha512": "e693ed9078c8f743d619fbdcc7bc05c606932d6fc97c013b92e1d08f5c274d2334ec638812775954680514f7ccb2165cd38c6ec8197bf6b1296507e62a2227fc",
           "sha256": "b3264762a3727d1611bf8e9d0327fe551b987c52f0c977b884f368c158971386",

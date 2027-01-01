@@ -4060,4 +4060,9 @@
     <string name="aptsrc_err_options">Options may only contain letters, digits and = , : / . - +</string>
     <string name="aptsrc_err_taken">A source with this name already exists.</string>
     <string name="aptsrc_more">更多操作</string>
+    <string name="editor_bookmark_toggle">切换书签</string>
+    <string name="editor_bookmark_next">下一个书签</string>
+    <string name="editor_bookmark_previous">上一个书签</string>
+    <string name="editor_bookmark_clear">移除文件中的所有书签</string>
+    <string name="editor_ta_group_code">代码</string>
 </resources>

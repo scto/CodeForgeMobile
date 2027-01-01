@@ -4078,4 +4078,9 @@
     <string name="aptsrc_err_options">Options may only contain letters, digits and = , : / . - +</string>
     <string name="aptsrc_err_taken">A source with this name already exists.</string>
     <string name="aptsrc_more">Flere handlinger</string>
+    <string name="editor_bookmark_toggle">Slå bogmærke til/fra</string>
+    <string name="editor_bookmark_next">Næste bogmærke</string>
+    <string name="editor_bookmark_previous">Forrige bogmærke</string>
+    <string name="editor_bookmark_clear">Fjern alle bogmærker i filen</string>
+    <string name="editor_ta_group_code">Kode</string>
 </resources>

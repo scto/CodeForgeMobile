@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.rosemoe",
+    "module": "language-treesitter",
+    "version": "0.24.7-cfm.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.itsaky.androidide.treesitter",
+          "module": "android-tree-sitter",
+          "version": {
+            "requires": "4.3.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "language-treesitter-0.24.7-cfm.2.aar",
+          "url": "language-treesitter-0.24.7-cfm.2.aar",
+          "size": 85385,
+          "sha512": "a3c2c1f02ec95ab5eaf9d79d8f1fba9f9f5dc83bc5017cd8918c0770ab27a87cfe0a3f8ca710758a5f822b614d133796df082ac32bd48e008032dfdbfdb1571d",
+          "sha256": "0b9981cc678e2b45ff0b9daa88331831bd4ed9fad14dc906cc1cf8a142463a6d",
+          "sha1": "eb073d41fbcee54cc1fae64cc337d92b0e3f6609",
+          "md5": "0567133ac25f0de8f942bace38cf56b5"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.itsaky.androidide.treesitter",
+          "module": "android-tree-sitter",
+          "version": {
+            "requires": "4.3.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "language-treesitter-0.24.7-cfm.2.aar",
+          "url": "language-treesitter-0.24.7-cfm.2.aar",
+          "size": 85385,
+          "sha512": "a3c2c1f02ec95ab5eaf9d79d8f1fba9f9f5dc83bc5017cd8918c0770ab27a87cfe0a3f8ca710758a5f822b614d133796df082ac32bd48e008032dfdbfdb1571d",
+          "sha256": "0b9981cc678e2b45ff0b9daa88331831bd4ed9fad14dc906cc1cf8a142463a6d",
+          "sha1": "eb073d41fbcee54cc1fae64cc337d92b0e3f6609",
+          "md5": "0567133ac25f0de8f942bace38cf56b5"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "language-treesitter-0.24.7-cfm.2-sources.jar",
+          "url": "language-treesitter-0.24.7-cfm.2-sources.jar",
+          "size": 38060,
+          "sha512": "77a9cd57e2d6079ad433f9dbf8287d1b0df70a75ecc2e4367018207a4f8d034d6876a5758cf41fbeacb163b7a555c32aa8055ff50613688c234e88657e644929",
+          "sha256": "9632f8409392934af56006dc0fccb62b56ef360320c3b8bfb7bfcd7e5c022d35",
+          "sha1": "b925d6ee5cf9e52dfa4a81d2a9fb7144c6db2ead",
+          "md5": "cecb8e2d8f9beee0a3e6a178c60dc41c"
+        }
+      ]
+    }
+  ]
+}
