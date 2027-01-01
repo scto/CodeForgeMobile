@@ -876,6 +876,54 @@ cmdline_from_sdk_archive() {
 # Nur eine Installation gleichzeitig je SDK-Verzeichnis: parallele Läufe (Mehrfachauswahl im SDK-Manager, zweites
 # Terminal) überschreiben sich sonst gegenseitig (sdkmanager, platform-tools, build-tools). Sperre per mkdir;
 # verwaiste Sperren verfallen nach 30 Minuten. Verschachtelte Aufrufe (cmdline-tools für sdkmanager) laufen durch.
+# Bestehende Installationen reparieren: package.xml für alle Plattformen ohne, doppelte android-N-2 melden.
+repair_platform_xml() {
+  local d
+  for d in "$SDK_ROOT"/platforms/android-*/; do
+    d=${d%/}
+    [ -d "$d" ] || continue
+    case "${d##*/}" in *-[0-9]) [ -d "${d%-[0-9]}" ] && [ -f "${d%-[0-9]}/android.jar" ] \
+      && say "Hinweis: ${d##*/} ist ein Duplikat von $(basename "${d%-[0-9]}") (von AGP nachgeladen) – löschen mit: rm -rf '$d'" ;; esac
+    platform_package_xml "$d" "${d##*/}"
+  done
+}
+
+# Gespiegelte Plattformen (codeforge-tools, android-platform-<N>) haben nur source.properties. sdkmanager und AGP
+# erkennen Plattformen mit Nebenversion (android-37.0) aber nur über package.xml; ohne sie gilt
+# platforms;android-37.0 als nicht installiert, AGP lädt sie nach und legt sie neben die vorhandene
+# (platforms/android-37.0-2, "Observed package id … in inconsistent location"). Deshalb package.xml ergänzen.
+platform_package_xml() {
+  local dir=$1 name=$2 props api ext rev base layout
+  props="$dir/source.properties"
+  [ -f "$dir/package.xml" ] || [ ! -f "$props" ] && return 0
+  prop() { sed -n "s/^$1=//p" "$props" | head -n1 | tr -d '\r'; }
+  api=$(prop AndroidVersion.ApiLevel); ext=$(prop AndroidVersion.ExtensionLevel)
+  rev=$(prop Pkg.Revision); base=$(prop AndroidVersion.IsBaseSdk); layout=$(prop Layoutlib.Api)
+  api=${api:-${name#android-}}
+  local q='"' opt=""
+  [ -n "$ext" ] && opt="$opt
+            <extension-level>$ext</extension-level>"
+  [ -n "$base" ] && opt="$opt
+            <base-extension>$base</base-extension>"
+  [ -n "$layout" ] && opt="$opt
+            <layoutlib api=$q$layout$q/>"
+  cat > "$dir/package.xml" <<XML
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:repository xmlns:ns2="http://schemas.android.com/repository/android/common/02" xmlns:ns6="http://schemas.android.com/sdk/android/repo/repository2/03">
+    <localPackage path="platforms;$name" obsolete="false">
+        <type-details xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns6:platformDetailsType">
+            <api-level>$api</api-level>
+            <codename></codename>$opt
+        </type-details>
+        <revision>
+            <major>${rev%%.*}</major>
+        </revision>
+        <display-name>Android SDK Platform ${name#android-}</display-name>
+    </localPackage>
+</ns2:repository>
+XML
+}
+
 do_install() { # id
   if [ "${CF_INSTALL_LOCK_HELD:-0}" = 1 ]; then _do_install "$@"; return $?; fi
   local lock="$SDK_ROOT/.cf-install.lock" waited=0 rc
@@ -1038,6 +1086,7 @@ _do_install() { # id
       progress 88 "Entpacke …"
       extract "$file" "$SDK_ROOT/$dest" "$strip" || { rm -f "$file"; die "Entpacken fehlgeschlagen für $id"; }
       rm -f "$file"
+      case "$id" in platforms\;*) platform_package_xml "$SDK_ROOT/$dest" "${id#platforms;}" ;; esac
       [ -d "$SDK_ROOT/$dest/bin" ] && chmod -R u+x "$SDK_ROOT/$dest/bin" 2>/dev/null
       ;;
     sdkmanager)
@@ -1401,6 +1450,7 @@ update_aapt2_override() {
 # zusätzlich sdkmanager, falls cmdline-tools und Java da sind. Nach jeder SDK-Installation.
 accept_licenses() {
   local dir="$SDK_ROOT/licenses" sm="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+  repair_platform_xml
   mkdir -p "$dir" 2>/dev/null || return 0
   _lic() { local f="$dir/$1" h; shift; for h in "$@"; do grep -qx "$h" "$f" 2>/dev/null || printf '\n%s' "$h" >> "$f"; done; }
   _lic android-sdk-license 8933bad161af4178b1185d1a37fbf41ea5269c55 d56f5187479451eabf01fb78af6dfcb131a6481e 24333f8a63b6825ea9c5514f83c2829b004d1fee

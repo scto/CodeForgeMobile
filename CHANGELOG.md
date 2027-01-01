@@ -12,6 +12,12 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben / Fixed
+- **Android-Plattform doppelt installiert (`android-37.0-2`)** – gespiegelte Plattformen aus codeforge-tools hatten nur
+  `source.properties`; sdkmanager/AGP erkennen Plattformen mit Nebenversion aber nur über `package.xml`, hielten
+  `platforms;android-37.0` für fehlend und installierten sie daneben („Observed package id … in inconsistent
+  location“). `codeforge-env` schreibt jetzt `package.xml` beim Installieren und repariert bestehende Plattformen bei
+  jedem Lizenzabgleich; Duplikate werden mit Löschbefehl gemeldet. Mit echtem sdkmanager geprüft. / Mirrored platforms
+  get a package.xml so AGP no longer installs a duplicate.
 - **Meldung bei fehlgeschlagenem `apt update`** – nennt jetzt die betroffenen Quellen (aus den `Err:`-Zeilen von apt,
   z. B. ein noch nicht veröffentlichtes Extras-Repo) statt pauschal die URL des Haupt-Repos. / apt update failures
   name the failing sources.
