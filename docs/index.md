@@ -87,6 +87,6 @@ Die Bilder entstehen aus Compose-Screenshot-Tests mit Beispieldaten; Schriften u
 Gerät leicht ab.
 
 !!! info "Entwicklungsstand"
-    Aktuelle Version: [Release Notes 3.15.36](release-notes/3.15.36.md) · Überblick: [Stand](dev/status.md) ·
+    Aktuelle Version: [Release Notes 3.16.0](release-notes/3.16.0.md) · Überblick: [Stand](dev/status.md) ·
     alle Versionen: [Release Notes](release-notes/index.md). Releases erscheinen als Vorabversionen; die
     Gerätetests laufen noch ([Checkliste](dev/geraetetest-checkliste.md)).

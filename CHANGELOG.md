@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.16.0] - 2027-01-01
+
 ### Neu / Added
 - **Mehrere APT-Repos: Main, Extras, Extras2** – neben dem Haupt-Repo (gh-pages, fast am 1-GB-Limit) gibt es
   flache, signierte Repos als Assets am Release `apt-<name>` (`deb https://github.com/scto/terminal-packages-codeforge/releases/download/apt-extras ./`).
