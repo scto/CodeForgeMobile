@@ -186,7 +186,7 @@ FEATURES = {lang: ALL_FEATURES for lang in (
     "protobuf",
 )}
 # Einstellungen des Sprachservers; alle übrigen gehören zum Formatierer.
-LSP_SETTINGS = {"groovy": [], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
+LSP_SETTINGS = {"groovy": ["logLevel"], "json": ["lspServer"], "html": [], "css": [], "markdown": ["lspServer"], "go": [], "php": ["heapMb"],
                 "sql": [], "dockerfile": ["heapMb"], "aidl": ["logLevel"], "properties": ["logLevel"], "log": ["logLevel"], "smali": ["heapMb"], "xml": ["heapMb"], "cpp": ["backgroundIndex", "clangTidy", "headerInsertion"], "lua": [], "zig": [],
                 "kotlin": ["lspServer"], "java": ["lspServer"], "vue": [], "svelte": ["heapMb"], "astro": ["heapMb"], "gradle": ["heapMb"], "protobuf": []}
 
@@ -1061,7 +1061,8 @@ def groovy():
     # Sprachserver: Rust-Port Nexus-SvK/groovy-language-server (im Plugin, bin/<abi>); liest die JDK-Klassen über
     # JAVA_HOME bzw. `java` im PATH. Das Groovy-JAR bleibt für Skripte (run/check/console).
     lsp = {"id": "groovy-language-server", "label": "Groovy Language Server (Rust)", "languages": ["groovy"],
-           "command": ["/system/bin/sh", "${pluginDir}/bin/run.sh", "groovy-language-server"],
+           "command": ["/system/bin/env", "RUST_LOG=${setting:logLevel}", "/system/bin/sh", "${pluginDir}/bin/run.sh",
+                       "groovy-language-server"],
            "rootMarkers": ["build.gradle", "build.gradle.kts", "settings.gradle", "pom.xml", ".git"]}
     gradle = lambda cid, title, task, kw: _cmd(cid, title, "cfm.build.run", {"task": task}, kw)
     return {
@@ -1070,7 +1071,7 @@ def groovy():
         "languages": [_language("groovy", "groovy", "src", "source.groovy", "groovy/syntaxes/groovy.tmLanguage.json",
                                 ["groovy", "gvy", "gy", "gsh", "jenkinsfile"], ["highlights", "locals"])],
         "lsp": lsp,
-        "settings": [],
+        "settings": OWN_LSP_SETTINGS,
         "requires": GROOVY_LS_REQ, "permissions": [NATIVE, SHELL],
         "provides": _store("groovy.grammar"), "bundle": "crate:groovy-language-server",
         "commands": [

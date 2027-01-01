@@ -36,7 +36,8 @@ class SuitePluginsValidTest {
             assertTrue(m.id, PluginPermissions.NATIVE in m.permissions)
             // Ein Sprachserver oder mehrere zur Wahl (whenSetting auf eine askOnInstall-Einstellung).
             assertTrue(m.id, c.lspServers.size == 1 || c.lspServers.all { it.whenSetting != null })
-            assertTrue(m.id, c.provides.isNotEmpty())
+            // Suiten ohne gleichnamige Einzel-Plugins im Store (Smali) ersetzen nichts.
+            assertTrue(m.id, c.provides.isNotEmpty() || m.id in NO_STORE_PARTS_SUITES)
             assertTrue(m.id, c.treeSitterGrammars.isNotEmpty())
             c.treeSitterGrammars.forEach { assertEquals(m.id, TreeSitterRules.ABIS, it.libraries.keys) }
             // Je Sprache: Tree-sitter, TextMate (eigener Scope) und Snippets (TSX nutzt die TypeScript-Snippets).
@@ -126,6 +127,9 @@ class SuitePluginsValidTest {
 
 // Ohne eigenen Formatierer: Dockerfile, PHP, Svelte und Astro formatieren über den Sprachserver
 // (textDocument/formatting); für Groovy und Gradle gibt es keinen Formatierer, der über stdin/stdout arbeitet.
-private val NO_FORMATTER_SUITES = listOf("astro", "dockerfile", "gradle", "groovy", "php", "svelte").map { "com.codeforge.plugin.$it-suite" }.toSet()
+private val NO_FORMATTER_SUITES = listOf("astro", "dockerfile", "gradle", "groovy", "php", "smali", "svelte").map { "com.codeforge.plugin.$it-suite" }.toSet()
 
-private val OWN_SERVER_SUITES = listOf("aidl", "log", "properties", "smali").map { "com.codeforge.plugin.$it-suite" }.toSet()
+private val OWN_SERVER_SUITES = listOf("aidl", "log", "properties").map { "com.codeforge.plugin.$it-suite" }.toSet()
+
+// Smali nutzt seit 1.8.0 den offiziellen smali-lsp (JAR, nachgeladen); im Store gibt es keine Smali-Einzel-Plugins.
+private val NO_STORE_PARTS_SUITES = setOf("com.codeforge.plugin.smali-suite")

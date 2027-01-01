@@ -28,6 +28,9 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   enable/disable and delete APT repositories.
 
 ### Behoben / Fixed
+- **Suiten-Test nach dem Smali-/Groovy-Umbau** – `SuitePluginsValidTest` kennt Smali als Suite mit nachgeladenem
+  Server (ohne Store-Einzelteile, ohne Formatierer); die Groovy Suite hat wieder eine Einstellungsseite
+  (Protokollstufe des Rust-Servers, `RUST_LOG`). / Suite test updated for Smali/Groovy; Groovy suite log-level setting.
 - **Code-Plugins mit fehlenden Berechtigungen** – Empfehlungen 1.0.1 und Hex-Editor 1.1.1 (`commands.execute`:
   „Holen“ meldete „Store nicht erreichbar“, Öffnen im Hex-Editor tat nichts), draw.io-Editor 1.1.1, Medien-, Office-
   und PDF-Betrachter 1.0.1 (`editor`) sowie Code Runner 1.0.1 (`ui`). Neue Prüfung

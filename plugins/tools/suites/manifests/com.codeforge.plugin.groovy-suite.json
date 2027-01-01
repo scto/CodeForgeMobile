@@ -18,6 +18,8 @@
           "groovy"
         ],
         "command": [
+          "/system/bin/env",
+          "RUST_LOG=${setting:logLevel}",
           "/system/bin/sh",
           "${pluginDir}/bin/run.sh",
           "groovy-language-server"
@@ -201,6 +203,39 @@
         }
       }
     ],
+    "settings": {
+      "title": "Groovy",
+      "group": "languages",
+      "icon": "code",
+      "order": 25,
+      "items": [
+        {
+          "key": "logLevel",
+          "type": "choice",
+          "title": "Protokoll des Sprachservers",
+          "description": "Wie viel der Sprachserver auf stderr meldet (sichtbar in den App-Meldungen).",
+          "default": "warn",
+          "options": [
+            {
+              "value": "error",
+              "label": "Nur Fehler"
+            },
+            {
+              "value": "warn",
+              "label": "Warnungen"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "debug",
+              "label": "Debug"
+            }
+          ]
+        }
+      ]
+    },
     "requires": [
       {
         "manager": "pkg",
@@ -253,7 +288,9 @@
         "documentLinks",
         "semanticTokens"
       ],
-      "settings": []
+      "settings": [
+        "logLevel"
+      ]
     },
     "languageFiles": true,
     "commands": true
