@@ -141,6 +141,36 @@ object DesignDoc {
         return text.replaceRange(at, at, "    ${markup.trim()}\n")
     }
 
+    /**
+     * Ersetzt den Inhalt von Frame [index] durch [svg] (eingebettet, füllt den Frame); der Hintergrund des Frames
+     * bleibt. Ungültiges SVG lässt den Text unverändert.
+     */
+    fun setFrameContent(text: String, index: Int, svg: String): String {
+        val tag = frameTags(text).getOrNull(index) ?: return text
+        val end = closingOf(text, tag) ?: return text
+        val (_, _, nested) = nestable(svg) ?: return text
+        val inner = text.substring(tag.range.last + 1, end.first)
+        val bg = BG_RECT.find(inner)?.value?.let { "    $it\n" }.orEmpty()
+        return text.replaceRange(tag.range.last + 1, end.first, "\n$bg    ${nested.trim()}\n  ")
+    }
+
+    /** Ob Frame [index] außer dem Hintergrund Inhalt hat. */
+    fun hasContent(text: String, index: Int): Boolean {
+        val tag = frameTags(text).getOrNull(index) ?: return false
+        val end = closingOf(text, tag) ?: return false
+        return text.substring(tag.range.last + 1, end.first).replace(BG_RECT, "").isNotBlank()
+    }
+
+    /** Zuletzt gespeicherter KI-Auftrag des Designs (Attribut `data-ai-prompt` am Wurzel-SVG). */
+    fun aiPrompt(text: String): String = SVG_OPEN.find(text)?.value?.let { attrText(it, "data-ai-prompt") }?.let(::unescape).orEmpty()
+
+    /** Speichert [prompt] als KI-Auftrag des Designs. */
+    fun withAiPrompt(text: String, prompt: String): String {
+        val root = SVG_OPEN.find(text) ?: return text
+        val clean = prompt.replace('\n', ' ').trim().take(MAX_PROMPT)
+        return text.replaceRange(root.range, setAttr(root.value, "data-ai-prompt", escape(clean)))
+    }
+
     /** Bild ([dataUri], Pixelgröße) eingepasst und zentriert für Frame [frame]. */
     fun imageMarkup(dataUri: String, pixelWidth: Int, pixelHeight: Int, frame: DesignFrame): String {
         val scale = minOf(1f, frame.width * FIT / pixelWidth, frame.height * FIT / pixelHeight)
@@ -228,6 +258,8 @@ object DesignDoc {
 
     private fun fmt(v: Float): String = if (v == v.toLong().toFloat()) v.toLong().toString() else "%.2f".format(Locale.ROOT, v).trimEnd('0')
 
+    private val BG_RECT = Regex("""<rect\b[^>]*\bdata-frame-bg\b[^>]*/>""")
+    private const val MAX_PROMPT = 2_000
     private const val DEFAULT_SIZE = 512f
     private const val FIT = 0.8f
     private const val BOX_HEIGHT = 3

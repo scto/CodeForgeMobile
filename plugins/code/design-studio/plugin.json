@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.design-studio.code",
   "name": "Design-Studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 11,
   "publisher": "codeforge",
   "description": "Designs wie in Figma direkt auf dem Smartphone: Frames in festen Größen (Smartphone, Tablet, Desktop, Web, App-Icon, Social-Post, Story, A4, Präsentation oder frei), Formen, Text, Stift, Bilder, Verläufe, Kontur und Deckkraft, Ebenen-Reihenfolge und Gruppen; Lage und Größe per Zahl; Frames anlegen, umbenennen, drehen, in der Größe ändern und löschen; Vorschau je Frame mit Zoom; Quellcode als SVG (bearbeitbar), Vector Drawable, Compose-ImageVector und HTML; Import von SVG (als Frame), PNG, JPG, WebP und GIF; Export als SVG, PDF (alle Frames), HTML, PNG (frei und je Dichte), Vector Drawable und Compose; KI-Entwurf eines Frames. Gespeichert wird als .cfdesign (lesbares SVG), das aus dem Dateibaum direkt im Design-Studio öffnet.",

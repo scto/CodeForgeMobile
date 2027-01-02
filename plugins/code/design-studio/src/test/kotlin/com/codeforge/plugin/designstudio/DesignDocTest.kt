@@ -70,4 +70,29 @@ class DesignDocTest {
         assertTrue("<image" in DesignDoc.frameSvg(withImage, 0)!!)
         assertFalse("<image" in DesignDoc.frameSvg(withImage, 1)!!)
     }
+
+    @Test
+    fun frameContentReplacedAndPromptStored() {
+        var doc = DesignDoc.create(listOf(Triple("Phone", 360, 800), Triple("Icon", 512, 512)))
+        assertTrue(!DesignDoc.hasContent(doc, 1))
+        doc = DesignDoc.setFrameContent(doc, 1, "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><circle r=\"9\"/></svg>")
+        assertTrue(DesignDoc.hasContent(doc, 1))
+        assertTrue(!DesignDoc.hasContent(doc, 0))
+        doc = DesignDoc.setFrameContent(doc, 1, "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><rect width=\"3\"/></svg>")
+        val icon = DesignDoc.frameSvg(doc, 1).orEmpty()
+        assertTrue("<rect width=\"3\"/>" in icon && "circle" !in icon)
+        assertTrue("data-frame-bg" in doc)
+        doc = DesignDoc.withAiPrompt(doc, "Wetter-App \"hell\"")
+        assertEquals("Wetter-App \"hell\"", DesignDoc.aiPrompt(doc))
+        assertEquals(2, DesignDoc.frames(doc).size)
+    }
+
+    @Test
+    fun promptsCarryFrameSizeAndFormat() {
+        val f = DesignFrame(0, "Tablet", 0f, 0f, 800f, 1280f)
+        val p = DesignAiPrompt.create("Logo", f, listOf("Tablet", "Web"), reference = "<svg/>")
+        assertTrue("800×1280" in p && "Hochformat" in p && "Web" in p && "<svg/>" in p)
+        val m = DesignAiPrompt.modify("blauer", f, "<svg>x</svg>", "Logo")
+        assertTrue("Ursprünglicher Auftrag des Designs: Logo" in m && "<svg>x</svg>" in m)
+    }
 }

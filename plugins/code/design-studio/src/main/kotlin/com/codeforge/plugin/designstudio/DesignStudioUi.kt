@@ -100,7 +100,7 @@ fun DesignStudio(parts: DesignParts, modifier: Modifier = Modifier) {
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = SNACK_DP.dp))
     }
-    DesignDialogs(dialog, state.text, frames, parts, onDone = { dialog = null }, onFrameAdded = { frameIndex = it })
+    DesignDialogs(dialog, state.text, frames, current?.index ?: 0, parts, onDone = { dialog = null }, onFrameAdded = { frameIndex = it })
 }
 
 /** Offener Dialog. */
@@ -108,7 +108,7 @@ sealed interface DesignDialog {
     /** Neuer Frame. */
     data object AddFrame : DesignDialog
 
-    /** KI-Entwurf als neuer Frame. */
+    /** KI je Frame (neu erstellen oder ändern). */
     data object Ai : DesignDialog
 
     /** Frame umbenennen / Größe ändern. */
@@ -119,7 +119,15 @@ sealed interface DesignDialog {
 }
 
 @Composable
-private fun DesignDialogs(dialog: DesignDialog?, text: String, frames: List<DesignFrame>, parts: DesignParts, onDone: () -> Unit, onFrameAdded: (Int) -> Unit) {
+private fun DesignDialogs(
+    dialog: DesignDialog?,
+    text: String,
+    frames: List<DesignFrame>,
+    selected: Int,
+    parts: DesignParts,
+    onDone: () -> Unit,
+    onFrameAdded: (Int) -> Unit,
+) {
     val session = parts.session
     when (dialog) {
         null -> Unit
@@ -128,10 +136,18 @@ private fun DesignDialogs(dialog: DesignDialog?, text: String, frames: List<Desi
             onFrameAdded(frames.size)
             onDone()
         }
-        DesignDialog.Ai -> SvgAiDialog(parts.ide, current = "", onDismiss = onDone) { svg ->
-            session.update(DesignDoc.addSvgFrame(text, svg, "KI-Entwurf"))
-            onFrameAdded(frames.size)
-            onDone()
+        // Je Frame ein Bild in dessen Größe (bzw. Änderung des vorhandenen Inhalts); ohne Frames ein neuer Frame.
+        DesignDialog.Ai -> if (frames.isNotEmpty()) {
+            DesignAiDialog(parts.ide, text, frames, selected, onDismiss = onDone) { updated ->
+                session.update(updated)
+                onDone()
+            }
+        } else {
+            SvgAiDialog(parts.ide, current = "", onDismiss = onDone) { svg ->
+                session.update(DesignDoc.addSvgFrame(text, svg, "KI-Entwurf"))
+                onFrameAdded(frames.size)
+                onDone()
+            }
         }
         is DesignDialog.EditFrame -> FrameDialog(dialog.frame, dialog.frame.name, onDismiss = onDone) { name, w, h ->
             session.update(DesignDoc.updateFrame(text, dialog.frame.index, name, w, h))
@@ -169,7 +185,7 @@ private fun DesignToolbar(state: SvgState, parts: DesignParts, onAddFrame: () ->
         CfIconButton(Icons.AutoMirrored.Filled.Undo, "Rückgängig", onClick = session::undo, enabled = state.canUndo)
         CfIconButton(Icons.AutoMirrored.Filled.Redo, "Wiederholen", onClick = session::redo, enabled = state.canRedo)
         CfIconButton(Icons.Filled.AddBox, "Frame hinzufügen", onClick = onAddFrame, enabled = state.path != null)
-        CfIconButton(Icons.Filled.AutoAwesome, "KI-Entwurf", onClick = onAi, enabled = state.path != null)
+        CfIconButton(Icons.Filled.AutoAwesome, "KI für Frames", onClick = onAi, enabled = state.path != null)
         CfIconButton(Icons.Filled.Save, "Speichern", onClick = session::save, enabled = state.dirty)
     }
 }
