@@ -15,16 +15,13 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Welche der drei Dateien. */
 enum class IdeConfigFileKind {
-    /** Benutzer: `~/.codeforge/settings.json`. */
+    /** Benutzer: `~/.codeforge/settings.json` (mit Sprachservern unter `lsp`). */
     SETTINGS,
 
-    /** Sprachserver: `~/.codeforge/lsp.json`. */
-    LSP,
-
-    /** Workspace: `*.cfm-workspace` bzw. `<ordner>/.codeforge/workspace.json`. */
+    /** Workspace: `*.cfm-workspace` bzw. `<projekt>/.codeforge/settings.json`. */
     WORKSPACE,
 
-    /** Ordner eines Workspace: `<ordner>/.codeforge/workspace.json` (überschreibt die Workspace-Ebene). */
+    /** Ordner eines Workspace: `<ordner>/.codeforge/settings.json` (überschreibt die Workspace-Ebene). */
     FOLDER,
 }
 
@@ -64,8 +61,10 @@ object SuiteConfigEntries {
 
     /** Blöcke von [source] für die Datei [kind]. */
     fun blocks(source: SuiteConfigSource, kind: IdeConfigFileKind): List<SuiteConfigBlock> = when (kind) {
-        IdeConfigFileKind.LSP -> listOf(SuiteConfigBlock(emptyList(), lspMembers(source), commented = false))
-        IdeConfigFileKind.SETTINGS -> listOf(SuiteConfigBlock(listOf(PLUGINS), pluginMembers(source), commented = true))
+        IdeConfigFileKind.SETTINGS -> listOf(
+            SuiteConfigBlock(listOf(PLUGINS), pluginMembers(source), commented = true),
+            SuiteConfigBlock(listOf(LSP), lspMembers(source), commented = false),
+        )
         IdeConfigFileKind.WORKSPACE, IdeConfigFileKind.FOLDER -> listOf(
             SuiteConfigBlock(listOf(PLUGINS), pluginMembers(source), commented = true),
             SuiteConfigBlock(listOf(LSP), lspMembers(source), commented = true),

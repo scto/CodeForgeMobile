@@ -11,12 +11,14 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * Konfiguration in Textdateien, wie bei VS Code und Zed:
  *
- * - `~/.codeforge/settings.json` – global: Plugin-Einstellungen, Programmpfade, Umgebung
- * - `~/.codeforge/lsp.json` – global: Sprachserver (Kommando, Umgebung, initializationOptions, settings, an/aus)
- * - `<projekt>/.codeforge/workspace.json` – Projekt: dieselben Abschnitte (`plugins`, `lsp`, `tools`), überschreiben global
+ * - `~/.codeforge/settings.json` – Benutzer: `editor`, `plugins`, `tools`, `lsp` (Sprachserver), `workbench`
+ * - `<projekt>/.codeforge/settings.json` – Workspace (wie `.vscode/settings.json`): dieselben Abschnitte, mit Vorrang;
+ *   bei einer Workspace-Datei (`*.cfm-workspace`, wie `.code-workspace`) deren Abschnitt `settings`
+ * - `<ordner>/.codeforge/settings.json` – Ordner-Ebene für Dateien darin
  *
- * Kommentare (`//`, `/* */`) und abschließende Kommas sind erlaubt (JSONC). Rangfolge der Plugin-Einstellungen:
- * Vorgabe < Plugin-Einstellungsseite < settings.json < workspace.json.
+ * Kommentare (`//`, `/* */`) und abschließende Kommas sind erlaubt (JSONC). Rangfolge:
+ * Vorgabe < Plugin-Einstellungsseite < Benutzer < Workspace < Ordner. Frühere `lsp.json`/`workspace.json` werden beim
+ * Lesen übernommen ([ConfigMigration]).
  */
 data class IdeConfig(
     /** Plugin-ID → Einstellungsschlüssel → Wert (wie `contributes.settings`). */
@@ -99,10 +101,8 @@ interface IdeConfigRepository {
     /** `~/.codeforge/settings.json`. */
     val settingsFile: String
 
-    /** `~/.codeforge/lsp.json`. */
-    val lspFile: String
 
-    /** `<projekt>/.codeforge/workspace.json` des geöffneten Projekts oder `null`. */
+    /** Workspace-Einstellungen: `*.cfm-workspace` oder `<projekt>/.codeforge/settings.json`; ohne Projekt `null`. */
     fun workspaceFile(): String?
 
     /** Legt [path] mit einer kommentierten Vorlage an, falls die Datei fehlt; liefert den Pfad. */
@@ -116,7 +116,7 @@ interface IdeConfigRepository {
 
     /**
      * Konfiguration für eine Datei oder einen Ordner [path] (Ordner-Ebene wie in VS Code): wie [config], zusätzlich
-     * überschrieben von jeder `.codeforge/workspace.json` in Unterordnern des Projekts zwischen Wurzel und [path]
+     * überschrieben von jeder `.codeforge/settings.json` in Unterordnern des Projekts zwischen Wurzel und [path]
      * (die nähere gewinnt). `null` oder ein Pfad außerhalb des Projekts liefern [config].
      */
     fun configFor(path: String?): IdeConfig = config.value
@@ -125,12 +125,19 @@ interface IdeConfigRepository {
 /** Liest settings.json, lsp.json und workspace.json (JSONC). */
 object IdeConfigParser {
     private const val ZED_LSP = "lsp"
+    private const val SETTINGS_KEY = "settings"
+    private const val FOLDERS_KEY = "folders"
     private val ZED_ROOT_KEYS = setOf(ZED_LSP, "languages", "file_types", "\$schema")
     private val TRAILING_COMMA = Regex(""",(\s*[}\]])""")
 
-    /** settings.json bzw. workspace.json: Abschnitte `plugins`, `lsp`, `tools`. */
+    /**
+     * settings.json (Benutzer, Workspace, Ordner) bzw. Workspace-Datei: Abschnitte `plugins`, `lsp`, `tools`, `editor`,
+     * `workbench`, `folders`. Eine Workspace-Datei darf die Einstellungen wie VS Code unter `settings` führen.
+     */
     fun parseSettings(text: String, source: String): IdeConfig {
-        val root = parseObject(text) ?: return IdeConfig(errors = listOf("$source: kein gültiges JSON-Objekt"))
+        val top = parseObject(text) ?: return IdeConfig(errors = listOf("$source: kein gültiges JSON-Objekt"))
+        val nested = (top[SETTINGS_KEY] as? JsonObject)?.takeIf { top.containsKey(FOLDERS_KEY) }
+        val root = nested?.let { JsonObject(top + it) } ?: top
         val tools = root["tools"] as? JsonObject
         return IdeConfig(
             plugins = (root["plugins"] as? JsonObject)?.mapNotNull { (id, v) ->
@@ -142,7 +149,7 @@ object IdeConfigParser {
             extraPath = strings(tools?.get("path")),
             editor = (root["editor"] as? JsonObject)?.mapNotNull { (k, v) -> scalar(v)?.let { k to it } }?.toMap().orEmpty(),
             workbench = WorkbenchLayout.parse(root["workbench"] as? JsonObject),
-            folders = strings(root["folders"]) + (root["folders"] as? JsonArray).orEmpty()
+            folders = strings(root[FOLDERS_KEY]) + (root[FOLDERS_KEY] as? JsonArray).orEmpty()
                 .mapNotNull { ((it as? JsonObject)?.get("path") as? JsonPrimitive)?.content },
         )
     }

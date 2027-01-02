@@ -70,7 +70,7 @@ class WorkspaceTrustViewModel @Inject constructor(
             _state.value = withContext(Dispatchers.IO) {
                 val session = sessions.sessionFor(rootPath) ?: return@withContext WorkspaceTrustState()
                 val texts = listOf(config.workspaceFile()) + session.folders.flatMap { f ->
-                    listOf(".codeforge/workspace.json", WorkspaceTasks.TASKS_FILE, WorkspaceTasks.LAUNCH_FILE).map { File(f.path, it).path }
+                    listOf(".codeforge/settings.json", ".codeforge/workspace.json", WorkspaceTasks.TASKS_FILE, WorkspaceTasks.LAUNCH_FILE).map { File(f.path, it).path }
                 }
                 val reasons = WorkspaceTrustPolicy.restrictedContent(texts.distinct().map { p -> p?.let(::File)?.takeIf { it.isFile }?.readText() })
                 val trusted = trust.isTrusted(session)

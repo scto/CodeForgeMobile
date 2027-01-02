@@ -3555,7 +3555,6 @@
     <string name="config_editor_invalid_message">Åbn den som JSON og ret fejlen; derefter vises indstillingerne her igen.</string>
     <string name="config_editor_empty">Ingen matchende indstillinger</string>
     <string name="config_editor_tab_settings">Indstillinger</string>
-    <string name="config_editor_tab_lsp">Sprogservere</string>
     <string name="config_editor_tab_workspace">Projekt</string>
     <string name="config_editor_group_editor">Editor</string>
     <string name="config_editor_group_tools">Programmer og miljø</string>

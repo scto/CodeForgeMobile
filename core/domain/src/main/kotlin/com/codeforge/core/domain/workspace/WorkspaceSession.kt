@@ -108,7 +108,7 @@ object CfmWorkspaceFile {
         val body = pretty.encodeToString(JsonArray.serializer(), foldersJson(folders, file)).prependIndent("  ").trimStart()
         return """
             |// CodeForgeMobile-Workspace: Ordner (der erste ist der Hauptordner), Einstellungen, Aufgaben, Start-Konfigurationen.
-            |// Einstellungen hier gelten für alle Ordner; <ordner>/.codeforge/workspace.json überschreibt sie je Ordner.
+            |// Einstellungen hier gelten für alle Ordner; <ordner>/.codeforge/settings.json überschreibt sie je Ordner.
             |{
             |  "folders": $body,
             |  "editor": {},

@@ -27,11 +27,11 @@ class ConfigSchemaTest {
 
     @Test
     fun `lsp schema has server leaves`() {
-        val defs = ConfigSchema.build(IdeConfigFileKind.LSP, input)
-        val format = defs.first { it.id == "lemminx/settings/xml/format/enabled" }
+        val defs = ConfigSchema.build(IdeConfigFileKind.SETTINGS, input)
+        val format = defs.first { it.id == "lsp/lemminx/settings/xml/format/enabled" }
         assertEquals(ConfigValueType.BOOLEAN, format.type)
         assertEquals("xml.format.enabled", format.localKey)
-        assertTrue(defs.any { it.id == "lemminx/enabled" })
+        assertTrue(defs.any { it.id == "lsp/lemminx/enabled" })
     }
 
     @Test

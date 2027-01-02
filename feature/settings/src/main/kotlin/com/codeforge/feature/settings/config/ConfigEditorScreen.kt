@@ -151,13 +151,11 @@ fun ConfigEditorScreen(
 private fun FileTabs(state: ConfigEditorUiState, onEvent: (ConfigEditorUiEvent) -> Unit) {
     val files = buildList {
         add(IdeConfigFileKind.SETTINGS)
-        add(IdeConfigFileKind.LSP)
         if (state.projectOpen) add(IdeConfigFileKind.WORKSPACE)
         if (state.folders.isNotEmpty()) add(IdeConfigFileKind.FOLDER)
     }
     val labels = mapOf(
         IdeConfigFileKind.SETTINGS to stringRes(R.string.config_editor_tab_settings),
-        IdeConfigFileKind.LSP to stringRes(R.string.config_editor_tab_lsp),
         IdeConfigFileKind.WORKSPACE to (state.workspaceName ?: stringRes(R.string.config_editor_tab_workspace)),
         IdeConfigFileKind.FOLDER to stringRes(R.string.config_editor_tab_folder),
     )

@@ -11,8 +11,11 @@ object WorkspaceFolders {
     /** Ordner mit den Workspace-Dateien. */
     const val DIR = ".codeforge"
 
-    /** Workspace-Datei (Projekt und Ordner-Ebene). */
-    const val FILE = "workspace.json"
+    /** Einstellungsdatei eines Ordners (wie `.vscode/settings.json` in VS Code). */
+    const val FILE = "settings.json"
+
+    /** Frühere Ordnerdatei; wird beim Lesen nach [FILE] übernommen. */
+    const val LEGACY_FILE = "workspace.json"
 
     /**
      * Zusätzliche Wurzelordner aus `folders` (relativ zu [projectRoot] oder absolut), bereinigt: nur vorhandene Ordner,
@@ -41,6 +44,6 @@ object WorkspaceFolders {
             .takeWhile { it != root && it.path.startsWith(root.path) }
             .toList()
             .asReversed()
-        return dirs.map { File(it, "$DIR/$FILE") }.filter { it.isFile }
+        return dirs.mapNotNull { d -> File(d, "$DIR/$FILE").takeIf { it.isFile } ?: File(d, "$DIR/$LEGACY_FILE").takeIf { it.isFile } }
     }
 }

@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonElement
 data class RawMember(val key: String, val value: String, val comment: String? = null)
 
 /** Bearbeitet JSONC-Text an Ort und Stelle; ungültiger Text bleibt unverändert (Rückgabe `null`). */
+@Suppress("TooManyFunctions")
 object JsoncEdit {
 
     /** Ein Objekt im Text: Position der Klammern und seine Mitglieder in Reihenfolge. */
@@ -72,6 +73,21 @@ object JsoncEdit {
                     prepared.substring(member.valueEnd)
             else -> insertMembers(prepared, parent, listOf(memberText(path.last(), value)), header = null, footer = null)
         }
+    }
+
+    /**
+     * Fügt fertigen JSONC-Text [raw] (Mitglieder samt Kommentaren, je mit Komma) am Ende des Objekts unter [path] ein;
+     * fehlende Objekte werden angelegt. Leerer Text ändert nichts. `null` bei ungültigem Text.
+     */
+    fun insertRaw(text: String, path: List<String>, raw: String): String? {
+        val prepared = ensureObject(text, path) ?: return null
+        val obj = objectAt(prepared, path) ?: return null
+        val lines = raw.trim('\n').lines()
+        if (lines.all { it.isBlank() }) return prepared
+        val cut = lines.filter { it.isNotBlank() }.minOf { l -> l.length - l.trimStart().length }
+        val body = lines.joinToString("\n") { if (it.isBlank()) "" else it.substring(cut) }.trimEnd()
+        val withComma = if (body.endsWith(",") || body.lines().last().trimStart().startsWith("//")) body else "$body,"
+        return insertMembers(prepared, obj, listOf(withComma), header = null, footer = null)
     }
 
     /** Entfernt das Mitglied unter [path] samt Komma; fehlt es, bleibt der Text gleich. `null` bei ungültigem Text. */

@@ -22,7 +22,7 @@ flowchart LR
 ## 2. Projects
 
 - **New project:** wizard with template groups (Compose, Views, multi-module, Kotlin/JVM, Flutter, plugin projects); more templates come as store plugins. `git init` runs on creation.
-- **Workspaces:** several folders in one `.cfm-workspace` file (start screen → New workspace / Open workspace); settings, tasks and launch configurations apply to all folders, `.codeforge/workspace.json` per folder.
+- **Workspaces:** several folders in one `.cfm-workspace` file (start screen → New workspace / Open workspace); settings, tasks and launch configurations apply to all folders, `.codeforge/settings.json` per folder.
 - **Import:** via the file picker (SAF); the project is copied once into a local folder.
 - **Git clone:** clone a repository by URL.
 - Default folder: `/storage/emulated/0/CodeForgeMobileProjects/`. IDE data (logs, crash reports, workspace) lives in `.cfm/` inside the project.
@@ -38,7 +38,7 @@ flowchart LR
 
 ### Language servers (LSP)
 
-Completion, hover, signature help, diagnostics, quick fixes, multi-file rename (with preview and undo), outline, definition, references, call hierarchy, inlay hints and folding come from language servers installed as **plugins** from the store – easiest through a language suite (e.g. Kotlin, Java, XML, Python, Dart). The app installs the required programs (e.g. `clang`, `taplo`, npm/pip packages) itself. Which server handles which feature is set per language under Settings → Language servers; `~/.codeforge/lsp.json` and `workspace.json` override it.
+Completion, hover, signature help, diagnostics, quick fixes, multi-file rename (with preview and undo), outline, definition, references, call hierarchy, inlay hints and folding come from language servers installed as **plugins** from the store – easiest through a language suite (e.g. Kotlin, Java, XML, Python, Dart). The app installs the required programs (e.g. `clang`, `taplo`, npm/pip packages) itself. Which server handles which feature is set per language under Settings → Language servers; the `lsp` section of `~/.codeforge/settings.json` (user) and `<project>/.codeforge/settings.json` (workspace) overrides it – one settings.json per level, as in VS Code.
 
 If a server does not run, check Logcat with the tag `CF-LSP` (start, stderr, exit code).
 

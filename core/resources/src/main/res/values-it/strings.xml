@@ -3529,7 +3529,6 @@
     <string name="config_editor_invalid_message">Aprilo come JSON e correggi l’errore; poi le impostazioni ricompaiono qui.</string>
     <string name="config_editor_empty">Nessuna impostazione corrispondente</string>
     <string name="config_editor_tab_settings">Impostazioni</string>
-    <string name="config_editor_tab_lsp">Server di linguaggio</string>
     <string name="config_editor_tab_workspace">Progetto</string>
     <string name="config_editor_group_editor">Editor</string>
     <string name="config_editor_group_tools">Programmi e ambiente</string>

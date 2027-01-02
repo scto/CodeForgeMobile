@@ -28,7 +28,7 @@ import javax.inject.Provider
 import javax.inject.Singleton
 
 /**
- * Hält settings.json, lsp.json und die workspace.json des geöffneten Projekts im Einklang mit den installierten
+ * Hält die Benutzer-settings.json und die Workspace-settings.json des geöffneten Projekts im Einklang mit den installierten
  * Sprach-Suites: Wird eine Suite installiert (oder ein Projekt geöffnet), bekommen die Dateien ihre markierten Einträge
  * (Regeln: [SuiteConfigEntries]); wird sie deinstalliert, verschwinden die Blöcke wieder. Ungültige Dateien bleiben
  * unberührt.
@@ -73,7 +73,6 @@ class SuiteConfigSync @Inject constructor(
         withContext(Dispatchers.IO) {
             lock.withLock {
                 syncFile(config.ensureFile(config.settingsFile), IdeConfigFileKind.SETTINGS, sources, installed)
-                syncFile(config.ensureFile(config.lspFile), IdeConfigFileKind.LSP, sources, installed)
                 if (projectRoot != null) {
                     config.workspaceFile()?.let { syncFile(config.ensureFile(it), IdeConfigFileKind.WORKSPACE, sources, installed) }
                 }

@@ -3695,7 +3695,6 @@
     <string name="config_editor_invalid_message">Als JSON öffnen und den Fehler beheben; danach erscheinen die Einstellungen wieder hier.</string>
     <string name="config_editor_empty">Keine passenden Einstellungen</string>
     <string name="config_editor_tab_settings">Einstellungen</string>
-    <string name="config_editor_tab_lsp">Sprachserver</string>
     <string name="config_editor_tab_workspace">Projekt</string>
     <string name="config_editor_group_editor">Editor</string>
     <string name="config_editor_group_tools">Programme und Umgebung</string>

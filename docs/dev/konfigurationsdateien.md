@@ -1,23 +1,38 @@
-# Konfigurationsdateien (settings.json, lsp.json, workspace.json)
+# Konfigurationsdateien (settings.json wie in VS Code)
 
-CodeForgeMobile liest – wie VS Code und Zed – Einstellungen auch aus Textdateien. Kommentare (`//`, `/* */`) und
+CodeForgeMobile liest Einstellungen wie VS Code aus **einer `settings.json` je Ebene**. Kommentare (`//`, `/* */`) und
 abschließende Kommas sind erlaubt. Gespeicherte Änderungen wirken nach etwa zwei Sekunden, ohne Neustart.
 
-| Datei | Ort | Inhalt |
+| Ebene | Datei | VS Code |
 |---|---|---|
-| `settings.json` | `~/.codeforge/settings.json` | `plugins`, `tools`, `editor` (global) |
-| `lsp.json` | `~/.codeforge/lsp.json` | Sprachserver (global) |
-| `workspace.json` | `<projekt>/.codeforge/workspace.json` | `plugins`, `lsp`, `tools`, `editor` – nur für dieses Projekt, mit Vorrang |
+| Benutzer | `~/.codeforge/settings.json` | User `settings.json` |
+| Workspace | `<projekt>/.codeforge/settings.json` bzw. Workspace-Datei `*.cfm-workspace` (Abschnitt `settings` oder oberste Ebene) | `.vscode/settings.json` bzw. `.code-workspace` |
+| Ordner | `<ordner>/.codeforge/settings.json` (für Dateien darin) | Ordner-Einstellungen im Multi-Root-Workspace |
 
-`~` ist das Home der Terminal-Umgebung (`/data/data/com.codeforge.app/files/home`).
+Alle Ebenen kennen dieselben Abschnitte: `editor`, `plugins`, `tools`, `lsp` (Sprachserver), `workbench`, dazu auf
+Workspace-Ebene `folders`. `~` ist das Home der Terminal-Umgebung (`/data/data/com.codeforge.app/files/home`).
 
-**Befehlspalette** (Kategorie „Konfiguration“): settings.json / lsp.json / workspace.json öffnen (legt sie mit einer
-kommentierten Vorlage an), neu laden, wirksame Werte anzeigen, VS-Code-settings.json übernehmen.
+**Übernahme der früheren Dateien:** Eine vorhandene `~/.codeforge/lsp.json` wird beim Start als Abschnitt `lsp` in die
+Benutzer-`settings.json` übernommen (Kommentare und Suite-Blöcke bleiben), `<ordner>/.codeforge/workspace.json` wird zu
+`<ordner>/.codeforge/settings.json` (oder hineingeführt, wenn es sie schon gibt). Die alten Dateien bleiben als
+`*.migriert.bak` liegen.
+
+**Befehlspalette** (Kategorie „Einstellungen“, wie „Preferences: …“ in VS Code):
+
+| Befehl | ID |
+|---|---|
+| Einstellungen öffnen (grafisch: Benutzer, Workspace, Ordner) | `cfm.config.edit` |
+| Einstellungen: Benutzereinstellungen öffnen (JSON) | `cfm.config.openSettings` |
+| Einstellungen: Workspace-Einstellungen öffnen (JSON) | `cfm.config.openWorkspace` |
+| Einstellungen: Ordner-Einstellungen öffnen (JSON) | `cfm.workspace.folder.settings` |
+| Einstellungen: Sprachserver bearbeiten (settings.json → lsp) | `cfm.config.openLsp` |
+| Einstellungen: neu laden / wirksame Werte anzeigen | `cfm.config.reload` / `cfm.config.show` |
+| Einstellungen: VS-Code-settings.json übernehmen | `cfm.config.importVsCode` |
 
 ## Rangfolge
 
-Plugin-Einstellungen: Vorgabe des Plugins < Einstellungsseite des Plugins < `settings.json` < `workspace.json`.
-Sprachserver: Manifest des Plugins < Einstellungen der App (an/aus, JVM-Optionen) < `lsp.json` < `workspace.json → lsp`.
+Vorgabe < Einstellungsseite (Plugin bzw. App) < Benutzer < Workspace < Ordner. Sprachserver: Manifest des Plugins <
+Einstellungen der App (an/aus, JVM-Optionen) < `lsp` der Benutzer-, Workspace- und Ordner-`settings.json`.
 
 ## settings.json
 
@@ -58,14 +73,16 @@ Wie in Android Studio zeigt der Editor Typ- und Parameterhinweise des Sprachserv
 Antippen eines Hinweises zeigt Tooltip und Ziel (Antippen der Karte springt zur Definition); bringt der Hinweis
 Änderungen mit, übernimmt „Einfügen“ sie. Ein Tipp auf einen Ressourcenverweis zeigt den Wert in allen Sprachen.
 Server-Vorgaben: Kotlin (Typen, Parameter, Ketten an), Java/jdtls (Parameternamen bei Literalen); änderbar in
-`lsp.json` bzw. `workspace.json → lsp`.
+`lsp` der Benutzer- bzw. Workspace-settings.json.
 
-## lsp.json
+## Sprachserver (`lsp`)
 
-Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clangd`) oder Plugin-ID.
+Abschnitt `lsp` einer settings.json (früher eigene `lsp.json`). Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clangd`) oder Plugin-ID.
 
 ```jsonc
+// ~/.codeforge/settings.json
 {
+  "lsp": {
   "rust-analyzer": {
     "enabled": true,
     "command": ["rust-analyzer"],
@@ -75,6 +92,7 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
     "settings": { "rust-analyzer": { "check": { "command": "clippy" } } }
   },
   "jdtls": { "settings": { "java": { "format": { "enabled": false } } } }
+  }
 }
 ```
 
@@ -83,23 +101,23 @@ Schlüssel = Server-ID (z. B. `rust-analyzer`, `jdtls`, `pyright`, `dart`, `clan
 - `initializationOptions` geht mit `initialize` an den Server.
 - `enabled: false` startet den Server nicht.
 - Zed-Schreibweise wird ebenfalls gelesen: `binary: { "path", "arguments", "env" }` und `initialization_options`.
-  Eine ganze Zed-`settings.json` (`languages` + `lsp`) kann als lsp.json dienen; dann zählt nur ihr Abschnitt `lsp`.
+  Beim Übernehmen einer früheren lsp.json im Zed-Format (`languages` + `lsp`) zählt nur ihr Abschnitt `lsp`.
 
 ### Beispiel: kmp-lsp (Kotlin/Java/Swift)
 
 Die Zed-Vorlage des Autors (`docs/dev/kmp-lsp-zed-settings.json`) entspricht in CodeForge:
 
 ```jsonc
-// ~/.codeforge/lsp.json
+// ~/.codeforge/settings.json
 {
-  "kmp-lsp": {
+  "lsp": { "kmp-lsp": {
     // "command" weglassen: das Plugin kennt den Pfad ($PREFIX/opt/plugin-deps/kmp-lsp/kmp-lsp).
     "args": ["--stdio"],                       // optional, stdio ist Standard
     "env": { "JDK_JAVA_OPTIONS": "-Xmx768m" },  // für den JAR-Indexer (Bibliotheken)
     "initializationOptions": {
       "indexingOptions": { "ignorePatterns": ["build/**"], "jarPaths": [] }
     }
-  }
+  } }
 }
 ```
 
@@ -119,7 +137,7 @@ Die Zed-Vorlage des Autors (`docs/dev/kmp-lsp-zed-settings.json`) entspricht in 
 
 #### Fähigkeiten von kmp-lsp (Build `termux-8`, Plugin 1.2.0 / Kotlin Suite 1.6.6)
 
-Für die Fähigkeiten braucht es **keine Einträge** in lsp.json oder settings.json: kmp-lsp meldet sie beim Start, die
+Für die Fähigkeiten braucht es **keine Einträge** in der settings.json: kmp-lsp meldet sie beim Start, die
 App nutzt alles, was gemeldet wird. Abschalten lässt sich jede Fähigkeit unter Einstellungen → Sprachserver →
 kmp-lsp → Fähigkeiten (bzw. in den Einstellungen der Kotlin Suite), Inlay-Arten über `editor` → `inlayHints.*`.
 
@@ -139,9 +157,9 @@ kmp-lsp → Fähigkeiten (bzw. in den Einstellungen der Kotlin Suite), Inlay-Art
 Optionale Einstellungen:
 
 ```jsonc
-// ~/.codeforge/lsp.json
+// ~/.codeforge/settings.json
 {
-  "kmp-lsp": {
+  "lsp": { "kmp-lsp": {
     "env": {
       "JDK_JAVA_OPTIONS": "-Xmx768m",
       // Formatieren über den Server statt über den Formatierer der Kotlin Suite (gleiches ktfmt):
@@ -151,7 +169,7 @@ Optionale Einstellungen:
       "indexingOptions": {
         "ignorePatterns": ["build/**"],   // gitignore-Globs
         "jarPaths": [],                   // JARs/AARs ohne Gradle-Cache, z. B. "<WORKSPACE>/build/libs"
-        "sourcePaths": []                 // eigene Quellen/Stubs (leer = ignoriert; abschalten nur über <projekt>/workspace.json)
+        "sourcePaths": []                 // eigene Quellen/Stubs (leer = ignoriert)
       }
     }
   }
@@ -160,7 +178,7 @@ Optionale Einstellungen:
 
 **Speicher auf dem Telefon:** kmp-lsp liest die `*-sources.jar` aus dem Gradle-Cache (`GRADLE_USER_HOME` der App,
 `~/.gradle`). Bei vielen Projekten kostet das viel RAM. Begrenzen lässt sich das mit `sourceJarPatterns` – diesen
-Schlüssel liest kmp-lsp nur aus **`workspace.json` im Projektordner selbst** (nicht aus `.codeforge/workspace.json`):
+Schlüssel liest kmp-lsp nur aus **`workspace.json` im Projektordner selbst** (nicht aus `.codeforge/settings.json`):
 
 ```json
 { "sourceJarPatterns": ["androidx.compose", "org.jetbrains.kotlinx"] }
@@ -170,7 +188,7 @@ Prüfen, was gefunden wird: Befehlspalette → „Kotlin: Quellwurzeln prüfen (
 <Projekt>`); entpacken für offline: „Kotlin: Bibliotheksquellen entpacken“ (`kmp-lsp extract-sources --gradle-home
 "$GRADLE_USER_HOME"`, mit Probelauf). Terminal-Befehle von Plugins kennen dafür `${projectRoot}`.
 
-**Umgebungsvariablen von kmp-lsp** (in `lsp.json`/`workspace.json` → `lsp["kmp-lsp"].env`; ANDROID_HOME,
+**Umgebungsvariablen von kmp-lsp** (in `settings.json` → `lsp["kmp-lsp"].env`; ANDROID_HOME,
 ANDROID_SDK_ROOT, JAVA_HOME, GRADLE_USER_HOME und HOME setzt die App selbst):
 
 | Variable | Wirkung |
@@ -192,9 +210,9 @@ für neue Shells wieder.
 ## Workspace-Datei (`*.cfm-workspace`)
 
 Eigener Workspace mit mehreren gleichrangigen Ordnern (Startseite → „Neuer Workspace“ / „Workspace öffnen“, Palette
-„Workspace: speichern unter …“ / „Workspace-Datei öffnen“). Aufbau wie `workspace.json`, dazu `folders` (alle
+„Workspace: speichern unter …“ / „Workspace-Datei öffnen“). Aufbau wie `.code-workspace` in VS Code: Einstellungen unter `settings` (oder wie bisher auf oberster Ebene), dazu `folders` (alle
 Ordner, der erste ist der Hauptordner; relativ zur Datei), `tasks` und `launch`. Ist eine Workspace-Datei geöffnet,
-ist sie die Workspace-Ebene, und `<wurzelordner>/.codeforge/workspace.json` wird zur Ordner-Ebene. Vorgabeordner:
+ist sie die Workspace-Ebene, und `<wurzelordner>/.codeforge/settings.json` wird zur Ordner-Ebene. Vorgabeordner:
 `~/.codeforge/workspaces/`. Ausführlich: `docs/dev/workspace-konzept.md` Abschnitt 7.
 
 ## Aufgaben und Start-Konfigurationen (`tasks.json`, `launch.json`)
@@ -207,14 +225,14 @@ ist sie die Workspace-Ebene, und `<wurzelordner>/.codeforge/workspace.json` wird
 { "configurations": [ { "name": "App installieren", "type": "gradle", "task": ":app:installDebug", "preLaunchTask": "Debug-APK bauen" } ] }
 ```
 
-Dasselbe als `tasks`/`launch` direkt in der Workspace-Datei bzw. in `workspace.json`. `gradle` läuft im Build-Panel des
+Dasselbe als `tasks`/`launch` direkt in der Workspace-Datei bzw. in der Workspace-`settings.json`. `gradle` läuft im Build-Panel des
 Hauptordners, `shell` im Terminal. Palette: „Aufgabe ausführen“, „Standard-Build-Aufgabe“, „Standard-Test-Aufgabe“,
 „Aufgaben konfigurieren“, „Start-Konfiguration ausführen“, „Start-Konfigurationen bearbeiten“.
 
 ## Workspace: Ordner, Ordner-Einstellungen, Profile
 
 ```jsonc
-// <projekt>/.codeforge/workspace.json
+// <projekt>/.codeforge/settings.json
 {
   "folders": ["../shared-lib", "/storage/emulated/0/Projekte/gemeinsam"]
 }
@@ -222,12 +240,12 @@ Hauptordners, `shell` im Terminal. Palette: „Aufgabe ausführen“, „Standar
 
 - `folders`: weitere Wurzelordner (Multi-Root wie in VS Code). Sie stehen im Dateibaum unter dem Projekt und gehen
   als `workspaceFolders` an die Sprachserver. Palette: „Workspace: Ordner hinzufügen / entfernen / anzeigen“.
-- Ordner-Einstellungen: `<ordner>/.codeforge/workspace.json` innerhalb des Projekts gilt für Dateien in diesem Ordner
+- Ordner-Einstellungen: `<ordner>/.codeforge/settings.json` innerhalb des Projekts gilt für Dateien in diesem Ordner
   und hat Vorrang vor der Projektdatei (die nähere gewinnt). Gleiche Abschnitte (`plugins`, `lsp`, `tools`, `editor`).
   Palette: „Workspace: Ordner-Einstellungen öffnen“ (legt die Datei mit Vorlage an). Wirkt auf Sprachserver,
   Werkzeugläufe (nach Arbeitsordner) und Inlay-Hinweise; die Editor-Darstellung bleibt global.
 - VS Code: „Workspace: VS-Code-Workspace übernehmen“ liest eine `.code-workspace` (aktive Datei, Pfad oder erste im
-  Projekt) und überträgt `folders` und `settings` in die workspace.json (vorher `.bak`).
+  Projekt) und überträgt `folders` und `settings` in die Workspace-settings.json (vorher `.bak`).
 - Profile: `<projekt>/.codeforge/profiles.json` speichert je Name offene Dateien, aktive Datei, Werkbank und die
   sichtbare Ansicht der Seitenleiste.
   Im Arbeitsbereich: Tipp auf den Projektnamen (▾). In der Palette: „Workspace: Profil speichern“ hält den aktuellen Stand fest, „Profil wechseln“ stellt ihn wieder her (offene
@@ -235,7 +253,7 @@ Hauptordners, `shell` im Terminal. Palette: „Aufgabe ausführen“, „Standar
 
 ## workbench (Layout der Rail)
 
-Abschnitt `workbench` in `settings.json` (global) oder `workspace.json` (nur dieses Projekt). Nicht gesetzte Felder
+Abschnitt `workbench` in der Benutzer-`settings.json` oder der Workspace-`settings.json` (nur dieses Projekt). Nicht gesetzte Felder
 erben von der globalen Datei; so kann ein Projekt z. B. nur die Reihenfolge ändern.
 
 ```jsonc
@@ -271,7 +289,7 @@ Die Plugins-Seitenleiste zeigt fehlende Empfehlungen unter „Empfohlen für die
 
 Befehl „Konfiguration: VS-Code-settings.json übernehmen“. Quelle: die gerade offene `settings.json`, sonst
 `.vscode/settings.json` im Projekt, sonst `Download/settings.json`. Sprachserver-Schlüssel (`rust-analyzer.*`,
-`java.*`, `python.*`, `yaml.*`, `gopls`, `dart.*`, `clangd.*`, …) landen in `lsp.json`, Pfade (`java.jdt.ls.java.home`,
+`java.*`, `python.*`, `yaml.*`, `gopls`, `dart.*`, `clangd.*`, …) landen unter `lsp` derselben settings.json, Pfade (`java.jdt.ls.java.home`,
 `dart.flutterSdkPath`, `rust-analyzer.server.path`, `clangd.path`) in `tools`, Editor-Werte in `editor`; alles andere
 unverändert unter `vscode`. Die bisherigen Dateien werden als `.bak` gesichert.
 

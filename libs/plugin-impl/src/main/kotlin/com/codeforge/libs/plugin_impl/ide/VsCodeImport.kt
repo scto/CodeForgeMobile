@@ -1,10 +1,11 @@
 // Modul: :libs:plugin-impl
 package com.codeforge.libs.plugin_impl.ide
 
+import com.codeforge.core.domain.config.ConfigMigration
 import com.codeforge.core.domain.config.VsCodeMigration
 import java.io.File
 
-/** Übernahme einer VS-Code-`settings.json` in `~/.codeforge/settings.json` und `lsp.json` (mit Sicherung `.bak`). */
+/** Übernahme einer VS-Code-`settings.json` in `~/.codeforge/settings.json` (Sprachserver unter `lsp`, Sicherung `.bak`). */
 internal object VsCodeImport {
     private const val NAME = "settings.json"
     private const val MAX_LISTED = 12
@@ -21,17 +22,13 @@ internal object VsCodeImport {
     ).firstOrNull { f -> f.isFile && own.none { File(it).canonicalPath == f.canonicalPath } }
 
     /** Führt die Übernahme aus und liefert einen kurzen Bericht. */
-    fun run(source: File, settings: File, lsp: File): String {
-        val result = VsCodeMigration.migrate(
-            source.readText(),
-            settings.takeIf { it.isFile }?.readText().orEmpty(),
-            lsp.takeIf { it.isFile }?.readText().orEmpty(),
-        )
-        listOf(settings to result.settingsJson, lsp to result.lspJson).forEach { (file, text) ->
-            file.parentFile?.mkdirs()
-            if (file.isFile) file.copyTo(File(file.path + ".bak"), overwrite = true)
-            file.writeText(text)
-        }
+    fun run(source: File, settings: File): String {
+        val result = VsCodeMigration.migrate(source.readText(), settings.takeIf { it.isFile }?.readText().orEmpty(), "")
+        // Sprachserver gehören wie in VS Code in dieselbe settings.json (Abschnitt `lsp`).
+        val merged = ConfigMigration.mergeLsp(result.settingsJson, result.lspJson) ?: result.settingsJson
+        settings.parentFile?.mkdirs()
+        if (settings.isFile) settings.copyTo(File(settings.path + ".bak"), overwrite = true)
+        settings.writeText(merged)
         val unmapped = result.unmapped.take(MAX_LISTED).joinToString().let {
             if (result.unmapped.size > MAX_LISTED) "$it, …" else it
         }

@@ -144,7 +144,9 @@ class WorkspaceSessionStore internal constructor(private val home: File) : Works
     }
 
     private fun extraFolders(root: String): List<WorkspaceFolderRef> {
-        val text = runCatching { File(root, WORKSPACE_JSON).takeIf { it.isFile }?.readText() }.getOrNull() ?: return emptyList()
+        // settings.json des Projekts; vor der Übernahme noch die frühere workspace.json.
+        val file = listOf(WORKSPACE_JSON, LEGACY_JSON).map { File(root, it) }.firstOrNull { it.isFile }
+        val text = runCatching { file?.readText() }.getOrNull() ?: return emptyList()
         val folders = IdeConfigParser.parseSettings(text, root).folders
         return WorkspaceFolders.resolve(root, folders).map { WorkspaceFolderRef(it.path) }
     }
@@ -169,5 +171,6 @@ class WorkspaceSessionStore internal constructor(private val home: File) : Works
         const val NO_WORKSPACE = "Kein Workspace geöffnet"
         const val HASH_LENGTH = 16
         val WORKSPACE_JSON = "${WorkspaceFolders.DIR}/${WorkspaceFolders.FILE}"
+        val LEGACY_JSON = "${WorkspaceFolders.DIR}/${WorkspaceFolders.LEGACY_FILE}"
     }
 }

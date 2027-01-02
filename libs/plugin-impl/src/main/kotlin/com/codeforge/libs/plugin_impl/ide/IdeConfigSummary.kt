@@ -18,7 +18,7 @@ internal object IdeConfigSummary {
         line("Ordner", c.folders),
     ).filter { it.isNotEmpty() }.plus(c.errors)
         .joinToString("\n")
-        .ifBlank { "Keine Einträge in settings.json, lsp.json oder workspace.json." }
+        .ifBlank { "Keine Einträge in den settings.json (Benutzer, Workspace, Ordner)." }
 
     private fun line(label: String, values: List<String>) = if (values.isEmpty()) "" else "$label: " + values.joinToString()
 }

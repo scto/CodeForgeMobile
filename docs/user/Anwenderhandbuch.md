@@ -22,7 +22,7 @@ flowchart LR
 ## 2. Projekte
 
 - **Neues Projekt:** Projekt-Assistent mit Vorlagengruppen (Compose, Views, Multi-Modul, Kotlin/JVM, Flutter, Plugin-Projekte); weitere Vorlagen kommen als Plugins aus dem Store. Beim Anlegen wird `git init` ausgeführt.
-- **Workspaces:** mehrere Ordner in einer `.cfm-workspace`-Datei (Start → Neuer Workspace / Workspace öffnen); Einstellungen, Aufgaben und Start-Konfigurationen gelten für alle Ordner, `.codeforge/workspace.json` je Ordner.
+- **Workspaces:** mehrere Ordner in einer `.cfm-workspace`-Datei (Start → Neuer Workspace / Workspace öffnen); Einstellungen, Aufgaben und Start-Konfigurationen gelten für alle Ordner, `.codeforge/settings.json` je Ordner.
 - **Importieren:** per Dateiauswahl (SAF); das Projekt wird einmalig in einen lokalen Ordner kopiert.
 - **Git-Clone:** Repository per URL klonen.
 - Standardordner: `/storage/emulated/0/CodeForgeMobileProjects/`. IDE-Daten (Logs, Absturzberichte, Arbeitsbereich) liegen in `.cfm/` im Projekt.
@@ -38,7 +38,7 @@ flowchart LR
 
 ### Sprachserver (LSP)
 
-Für Vervollständigung, Hover, Signaturhilfe, Diagnose, Quick-Fixes, Umbenennen (mehrere Dateien, mit Vorschau und Undo), Gliederung, Definition, Referenzen, Aufrufhierarchie, Inlay-Hinweise und Faltung werden Sprachserver als **Plugins** aus dem Store eingebunden – am einfachsten über eine Sprach-Suite (z. B. Kotlin, Java, XML, Python, Dart). Die nötigen Programme (z. B. `clang`, `taplo`, npm-/pip-Pakete) installiert die App selbst. Welcher Server welche Funktion übernimmt, stellst du je Sprache unter Einstellungen → Sprachserver ein; `~/.codeforge/lsp.json` und `workspace.json` überschreiben das ([Konfigurationsdateien](../dev/konfigurationsdateien.md)).
+Für Vervollständigung, Hover, Signaturhilfe, Diagnose, Quick-Fixes, Umbenennen (mehrere Dateien, mit Vorschau und Undo), Gliederung, Definition, Referenzen, Aufrufhierarchie, Inlay-Hinweise und Faltung werden Sprachserver als **Plugins** aus dem Store eingebunden – am einfachsten über eine Sprach-Suite (z. B. Kotlin, Java, XML, Python, Dart). Die nötigen Programme (z. B. `clang`, `taplo`, npm-/pip-Pakete) installiert die App selbst. Welcher Server welche Funktion übernimmt, stellst du je Sprache unter Einstellungen → Sprachserver ein; der Abschnitt `lsp` in `~/.codeforge/settings.json` (Benutzer) bzw. `<projekt>/.codeforge/settings.json` (Workspace) überschreibt das – wie in VS Code eine settings.json je Ebene ([Konfigurationsdateien](../dev/konfigurationsdateien.md)).
 
 Läuft ein Server nicht, hilft das Logcat mit dem Tag `CF-LSP` (Start, stderr, Exit-Code).
 

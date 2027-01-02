@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
 /**
  * Workspace-Befehle (`cfm.workspace.*`) wie in VS Code: Profile (offene Dateien + Werkbank je Projekt speichern und
  * wechseln), zusätzliche Wurzelordner (Multi-Root, `workspace.json → folders`) und Ordner-Einstellungen
- * (`<ordner>/.codeforge/workspace.json`).
+ * (`<ordner>/.codeforge/settings.json`).
  */
 internal class WorkspaceCommands(
     private val host: IdeHost,
@@ -50,7 +50,7 @@ internal class WorkspaceCommands(
         add(info("cfm.workspace.folder.remove", "Workspace: Ordner entfernen", path)) { a -> removeFolder(a[PATH]) }
         add(info("cfm.workspace.folder.list", "Workspace: Ordner anzeigen")) { listFolders() }
         add(
-            info("cfm.workspace.folder.settings", "Workspace: Ordner-Einstellungen öffnen (workspace.json im Ordner)", mapOf(PATH to "Ordner (leer = Ordner der aktiven Datei)")),
+            info("cfm.workspace.folder.settings", "Einstellungen: Ordner-Einstellungen öffnen (JSON)", mapOf(PATH to "Ordner (leer = Ordner der aktiven Datei)")),
         ) { a -> openFolderSettings(a[PATH]) }
         add(info("cfm.workspace.trust", "Workspace: vertrauen (Aufgaben, Werkzeugpfade, Sprachserver-Kommandos erlauben)")) {
             setTrust(true)
@@ -209,7 +209,7 @@ internal class WorkspaceCommands(
         val path = config.ensureFile(config.workspaceFile() ?: throw IOException(NO_PROJECT))
         withContext(Dispatchers.IO) {
             val f = File(path)
-            val updated = change(f.readText()) ?: throw IOException("workspace.json ist kein gültiges JSON")
+            val updated = change(f.readText()) ?: throw IOException("settings.json des Workspace ist kein gültiges JSON")
             f.writeText(updated)
         }
         config.reload()

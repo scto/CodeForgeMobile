@@ -3537,7 +3537,6 @@
     <string name="config_editor_invalid_message">以 JSON 打开并修复错误；之后设置会重新显示在这里。</string>
     <string name="config_editor_empty">没有匹配的设置</string>
     <string name="config_editor_tab_settings">设置</string>
-    <string name="config_editor_tab_lsp">语言服务器</string>
     <string name="config_editor_tab_workspace">项目</string>
     <string name="config_editor_group_editor">编辑器</string>
     <string name="config_editor_group_tools">程序与环境</string>

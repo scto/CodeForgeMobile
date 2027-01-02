@@ -97,7 +97,6 @@ class ConfigEditorViewModel @Inject constructor(
 
     private fun pathOf(kind: IdeConfigFileKind): String? = when (kind) {
         IdeConfigFileKind.SETTINGS -> config.settingsFile
-        IdeConfigFileKind.LSP -> config.lspFile
         IdeConfigFileKind.WORKSPACE -> config.workspaceFile()
         IdeConfigFileKind.FOLDER -> _uiState.value.folder?.let { File(it, FOLDER_FILE).path }
     }
@@ -148,7 +147,6 @@ class ConfigEditorViewModel @Inject constructor(
     private fun openJson() = viewModelScope.launch {
         val id = when (_uiState.value.file) {
             IdeConfigFileKind.SETTINGS -> "cfm.config.openSettings"
-            IdeConfigFileKind.LSP -> "cfm.config.openLsp"
             IdeConfigFileKind.WORKSPACE -> "cfm.config.openWorkspace"
             IdeConfigFileKind.FOLDER -> "cfm.workspace.folder.settings"
         }
@@ -165,7 +163,7 @@ class ConfigEditorViewModel @Inject constructor(
     )
 
     private companion object {
-        const val FOLDER_FILE = ".codeforge/workspace.json"
+        const val FOLDER_FILE = ".codeforge/settings.json"
         const val INVALID_MESSAGE = "Die Datei ist kein gültiges JSON – bitte als JSON öffnen und korrigieren."
     }
 }
