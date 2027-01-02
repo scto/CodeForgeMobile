@@ -25,6 +25,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Behoben / Fixed
 - **Decompiler: „JadxSecurity$SecureDBFHolder“** – JADX setzt Xerces-Schalter, die Android nicht kennt; die XML-Fabrik scheiterte beim Laden. Das Plugin (1.0.1) nutzt eine Fabrik, die nur unterstützte Schalter setzt. / Decompiler: “JadxSecurity$SecureDBFHolder” – JADX sets Xerces features unknown to Android, so the XML factory failed to load. The plugin (1.0.1) uses a factory that only sets supported features.
+- **CI: Kern-Tests schlugen fehl** – Ein Rest des Store-Publishings (`plugins/tools/src/com.codeforge.plugin.all-plugins`) war mit eingecheckt; der Ordner ist entfernt. / CI: core tests failed – a leftover of store publishing (`plugins/tools/src/com.codeforge.plugin.all-plugins`) had been committed; the folder is removed.
 - **APK-Analyse: Signatur-Karte unlesbar** – Fester hellgrüner Hintergrund mit heller Schrift im Dunkelmodus; die Karte nutzt jetzt die Theme-Fläche mit Status-Tönung. / APK analysis: signature card unreadable – a fixed light green background with light text in dark mode; the card now uses the theme surface with a status tint.
 
 ## [3.16.4] - 2027-01-02
