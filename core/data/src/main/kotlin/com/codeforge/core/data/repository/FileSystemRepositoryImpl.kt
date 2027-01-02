@@ -20,6 +20,13 @@ class FileSystemRepositoryImpl @Inject constructor() : FileSystemRepository {
         runCatching {
             val file = File(path)
             if (!file.isFile) error(Res.string(R.string.data_datei_nicht_gefunden, path))
+            // Große oder binäre Dateien nicht als Text laden: ein String braucht doppelt so viel Speicher wie die Datei,
+            // der Editor hält weitere Kopien (Undo, Sprachserver) – eine 60-MB-Datei sprengte den App-Heap (256 MB).
+            val size = file.length()
+            if (size > TextFileLimits.MAX_TEXT_BYTES) {
+                error(Res.string(R.string.data_datei_zu_gross, TextFileLimits.megabytes(size), TextFileLimits.megabytes(TextFileLimits.MAX_TEXT_BYTES)))
+            }
+            if (TextFileLimits.looksBinary(file)) error(Res.string(R.string.data_datei_binaer, file.name))
             FileHandle(path = path, content = file.readText())
         }
     }

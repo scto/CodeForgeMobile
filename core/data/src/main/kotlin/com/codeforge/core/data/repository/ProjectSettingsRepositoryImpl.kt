@@ -29,8 +29,8 @@ class ProjectSettingsRepositoryImpl @Inject constructor() : ProjectSettingsRepos
 
     override fun getSettings(projectPath: String): Flow<ProjectBuildSettings> {
         val flow = getFlow(projectPath)
-        val file = File(projectPath, ".codeforge/project-settings.json")
-        if (file.exists()) {
+        val file = settingsFile(projectPath)
+        if (file.isFile) {
             try {
                 flow.tryEmit(parseJson(projectPath, file.readText()))
             } catch (e: Exception) {
@@ -43,12 +43,20 @@ class ProjectSettingsRepositoryImpl @Inject constructor() : ProjectSettingsRepos
     }
 
     override suspend fun saveSettings(settings: ProjectBuildSettings): Unit = withContext(Dispatchers.IO) {
-        val dir = File(settings.projectPath, ".codeforge")
-        if (!dir.exists()) dir.mkdirs()
-        val file = File(dir, "project-settings.json")
-        val jsonText = toJson(settings)
-        file.writeText(jsonText)
+        // Schreibfehler (z. B. Speicher voll, keine Rechte) dürfen die App nicht beenden; der Stand bleibt im Speicher.
+        runCatching {
+            val file = settingsFile(settings.projectPath)
+            file.parentFile?.mkdirs()
+            file.writeText(toJson(settings))
+        }
         getFlow(settings.projectPath).tryEmit(settings)
+    }
+
+    // Projektordner; bei einer Arbeitsbereichsdatei (`*.cfm-workspace`) deren Ordner, denn `<datei>/.codeforge` gibt es
+    // nicht (ENOTDIR-Absturz beim Speichern).
+    private fun settingsFile(projectPath: String): File {
+        val root = File(projectPath).let { if (it.isFile) it.parentFile ?: it else it }
+        return File(root, ".codeforge/project-settings.json")
     }
 
     override suspend fun generateInitScript(settings: ProjectBuildSettings): String {

@@ -4105,4 +4105,6 @@
     <string name="outputlog_tone_accent">百分比和时长</string>
     <string name="outputlog_tone_muted">弱化</string>
     <string name="outputlog_tone_normal">文本</string>
+    <string name="data_datei_zu_gross">文件过大，无法作为文本打开（%1$s MB，上限 %2$s MB）</string>
+    <string name="data_datei_binaer">%1$s 是二进制文件，无法作为文本打开</string>
 </resources>

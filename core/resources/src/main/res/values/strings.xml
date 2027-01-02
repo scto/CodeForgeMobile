@@ -4263,4 +4263,6 @@
     <string name="outputlog_tone_accent">Percent and duration</string>
     <string name="outputlog_tone_muted">Muted</string>
     <string name="outputlog_tone_normal">Text</string>
+    <string name="data_datei_zu_gross">File too large to open as text (%1$s MB, limit %2$s MB)</string>
+    <string name="data_datei_binaer">%1$s is a binary file and cannot be opened as text</string>
 </resources>

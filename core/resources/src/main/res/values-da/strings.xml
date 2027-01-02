@@ -4123,4 +4123,6 @@
     <string name="outputlog_tone_accent">Procent og varighed</string>
     <string name="outputlog_tone_muted">Dæmpet</string>
     <string name="outputlog_tone_normal">Tekst</string>
+    <string name="data_datei_zu_gross">Filen er for stor til at åbne som tekst (%1$s MB, grænse %2$s MB)</string>
+    <string name="data_datei_binaer">%1$s er en binær fil og kan ikke åbnes som tekst</string>
 </resources>

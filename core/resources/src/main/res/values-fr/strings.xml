@@ -4111,4 +4111,6 @@
     <string name="outputlog_tone_accent">Pourcentage et durée</string>
     <string name="outputlog_tone_muted">Atténué</string>
     <string name="outputlog_tone_normal">Texte</string>
+    <string name="data_datei_zu_gross">Fichier trop volumineux pour l\'ouvrir en texte (%1$s Mo, limite %2$s Mo)</string>
+    <string name="data_datei_binaer">%1$s est un fichier binaire et ne peut pas être ouvert en texte</string>
 </resources>

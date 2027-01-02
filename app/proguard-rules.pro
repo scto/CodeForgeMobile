@@ -12,3 +12,7 @@
 -keepclasseswithmembernames class * { native <methods>; }
 # Enums: values()/valueOf() per Reflection (z. B. StudioAction.valueOf aus Navigationsargumenten)
 -keepclassmembers enum * { public static **[] values(); public static ** valueOf(java.lang.String); }
+
+# Code-Plugins laden Klassen zuerst aus der App (DexClassLoader mit App als Parent). slf4j steckt über JGit in der
+# App; R8 hatte ILoggerFactory.getLogger entfernt -> Decompiler-Plugin (JADX) brach mit NoSuchMethodError ab.
+-keep class org.slf4j.** { *; }
