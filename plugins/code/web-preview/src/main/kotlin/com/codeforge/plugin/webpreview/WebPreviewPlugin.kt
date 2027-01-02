@@ -85,6 +85,12 @@ private data class WebOptions(val javaScript: Boolean = false, val network: Bool
 
 @Composable
 private fun WebPreviewContent(file: PreviewFile, host: PanelHost, modifier: Modifier, toHtml: (String, String) -> String) {
+    // Hell/Dunkel: Die Theme-Farben fließen über themeCss in die Seite.
+    PreviewThemed(modifier) { WebPreviewBody(file, host, Modifier, toHtml) }
+}
+
+@Composable
+private fun WebPreviewBody(file: PreviewFile, host: PanelHost, modifier: Modifier, toHtml: (String, String) -> String) {
     var options by rememberSaveable(file.path, stateSaver = OptionsSaver) { mutableStateOf(WebOptions()) }
     val source = file.text ?: remember(file.path) { runCatching { File(file.path).readText() }.getOrDefault("") }
     // Kurz warten, damit nicht jeder Tastendruck die Seite neu lädt.
@@ -104,6 +110,7 @@ private fun WebPreviewContent(file: PreviewFile, host: PanelHost, modifier: Modi
         Row(horizontalArrangement = Arrangement.spacedBy(CfSpace.S), verticalAlignment = Alignment.CenterVertically) {
             CfChip("JavaScript", selected = options.javaScript, onClick = { options = options.copy(javaScript = !options.javaScript) })
             CfChip("Netzwerk", selected = options.network, onClick = { options = options.copy(network = !options.network) })
+            PreviewThemeButton()
             Text(
                 if (options.javaScript || options.network) "Nur für vertrauenswürdige Dateien" else "Sicher: ohne Skripte und Netz",
                 style = MaterialTheme.typography.labelSmall,

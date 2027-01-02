@@ -70,13 +70,17 @@ private fun load(path: String): OfficeContent = runCatching {
 fun OfficeView(path: String, modifier: Modifier = Modifier) {
     val content by produceState<OfficeContent?>(null, path) { value = withContext(Dispatchers.IO) { load(path) } }
     Column(modifier) {
-        CfPanelHeader(title = File(path).name)
-        when (val c = content) {
-            null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-            is OfficeContent.Failed -> CfEmptyState("Datei nicht lesbar", message = c.message, icon = Icons.Filled.Description)
-            is OfficeContent.Doc -> DocView(c.blocks)
-            is OfficeContent.Sheets -> SheetsView(c.sheets)
-            is OfficeContent.Slides -> SlidesView(c.slides)
+        CfPanelHeader(title = File(path).name) { PreviewThemeButton() }
+        PreviewThemed(Modifier.fillMaxSize()) {
+            Column {
+                when (val c = content) {
+                    null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    is OfficeContent.Failed -> CfEmptyState("Datei nicht lesbar", message = c.message, icon = Icons.Filled.Description)
+                    is OfficeContent.Doc -> DocView(c.blocks)
+                    is OfficeContent.Sheets -> SheetsView(c.sheets)
+                    is OfficeContent.Slides -> SlidesView(c.slides)
+                }
+            }
         }
     }
 }

@@ -34,6 +34,15 @@ class GalleryTest {
     }
 
     @Test
+    fun everywhereIncludesBuildAndLooseVectors() {
+        File(root, "lib/icons/loose.xml").apply { parentFile.mkdirs(); writeText("<vector/>") }
+        val paths = Gallery.scan(root, everywhere = true).map { it.relativePath }
+        assertTrue("app/build/out/cached.png" in paths)
+        assertTrue("lib/icons/loose.xml" in paths)
+        assertTrue("app/src/main/res/drawable/shape_bg.xml" !in paths)
+    }
+
+    @Test
     fun filtersByFormatAndQuery() {
         val all = Gallery.scan(root)
         assertEquals(listOf("svg", "png", "jpg", "xml").sorted(), Gallery.formatsIn(all).sorted())

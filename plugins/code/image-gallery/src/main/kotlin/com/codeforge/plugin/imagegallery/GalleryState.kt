@@ -29,7 +29,12 @@ data class GalleryUi(
 /** Abmessungen eines Rasterbilds oder `null`. */
 data class ImageInfo(val width: Int, val height: Int)
 
-class GalleryState(private val scope: CoroutineScope, private val ide: IdeApi) {
+class GalleryState(
+    private val scope: CoroutineScope,
+    private val ide: IdeApi,
+    /** Einstellung „Überall suchen“ (alle Ordner, auch build, .gradle, versteckte). */
+    private val everywhere: () -> Boolean = { false },
+) {
     private val _ui = MutableStateFlow(GalleryUi())
     val ui: StateFlow<GalleryUi> = _ui.asStateFlow()
     private var scanJob: Job? = null
@@ -46,7 +51,10 @@ class GalleryState(private val scope: CoroutineScope, private val ide: IdeApi) {
         }
         _ui.update { it.copy(root = root, scanning = true) }
         scanJob = scope.launch {
-            val images = withContext(Dispatchers.IO) { runCatching { Gallery.scan(File(root)) }.getOrDefault(emptyList()) }
+            val all = everywhere()
+            val images = withContext(Dispatchers.IO) {
+                runCatching { Gallery.scan(File(root), everywhere = all) }.getOrDefault(emptyList())
+            }
             _ui.update { if (it.root == root) it.copy(images = images, scanning = false) else it }
         }
     }

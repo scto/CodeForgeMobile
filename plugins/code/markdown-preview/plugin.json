@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.markdown-preview.code",
   "name": "Markdown-Vorschau",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 4,
   "publisher": "codeforge",
   "description": "Vorschau für Markdown-Dateien (Überschriften, Listen, Aufgaben, Code, Zitate, Tabellen, Links) direkt aus dem Editor-Inhalt.",

@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 class ImageGalleryPlugin : CodeForgePlugin {
     private var scope: CoroutineScope? = null
@@ -25,7 +26,10 @@ class ImageGalleryPlugin : CodeForgePlugin {
     override fun onLoad(context: PluginContext) {
         val s = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope = it }
         val ide = context.ide()
-        val state = GalleryState(s, ide)
+        val settings = context.settings()
+        val state = GalleryState(s, ide) { settings.getBoolean(SEARCH_EVERYWHERE) }
+        // Schalter in den Plugin-Einstellungen: sofort neu durchsuchen.
+        settings.addChangeListener { key -> if (key == SEARCH_EVERYWHERE) s.launch { state.scan() } }
         context.register(PluginUiPoints.SIDEBAR, GallerySidebar(state))
         context.register(PluginUiPoints.SCREEN, GalleryScreen(state))
         ide.commands.register("rescan", "Bilder-Galerie: neu durchsuchen", IdeCommandHandler { state.scan(); null }, CATEGORY)
@@ -49,5 +53,6 @@ class ImageGalleryPlugin : CodeForgePlugin {
 
     private companion object {
         const val CATEGORY = "Bilder-Galerie"
+        const val SEARCH_EVERYWHERE = "searchEverywhere"
     }
 }

@@ -19,6 +19,7 @@ object Gallery {
     val FORMATS = listOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "ico", "svg")
     const val VECTOR_XML = "xml"
     private const val MAX_IMAGES = 5_000
+    private const val MAX_IMAGES_EVERYWHERE = 20_000
     private const val KB = 1024L
     private const val SNIFF = 512
     private val SKIP = setOf("build", ".git", ".gradle", "node_modules", ".idea", ".kotlin", ".cxx", "target", ".dart_tool", "Pods")
@@ -26,24 +27,27 @@ object Gallery {
 
     /**
      * Sucht Bilder unter [root]; Vector-Drawables (XML in `res/drawable…` mit `<vector`) zählen als Format `xml`.
-     * Build-, Git- und Abhängigkeitsordner werden übersprungen, höchstens 5 000 Treffer.
+     * Build-, Git- und Abhängigkeitsordner werden übersprungen, höchstens 5 000 Treffer. Mit [everywhere] wird jeder
+     * Ordner durchsucht (auch build, .gradle, node_modules und versteckte), Vector-Drawables auch außerhalb von
+     * `drawable…`, höchstens 20 000 Treffer.
      */
-    fun scan(root: File, includeVectorXml: Boolean = true): List<GalleryImage> {
+    fun scan(root: File, includeVectorXml: Boolean = true, everywhere: Boolean = false): List<GalleryImage> {
         val base = root.absoluteFile
         return base.walkTopDown()
-            .onEnter { it == base || it.name !in SKIP }
+            .onEnter { it == base || everywhere || it.name !in SKIP }
             .filter { it.isFile }
-            .mapNotNull { f -> classify(f, includeVectorXml)?.let { GalleryImage(f, f.relativeTo(base).invariantSeparatorsPath, it, f.length()) } }
-            .take(MAX_IMAGES)
+            .mapNotNull { f -> classify(f, includeVectorXml, everywhere)?.let { GalleryImage(f, f.relativeTo(base).invariantSeparatorsPath, it, f.length()) } }
+            .take(if (everywhere) MAX_IMAGES_EVERYWHERE else MAX_IMAGES)
             .sortedBy { it.relativePath.lowercase(Locale.ROOT) }
             .toList()
     }
 
-    private fun classify(f: File, includeVectorXml: Boolean): String? {
+    private fun classify(f: File, includeVectorXml: Boolean, everywhere: Boolean): String? {
         val ext = f.extension.lowercase(Locale.ROOT)
+        val inDrawable = f.parentFile?.name?.startsWith("drawable") == true
         return when {
             ext in FORMATS -> ext
-            includeVectorXml && ext == VECTOR_XML && f.parentFile?.name?.startsWith("drawable") == true && isVector(f) -> VECTOR_XML
+            includeVectorXml && ext == VECTOR_XML && (inDrawable || everywhere) && isVector(f) -> VECTOR_XML
             else -> null
         }
     }

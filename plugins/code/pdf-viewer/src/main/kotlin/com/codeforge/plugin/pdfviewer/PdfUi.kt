@@ -82,6 +82,7 @@ fun PdfView(path: String, modifier: Modifier = Modifier) {
         CfPanelHeader(title = d?.let { "Seite $page / ${it.pageCount}" } ?: File(path).name) {
             CfIconButton(Icons.Filled.ZoomOut, "Verkleinern", { zoom = Zoom.next(zoom, up = false) })
             CfIconButton(Icons.Filled.ZoomIn, "Vergrößern", { zoom = Zoom.next(zoom, up = true) })
+            PreviewThemeButton()
         }
         when {
             error != null -> CfEmptyState("PDF nicht lesbar", message = error, icon = Icons.Filled.PictureAsPdf)
@@ -106,13 +107,34 @@ fun PdfView(path: String, modifier: Modifier = Modifier) {
 private fun PdfPage(doc: PdfDocument, index: Int, widthPx: Int, modifier: Modifier) {
     val ratio by produceState(DEFAULT_RATIO, doc, index) { value = withContext(Dispatchers.IO) { doc.ratio(index) } }
     val bitmap by produceState<Bitmap?>(null, doc, index, widthPx) { value = withContext(Dispatchers.IO) { runCatching { doc.render(index, widthPx) }.getOrNull() } }
-    Box(modifier.aspectRatio(1f / ratio).background(Color.White), contentAlignment = Alignment.Center) {
-        bitmap?.let { Image(it.asImageBitmap(), contentDescription = "Seite ${index + 1}", modifier = Modifier.fillMaxSize()) }
+    // Dunkel: Seite invertiert (weißes Papier wird dunkel, Schrift hell); Automatisch und Hell zeigen das Original.
+    val dark = PreviewTheme.mode == PreviewThemeMode.DARK
+    Box(modifier.aspectRatio(1f / ratio).background(if (dark) Color.Black else Color.White), contentAlignment = Alignment.Center) {
+        bitmap?.let {
+            Image(
+                it.asImageBitmap(),
+                contentDescription = "Seite ${index + 1}",
+                modifier = Modifier.fillMaxSize(),
+                colorFilter = if (dark) InvertFilter else null,
+            )
+        }
             ?: Text("${index + 1}", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
     }
 }
 
 private const val DEFAULT_RATIO = 1.414f
+
+// Farben umkehren (RGB), Alpha bleibt.
+private val InvertFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+    androidx.compose.ui.graphics.ColorMatrix(
+        floatArrayOf(
+            -1f, 0f, 0f, 0f, 255f,
+            0f, -1f, 0f, 0f, 255f,
+            0f, 0f, -1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
+)
 
 class PdfPreview : PluginPreview {
     override val id = "pdf"

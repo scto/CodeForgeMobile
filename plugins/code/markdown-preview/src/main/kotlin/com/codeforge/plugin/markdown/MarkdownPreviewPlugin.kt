@@ -65,8 +65,16 @@ private object MarkdownPreview : PluginPreview {
     override fun Content(file: PreviewFile, host: PanelHost, modifier: Modifier) {
         val text = file.text ?: remember(file.path) { runCatching { File(file.path).readText() }.getOrDefault("") }
         val blocks = remember(text) { MarkdownParser.parse(text) }
-        LazyColumn(modifier = modifier.heightIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(blocks) { block -> Block(block, host, File(file.path).parentFile) }
+        Column(modifier) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { PreviewThemeButton() }
+            PreviewThemed {
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 640.dp).padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(blocks) { block -> Block(block, host, File(file.path).parentFile) }
+                }
+            }
         }
     }
 }
