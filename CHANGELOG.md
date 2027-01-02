@@ -11,6 +11,8 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.16.4] - 2027-01-02
+
 ### Neu / Added
 - **Zeitmessung der genauen Vorschau** – Im App-Log (Tag `CFPreviewPerf`) stehen Start des warmen Renderers, Prüfung durch den Sprachserver, Kompilieren (im Renderer oder mit Gradle), Render-Auftrag und je Vorschau die reine Renderzeit, die Zeit ab Start und ab Anforderung. / Exact preview timing – the app log (tag `CFPreviewPerf`) records the warm renderer start, language server check, compiling (in the renderer or with Gradle), render request and, per preview, the pure render time, time since start and since the request.
 
