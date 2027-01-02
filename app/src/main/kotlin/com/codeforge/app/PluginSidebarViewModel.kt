@@ -55,8 +55,21 @@ class PluginSidebarViewModel @Inject constructor(
     builtinEditors: BuiltinEditors,
     private val pins: RailPinStore,
     contributions: com.codeforge.core.domain.extension.ContributionRepository,
+    editorBridge: com.codeforge.core.domain.extension.ide.IdeEditorBridge,
 ) : ViewModel() {
-    val views: StateFlow<List<Contribution<PluginSidebarView>>> = registry.observe(PluginUiPoints.SIDEBAR)
+    /**
+     * Seitenleisten der Plugins plus erzeugte Einträge für Plugins ohne eigene Seitenleiste (Bildschirme,
+     * Werkzeugfenster, Bereiche, Vorschauen der aktiven Datei) – siehe [GeneratedSidebarViews].
+     */
+    val views: StateFlow<List<Contribution<PluginSidebarView>>> = combine(
+        registry.observe(PluginUiPoints.SIDEBAR),
+        registry.observe(PluginUiPoints.SCREEN),
+        registry.observe(PluginUiPoints.TOOL_WINDOW),
+        registry.observe(com.codeforge.libs.plugin_ui_api.PluginUiExtensionPoints.PANEL),
+        registry.observe(com.codeforge.libs.plugin_ui_api.PluginUiExtensionPoints.PREVIEW),
+    ) { own, screens, tools, panels, previews ->
+        own + GeneratedSidebarViews.build(own.mapTo(HashSet()) { it.pluginId }, screens, tools, panels, previews, editorBridge)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Werkzeugfenster der Plugins; Inhalt der Reiter im unteren Panel. */
     val toolWindows: StateFlow<List<Contribution<PluginToolWindow>>> = registry.observe(PluginUiPoints.TOOL_WINDOW)

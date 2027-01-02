@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.1 · API 5 · ab CodeForgeMobile 3.6.1
+**Code-Plugin** · Version 1.1.0 · API 5 · ab CodeForgeMobile 3.6.1
 
 `com.codeforge.plugin.image-gallery.code`
 
@@ -20,6 +20,14 @@ Schlagwörter: images, gallery, assets, drawable, svg, png, viewer
 |---|---|---|
 | Bilder-Galerie öffnen | Befehlspalette | – |
 | Bilder-Galerie: neu durchsuchen | Befehlspalette | – |
+
+## Einstellungen
+
+Einstellbar unter **Einstellungen → Plugins → Bilder-Galerie**, in `~/.codeforge/settings.json` (`plugins.<id>`) oder je Projekt in `.codeforge/workspace.json`.
+
+| Schlüssel | Bedeutung | Typ | Standard |
+|---|---|---|---|
+| `searchEverywhere` | Überall suchen | Ja/Nein | false |
 
 ## Berechtigungen
 

@@ -4293,4 +4293,5 @@
     <string name="filetree_prop_hidden">Hidden</string>
     <string name="filetree_prop_yes">Yes</string>
     <string name="filetree_prop_no">No</string>
+    <string name="sidebar_preview_no_file">Open a matching file in the editor (%1$s).</string>
 </resources>

@@ -4127,4 +4127,5 @@
     <string name="filetree_prop_hidden">Nascosto</string>
     <string name="filetree_prop_yes">Sì</string>
     <string name="filetree_prop_no">No</string>
+    <string name="sidebar_preview_no_file">Apri un file corrispondente nell’editor (%1$s).</string>
 </resources>

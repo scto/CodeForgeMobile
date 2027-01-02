@@ -160,6 +160,7 @@ include(
     ":plugins:code:drawio-editor",
     ":plugins:code:version-lens",
     ":plugins:code:lint-reports",
+    ":plugins:code:proguard-rules",
     ":plugins:code:coverage-gutters",
     ":plugins:code:json-to-code",
     ":plugins:code:git-file-history",

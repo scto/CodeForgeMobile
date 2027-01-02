@@ -1,0 +1,26 @@
+{
+  "id": "com.codeforge.plugin.proguard-rules.code",
+  "name": "ProGuard/R8-Regeln",
+  "version": "1.0.0",
+  "apiVersion": 7,
+  "publisher": "codeforge",
+  "description": "Zeigt die Regeln aller proguard-rules.pro, consumer-rules.pro und weiteren *.pro-Dateien nach Gruppen (Behalten, Mitglieder, Namen, -if, Warnungen, Annahmen, Attribute, Optionen) mit Erklärung, was jede Regel bewirkt, und ob R8 noch verkleinert, umbenennt und optimiert. Hinweise auf zu breite Keep-Regeln, doppelte Regeln, -dontobfuscate/-dontshrink und -ignorewarnings. Regeln per Schalter aus- und einschalten (auskommentieren), Antippen springt in die Datei. Fertige Vorlagen auswählen und einfügen: lesbare Stacktraces, Gson, Retrofit, OkHttp, kotlinx.serialization, Parcelable, Serializable, Enums, JNI, WebView-Schnittstelle, eigene Views, Log entfernen, Room.",
+  "entryPointClass": "com.codeforge.plugin.proguard.ProguardRulesPlugin",
+  "permissions": ["ui", "editor", "files.read", "files.write", "commands", "project-events"],
+  "minHostVersion": "3.14.0",
+  "categories": ["tools/build", "languages/config"],
+  "tags": ["proguard", "r8", "keep", "obfuscation", "shrinking", "minify", "rules"],
+  "contributes": {
+    "views": [{"id": "rules", "container": "tools", "when": "gradleProject"}],
+    "commands": [
+      { "id": "reload", "title": "R8-Regeln neu laden", "category": "R8-Regeln" },
+      { "id": "templates", "title": "R8-Regeln: Vorlagen einfügen", "category": "R8-Regeln" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "reload", "when": "projectOpen" },
+        { "command": "templates", "when": "projectOpen" }
+      ]
+    }
+  }
+}

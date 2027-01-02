@@ -4135,4 +4135,5 @@
     <string name="filetree_prop_hidden">隐藏</string>
     <string name="filetree_prop_yes">是</string>
     <string name="filetree_prop_no">否</string>
+    <string name="sidebar_preview_no_file">请在编辑器中打开匹配的文件（%1$s）。</string>
 </resources>

@@ -4141,4 +4141,5 @@
     <string name="filetree_prop_hidden">Masqué</string>
     <string name="filetree_prop_yes">Oui</string>
     <string name="filetree_prop_no">Non</string>
+    <string name="sidebar_preview_no_file">Ouvrez un fichier correspondant dans l’éditeur (%1$s).</string>
 </resources>

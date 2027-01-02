@@ -2,7 +2,7 @@
 
 <!-- Generiert von scripts/generate_plugin_readmes.py – Änderungen in plugin.json oder README.extra.md -->
 
-**Code-Plugin** · Version 1.0.0 · API 4
+**Code-Plugin** · Version 1.1.0 · API 4
 
 `com.codeforge.plugin.markdown-preview.code`
 

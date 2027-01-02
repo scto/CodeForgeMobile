@@ -58,6 +58,7 @@ sind direkt aus dem Store installierbar. `session-stats` und `ide-showcase` sind
 | `drawio-editor` | `com.codeforge.plugin.drawio-editor.code` | .drawio/.dio im eingebetteten draw.io-Editor bearbeiten und speichern (embed.diagrams.net) | `ui`, `network`, `files.read`, `files.write`, `commands` | Start |
 | `version-lens` | `com.codeforge.plugin.version-lens.code` | Neuere Versionen an Abhängigkeiten (Katalog, Gradle, pubspec, Cargo, npm), Aktualisieren per Schnellkorrektur | `editor`, `network` | Start |
 | `lint-reports` | `com.codeforge.plugin.lint-reports.code` | Funde aus Android Lint, Detekt, ktlint und SARIF als Zeilenhinweise und Seitenleiste | `ui`, `editor`, `files.read`, `commands`, `project-events` | Start |
+| `proguard-rules` | `com.codeforge.plugin.proguard-rules.code` | ProGuard/R8-Regeln nach Gruppen mit Erklärung, Hinweisen, Ein/Aus-Schalter und Vorlagen | `ui`, `editor`, `files.read`, `files.write`, `commands`, `project-events` | Start |
 | `coverage-gutters` | `com.codeforge.plugin.coverage-gutters.code` | Testabdeckung je Zeile aus Kover, JaCoCo und LCOV (API 8) | `editor`, `files.read`, `commands`, `project-events` | Start |
 | `json-to-code` | `com.codeforge.plugin.json-to-code.code` | JSON → Kotlin (kotlinx/Moshi/Gson), Dart, TypeScript | `ui`, `editor`, `commands` | Start |
 | `git-file-history` | `com.codeforge.plugin.git-file-history.code` | Commits der aktiven Datei mit Diff, Vergleich und Wiederherstellen | `ui`, `shell`, `editor`, `project-events` | Start |
