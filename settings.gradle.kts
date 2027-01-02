@@ -93,6 +93,7 @@ include(
     ":libs:theme-kit",
     ":libs:xedit-piecetable",
     ":libs:xedit-editor",
+    ":libs:sweeteditor",
     ":libs:ui3-kit",
 
     // Termux-Vendoring (siehe docs/sub/TERMUX-PORTING.md) — :libs:terminal-engine nutzt

@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":libs:code-tools"))
     implementation(project(":libs:xedit-editor"))
+    implementation(project(":libs:sweeteditor"))
     implementation(project(":libs:debug-client"))
     implementation(project(":libs:plugin-api"))
     implementation(project(":libs:plugin-ui-api"))

@@ -590,6 +590,18 @@ fun EditorRoute(
                                     ),
                                     onControllerReady = { controller = it },
                                 )
+                            } else if (uiState.displaySettings.engine == EditorEngines.SWEET && com.codeforge.feature.editor.sweet.SweetEditorSupport.available) {
+                                // SweetEditor (Vorschau); ohne passende native Bibliothek zeichnet Sora.
+                                com.codeforge.feature.editor.sweet.SweetCodeEditor(
+                                    path = active.path,
+                                    content = active.content,
+                                    settings = uiState.displaySettings,
+                                    onContentChanged = { text -> viewModel.onEvent(EditorUiEvent.TextChanged(text)) },
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    diagnostics = uiState.activeDiagnostics,
+                                    inlayHints = uiState.activeInlayHints,
+                                    onCaretChanged = { viewModel.onEvent(EditorUiEvent.CaretChanged(it)) },
+                                )
                             } else SoraCodeEditor(
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 path = active.path,

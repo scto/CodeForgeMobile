@@ -72,7 +72,11 @@ class OpenWithViewModel @Inject constructor(
     /** Eingebauter Editor: Editor-Widget umstellen und Datei im Editor öffnen. */
     fun openBuiltin(provider: EditorProvider, path: String) {
         viewModelScope.launch {
-            val engine = if (provider.id == BuiltinEditors.XEDIT) EditorEngines.XEDIT else EditorEngines.SORA
+            val engine = when (provider.id) {
+                BuiltinEditors.XEDIT -> EditorEngines.XEDIT
+                BuiltinEditors.SWEET -> EditorEngines.SWEET
+                else -> EditorEngines.SORA
+            }
             settings.updateEditor { it.toBuilder().setEngine(engine).build() }
             openFiles.requestOpen(path)
         }

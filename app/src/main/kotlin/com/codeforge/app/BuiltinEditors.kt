@@ -17,7 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Die eingebauten Editoren als [EditorProvider] (Plugin-Basis-Plan, Phase 3c): Sora (Standard) und xedit. Welcher
+ * Die eingebauten Editoren als [EditorProvider] (Plugin-Basis-Plan, Phase 3c): Sora (Standard), xedit und SweetEditor. Welcher
  * zeichnet, entscheidet die Einstellung `editor.engine`; Plugins sehen beide unter [WorkbenchPoints.EDITOR] und
  * können Dateien über [EditorSession] lesen und ändern, ohne zu wissen, welcher gerade zeichnet.
  */
@@ -30,6 +30,7 @@ class BuiltinEditors @Inject constructor(private val registry: ExtensionRegistry
         if (!done.compareAndSet(false, true)) return
         registry.register(WorkbenchPoints.EDITOR, BuiltinEditor(SORA, "Sora"))
         registry.register(WorkbenchPoints.EDITOR, BuiltinEditor(XEDIT, "xedit"))
+        registry.register(WorkbenchPoints.EDITOR, BuiltinEditor(SWEET, "SweetEditor"))
     }
 
     /** IDs der eingebauten Editoren. */
@@ -39,6 +40,9 @@ class BuiltinEditors @Inject constructor(private val registry: ExtensionRegistry
 
         /** xedit-Editor. */
         const val XEDIT = "cfm.editor.xedit"
+
+        /** SweetEditor (Vorschau). */
+        const val SWEET = "cfm.editor.sweet"
     }
 }
 
