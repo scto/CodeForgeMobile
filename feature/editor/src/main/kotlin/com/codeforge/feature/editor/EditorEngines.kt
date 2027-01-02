@@ -12,6 +12,13 @@ object EditorEngines {
     /** xedit-Editor (Vorschau). */
     const val XEDIT = "xedit"
 
+    /** SweetEditor (Vorschau, nativer C++-Kern). */
+    const val SWEET = "sweet"
+
     /** Gespeicherten Wert auf einen bekannten Editor abbilden; Unbekanntes = [SORA]. */
-    fun parse(value: String): String = if (value.trim().equals(XEDIT, ignoreCase = true)) XEDIT else SORA
+    fun parse(value: String): String = when (value.trim().lowercase()) {
+        XEDIT -> XEDIT
+        SWEET -> SWEET
+        else -> SORA
+    }
 }

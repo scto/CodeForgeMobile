@@ -8,6 +8,11 @@ package com.codeforge.plugin.decompiler
 
 import jadx.api.JadxArgs
 import jadx.api.JadxDecompiler
+import jadx.api.security.JadxSecurityFlag
+import jadx.api.security.impl.JadxSecurity
+import java.io.InputStream
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Document
 import jadx.api.plugins.loader.JadxPluginLoader
 import jadx.plugins.input.dex.DexInputPlugin
 import jadx.plugins.input.java.JavaInputPlugin
@@ -89,6 +94,9 @@ class JadxEngine(private val threads: Int = DEFAULT_THREADS) : DecompilerEngine 
             setThreadsCount(threads)
             // Feste Eingabe-Plugins: Im Plugin-Classloader fehlen zusammengeführte META-INF/services-Einträge.
             setPluginLoader(FixedPlugins)
+            // Android kennt die Xerces-Schalter der sicheren XML-Fabrik nicht (ExceptionInInitializerError in
+            // JadxSecurity$SecureDBFHolder); daher eine Fabrik, die nur unterstützte Schalter setzt.
+            setSecurity(AndroidSafeSecurity())
         }
         JadxDecompiler(args).use { jadx ->
             listener.onProgress("JADX: ${input.name} laden", null)
@@ -98,6 +106,15 @@ class JadxEngine(private val threads: Int = DEFAULT_THREADS) : DecompilerEngine 
                 if (total > 0) listener.onProgress("JADX: $done / $total", (done * PERCENT / total).toInt())
             }
             return jadx.errorsCount
+        }
+    }
+
+    // Alle Prüfungen von JADX, nur das XML-Parsen mit einer auf Android lauffähigen Fabrik.
+    private class AndroidSafeSecurity : JadxSecurity(JadxSecurityFlag.all()) {
+        override fun parseXml(input: InputStream): Document = try {
+            androidFactory.newDocumentBuilder().parse(input)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            throw IllegalStateException("Failed to parse xml", e)
         }
     }
 
@@ -112,6 +129,20 @@ class JadxEngine(private val threads: Int = DEFAULT_THREADS) : DecompilerEngine 
         private const val DEFAULT_THREADS = 2
         private const val PROGRESS_INTERVAL_MS = 500
         private const val PERCENT = 100
+
+        // Sicherheits-Schalter einzeln: Nicht unterstützte werfen auf Android und werden übersprungen.
+        private val androidFactory: DocumentBuilderFactory by lazy {
+            DocumentBuilderFactory.newInstance().apply {
+                listOf(
+                    "http://apache.org/xml/features/disallow-doctype-decl" to true,
+                    "http://apache.org/xml/features/nonvalidating/load-external-dtd" to false,
+                    "http://xml.org/sax/features/external-general-entities" to false,
+                    "http://xml.org/sax/features/external-parameter-entities" to false,
+                ).forEach { (feature, value) -> runCatching { setFeature(feature, value) } }
+                runCatching { isXIncludeAware = false }
+                runCatching { isExpandEntityReferences = false }
+            }
+        }
     }
 }
 

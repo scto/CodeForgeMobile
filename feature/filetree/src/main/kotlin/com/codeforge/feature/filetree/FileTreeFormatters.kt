@@ -12,13 +12,32 @@ import java.util.Date
 import java.util.Locale
 
 /** Angezeigte Eigenschaften einer Datei oder eines Ordners. */
+@androidx.compose.runtime.Immutable
 data class FilePropertiesData(
     val name: String,
     val path: String,
     val type: String,
     val sizeFormatted: String,
     val modifiedFormatted: String,
-    val permissions: String
+    val permissions: String,
+    /** MIME-Typ (z. B. `text/x-kotlin`, `inode/directory`). */
+    val mimeType: String = "",
+    /** Erstellt (wo das Dateisystem es kennt, sonst „-“). */
+    val createdFormatted: String = "-",
+    /** Letzter Zugriff. */
+    val accessedFormatted: String = "-",
+    /** POSIX-Rechte `rwxr-x---` mit Oktalwert, falls verfügbar. */
+    val posixPermissions: String = "",
+    /** Besitzer und Gruppe. */
+    val owner: String = "",
+    /** Ordner: Inhalt rekursiv (Dateien, Ordner, Größe). */
+    val contents: String = "",
+    /** Ziel einer symbolischen Verknüpfung. */
+    val linkTarget: String = "",
+    /** Versteckt (Name beginnt mit Punkt). */
+    val hidden: Boolean = false,
+    /** Elternordner. */
+    val parent: String = "",
 )
 
 /** Formatierung von Größe, Datum und Rechten. */
@@ -87,6 +106,7 @@ object FileTreeFormatters {
 
         val modifiedFormatted = formatFileDate(file.lastModified())
         val permissions = formatFilePermissions(file)
+        val attrs = FileAttributesReader.read(file)
 
         return FilePropertiesData(
             name = name,
@@ -94,8 +114,23 @@ object FileTreeFormatters {
             type = type,
             sizeFormatted = sizeFormatted,
             modifiedFormatted = modifiedFormatted,
-            permissions = permissions
+            permissions = permissions,
+            mimeType = FileMimeTypes.forName(file.name, isDirectory),
+            createdFormatted = formatFileDate(attrs.created),
+            accessedFormatted = formatFileDate(attrs.accessed),
+            posixPermissions = attrs.posix,
+            owner = attrs.owner,
+            contents = if (isDirectory) formatContents(FileAttributesReader.contents(file)) else "",
+            linkTarget = attrs.linkTarget,
+            hidden = file.name.startsWith("."),
+            parent = file.absoluteFile.parent.orEmpty(),
         )
+    }
+
+    /** Inhalt eines Ordners rekursiv, z. B. „12 Dateien, 3 Ordner · 1.2 MB“ (ab der Obergrenze mit „+“). */
+    fun formatContents(c: FolderContents): String {
+        val more = if (c.truncated) "+" else ""
+        return Res.string(R.string.filetree_prop_contents_value, c.files, more, c.folders, formatFileSize(c.bytes))
     }
 
     /** Untertitel eines Eintrags. */

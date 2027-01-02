@@ -9,6 +9,8 @@ package com.codeforge.feature.settings
 
 import android.widget.Toast
 import com.codeforge.ui3.CfColors
+import com.codeforge.ui3.CfSegmentedControl
+import com.codeforge.ui3.CfSpace
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -126,6 +128,7 @@ private fun EditorSettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
         ) {
+            EngineGroup(uiState.engine) { onEvent(EditorSettingsUiEvent.EngineSelected(it)) }
             SettingsGroup(modifier = Modifier.padding(top = 8.dp)) {
                 SettingsLinkRow(
                     title = stringRes(R.string.settings_color_scheme_title),
@@ -144,6 +147,31 @@ private fun EditorSettingsScreen(
             IndexingGroup(uiState, onEvent)
             FileHeaderGroup(uiState, onEvent)
         }
+    }
+}
+
+// Werte von `editor.engine` in der Reihenfolge der Knöpfe.
+private val ENGINES = listOf("sora", "xedit", "sweet")
+
+// Editor-Widget ganz oben: Sora (Standard), xedit, SweetEditor – als Knöpfe nebeneinander, darunter eine Beschreibung.
+@Composable
+private fun EngineGroup(engine: String, onSelect: (String) -> Unit) {
+    val selected = ENGINES.indexOf(engine).coerceAtLeast(0)
+    SettingsSectionLabel(stringRes(R.string.settings_engine_title))
+    SettingsGroup {
+        CfSegmentedControl(
+            options = listOf("Sora", "xedit", "SweetEditor"),
+            selected = selected,
+            onSelect = { onSelect(ENGINES[it]) },
+            fillWidth = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = CfSpace.L, vertical = CfSpace.M),
+        )
+        val desc = when (selected) {
+            1 -> R.string.settings_xedit_engine_desc
+            2 -> R.string.settings_sweet_engine_desc
+            else -> R.string.settings_sora_engine_desc
+        }
+        SettingsHint(stringRes(desc))
     }
 }
 
@@ -272,9 +300,6 @@ private fun DisplayGroup(uiState: EditorSettingsUiState, onEvent: (EditorSetting
                 },
                 SwitchSpec(stringRes(R.string.settings_hover_on_tap), stringRes(R.string.settings_hover_on_tap_desc), uiState.hoverOnTap) {
                     onEvent(EditorSettingsUiEvent.HoverOnTapToggled)
-                },
-                SwitchSpec(stringRes(R.string.settings_xedit_engine), stringRes(R.string.settings_xedit_engine_desc), uiState.xeditEngine) {
-                    onEvent(EditorSettingsUiEvent.XEditEngineToggled)
                 },
                 SwitchSpec(stringRes(R.string.settings_fast_scroll_tip), stringRes(R.string.settings_fast_scroll_tip_desc), uiState.fastScrollLineTip) {
                     onEvent(EditorSettingsUiEvent.FastScrollTipToggled)

@@ -18,6 +18,34 @@ data class FileTreeAction(val type: FileTreeActionType, val targetPath: String)
 /** Langgedrückter Knoten, für den das Kontextmenü (Umbenennen/Löschen) angezeigt wird. */
 data class FileTreeContextTarget(val path: String, val isDirectory: Boolean)
 
+/** Zwischenablage des Dateibaums: [cut] = verschieben statt kopieren. */
+@Immutable
+data class FileTreeClipboard(val path: String, val isDirectory: Boolean, val cut: Boolean)
+
+/** Datei-Aktionen der Zwischenablage (Ausschneiden, Kopieren, Einfügen, Pfad kopieren). */
+enum class FileTreeClipAction {
+    /** Zum Verschieben vormerken. */
+    CUT,
+
+    /** Zum Kopieren vormerken. */
+    COPY,
+
+    /** In den Ordner (bzw. Ordner der Datei) des Kontextmenüs einfügen. */
+    PASTE,
+
+    /** In die Projektwurzel einfügen (Leiste über dem Baum). */
+    PASTE_ROOT,
+
+    /** Zwischenablage leeren. */
+    CLEAR,
+
+    /** Absoluten Pfad in die System-Zwischenablage. */
+    COPY_PATH,
+
+    /** Pfad relativ zur Projektwurzel in die System-Zwischenablage. */
+    COPY_RELATIVE_PATH,
+}
+
 /** Ein im PT-Menü angebotenes Plugin-Werkzeug. */
 @Immutable
 data class FileTreeTool(val pluginId: String, val tool: com.codeforge.core.domain.extension.ToolContribution)
@@ -60,6 +88,8 @@ data class FileTreeUiState(
     val contextGit: FileTreeGitContext? = null,
     val deleteConfirmTarget: FileTreeContextTarget? = null,
     val propertiesTarget: FilePropertiesData? = null,
+    /** Ausgeschnittener oder kopierter Eintrag, der auf „Einfügen“ wartet. */
+    val clipboard: FileTreeClipboard? = null,
     /** Wird bei jeder Dateisystem-Mutation erhöht und löst einen Neuaufbau der Zeilenliste aus. */
     val refreshToken: Int = 0,
     /** Sortierung/Ansicht/Versteckte (persistiert in den App-Einstellungen). */
@@ -154,6 +184,9 @@ sealed interface FileTreeUiEvent {
     /** Neu einlesen. */
     data object Refresh : FileTreeUiEvent
 
+    /** Ausschneiden, Kopieren, Einfügen, Pfad kopieren. */
+    data class Clip(val action: FileTreeClipAction) : FileTreeUiEvent
+
     /** Git-Aktion für das Ziel des Kontextmenüs. */
     data class GitAction(val action: FileTreeGitAction) : FileTreeUiEvent
 }
@@ -172,6 +205,8 @@ sealed interface FileTreeUiEffect {
     data class ConvertLayoutToCompose(val path: String) : FileTreeUiEffect
     /** Meldung anzeigen. */
     data class ShowSnackbar(val message: String) : FileTreeUiEffect
+    /** Text in die System-Zwischenablage legen. */
+    data class CopyText(val text: String) : FileTreeUiEffect
 }
 
 /** Git-Aktionen im Kontextmenü des Dateibaums. */

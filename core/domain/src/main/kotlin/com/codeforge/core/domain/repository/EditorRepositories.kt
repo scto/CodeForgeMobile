@@ -31,6 +31,23 @@ interface FileSystemRepository {
      * @param newName neuer Name (ohne Pfad).
      */
     suspend fun rename(path: String, newName: String): Result<Unit>
+
+    /**
+     * Kopiert [path] (Datei oder Ordner, rekursiv) in den Ordner [targetDir]. Gibt es dort schon einen Eintrag mit dem
+     * Namen, bekommt die Kopie einen freien Namen ([com.codeforge.core.domain.files.CopyNames]).
+     *
+     * @return Pfad der Kopie.
+     */
+    suspend fun copy(path: String, targetDir: String): Result<String> =
+        Result.failure(UnsupportedOperationException("copy"))
+
+    /**
+     * Verschiebt [path] in den Ordner [targetDir] (Ausschneiden + Einfügen); Namenskonflikte wie bei [copy].
+     *
+     * @return neuer Pfad.
+     */
+    suspend fun move(path: String, targetDir: String): Result<String> =
+        Result.failure(UnsupportedOperationException("move"))
 }
 
 

@@ -1,6 +1,7 @@
 // Modul: :core:data
 package com.codeforge.core.data.repository
 
+import com.codeforge.core.domain.files.CopyNames
 import com.codeforge.core.domain.model.FileEntry
 import com.codeforge.core.domain.model.FileHandle
 import com.codeforge.core.domain.repository.FileSystemRepository
@@ -85,5 +86,39 @@ class FileSystemRepositoryImpl @Inject constructor() : FileSystemRepository {
             val target = File(file.parentFile, newName)
             if (!file.renameTo(target)) error(Res.string(R.string.data_umbenennen_fehlgeschlagen, path))
         }
+    }
+
+    override suspend fun copy(path: String, targetDir: String): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val (source, target) = pasteTarget(path, targetDir)
+            if (!source.copyRecursively(target, overwrite = false)) error(Res.string(R.string.data_kopieren_fehlgeschlagen, path))
+            target.absolutePath
+        }
+    }
+
+    override suspend fun move(path: String, targetDir: String): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val source = File(path)
+            if (source.parentFile?.absolutePath == File(targetDir).absolutePath) return@runCatching source.absolutePath
+            val (_, target) = pasteTarget(path, targetDir)
+            // Umbenennen klappt nur auf demselben Datenträger; sonst kopieren und danach löschen.
+            if (!source.renameTo(target)) {
+                if (!source.copyRecursively(target, overwrite = false)) error(Res.string(R.string.data_kopieren_fehlgeschlagen, path))
+                source.deleteRecursively()
+            }
+            target.absolutePath
+        }
+    }
+
+    // Quelle prüfen und freien Zielnamen im Ordner bestimmen; Ordner nicht in sich selbst.
+    private fun pasteTarget(path: String, targetDir: String): Pair<File, File> {
+        val source = File(path).absoluteFile
+        val dir = File(targetDir).absoluteFile
+        require(source.exists()) { Res.string(R.string.data_kopieren_fehlgeschlagen, path) }
+        require(!(source.isDirectory && CopyNames.isInside(dir.path, source.path))) {
+            Res.string(R.string.data_kopieren_in_sich_selbst)
+        }
+        val name = CopyNames.unique(source.name) { File(dir, it).exists() }
+        return source to File(dir, name)
     }
 }

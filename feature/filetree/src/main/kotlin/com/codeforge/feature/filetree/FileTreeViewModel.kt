@@ -259,6 +259,7 @@ class FileTreeViewModel @Inject constructor(
             FileTreeUiEvent.CancelRenamePlan -> _uiState.update { it.copy(renamePlan = null) }
             FileTreeUiEvent.Refresh -> bumpRefreshToken()
             is FileTreeUiEvent.GitAction -> runGitAction(event.action)
+            is FileTreeUiEvent.Clip -> runClipAction(event.action)
         }
     }
 
@@ -315,8 +316,66 @@ class FileTreeViewModel @Inject constructor(
 
     private fun showProperties() {
         val target = _uiState.value.contextTarget ?: return
-        val props = FileTreeFormatters.extractFileProperties(java.io.File(target.path), target.isDirectory)
-        _uiState.update { it.copy(contextTarget = null, propertiesTarget = props) }
+        _uiState.update { it.copy(contextTarget = null) }
+        // Ordnergrößen werden rekursiv gezählt – nicht auf dem Hauptthread.
+        viewModelScope.launch {
+            val props = withContext(Dispatchers.IO) {
+                FileTreeFormatters.extractFileProperties(File(target.path), target.isDirectory)
+            }
+            _uiState.update { it.copy(propertiesTarget = props) }
+        }
+    }
+
+    // Zwischenablage: vormerken, einfügen (Ordner des Ziels bzw. Projektwurzel), Pfade kopieren.
+    private fun runClipAction(action: FileTreeClipAction) {
+        val state = _uiState.value
+        val target = state.contextTarget
+        _uiState.update { it.copy(contextTarget = null) }
+        when (action) {
+            FileTreeClipAction.CUT, FileTreeClipAction.COPY -> target?.let { t ->
+                val clip = FileTreeClipboard(t.path, t.isDirectory, cut = action == FileTreeClipAction.CUT)
+                _uiState.update { it.copy(clipboard = clip) }
+                val msg = if (clip.cut) R.string.filetree_clip_cut_done else R.string.filetree_clip_copy_done
+                emitSnackbar(Res.string(msg, File(t.path).name))
+            }
+            FileTreeClipAction.PASTE -> target?.let { t -> paste(if (t.isDirectory) t.path else File(t.path).parent ?: state.rootPath) }
+            FileTreeClipAction.PASTE_ROOT -> paste(state.rootPath)
+            FileTreeClipAction.CLEAR -> _uiState.update { it.copy(clipboard = null) }
+            FileTreeClipAction.COPY_PATH -> target?.let { emitCopy(File(it.path).absolutePath) }
+            FileTreeClipAction.COPY_RELATIVE_PATH -> target?.let {
+                emitCopy(File(it.path).absoluteFile.relativeToOrSelf(File(state.rootPath).absoluteFile).path)
+            }
+        }
+    }
+
+    private fun paste(targetDir: String) {
+        val clip = _uiState.value.clipboard ?: return
+        viewModelScope.launch {
+            val result = if (clip.cut) {
+                fileSystemRepository.move(clip.path, targetDir)
+            } else {
+                fileSystemRepository.copy(clip.path, targetDir)
+            }
+            result.onSuccess { newPath ->
+                // Ausgeschnittenes ist danach verbraucht; Kopiertes lässt sich mehrfach einfügen.
+                if (clip.cut) _uiState.update { it.copy(clipboard = null) }
+                bumpRefreshToken()
+                _effect.emit(FileTreeUiEffect.ShowSnackbar(Res.string(R.string.filetree_clip_pasted, File(newPath).name)))
+            }.onFailure {
+                _effect.emit(FileTreeUiEffect.ShowSnackbar(it.message ?: Res.string(R.string.data_kopieren_fehlgeschlagen, clip.path)))
+            }
+        }
+    }
+
+    private fun emitSnackbar(message: String) {
+        viewModelScope.launch { _effect.emit(FileTreeUiEffect.ShowSnackbar(message)) }
+    }
+
+    private fun emitCopy(text: String) {
+        viewModelScope.launch {
+            _effect.emit(FileTreeUiEffect.CopyText(text))
+            _effect.emit(FileTreeUiEffect.ShowSnackbar(Res.string(R.string.filetree_clip_path_copied)))
+        }
     }
 
     private fun analyzeApk() {

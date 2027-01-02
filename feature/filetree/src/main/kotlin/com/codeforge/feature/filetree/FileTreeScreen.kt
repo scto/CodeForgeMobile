@@ -26,6 +26,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.codeforge.core.ui.rememberTextClipboard
+import com.codeforge.ui3.CfSpace
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -116,6 +129,7 @@ fun FileTreeRoute(
 
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val textClipboard = rememberTextClipboard()
 
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
@@ -126,6 +140,7 @@ fun FileTreeRoute(
                 is FileTreeUiEffect.OpenWith -> onOpenWith?.invoke(effect.path)
                 is FileTreeUiEffect.ConvertLayoutToCompose -> onConvertLayoutToCompose?.invoke(effect.path)
                 is FileTreeUiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is FileTreeUiEffect.CopyText -> textClipboard.copy(effect.text)
             }
         }
     }
@@ -158,6 +173,8 @@ private fun FileTreeScreen(
             FileTreeToolsMenu(tools = uiState.tools, onEvent = onEvent)
             FileTreeOptionsMenu(options = uiState.options, onEvent = onEvent)
         }
+
+        uiState.clipboard?.let { clip -> FileTreeClipboardBar(clip, onEvent) }
 
         if (uiState.rootPath.isNotBlank()) {
             // Unter horizontalScroll ist die Breite unbegrenzt: ein Kind mit weight(1f) bekommt dort
@@ -212,6 +229,8 @@ private fun FileTreeScreen(
             workspaceActions = workspaceActionsFor(target, uiState).map { (label, id) -> label to { onEvent(FileTreeUiEvent.WorkspaceAction(id)) } },
             gitContext = uiState.contextGit,
             onGitAction = { onEvent(FileTreeUiEvent.GitAction(it)) },
+            canPaste = uiState.clipboard != null,
+            onClip = { onEvent(FileTreeUiEvent.Clip(it)) },
             onDismiss = { onEvent(FileTreeUiEvent.DismissContextMenu) }
         )
     }
@@ -697,19 +716,39 @@ private fun FileTreeContextMenuDialog(
     workspaceActions: List<Pair<Int, () -> Unit>> = emptyList(),
     gitContext: FileTreeGitContext? = null,
     onGitAction: (FileTreeGitAction) -> Unit = {},
+    canPaste: Boolean = false,
+    onClip: (FileTreeClipAction) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CfColors.panel,
-        title = { Text(File(target.path).name) },
+        title = { Text(File(target.path).name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
-            Column {
+            // Datei-Aktionen immer sichtbar oben; die (lange) Liste darunter scrollt.
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     text = if (target.isDirectory) stringRes(R.string.common_ordner) else stringRes(R.string.common_datei),
                     style = MaterialTheme.typography.bodySmall,
                     color = CfColors.textSecondary,
-                    modifier = Modifier.padding(bottom = 12.dp)
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                FileActionTiles(
+                    canPaste = canPaste,
+                    onClip = onClip,
+                    onRename = onRename,
+                    onDelete = onDelete,
+                    onProperties = onProperties,
+                )
+                CfListRow(
+                    title = stringRes(R.string.filetree_clip_copy_path),
+                    leading = { Icon(Icons.Default.Link, contentDescription = null) },
+                    onClick = { onClip(FileTreeClipAction.COPY_PATH) },
+                )
+                CfListRow(
+                    title = stringRes(R.string.filetree_clip_copy_relative_path),
+                    leading = { Icon(Icons.Default.Link, contentDescription = null) },
+                    onClick = { onClip(FileTreeClipAction.COPY_RELATIVE_PATH) },
                 )
                 workspaceActions.forEach { (label, action) ->
                     CfListRow(
@@ -753,22 +792,6 @@ private fun FileTreeContextMenuDialog(
                     leading = { Icon(Icons.Default.Translate, contentDescription = null) },
                     onClick = onScanHardcodedStrings,
                 )
-                CfListRow(
-                    title = stringRes(R.string.filetree_eigenschaften),
-                    leading = { Icon(Icons.Default.Info, contentDescription = null) },
-                    onClick = onProperties,
-                )
-                CfListRow(
-                    title = stringRes(R.string.common_umbenennen),
-                    leading = { Icon(Icons.Default.Edit, contentDescription = null) },
-                    onClick = onRename,
-                )
-                CfListRow(
-                    title = stringRes(R.string.common_loeschen),
-                    leading = { Icon(Icons.Default.Delete, contentDescription = null, tint = CfColors.error) },
-                    problem = true,
-                    onClick = onDelete,
-                )
             }
         },
         confirmButton = {},
@@ -798,13 +821,8 @@ private fun FileTreePropertiesDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PropertyRow(label = stringRes(R.string.filetree_name), value = properties.name)
-                PropertyRow(label = stringRes(R.string.filetree_pfad), value = properties.path)
-                PropertyRow(label = stringRes(R.string.filetree_typ), value = properties.type)
-                PropertyRow(label = stringRes(R.string.filetree_groesse), value = properties.sizeFormatted)
-                PropertyRow(label = stringRes(R.string.filetree_geaendert), value = properties.modifiedFormatted)
-                PropertyRow(label = stringRes(R.string.filetree_berechtigungen), value = properties.permissions)
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PropertiesContent(properties)
             }
         },
         confirmButton = {
@@ -910,4 +928,115 @@ private fun workspaceActionsFor(target: FileTreeContextTarget, state: FileTreeUi
             !isRoot -> add(R.string.filetree_ws_add to "cfm.workspace.folder.add")
         }
     }
+}
+
+// Kacheln für die häufigsten Datei-Aktionen (Ausschneiden, Kopieren, Einfügen, Umbenennen, Löschen, Eigenschaften).
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FileActionTiles(
+    canPaste: Boolean,
+    onClip: (FileTreeClipAction) -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    onProperties: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CfSpace.S),
+        verticalArrangement = Arrangement.spacedBy(CfSpace.S),
+        maxItemsInEachRow = 3,
+        modifier = Modifier.fillMaxWidth().padding(bottom = CfSpace.S),
+    ) {
+        val tile = Modifier.weight(1f)
+        ActionTile(Icons.Default.ContentCut, stringRes(R.string.filetree_clip_cut), tile) { onClip(FileTreeClipAction.CUT) }
+        ActionTile(Icons.Default.ContentCopy, stringRes(R.string.filetree_clip_copy), tile) { onClip(FileTreeClipAction.COPY) }
+        ActionTile(Icons.Default.ContentPaste, stringRes(R.string.filetree_clip_paste), tile, enabled = canPaste) { onClip(FileTreeClipAction.PASTE) }
+        ActionTile(Icons.Default.Edit, stringRes(R.string.common_umbenennen), tile, onClick = onRename)
+        ActionTile(Icons.Default.Delete, stringRes(R.string.common_loeschen), tile, tint = CfColors.error, onClick = onDelete)
+        ActionTile(Icons.Default.Info, stringRes(R.string.filetree_eigenschaften), tile, onClick = onProperties)
+    }
+}
+
+@Composable
+private fun ActionTile(
+    icon: ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = CfColors.text,
+    onClick: () -> Unit,
+) {
+    val alpha = if (enabled) 1f else DISABLED_ALPHA
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .heightIn(min = 56.dp)
+            .clip(MaterialTheme.shapes.small)
+            .background(CfColors.elevated)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(vertical = CfSpace.S, horizontal = CfSpace.Xs),
+    ) {
+        Icon(icon, contentDescription = null, tint = tint.copy(alpha = alpha), modifier = Modifier.size(20.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = CfColors.text.copy(alpha = alpha),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = CfSpace.Xs),
+        )
+    }
+}
+
+private const val DISABLED_ALPHA = 0.38f
+
+// Leiste über dem Baum, solange etwas zum Einfügen vorgemerkt ist.
+@Composable
+private fun FileTreeClipboardBar(clip: FileTreeClipboard, onEvent: (FileTreeUiEvent) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CfColors.brand.copy(alpha = 0.10f))
+            .padding(start = CfSpace.M, end = CfSpace.Xs),
+    ) {
+        Icon(
+            if (clip.cut) Icons.Default.ContentCut else Icons.Default.ContentCopy,
+            contentDescription = null,
+            tint = CfColors.brand,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            stringRes(if (clip.cut) R.string.filetree_clip_bar_cut else R.string.filetree_clip_bar_copy, File(clip.path).name),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = CfSpace.S),
+        )
+        TextButton(onClick = { onEvent(FileTreeUiEvent.Clip(FileTreeClipAction.PASTE_ROOT)) }) {
+            Text(stringRes(R.string.filetree_clip_paste_root))
+        }
+        CfIconButton(Icons.Default.Close, stringRes(R.string.common_abbrechen), { onEvent(FileTreeUiEvent.Clip(FileTreeClipAction.CLEAR)) })
+    }
+}
+
+// Alle Eigenschaften: Grunddaten, Inhalt (Ordner), Zeiten, Rechte, Besitzer, Verknüpfung.
+@Composable
+private fun PropertiesContent(p: FilePropertiesData) {
+    PropertyRow(label = stringRes(R.string.filetree_name), value = p.name)
+    PropertyRow(label = stringRes(R.string.filetree_pfad), value = p.path)
+    if (p.parent.isNotBlank()) PropertyRow(label = stringRes(R.string.filetree_prop_parent), value = p.parent)
+    PropertyRow(label = stringRes(R.string.filetree_typ), value = p.type)
+    if (p.mimeType.isNotBlank()) PropertyRow(label = stringRes(R.string.filetree_prop_mime), value = p.mimeType)
+    PropertyRow(label = stringRes(R.string.filetree_groesse), value = p.sizeFormatted)
+    if (p.contents.isNotBlank()) PropertyRow(label = stringRes(R.string.filetree_prop_contents), value = p.contents)
+    PropertyRow(label = stringRes(R.string.filetree_prop_created), value = p.createdFormatted)
+    PropertyRow(label = stringRes(R.string.filetree_geaendert), value = p.modifiedFormatted)
+    PropertyRow(label = stringRes(R.string.filetree_prop_accessed), value = p.accessedFormatted)
+    PropertyRow(label = stringRes(R.string.filetree_berechtigungen), value = p.posixPermissions.ifBlank { p.permissions })
+    if (p.owner.isNotBlank()) PropertyRow(label = stringRes(R.string.filetree_prop_owner), value = p.owner)
+    if (p.linkTarget.isNotBlank()) PropertyRow(label = stringRes(R.string.filetree_prop_link), value = p.linkTarget)
+    PropertyRow(
+        label = stringRes(R.string.filetree_prop_hidden),
+        value = stringRes(if (p.hidden) R.string.filetree_prop_yes else R.string.filetree_prop_no),
+    )
 }

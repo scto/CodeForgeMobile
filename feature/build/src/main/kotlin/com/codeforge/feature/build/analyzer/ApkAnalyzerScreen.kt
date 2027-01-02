@@ -79,6 +79,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -1149,11 +1150,12 @@ private fun SignatureInconclusiveCard(sig: ApkVerificationResult, modifier: Modi
 private fun SignatureStatusCard(sig: ApkVerificationResult, context: Context, modifier: Modifier = Modifier) {
     val isValid = sig.isVerified
     val statusColor = if (isValid) CfColors.success else CfColors.error
-    val statusContainer = if (isValid) Color(0xFFE8F5E9) else CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.4f)
+    // Fläche aus dem Theme (hell/dunkel), Status nur als Tönung – fester Hellgrün-Ton war im Dunkelmodus unlesbar.
+    val statusContainer = statusColor.copy(alpha = 0.10f).compositeOver(CfColors.elevated)
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = statusContainer)
+        colors = CardDefaults.cardColors(containerColor = statusContainer, contentColor = CfColors.text)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

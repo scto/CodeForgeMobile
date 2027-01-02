@@ -28,7 +28,7 @@ object OutputOptions {
             OutputOption.COLORS, OutputOption.COLORED_TAGS, OutputOption.LINE_NUMBERS, OutputOption.DATE, OutputOption.TIME,
             OutputOption.PROCESS_IDS, OutputOption.WRAP,
         )
-        OutputPane.PROBLEMS, OutputPane.TESTS -> listOf(OutputOption.COLORS)
+        OutputPane.PROBLEMS, OutputPane.TESTS -> listOf(OutputOption.COLORS, OutputOption.WRAP)
     }
 
     /** Wert von [option] in [settings]. */

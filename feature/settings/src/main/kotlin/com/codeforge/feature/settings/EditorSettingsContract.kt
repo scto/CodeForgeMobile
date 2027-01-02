@@ -82,8 +82,8 @@ data class EditorSettingsUiState(
     val inlayHints: Boolean = true,
     /** Hover-Dokumentation als Karte beim Antippen eines Symbols. */
     val hoverOnTap: Boolean = true,
-    /** xedit statt Sora als Editor-Widget (Vorschau). */
-    val xeditEngine: Boolean = false,
+    /** Editor-Widget: "sora" (Standard), "xedit" oder "sweet" (SweetEditor). */
+    val engine: String = "sora",
     /** 0 = automatisch, 1 = immer, 2 = nie. */
     val mouseMode: Int = 0,
     /** 0 = Tropfen, 1 = seitlicher Tropfen. */
@@ -215,7 +215,7 @@ sealed interface EditorSettingsUiEvent {
     data object HoverOnTapToggled : EditorSettingsUiEvent
 
     /** xedit-Editor ein/aus (Vorschau). */
-    data object XEditEngineToggled : EditorSettingsUiEvent
+    data class EngineSelected(val engine: String) : EditorSettingsUiEvent
     /** Zeilennummer beim schnellen Scrollen umgeschaltet. */
     data object FastScrollTipToggled : EditorSettingsUiEvent
     /** Faltmarken als Linien umgeschaltet. */

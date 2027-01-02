@@ -53,7 +53,7 @@ class OutputViewSettingsRepositoryImpl(private val file: File) : OutputViewSetti
         val showDate: Boolean = false,
         val coloredTags: Boolean = true,
         val showProcessIds: Boolean = true,
-        val wrapLines: Boolean = true,
+        val wrapLines: Boolean = false,
         val dimGradleDetails: Boolean = true,
     )
 

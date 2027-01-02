@@ -1,7 +1,7 @@
 {
   "id": "com.codeforge.plugin.decompiler.code",
   "name": "Decompiler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 5,
   "publisher": "codeforge",
   "description": "Java-Bytecode und Android-DEX zurück in Quelltext: .class, .jar (CFR), .dex, .apk, .aar, .aab (JADX). Läuft vollständig auf dem Gerät, Ergebnis als Ordner neben der Datei; Dateien direkt im Editor öffnen. Engines und Ablauf nach dem Decompile-Modul von ZeroStudio.",

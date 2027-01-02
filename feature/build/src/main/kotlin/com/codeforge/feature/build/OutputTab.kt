@@ -9,6 +9,8 @@ import com.codeforge.core.domain.runtime.OutputHighlighter
 import com.codeforge.core.ui.appendHighlighted
 import com.codeforge.core.ui.outputToneColors
 import com.codeforge.core.ui.outputPaneSettings
+import com.codeforge.core.ui.HorizontalScrollArea
+import com.codeforge.core.ui.monospaceWidth
 import com.codeforge.core.domain.runtime.OutputLinePrefix
 import com.codeforge.core.domain.runtime.OutputPane
 import androidx.compose.ui.text.SpanStyle
@@ -167,12 +169,18 @@ private fun OutputLines(
     val view = outputPaneSettings(OutputPane.BUILD)
     val digits = OutputLinePrefix.digitsFor(state.outputLines.size)
     val withPrefix = OutputLinePrefix.isActive(view)
+    // Ohne Umbruch scrollt die Ausgabe waagerecht; die Breite richtet sich nach der längsten Zeile.
+    val longest = remember(state.outputLines.size) { state.outputLines.maxOfOrNull { it.length } ?: 0 }
+    val contentWidth = monospaceWidth(longest + digits + PREFIX_EXTRA_CHARS, 11.sp, extra = 24.dp)
     SelectionContainer {
+        HorizontalScrollArea(
+            enabled = !view.wrapLines,
+            contentWidth = contentWidth,
+            modifier = Modifier.fillMaxSize().background(CfColors.elevated.copy(alpha = 0.35f)),
+        ) { areaModifier ->
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .background(CfColors.elevated.copy(alpha = 0.35f))
+            modifier = areaModifier
                 .padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             items(state.filteredIndices, key = { it }) { index ->
@@ -185,8 +193,12 @@ private fun OutputLines(
                 )
             }
         }
+        }
     }
 }
+
+// Zeichen für Datum und Zeit im Vorsatz (yyyy-MM-dd HH:mm:ss.SSS + Abstände).
+private const val PREFIX_EXTRA_CHARS = 26
 
 @Composable
 private fun OutputLineItem(
@@ -223,7 +235,7 @@ private fun OutputLineItem(
             lineHeight = 15.sp,
             softWrap = wrap,
             maxLines = if (wrap) Int.MAX_VALUE else 1,
-            overflow = if (wrap) TextOverflow.Clip else TextOverflow.Ellipsis,
+            overflow = TextOverflow.Clip,
         )
     }
 }

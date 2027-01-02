@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import com.codeforge.core.ui.outputPaneSettings
+import com.codeforge.core.ui.HorizontalScrollArea
+import com.codeforge.core.ui.monospaceWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -103,9 +106,18 @@ fun ProblemsTab(
                 state.filteredProblems.groupBy { it.path }
             }
 
+            // Ohne Umbruch (Einstellungen → Log-Ausgabe) waagerecht scrollbar, Breite nach der längsten Meldung.
+            val wrap = outputPaneSettings(OutputPane.PROBLEMS).wrapLines
+            val longest = remember(state.filteredProblems) {
+                state.filteredProblems.maxOfOrNull { p -> p.message.lines().maxOfOrNull { it.length } ?: 0 } ?: 0
+            }
+            HorizontalScrollArea(
+                enabled = !wrap,
+                contentWidth = monospaceWidth(longest, 12.sp, extra = PROBLEM_ROW_EXTRA),
+                modifier = Modifier.fillMaxSize(),
+            ) { areaModifier ->
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
+                modifier = areaModifier
                     .padding(horizontal = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -114,10 +126,12 @@ fun ProblemsTab(
                         FileProblemGroup(
                             filePath = filePath,
                             problems = problems,
+                            wrap = wrap,
                             onProblemClick = { onIntent(BuildUiIntent.ClickProblem(it)) }
                         )
                     }
                 }
+            }
             }
         }
     }
@@ -128,7 +142,8 @@ private fun FileProblemGroup(
     filePath: String?,
     problems: List<BuildProblem>,
     onProblemClick: (BuildProblem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    wrap: Boolean = true,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -175,6 +190,7 @@ private fun FileProblemGroup(
                 problems.forEach { problem ->
                     ProblemItem(
                         problem = problem,
+                        wrap = wrap,
                         onClick = { onProblemClick(problem) }
                     )
                 }
@@ -187,7 +203,8 @@ private fun FileProblemGroup(
 private fun ProblemItem(
     problem: BuildProblem,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    wrap: Boolean = true,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val hasPosition = problem.path != null && problem.line != null
@@ -250,8 +267,9 @@ private fun ProblemItem(
                     Text(
                         text = problem.message,
                         style = MaterialTheme.typography.bodySmall,
-                        maxLines = if (isExpanded || !hasPosition) Int.MAX_VALUE else 2,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = if (isExpanded || !hasPosition || !wrap) Int.MAX_VALUE else 2,
+                        softWrap = wrap,
+                        overflow = if (wrap) TextOverflow.Ellipsis else TextOverflow.Clip,
                         fontFamily = if (!hasPosition) FontFamily.Monospace else FontFamily.Default,
                     )
                     offlineHost?.let { host ->
@@ -282,3 +300,6 @@ private fun ProblemItem(
         }
     }
 }
+
+// Platz neben der Meldung: Symbol, Position, Pfeil, Innenabstände.
+private val PROBLEM_ROW_EXTRA = 140.dp

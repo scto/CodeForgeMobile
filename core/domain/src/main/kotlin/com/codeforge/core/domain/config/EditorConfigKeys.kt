@@ -89,7 +89,7 @@ object EditorConfigKeys {
         bool("formatOnSave.json", false, "JSON beim Speichern formatieren"),
         bool("formatOnPaste", false, "Beim Einfügen formatieren"),
         bool("readOnlyDefault", false, "Dateien schreibgeschützt öffnen"),
-        EditorConfigKey("engine", EditorKeyType.CHOICE, "\"sora\"", "Editor-Widget", options = listOf("sora", "xedit")),
+        EditorConfigKey("engine", EditorKeyType.CHOICE, "\"sora\"", "Editor-Widget", options = listOf("sora", "xedit", "sweet")),
     )
 
     /** Schlüssel nach Name. */

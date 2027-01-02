@@ -19,6 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import com.codeforge.core.ui.outputPaneSettings
+import com.codeforge.core.ui.monospaceWidth
+import com.codeforge.core.ui.HorizontalScrollArea
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -155,10 +160,17 @@ fun TestsTab(
                 )
             }
             else -> {
+                // Ohne Umbruch (Einstellungen → Log-Ausgabe) waagerecht scrollbar, Breite nach dem längsten Namen.
+                val wrap = outputPaneSettings(OutputPane.TESTS).wrapLines
+                val longest = remember(state.filteredModuleSuites) { longestTestName(state.filteredModuleSuites) }
+                HorizontalScrollArea(
+                    enabled = !wrap,
+                    contentWidth = monospaceWidth(longest, 13.sp, extra = TEST_ROW_EXTRA),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                ) { areaModifier ->
+                CompositionLocalProvider(LocalTestsWrap provides wrap) {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                    modifier = areaModifier
                 ) {
                     // Schlüssel mit Position: Dieselbe Testmethode kann mehrfach vorkommen (mehrere Varianten wie
                     // testDebugUnitTest/testReleaseUnitTest, Wiederholungen, parametrisierte Tests) – doppelte Schlüssel
@@ -226,10 +238,27 @@ fun TestsTab(
                         }
                     }
                 }
+                }
+                }
             }
         }
     }
 }
+
+// Umbruch langer Namen im Testbaum (aus den Log-Einstellungen des Reiters „Tests“).
+private val LocalTestsWrap = staticCompositionLocalOf { true }
+
+// Platz neben dem Namen: Einrückung, Symbole, Zähler, Start-Knopf.
+private val TEST_ROW_EXTRA = 160.dp
+
+private fun longestTestName(suites: List<TestModuleSuite>): Int = suites.maxOfOrNull { module ->
+    maxOf(
+        module.moduleGradlePath.length,
+        module.classes.maxOfOrNull { cls ->
+            maxOf(cls.simpleClassName.length, cls.packageName.length, cls.cases.maxOfOrNull { it.name.length } ?: 0)
+        } ?: 0,
+    )
+} ?: 0
 
 @Composable
 private fun TestsHeader(
@@ -542,6 +571,7 @@ private fun ModuleTreeRow(
 
             Text(
                 text = moduleSuite.moduleGradlePath,
+                softWrap = LocalTestsWrap.current,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
@@ -625,12 +655,14 @@ private fun ClassTreeRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = classSuite.simpleClassName,
+                    softWrap = LocalTestsWrap.current,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (classSuite.packageName.isNotBlank()) {
                     Text(
                         text = classSuite.packageName,
+                        softWrap = LocalTestsWrap.current,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = CfColors.textSecondary
                     )
@@ -706,6 +738,7 @@ private fun MethodTreeRow(
 
         Text(
             text = testCase.name,
+            softWrap = LocalTestsWrap.current,
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.weight(1f)

@@ -11,6 +11,18 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Datei-Aktionen im Dateibaum** – Das Kontextmenü zeigt oben Kacheln für Ausschneiden, Kopieren, Einfügen, Umbenennen, Löschen und Eigenschaften, dazu „Pfad kopieren“ und „Relativen Pfad kopieren“; die übrige Liste scrollt. Vorgemerkte Einträge stehen in einer Leiste über dem Baum („Ins Projekt einfügen“, ✕); bei Namenskonflikten bekommt die Kopie „Name (1)“. / File actions in the file tree – the context menu shows tiles for cut, copy, paste, rename, delete and properties at the top, plus “Copy path” and “Copy relative path”; the rest of the list scrolls. Pending entries appear in a bar above the tree (“Paste in project”, ✕); on name conflicts the copy gets “Name (1)”.
+- **Eigenschaften mit mehr Details** – MIME-Typ, Ordner, Erstellt, Geändert, letzter Zugriff, POSIX-Rechte mit Oktalwert, Besitzer und Gruppe, Verknüpfungsziel, versteckt und bei Ordnern der rekursive Inhalt (Dateien, Ordner, Größe). / Properties with more details – MIME type, folder, created, modified, last accessed, POSIX permissions with octal value, owner and group, link target, hidden and, for folders, the recursive contents (files, folders, size).
+- **Editor-Auswahl oben in den Editor-Einstellungen** – Sora, xedit und SweetEditor als Knöpfe nebeneinander mit Beschreibung (ersetzt den Schalter „xedit-Editor“). / Editor choice at the top of the editor settings – Sora, xedit and SweetEditor as side-by-side buttons with a description (replaces the “xedit editor” switch).
+
+### Geändert / Changed
+- **Build-Log, Probleme und Tests scrollen waagerecht** – Ohne Zeilenumbruch bleibt jede Zeile ganz und lässt sich seitlich scrollen (Balken unten zeigt die Position). Der Umbruch ist jetzt standardmäßig aus und für Probleme und Tests ebenfalls einstellbar (Einstellungen → Build & Ausführen → Log-Ausgabe). / Build log, problems and tests scroll horizontally – without wrapping each line stays whole and can be scrolled sideways (a bar at the bottom shows the position). Wrapping is now off by default and also configurable for problems and tests (Settings → Build & run → Log output).
+
+### Behoben / Fixed
+- **Decompiler: „JadxSecurity$SecureDBFHolder“** – JADX setzt Xerces-Schalter, die Android nicht kennt; die XML-Fabrik scheiterte beim Laden. Das Plugin (1.0.1) nutzt eine Fabrik, die nur unterstützte Schalter setzt. / Decompiler: “JadxSecurity$SecureDBFHolder” – JADX sets Xerces features unknown to Android, so the XML factory failed to load. The plugin (1.0.1) uses a factory that only sets supported features.
+- **APK-Analyse: Signatur-Karte unlesbar** – Fester hellgrüner Hintergrund mit heller Schrift im Dunkelmodus; die Karte nutzt jetzt die Theme-Fläche mit Status-Tönung. / APK analysis: signature card unreadable – a fixed light green background with light text in dark mode; the card now uses the theme surface with a status tint.
+
 ## [3.16.4] - 2027-01-02
 
 ### Neu / Added
