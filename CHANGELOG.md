@@ -11,7 +11,11 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu / Added
+- **Zeitmessung der genauen Vorschau** – Im App-Log (Tag `CFPreviewPerf`) stehen Start des warmen Renderers, Prüfung durch den Sprachserver, Kompilieren (im Renderer oder mit Gradle), Render-Auftrag und je Vorschau die reine Renderzeit, die Zeit ab Start und ab Anforderung. / Exact preview timing – the app log (tag `CFPreviewPerf`) records the warm renderer start, language server check, compiling (in the renderer or with Gradle), render request and, per preview, the pure render time, time since start and since the request.
+
 ### Behoben / Fixed
+- **Genaue Vorschau blieb bei „Kompiliert …“ stehen** – Musste Gradle im Build-Panel kompilieren, wartete die Vorschau nur auf neuere Klassendateien. War das Build-Panel belegt, schlug Gradle fehl oder war alles aktuell, kam nie ein Render-Auftrag („Nicht gerendert“). Jetzt wird das Ergebnis des Laufs ausgewertet: Fehler erscheinen, sonst wird sofort gerendert. / Exact preview stuck at “Compiling …” – when Gradle had to compile in the build panel, the preview only waited for newer class files. If the panel was busy, Gradle failed or everything was up to date, no render request followed (“Not rendered”). The run’s result is now evaluated: errors are shown, otherwise rendering starts right away.
 - **APT-Repo „extras“ wurde nicht erstellt** – Der aarch64-Build lief in das 6-Stunden-Limit von GitHub: `fastfetch` zog seine optionalen Build-Abhängigkeiten (ImageMagick, Graphviz, Ghostscript, LLVM …) nach, während die übrigen 22 Pakete in unter einer Stunde fertig waren. `fastfetch` ist aus der Etappe `extras-1` entfernt. / APT repo “extras” was not created – the aarch64 build hit GitHub’s 6-hour limit because `fastfetch` pulled in its optional build dependencies (ImageMagick, Graphviz, Ghostscript, LLVM …), while the other 22 packages finished in under an hour. `fastfetch` was removed from stage `extras-1`.
 
 ## [3.16.3] - 2027-01-02

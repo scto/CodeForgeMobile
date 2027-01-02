@@ -77,6 +77,13 @@ class ComposePreviewViewModel @Inject constructor(
 
     // Gradle kompiliert für den Daemon: Zeitstempel der Klassen vor dem Lauf (danach neu laden und rendern).
     private var pendingGradleCompile: Long? = null
+    // Gradle-Befehl des laufenden Kompilierens im Build-Panel (Rückfall, wenn der warme Renderer nicht selbst kompiliert).
+    private var pendingCompileCommand: String? = null
+    // Zeitmessung der genauen Vorschau (Tag CFPreviewPerf): Anforderung, Kompilieren, Start je Vorschau.
+    private var perfRequestAt = 0L
+    private var perfCompileAt = 0L
+    private val perfRenderStart = mutableMapOf<String, Long>()
+    private var perfDaemonAt = 0L
     // Befehle der angeforderten Gradle-Läufe, deren Ausgang noch aussteht.
     private var pendingRender: String? = null
     private var pendingBootstrap: String? = null
@@ -116,7 +123,10 @@ class ComposePreviewViewModel @Inject constructor(
             .onEach { states ->
                 val module = gradleModule ?: return@onEach
                 val state = states[PreviewDaemonManager.key(module)] ?: DaemonState.Stopped
-                if (state != _uiState.value.gradle.daemon) _uiState.update { it.copy(gradle = it.gradle.copy(daemon = state)) }
+                if (state != _uiState.value.gradle.daemon) {
+                    perfDaemon(_uiState.value.gradle.daemon, state)
+                    _uiState.update { it.copy(gradle = it.gradle.copy(daemon = state)) }
+                }
             }
             .launchIn(viewModelScope)
         testRunBridge.outcomes
@@ -276,6 +286,7 @@ class ComposePreviewViewModel @Inject constructor(
             }
             gradleModule = module
             pendingGradleCompile = null
+            pendingCompileCommand = null
             // Neue Datei: Bilder, Fehler und laufende Renderings der alten nicht übernehmen.
             _uiState.update { it.copy(gradle = GradlePreviewState(module = module.gradlePath, daemon = daemonManager.state(module))) }
             var seen = -1L
@@ -442,6 +453,7 @@ class ComposePreviewViewModel @Inject constructor(
                 pendingRender = null
                 _uiState.update { it.copy(gradle = it.gradle.copy(waiting = it.gradle.waiting && error == null, runError = error)) }
             }
+            pendingCompileCommand -> onCompileOutcome(error)
             pendingBootstrap -> {
                 pendingBootstrap = null
                 val module = gradleModule ?: return
@@ -472,15 +484,19 @@ class ComposePreviewViewModel @Inject constructor(
         val file = lastActiveFile ?: return
         val module = gradleModule ?: return
         viewModelScope.launch {
+            perfRequestAt = System.currentTimeMillis()
+            perf("angefordert: ${java.io.File(file.path).name} modul=${module.gradlePath} alles=$full")
             val daemon = daemonManager.ready(module) ?: return@launch
             if (flush) fileSyncBridge.requestFlush(setOf(file.path))
             val lspErrors = lspClient.diagnosticsFor(file.path)
                 .filter { it.severity == DiagnosticSeverity.ERROR }
                 .map { PreviewProblem(file.path, it.range.start.line + 1, it.message) }
             if (lspErrors.isNotEmpty()) {
+                perf("abgebrochen: ${lspErrors.size} Fehler vom Sprachserver")
                 _uiState.update { it.copy(gradle = it.gradle.copy(compileErrors = lspErrors, compiling = false)) }
                 return@launch
             }
+            perfCompileAt = System.currentTimeMillis()
             _uiState.update { it.copy(gradle = it.gradle.copy(compileErrors = emptyList(), compiling = true)) }
             val descriptor = daemon.descriptor
             val outcome = if (descriptor.inProcessCompile) {
@@ -489,6 +505,7 @@ class ComposePreviewViewModel @Inject constructor(
             } else {
                 DaemonCompileOutcome.Fallback
             }
+            perf("kompilieren im Renderer: ${outcome.javaClass.simpleName} ${perfSince(perfCompileAt)}")
             when (outcome) {
                 is DaemonCompileOutcome.Ok -> {
                     _uiState.update { it.copy(gradle = it.gradle.copy(compiling = false)) }
@@ -505,7 +522,11 @@ class ComposePreviewViewModel @Inject constructor(
                 DaemonCompileOutcome.Fallback -> {
                     // Gradle kompiliert im Build-Panel; checkPendingGradleCompile lädt danach neu und rendert.
                     pendingGradleCompile = withContext(Dispatchers.IO) { classesStamp(descriptor) }
-                    testRunBridge.requestRunTest(gradleCommand = GradlePreviews.compileCommand(module))
+                    val command = GradlePreviews.compileCommand(module)
+                    pendingCompileCommand = command
+                    perf("kompilieren mit Gradle im Build-Panel: $command")
+                    _uiState.update { it.copy(gradle = it.gradle.copy(runError = null)) }
+                    testRunBridge.requestRunTest(gradleCommand = command)
                 }
             }
         }
@@ -520,6 +541,7 @@ class ComposePreviewViewModel @Inject constructor(
         runCatching {
             daemon.setFocus(ids, focused.ifEmpty { ids })
             val queued = daemon.renderNow(ids, full, reason = "codeforge")
+            perf("Render-Auftrag: ${queued.queued.size} eingereiht, ${queued.rejected.size} abgelehnt, seit Anforderung ${perfSince(perfRequestAt)}")
             _uiState.update {
                 it.copy(
                     gradle = it.gradle.copy(
@@ -529,6 +551,25 @@ class ComposePreviewViewModel @Inject constructor(
                 )
             }
         }.onFailure { e -> logger.w(LOG_TAG, "renderNow: ${e.message}", e) }
+    }
+
+    // Ergebnis des Kompilierens im Build-Panel. Vorher wartete die Vorschau nur auf neuere Klassendateien: Bei abgelehntem
+    // Lauf (Build-Panel belegt), Fehler oder „UP-TO-DATE“ (Klassen unverändert) blieb „Kompiliert …“ stehen und es wurde
+    // nie gerendert.
+    private fun onCompileOutcome(error: GradleRunError?) {
+        perf("Gradle-Kompilieren fertig: ${error?.javaClass?.simpleName ?: "ok"} ${perfSince(perfCompileAt)}")
+        pendingCompileCommand = null
+        pendingGradleCompile = null
+        if (error != null) {
+            _uiState.update { it.copy(gradle = it.gradle.copy(compiling = false, runError = error)) }
+            return
+        }
+        _uiState.update { it.copy(gradle = it.gradle.copy(compiling = false, runError = null)) }
+        viewModelScope.launch {
+            val module = gradleModule ?: return@launch
+            lastActiveFile?.path?.let { path -> daemonManager.ready(module)?.fileChanged(path) }
+            requestDaemonRender(full = false)
+        }
     }
 
     private suspend fun checkPendingGradleCompile(module: GradlePreviewModule) {
@@ -558,36 +599,70 @@ class ComposePreviewViewModel @Inject constructor(
 
     private fun onDaemonEvent(event: DaemonEvent) {
         when (event) {
-            is DaemonEvent.RenderStarted -> _uiState.update {
-                it.copy(gradle = it.gradle.copy(renderingIds = it.gradle.renderingIds + event.id))
+            is DaemonEvent.RenderStarted -> {
+                perfRenderStart[event.id] = System.currentTimeMillis()
+                _uiState.update { it.copy(gradle = it.gradle.copy(renderingIds = it.gradle.renderingIds + event.id)) }
             }
-            is DaemonEvent.RenderFinished -> _uiState.update { state ->
-                val g = state.gradle
-                state.copy(
-                    gradle = g.copy(
-                        previews = g.previews.map { p -> if (p.id == event.id) p.copy(image = event.pngPath) else p },
-                        renderingIds = g.renderingIds - event.id,
-                        renderErrors = g.renderErrors - event.id,
-                        hasManifest = true,
-                        updatedAt = System.currentTimeMillis(),
-                        lastRenderMs = event.tookMs
-                    )
-                )
+            is DaemonEvent.RenderFinished -> {
+                perfFinished(event.id, "fertig: Renderer ${event.tookMs}ms")
+                onRenderFinished(event)
             }
-            is DaemonEvent.RenderFailed -> _uiState.update { state ->
-                val text = listOfNotNull(event.message.ifBlank { event.kind }, event.suggestion).joinToString("\n")
-                state.copy(
-                    gradle = state.gradle.copy(
-                        renderingIds = state.gradle.renderingIds - event.id,
-                        renderErrors = state.gradle.renderErrors + (event.id to text)
-                    )
-                )
+            is DaemonEvent.RenderFailed -> {
+                perfFinished(event.id, "fehlgeschlagen: ${event.kind}")
+                onRenderFailed(event)
             }
             is DaemonEvent.Exited -> _uiState.update {
                 it.copy(gradle = it.gradle.copy(renderingIds = emptySet(), compiling = false))
             }
             else -> Unit
         }
+    }
+
+    // Dauer einer Vorschau: reine Renderzeit (Renderer), ab Start, ab Anforderung des Nutzers.
+    private fun perfFinished(id: String, what: String) {
+        val started = perfRenderStart.remove(id)
+        perf("$id $what, ab Start ${started?.let(::perfSince) ?: "?"}, ab Anforderung ${perfSince(perfRequestAt)}")
+    }
+
+    private fun perf(message: String) = logger.i(PERF_TAG, message)
+
+    // Start des warmen Renderers: von „startet“ bis „bereit“ bzw. „fehlgeschlagen“.
+    private fun perfDaemon(old: DaemonState, new: DaemonState) {
+        when {
+            new is DaemonState.Starting && old !is DaemonState.Starting -> {
+                perfDaemonAt = System.currentTimeMillis()
+                perf("Renderer startet")
+            }
+            new is DaemonState.Ready && old is DaemonState.Starting -> perf("Renderer bereit nach ${perfSince(perfDaemonAt)}")
+            new is DaemonState.Failed -> perf("Renderer-Start fehlgeschlagen nach ${perfSince(perfDaemonAt)}: ${new.message}")
+            else -> Unit
+        }
+    }
+
+    private fun perfSince(start: Long): String = if (start <= 0) "?" else "${System.currentTimeMillis() - start}ms"
+
+    private fun onRenderFinished(event: DaemonEvent.RenderFinished) = _uiState.update { state ->
+        val g = state.gradle
+        state.copy(
+            gradle = g.copy(
+                previews = g.previews.map { p -> if (p.id == event.id) p.copy(image = event.pngPath) else p },
+                renderingIds = g.renderingIds - event.id,
+                renderErrors = g.renderErrors - event.id,
+                hasManifest = true,
+                updatedAt = System.currentTimeMillis(),
+                lastRenderMs = event.tookMs
+            )
+        )
+    }
+
+    private fun onRenderFailed(event: DaemonEvent.RenderFailed) = _uiState.update { state ->
+        val text = listOfNotNull(event.message.ifBlank { event.kind }, event.suggestion).joinToString("\n")
+        state.copy(
+            gradle = state.gradle.copy(
+                renderingIds = state.gradle.renderingIds - event.id,
+                renderErrors = state.gradle.renderErrors + (event.id to text)
+            )
+        )
     }
 
     // Bilder, die der Daemon schon geliefert hat, beim Neuladen des Manifests behalten.
@@ -667,5 +742,8 @@ class ComposePreviewViewModel @Inject constructor(
         const val TYPING_DEBOUNCE_MS = 250L
         const val GRADLE_POLL_MS = 2_000L
         const val LOG_TAG = "ComposePreview"
+
+        /** Tag der Zeitmessung der Vorschau im App-Log. */
+        const val PERF_TAG = "CFPreviewPerf"
     }
 }
