@@ -1,6 +1,6 @@
 # Aktueller Stand
 
-**Version:** 3.16.4 (`versionCode 31604`) · **Stand:** 2026-12-27 · **Gradle-Module:** ~130 (1 `app`, 9 `core`,
+**Version:** 3.17.0 (`versionCode 31700`) · **Stand:** 2026-12-27 · **Gradle-Module:** ~130 (1 `app`, 9 `core`,
 26 `feature`, 31 `libs`, Plugins) · **Kotlin-Dateien:** ~2 240 · **Texte:** ~3 900 je Sprache (en, de, da, fr, it,
 zh) · **Plugin-API:** 11
 
