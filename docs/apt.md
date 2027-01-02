@@ -21,7 +21,7 @@ Schlüssel: [codeforge.asc](https://scto.github.io/terminal-packages-codeforge/c
 | Repo | Inhalt | Quelle (`deb`-Zeile) |
 |---|---|---|
 | **Main** | Bootstrap-Pakete, JDKs, Gradle, Git, Python, Node, LLVM, Sprachserver … | `deb https://scto.github.io/terminal-packages-codeforge stable main` |
-| **Extras** | Terminal- und Git-Werkzeuge: lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship, just, hyperfine, tokei, dust, duf, yq, glow, micro, ugrep, fastfetch … | `deb https://github.com/scto/terminal-packages-codeforge/releases/download/apt-extras ./` |
+| **Extras** | Terminal- und Git-Werkzeuge: lazygit, gitui, tig, delta, fzf, bat, eza, zoxide, starship, just, hyperfine, tokei, dust, duf, yq, glow, micro, ugrep … | `deb https://github.com/scto/terminal-packages-codeforge/releases/download/apt-extras ./` |
 | **Extras2** | Weitere Sprachen und Sprachserver: Ruby, Lua 5.4, LuaJIT, lua-language-server, Zig + zls, Erlang/Elixir, Scala, Groovy, texlab | `deb https://github.com/scto/terminal-packages-codeforge/releases/download/apt-extras2 ./` |
 
 Main liegt auf GitHub Pages (1-GB-Grenze, fast voll). Extras-Repos sind **flache** APT-Repos (Packages, Release und
