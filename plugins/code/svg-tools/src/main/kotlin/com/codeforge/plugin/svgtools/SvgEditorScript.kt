@@ -30,7 +30,7 @@ $SCRIPT
   var NS = 'http://www.w3.org/2000/svg';
   var stage = document.getElementById('stage'), pad = document.getElementById('pad'), host = document.getElementById('host');
   var box = document.getElementById('box'), handle = document.getElementById('h'), zoomStyle = document.getElementById('zoom');
-  var svg = null, sel = null, tool = 'select', zoom = 1, panX = 0, panY = 0, act = null, pointers = {}, pinch = null, seq = 0;
+  var svg = null, sel = null, tool = 'select', zoom = 1, manualZoom = false, panX = 0, panY = 0, act = null, pointers = {}, pinch = null, seq = 0;
   var defaults = { fill: '#4285F4', stroke: 'none', strokeWidth: 2, fontSize: 32 };
 
   function report(name, value) { try { cfm[name](value); } catch (e) {} }
@@ -82,11 +82,15 @@ $SCRIPT
   }
   function fit() {
     var r = stage.getBoundingClientRect(), v = vb();
+    manualZoom = false;
+    // Noch ohne Größe (WebView nicht ausgelegt): beim nächsten resize einpassen.
+    if (r.width < 8 || r.height < 8) { applyZoom(); return; }
     zoom = Math.max(0.02, Math.min((r.width - 96) / v.width, (r.height - 96) / v.height));
     panX = (r.width - v.width * zoom - 96) / 2; panY = (r.height - v.height * zoom - 96) / 2;
     applyZoom();
   }
   function zoomAt(factor, cx, cy) {
+    manualZoom = true;
     var nz = Math.max(0.02, Math.min(zoom * factor, 64)), k = nz / zoom;
     panX = cx - (cx - panX) * k; panY = cy - (cy - panY) * k; zoom = nz; applyZoom();
   }
@@ -371,7 +375,7 @@ $SCRIPT
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
   stage.addEventListener('wheel', function (e) { e.preventDefault(); var p = stagePoint(e); zoomAt(e.deltaY < 0 ? 1.1 : 0.9, p.x, p.y); }, { passive: false });
-  window.addEventListener('resize', function () { drawUi(); });
+  window.addEventListener('resize', function () { if (svg && !manualZoom) fit(); else drawUi(); });
 
   function setTool(t) { tool = t; report('tool', t); }
 

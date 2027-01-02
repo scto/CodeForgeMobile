@@ -226,6 +226,12 @@ private fun DrawWebView(bridge: DrawBridge, background: PreviewBackground, modif
     AndroidView(
         factory = { ctx ->
             WebView(ctx).apply {
+                // MATCH_PARENT: Mit WRAP_CONTENT (Standard von AndroidView) misst die WebView ihr Fenster an der
+                // Inhaltshöhe – die Zeichenfläche liegt absolut und hätte 0 px Höhe (leere Fläche, Zoom 2 %).
+                layoutParams = android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                )
                 settings.javaScriptEnabled = true
                 settings.blockNetworkLoads = true
                 settings.allowFileAccess = false
