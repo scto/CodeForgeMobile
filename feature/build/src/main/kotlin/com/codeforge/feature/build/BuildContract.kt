@@ -42,6 +42,8 @@ data class BuildUiState(
     val isBuilding: Boolean = false,
     val currentSession: BuildSession? = null,
     val outputLines: List<String> = emptyList(),
+    /** Ankunftszeit je Zeile von [outputLines] (Epoch-Millisekunden, 0 = unbekannt) für die Zeitanzeige. */
+    val outputTimes: List<Long> = emptyList(),
     val searchQuery: String = "",
     val autoScroll: Boolean = true,
     val problems: List<BuildProblem> = emptyList(),
@@ -125,6 +127,12 @@ data class BuildUiState(
     val filteredLines: List<String> by lazy {
         if (searchQuery.isBlank()) outputLines
         else outputLines.filter { it.contains(searchQuery, ignoreCase = true) }
+    }
+
+    /** Indizes in [outputLines] der Zeilen nach Suchtext (für Zeilennummer und Zeit der gefilterten Zeilen). */
+    val filteredIndices: List<Int> by lazy {
+        if (searchQuery.isBlank()) outputLines.indices.toList()
+        else outputLines.indices.filter { outputLines[it].contains(searchQuery, ignoreCase = true) }
     }
 
     /** Logcat-Einträge nach Filter. */

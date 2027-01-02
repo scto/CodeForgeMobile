@@ -42,6 +42,21 @@ object OutputHighlighter {
         "To honour the JVM settings", "Configuration cache", "Daemon will be stopped", "Using cached", "Requirement already",
         "<-------------", "Calculating task graph"
     )
+    // Detailzeilen von Gradle (`--info`/`--debug`), die sonst als normaler Text die Ausgabe dominieren.
+    private val GRADLE_DETAIL_PREFIXES = listOf(
+        "Stored cache entry", "Loaded cache entry", "Caching disabled for", "Not worth caching", "Caching not enabled",
+        "No history is available", "Resolve mutations for", "Skipping task", "Up-to-date check for", "Build cache key for",
+        "All input files are considered", "The input changes require", "Custom actions are attached", "Transforming ",
+        "Watching the file system", "Watching ", "Tasks to be executed", "Tasks that were excluded", "Invalidating ",
+        "Creating new cache", "Evaluating ", "Resource missing", "Cached resource", "Deleting stale output",
+        "Starting process", "Successfully started process", "Command: ", "Build operation", "Finished executing",
+        "Snapshotting ", "Output file ", "Input property", "Value of input property", "Class path of task",
+        "Implementation of input property", "Reason:", "file or directory", "Received ", "Virtual file system",
+        "Kotlin source files", "Compiling with", "Using Kotlin", "Options for KOTLIN", "Kotlin compiler",
+    )
+    private val GRADLE_DETAIL = Regex(
+        """^Task '[^']+' is (not )?up-to-date\b|\(Thread\[#?\d+[^)]*\]\) (started|completed)\.?$|^Resolve mutations\b"""
+    )
     private val TASK = Regex("""> Task (\S+)(?:\s+(UP-TO-DATE|FROM-CACHE|NO-SOURCE|SKIPPED|FAILED))?""")
     private val URL = Regex("""https?://[^\s)>\]"']+""")
     private val PERCENT = Regex("""\b\d{1,3}(?:[.,]\d)? ?%""")
@@ -57,8 +72,11 @@ object OutputHighlighter {
         30 to OutputTone.MUTED, 90 to OutputTone.MUTED, 37 to OutputTone.NORMAL, 97 to OutputTone.NORMAL,
     )
 
-    /** Hebt [raw] hervor; [level] (falls bekannt) hat bei Fehler/Warnung/Erfolg/Kopf Vorrang vor der Erkennung. */
-    fun highlight(raw: String, level: OutputLevel = OutputLevel.INFO): HighlightedLine {
+    /**
+     * Hebt [raw] hervor; [level] (falls bekannt) hat bei Fehler/Warnung/Erfolg/Kopf Vorrang vor der Erkennung.
+     * [dimDetails] dämpft Gradle-Detailzeilen (siehe [isGradleDetail]).
+     */
+    fun highlight(raw: String, level: OutputLevel = OutputLevel.INFO, dimDetails: Boolean = true): HighlightedLine {
         val (text, ansi) = parseAnsi(raw)
         val trimmed = text.trimStart()
         val base = when (level) {
@@ -66,7 +84,9 @@ object OutputHighlighter {
             OutputLevel.WARNING -> OutputTone.WARNING
             OutputLevel.SUCCESS -> OutputTone.SUCCESS
             OutputLevel.HEADER -> OutputTone.HEADER
-            OutputLevel.INFO -> lineTone(trimmed)
+            OutputLevel.INFO -> lineTone(trimmed).let { tone ->
+                if (dimDetails && tone == OutputTone.NORMAL && isGradleDetail(trimmed)) OutputTone.MUTED else tone
+            }
         }
         val spans = ArrayList<ToneSpan>()
         if (base == OutputTone.TASK) taskSpans(text, spans)
@@ -74,6 +94,12 @@ object OutputHighlighter {
         spans += ansi
         val bold = base == OutputTone.TASK || base == OutputTone.HEADER || trimmed.startsWith("BUILD ")
         return HighlightedLine(text, base, spans.sortedBy { it.start }, bold)
+    }
+
+    /** Ob [line] eine Detailzeile von Gradle (`--info`/`--debug`) ist, z. B. „Stored cache entry …“. */
+    fun isGradleDetail(line: String): Boolean {
+        val t = line.trimStart()
+        return GRADLE_DETAIL_PREFIXES.any { t.startsWith(it) } || GRADLE_DETAIL.containsMatchIn(t)
     }
 
     /** Grundfarbe einer Zeile (ohne ANSI) nach typischen Präfixen und Schlüsselwörtern. */

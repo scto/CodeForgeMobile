@@ -61,6 +61,7 @@ import com.codeforge.core.ui.SettingsLinkRow
 import com.codeforge.core.ui.SettingsScaffold
 import com.codeforge.core.ui.SettingsSectionLabel
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Palette
 import com.codeforge.feature.settings.common.JvmOptionsSheet
 import kotlinx.coroutines.flow.collectLatest
 
@@ -69,6 +70,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun BuildRunRoute(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    onOpenOutputLog: () -> Unit = {},
     viewModel: BuildRunViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -76,7 +78,14 @@ fun BuildRunRoute(
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { if (it is BuildRunEffect.ShowSnackbar) snackbar.showSnackbar(it.message) }
     }
-    BuildRunScreen(state = state, snackbarHostState = snackbar, onBack = onBack, onEvent = viewModel::onEvent, modifier = modifier)
+    BuildRunScreen(
+        state = state,
+        snackbarHostState = snackbar,
+        onBack = onBack,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+        onOpenOutputLog = onOpenOutputLog,
+    )
 }
 
 /** Zustandslose Oberfläche von „Build & Run“. */
@@ -88,6 +97,7 @@ fun BuildRunScreen(
     onBack: () -> Unit,
     onEvent: (BuildRunEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenOutputLog: () -> Unit = {},
 ) {
     val settings = state.settings
     var jvmSheet by rememberSaveable { mutableStateOf(false) }
@@ -132,6 +142,16 @@ fun BuildRunScreen(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            SectionTitle(R.string.outputlog_title)
+            Block {
+                // Darstellung von Build-Ausgabe, Logcat, Problemen und Tests (eigene Seite).
+                SettingsLinkRow(
+                    title = stringRes(R.string.outputlog_title),
+                    summary = stringRes(R.string.outputlog_link_summary),
+                    icon = Icons.Filled.Palette,
+                    onClick = onOpenOutputLog,
+                )
+            }
             SectionTitle(R.string.buildrun_section_options)
             Block {
                 // Aktive Flags: wie sie an jeden Gradle-Lauf angehängt werden; Antippen entfernt.

@@ -89,6 +89,11 @@ Settings are grouped into sections:
 
 - **Appearance & Editor:** Appearance (light/dark, dynamic colour, app colour scheme), Editor (font, display, input, gestures, language servers), Color Scheme (editor theme with preview), Code Style (reformat on save per language, indentation), **Keymap** and **Symbols & Macros**, Snippets.
 - **Build & Run:** Build & Run (Gradle options, memory, caches), SDK Manager, Keystore Manager.
+  **Log output** configures build output, Logcat, problems and tests: colors on/off, line numbers, date and time,
+  line wrapping, colored Logcat tags, process/thread ID, dimmed Gradle details and own colors per role (error,
+  warning, success, task …) with a preview.
+- **Editor bookmarks:** text action menu → Code → “Toggle bookmark”, command palette or F11; Alt+F11 /
+  Alt+Shift+F11 jump to the next/previous one. Stored in `.codeforge/bookmarks.json`.
 - **Extensions:** Plugins (store), packages, version control, AI and **Use with Claude** (local MCP server with a token for Claude Code/Claude Desktop via `adb forward`).
 - **Updates:** intervals for store, SDK manager, packages and app; "Offer pre-releases (beta)" also offers pre-releases as app updates.
 - **System:** **Storage** (usage by category, clear caches, delete projects), **Privacy & Data** (no telemetry; crash reports, logs, system info, back up all projects as a zip), projects folder, terminal, logs.

@@ -4,6 +4,8 @@
  */
 package com.codeforge.feature.build
 
+import com.codeforge.core.domain.runtime.OutputPane
+import com.codeforge.core.ui.paneColor
 import com.codeforge.core.domain.build.NetworkFailure
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfChip
@@ -148,7 +150,7 @@ private fun FileProblemGroup(
                     imageVector = Icons.Default.Description,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = CfColors.brand
+                    tint = paneColor(OutputPane.PROBLEMS, CfColors.brand)
                 )
                 val fileName = filePath?.let { File(it).name } ?: stringRes(R.string.build_datei_ohne_position)
                 Text(
@@ -213,13 +215,13 @@ private fun ProblemItem(
                     ProblemSeverity.ERROR -> Icon(
                         imageVector = Icons.Default.Error,
                         contentDescription = stringRes(R.string.common_fehler),
-                        tint = CfColors.error,
+                        tint = paneColor(OutputPane.PROBLEMS, CfColors.error),
                         modifier = Modifier.size(16.dp)
                     )
                     ProblemSeverity.WARNING -> Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = "Warning",
-                        tint = CfColors.rating,
+                        tint = paneColor(OutputPane.PROBLEMS, CfColors.rating),
                         modifier = Modifier.size(16.dp)
                     )
                     ProblemSeverity.INFO -> Icon(
@@ -237,7 +239,7 @@ private fun ProblemItem(
                         text = posText,
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
-                        color = CfColors.brand,
+                        color = paneColor(OutputPane.PROBLEMS, CfColors.brand),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -256,7 +258,7 @@ private fun ProblemItem(
                         Text(
                             text = stringRes(R.string.build_problem_offline, host),
                             style = MaterialTheme.typography.bodySmall,
-                            color = CfColors.rating,
+                            color = paneColor(OutputPane.PROBLEMS, CfColors.rating),
                         )
                     }
                 }

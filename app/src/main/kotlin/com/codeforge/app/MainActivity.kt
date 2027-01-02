@@ -36,6 +36,9 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var extensionThemeRepository: ExtensionThemeRepository
     @Inject lateinit var contributionRepository: ContributionRepository
+    // Hilt-Feldinjektion in der Activity braucht lateinit (wie die Felder darüber).
+    @Suppress("LateinitUsage")
+    @Inject lateinit var outputViewSettings: com.codeforge.core.domain.repository.OutputViewSettingsRepository
     @Suppress("LateinitUsage") // Feldinjektion: Activities haben keinen Konstruktor für Hilt.
     @Inject lateinit var suiteRequirements: com.codeforge.feature.plugins.SuiteRequirementAutoInstaller
 
@@ -97,7 +100,11 @@ class MainActivity : ComponentActivity() {
                 // Aktives Schema an das Terminal (XML-Views) weitergeben – auch Nutzer-, Dynamic- und Extension-Themes.
                 PublishTerminalColors()
                 // Editor-Vorschau für die Einstellungen (Umsetzung aus :feature:editor, Module bleiben getrennt).
-                androidx.compose.runtime.CompositionLocalProvider(com.codeforge.core.designsystem.LocalEditorPreview provides EditorPreviewImpl) {
+                val outputView by outputViewSettings.settings.collectAsStateWithLifecycle()
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.codeforge.core.designsystem.LocalEditorPreview provides EditorPreviewImpl,
+                    com.codeforge.core.ui.LocalOutputViewSettings provides outputView,
+                ) {
                     // Meldungsleiste: Installationen, Updates, Plugins, Sprachserver – im Projekt fest unter der
                     // Symbolleiste, auf anderen Bildschirmen unten.
                     AppMessageHost(settings.outputWindow) {

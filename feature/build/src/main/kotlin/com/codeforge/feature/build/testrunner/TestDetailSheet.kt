@@ -1,6 +1,8 @@
 // Modul: :feature:build
 package com.codeforge.feature.build.testrunner
 
+import com.codeforge.core.domain.runtime.OutputPane
+import com.codeforge.core.ui.paneColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import com.codeforge.core.domain.runtime.OutputLevel
@@ -89,9 +91,9 @@ fun TestDetailSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val (statusIcon, statusColor) = when (testCase.status) {
-                    TestStatus.PASSED -> Icons.Default.CheckCircle to CfColors.success
-                    TestStatus.FAILED -> Icons.Default.Cancel to CfColors.error
-                    TestStatus.ERROR -> Icons.Default.Error to CfColors.error
+                    TestStatus.PASSED -> Icons.Default.CheckCircle to paneColor(OutputPane.TESTS, CfColors.success)
+                    TestStatus.FAILED -> Icons.Default.Cancel to paneColor(OutputPane.TESTS, CfColors.error)
+                    TestStatus.ERROR -> Icons.Default.Error to paneColor(OutputPane.TESTS, CfColors.error)
                     TestStatus.SKIPPED -> Icons.AutoMirrored.Filled.Help to CfColors.textSecondary
                 }
 
@@ -176,12 +178,12 @@ fun TestDetailSheet(
                         text = stringRes(R.string.test_runner_details_titel),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = CfColors.error,
+                        color = paneColor(OutputPane.TESTS, CfColors.error),
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
 
                     Surface(
-                        color = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.4f),
+                        color = paneColor(OutputPane.TESTS, CfColors.error).copy(alpha = 0.12f).copy(alpha = 0.4f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -205,7 +207,7 @@ fun TestDetailSheet(
                         fontWeight = FontWeight.Bold
                     )
                     Surface(
-                        color = CfColors.success.copy(alpha = 0.12f),
+                        color = paneColor(OutputPane.TESTS, CfColors.success).copy(alpha = 0.12f),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -215,7 +217,7 @@ fun TestDetailSheet(
                             text = expectedVal,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
-                            color = CfColors.success,
+                            color = paneColor(OutputPane.TESTS, CfColors.success),
                             modifier = Modifier.padding(8.dp)
                         )
                     }
@@ -228,7 +230,7 @@ fun TestDetailSheet(
                         fontWeight = FontWeight.Bold
                     )
                     Surface(
-                        color = CfColors.error.copy(alpha = 0.12f),
+                        color = paneColor(OutputPane.TESTS, CfColors.error).copy(alpha = 0.12f),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -238,7 +240,7 @@ fun TestDetailSheet(
                             text = actualVal,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
-                            color = CfColors.error,
+                            color = paneColor(OutputPane.TESTS, CfColors.error),
                             modifier = Modifier.padding(8.dp)
                         )
                     }
@@ -272,7 +274,7 @@ fun TestDetailSheet(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                                         contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
-                                        tint = CfColors.brand,
+                                        tint = paneColor(OutputPane.TESTS, CfColors.brand),
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -280,7 +282,7 @@ fun TestDetailSheet(
                                         text = "${frame.className}.${frame.methodName}(${frame.fileName}:${frame.lineNumber})",
                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                         fontFamily = FontFamily.Monospace,
-                                        color = CfColors.brand,
+                                        color = paneColor(OutputPane.TESTS, CfColors.brand),
                                         fontWeight = FontWeight.Medium
                                     )
                                 }
@@ -360,7 +362,7 @@ fun TestDetailSheet(
                             Text(
                                 text = stringRes(R.string.test_runner_fehlerausgabe),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = CfColors.error,
+                                color = paneColor(OutputPane.TESTS, CfColors.error),
                                 modifier = Modifier.weight(1f)
                             )
                             Icon(
@@ -374,7 +376,7 @@ fun TestDetailSheet(
                                 text = highlightedOutputBlock(stderrContent, OutputLevel.ERROR),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 fontFamily = FontFamily.Monospace,
-                                color = CfColors.error,
+                                color = paneColor(OutputPane.TESTS, CfColors.error),
                                 modifier = Modifier.padding(12.dp)
                             )
                         }

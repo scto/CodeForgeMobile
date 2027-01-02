@@ -71,6 +71,13 @@ abstract class DataModule {
         impl: com.codeforge.core.data.repository.BuildSettingsRepositoryImpl
     ): com.codeforge.core.domain.repository.BuildSettingsRepository
 
+    /** Bindet: Darstellung der Ausgabe-Reiter (Build, Logcat, Probleme, Tests). */
+    @Binds
+    @Singleton
+    abstract fun bindOutputViewRepository(
+        impl: com.codeforge.core.data.repository.OutputViewSettingsRepositoryImpl
+    ): com.codeforge.core.domain.repository.OutputViewSettingsRepository
+
     /** Bindet: Lesezeichen im Editor (`.codeforge/bookmarks.json`). */
     @Binds
     @Singleton

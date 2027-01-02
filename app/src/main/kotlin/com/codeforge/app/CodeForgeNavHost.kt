@@ -81,6 +81,7 @@ internal object Routes {
     const val SETTINGS_PACKAGE_SOURCES = "settings_package_sources"
     const val SETTINGS_PROJECTS_ROOT = "settings_projects_root"
     const val SETTINGS_BUILD_RUN = "settings_build_run"
+    const val SETTINGS_OUTPUT_LOG = "settings_output_log"
     const val SETTINGS_ABOUT = "settings_about"
     const val SETTINGS_BASTI = "settings_basti"
     const val SETTINGS_COLOR_SCHEME = "settings_color_scheme"
@@ -355,7 +356,13 @@ fun CodeForgeNavHost(
             StoreRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_BUILD_RUN) {
-            com.codeforge.feature.settings.buildrun.BuildRunRoute(onBack = { navigateBackOrStart() })
+            com.codeforge.feature.settings.buildrun.BuildRunRoute(
+                onBack = { navigateBackOrStart() },
+                onOpenOutputLog = { navController.navigate(Routes.SETTINGS_OUTPUT_LOG) },
+            )
+        }
+        composable(Routes.SETTINGS_OUTPUT_LOG) {
+            com.codeforge.feature.settings.outputlog.OutputLogRoute(onBack = { navigateBackOrStart() })
         }
         composable(Routes.SETTINGS_PROJECTS_ROOT) {
             com.codeforge.feature.settings.projectsroot.ProjectsRootRoute(onBack = { navigateBackOrStart() })

@@ -58,6 +58,7 @@ internal fun settingsRouteFor(page: String?): String = when (page) {
     "packages" -> Routes.SETTINGS_PACKAGES
     "packageSources" -> Routes.SETTINGS_PACKAGE_SOURCES
     "build" -> Routes.SETTINGS_BUILD_RUN
+    "outputLog" -> Routes.SETTINGS_OUTPUT_LOG
     "keymap" -> Routes.SETTINGS_KEYMAP
     "symbols" -> Routes.SETTINGS_SYMBOLS
     "colorScheme" -> Routes.SETTINGS_COLOR_SCHEME

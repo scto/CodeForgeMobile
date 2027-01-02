@@ -8,6 +8,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import com.codeforge.core.domain.runtime.OutputHighlighter
 import com.codeforge.core.ui.appendHighlighted
 import com.codeforge.core.ui.outputToneColors
+import com.codeforge.core.ui.outputPaneSettings
+import com.codeforge.core.domain.runtime.OutputLinePrefix
+import com.codeforge.core.domain.runtime.OutputPane
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -146,19 +152,37 @@ fun OutputTab(
                 )
             }
         } else {
-            // Auswahl über Zeilen hinweg (lang drücken); Zeilen umbrechen, damit nur noch vertikal gescrollt wird.
-            SelectionContainer {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(CfColors.elevated.copy(alpha = 0.35f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    itemsIndexed(state.filteredLines) { _, line ->
-                        OutputLineItem(line = line, onOpen = { onIntent(BuildUiIntent.OpenOutputLine(line)) })
-                    }
-                }
+            OutputLines(state, listState, onIntent)
+        }
+    }
+}
+
+// Auswahl über Zeilen hinweg (lang drücken); Vorsatz (Nummer, Datum, Zeit) und Umbruch nach den Log-Einstellungen.
+@Composable
+private fun OutputLines(
+    state: BuildUiState,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onIntent: (BuildUiIntent) -> Unit,
+) {
+    val view = outputPaneSettings(OutputPane.BUILD)
+    val digits = OutputLinePrefix.digitsFor(state.outputLines.size)
+    val withPrefix = OutputLinePrefix.isActive(view)
+    SelectionContainer {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CfColors.elevated.copy(alpha = 0.35f))
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+        ) {
+            items(state.filteredIndices, key = { it }) { index ->
+                val line = state.outputLines[index]
+                OutputLineItem(
+                    line = line,
+                    prefix = if (withPrefix) OutputLinePrefix.format(view, index, state.outputTimes.getOrElse(index) { 0L }, digits) else "",
+                    wrap = view.wrapLines,
+                    onOpen = { onIntent(BuildUiIntent.OpenOutputLine(line)) },
+                )
             }
         }
     }
@@ -167,15 +191,23 @@ fun OutputTab(
 @Composable
 private fun OutputLineItem(
     line: String,
+    prefix: String,
+    wrap: Boolean,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Zeilen mit Datei/Zeile (Compiler-Fehler, Stacktrace) sind unterstrichen; Tipp springt in den Editor.
     val hasLink = remember(line) { OutputLinks.parse(line) != null }
-    // Einheitliche Färbung aller Ausgabe-Reiter (Grundfarbe, Task-Pfad/-Ergebnis, Prozent, Dauer, URL, ANSI).
-    val colors = outputToneColors()
-    val text = remember(line, colors, hasLink) {
-        buildAnnotatedString { appendHighlighted(OutputHighlighter.highlight(line), colors, underline = hasLink) }
+    // Einheitliche Färbung aller Ausgabe-Reiter (Grundfarbe, Task-Pfad/-Ergebnis, Prozent, Dauer, URL, ANSI),
+    // Farben und Dämpfung der Gradle-Details nach Einstellungen → Build & Ausführen → Log-Ausgabe.
+    val colors = outputToneColors(OutputPane.BUILD)
+    val dim = outputPaneSettings(OutputPane.BUILD).dimGradleDetails
+    val prefixColor = colors.getValue(com.codeforge.core.domain.runtime.OutputTone.MUTED)
+    val text = remember(line, prefix, colors, hasLink, dim) {
+        buildAnnotatedString {
+            if (prefix.isNotEmpty()) withStyle(SpanStyle(color = prefixColor)) { append(prefix) }
+            appendHighlighted(OutputHighlighter.highlight(line, dimDetails = dim), colors, underline = hasLink)
+        }
     }
 
     Row(
@@ -189,6 +221,9 @@ private fun OutputLineItem(
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             lineHeight = 15.sp,
+            softWrap = wrap,
+            maxLines = if (wrap) Int.MAX_VALUE else 1,
+            overflow = if (wrap) TextOverflow.Clip else TextOverflow.Ellipsis,
         )
     }
 }

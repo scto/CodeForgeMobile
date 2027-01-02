@@ -1,6 +1,8 @@
 // Modul: :feature:build
 package com.codeforge.feature.build.testrunner
 
+import com.codeforge.core.domain.runtime.OutputPane
+import com.codeforge.core.ui.paneColor
 import androidx.compose.foundation.background
 import com.codeforge.ui3.CfColors
 import androidx.compose.foundation.clickable
@@ -125,7 +127,7 @@ fun TestsTab(
                 Text(
                     text = stringRes(R.string.test_runner_laeuft),
                     style = MaterialTheme.typography.bodySmall,
-                    color = CfColors.brand
+                    color = paneColor(OutputPane.TESTS, CfColors.brand)
                 )
             }
         }
@@ -252,16 +254,16 @@ private fun TestsHeader(
             CounterChip(
                 icon = Icons.Default.CheckCircle,
                 text = stringRes(R.string.test_runner_zaehler_bestanden, state.testPassedCount),
-                color = CfColors.success,
-                containerColor = CfColors.success.copy(alpha = 0.12f)
+                color = paneColor(OutputPane.TESTS, CfColors.success),
+                containerColor = paneColor(OutputPane.TESTS, CfColors.success).copy(alpha = 0.12f)
             )
 
             // Failed
             CounterChip(
                 icon = Icons.Default.Cancel,
                 text = stringRes(R.string.test_runner_zaehler_fehlgeschlagen, state.testFailedCount),
-                color = CfColors.error,
-                containerColor = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.5f)
+                color = paneColor(OutputPane.TESTS, CfColors.error),
+                containerColor = paneColor(OutputPane.TESTS, CfColors.error).copy(alpha = 0.12f).copy(alpha = 0.5f)
             )
 
             // Skipped
@@ -457,7 +459,7 @@ private fun PreTestFailureNotice(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(
-            containerColor = CfColors.error.copy(alpha = 0.12f).copy(alpha = 0.5f)
+            containerColor = paneColor(OutputPane.TESTS, CfColors.error).copy(alpha = 0.12f).copy(alpha = 0.5f)
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -470,7 +472,7 @@ private fun PreTestFailureNotice(
             Icon(
                 imageVector = Icons.Default.Warning,
                 contentDescription = null,
-                tint = CfColors.error,
+                tint = paneColor(OutputPane.TESTS, CfColors.error),
                 modifier = Modifier.size(24.dp)
             )
 
@@ -489,7 +491,7 @@ private fun PreTestFailureNotice(
             FilledTonalButton(
                 onClick = onViewProblems,
                 colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = CfColors.error,
+                    containerColor = paneColor(OutputPane.TESTS, CfColors.error),
                     contentColor = MaterialTheme.colorScheme.onError
                 )
             ) {
@@ -532,7 +534,7 @@ private fun ModuleTreeRow(
             Icon(
                 imageVector = Icons.Default.Folder,
                 contentDescription = null,
-                tint = CfColors.brand,
+                tint = paneColor(OutputPane.TESTS, CfColors.brand),
                 modifier = Modifier.size(20.dp)
             )
 
@@ -554,14 +556,14 @@ private fun ModuleTreeRow(
                     Text(
                         text = "${moduleSuite.failedCount} ✕",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CfColors.error,
+                        color = paneColor(OutputPane.TESTS, CfColors.error),
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = "${moduleSuite.passedCount} ✓",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CfColors.success,
+                    color = paneColor(OutputPane.TESTS, CfColors.success),
                     fontWeight = FontWeight.Bold
                 )
 
@@ -572,7 +574,7 @@ private fun ModuleTreeRow(
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
-                        tint = CfColors.brand,
+                        tint = paneColor(OutputPane.TESTS, CfColors.brand),
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -614,7 +616,7 @@ private fun ClassTreeRow(
             Icon(
                 imageVector = Icons.Default.Code,
                 contentDescription = null,
-                tint = CfColors.blueprint,
+                tint = paneColor(OutputPane.TESTS, CfColors.blueprint),
                 modifier = Modifier.size(18.dp)
             )
 
@@ -644,14 +646,14 @@ private fun ClassTreeRow(
                     Text(
                         text = "${classSuite.failedCount} ✕",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CfColors.error,
+                        color = paneColor(OutputPane.TESTS, CfColors.error),
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = "${classSuite.passedCount} ✓",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CfColors.success
+                    color = paneColor(OutputPane.TESTS, CfColors.success)
                 )
 
                 IconButton(
@@ -661,7 +663,7 @@ private fun ClassTreeRow(
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = stringRes(R.string.test_runner_klasse_ausfuehren_tooltip),
-                        tint = CfColors.brand,
+                        tint = paneColor(OutputPane.TESTS, CfColors.brand),
                         modifier = Modifier.size(15.dp)
                     )
                 }
@@ -687,9 +689,9 @@ private fun MethodTreeRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val (icon, tint) = when (testCase.status) {
-            TestStatus.PASSED -> Icons.Default.CheckCircle to CfColors.success
-            TestStatus.FAILED -> Icons.Default.Cancel to CfColors.error
-            TestStatus.ERROR -> Icons.Default.Error to CfColors.error
+            TestStatus.PASSED -> Icons.Default.CheckCircle to paneColor(OutputPane.TESTS, CfColors.success)
+            TestStatus.FAILED -> Icons.Default.Cancel to paneColor(OutputPane.TESTS, CfColors.error)
+            TestStatus.ERROR -> Icons.Default.Error to paneColor(OutputPane.TESTS, CfColors.error)
             TestStatus.SKIPPED -> Icons.AutoMirrored.Filled.Help to CfColors.textSecondary
         }
 
@@ -725,7 +727,7 @@ private fun MethodTreeRow(
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = stringRes(R.string.test_runner_ausfuehren_tooltip),
-                tint = CfColors.brand,
+                tint = paneColor(OutputPane.TESTS, CfColors.brand),
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -756,7 +758,7 @@ private fun NoTestsExecutedCard(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = CfColors.brand.copy(alpha = 0.12f),
+                    color = paneColor(OutputPane.TESTS, CfColors.brand).copy(alpha = 0.12f),
                     modifier = Modifier.size(56.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {

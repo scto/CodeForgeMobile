@@ -118,6 +118,7 @@ class BuildViewModel internal constructor(
     private var activeLogcatJob: Job? = null
     private var logcatFlushJob: Job? = null
     private val pendingLines = ArrayList<String>()
+    private val pendingTimes = ArrayList<Long>()
     private val lineBufferLock = Any()
     private val pendingLogEntries = ArrayList<LogEntry>()
     private val logcatBufferLock = Any()
@@ -438,7 +439,7 @@ class BuildViewModel internal constructor(
 
         activeBuildJob?.cancel()
         synchronized(lineBufferLock) {
-            pendingLines.clear()
+            clearPendingLocked()
         }
 
         _uiState.update {
@@ -446,7 +447,7 @@ class BuildViewModel internal constructor(
                 isBuilding = true,
                 selectedTask = if (isSync) it.selectedTask else taskName,
                 problems = emptyList(),
-                outputLines = emptyList(),
+                outputLines = emptyList(), outputTimes = emptyList(),
                 installStatus = if (autoRunOnSuccess) ApkInstallStatus.Building else ApkInstallStatus.Idle,
                 cacheRepair = null,
                 cacheRepairTask = null
@@ -468,7 +469,7 @@ class BuildViewModel internal constructor(
                     when (event) {
                         is BuildEvent.Output -> {
                             synchronized(lineBufferLock) {
-                                pendingLines.add(event.line)
+                                addPendingLocked(event.line)
                             }
                             syncOutput?.add(event.line)
                         }
@@ -551,8 +552,19 @@ class BuildViewModel internal constructor(
         }
     }
 
+    // Nur mit gehaltenem lineBufferLock aufrufen: Zeile und Ankunftszeit (für die Zeitanzeige) puffern.
+    private fun addPendingLocked(line: String) {
+        pendingLines.add(line)
+        pendingTimes.add(System.currentTimeMillis())
+    }
+
+    private fun clearPendingLocked() {
+        pendingLines.clear()
+        pendingTimes.clear()
+    }
+
     private fun appendLine(line: String) {
-        synchronized(lineBufferLock) { pendingLines.add(line) }
+        synchronized(lineBufferLock) { addPendingLocked(line) }
         flushPendingLines()
     }
 
@@ -732,7 +744,7 @@ class BuildViewModel internal constructor(
 
         activeBuildJob?.cancel()
         synchronized(lineBufferLock) {
-            pendingLines.clear()
+            clearPendingLocked()
         }
 
         _uiState.update {
@@ -740,7 +752,7 @@ class BuildViewModel internal constructor(
                 isTesting = true,
                 problems = emptyList(),
                 didBuildFailBeforeTests = false,
-                outputLines = emptyList()
+                outputLines = emptyList(), outputTimes = emptyList()
             )
         }
 
@@ -757,7 +769,7 @@ class BuildViewModel internal constructor(
                     when (event) {
                         is BuildEvent.Output -> {
                             synchronized(lineBufferLock) {
-                                pendingLines.add(event.line)
+                                addPendingLocked(event.line)
                             }
                         }
                         is BuildEvent.Problem -> {
@@ -842,7 +854,7 @@ class BuildViewModel internal constructor(
 
         activeBuildJob?.cancel()
         synchronized(lineBufferLock) {
-            pendingLines.clear()
+            clearPendingLocked()
         }
 
         _uiState.update {
@@ -850,7 +862,7 @@ class BuildViewModel internal constructor(
                 isTesting = true,
                 problems = emptyList(),
                 didBuildFailBeforeTests = false,
-                outputLines = emptyList()
+                outputLines = emptyList(), outputTimes = emptyList()
             )
         }
 
@@ -867,7 +879,7 @@ class BuildViewModel internal constructor(
                     when (event) {
                         is BuildEvent.Output -> {
                             synchronized(lineBufferLock) {
-                                pendingLines.add(event.line)
+                                addPendingLocked(event.line)
                             }
                         }
                         is BuildEvent.Problem -> {
@@ -914,23 +926,29 @@ class BuildViewModel internal constructor(
     }
 
     private fun flushPendingLines() {
-        val linesToAppend = synchronized(lineBufferLock) {
+        val (linesToAppend, timesToAppend) = synchronized(lineBufferLock) {
             if (pendingLines.isEmpty()) return
-            val copy = ArrayList(pendingLines)
-            pendingLines.clear()
+            val copy = ArrayList(pendingLines) to ArrayList(pendingTimes)
+            clearPendingLocked()
             copy
         }
 
         _uiState.update { current ->
             val combined = current.outputLines + linesToAppend
+            // Zeiten passend zu den Zeilen (ältere Zustände ohne Zeiten bekommen 0 = unbekannt).
+            val times = current.outputTimes.takeIf { it.size == current.outputLines.size }
+                ?: List(current.outputLines.size) { 0L }
+            val combinedTimes = times + timesToAppend
             // Länge global aus den Einstellungen (Ausgabefenster → Verlauf), wie im Ausgabefenster.
             val limit = IdeOutputLog.capacity
-            val capped = if (combined.size > limit) {
-                combined.subList(combined.size - limit, combined.size)
+            if (combined.size > limit) {
+                current.copy(
+                    outputLines = combined.subList(combined.size - limit, combined.size),
+                    outputTimes = combinedTimes.subList(combinedTimes.size - limit, combinedTimes.size),
+                )
             } else {
-                combined
+                current.copy(outputLines = combined, outputTimes = combinedTimes)
             }
-            current.copy(outputLines = capped)
         }
     }
 
@@ -946,9 +964,9 @@ class BuildViewModel internal constructor(
             is BuildUiIntent.OpenOutputLine -> openOutputLine(intent.line)
             else -> {
                 synchronized(lineBufferLock) {
-                    pendingLines.clear()
+                    clearPendingLocked()
                 }
-                _uiState.update { it.copy(outputLines = emptyList()) }
+                _uiState.update { it.copy(outputLines = emptyList(), outputTimes = emptyList()) }
             }
         }
     }

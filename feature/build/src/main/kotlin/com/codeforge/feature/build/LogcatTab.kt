@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,6 +73,12 @@ import com.codeforge.core.resources.stringRes
 import com.codeforge.ui3.CfCard
 import com.codeforge.ui3.CfChip
 import com.codeforge.core.domain.runtime.OutputLevel
+import com.codeforge.core.domain.runtime.OutputLinePrefix
+import com.codeforge.core.domain.runtime.OutputPane
+import com.codeforge.core.domain.runtime.OutputPaneSettings
+import com.codeforge.core.ui.logTagColor
+import com.codeforge.core.ui.outputPaneSettings
+import com.codeforge.core.ui.paneColor
 import com.codeforge.core.ui.highlightedOutput
 import com.codeforge.ui3.CfColors
 import com.codeforge.ui3.CfIconButton
@@ -118,13 +125,18 @@ fun LogcatTab(
                 )
             }
         } else {
+            val view = outputPaneSettings(OutputPane.LOGCAT)
+            val digits = OutputLinePrefix.digitsFor(state.filteredLogcatEntries.size)
             SelectionContainer {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().background(CfColors.canvas)
                 ) {
-                    items(items = state.filteredLogcatEntries, key = { it.id }) { entry ->
+                    itemsIndexed(items = state.filteredLogcatEntries, key = { _, logEntry -> logEntry.id }) { index, entry ->
                         LogcatLine(
+                            view = view,
+                            index = index,
+                            digits = digits,
                             entry = entry,
                             onCopy = { onIntent(BuildUiIntent.CopyLogcatEntry(entry)) },
                             onStackFrameClick = { onIntent(BuildUiIntent.ClickStackFrame(it)) }
@@ -262,41 +274,44 @@ private fun levelColor(level: LogLevel): Color = when (level) {
     LogLevel.ERROR, LogLevel.FATAL -> CfColors.error
 }
 
-// Eine Logzeile: Streifen in Level-Farbe, Kopf „Zeit Level Tag (pid-tid)“ und Nachricht (umbrechend), bei Abstürzen
-// getönt mit anklickbaren Stack-Frames und Kopier-Knopf.
+// Eine Logzeile: Streifen in Level-Farbe, Kopf „[Nr] [Datum] Zeit Level Tag (pid-tid)“ und Nachricht, bei Abstürzen
+// getönt mit anklickbaren Stack-Frames und Kopier-Knopf. Was erscheint und ob farbig, steht in [view]
+// (Einstellungen → Build & Ausführen → Log-Ausgabe).
 @Composable
-private fun LogcatLine(entry: LogEntry, onCopy: () -> Unit, onStackFrameClick: (StackFrame) -> Unit) {
-    val color = levelColor(entry.level)
+private fun LogcatLine(
+    view: OutputPaneSettings,
+    index: Int,
+    digits: Int,
+    entry: LogEntry,
+    onCopy: () -> Unit,
+    onStackFrameClick: (StackFrame) -> Unit,
+) {
+    val color = paneColor(OutputPane.LOGCAT, levelColor(entry.level))
     // Nachricht: ab Warnung in Level-Farbe, sonst einheitlich hervorgehoben (Ausnahmen, Stack-Frames, URLs, Prozent).
     val messageLevel = when {
         entry.level.priority >= LogLevel.ERROR.priority -> OutputLevel.ERROR
         entry.level.priority >= LogLevel.WARN.priority -> OutputLevel.WARNING
         else -> OutputLevel.INFO
     }
-    val message = highlightedOutput(entry.message, messageLevel)
+    val message = highlightedOutput(entry.message, messageLevel, OutputPane.LOGCAT)
     val secondary = CfColors.textSecondary
+    val tagColor = tagColorFor(entry.tag, view)
+    val prefix = OutputLinePrefix.formatLogcat(view, index, entry.timestamp, digits)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(if (entry.isCrash) CfColors.error.copy(alpha = CRASH_ALPHA) else Color.Transparent)
+            .background(crashBackground(entry.isCrash && view.colors))
     ) {
         Box(Modifier.width(LEVEL_BAR).fillMaxHeight().background(color))
         Column(Modifier.weight(1f).padding(start = CfSpace.S, end = CfSpace.S, top = 2.dp, bottom = 2.dp)) {
             Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = secondary)) { append(entry.timestamp.substringAfter(' ')) }
-                    append(' ')
-                    withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) { append(entry.level.letter) }
-                    append(' ')
-                    withStyle(SpanStyle(color = CfColors.text, fontWeight = FontWeight.SemiBold)) { append(entry.tag) }
-                    withStyle(SpanStyle(color = secondary)) { append("  ${entry.pid}-${entry.tid}") }
-                },
+                text = logcatHeader(entry, prefix, view.showProcessIds, color, tagColor, secondary),
                 style = LOG_TEXT,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(text = message, style = LOG_TEXT)
+            WrappedLogText(message, view.wrapLines)
             entry.stackFrames.forEach { frame -> StackFrameRow(frame) { onStackFrameClick(frame) } }
         }
         if (entry.isCrash) {
@@ -304,6 +319,43 @@ private fun LogcatLine(entry: LogEntry, onCopy: () -> Unit, onStackFrameClick: (
         }
     }
     HorizontalDivider(thickness = 1.dp, color = CfColors.border.copy(alpha = 0.4f))
+}
+
+// Tag-Farbe: fest je Tag, wenn Farben und farbige Tags an sind, sonst Textfarbe.
+@Composable
+private fun tagColorFor(tag: String, view: OutputPaneSettings): Color =
+    if (view.colors && view.coloredTags) logTagColor(tag) else CfColors.text
+
+// Getönter Hintergrund einer Absturzzeile (nur mit Farben).
+@Composable
+private fun crashBackground(tinted: Boolean): Color = if (tinted) CfColors.error.copy(alpha = CRASH_ALPHA) else Color.Transparent
+
+// Nachricht einer Logzeile, umbrechend oder einzeilig (Einstellung „Zeilen umbrechen“).
+@Composable
+private fun WrappedLogText(text: androidx.compose.ui.text.AnnotatedString, wrap: Boolean) {
+    Text(
+        text = text,
+        style = LOG_TEXT,
+        softWrap = wrap,
+        maxLines = if (wrap) Int.MAX_VALUE else 1,
+        overflow = if (wrap) TextOverflow.Clip else TextOverflow.Ellipsis,
+    )
+}
+
+// Kopf einer Logzeile: [Vorsatz] Level Tag [pid-tid].
+private fun logcatHeader(
+    entry: LogEntry,
+    prefix: String,
+    showIds: Boolean,
+    levelColor: Color,
+    tagColor: Color,
+    secondary: Color,
+): androidx.compose.ui.text.AnnotatedString = buildAnnotatedString {
+    if (prefix.isNotEmpty()) withStyle(SpanStyle(color = secondary)) { append(prefix) }
+    withStyle(SpanStyle(color = levelColor, fontWeight = FontWeight.Bold)) { append(entry.level.letter) }
+    append(' ')
+    withStyle(SpanStyle(color = tagColor, fontWeight = FontWeight.SemiBold)) { append(entry.tag) }
+    if (showIds) withStyle(SpanStyle(color = secondary)) { append("  ${entry.pid}-${entry.tid}") }
 }
 
 @Composable

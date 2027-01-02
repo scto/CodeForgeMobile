@@ -89,6 +89,11 @@ Die Einstellungen sind in Abschnitte gegliedert:
 
 - **Darstellung & Editor:** Darstellung (hell/dunkel, dynamische Farben, Farbschema der App), Editor (Schrift, Anzeige, Eingabe, Gesten, Sprachserver), Farbschema (Editor-Theme mit Vorschau), Code-Stil (Formatieren beim Speichern je Sprache, Einrückung), **Tastenbelegung** und **Symbole & Makros**, Snippets.
 - **Build & Ausführen:** Build & Run (Gradle-Optionen, Speicher, Caches), SDK-Manager, Keystore-Manager.
+  Unter **Log-Ausgabe** stellst du Build-Ausgabe, Logcat, Probleme und Tests ein: Farben an/aus, Zeilennummern,
+  Datum und Uhrzeit, Zeilenumbruch, farbige Logcat-Tags, Prozess-/Thread-ID, gedämpfte Gradle-Details und eigene
+  Farben je Rolle (Fehler, Warnung, Erfolg, Task …) mit Vorschau.
+- **Lesezeichen im Editor:** Textaktions-Menü → Code → „Lesezeichen setzen/entfernen“, Befehlspalette oder F11;
+  Alt+F11 / Alt+Umschalt+F11 springen zum nächsten/vorherigen. Gespeichert in `.codeforge/bookmarks.json`.
 - **Erweiterungen:** Plugins (Store), Pakete, Versionskontrolle, KI und **Mit Claude verwenden** (lokaler MCP-Server mit Token für Claude Code/Claude Desktop per `adb forward`).
 - **Updates:** Intervalle für Store, SDK-Manager, Pakete und App; „Vorabversionen anbieten (Beta)“ bietet auch Vorabversionen als App-Update an.
 - **System:** **Speicher** (Verbrauch nach Kategorien, Caches leeren, Projekte löschen), **Daten & Datenschutz** (keine Telemetrie; Absturzberichte, Protokolle, Systeminfo, Sicherung aller Projekte als ZIP), Projektordner, Terminal, Protokolle.
