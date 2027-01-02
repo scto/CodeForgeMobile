@@ -6,112 +6,158 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <group
-        android:scaleX="0.66"
-        android:scaleY="0.66"
-        android:translateX="21"
-        android:translateY="21">
+    <!-- Smartphone Outer Body -->
+    <path
+        android:fillColor="#16182B"
+        android:pathData="M43,24 H65 A6.5,6.5 0 0,1 71.5,30.5 V77.5 A6.5,6.5 0 0,1 65,84 H43 A6.5,6.5 0 0,1 36.5,77.5 V30.5 A6.5,6.5 0 0,1 43,24 Z" />
 
-        <!-- 1. Drop Shadow für Code-Brackets -->
-        <path
-            android:strokeWidth="6.5"
-            android:strokeAlpha="0.25"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:fillColor="@android:color/transparent"
-            android:pathData="M27,34 L19,49 L27,64 M53,34 L61,49 L53,64 M36,64 L45,34">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="19"
-                    android:startY="34"
-                    android:endX="61"
-                    android:endY="64"
-                    android:startColor="#000000"
-                    android:endColor="#000000" />
-            </aapt:attr>
-        </path>
+    <!-- Inner IDE Screen -->
+    <path
+        android:fillColor="#0E1020"
+        android:pathData="M43.6,26.3 H64.4 A4.8,4.8 0 0,1 69.2,31.1 V76.9 A4.8,4.8 0 0,1 64.4,81.7 H43.6 A4.8,4.8 0 0,1 38.8,76.9 V31.1 A4.8,4.8 0 0,1 43.6,26.3 Z" />
 
-        <!-- 2. Linke Code-Klammer { -->
-        <path
-            android:strokeWidth="5.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:fillColor="@android:color/transparent"
-            android:pathData="M26,32 C21,32 19,36 19,41 C19,45 22,47 24,48 C22,49 19,51 19,55 C19,60 21,64 26,64">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="19"
-                    android:startY="32"
-                    android:endX="26"
-                    android:endY="64"
-                    android:startColor="#6366F1"
-                    android:endColor="#06B6D4" />
-            </aapt:attr>
-        </path>
+    <!-- Smartphone Kotlin Gradient Outline -->
+    <path
+        android:pathData="M43,24 H65 A6.5,6.5 0 0,1 71.5,30.5 V77.5 A6.5,6.5 0 0,1 65,84 H43 A6.5,6.5 0 0,1 36.5,77.5 V30.5 A6.5,6.5 0 0,1 43,24 Z"
+        android:strokeWidth="1.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="36.5"
+                android:startY="24"
+                android:endX="71.5"
+                android:endY="84">
+                <item android:offset="0.0" android:color="#7F52FF" />
+                <item android:offset="0.48" android:color="#C711E1" />
+                <item android:offset="0.80" android:color="#FF5E62" />
+                <item android:offset="1.0" android:color="#FF8900" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-        <!-- 3. Rechte Code-Klammer } -->
-        <path
-            android:strokeWidth="5.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:fillColor="@android:color/transparent"
-            android:pathData="M54,32 C59,32 61,36 61,41 C61,45 58,47 56,48 C58,49 61,51 61,55 C61,60 59,64 54,64">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="54"
-                    android:startY="32"
-                    android:endX="61"
-                    android:endY="64"
-                    android:startColor="#6366F1"
-                    android:endColor="#06B6D4" />
-            </aapt:attr>
-        </path>
+    <!-- Speaker / Dynamic Island -->
+    <path
+        android:pathData="M50.5,29.2 H57.5"
+        android:strokeWidth="1.6"
+        android:strokeColor="#06070F"
+        android:strokeLineCap="round" />
 
-        <!-- 4. Slash (/) im Zentrum -->
-        <path
-            android:strokeWidth="5.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:fillColor="@android:color/transparent"
-            android:pathData="M35,62 L44,34">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="35"
-                    android:startY="62"
-                    android:endX="44"
-                    android:endY="34"
-                    android:startColor="#6366F1"
-                    android:endColor="#06B6D4" />
-            </aapt:attr>
-        </path>
+    <!-- Home Indicator -->
+    <path
+        android:pathData="M49.5,78.8 H58.5"
+        android:strokeWidth="1.1"
+        android:strokeColor="#5F637A"
+        android:strokeLineCap="round" />
 
-        <!-- 5. Puzzleteil oben rechts -->
-        <group
-            android:pivotX="45"
-            android:pivotY="15"
-            android:rotation="42"
-            android:scaleX="0.800"
-            android:scaleY="0.800"
-            android:translateX="42"
-            android:translateY="14">
-            <path
-                android:pathData="M21,6a2,2 0,0 1,2 2 v2h9v7a4,4 0,0 0,0 8 v7H25a4,4 0,0 0,-8 0 H10V23H8a2,2 0,0 1,0 -4 h2V10h9V8a2,2 0,0 1,2 -2 m0,-2a4,4 0,0 0,-4 4 H10a2,2 0,0 0,-2 2 v7a4,4 0,0 0,0 8 v7a2,2 0,0 0,2 2 h9V32a2,2 0,0 1,4 0 v2h9a2,2 0,0 0,2 -2 V23H32a2,2 0,0 1,0 -4 h2V10a2,2 0,0 0,-2 -2 H25a4,4 0,0 0,-4 -4Z">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="8"
-                        android:startY="4"
-                        android:endX="34"
-                        android:endY="34"
-                        android:startColor="#38BDF8"
-                        android:endColor="#818CF8" />
-                </aapt:attr>
-            </path>
-        </group>
-    </group>
+    <!-- Code Brackets < > -->
+    <path
+        android:pathData="M45.5,38.0 L39.8,43.5 L45.5,49.0 M62.5,38.0 L68.2,43.5 L62.5,49.0"
+        android:strokeWidth="2.0"
+        android:strokeColor="#4DA3FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 
+    <!-- Jetpack Compose / Android Green Code Pills -->
+    <path
+        android:pathData="M47.8,39.5 H52.8 M57.2,44.9 H59.6 M47.8,47.6 H51.2"
+        android:strokeWidth="1.6"
+        android:strokeColor="#3DDC84"
+        android:strokeLineCap="round" />
+
+    <!-- Jetpack Compose Blue Code Pills -->
+    <path
+        android:pathData="M49.5,42.2 H55.2 M57.2,42.2 H61.2 M49.5,44.9 H55.2"
+        android:strokeWidth="1.6"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+
+    <!-- Lightning Bolt -->
+    <path android:pathData="M55.5,47.2 L51.8,52.8 H54.1 L53.3,56.8 L56.8,51.6 H54.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="47.2"
+                android:endX="54"
+                android:endY="56.8">
+                <item android:offset="0.0" android:color="#FFE066" />
+                <item android:offset="1.0" android:color="#FF7B1C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Sparks & Particles -->
+    <path
+        android:fillColor="#FF8A1E"
+        android:pathData="M46.8,48.55 A0.45,0.45 0 1,0 46.8,49.45 A0.45,0.45 0 1,0 46.8,48.55 Z M59.2,49.65 A0.55,0.55 0 1,0 59.2,50.75 A0.55,0.55 0 1,0 59.2,49.65 Z" />
+    <path
+        android:fillColor="#FFE066"
+        android:pathData="M48.6,51.35 A0.65,0.65 0 1,0 48.6,52.65 A0.65,0.65 0 1,0 48.6,51.35 Z M60.8,53.15 A0.45,0.45 0 1,0 60.8,54.05 A0.45,0.45 0 1,0 60.8,53.15 Z" />
+    <path
+        android:pathData="M50.2,55.5 L51.0,56.6 M58.0,55.0 L56.9,56.6"
+        android:strokeWidth="0.55"
+        android:strokeColor="#FF9F43"
+        android:strokeLineCap="round" />
+
+    <!-- Anvil Horn (Left) -->
+    <path android:pathData="M41.8,58.2 H48.2 V61.4 Q44.2,61.0 41.8,58.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="41.8"
+                android:startY="58.2"
+                android:endX="48.2"
+                android:endY="61.4">
+                <item android:offset="0.0" android:color="#7F52FF" />
+                <item android:offset="1.0" android:color="#C711E1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Anvil Main Body -->
+    <path android:pathData="M48.2,57.8 H64.2 C64.2,59.6 62.6,60.8 60.4,60.8 V62.4 H61.8 V65.2 H46.8 V62.4 H48.2 V60.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="46.8"
+                android:startY="57.8"
+                android:endX="64.2"
+                android:endY="65.2">
+                <item android:offset="0.0" android:color="#7F52FF" />
+                <item android:offset="0.48" android:color="#C711E1" />
+                <item android:offset="1.0" android:color="#FF8900" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Anvil Top Facet Highlight -->
+    <path android:pathData="M48.2,57.8 H64.2 C64.2,59.0 63.1,59.9 61.5,60.3 L48.2,60.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="48.2"
+                android:startY="57.8"
+                android:endX="62.0"
+                android:endY="60.8">
+                <item android:offset="0.0" android:color="#47FFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- CFM Subtle Cyan Halo -->
+    <path
+        android:pathData="M49.2,69.8 L48.0,68.6 H45.7 L44.5,69.8 V73.3 L45.7,74.5 H48.0 L49.2,73.3 M51.8,74.5 V68.6 H56.0 M51.8,71.5 H55.2 M58.4,74.5 V68.6 L61.1,72.2 L63.8,68.6 V74.5"
+        android:strokeWidth="2.3"
+        android:strokeColor="#3838BDF8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- CFM Crisp White Lettering -->
+    <path
+        android:pathData="M49.2,69.8 L48.0,68.6 H45.7 L44.5,69.8 V73.3 L45.7,74.5 H48.0 L49.2,73.3 M51.8,74.5 V68.6 H56.0 M51.8,71.5 H55.2 M58.4,74.5 V68.6 L61.1,72.2 L63.8,68.6 V74.5"
+        android:strokeWidth="1.55"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

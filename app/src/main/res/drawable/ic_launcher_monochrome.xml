@@ -1,11 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Monochrome-Variante für Themed Icons (Android 13+). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Smartphone Outline -->
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M44,36 L30,54 L44,72 L49,68 L38,54 L49,40 Z M64,36 L78,54 L64,72 L59,68 L70,54 L59,40 Z M56,34 L48,56 L53,56 L50,74 L62,50 L56,50 Z" />
+        android:pathData="M43,24 H65 A6.5,6.5 0 0,1 71.5,30.5 V77.5 A6.5,6.5 0 0,1 65,84 H43 A6.5,6.5 0 0,1 36.5,77.5 V30.5 A6.5,6.5 0 0,1 43,24 Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFF" />
+
+    <!-- Speaker & Home Indicator -->
+    <path
+        android:pathData="M50.5,29.2 H57.5 M49.5,78.8 H58.5"
+        android:strokeWidth="1.3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Code Brackets < > -->
+    <path
+        android:pathData="M45.5,38.0 L39.8,43.5 L45.5,49.0 M62.5,38.0 L68.2,43.5 L62.5,49.0"
+        android:strokeWidth="2.0"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Compose Code Pills -->
+    <path
+        android:pathData="M47.8,39.5 H52.8 M49.5,42.2 H55.2 M57.2,42.2 H61.2 M49.5,44.9 H55.2 M57.2,44.9 H59.6 M47.8,47.6 H51.2"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Lightning Bolt -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M55.5,47.2 L51.8,52.8 H54.1 L53.3,56.8 L56.8,51.6 H54.5 Z" />
+
+    <!-- Anvil (Horn + Body) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41.8,58.2 H48.2 V61.4 Q44.2,61.0 41.8,58.2 Z M48.2,57.8 H64.2 C64.2,59.6 62.6,60.8 60.4,60.8 V62.4 H61.8 V65.2 H46.8 V62.4 H48.2 V60.8 Z" />
+
+    <!-- CFM Lettering -->
+    <path
+        android:pathData="M49.2,69.8 L48.0,68.6 H45.7 L44.5,69.8 V73.3 L45.7,74.5 H48.0 L49.2,73.3 M51.8,74.5 V68.6 H56.0 M51.8,71.5 H55.2 M58.4,74.5 V68.6 L61.1,72.2 L63.8,68.6 V74.5"
+        android:strokeWidth="1.55"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

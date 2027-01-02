@@ -23,6 +23,7 @@ dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Editor-Auswahl oben in den Editor-Einstellungen** – Sora, xedit und SweetEditor als Knöpfe nebeneinander mit Beschreibung (ersetzt den Schalter „xedit-Editor“). / Editor choice at the top of the editor settings – Sora, xedit and SweetEditor as side-by-side buttons with a description (replaces the “xedit editor” switch).
 
 ### Geändert / Changed
+- **Neues App-Icon** – Adaptives Launcher-Icon aus dem neuen Icon-Pack: Smartphone mit Neon-Verlaufsrahmen, Code-Klammern, Amboss und „CFM“ auf dunklem Raster mit Lichtflecken; einfarbige Variante für Android-13-Themen-Icons. / New app icon – adaptive launcher icon from the new icon pack: phone with a neon gradient frame, code brackets, anvil and “CFM” on a dark grid with light spots; monochrome variant for Android 13 themed icons.
 - **Build-Log, Probleme und Tests scrollen waagerecht** – Ohne Zeilenumbruch bleibt jede Zeile ganz und lässt sich seitlich scrollen (Balken unten zeigt die Position). Der Umbruch ist jetzt standardmäßig aus und für Probleme und Tests ebenfalls einstellbar (Einstellungen → Build & Ausführen → Log-Ausgabe). / Build log, problems and tests scroll horizontally – without wrapping each line stays whole and can be scrolled sideways (a bar at the bottom shows the position). Wrapping is now off by default and also configurable for problems and tests (Settings → Build & run → Log output).
 
 ### Behoben / Fixed

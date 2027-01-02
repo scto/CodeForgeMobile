@@ -1,20 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Deep Indigo Dark Theme Background -->
+
+    <!-- Dark IDE Midnight Slate Background -->
     <path
-        android:fillColor="#111318"
-        android:pathData="M0,0h108v108h-108z" />
-    
-    <!-- Subtles Grid Overlay -->
+        android:fillColor="#0E101A"
+        android:pathData="M0,0 H108 V108 H0 Z" />
+
+    <!-- Kotlin Purple Ambient Glow -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="34"
+                android:centerY="48"
+                android:gradientRadius="44">
+                <item android:offset="0.0" android:color="#617F52FF" />
+                <item android:offset="0.55" android:color="#245B35C9" />
+                <item android:offset="1.0" android:color="#000E101A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Jetpack Compose Blue Ambient Glow -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="74"
+                android:centerY="46"
+                android:gradientRadius="44">
+                <item android:offset="0.0" android:color="#5238BDF8" />
+                <item android:offset="0.55" android:color="#1F1E6FA8" />
+                <item android:offset="1.0" android:color="#000E101A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Forge Orange Ambient Glow -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="86"
+                android:gradientRadius="36">
+                <item android:offset="0.0" android:color="#73FF7B1C" />
+                <item android:offset="0.55" android:color="#29B84B0E" />
+                <item android:offset="1.0" android:color="#000E101A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Developer Grid -->
     <path
-        android:strokeColor="#1E2330"
-        android:strokeWidth="0.8"
-        android:strokeAlpha="0.6"
-        android:pathData="
-            M18,0 v108 M36,0 v108 M54,0 v108 M72,0 v108 M90,0 v108
-            M0,18 h108 M0,36 h108 M0,54 h108 M0,72 h108 M0,90 h108" />
+        android:pathData="M27,0 V108 M54,0 V108 M81,0 V108 M0,27 H108 M0,54 H108 M0,81 H108"
+        android:strokeWidth="0.35"
+        android:strokeColor="#14FFFFFF" />
 </vector>
